@@ -22,7 +22,7 @@ void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord
     SpriteFrameState *position;
 
     target = dungeon_actor_ring_anchor;
-    base_value = (s16)(((u32)(power & 0xFF) >> 2) + 0x10);
+    base_value = ((u32)(power & 0xFF) >> 2) + 0x10;
     do {
         if (check_entity_interaction_compatibility(source, target) != 0) {
             position = NODE_HEADER(target)->sprite;

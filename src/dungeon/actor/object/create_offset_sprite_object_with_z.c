@@ -22,7 +22,7 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorR
 
     object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != 0) {
-        object->update_callback = &D_80027164;
+        object->update_callback = &advance_effect_fade_scale_and_pulse;
         register_node(object, project_sprite_chain);
         part = object->position;
         part->x.w.i = pos_x;
@@ -31,7 +31,7 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorR
             pos_z - (entity_height_offsets[actor->species] >> 1);
         sprite = object->sprite;
         sprite->source = &offset_sprite_object_source;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         work = NODE_BODY(object);
         work->source_body = actor;
         work->ticks_left = 0x10;

@@ -6,7 +6,7 @@
 
 
 /* Advances and darkens a moving effect, updates its visual, and propagates status flags. */
-void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, SpriteFrameState *visual)
+void fade_falling_particle_until_done(void *effect, ObjectPosition *motion, SpriteFrameState *visual)
 {
     s32 velocity;
     u8 shade;

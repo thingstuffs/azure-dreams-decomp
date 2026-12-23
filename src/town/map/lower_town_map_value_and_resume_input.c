@@ -16,7 +16,7 @@
  */
 void lower_town_map_value_and_resume_input(TownMapBody *body) {
     body->context->rotation_x -= 0x200;
-    if ((s16)body->context->rotation_x < 0) {
+    if (body->context->rotation_x < 0) {
         body->context->rotation_x = 0;
         body->update = handle_town_map_input;
         body->timer = town_map_state_ids[body->type_id];

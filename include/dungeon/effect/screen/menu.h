@@ -87,7 +87,7 @@ typedef struct ItemTargetMarkerBody {
     Fixed1616 height;
     s16 state;
     s16 timer;
-    u16 counter;
+    s16 counter;
     s16 mode;
     Fixed1616 target_x;
     Fixed1616 target_y;
@@ -95,7 +95,7 @@ typedef struct ItemTargetMarkerBody {
     u8 pad_1E[2];
     s16 height_bias;
     u8 pad_22[2];
-    u16 spin_phase;
+    s16 spin_phase;
     u8 pad_26[2];
     ObjectNodeHeader *leader;
     struct DungeonItemEntry *selection_data;
@@ -154,7 +154,7 @@ typedef struct FivePointEffectBody {
     SpriteColor particle_color; /* colour of the orbiting particles (the creator's argument); each channel fades
                                  * by channel / phase_timer per update in the last phase */
     s32 (*completion_routine)(void); /* the creator's argument, called until it returns nonzero */
-    u16 phase_timer;
+    s16 phase_timer;
 } FivePointEffectBody;
 
 /* Particle orbit center, color target and fade state. */

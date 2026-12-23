@@ -21,10 +21,10 @@ void approach_player_angle_target(TownPlayerRecord *player, ObjectPosition *posi
 
 /* Updates two values using a countdown and switches state when it expires. */
 void update_player_countdown_values(TownPlayerRecord *player, ObjectPosition *position) {
-    u16 ticks_left;
+    s16 ticks_left;
 
     ticks_left = --player->timer;
-    position->x.w.i = approach_scalar_target((s16) ticks_left, position->x.w.i, player->target_x);
+    position->x.w.i = approach_scalar_target(ticks_left, position->x.w.i, player->target_x);
     position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, player->target_y);
     if (player->timer <= 0) {
         player->timer = 0x20;
@@ -40,8 +40,8 @@ void player_no_op(void) {
 s16 approach_scalar_target(s32 divisor, s16 current, s16 target)
 {
     if (divisor != 0) {
-        u32 current_shifted = (u32)current << 16;
-        return (s16)(current + (((s32)target - ((s32)current_shifted >> 16)) / divisor));
+        u32 current_shifted = current << 16;
+        return current + ((target - ((s32)current_shifted >> 16)) / divisor);
     }
     return current;
 }

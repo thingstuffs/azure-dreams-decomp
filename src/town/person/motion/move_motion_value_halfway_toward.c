@@ -9,9 +9,9 @@ void move_motion_value_halfway_toward(TownObjectRecord *actor, ObjectPosition *m
     s32 current_value;
 
     current_value = motion->z.v;
-    motion->z.v = (s32) (current_value + ((s32) ((view_reference_entity.z.v + town_target_height_offset) - current_value) / 2));
+    motion->z.v = current_value + (((view_reference_entity.z.v + town_target_height_offset) - current_value) / 2);
     actor->timer--;
-    if ((s16)actor->timer <= 0) {
+    if (actor->timer <= 0) {
         actor->handler = &move_coordinates_halfway_toward_target;
     }
 }

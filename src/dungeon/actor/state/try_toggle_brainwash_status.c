@@ -46,7 +46,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     void *saved;
 
                     status = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 0x10);
-                    if ((s16)status < 0) {
+                    if (status < 0) {
                         goto block_error;
                     }
                     session = get_unused_text_buffer();
@@ -62,7 +62,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                 status = 0;
             } else {
                 status = set_or_clear_actor_status_slot(target, STATUS_BRAINWASH, 0x10);
-                if ((s16)status < 0) {
+                if (status < 0) {
                     goto block_error;
                 }
                 adjust_source_value_and_finalize(target, &brainwash_applied_message);

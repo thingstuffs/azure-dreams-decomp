@@ -116,7 +116,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
                 0xFF);
             next_steps = steps_left - 1;
             steps_left = next_steps;
-        } while ((s16)next_steps > 0);
+        } while (next_steps > 0);
     }
 }
 
@@ -150,7 +150,7 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
 
         display = effect->sprite;
         display->source = kewne_ellipse_ring_sprite_source;
-        display->scale_x = display->scale_y = 0x1000;
+        display->scale_x = display->scale_y = ONE;
         display->color.word = 0;
         display->depth_bias = 8;
 
@@ -178,7 +178,7 @@ void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition 
         position->z.v += (0xC0 - state->speed) << 10;
     }
     state->speed -= 8;
-    if ((s16)state->speed <= 0) {
+    if (state->speed <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }
@@ -199,7 +199,7 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
         draw = object->sprite;
         state = NODE_BODY(object);
         draw->source = kewne_motion_particle_sprite_source;
-        draw->scale_x = draw->scale_y = 0x1000;
+        draw->scale_x = draw->scale_y = ONE;
         draw->color.word = color;
         draw->depth_bias = 8;
         state->direction = direction;
@@ -216,124 +216,60 @@ static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center)
     return center + ((radius * trig) >> 8);
 }
 
-/* The loop keeps its field cursor at POLY_GT4.tpage and submits the packet from its tag. */
-#define ELLIPSE_QUAD_FROM_TPAGE(cursor) ((POLY_GT4 *)((cursor) - 0x1A))
-
 /* Emit colored quads between two concentric elliptical arcs. */
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
                    u32 *draw_bucket, s32 start_segment, s32 end_segment)
 {
-    EllipseRingRadii radii;
-    /* UNION: The initialized segment_limit local holds the endpoint used by the ellipse loop. */
-    union { u16 v; } segment_limit = {0};
-    u16 segment;
-    s32 scale_b_x;
-    s32 scale_b_y;
-    s32 scale_a_x;
-    s32 scale_a_y;
+    GameWork *work = &g_game_work;
+    s16 limit;
+    s16 segment;
     s32 angle;
     s32 sin_angle;
     s32 cos_angle;
     s32 prev_sin;
     s32 prev_cos;
     POLY_GT4 *prim;
-    POLY_GT4 *submit_prim;
-    u8 *next_vertex;
-    u8 *vertex_data;
-    GpuContext **graphics_ptr;
-    u8 *graphics;
-    u16 next_segment;
-    s32 outer_prev_x;
-    s32 outer_prev_y;
-    s32 outer_next_x;
-    s32 outer_next_y;
-    s32 inner_prev_x;
-    s32 inner_prev_y;
-    s32 inner_next_x;
-    s32 inner_next_y;
+    s32 x, y;
 
-    s32 color_b;
-    s32 color_a;
-
-    vertex_data = (u8 *)((s16)start_segment);
-    angle = (s32)vertex_data << 7;
-    radii.inner_x = radius_a_x;
-    graphics_ptr = &g_game_work.draw_buffer;
-    /* one local holds the context, then the address of its packet cursor */
-    graphics = (u8 *)*graphics_ptr;
-    graphics += 0x8D0;
-    prim = *(void **)graphics;
-    radii.inner_y = radius_a_y;
-    radii.outer_x = radius_b_x;
-    radii.outer_y = radius_b_y;
+    angle = (s16)start_segment << 7;
+    prim = work->draw_buffer->packetCursor;
     sin_angle = rcos(angle) >> 4;
     cos_angle = rsin(angle) >> 4;
-    segment_limit.v = end_segment;
-    segment = start_segment;
+    limit = end_segment;
+    for (segment = start_segment; segment < limit; segment++) {
+        angle += 0x80;
+        prev_sin = sin_angle;
+        sin_angle = rcos(angle) >> 4;
+        prev_cos = cos_angle;
+        cos_angle = rsin(angle) >> 4;
 
-    vertex_data = (u8 *)((s32)vertex_data < (s16)end_segment);
-    if (vertex_data != 0) {
-        scale_b_x = radii.outer_x;
-        scale_b_y = radii.outer_y;
-        scale_a_x = radii.inner_x;
-        do {
-            scale_a_y = radii.inner_y;
-            vertex_data = (u8 *)&prim->tpage;
-        } while (0);
-        do {
-            angle += 0x80;
-            prev_sin = sin_angle;
-            sin_angle = rcos(angle) >> 4;
-            prev_cos = cos_angle;
-            cos_angle = rsin(angle);
-            cos_angle = cos_angle >> 4;
-
-            color_b = *color_b_ptr;
-            *(u32 *)(vertex_data - 0x0A) = color_b;
-            *(u32 *)(vertex_data - 0x16) = color_b;
-            color_a = *color_a_ptr;
-            *(u32 *)(vertex_data + 0x0E) = color_a;
-            *(u32 *)(vertex_data + 0x02) = color_a;
-            SetPolyGT4(prim);
-
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u2 = 1;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u0 = 1;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u3 = 2;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u1 = 2;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v1 = 0xFB;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v0 = 0xFB;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v3 = 0xFB;
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v2 = 0xFB;
-
-            outer_prev_x = project_ring_coordinate(scale_b_x, prev_sin, center_x);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x0 = outer_prev_x;
-            outer_prev_y = project_ring_coordinate(scale_b_y, prev_cos, center_y);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y0 = outer_prev_y;
-            outer_next_x = project_ring_coordinate(scale_b_x, sin_angle, center_x);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x1 = outer_next_x;
-            outer_next_y = project_ring_coordinate(scale_b_y, cos_angle, center_y);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y1 = outer_next_y;
-            inner_prev_x = project_ring_coordinate(scale_a_x, prev_sin, center_x);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x2 = inner_prev_x;
-            inner_prev_y = project_ring_coordinate(scale_a_y, prev_cos, center_y);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y2 = inner_prev_y;
-            inner_next_x = project_ring_coordinate(scale_a_x, sin_angle, center_x);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x3 = inner_next_x;
-            inner_next_y = project_ring_coordinate(scale_a_y, cos_angle, center_y);
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y3 = inner_next_y;
-
-            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->tpage = 0x133;
-
-            submit_prim = prim;
-            AddPrim(draw_bucket, submit_prim);
-            prim++;
-            next_vertex = vertex_data + sizeof(*prim);
-            next_segment = segment;
-            next_segment += 1;
-            vertex_data = next_vertex;
-            segment = next_segment;
-        } while (((s32)(u32)next_segment << 16) < ((s32)(u32)segment_limit.v << 16));
+        /* Each colour is one word; SetPolyGT4 then writes the code byte. */
+        *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = *color_b_ptr;
+        *(u32 *)&prim->r2 = *(u32 *)&prim->r3 = *color_a_ptr;
+        SetPolyGT4(prim);
+        prim->u0 = prim->u2 = 1;
+        prim->u1 = prim->u3 = 2;
+        prim->v2 = prim->v3 = prim->v0 = prim->v1 = 0xFB;
+        x = project_ring_coordinate(radius_b_x, prev_sin, center_x);
+        prim->x0 = x;
+        y = project_ring_coordinate(radius_b_y, prev_cos, center_y);
+        prim->y0 = y;
+        x = project_ring_coordinate(radius_b_x, sin_angle, center_x);
+        prim->x1 = x;
+        y = project_ring_coordinate(radius_b_y, cos_angle, center_y);
+        prim->y1 = y;
+        x = project_ring_coordinate(radius_a_x, prev_sin, center_x);
+        prim->x2 = x;
+        y = project_ring_coordinate(radius_a_y, prev_cos, center_y);
+        prim->y2 = y;
+        x = project_ring_coordinate(radius_a_x, sin_angle, center_x);
+        prim->x3 = x;
+        y = project_ring_coordinate(radius_a_y, cos_angle, center_y);
+        prim->y3 = y;
+        prim->tpage = 0x133;
+        AddPrim(draw_bucket, prim);
+        prim++;
     }
-    (*graphics_ptr)->packetCursor = prim;
+    work->draw_buffer->packetCursor = prim;
 }

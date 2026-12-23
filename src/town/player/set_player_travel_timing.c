@@ -30,10 +30,10 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, S
     movement_state = &object_index_slots[actor->slot];
     base_ticks = distance >> 0x11;
     actor->timer = base_ticks;
-    speed_modifier = (s8)movement_state->motion_param;
+    speed_modifier = movement_state->motion_param;
     if (speed_modifier == (-0x80)) {
-        motion->x.v = (s32) (actor->target_x << 0x10);
-        motion->y.v = (s32) (actor->target_y << 0x10);
+        motion->x.v = actor->target_x << 0x10;
+        motion->y.v = actor->target_y << 0x10;
         motion->z.w.i -= 0x80;
         motion->z.w.i = query_lowered_transform_position(motion);
         initialize_record_with_handler_table(actor, (motion), sprite);

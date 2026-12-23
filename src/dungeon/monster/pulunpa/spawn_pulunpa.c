@@ -26,9 +26,8 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Pulunpa, selecting its normal or alternate callback and sprite table from the global spawn
  * variant. */
-void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 unused_spawn)
+void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s8 kind_id;
     s32 kind;
     s32 random;
     s32 alloc_id;
@@ -41,7 +40,6 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
 
     work = 0;
     alloc_id = 0x112;
-    kind_id = unused_kind_id;
     list_head = &scene_object_list_anchor.next;
     part = allocate_list_node(alloc_id, list_head);
     if (part != 0) {
@@ -50,11 +48,11 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
         register_node(part, project_sprite_chain);
         coord = part->position;
         kind = flags & 3;
-        coord->z.w.i = unused_spawn;
+        coord->z.w.i = spawn_height;
         state = part->sprite;
-        state->tile_y = variant;
+        state->tile_y = tile_y;
         actor = work;
-        state->tile_x = kind_id;
+        state->tile_x = tile_x;
 
         if (kind == 1) {
             work->action_callback.handler = pulunpa_action_resume_address;
@@ -66,7 +64,7 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
             state->frameTable = pulunpa_frame_set_1;
-        } else if ((s16)(flags & -4) == 0) {
+        } else if ((flags & -4) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 random = generate_random_value();
                 if (random & 1) {
@@ -88,7 +86,7 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
             state->frameTable = pulunpa_frame_set_1;
         }
 
-        part->update_callback = D_80170AE0;
+        part->update_callback = update_monster_facing_and_ground;
         initialize_actor_sprite_and_animation(part, coord, state, flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;

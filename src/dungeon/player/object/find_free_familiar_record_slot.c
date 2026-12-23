@@ -6,7 +6,7 @@
 /* Return the index of the first unused entry, or -1 if all entries are occupied. */
 s32 find_free_familiar_record_slot(void)
 {
-    D_800E3E48_Entry *entry;
+    FamiliarRecord *entry;
     s32 index;
     s32 result;
 

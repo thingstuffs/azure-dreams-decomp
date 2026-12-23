@@ -19,7 +19,7 @@ void initialize_player_entity_callbacks(s32 entity_id, s32 x, s32 y) {
     struct SpriteFrameState *sprite = node->sprite;
 
     clear_object_velocity(node->position);
-    dispatch_selected_entry_if_nonzero(approach_action_handler_table, entity, sprite);
+    dispatch_selected_entry_if_nonzero(walk_direction_frames, entity, sprite);
     entity->action_callback = invoke_object_state_callback;
     entity->sub_callback = &approach_player_angle_target;
     entity->facing = entity_id & 0xFFF;

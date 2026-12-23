@@ -20,13 +20,10 @@ s32 run_scene_callbacks_with_mode_value_shift(void) {
     (*context_ptr)->services->callback_258(10);
 
     context_4 = *context_ptr;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        services = *&context_4->services;
-    } while (0);
-    state = *&context_4->position;
+    services = context_4->services;
+    state = context_4->position;
     previous_value = state->x;
-    services->callback_248(1, state);
+    services->callback_248(1);
 
     (*context_ptr)->services->callback_244(1);
 
@@ -41,5 +38,4 @@ s32 run_scene_callbacks_with_mode_value_shift(void) {
         return 1;
     }
     return 0;
-    return 1;
 }

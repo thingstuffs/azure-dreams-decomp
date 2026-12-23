@@ -19,7 +19,8 @@
         "0x80170A50": "0x8016AA50",
         "0x80174D4C": "0x8016ED4C",
         "0x80174DB4": "0x8016EDB4",
-        "0x80170E7C": "0x8016AE7C"
+        "0x80170E7C": "0x8016AE7C",
+        "0x80170A28": "0x8016AA50"
       },
       "evidence": "r124w_carve1 run 2: complete registered-home section equality"
     },
@@ -377,7 +378,9 @@
         "0x80174E38": "0x8016EE38",
         "0x80174E3C": "0x8016EE3C",
         "0x80174E3D": "0x8016EE3D",
-        "0x80174E40": "0x8016EE40"
+        "0x80174E40": "0x8016EE40",
+        "0x80174574": "0x8016DF68",
+        "0x801749F4": "0x8016E5D8"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     }

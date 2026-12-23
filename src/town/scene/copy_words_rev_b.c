@@ -3,11 +3,12 @@
 #include "town/scene.h"
 
 /* Copies count integers from src to dst in forward order. */
-void copy_forward_word_span(int *dst, int *src, int count) {
+void copy_forward_word_span(void *dst, void *src, int count) {
+    int *to = dst;
+    int *from = src;
+
     while (count != 0) {
-        *dst = *src;
-        src++;
+        *to++ = *from++;
         count--;
-        dst++;
     }
 }

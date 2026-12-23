@@ -4,7 +4,7 @@
 #include "common.h"
 
 typedef struct SoundEffectBankDescriptor {
-    u16 bank_slot;
+    s16 bank_slot;
     s16 pad_02;
     void *body_read;
     void *header_read;

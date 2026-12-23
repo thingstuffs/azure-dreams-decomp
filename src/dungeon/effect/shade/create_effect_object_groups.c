@@ -32,7 +32,7 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
     group_index = 2;
 
     callback = update_staged_effect_fade;
-    texture = D_80026490;
+    texture = glow_texture_sprite_commands;
 
     while (group_index >= 0) {
         for (object_index = 15; object_index >= 0; object_index--) {
@@ -56,11 +56,11 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
                 if (group_index != 0) {
                     render->scale_y = 0x100;
                 } else {
-                    render->scale_y = 0x800;
+                    render->scale_y = ONE / 2;
                 }
                 render_flags = render->scale_y;
-                render->flags = 0xC;
-                render->tpage_abr = 0x20;
+                render->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                render->tpage_abr = BLEND_ADD;
                 state = NODE_BODY(object);
                 init_value = 8;
                 render->source = texture;

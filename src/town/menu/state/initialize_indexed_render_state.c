@@ -28,7 +28,7 @@ void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition
     render_state->source = dimmed_sprite_source;
     register_node(NODE_HEADER(object), draw_sprites_with_dimmed_copies);
     angle_table = door_projection_initial_angles;
-    render_state->tpage_abr = 0x20;
+    render_state->tpage_abr = BLEND_ADD;
     render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;
     angle_entry = &angle_table[index];
     object->x = rsin(*angle_entry);

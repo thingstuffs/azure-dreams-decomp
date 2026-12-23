@@ -33,21 +33,17 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
     update_state_when_active(position);
     object->state_callback(object, object, position, display);
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
-        s32 display_flags;
-        s16 *direction_index = (s16 *)&object->direction_index;
-
         frame_index = quantize_heading_to_sector(object->heading, object->direction_count);
-        if (*direction_index != frame_index) {
-            select_record_entry_and_value(display, ((void **)object->direction_animations)[frame_index], display->frame_index);
-            *direction_index = frame_index;
+        if (object->direction_index != frame_index) {
+            select_record_entry_and_value(display, object->direction_animations[frame_index], display->frame_index);
+            object->direction_index = frame_index;
         }
 
         if (check_heading_past_half_sector(object->heading, object->direction_count) != 0) {
-            display_flags = display->flags | SPRITE_FLIP_X;
+            display->flags |= SPRITE_FLIP_X;
         } else {
-            display_flags = display->flags & ~SPRITE_FLIP_X;
+            display->flags &= ~SPRITE_FLIP_X;
         }
-        display->flags = display_flags;
         advance_sprite_animation_and_textures(display);
     }
 }

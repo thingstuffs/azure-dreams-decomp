@@ -29,7 +29,8 @@
         "0x80171fa0": "0x80159fa0",
         "0x80171f8c": "0x80159f8c",
         "0x80172084": "0x8015a084",
-        "0x80172048": "0x8015a048"
+        "0x80172048": "0x8015a048",
+        "0x80171320": "0x8015A0B4"
       },
       "evidence": "work/native_lane/r121_heur/evidence/placements2.json: complete donor, strict base promotion, native ELF relocation replay and final scoped production gate"
     }

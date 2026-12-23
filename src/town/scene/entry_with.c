@@ -1,6 +1,7 @@
 #include "town/scene/image_links.h"
 #include "common.h"
 #include "shared/town_scene_image.h"
+#include "modules/town_ovl_6510c0.h"
 
 extern const u8 D_80017420[];
 extern const u8 D_80017478[];
@@ -18,7 +19,7 @@ const TownStoredWord D_800173A4[279] __attribute__((aligned(4))) = {
     { .value = 0x0000000B },
     { .address = D_8001746C },
     { .address = D_800160F8 },
-    { .address = D_800160C0 },
+    { .address = apply_selected_scene_entry },
     { .address = D_80017724 },
     { .value = 0x00000000 },
     { .value = 0x1D800000 },

@@ -4,127 +4,74 @@
 #include "town/scene/object.h"
 #include "town/scene.h"
 
-typedef s32 (*TownCallback)(void *, void *, s32);
-
 /* Builds the object-set table and grouped object-select lists, then reports their counts and the CD-header count. */
 void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
 {
-    TownSpawnEntry *next_object_set;
     TownSpawnEntry *p;
-    PackedResourceEntry *cd_header_entry;
+    TownSpawnEntry *next;
     TownSpawnEntry **pp;
-    TownBuildingRecord **banks;
-    s32 bank_bits;
-    s32 group_bits;
-    s32 group_id;
-    s32 updated_flags;
-    s32 flag_bits;
-    s32 variant_index;
-    s32 record_flags;
-    TownSpawnEntry *entry_address;
-    s32 group_offset;
+    PackedResourceEntry *header;
+    s32 index;
+    s32 bank;
+    s32 group;
     s32 previous_group;
+    s32 choice;
     s32 cdhd_cnt;
-    s32 record_index;
-    TownBuildingRecord *group_data;
-    void *groups;
-    TownResidentPage *data_page;
-    TownResidentPage *list_page;
-    TownServiceTable *callbacks;
-    TownCallback report_count;
-    /* Each bank temporary holds the slot address before loading the bank. */
-    void *group_bank;
-    TownBuildingRecord *group_entry;
+    s32 flags;
+    TownBuildingRecord *building;
 
-    record_index = 0;
+    index = 0;
     p = ost_w;
-    if (records->flags != 0) {
-        data_page = (TownResidentPage *)0x80010000;
-        do {
-            flag_bits = records[record_index].flags;
-            group_bits = flag_bits >> 0x13;
-            flag_bits = flag_bits >> 0x17;
-            bank_bits = flag_bits & 1;
-            banks = data_page->scene_root->banks;
-            group_bank = (void *)(bank_bits * 4);
-            group_bank = (void *)((u32)group_bank + (u32)banks);
-            group_entry = (void *)(group_bits & 0x7E0);
-            group_bank = *(TownBuildingRecord **)group_bank;
-            group_entry = (void *)((u32)group_entry + (u32)group_bank);
-            if (group_entry->marked != 0 || bank_bits != 0) {
-                if (records[record_index].cd_header != 0) {
-                    data_page->scene_root->extra_id = record_index;
-                    variant_index = find_eligible_entry(&records[record_index], group_bits);
-                    updated_flags = (records[record_index].flags & ~0xFF) |
-                               (variant_index & 0xFF);
-                    records[record_index].flags = updated_flags;
-                    next_object_set = populate_and_dispatch_entry_records(p,
-                          records[record_index].choices[variant_index].value,
-                          updated_flags, record_index);
-                    if ((next_object_set - 1) != p) {
-                        find_masked_record_and_initialize(scene_object_image_data, &records[record_index]);
-                        records[record_index].object_record = p;
-                        p = next_object_set;
-                    }
-                } else {
-                                        records[record_index].object_record = p;
-                    p = populate_and_dispatch_entry_records(p,
-                        records[record_index].choices, 0, record_index);
+    while (records[index].flags != 0) {
+        group = (records[index].flags >> 24) & 0x3F;
+        bank = (records[index].flags >> 23) & 1;
+        building = &town_scene_root->banks[bank][group];
+        if (building->marked != 0 || bank != 0) {
+            if (records[index].cd_header != 0) {
+                town_scene_root->extra_id = index;
+                choice = find_eligible_entry(&records[index]);
+                records[index].flags = (records[index].flags & ~0xFF) | (choice & 0xFF);
+                next = populate_and_dispatch_entry_records(p, records[index].choices[choice].value, records[index].flags, index);
+                if (next - 1 != p) {
+                    find_masked_record_and_initialize(scene_object_image_data, &records[index]);
+                    records[index].object_record = p;
+                    p = next;
                 }
+            } else {
+                records[index].object_record = p;
+                p = populate_and_dispatch_entry_records(p, records[index].choices, 0, index);
             }
-            record_index += 1;
-        } while (records[record_index].flags != 0);
+        }
+        index++;
     }
 
-    callbacks = town_scene_root->services;
-    callbacks->callback_168(object_count_trace_format, object_set_count_expression_label,
-        (u32)((u8 *)p - (u8 *)ost_w) / 20);
+    town_scene_root->services->callback_168(object_count_trace_format, object_set_count_expression_label,
+        ((u8 *)p - (u8 *)ost_w) / sizeof(*p));
 
     previous_group = 0;
     pp = osel_w - 1;
-    record_index = previous_group;
-    if (records->flags != 0) {
-        list_page = (TownResidentPage *)0x80010000;
-        do {
-            record_flags = records[record_index].flags;
-            flag_bits = record_flags >> 0x18;
-            group_id = flag_bits & 0x3F;
-            if (group_id != previous_group) {
-                bank_bits = record_flags >> 0x15;
-                banks = list_page->scene_root->banks;
-                flag_bits = bank_bits & 4;
-                groups = (void *)((u32)flag_bits + (unsigned long)banks);
-                group_offset = group_id << 5;
-                groups = *(TownBuildingRecord **)groups;
-                group_data = (void *)((u32)group_offset + (unsigned long)groups);
-                pp += 1;
-                group_data->position_entry.entry_list = pp;
-                *pp = 0;
-                previous_group = group_id;
-            }
-            entry_address = records[record_index].object_record;
-            if ((entry_address != 0) &&
-                !((records[record_index].flags >> 0xF) & 1)) {
-                *pp = entry_address;
-                pp += 1;
-                *pp = 0;
-            }
-            record_index += 1;
-        } while (records[record_index].flags != 0);
+    for (index = 0; records[index].flags != 0; index++) {
+        flags = records[index].flags;
+        group = (flags >> 24) & 0x3F;
+        if (group != previous_group) {
+            bank = (flags >> 23) & 1;
+            building = &town_scene_root->banks[bank][group];
+            pp++;
+            building->position_entry.entry_list = pp;
+            *pp = 0;
+            previous_group = group;
+        }
+        if (records[index].object_record != 0 && !((records[index].flags >> 15) & 1)) {
+            *pp++ = records[index].object_record;
+            *pp = 0;
+        }
     }
 
-    town_scene_root->services->callback_168
-    (object_count_trace_format, object_select_count_expression_label, ((u32)pp - (u32)osel_w) >> 2);
+    town_scene_root->services->callback_168(object_count_trace_format, object_select_count_expression_label,
+        ((u8 *)pp - (u8 *)osel_w) / sizeof(*pp));
 
-    cd_header_entry = scene_object_image_data;
-    cdhd_cnt = 1;
-    if (cd_header_entry->descriptor != 0) {
-        do {
-            cd_header_entry++;
-            cdhd_cnt += 1;
-        } while (cd_header_entry->descriptor != 0);
+    for (cdhd_cnt = 1, header = scene_object_image_data; header->descriptor != 0; header++) {
+        cdhd_cnt++;
     }
-    report_count =
-        ((TownCallback)town_scene_root->services->callback_168);
-    report_count(object_count_trace_format, cdhd_count_label, cdhd_cnt);
+    town_scene_root->services->callback_168(object_count_trace_format, cdhd_count_label, cdhd_cnt);
 }

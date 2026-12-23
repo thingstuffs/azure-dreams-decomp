@@ -10,7 +10,7 @@ void update_noise_behavior(struct ActorRecord *body, struct ObjectPosition *posi
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum NoiseState {
-    NOISE_STATE_BIND_COPY = 0x17, /* send a copy of the sprite that can bind the target */
+    NOISE_STATE_PLAY_FLUTE = 0x17, /* send an effect sprite to the actor ahead and try to bind its magic */
 };
 
 #endif

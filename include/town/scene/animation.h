@@ -55,21 +55,6 @@ typedef struct FallingScenePanel {
     u16 flags;
 } FallingScenePanel;
 
-typedef struct FallingTimedSceneObject {
-    u8 pad_00[0x48];
-    void *unk_48;
-    u8 pad_4C[0x1C];
-    s16 state;
-    u8 pad_6A[0x2E];
-    struct TownSpawnEntry *spawn_entry; /* the entry that spawned the object, or null */
-    u8 pad_9C[0x4];
-    s16 phase;
-    u16 timer;
-    u16 flags;
-    u16 step_duration;
-    u8 pad_A8[0x4];
-    FallingSceneController *owner;
-} FallingTimedSceneObject;
 
 void run_menu_entry_animation(FallingSceneController *self);
 void raise_object_flag_when_linked_flag_2(FallingSceneLabel *label);
@@ -100,8 +85,8 @@ typedef struct BettingGame {
     /* 0x10 */ s32 odds;
     /* 0x14 */ s32 bet;
     /* 0x18 */ s16 state;
-    /* 0x1A */ u16 timer;
-    /* 0x1C */ u16 frame;
+    /* 0x1A */ s16 timer;
+    /* 0x1C */ s16 frame;
     /* 0x1E */ u16 bet_units;
     /* 0x20 */ u16 flags;
     /* 0x22 */ s16 selection;
@@ -113,7 +98,7 @@ typedef struct CollectionCenterControlBody {
     /* 0x04 */ s32 previous_x;
     /* 0x08 */ s32 previous_y;
     /* 0x0C */ u8 motion_work[0x48];
-    /* 0x54 */ u8 *motion_data;
+    /* 0x54 */ const u8 *interaction_script;
     /* 0x58 */ ObjectPosition saved_position;
     /* 0x70 */ s16 phase;
     /* 0x72 */ u16 phase_value;
@@ -125,7 +110,7 @@ typedef struct BettingPanel {
     /* 0x02 */ u8 pad_02[2];
     /* 0x04 */ BettingGame *game;
     /* 0x08 */ u8 motion_work[0x48];
-    /* 0x50 */ u8 *motion_data;
+    /* 0x50 */ const u8 *interaction_script;
     /* 0x54 */ s16 index;
 } BettingPanel;
 
@@ -137,7 +122,7 @@ typedef struct BettingScoreSprite {
 
 /* Callback entry points. */
 void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void animate_falling_timed_object(struct FallingTimedSceneObject *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void animate_falling_timed_object(struct TownObjectRecord *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void animate_rising_effect_object(RisingEffectObject *obj, struct ObjectPosition *state_in, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
@@ -149,7 +134,7 @@ typedef struct BouncingScoreBody {
     u8 work[0x15];
     u8 scene_active;
     u8 pad1E[0x32];
-    u8 *motion_data;
+    const u8 *interaction_script;
     s16 kind;
     s16 threshold;
 } BouncingScoreBody;
@@ -181,8 +166,6 @@ extern u8 town_hud_two_phase_strip_backup_second_half_alias[];
 extern u8 town_hud_image_data_third_segment_alias[];
 extern u8 collection_center_image_cycle_tiles_alias[];
 extern char gym_survival_label[16];
-struct TownCollectionLine;
-void D_80528910(struct TownCollectionLine *line);
 void D_8052BC34(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern TownRewardValues bouncing_score_pickup_reward_units;
 extern u8 scene_snowball_target_rebound_frames_a[];

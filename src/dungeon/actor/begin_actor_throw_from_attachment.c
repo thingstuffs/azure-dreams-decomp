@@ -11,6 +11,8 @@
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
 void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -30,7 +32,7 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
     body->action_phase = 0;
     body->action_callback.handler = 0;
     initial_direction = entity->target->facing;
-    entity->flags1C &= ACTOR_LIFTED_CLEAR_MASK;
+    entity->flags1C &= ~ACTOR_LIFTED;
     entity->movement_facing = initial_direction;
     body->action_timer = 2;
 
@@ -60,7 +62,7 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
             motion->z.w.i);
         travel_duration = entity->action_param + 2;
         entity->action_param = travel_duration;
-        if (target_height < 0x200) {
+        if (target_height < TERRAIN_NO_FLOOR) {
             motion->velocity_z.v = -((motion->z.w.i - target_height) << 15) / travel_duration;
         } else {
             motion->velocity_z.v = -((motion->z.w.i - entity->target->ground_height) << 15) / travel_duration;
@@ -68,6 +70,6 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
         entity->action_param -= 2;
     }
 
-    sprite->tile_x += dir_step_x[(entity->movement_facing >> 9) & 7];
-    sprite->tile_y += dir_step_y[(entity->movement_facing >> 9) & 7];
+    sprite->tile_x += dir_step_x[FACING_DIRECTION(entity->movement_facing)];
+    sprite->tile_y += dir_step_y[FACING_DIRECTION(entity->movement_facing)];
 }

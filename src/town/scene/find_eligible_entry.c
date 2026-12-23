@@ -5,7 +5,7 @@
 #include "town/scene/entry_requests.h"
 
 /* Return the first choice whose flag is clear and whose predicate returns zero. */
-s32 find_eligible_entry(TownObjectSet *set, s32 unused_group_bits)
+s32 find_eligible_entry(TownObjectSet *set)
 {
     s32 entry_index;
 

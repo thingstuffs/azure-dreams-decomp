@@ -1,7 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "engine/graphics.h"
@@ -12,7 +11,7 @@
 void select_player_motion_animation(void *entity_data, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *entity = entity_data;
 
-    if (!(entity->action_state_flags & 0xC)) {
+    if (!(entity->action_state_flags & (ACTION_NO_GRAVITY | ACTION_NO_LANDING))) {
         u8 *page;
         u8 *current_page;
 

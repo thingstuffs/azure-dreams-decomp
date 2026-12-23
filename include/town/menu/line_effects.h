@@ -4,6 +4,7 @@ struct ObjectPosition;
 struct DoorTransitionEffect;
 
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte_matrix.h"
 
@@ -46,6 +47,6 @@ typedef struct MenuLineScratch {
 
 void draw_random_colored_line(s32 end_point, void *start_point);
 /* Copies the integer halves of a 16.16 position into a vertex for the GTE projection. */
-void copy_moving_position_to_menu_point(SVECTOR *dst, struct ObjectPosition *position);
+void copy_moving_position_to_menu_point(SVECTOR *dst, Fixed1616 position[3]);
 
 #endif

@@ -23,7 +23,6 @@ struct SpriteFrameState;
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 
 
 s16 get_tile_chebyshev_distance(void *, void *);
@@ -37,10 +36,9 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "dungeon/monster/naplass.h"
 
-/* Advances the actor effect sequence, updating directional animation and its attached effect. */
-/* Animates status slot 1, processes MP and turn updates while active, and releases its linked sprite
- * before restoring movement. */
-void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state) {
+/* Naplass sleeps and gains 1 HP a turn. It wakes when the status ends, or by chance with the player near. Hit in its
+ * sleep, it wakes and attacks. */
+void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state) {
     s32 actor_flags;
     s32 action_flags;
     struct SpriteBundle **sprite_data;
@@ -71,12 +69,12 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             if (sprite_flags & SPRITE_ANIM_DONE) {
                 sprite->flags = sprite_flags & ~SPRITE_ANIM_DONE;
                 body->action_timer++;
-                if ((s16)body->action_timer & 1) {
+                if (body->action_timer & 1) {
                     play_sound_if_enabled(0x51B);
                 }
             }
         }
-        if (g_dungeon_status.flags & 0x1000)
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE)
             return;
         if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) == 0) {
             sprite->frameTable = naplass_frame_set_5;
@@ -99,19 +97,19 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             if (begin_ready_actor_directional_action(body, transform, sprite, 0) != 0) {
                 body->action_state_flags |= 0x8000;
                 if (actor_state->mp == 0) {
-                    if (g_dungeon_status.flags & 0x2008)
+                    if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))
                         return;
                     advance_actor_pending_action(body, transform, sprite, actor_state);
                     return;
                 }
                 body->tail.scratch.naplass.saved_facing = ((actor_state->movement_facing
-                    + 0x800) & 0xFFF);
+                    + ANGLE_HALF_TURN) & 0xFFF);
                 return;
             }
         }
         actor_flags = actor_state->flags14;
-        if (!(actor_flags & 0x8000)) {
-            actor_state->flags14 = (s32)(actor_flags | 0x8000);
+        if (!(actor_flags & ACTOR_ONCE_PER_TURN_DONE)) {
+            actor_state->flags14 = actor_flags | ACTOR_ONCE_PER_TURN_DONE;
             actor_state->hp_delta++;
             apply_clamped_actor_value_delta(actor_state);
         }
@@ -196,11 +194,11 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_sprite = effect_node->header.sprite;
         effect_node->body.facing = actor_state->facing;
         sprite_data = sprite->animation_resource;
-        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+        effect_sprite->scale_x = effect_sprite->scale_y = ONE;
         effect_sprite->animation_resource = sprite_data;
         effect_sprite->flags = sprite->flags;
         effect_sprite->clut = sprite->clut;
-        effect_sprite->color.word = (s32)sprite->color.word;
+        effect_sprite->color.word = sprite->color.word;
         effect_sprite->frameTable = naplass_wake_effect_direction_frames;
         select_sprite_entry(effect_sprite, naplass_wake_effect_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
         return;

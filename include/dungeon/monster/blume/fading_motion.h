@@ -11,7 +11,7 @@ typedef struct BlumeFadingMotionBody {
     u8 initial_green;
     u8 initial_blue;
     u8 pad_05[0x1F];
-    u16 ticks_left;
+    s16 ticks_left;
     u8 pad_26[0x4];
     u16 late_step;
     u16 vertical_drop_step;

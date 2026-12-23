@@ -17,7 +17,7 @@ void ease_reaction_position_with_vertical_offset(TownObjectRecord *object, Objec
     s32 y_delta;
 
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         start_reaction_move_toward_target(object);
         return;
     }

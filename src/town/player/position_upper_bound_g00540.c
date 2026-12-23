@@ -9,7 +9,7 @@
 s32 query_position_upper_bound(ObjectPosition *position) {
     LocalVec pos;
 
-    pos.x = (u32)position->x.v;
+    pos.x = position->x.v;
     pos.y = position->y.v;
     pos.z = position->z.v - position_upper_bound_z_offset;
     return max_position_minus_z(&pos, town_upper_bound_probe_samples_pointer, 4);

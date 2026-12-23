@@ -1,27 +1,13 @@
 #include "common.h"
 #include "engine/util.h"
+#include "shared/sprite_part_command.h"
 
-typedef struct S_8004DA24_dst {
-    u8 pad[8];
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 fB;
-} S_8004DA24_dst;
-
-typedef struct S_8004DA24_src {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-} S_8004DA24_src;
-
-/* Adds the first two source bytes and copies the next two into the destination when the source exists. */
-void add_byte_pair_and_copy_byte_pair(S_8004DA24_dst *destination, S_8004DA24_src *source) {
+/* Moves a part command's texture corner by the rectangle's corner and takes the rectangle's size, when there is a rectangle. */
+void add_byte_pair_and_copy_byte_pair(SpritePartTexture *destination, SpritePartTextureRect *source) {
     if (source != 0) {
-        destination->f8 += source->f0;
-        destination->f9 += source->f1;
-        destination->fA = source->f2;
-        destination->fB = source->f3;
+        destination->u0 += source->u0;
+        destination->v0 += source->v0;
+        destination->width = source->width;
+        destination->height = source->height;
     }
 }

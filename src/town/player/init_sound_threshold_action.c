@@ -12,6 +12,6 @@
 void init_sound_threshold_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(0x512);
     store_input_angle(player);
-    dispatch_selected_entry_if_nonzero(action_object_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_airborne_object_until_ground;
 }

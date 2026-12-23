@@ -9,5 +9,5 @@ u32 view_relative_angle_sector(s32 angle) {
 
     angle -= 0x500;
     angle_delta = (g_game_work.view.camera_rotation.parts.viewAngle - angle) & 0xFFF;
-    return (u32)(angle_delta / 512);
+    return angle_delta / 512;
 }

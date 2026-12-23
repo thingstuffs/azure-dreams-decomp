@@ -10,6 +10,7 @@
 #include "town/map/variant_data.h"
 #include "town/map.h"
 #include "town/shop/position_object_initialization_g01134.h"
+#include "shared/action_log_codes.h"
 
 /* Updates the runtime state from an input record and invokes its callback. */
 void change_map(struct InputRecord *map_request)
@@ -70,13 +71,13 @@ void change_map(struct InputRecord *map_request)
     }
 
     request_scene_state_with_parameters(map_request->scene_selector,
-                  (s16)(entry->x_offset +
-                        (map_request->x_offset + entry->origin_x)),
-                  (s16)(entry->y_offset +
-                        (map_request->y_offset + entry->origin_y)),
+                  entry->x_offset +
+                        (map_request->x_offset + entry->origin_x),
+                  entry->y_offset +
+                        (map_request->y_offset + entry->origin_y),
                   0, runtime_transition_flags_alias[0] ^ 1);
 
-    GAME_STATE->log.head.flags &= 0xFFFD;
+    GAME_STATE->log.head.flags &= ~LOG_RESTORE;
     check_result = has_active_script_handler(&runtime_script_state);
     if (check_result != 0) {
         map_change_pending[0] = 1;

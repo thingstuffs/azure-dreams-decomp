@@ -17,7 +17,7 @@ void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteF
         }
         entity->action_callback.handler = update_beldo_turn_action;
     }
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         entity->height_offset.parts.high = -0x20;
     }
 }

@@ -11,20 +11,23 @@
 #include "dungeon/data.h"
 
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
+#include "dungeon/player/state.h"
+#include "shared/direction.h"
+#include "shared/item_ids.h"
 
 
 
 /* Moves an eligible item from a nearby slot or target into the shared item slot. */
 DungeonItemEntry *move_eligible_item(SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 direction = ((u16)actor->facing >> 9) & 7;
+    s32 direction = FACING_DIRECTION(actor->facing);
     s16 ground_index;
     ActorRecord *target;
     DungeonItemEntry *item;
     s32 count;
     s32 i;
 
-    ground_index = find_floor_item_at_world_position((s16)(sprite->tile_x + dir_step_x[direction]),
-                                                     (s16)(sprite->tile_y + dir_step_y[direction]),
+    ground_index = find_floor_item_at_world_position(sprite->tile_x + dir_step_x[direction],
+                                                     sprite->tile_y + dir_step_y[direction],
                                                      actor->ground_height);
     if (ground_index >= 0) {
         *(s32 *)picket_slot_d_item_result = *(s32 *)&dungeon_ground_items[ground_index];
@@ -46,7 +49,7 @@ DungeonItemEntry *move_eligible_item(SpriteFrameState *sprite, ActorRecord *acto
                 return 0;
             }
             count = (s16)((generate_random_value() & 0xFFFF) % (s16)count);
-            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == 0x13) {
+            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == ITEM_KIND_FAMILIAR) {
                 return 0;
             }
             if (GAME_STATE->items[count].flags & 0x20) {

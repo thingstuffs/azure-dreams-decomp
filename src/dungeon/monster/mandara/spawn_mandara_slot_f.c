@@ -19,6 +19,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 
 
@@ -27,7 +28,7 @@
 /* Creates a dungeon actor and initializes its parts, flags, and image regions. */
 /* Creates Mandara with frames at mandara_slot_f_direction_frames, copies its palette row and four strips, and attempts tile
  * placement. */
-void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16 part_a_value)
+void *create_mandara_actor_with_parts(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *work;
     ObjectNodeHeader *obj;
@@ -39,9 +40,7 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
     s32 primary_flags;
     s32 secondary_flags;
     u32 entry_index;
-    s32 entry_count;
     u16 actor_value;
-    s32 twice_index;
     RECT rect;
     SpritePartCommand *entry;
     ObjectPosition *pin_part_a;
@@ -51,21 +50,21 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
     object_type = 0x112;
     list_head = &scene_object_list_anchor.next;
     obj = allocate_list_node(object_type, list_head);
-    saved_flags = (s16)spawn_flags;
+    saved_flags = spawn_flags;
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_8016AB40;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_MANDARA;
         register_node(obj, project_sprite_chain);
 
         pin_part_a = obj->position;
-        pin_part_a->z.w.i = part_a_value;
+        pin_part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = pos_y;
+        part_b->tile_y = tile_y;
         pin_actor = work;
         part_b->frameTable = mandara_slot_f_direction_frames;
-        part_b->tile_x = pos_x;
+        part_b->tile_x = tile_x;
 
         if (kind == 1) {
             primary_flags = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -78,7 +77,7 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
         } else {
             s32 non_kind_mask;
             non_kind_mask = -4;
-            if ((s16)(spawn_flags = (s16)(spawn_flags & non_kind_mask)) == 0) {
+            if ((spawn_flags = (s16)(spawn_flags & non_kind_mask)) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
@@ -102,20 +101,16 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
 
         entry = part_b->source;
         while (1) {
-            twice_index = entry_index << 1;
-            if (!(entry->flags & 0x20)) {
+            if (!(entry[entry_index].flags & 0x20)) {
+                rect.y = ((SpritePartCommand *)part_b->source)[entry_index].clut >> 6;
                 break;
             }
-            entry++;
-            entry_index += 1;
+            entry_index++;
         }
-
-        entry_count = ((SpritePartCommand *)((u8 *)part_b->source + ((twice_index + entry_index) * 4)))->clut >> 6;
         rect.x = 0;
-        rect.y = entry_count;
         rect.w = 0x100;
         rect.h = 1;
-        MoveImage(&rect, 0, entry_count - 1);
+        MoveImage(&rect, 0, rect.y - 1);
 
         rect.w = 0x10;
         rect.x = 0x30;

@@ -23,7 +23,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
     s32 (*handler)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *);
 
     if (action->kind == ITEM_KIND_EGG) {
-        if ((s16)dispatch_mode != 0x15) {
+        if (dispatch_mode != 0x15) {
             /* The egg effect copies the entry as one word.
              * Retail returns the effect's node address from this path (the call's result is still in the
              * return register), so callers that test the result with >= 0 read it as failure. */
@@ -49,7 +49,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
     if (handler_tag != 0) {
         bank_selector_no_op(handler_tag - 1);
     }
-    if ((s16)dispatch_mode != 0x15) {
+    if (dispatch_mode != 0x15) {
         if (selected_item_record_alias.secondary_item == NULL) {
             result = get_item_slot_number(action);
             if (result != 0x15) {
@@ -61,10 +61,10 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
             }
         }
     }
-    if ((s16)dispatch_mode == 0x15) {
+    if (dispatch_mode == 0x15) {
         process_unflagged_linked_entries_alt(dungeon_actor_ring_anchor->next_actor_header);
         process_unflagged_linked_entries(dungeon_actor_ring_anchor->next_actor_header);
-        g_dungeon_status.flags |= 0x812;
+        g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
     }
     return handler(actor, action, dispatch_mode, handler_param);
 }

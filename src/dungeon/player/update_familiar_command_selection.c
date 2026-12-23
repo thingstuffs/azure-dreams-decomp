@@ -24,11 +24,13 @@ struct ObjectPosition;
 
 
 #include "dungeon/menu_cache_linked_actor.h"
-#include "dungeon/player/menu_action_data.h"
+#include "dungeon/menu_cache_party_menu.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/pad_state.h"
-extern M2C_UNK D_80023C58;
+#include "dungeon/effect/camera_follow.h"
+#include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 extern char D_80088904[];
 
 
@@ -77,10 +79,10 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
     /* fallthrough */
     case FAMILIAR_COMMAND_INPUT:
         selection_result = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->facing);
-        selection_code = (s16) selection_result;
+        selection_code = selection_result;
         if (selection_code != 0xFFF) {
             player->selected_familiar->facing = selection_result;
-            append_packed_action_record(actor, 0x70, player->selected_familiar == player->actor.tail.player.familiars[1],
+            append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[1],
                 (selection_result << 0x10 >> 0x19) & 7);
         }
         if (player->familiar_command_from_menu == 0) {
@@ -98,7 +100,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         enqueue_script_message_command();
                     }
                     player->wait_object = NULL;
-                    begin_familiar_deployment_change(&player->actor, position, sprite, action_id, (s32) action_arg);
+                    begin_familiar_deployment_change(&player->actor, position, sprite, action_id, action_arg);
                     tail_flags = dungeon_floor_flags;
 
                     player->selected_familiar = NULL;
@@ -108,12 +110,12 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
             } else {
                 if (selection_data != NULL) {
                     if (dungeon_state->pressed_buttons & PAD_TRIANGLE) {
-                        select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, 8,
+                        select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, CAMERA_FOLLOW_FRAMES,
                             *camera_depth_target);
                         slot_index = player->selected_familiar != player->actor.tail.player.familiars[0];
                         actor->action_param = slot_index;
-                        dungeon_menu_action_state.argument = (s32) slot_index;
-                        begin_player_menu_action(&player->actor, position, sprite, &familiar_menu_action_data);
+                        dungeon_menu_action_state.argument = slot_index;
+                        begin_player_menu_action(&player->actor, position, sprite, create_linked_actor_submenu);
                         selected_item_record_alias.item = 0;
                         player->wait_object = NULL;
                         player->selected_familiar = NULL;
@@ -123,8 +125,8 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                     if (dungeon_state->pressed_buttons & PAD_CIRCLE) {
                         slot_index = player->selected_familiar != player->actor.tail.player.familiars[0];
                         actor->action_param = slot_index;
-                        dungeon_menu_action_state.argument = (s32) slot_index;
-                        begin_player_menu_action(&player->actor, position, sprite, &D_80023C58);
+                        dungeon_menu_action_state.argument = slot_index;
+                        begin_player_menu_action(&player->actor, position, sprite, open_party_submenu);
                         selected_item_record_alias.item = 0;
                         player->wait_object = NULL;
                         player->selected_familiar = NULL;
@@ -132,12 +134,12 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         return;
                     }
                     if (dungeon_state->pressed_buttons & PAD_CROSS) {
-                        select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, 8,
+                        select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, CAMERA_FOLLOW_FRAMES,
                             *camera_depth_target);
                         slot_index = player->selected_familiar != player->actor.tail.player.familiars[0];
                         actor->action_param = slot_index;
-                        dungeon_menu_action_state.argument = (s32) slot_index;
-                        begin_player_menu_action(&player->actor, position, sprite, D_8004F5F4);
+                        dungeon_menu_action_state.argument = slot_index;
+                        begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
                         selected_item_record_alias.item = 0;
                         player->wait_object = NULL;
                         player->selected_familiar = NULL;
@@ -179,11 +181,11 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                 PlayerActionHandler callback;
 
                 if (dungeon_state->pressed_buttons & PAD_CIRCLE) {
-                    play_sound_if_enabled(0x515);
+                    play_sound_if_enabled(AUDIO_CANCEL);
                     selection = player->selected_familiar;
                     selection->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 } else {
-                    play_sound_if_enabled(0x503);
+                    play_sound_if_enabled(AUDIO_MENU_CONFIRM);
                 }
                 player->selected_familiar = NULL;
                 enqueue_script_message_command();

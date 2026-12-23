@@ -9,7 +9,6 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "engine/graphics.h"
 
-typedef struct S_80045C34 S_80045C34;
 
 /* Spawns an effect near the source with randomized position and sprite scale. */
 void create_jittered_landing_spark(ObjectNodeHeader *source)
@@ -48,7 +47,7 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
         sprite = effect->sprite;
         sprite->flags =
             (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
-        scale = 0x1000 / (s32)(func_80167088(5) + 6);
+        scale = ONE / (func_80167088(5) + 6);
         sprite->color.c.r = 0xFF;
         sprite->color.c.g = sprite->color.c.b = 0x20;
         sprite->scale_x = sprite->scale_y = scale;

@@ -9,9 +9,7 @@ struct ActorRecord;
 #include "sdk/libgte.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
 #include "dungeon/data.h"
-extern u8 D_80026484[];
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
-extern s32 func_8003DF74(void *, void *, void *, s32);
 #include "engine/node/registration.h"
 #include "dungeon/effect/travel_callbacks_api.h"
 #include "dungeon/effect/screen.h"

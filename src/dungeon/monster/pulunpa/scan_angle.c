@@ -2,13 +2,11 @@
 /* Pulunpa target scanning and nearby directional action selection. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item.h"
@@ -29,55 +27,43 @@ static __inline__ s16 scan_angle(s32 direction)
 
 /* Selects a neighboring target and starts an action when the reference entity is nearby. */
 s32 select_nearby_target_and_start_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 distance;
-    s32 neighbor_flags;
-    s32 direction;
-    u16 reference_found;
-    s32 result;
+    ActorRecord *target = NULL;
+    u16 player_near = 0;
+    u16 rounding_flag;
     ActorRecord *neighbor;
-    SpriteFrameState *target_pos;
-    ActorRecord *target;
+    SpriteFrameState *target_sprite;
+    s32 direction;
 
-    target = NULL;
-    actor->movement_queue_state &= 0x7F;
-    reference_found = (s32) target;
-    if ((g_dungeon_status.flags & 0x2008) || (has_pending_actor_or_turn_action(actor) != 0)) {
-        result = -1;
-        return result;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) || (has_pending_actor_or_turn_action(actor) != 0)) {
+        return -1;
     }
     for (direction = 0; direction < 8; direction++) {
-    neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-        scan_angle(direction));
-    if (neighbor != NULL) {
-        if (neighbor == dungeon_actor_ring_anchor) {
-            reference_found = 1;
-        } else {
-            neighbor_flags = neighbor->flags14;
-            if (neighbor_flags & ACTOR_PARTY_MEMBER) {
-                if (!(neighbor_flags & ACTOR_STAND_IN)) {
+        neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, scan_angle(direction));
+        if (neighbor != NULL) {
+            if (neighbor == dungeon_actor_ring_anchor) {
+                player_near = 1;
+            } else if (neighbor->flags14 & ACTOR_PARTY_MEMBER) {
+                if (!(neighbor->flags14 & ACTOR_STAND_IN)) {
                     target = neighbor;
                 }
             }
         }
     }
-    }
-    if ((target != NULL) && (reference_found & 0xFFFF)) {
+    if (target != NULL && player_near) {
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->target = target;
         update_actor_status_and_mp(target);
         body->action_id = PULUNPA_STATE_REPLACE_FAMILIAR;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        target_pos = NODE_HEADER(actor->target)->sprite;
-        actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-            sprite->tile_y, target_pos->tile_x,
-            target_pos->tile_y, &distance);
+        target_sprite = NODE_HEADER(actor->target)->sprite;
+        actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+            target_sprite->tile_x, target_sprite->tile_y, &rounding_flag);
         sprite->frameTable = pulunpa_target_facing_frames;
         select_sprite_entry(sprite, pulunpa_target_facing_frames[VIEW_DIRECTION(actor->facing)], 0);
         display_actor_message(actor);
-        result = 1;
-        return result;
+        return 1;
     }
-    result = 0;
-    return result;
+    return 0;
 }

@@ -5,12 +5,13 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/actor_action.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/picket.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 /* Update directional motion, then settle the entity at its grid position. */
@@ -21,7 +22,7 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 velocity_x;
     s32 tracked_entity;
     s16 *directions_x;
-    s32 ticks_left;
+    s16 ticks_left;
     s32 phase;
     u16 duration;
     s32 target_x;
@@ -30,7 +31,7 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 current_y;
 
     ticks_left = (u16)body->action_timer - 1;
-    direction = (entity->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(entity->movement_facing);
     phase = body->action_phase;
     body->action_timer = ticks_left;
     switch (phase) {
@@ -82,12 +83,12 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         return;
     case ACTOR_RECOIL_SETTLE:
-        if ((s16)ticks_left != 0) {
+        if (ticks_left != 0) {
             target_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = (target_x - current_x) << 0x10 >> 1;
             target_y = sprite->tile_y << 6;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (target_y - current_y) << 0x10 >> 1;
 
             if (body->action_timer > 0) {
@@ -98,9 +99,9 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
+        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = update_picket_behavior;
         break;

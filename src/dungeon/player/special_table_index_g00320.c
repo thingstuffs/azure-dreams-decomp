@@ -3,7 +3,7 @@
 #include "dungeon/player.h"
 
 /* Returns the index of a matching table entry address, or -1. */
-s32 find_item_slot_index(DungeonItemEntry *item) {
+s16 find_item_slot_index(DungeonItemEntry *item) {
     s32 entry_index = 0x13;
 
     do {
@@ -11,7 +11,7 @@ s32 find_item_slot_index(DungeonItemEntry *item) {
             entry_index -= 1;
             continue;
         }
-        return (s16)entry_index;
+        return entry_index;
     } while (entry_index >= 0);
     return -1;
 }
@@ -23,10 +23,10 @@ s32 find_item_slot_index(DungeonItemEntry *item) {
 s16 get_item_slot_number(DungeonItemEntry *item) {
     s32 lookupIndex;
 
-    lookupIndex = (s16)find_item_slot_index(item);
+    lookupIndex = find_item_slot_index(item);
     if (lookupIndex >= 0) {
         lookupIndex++;
-        return (s16)lookupIndex;
+        return lookupIndex;
     }
     if (item == &held_item_record) {
         return 0x15;

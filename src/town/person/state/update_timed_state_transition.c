@@ -11,7 +11,7 @@ void update_timed_state_transition(TownObjectRecord *object) {
         object->state_callback = move_person_toward_sample;
     }
     object->timer--;
-    if ((s16) object->timer < 0) {
+    if (object->timer < 0) {
         object->state_callback = update_person_coordinates;
         object->timer = 150;
         return;

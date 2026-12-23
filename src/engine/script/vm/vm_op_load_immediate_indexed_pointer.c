@@ -22,11 +22,11 @@ void script_load_indirect(MessageWindow *window) {
     window->cursor = address_bytes;
     table_offset <<= 2;
 
-    table_addr = (s32)cursor[1] + ((u32)address_bytes[1] << 8)
-    + ((u32)address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
+    table_addr = cursor[1] + (address_bytes[1] << 8)
+    + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
     window->cursor = cursor + 5;
-    table_entry = (u8 *)(table_addr + table_offset);
+    table_entry = script_address_from_word(table_addr + table_offset);
 
-    value = (void *)read_script_address(table_entry);
+    value = (s32 *)read_script_address(table_entry);
     window->controller->variables[dst_index] = *value;
 }

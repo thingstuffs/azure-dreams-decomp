@@ -14,7 +14,7 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
 
     sprite->source = effect->source_sprite->source;
     sprite->flags =
-        effect->source_sprite->flags | 0xC;
+        effect->source_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
     if (effect->fade_in_done == 0) {
         trail_length = effect->delay;

@@ -18,7 +18,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     state = &menu->tables;
     flags = menu->unk_50;
     current = state->vectors[1].position.rotation_y;
-    target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks + (flags & 2));
+    target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks.row_rotations + (flags & 2));
     delta = target - current;
 
     if (delta < 0) {
@@ -59,16 +59,14 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
 void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
 {
     s32 coord;
-    s32 next_index;
     s32 delta_x;
     s32 delta_y;
-    s32 current_index;
     s32 biased_dx;
     s32 biased_dy;
     s32 target_y;
     s32 index;
-    s32 target_x;
-    u8 *positions;
+    s16 target_x;
+    UnsignedPair16 *positions;
     MenuDisplayNode *holder;
     MenuDisplayBlock *position;
     UnsignedPair16 *target;
@@ -76,12 +74,12 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
     positions = menu_cursor_target_positions;
     index = menu->unk_50;
     holder = menu->tables.nodes;
-    target = (index * 4) + positions;
+    target = &positions[index];
     target_x = target->x;
     target_y = target->y;
     position = holder->block;
     menu->unk_58 = 0;
-    delta_x = (s16)target_x - position->fields.x;
+    delta_x = target_x - position->fields.x;
     if (delta_x != 0) {
         menu->unk_58 = 1;
         coord = position->fields.x;
@@ -99,12 +97,10 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
     if (menu->unk_58 != 0) {
         return;
     }
-    current_index = menu->unk_50;
-    next_index = menu->unk_54;
-    if (current_index == next_index) {
+    if (menu->unk_50 == menu->unk_54) {
         return;
     }
-    if ((next_index ^ current_index) & 2) {
+    if ((menu->unk_54 ^ menu->unk_50) & 2) {
         SD_Call(AUDIO_CURSOR_SLIDE);
     }
     menu->unk_50 = menu->unk_54;
@@ -159,7 +155,7 @@ void update_dungeon_menu_object(DungeonMenuSetupBody *menu) {
     FinalFunc final_callback;
 
     for (slot = 1; slot < 8; slot++) {
-        dungeon_menu_slot_callbacks[slot](menu, &menu->tables.nodes[slot]);
+        dungeon_menu_slot_callbacks.slot_updates[slot - 1](menu, &menu->tables.nodes[slot]);
     }
     slide_menu_cursor_to_index(menu);
     final_callback = menu->final_callback;

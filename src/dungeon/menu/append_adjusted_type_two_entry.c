@@ -8,7 +8,7 @@
 
 
 // Append a single-dot tile at the offset map position with the given color and submit it.
-void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, void *submissionTarget)
+void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submissionTarget)
 {
     s32 maskedY = y & 0xFFFF;
     s32 adjustedY = maskedY + 0xC0;

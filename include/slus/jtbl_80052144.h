@@ -7,12 +7,6 @@
 
 struct ObjectNodeHeader;
 
-typedef struct Shared83160 {
-    u8 pad00[0x10];
-    s32 flags10;
-} Shared83160;
-
-extern Shared83160 D_80083160;
 
 extern s32 D_800814A0;
 

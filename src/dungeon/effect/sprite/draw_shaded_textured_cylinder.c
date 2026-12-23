@@ -75,7 +75,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         prim->g3 = brightness;
         prim->b3 = brightness;
 
-        angle_offset = (s16)segment * 0x100;
+        angle_offset = segment * 0x100;
         raw_angle = angle_offset + rotation;
         prim->v2 = 0xBF;
         prim->v3 = 0xBF;
@@ -87,7 +87,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         scratch->vertices[0].vx = scratch->vertices[2].vx;
 
         scratch->vertices[3].vx = center->x +
-            ((rsin((((((s16)segment + 1) % 16) * 0x100 + rotation) % 0x1000)) >> 4) * radius >> 8);
+            ((rsin((((segment + 1) % 16) * 0x100 + rotation) % 0x1000) >> 4) * radius >> 8);
         scratch->vertices[1].vx = scratch->vertices[3].vx;
 
         scratch->vertices[2].vy = center->y +
@@ -95,7 +95,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         scratch->vertices[0].vy = scratch->vertices[2].vy;
 
         scratch->vertices[3].vy = center->y +
-            ((rcos((((((s16)segment + 1) % 16) * 0x100 + rotation) % 0x1000)) >> 4) * radius >> 8);
+            ((rcos((((segment + 1) % 16) * 0x100 + rotation) % 0x1000) >> 4) * radius >> 8);
         scratch->vertices[1].vy = scratch->vertices[3].vy;
 
         scratch->ot_index = RotAverage4(

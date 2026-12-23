@@ -26,18 +26,28 @@ typedef struct ItemMenuTransition ItemMenuDelayState;
 
 /* Signed flag word at +0x1C of the shop record. */
 
-/* Second 16-byte record of one item-menu display part (rebuild_pointer_pool bank B).
- * Word +0 is the part's packed colour word (update_item_menu_selection stores item_menu_page_indicator_flash_color there and
- * fade_color_to_gray eases it toward grey); x/y are the part's screen offsets. */
-typedef struct ItemMenuPartPosition {
+/* Sixteen-byte display block copied from display_block_defaults. A menu head and each of its parts
+ * (rebuild_pointer_pool bank B) own one: update_item_menu_selection stores item_menu_page_indicator_flash_color
+ * in the colour word and fade_color_to_gray eases it toward grey; x and y are screen offsets. */
+typedef struct ItemMenuDisplayBlock {
     SpriteColor color; /* packed red/green/blue/code word */
-    unsigned char pad_04[0x4];
+    short scale_x;
+    short ramp; /* 0..0x1000 opening ramp written by advance_item_menu_open_ramp; handler objects start at 0x1000 */
     short x; /* horizontal screen offset */
     short y; /* vertical screen offset */
-    short depth; /* third coordinate stored by initialize_positioned_display_templates */
+    short depth;
     unsigned char type; /* release_monster_status_entries dispatches removal on this byte */
-    unsigned char mode; /* the positioned template starts in mode 4 */
-} ItemMenuPartPosition;
+    unsigned char mode; /* the initializers start it at 4 */
+} ItemMenuDisplayBlock;
+typedef ItemMenuDisplayBlock ItemMenuPartPosition;
+
+/* UNION: configure_storage_display_blocks copies the default block in as words and then links the same block
+ * as the display record its sprite draws. */
+typedef union StorageDisplayBlock {
+    int words[4];
+    ItemMenuDisplayBlock display;
+    SpriteColor color; /* The fade steps update the first display word by channel. */
+} StorageDisplayBlock;
 
 /* Item menu heads and parts use the same three-word display vector.
  * draw_tinted_node_sprites takes the first three halfwords as rotation
@@ -90,19 +100,6 @@ typedef struct ItemMenuStateNode {
     ItemMenuState state;
 } ItemMenuStateNode;
 
-/* 16-byte display block copied from display_block_defaults; initialize_item_menu_linked_blocks then
- * sets x/y to -60, depth to 0x200 and mode to 4. */
-typedef struct ItemMenuDisplayBlock {
-    int packed_color;
-    short scale_x;
-    short ramp; /* 0..0x1000 opening ramp written by advance_item_menu_open_ramp; handler objects start at 0x1000 */
-    short x;
-    short y;
-    short depth;
-    unsigned char unk_0E;
-    unsigned char mode;
-} ItemMenuDisplayBlock;
-
 /* Link block the item-menu object's node addresses as its sprite part (node->sprite); it points at
  * the object's display block and display position (initialize_item_menu_linked_blocks). */
 typedef struct ItemMenuDisplayLinks {
@@ -122,7 +119,7 @@ typedef struct ItemMenuObject {
     /* 0x18 */ ItemMenuStateNode *owner; /* owning menu node */
     /* 0x1C */ FrameState cursor; /* selection cursor colour stream */
     /* 0x28 */ PanelRectangleCommands panel; /* two-colour panel packet (initialize_item_menu_panel_rectangle) */
-    /* 0x70 */ ItemMenuDisplayBlock display;
+    /* 0x70 */ StorageDisplayBlock display;
     /* 0x80 */ ItemMenuDisplayPosition display_position;
     /* 0x8C */ ItemMenuDisplayPosition part_vector; /* shared by all parts (ItemMenuPart.vector) */
     /* 0x98 */ ItemMenuDisplayLinks links; /* node->sprite */

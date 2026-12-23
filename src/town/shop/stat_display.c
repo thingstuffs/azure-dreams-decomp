@@ -9,35 +9,22 @@
 /* Builds a formatted marker string for the object's value, including an odd remainder. */
 void *format_gauge_text(void *output, void *stats)
 {
-    u32 value;
-    s32 pair_test;
-    s16 count;
-    u32 marker_page;
+    s16 fill;
     u8 format_buf[64];
-    s32 pair_count;
-    s32 pair_index;
+    s32 i;
     Text5 *prefix = output;
 
     *prefix = stat_gauge_text_prefix;
-    strcat(output, func_8004E634(1, format_buf));
-    value = calc_gauge_fill(stats);
-    count = value;
-    pair_test = (s16)value / 2;
-    pair_index = 0;
-    if (pair_test > 0) {
-        marker_page = 0x80090000;
-        pair_count = pair_test;
-        do {
-            strcat(output, (void *)(marker_page - 0x6D1C));
-            pair_index++;
-        } while (pair_index < pair_count);
+    strcat(output, uint_to_dec_str(1, format_buf));
+    fill = calc_gauge_fill(stats);
+    for (i = 0; i < fill / 2; i++) {
+        strcat(output, stat_gauge_full_unit_marker);
     }
-    value = count & 1;
-    if (value) {
+    if (fill & 1) {
         strcat(output, stat_gauge_half_unit_marker);
     }
     strcat(output, stat_gauge_text_suffix);
-    strcat(output, func_8004E634(0, format_buf));
+    strcat(output, uint_to_dec_str(0, format_buf));
     return output;
 }
 
@@ -66,29 +53,29 @@ void *format_compared_stat_pairs(void *text, ActorRecord *actor) {
     first_indicator = compare_values_to_display_code(actor->base_attack, actor->current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);
-        strcat(text, func_8004E634(first_indicator, format_buf));
+        strcat(text, uint_to_dec_str(first_indicator, format_buf));
     }
     strcat(text, compared_attack_value_prefix);
-    func_8004E5A0(actor->current_attack, 3, format_buf);
+    format_int_space_padded(actor->current_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
-    strcat(text, func_8004E634(0, format_buf));
+    strcat(text, uint_to_dec_str(0, format_buf));
     strcat(text, attack_defense_value_separator);
     second_indicator = compare_values_to_display_code(actor->base_defense, actor->current_defense);
     if (second_indicator != 0) {
         strcat(text, stat_text_format_separator);
-        strcat(text, func_8004E634(second_indicator, format_buf));
+        strcat(text, uint_to_dec_str(second_indicator, format_buf));
     }
-    func_8004E5A0(actor->current_defense, 3, format_buf);
+    format_int_space_padded(actor->current_defense, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
-    strcat(text, func_8004E634(0, format_buf));
+    strcat(text, uint_to_dec_str(0, format_buf));
     strcat(text, stat_text_newline);
     strcat(text, &stat_value_default_prefix_text);
-    func_8004E5A0(actor->base_attack, 3, format_buf);
+    format_int_space_padded(actor->base_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, attack_defense_value_separator);
-    func_8004E5A0(actor->base_defense, 3, format_buf);
+    format_int_space_padded(actor->base_defense, 3, format_buf);
     strcat(text, format_buf);
     return text;
 }
@@ -100,17 +87,17 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
 
     memcpy(text, level_line_indent, 5);
 
-    func_8004E5A0(actor->level, 2, digits);
+    format_int_space_padded(actor->level, 2, digits);
     remap_flagged_string_bytes(digits);
     strcat(text, digits);
     strcat(text, level_line_break_text);
     strcat(text, hp_label_text);
 
-    func_8004E5A0(actor->hp, 3, digits);
+    format_int_space_padded(actor->hp, 3, digits);
     strcat(text, digits);
     strcat(text, stat_pair_separator);
 
-    func_8004E5A0(actor->max_hp, 3, digits);
+    format_int_space_padded(actor->max_hp, 3, digits);
     strcat(text, digits);
 
     set_storage_entry_text(panels[4], text, 0, 0x6C, 0x98);
@@ -154,7 +141,7 @@ u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
     value = item->amount;
     if (value != 0) {
         text[0] = value > 0 ? 0x6B : 0x6C;
-        func_8004E5A0(item->amount >= 0 ? item->amount : -item->amount,
+        format_int_space_padded(item->amount >= 0 ? item->amount : -item->amount,
                       2, text + 1);
         remap_flagged_string_bytes(text);
     }

@@ -24,11 +24,11 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
     angle = actor->origin_y; actor->origin_y -= 0x40;
     actor->heading = angle - 0x440;
 
-    position->x.w.i = ((u16)actor->origin_x) +
+    position->x.w.i = actor->origin_x +
         rsin(actor->origin_y) / (0x1000 / actor->origin_x);
-    position->y.w.i = (u16)actor->origin_y +
+    position->y.w.i = actor->origin_y +
         rcos(actor->origin_y) / (0x1000 / actor->origin_x) -
-        ((u16)actor->origin_x);
+        actor->origin_x;
 
     adjustment = get_box_overlap_axis(&actor->collider.head, &town_actor_control.collider);
     if (adjustment != 0) {
@@ -45,7 +45,7 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
     }
 
     actor->timer--;
-    if ((s16)actor->timer <= 0) {
+    if (actor->timer <= 0) {
         start_random_wait_select_setup(actor, position, sprite);
     }
 }

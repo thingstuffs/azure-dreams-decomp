@@ -5,6 +5,7 @@
 #include "town/scene/object.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/motion.h"
 
 
 
@@ -14,15 +15,15 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
     ObjectNodeHeader *object;
     void *resource_word;
 
-    object = func_800373DC(0x136);
+    object = allocate_flagged_object_node_800373DC(0x136);
     if (object != NULL) {
-        object->update_callback = D_8052F210;
-        func_8003BC18(object, score_sprite_draw_callback_address);
+        object->update_callback = update_motion_and_brightness;
+        register_node_8003BC18(object, score_sprite_draw_callback_address);
         render_data = object->sprite;
         object->position->x.v = x;
         object->position->y.v = y;
         object->position->z.v = z;
-        render_data->scale_x = render_data->scale_y = 0x1000;
+        render_data->scale_x = render_data->scale_y = ONE;
         render_data->frame_entry = colored_object_sprite_frames;
         resource_word = colored_object_sprite_frames_source_alias[0];
         render_data->frame_index = 0;
@@ -32,7 +33,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
         if (color == 0x808080) {
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         } else if (color == 0xF0F0F0) {
-            render_data->tpage_abr = 0x60;
+            render_data->tpage_abr = BLEND_ADD_QUARTER;
             object->position->velocity_z.v = -0x100000;
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         }

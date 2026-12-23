@@ -99,7 +99,7 @@ void poll_item_action_notice(CachedItemActionMenu *menu)
     }
 }
 
-ObjectNodeHeader *create_cached_elevator_notice(void)
+ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument)
 {
     DungeonItemEntry *item = get_selected_item_data();
     ObjectNodeHeader *node = allocate_flagged_object_node(0);

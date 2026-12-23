@@ -10,6 +10,7 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Fades the actor to black, then triggers an effect and marks it for removal. */
 void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor)
@@ -52,9 +53,9 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     actor_status = current_actor->flags1C;
     effect_x = visual->tile_x;
     effect_y = visual->tile_y;
-    effect_size = 0x3000;
+    effect_size = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor_status & ACTOR_PLAYER_SIDE) {
-        effect_size = 0x300;
+        effect_size = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_size);
     actor_flags = current_actor->flags14;

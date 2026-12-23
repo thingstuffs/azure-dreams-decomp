@@ -48,7 +48,7 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
         aux_value = (u32)object->position;
         ((ObjectPosition *)aux_value)->y.w.i = value;
 
-        aux_value = 0x60;
+        aux_value = BLEND_ADD_QUARTER;
         primitive->tpage_abr = aux_value;
         primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 

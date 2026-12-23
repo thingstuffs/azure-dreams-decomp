@@ -31,7 +31,7 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
             return 0;
         case 1:
             saved_actor->movement_queue_state =
-                    saved_actor->movement_queue_state & 0x7F;
+                    saved_actor->movement_queue_state & PATH_LENGTH_MASK;
             if (has_pending_dungeon_activity(saved_actor) != 0) {
                 saved_actor->action_flags =
                     (saved_actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
@@ -40,8 +40,8 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
         /* fallthrough */
         default:
             saved_actor->movement_queue_state =
-                    saved_actor->movement_queue_state & 0x7F;
-            if ((g_dungeon_status.flags & 8) == 0) {
+                    saved_actor->movement_queue_state & PATH_LENGTH_MASK;
+            if ((g_dungeon_status.flags & TURN_PLAYER_STEP) == 0) {
                 call_result = 1;
                 break;
             }

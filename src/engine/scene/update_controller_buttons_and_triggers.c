@@ -2,10 +2,9 @@
 #include "shared/game_work.h"
 #include "shared/pad_state.h"
 
-/* D_80083160: shared state table (own view here). field_8 (cur reading) is
- * accessed directly on the base struct; a separate history view starting
- * at the SAME offset+8 holds cur again at +0 (unused via this view), the
- * previous reading (old, +4) and the trg mask (+8). */
+/* The held buttons are read and written as g_game_work.buttons; the history view that
+ * starts at the same member holds the previous reading (old) and the newly pressed
+ * buttons (trg). */
 
 
 #include "engine/scene.h"

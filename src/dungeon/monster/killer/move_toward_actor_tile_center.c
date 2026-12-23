@@ -18,6 +18,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 struct SpriteFrameState;
 
@@ -37,8 +38,8 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         sprite->frameTable = killer_hop_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & 7], 0);
-        body->action_state_flags |= 8;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.halves.low = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -52,10 +53,10 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             s32 y_origin;
 
             target_x = sprite->tile_x << 6;
-            x_origin = motion->x.w.i - 0x20;
+            x_origin = motion->x.w.i - TILE_SIZE / 2;
             x_velocity = ((target_x - x_origin) << 16) /
                          body->action_data.halves.low;
-            y_origin = motion->y.w.i - 0x20;
+            y_origin = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
                          body->action_data.halves.low;
@@ -64,7 +65,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         body->height_offset.value += body->action_work.height;
         body->action_data.halves.low--;
         if (body->action_data.halves.low < 0) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -74,7 +75,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         if ((entity->flags1C & ACTOR_GROUNDED) == 0) {
             break;
         }
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = killer_landing_direction_frames;

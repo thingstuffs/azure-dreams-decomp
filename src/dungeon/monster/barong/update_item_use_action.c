@@ -14,7 +14,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 
 #include "dungeon/monster/barong.h"
@@ -24,6 +23,7 @@
 #include "dungeon/monster/barong_frames.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates an item-use action, its animation, and its particle effects. */
 /* Starts a targeted spell, emits randomly colored particles during its animation, then restores movement
@@ -86,7 +86,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (*item_slot != 0) {
             u8 *animations;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (is_special != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -153,8 +153,8 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
         body->action_timer--;
-        if ((s16)body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            body->action_state_flags |= 0x80;
+        if (body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0xF;
@@ -174,7 +174,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
 
         particle_count = 0;
-        particle_update = D_80171030;
+        particle_update = tick_effect_scale_ramp;
         low_color = 0x20;
         high_color = 0xE0;
         for (; particle_count < 1; particle_count++) {
@@ -206,16 +206,16 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             particle_position = particle->position;
 
             x_roll = rand();
-            x_base = ((u16)motion->x.w.i);
-            x_base -= 0x20;
+            x_base = (u16)motion->x.w.i;
+            x_base -= TILE_SIZE / 2;
             particle_position->x.w.i = x_base + (x_roll & 0x3F);
 
             y_roll = rand();
-            y_base = ((u16)motion->y.w.i);
-            y_base -= 0x20;
+            y_base = (u16)motion->y.w.i;
+            y_base -= TILE_SIZE / 2;
             particle_position->y.w.i = y_base + (y_roll & 0x3F);
             particle_position->z.w.i =
-                ((u16)motion->z.w.i) - (rand() & 0x1F) - 0x30;
+                motion->z.w.i - (rand() & 0x1F) - 0x30;
 
             particle_sprite = particle->sprite;
 
@@ -257,7 +257,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 body->action_timer = 0;
             }
             body->action_timer--;
-            if ((s16)body->action_timer <= 0) {
+            if (body->action_timer <= 0) {
                 body->action_timer = 0;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }

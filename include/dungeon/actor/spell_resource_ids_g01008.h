@@ -24,7 +24,6 @@ struct ObjectPosition;
 #include "shared/slus_callbacks.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/rand.h"
-struct S_800AD594_0;
 
 
 
@@ -42,7 +41,7 @@ extern s32 spell_audio_cues[];
 extern s32 spell_effect_module_read_descriptor[];
 
 /* Functions defined in this file. */
-s32 resolve_spell_effect_resource_id(s16 index);
+s16 resolve_spell_effect_resource_id(s16 index);
 s32 load_spell_effect_code(s32 selection_id, s32 alternate_table, s32 unused);
 
 #endif

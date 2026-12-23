@@ -7,7 +7,7 @@
 /* Body allocated by create_flickering_triangle for the fading triangle callback. */
 typedef struct FadingTriangleEffectBody {
     /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ u16 ticks_left;
+    /* 0x04 */ s16 ticks_left;
     /* 0x06 */ s16 fade_period;
     /* 0x08 */ u16 center_offset;
     /* 0x0A */ u16 phase_x_offset;

@@ -8,7 +8,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
@@ -69,7 +68,7 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
         }
 
         dungeon_state = &g_dungeon_status;
-        if (dungeon_state->flags & 0x1000) {
+        if (dungeon_state->flags & TURN_ACTORS_MOVE) {
             return;
         }
 

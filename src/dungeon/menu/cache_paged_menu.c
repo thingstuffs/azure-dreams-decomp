@@ -23,7 +23,7 @@
 #include "shared/pad_state.h"
 
 /* Call the action for the selected row and return its completion result. */
-CachedPagedActionResult dispatch_paged_menu_action(CachedPagedMenu *menu)
+s32 dispatch_paged_menu_action(CachedPagedMenu *menu)
 {
     return cached_paged_menu_actions[menu->entry_ids[menu->selected_row]](menu);
 }
@@ -113,7 +113,7 @@ ObjectNodeHeader *release_paged_menu_owner(CachedPagedMenu *menu)
     return release_paged_owner[menu->owner_action](menu->owner);
 }
 
-CachedPagedActionResult confirm_paged_owner_close(CachedPagedMenu *menu)
+s32 confirm_paged_owner_close(CachedPagedMenu *menu)
 {
     close_paged_menu_owner(menu);
     return PAGED_MENU_ACTION_DONE;
@@ -136,7 +136,7 @@ enum CachedItemRequest {
 };
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_item_equip(CachedPagedMenu *menu)
+s32 request_item_equip(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -147,7 +147,7 @@ CachedPagedActionResult request_item_equip(CachedPagedMenu *menu)
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_item_unequip(CachedPagedMenu *menu)
+s32 request_item_unequip(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -158,7 +158,7 @@ CachedPagedActionResult request_item_unequip(CachedPagedMenu *menu)
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_item_use(CachedPagedMenu *menu)
+s32 request_item_use(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -169,7 +169,7 @@ CachedPagedActionResult request_item_use(CachedPagedMenu *menu)
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_item_hold(CachedPagedMenu *menu)
+s32 request_item_hold(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -180,7 +180,7 @@ CachedPagedActionResult request_item_hold(CachedPagedMenu *menu)
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_familiar_deployment(CachedPagedMenu *menu)
+s32 request_familiar_deployment(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -191,7 +191,7 @@ CachedPagedActionResult request_familiar_deployment(CachedPagedMenu *menu)
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_familiar_alternate_deployment(CachedPagedMenu *menu)
+s32 request_familiar_alternate_deployment(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -202,7 +202,7 @@ CachedPagedActionResult request_familiar_alternate_deployment(CachedPagedMenu *m
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_target_item_use(CachedPagedMenu *menu)
+s32 request_target_item_use(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -213,7 +213,7 @@ CachedPagedActionResult request_target_item_use(CachedPagedMenu *menu)
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_item_registration_mode_two(CachedPagedMenu *menu)
+s32 request_item_registration_mode_two(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -224,7 +224,7 @@ CachedPagedActionResult request_item_registration_mode_two(CachedPagedMenu *menu
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_item_registration_mode_one(CachedPagedMenu *menu)
+s32 request_item_registration_mode_one(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -235,7 +235,7 @@ CachedPagedActionResult request_item_registration_mode_one(CachedPagedMenu *menu
 }
 
 /* Publish the item and player-action code before closing the menu. */
-CachedPagedActionResult request_familiar_target(CachedPagedMenu *menu)
+s32 request_familiar_target(CachedPagedMenu *menu)
 {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
@@ -246,7 +246,7 @@ CachedPagedActionResult request_familiar_target(CachedPagedMenu *menu)
 }
 
 
-CachedPagedActionResult request_familiar_slot_change(CachedPagedMenu *menu)
+s32 request_familiar_slot_change(CachedPagedMenu *menu)
 {
     s32 request = CHANGE_SECOND_FAMILIAR_SLOT;
 
@@ -259,7 +259,7 @@ CachedPagedActionResult request_familiar_slot_change(CachedPagedMenu *menu)
     return PAGED_MENU_ACTION_DONE;
 }
 
-CachedPagedActionResult request_marked_item_use(CachedPagedMenu *menu)
+s32 request_marked_item_use(CachedPagedMenu *menu)
 {
     DungeonItemEntry *item;
     DungeonMenuItemSelection *selection;
@@ -274,43 +274,43 @@ CachedPagedActionResult request_marked_item_use(CachedPagedMenu *menu)
 }
 
 /* Release the current owner once and retry opening the follow-up menu if allocation fails. */
-CachedPagedActionResult open_paged_fusion_menu(CachedPagedMenu *menu)
+s32 open_paged_fusion_menu(CachedPagedMenu *menu)
 {
     if (menu->owner_released == 0) {
         menu->owner_released = 1;
         menu->owner = release_paged_menu_owner(menu);
     }
-    return (ObjectNodeHeader *)(long)(create_cached_fusion_menu(menu->owner, menu->item_index) != 0);
+    return create_cached_fusion_menu(menu->owner, menu->item_index) != 0;
 }
 
 /* Release the current owner once and retry opening the follow-up menu if allocation fails. */
-CachedPagedActionResult open_paged_party_menu(CachedPagedMenu *menu)
+s32 open_paged_party_menu(CachedPagedMenu *menu)
 {
     if (menu->owner_released == 0) {
         menu->owner_released = 1;
         menu->owner = release_paged_menu_owner(menu);
     }
-    return (ObjectNodeHeader *)(long)(open_party_menu(menu->owner, menu->actor_index) != 0);
+    return open_party_menu(menu->owner, menu->actor_index) != 0;
 }
 
 /* Release the current owner once and retry opening the follow-up menu if allocation fails. */
-CachedPagedActionResult open_paged_linked_actor_menu(CachedPagedMenu *menu)
+s32 open_paged_linked_actor_menu(CachedPagedMenu *menu)
 {
     if (menu->owner_released == 0) {
         menu->owner_released = 1;
         menu->owner = release_paged_menu_owner(menu);
     }
-    return (ObjectNodeHeader *)(long)(open_linked_actor_menu(menu->owner, menu->actor_index) != 0);
+    return open_linked_actor_menu(menu->owner, menu->actor_index) != 0;
 }
 
 /* Release the current owner once and retry opening the follow-up menu if allocation fails. */
-CachedPagedActionResult open_paged_familiar_prompt(CachedPagedMenu *menu)
+s32 open_paged_familiar_prompt(CachedPagedMenu *menu)
 {
     if (menu->owner_released == 0) {
         menu->owner_released = 1;
         menu->owner = release_paged_menu_owner(menu);
     }
-    return (ObjectNodeHeader *)(long)(create_cached_familiar_prompt_flow(menu->owner, menu->item_index) != 0);
+    return create_cached_familiar_prompt_flow(menu->owner, menu->item_index) != 0;
 }
 
 
@@ -431,34 +431,23 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu)
     delta_y = ((menu->selected_row - cursor_row) * (menu->row_transition_progress << 4)) /
               menu->row_transition_duration + 10;
     menu->parts[ITEM_ROW_CURSOR]->position->y = cursor_row * 16 + delta_y;
-    index = 0;
-    if (index < menu->entry_count) {
-        do {
-            s32 highlight = menu->row_highlight[index];
-            s32 next_highlight;
-            /* BYTES: shade slot row_highlight[index] as byte address + row + member offset 0x5C; indexing the member, or adding the offset before the row, grows the function by a word. */
-            u8 *highlight_slot = (u8 *)menu + index + 0x5C;
-            ItemMenuPart *text_row;
-            s32 display_shade;
+    for (index = 0; index < menu->entry_count; index++) {
+        s32 level = menu->row_highlight[index];
+        ItemMenuPart *text_row;
+        s32 display_shade;
 
-            if (index == menu->selected_row) {
-                next_highlight = brighten_cached_menu_highlight(highlight, menu->row_transition_duration,
-                                                            menu->row_transition_progress);
-            } else {
-                next_highlight = fade_cached_menu_highlight(highlight);
-            }
-            *highlight_slot = next_highlight;
-            text_row = menu->parts[ITEM_ROW_TEXT + index];
-            display_shade = menu->row_highlight[index];
-            text_row->position->x = display_shade + 52;
-            menu->parts[ITEM_ROW_RIGHT + index]->position->x = display_shade + 143;
-            menu->parts[ITEM_ROW_LEFT + index]->position->x = display_shade + 9;
-            menu->parts[ITEM_ROW_MIDDLE + index]->position->x = display_shade + 97;
-            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.r = menu->row_highlight[index] * 3 + 104;
-            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.g = menu->row_highlight[index] * 3 + 104;
-            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.b = menu->row_highlight[index] * 4 + 96;
-            index++;
-        } while (index < menu->entry_count);
+        menu->row_highlight[index] = index == menu->selected_row
+            ? brighten_cached_menu_highlight(level, menu->row_transition_duration, menu->row_transition_progress)
+            : fade_cached_menu_highlight(level);
+        text_row = menu->parts[ITEM_ROW_TEXT + index];
+        display_shade = menu->row_highlight[index];
+        text_row->position->x = display_shade + 52;
+        menu->parts[ITEM_ROW_RIGHT + index]->position->x = display_shade + 143;
+        menu->parts[ITEM_ROW_LEFT + index]->position->x = display_shade + 9;
+        menu->parts[ITEM_ROW_MIDDLE + index]->position->x = display_shade + 97;
+        menu->parts[ITEM_ROW_TEXT + index]->position->color.c.r = menu->row_highlight[index] * 3 + 104;
+        menu->parts[ITEM_ROW_TEXT + index]->position->color.c.g = menu->row_highlight[index] * 3 + 104;
+        menu->parts[ITEM_ROW_TEXT + index]->position->color.c.b = menu->row_highlight[index] * 4 + 96;
     }
     if (menu->row_transition_progress < menu->row_transition_duration) {
         menu->row_transition_progress++;
@@ -503,7 +492,7 @@ void initialize_paged_rows(CachedPagedMenu *menu)
 
         do {
             const char *text = get_paged_item_action_label(menu->entry_ids[slot - 20]);
-            void *label = create_label_glyph_entries((char *)text, 1);
+            void *label = create_label_glyph_entries(text, 1);
 
             menu->parts[slot]->handler = label;
             menu->parts[slot]->position->y = action_y;
@@ -656,12 +645,12 @@ ObjectNodeHeader *open_paged_item_view(CachedPagedMenu *menu)
     }
 }
 
-CachedPagedActionResult view_paged_item(CachedPagedMenu *menu)
+s32 view_paged_item(CachedPagedMenu *menu)
 {
     if (menu->item->kind == ITEM_KIND_FAMILIAR) {
         resolve_item_record_slot_value(menu->item);
     }
-    return open_paged_item_view(menu);
+    return (s32)open_paged_item_view(menu);
 }
 
 void initialize_paged_panel_packets(struct OutlinedGradientCommands *packets)

@@ -7,19 +7,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Camera slot body installed by initialize_random_effect_position. */
-typedef struct DungeonOpeningCameraWork {
-    void *unk_00;
-    u8 pad_04[8];
-    ObjectPosition *target_position;
-    s32 depth_offset;
-    s32 unk_14;
-    s32 phase;
-    u8 pad_1C[8];
-    s16 remaining_ticks;
-    s16 target_depth;
-} DungeonOpeningCameraWork;
-
 /* MapGrid.cells contains six-byte entries. The terrain sampler and the
  * settling-mesh constructor use the same index into MapGrid.cell_faces. */
 typedef struct TerrainMapCell {
@@ -32,13 +19,13 @@ void bank_selector_no_op(s32 selector);
 s32 find_first_free_map_entry(void);
 s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite,
     u32 source_height, s32 height_offset);
-s32 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x, s16 tile_y,
+s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x, s16 tile_y,
     s16 initial_height);
 s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z);
 s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y);
 s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);
 
-s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special);
+s16 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special);
 void build_dungeon_floor(void);
 struct TrackedSpriteEffect;
 s32 traverse_nodes_and_render_unflagged(struct TrackedSpriteEffect *body);
@@ -46,7 +33,7 @@ s32 traverse_nodes_and_render_unflagged(struct TrackedSpriteEffect *body);
 
 void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
 
-void install_trap_handler_after_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void run_actor_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* dungeon/level/terrain_surface_height_g00351.c */
 
@@ -62,7 +49,7 @@ void process_unflagged_linked_entries_alt(struct ObjectNodeHeader *first_node);
 struct Source;
 s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state);
 void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
-s32 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *actor);
+s16 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *actor);
 
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
 
@@ -90,5 +77,8 @@ void clear_thirty_six_table_fields(void);
 /* Floor generation state shared by the generator (generate.c) and the spawner (spawn.c). */
 extern s32 floor_loaded_content_flags[];
 extern u8 floor_species_pool[];
+/* Nonzero: the next frame takes the view outline as computed, without easing toward it. */
+extern u8 view_outline_snap_pending;
+s16 get_surface_height_at_record(ObjectPosition *position);
 
 #endif

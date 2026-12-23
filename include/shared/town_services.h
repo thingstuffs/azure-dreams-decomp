@@ -32,7 +32,7 @@ typedef struct TownServiceTable {
     /* 0x050 */ int (*get_item_buy_money)();
     /* 0x054 */ int (*rand_sn)(int limit);
     /* 0x058 */ unsigned char pad_058[0x10];
-    /* 0x068 */ int (*open_shop)();
+    /* 0x068 */ struct ObjectNodeHeader *(*open_shop)();
     /* 0x06C */ int (*callback_06C)(struct DungeonItemEntry *); /* get_item_sell_money */
     /* 0x070 */ int (*callback_070)(int); /* CheckBuildBuildingLand */
     /* 0x074 */ void *(*callback_074)(int); /* plt_carry_on_chk_ext */

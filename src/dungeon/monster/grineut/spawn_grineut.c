@@ -11,6 +11,7 @@
  * home bank does not rebind them, so the address names stay. */
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 /* Allocate Grineut, set its spawn state and frames, and try a valid tile. */
 void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
@@ -34,7 +35,7 @@ void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = D_80164A28;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_GRINEUT;
         register_node(obj, project_sprite_chain);
         position = obj->position;
@@ -56,7 +57,7 @@ void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
@@ -68,7 +69,7 @@ void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = D_80164E54;
+        actor->action_callback.handler = dispatch_grineut_actions;
         try_move_actor_to_valid_position(actor, position, sprite, work);
     }
     return work;

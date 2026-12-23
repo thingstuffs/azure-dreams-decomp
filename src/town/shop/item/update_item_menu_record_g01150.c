@@ -5,6 +5,7 @@
 #include "engine/graphics.h"
 #include "shared/pad_state.h"
 #include "shared/game_state.h"
+#include "engine/effect.h"
 
 /* Run the record update sequence and process its stored value. */
 void refresh_item_menu_page(ItemMenuObject *menu) {
@@ -79,7 +80,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
             return;
         }
         obj->saved_update = ITEM_MENU_OBJECT_NODE(obj)->header.update_callback;
-        ITEM_MENU_OBJECT_NODE(obj)->header.update_callback = D_800AF96C;
+        ITEM_MENU_OBJECT_NODE(obj)->header.update_callback = retry_open_item_display;
         return;
     } else if (g_game_work.pressed_buttons & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);

@@ -6,19 +6,18 @@
 #include "engine/camera/interpolation.h"
 
 struct NodeRemovalCounter;
-struct S_8004DA24_dst;
-struct S_8004DA24_src;
 struct S_Src;
 
 /* reset_sequence_track_state.c */
 void reset_sequence_track_state(void);
 
-/* add_byte_pair_and_copy_byte_pair.c */
-void add_byte_pair_and_copy_byte_pair(struct S_8004DA24_dst *destination, struct S_8004DA24_src *source);
-
 /* alloc_object.c */
 struct SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style);
 void *func_8004DC14(const char *text, s32 glyph_style);
+
+/* add_byte_pair_and_copy_byte_pair.c */
+struct SpritePartTextureRect;
+void add_byte_pair_and_copy_byte_pair(struct SpritePartTexture *destination, struct SpritePartTextureRect *source);
 
 /* alloc_pointer_pool.c */
 void *alloc_pointer_pool(void **pool, s32 record_count);
@@ -38,7 +37,6 @@ s32 reserve_sound_ram_region(s32 size);
 
 /* format_int_space_padded.c */
 char *format_int_space_padded(int value, unsigned short width, char *buf);
-char *func_8004E5A0(int value, unsigned short width, char *buf);
 
 /* flag_removal_when_value_zero.c */
 void flag_removal_when_value_zero(void *body, struct NodeRemovalCounter *counter);
@@ -55,7 +53,6 @@ void advance_camera_interpolation(CameraInterpolationBody *record_data);
 s32 lookup_resident_byte_by_key(s32 key);
 
 /* set_packed_2bit_flag.c */
-void func_8003E188(s32 field_index, s32 flag);
 void set_packed_2bit_flag(s32 field_index, s32 flag);
 
 /* sort_sound_ram_blocks.c */
@@ -68,7 +65,6 @@ void assign_item_category_data_blocks(void);
 void decrement_and_flag_removal_if_nonzero(void *body, struct NodeRemovalCounter *counter);
 
 /* uint_to_dec_str.c */
-char *func_8004E634(u32 num, char *buf);
 char *uint_to_dec_str(u32 num, char *buf);
 
 /* Functions and data declared for other files. */

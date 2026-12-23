@@ -9,7 +9,6 @@ struct SpriteFrameState;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 
 
 

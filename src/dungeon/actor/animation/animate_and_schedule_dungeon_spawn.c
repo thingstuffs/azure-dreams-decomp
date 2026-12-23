@@ -11,6 +11,7 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -28,21 +29,21 @@ void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition 
     CoordBuf spawn_tile;
     s16 spawn_height;
     s32 height_result;
-    u16 anim_ticks;
-    u16 anim_offset;
+    s16 anim_ticks;
+    s16 anim_offset;
 
-    anim_ticks = ((u16)state->x.w.i) - 1;
+    anim_ticks = state->x.w.i - 1;
     state->x.w.i = anim_ticks;
-    if ((s16)anim_ticks <= 0) {
+    if (anim_ticks <= 0) {
         state->x.w.i = 1;
-        anim_offset = ((u16)state->y.w.i) + 8;
+        anim_offset = state->y.w.i + 8;
         state->y.w.i = anim_offset;
-        if ((s16) anim_offset >= 0x70) {
+        if (anim_offset >= 0x70) {
             state->y.w.i = 0;
         }
-        upload_vram_row_and_cache(spawn_animation_vram_rows + ((s16) ((u16)state->y.w.i) * 4), 0x7380, 1, 2);
+        upload_vram_row_and_cache(spawn_animation_vram_rows + (state->y.w.i * 4), 0x7380, 1, 2);
     }
-    if ((test_resident_bit(0xA2) != 0) && ((s16)has_saved_entry_key(6, 3) == 0) && ((s16)has_active_dungeon_cell_key(6, 3) == 0)) {
+    if ((test_resident_bit(0xA2) != 0) && (has_saved_entry_key(6, 3) == 0) && (has_active_dungeon_cell_key(6, 3) == 0)) {
         DungeonItemEntry *item = &held_item_record;
         if ((item->subtype != 3) || (item->kind != ITEM_KIND_CRYSTAL)) {
             if ((s16)state->z.w.frac == 0) {
@@ -59,9 +60,9 @@ void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition 
             spawn_data.flags = 0;
             do {
 
-            } while ((s16)select_dungeon_spawn_tile(&spawn_tile.x, &spawn_tile.y) < 0);
+            } while (select_dungeon_spawn_tile(&spawn_tile.x, &spawn_tile.y) < 0);
             height_result = sample_terrain_surface_height(tile_center(spawn_tile.x), tile_center(spawn_tile.y),
-                -0x400);
+                TERRAIN_FROM_TOP);
             spawn_height = height_result;
             place_item_at_valid_floor_position(spawn_tile.x, spawn_tile.y, spawn_height, get_item_sprite_source(&spawn_data), &spawn_data);
         }

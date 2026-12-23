@@ -18,18 +18,15 @@
  * relative to the camera.
  */
 static __inline__ void set_direction_table(SpriteFrameState *sprite, ActorRecord *actor, u8 *frame_table) {
-    u32 direction_index;
-
     sprite->frameTable = frame_table;
-    direction_index = VIEW_DIRECTION(actor->facing);
-    select_sprite_entry(sprite, *((u8 *)((u32)direction_index + (unsigned long)frame_table)), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+    select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(actor->facing)], 0);
 }
 
 /* Advance the timed dungeon object sequence and update its direction table. */
 void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion,
                    SpriteFrameState *sprite, ActorRecord *actor) {
     s32 mode_2;
-    u16 timer_2;
+    s16 timer_2;
     switch (body->action_phase) {
     case 1:
         mode_2 = body->tail.scratch.beldo_large.pose;
@@ -88,8 +85,6 @@ void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion
     case 4:
     {
         s32 mode;
-        u8 *direction_table;
-        u8 *previous_table;
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
@@ -98,26 +93,33 @@ void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion
         mode = body->tail.scratch.beldo_large.pose;
         switch (mode) {
         case BELDO_FORM_FIRST:
-            previous_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_2;
+            if (sprite->frameTable != beldo_large_frame_set_2) {
+                sprite->frameTable = beldo_large_frame_set_2;
+                select_sprite_entry(sprite, beldo_large_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         case BELDO_FORM_UNUSED:
-            previous_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_5;
+            if (sprite->frameTable != beldo_large_frame_set_5) {
+                sprite->frameTable = beldo_large_frame_set_5;
+                select_sprite_entry(sprite, beldo_large_frame_set_5[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         case BELDO_FORM_SECOND:
-            previous_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_1;
+            if (sprite->frameTable != beldo_large_frame_set_1) {
+                sprite->frameTable = beldo_large_frame_set_1;
+                select_sprite_entry(sprite, beldo_large_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         case BELDO_FORM_THIRD:
-            previous_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_2 + 0x18;
+            if (sprite->frameTable != beldo_large_frame_set_2 + 0x18) {
+                sprite->frameTable = beldo_large_frame_set_2 + 0x18;
+                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x18)[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         default:
-            goto case0;
-        }
-        if (previous_table != direction_table) {
-            set_direction_table(sprite, actor, direction_table);
+            body->action_timer = 0;
+            body->action_phase++;
+            return;
         }
         body->action_timer = 0;
         body->action_phase++;
@@ -126,7 +128,7 @@ void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion
 
     case 5:
         timer_2 = body->action_timer++;
-        if ((s16)timer_2 < 0x3C)
+        if (timer_2 < 0x3C)
         return;
 
 case0:

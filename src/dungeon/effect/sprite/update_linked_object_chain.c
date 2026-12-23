@@ -19,6 +19,8 @@
 #include "dungeon/data.h"
 
 #include "dungeon/effect/sprite_effect_count_data.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 extern s32 D_800C9034();
 
 
@@ -43,8 +45,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     s32 tile_component;
     s32 probe_y;
     ActorRecord *target_actor;
-    u16 steps_left;
-    u8 frame;
+    s16 steps_left;
+    s8 frame;
     u8 brightness;
     u8 next_brightness;
     u8 start_tile_y;
@@ -62,21 +64,21 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         case 0:
             motion->z.v += -0x10000;
             brightness = sprite->color.c.r;
-            next_brightness = brightness + ((s32) (0x80 - brightness) / effect_in->ticks_left);
+            next_brightness = brightness + ((0x80 - brightness) / effect_in->ticks_left);
             sprite->color.c.r = next_brightness;
             sprite->color.c.b = next_brightness;
             sprite->color.c.g = next_brightness;
             frame_toggle = (effect_in->ticks_left ^ 1) & 1;
             effect_in->frame_step = frame_toggle;
             effect_in->ticks_left--;
-            if (((s16)effect_in->ticks_left <= 0) && (sprite->flags & SPRITE_ANIM_ENDED)) {
+            if ((effect_in->ticks_left <= 0) && (sprite->flags & SPRITE_ANIM_ENDED)) {
                 end_frame = 8;
                 source_data_2 = dungeon_actor_ring_anchor;
                 effect_in->first_frame = end_frame;
                 effect_in->last_frame = 0xF;
                 effect_in->frame_step = 1;
                 effect_in->ground_height = source_data_2->ground_height;
-                effect_in->direction = (source_data_2->facing >> 9) & 7;
+                effect_in->direction = FACING_DIRECTION(source_data_2->facing);
                 resident_sprite = &reference_tile_object;
                 effect_in->tile_x = resident_sprite->tile_x;
                 start_tile_y = resident_sprite->tile_y;
@@ -91,22 +93,22 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
 
             transform_result = resolve_record_orientation_or_fallback(sprite->source, sprite, &effect_in->position_offset, 0);
             effect_in->ticks_left--;
-            if ((s16)effect_in->ticks_left <= 0 || transform_result == 0
+            if (effect_in->ticks_left <= 0 || transform_result == 0
                 || (sprite->flags & SPRITE_OFFSCREEN) != 0) {
                 if (reference_tile_object.flags & SPRITE_OFFSCREEN) {
-                    motion->x.w.i = ((u16)view_reference_entity.x.w.i);
-                    motion->y.w.i = ((u16)view_reference_entity.y.w.i);
-                    motion->z.w.i = ((u16)view_reference_entity.z.w.i) - 0x10;
+                    motion->x.w.i = view_reference_entity.x.w.i;
+                    motion->y.w.i = view_reference_entity.y.w.i;
+                    motion->z.w.i = view_reference_entity.z.w.i - 0x10;
                 }
                 effect_in->ticks_left = 0;
                 effect_in->phase++;
             } else {
                 motion->x.w.i =
-                    (((u16)view_reference_entity.x.w.i) + (u16)effect_in->position_offset.vx);
+                    view_reference_entity.x.w.i + effect_in->position_offset.vx;
                 motion->y.w.i =
-                    (((u16)view_reference_entity.y.w.i) + (u16)effect_in->position_offset.vy);
+                    view_reference_entity.y.w.i + effect_in->position_offset.vy;
                 motion->z.w.i =
-                    (((u16)view_reference_entity.z.w.i) + (u16)effect_in->position_offset.vz);
+                    view_reference_entity.z.w.i + effect_in->position_offset.vz;
             }
             break;
         case 2:
@@ -116,7 +118,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 if (check_layer_offset_height(tile_component, (probe_y << 6) + 0x20,
                     effect_in->ground_height - 0x20, effect_in->direction << 9) != 0
                     || (steps_left = effect_in->steps_left - 1,
-                        effect_in->steps_left = steps_left, (s16)steps_left <= 0)) {
+                        effect_in->steps_left = steps_left, steps_left <= 0)) {
                     effect_in->phase = 0x10;
                     motion->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
@@ -132,32 +134,30 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 }
             }
             target_x = effect_in->tile_x << 6;
-            delta_x = motion->x.w.i - 0x20;
-            motion->x.w.i =
-                (u16) motion->x.w.i
-            + ((target_x - delta_x) / effect_in->ticks_left);
+            delta_x = motion->x.w.i - TILE_SIZE / 2;
+            motion->x.w.i += (target_x - delta_x) / effect_in->ticks_left;
             tile_component = effect_in->tile_y;
             tile_component <<= 6;
-            delta_y = motion->y.w.i - 0x20;
+            delta_y = motion->y.w.i - TILE_SIZE / 2;
             tile_component -= delta_y;
             tile_component /= effect_in->ticks_left;
-            next_z = (u16) motion->z.w.i + 5;
+            next_z = motion->z.w.i + 5;
             motion->z.w.i = next_z;
             motion->y.w.i += tile_component;
-            if (((s16) effect_in->ground_height - 0x10) < next_z) {
+            if ((effect_in->ground_height - 0x10) < next_z) {
                 motion->z.w.i =
                     (effect_in->ground_height - 0x10);
             }
             effect_in->ticks_left--;
-            if ((s16)effect_in->ticks_left == 2) {
+            if (effect_in->ticks_left == 2) {
                 target_actor = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (target_actor != 0) {
                     apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, 9,
-                        (s32) (s16) (effect_in->direction << 9), linked_effect_chain_attack_event[0], 5);
+                        effect_in->direction << 9, linked_effect_chain_attack_event[0], 5);
                 }
             }
-            func_8002589C(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
+            spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
             break;
         case 0x10:
             motion->x.v += motion->velocity_x.v;
@@ -167,19 +167,16 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             >> 2;
             motion->velocity_y.v -= motion->velocity_x.v
             >> 2;
-            if (((s16) effect_in->ground_height - 0x10)
+            if ((effect_in->ground_height - 0x10)
                 < motion->z.w.i) {
                 motion->z.w.i =
                     (effect_in->ground_height - 0x10);
             }
-            sprite->color.c.r = sprite->color.c.r
-            - ((s32) sprite->color.c.r / effect_in->ticks_left);
-            sprite->color.c.g = sprite->color.c.g
-            - ((s32) sprite->color.c.g / effect_in->ticks_left);
-            sprite->color.c.b = sprite->color.c.b
-            - ((s32) sprite->color.c.b / effect_in->ticks_left);
+            sprite->color.c.r -= sprite->color.c.r / effect_in->ticks_left;
+            sprite->color.c.g -= sprite->color.c.g / effect_in->ticks_left;
+            sprite->color.c.b -= sprite->color.c.b / effect_in->ticks_left;
             effect_in->ticks_left--;
-            if ((s16)effect_in->ticks_left <= 0) {
+            if (effect_in->ticks_left <= 0) {
                 linked_effect_chain_updated[0] = 0;
                 linked_flags = NODE_HEADER(effect_in)->flags;
                 linked_global = &object_flag_block;
@@ -188,13 +185,13 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 linked_global->flags |= OBJECT_REMOVE_PENDING;
                 return;
             }
-            frame = ((u8)(sprite->frame_index));
-            if ((s8) frame == effect_in->last_frame) {
+            frame = sprite->frame_index;
+            if (frame == effect_in->last_frame) {
                 effect_in->frame_step = -1;
-            } else if ((s8) frame == effect_in->first_frame) {
+            } else if (frame == effect_in->first_frame) {
                 effect_in->frame_step = 1;
             }
-            func_8002589C(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
+            spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
             break;
         }
     } else {

@@ -6,7 +6,6 @@
 #include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/item.h"
@@ -14,6 +13,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -30,9 +30,9 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
         if (body->action_timer != 8) {
             break;
         }
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         position->velocity_z.v = -0x120000;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fall through */
@@ -46,10 +46,10 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
             s32 current_y;
 
             target_x = sprite->tile_x << 6;
-            current_x = position->x.w.i - 0x20;
+            current_x = position->x.w.i - TILE_SIZE / 2;
             position->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             target_y = sprite->tile_y << 6;
-            current_y = position->y.w.i - 0x20;
+            current_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v = ((target_y - current_y) << 16) / body->action_timer;
             body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += 0x40000;
@@ -57,14 +57,14 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 3) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fall through */
     case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
@@ -73,7 +73,7 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(entity, 5);

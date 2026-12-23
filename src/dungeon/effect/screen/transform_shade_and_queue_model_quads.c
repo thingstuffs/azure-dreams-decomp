@@ -247,22 +247,13 @@ s32 queue_linked_rectangles_at_position(RectangleCopy *entry_data, struct Object
     return 0;
 }
 
-typedef struct {
-    u16 x;
-    s16 y;
-    u16 w;
-    u16 h;
-} S_Stack;
-
-extern void func_80066890(u8 *dst, S_Stack *rect, s32 x, s32 y);
-
 /* Queue a rectangle copy when both source and destination fit on screen. */
 void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *scratch) {
-    S_Stack source_rect;
+    RECT source_rect;
     s16 source_y, width, source_x, height;
     s32 dest_y, second_buffer, dest_x, buffer_y;
-    u8 *packet;
-    u8 *cursor;
+    DR_MOVE *packet;
+    DR_MOVE *cursor;
     GameWork *work = &g_game_work;
 
     cursor = work->draw_buffer->packetCursor;
@@ -286,9 +277,9 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
                     source_rect.y = buffer_y;
                     source_rect.w = copy_rect->width;
                     source_rect.h = copy_rect->height;
-                    func_80066890(cursor, &source_rect, source_x + copy_rect->delta_x, (s16)buffer_y + copy_rect->delta_y);
+                    SetDrawMove(cursor, &source_rect, source_x + copy_rect->delta_x, (s16)buffer_y + copy_rect->delta_y);
                     packet = cursor;
-                    cursor += 24;
+                    cursor++;
                     AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + scratch->sort_depth], packet);
                 }
             }

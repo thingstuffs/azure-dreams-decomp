@@ -9,17 +9,16 @@
 #include "dungeon/data.h"
 
 /* Creates an object with the supplied identifier, data, and visual template. */
-s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, SpriteFrameState *visual_template) {
+ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, SpriteFrameState *visual_template) {
     u16 angle;
     void *init_data;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     DimmedCopyBody *object_state;
-    ObjectPosition *object_data;
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
-        object->update_callback = D_80024A08;
+        object->update_callback = update_fading_drift_effect;
         object_state = NODE_BODY(object);
         object_state->owner = source->owner;
         object_state->elapsed_ticks = 0;
@@ -36,16 +35,15 @@ s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *o
             visual->color.c.b = 0xC0;
         }
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        visual->tpage_abr |= 0x60;
+        visual->tpage_abr |= BLEND_ADD_QUARTER;
         select_record_entry_and_value(visual, shaded_quad_frame_set, 0);
         init_data = draw_linked_sprites_clipped;
         angle = visual_template->angle_z;
         visual->scale_x = visual->scale_y = 0x1400;
         visual->angle_z = angle;
         register_node(object, init_data);
-        object_data = object->position;
-        *object_data = *origin;
-        return (s32)object;
+        *object->position = *origin;
+        return object;
     }
-    return 0;
+    return NULL;
 }

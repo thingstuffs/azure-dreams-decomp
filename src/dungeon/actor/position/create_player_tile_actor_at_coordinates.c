@@ -61,8 +61,8 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
         state->ground_height =
-            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, (u16)pos->z.w.i - 0x20);
-        sprite->scale_x = sprite->scale_y = 0x1000;
+            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - 0x20);
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = 0x2c808080;
         state->action_data.address = salam_tile_actor_frames;
         sprite->frameTable = salam_tile_actor_frames;

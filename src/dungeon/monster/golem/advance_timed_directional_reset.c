@@ -7,15 +7,13 @@
 #include "dungeon/monster/golem.h"
 #include "dungeon/data.h"
 
-typedef struct S_80047784 S_80047784;
-
 
 struct SpriteFrameState;
 
 /* Advance the timer and reset the state and directional sprite after 60 ticks. */
 void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_data.halves.high++;
-    if ((u32) ((s16)body->action_data.halves.high & 0xFFFF) >= 0x3DU) {
+    if (body->action_data.halves.high >= 0x3DU) {
         u8 *direction_table = golem_frame_set_2;
 
         body->action_data.halves.high = 0x3C;

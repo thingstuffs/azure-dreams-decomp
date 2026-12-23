@@ -35,9 +35,15 @@ typedef struct SpritePartCommand {
 } SpritePartCommand;
 /* Texture-only commands copied by the spell updater at halfword alignment. */
 typedef struct SpritePartTexture {
-    unsigned char flags, code;
+    signed char flags; /* negative in the last record of a list */
+    unsigned char code;
     signed char offset_x, offset_y;
     unsigned short tpage, clut;
     unsigned char u0, v0, width, height;
 } SpritePartTexture;
+
+/* Texture corner and size of a part on its own, as glyph_id_to_rect writes them. */
+typedef struct SpritePartTextureRect {
+    unsigned char u0, v0, width, height;
+} SpritePartTextureRect;
 #endif

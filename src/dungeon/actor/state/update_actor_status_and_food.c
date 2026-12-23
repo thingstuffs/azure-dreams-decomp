@@ -10,6 +10,7 @@
 #include "dungeon/actor.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "shared/action_log_codes.h"
 
 
 /* Process an entity's pending updates and clear its update flags. */
@@ -17,11 +18,11 @@ void update_actor_status_and_mp(ActorRecord *entity) {
     s8 updates_left;
     u8 entity_type;
 
-    entity->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2800)) {
+    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE))) {
         if (entity->pending_turn_updates != 0) {
             do {
-                if (!(GAME_STATE->log.head.flags & 8)) {
+                if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                     if (!(entity->flags1C & ACTOR_MP_EMPTY) && ((entity_type = entity->species, ((entity_type
                         < 0x2FU) != 0)) || (entity_type == 0x39))) {
                         spend_actor_mp(entity, 4);
@@ -29,7 +30,7 @@ void update_actor_status_and_mp(ActorRecord *entity) {
                     advance_status_timers(entity);
                 }
                 updates_left = --entity->pending_turn_updates;
-            } while ((s8)updates_left != 0);
+            } while (updates_left != 0);
         }
         entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         refresh_actor_proximity_state(entity);

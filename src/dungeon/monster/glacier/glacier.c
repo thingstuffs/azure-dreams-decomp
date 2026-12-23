@@ -5,7 +5,6 @@
 #include "common.h"
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/glacier.h"
 #include "shared/object_node.h"
 
@@ -40,10 +39,10 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     effect->velocity_z += effect->acceleration_z;
     height = position->z.w.i;
     if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       (u16)position->z.w.i - 4) - 0x10) < height) {
+                       position->z.w.i - 4) - 0x10) < height) {
         effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            (u16)position->z.w.i - 4) - 0x11;
+            position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         if (effect->contacted_ground == 0) {
             effect->contacted_ground = 1;
@@ -57,25 +56,21 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     }
 
     sprite->scale_x += 100;
-    if (sprite->scale_x > 0x1000) {
-        sprite->scale_x = 0x1000;
+    if (sprite->scale_x > ONE) {
+        sprite->scale_x = ONE;
     }
 
     sprite->scale_y += 100;
-    if (sprite->scale_y > 0x1000) {
-        sprite->scale_y = 0x1000;
+    if (sprite->scale_y > ONE) {
+        sprite->scale_y = ONE;
     }
 
     effect->remaining--;
     if (effect->remaining <= 0) {
-        DungeonObjectFlagPage *status_page = (DungeonObjectFlagPage *)0x80080000;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        status_page->objects.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        DungeonObjectFlagPage *status_page = (DungeonObjectFlagPage *)0x80080000;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        status_page->objects.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

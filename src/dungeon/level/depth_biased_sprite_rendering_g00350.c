@@ -49,7 +49,6 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     GpuContext **root_ptr;
     MATRIX *matrix;
     POLY_FT4 *packet;
-    POLY_FT4 *packet_next;
     DR_PRIO *priority;
     SpritePartCommand *part;
     GpuContext *root;
@@ -61,7 +60,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     s32 uv_word;
     s16 coord_x;
     s16 coord_y;
-    u16 sprite_z;
+    s16 sprite_z;
     u16 world_x;
     u16 world_y;
 
@@ -78,9 +77,9 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
     part = sprite->source;
     scratch_view->sprite_flags = sprite->flags;
-    world_x = ((u16) position->x.w.i);
+    world_x = position->x.w.i;
     scratch_view->position.vx = world_x;
-    world_y = ((u16) position->y.w.i);
+    world_y = position->y.w.i;
     root_ptr = &g_game_work.draw_buffer;
     scratch_view->position.vy = world_y;
     scratch_view->position.vz = world_z;
@@ -99,7 +98,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
         sprite_z = scratch_view->position.vz; scratch_view->screen_origin.x -= 0xA0;
         scratch_view->screen_origin.y -= 0x78;
-        scale = ((position->z.w.i - (s16)sprite_z) << 5) + 0x1000;
+        scale = ((position->z.w.i - sprite_z) << 5) + 0x1000;
         scratch_view->input.vz = scale;
         if (scale < 0) {
             scratch_view->input.vz = 0;
@@ -138,8 +137,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 priority = (DR_PRIO *)packet;
                 SetPriority(priority, 0, 0);
                 AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, priority);
-                packet_next = (POLY_FT4 *)(priority + 1);
-                packet = packet_next;
+                packet = (POLY_FT4 *)(priority + 1);
 
                 if ((part->flags ^ scratch_view->sprite_flags) & 1) {
                     coord_x = -part->offset_x;

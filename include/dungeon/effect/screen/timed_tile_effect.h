@@ -14,7 +14,7 @@ typedef struct TimedTileEffectBody {
     u8 pad14[6];
     u16 unk1A;
     s16 tile_flag_mode;
-    u16 ticks_left;
+    s16 ticks_left;
     s16 slot_index;
 } TimedTileEffectBody;
 

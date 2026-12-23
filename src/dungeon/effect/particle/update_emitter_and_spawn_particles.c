@@ -6,10 +6,8 @@
 #include "dungeon/globals.h"
 
 
-void D_8010AA44(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
-void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_arg) {
+void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 product;
     s32 coordinate;
     s32 spawn_count;
@@ -26,13 +24,13 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
     position->z.w.i = (parent->position->z.w.i
         + emitter->offset_z);
     emitter->age++;
-    if ((s16) emitter->age < 0x14) {
+    if (emitter->age < 0x14) {
         spawn_count = 0;
         while (spawn_count < 4) {
             particle = func_7003CF18(0x212);
             spawn_count += 1;
             if (particle != NULL) {
-                func_7010AE28(particle, emitter, position, init_arg);
+                func_7010AE28(particle, emitter, position, sprite);
                 product = 0x28;
                 particle->body.remaining_ticks = product;
                 particle->body.initial_ticks = product;
@@ -58,7 +56,7 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
         }
     }
     emitter->lifetime--;
-    if ((s16)emitter->lifetime <= 0) {
+    if (emitter->lifetime <= 0) {
         u16 *counter = emitted_effect_counter;
         u16 next_counter;
 

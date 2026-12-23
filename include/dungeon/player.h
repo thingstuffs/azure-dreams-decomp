@@ -6,11 +6,10 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 
 
 s16 check_familiar_deployment_placement(void *actor_arg, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item);
-s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
+s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
 s16 get_clamped_adjusted_value(ActorRecord *actor);
 void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode);
@@ -48,9 +47,10 @@ void queue_framebuffer_strip_quads(void);
 void dispatch_object_renderers(void);
 
 
-void begin_parameterized_actor_action(void *object, ObjectPosition *unused_position, void *unused_2, void *word_value, s32 halfword_value);
+void begin_parameterized_actor_action(void *object, ObjectPosition *unused_position, SpriteFrameState *unused_2, void *word_value, s32 halfword_value);
 
-void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, void *action_value);
+void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+    struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument));
 
 void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *shared_value);
 
@@ -74,7 +74,7 @@ s16 get_item_slot_number(DungeonItemEntry *item);
 void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection_ptr);
 struct SpriteFrameState;
 s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target);
-void store_recalled_familiar(struct PlayerRecord *player, ObjectPosition *unused_position, void *unused_arg2, ActorRecord *owner);
+void store_recalled_familiar(struct PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_arg2, ActorRecord *owner);
 
 
 void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

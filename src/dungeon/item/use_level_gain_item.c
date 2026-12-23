@@ -16,6 +16,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/level/floor_flags.h"
 
 /* Handles item use for an entity, updating its state and consuming the item. */
 s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_id) {
@@ -24,7 +25,7 @@ s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32) entity <= 0x9FFFFFFFU) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, action_id);
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
             place_actor_item(entity, item);
@@ -35,7 +36,7 @@ s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         entity->experience = lookup_level_experience_threshold(entity, 0);
         entity->pending_experience_low = 0;
         entity->pending_experience_high = 0;
-        dungeon_floor_flags |= 0x100000;
+        dungeon_floor_flags |= FLOOR_LEVEL_UP_PENDING;
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0x20F0F0, 0x616);
     clear_item_slot(item);

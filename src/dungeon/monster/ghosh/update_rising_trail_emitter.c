@@ -17,7 +17,7 @@ void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *po
         spawn_jittered_trail_particle(NODE_HEADER(body), 0x8080, 8, 0);
     }
     body->remaining_ticks--;
-    if ((s16)body->remaining_ticks <= 0) {
+    if (body->remaining_ticks <= 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

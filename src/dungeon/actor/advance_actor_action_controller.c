@@ -11,7 +11,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "slus.h"
 #include "dungeon.h"
@@ -48,7 +47,7 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
         }
         return;
     case ACTOR_REST_WAIT:
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
 
@@ -58,7 +57,7 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
         }
 
         if (actor->mp == 0) {
-            if (g_dungeon_status.flags & 0x2008) {
+            if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             advance_actor_pending_action(body, position, sprite, actor);

@@ -6,7 +6,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -17,6 +16,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/garuda_frames.h"
 #include "dungeon/monster/garuda/direction_frames.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Advance a timed movement animation, snap the entity to its tile, and finish the action. */
@@ -43,8 +43,8 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->frameTable = garuda_tile_move_start_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & 7], 0);
-        body->action_state_flags |= 8;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -57,8 +57,8 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->frameTable = garuda_tile_move_raised_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & 7], 0);
-        body->action_state_flags |= 8;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = 5;
         body->action_work.height = 0;
         body->height_offset.value -= 0x400000;
@@ -71,11 +71,11 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             target_x = sprite->tile_x;
             world_x = motion->x.w.i;
             target_x <<= 6;
-            world_x -= 0x20;
+            world_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - world_x) << 16) / move_ticks;
 
             world_y = motion->y.w.i;
-            world_y -= 0x20;
+            world_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - world_y) << 16) /
                 body->tail.scratch.garuda.move_ticks;
@@ -89,11 +89,11 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         height_offset += arc_offset;
         next_move_ticks = --body->tail.scratch.garuda.move_ticks;
         body->height_offset.value = height_offset;
-        if ((s16)next_move_ticks < 0) {
+        if (next_move_ticks < 0) {
 
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
-            entity->flags1C |= 0x08000000;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
+            entity->flags1C |= ACTOR_GROUNDED;
             sprite->frameTable = garuda_frame_set_4;
             facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite, garuda_frame_set_4[facing_index & 7], 0);
@@ -104,7 +104,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         if (!(entity->flags1C & ACTOR_GROUNDED)) {
             break;
         }
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = garuda_frame_set_4;
@@ -118,7 +118,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 

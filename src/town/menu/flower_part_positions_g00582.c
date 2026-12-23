@@ -34,9 +34,9 @@ void present_flower_set(s32 initial_value) {
 void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     u8 index = part->slot;
-    Object *object;
-    Inner *inner;
-    u16 *coords;
+    ObjectNodeHeader *anchor;
+    TownObjectRecord *anchor_body;
+    ObjectPosition *anchor_position;
 
     if (service_script_controller() == 0) {
         unlink_node_if_registered(part);
@@ -45,13 +45,13 @@ void update_linked_part_position(TownObjectRecord *part, ObjectPosition *positio
     }
 
     if (index != 0) {
-        object = object_index_slots[index].object;
-        if (object != 0) {
-            inner = &object->inner;
-            coords = object->coords;
-            position->x.w.i = coords[1] + rsin(inner->angle + 0x200) / 170;
-            position->y.w.i = coords[3] + rcos(inner->angle + 0x200) / 170;
-            position->z.w.i = coords[5] - 46;
+        anchor = object_index_slots[index].object;
+        if (anchor != 0) {
+            anchor_body = NODE_BODY(anchor);
+            anchor_position = anchor->position;
+            position->x.w.i = anchor_position->x.w.i + rsin(anchor_body->heading + 0x200) / 170;
+            position->y.w.i = anchor_position->y.w.i + rcos(anchor_body->heading + 0x200) / 170;
+            position->z.w.i = anchor_position->z.w.i - 46;
         }
     }
 }

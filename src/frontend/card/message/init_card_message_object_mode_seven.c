@@ -2,7 +2,7 @@
 
 #include "frontend/card/message.h"
 
-/* Forwards owner to init_card_message_object with fixed arguments 7, 0, 0. */
-void init_card_message_object_mode_seven(struct ObjectNodeHeader *owner) {
+/* Open message 7 for the owner and wait for a button. */
+void card_dev_show_no_saved_game_notice(struct ObjectNodeHeader *owner) {
     init_card_message_object(owner, 7, 0, 0);
 }

@@ -17,6 +17,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/monster/kewne_frames.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Update actor callbacks, movement, facing, animation, and ground height. */
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
@@ -36,14 +37,14 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     ActorRecord *actor_base = actor;
     ActorActionHandler callback;
     u32 initial_flags = g_dungeon_status.flags;
-    if (initial_flags & 0x2000) {
+    if (initial_flags & TURN_ACTORS_CHOOSE) {
         callback = actor->action_callback.handler;
         if (callback == kewne_action_resume_address) {
             callback(actor, position, sprite, actor);
             return;
         }
         else {
-            actor->movement_queue_state &= 0x7F;
+            actor->movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
     }
@@ -55,13 +56,13 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         actor->action_callback.handler(actor, position, sprite, actor);
     }
     kewne_callbacks[actor->action_id](actor, position, sprite, actor);
-    if (((s16) old_state) != actor->pending_turn_updates) {
+    if (old_state != actor->pending_turn_updates) {
         try_move_actor_to_valid_position(actor, position, sprite, actor);
     }
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
-    if ((!(actor->flags1C & ACTOR_HOVERING)) && (!(actor->action_state_flags & 8))) {
-        position->velocity_z.v += actor->fall_ticks * 0x14000;
+    if ((!(actor->flags1C & ACTOR_HOVERING)) && (!(actor->action_state_flags & ACTION_NO_GRAVITY))) {
+        position->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
     }
     else {
@@ -88,7 +89,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     physics_flags = anim_flags & SPRITE_OFFSCREEN;
     switch (physics_flags) {
     case 0:
-        apply_monster_koyaw_data(actor_base->flags1C, &sprite->color.c.r);
+        apply_monster_koyaw_data(actor_base->flags1C, &sprite->color);
         if (!(actor_base->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
@@ -98,16 +99,16 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             actor_base->flags1C &= ~ACTOR_HOVERING;
         }
-        actor_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor_base->flags1C &= ~ACTOR_GROUNDED;
         physics_flags = actor_base->flags1C & ACTOR_HOVERING;
         if (physics_flags) {
             if ((!(sprite->flags & SPRITE_UPDATED_THIS_FRAME))
                 && (sprite->frameTable == kewne_direction_frames)) {
-                if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+                if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
                     actor->action_count = 0;
                     actor->action_work.height = 0;
                 }
-                if (((u32) ((((u8)(sprite->frame_index))) - 1)) < 4) {
+                if (sprite->frame_index >= 1 && sprite->frame_index <= 4) {
                     s16 bob_tick = actor->action_count;
                     actor->action_count++;
                     actor->action_work.height += rsin(bob_tick * 0xAA) << 5;
@@ -118,13 +119,13 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
                     actor->action_work.height += rsin(bob_tick * 0xAA) << 6;
                 }
             }
-            if (!(actor->action_state_flags & 8)) {
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_offset = actor->height_offset.parts.high;
                 if (height_offset >= (-0x1F)) {
-                    actor->height_offset.parts.high = ((u16) height_offset) - 8;
+                    actor->height_offset.parts.high = height_offset - 8;
                 }
                 else if (height_offset < (-0x28)) {
-                    actor->height_offset.parts.high = ((u16) height_offset) + 8;
+                    actor->height_offset.parts.high = height_offset + 8;
                 }
             }
             break;
@@ -133,7 +134,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     default:
         if (physics_flags) {
             sprite->flags = (anim_flags & SPRITE_ANIM_PAUSED) ? (anim_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (anim_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
-            clear_mask = 0xF7FFFFFF;
+            clear_mask = ~ACTOR_GROUNDED;
             actor_flags = actor_base->flags1C;
             actor_flags &= clear_mask;
             actor_base->flags1C = actor_flags;
@@ -146,10 +147,10 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             actor->action_count = 0;
             actor->action_work.height = 0;
             actor->height_offset.value -= bob_offset;
-            if (!(actor->action_state_flags & 8)) {
-                ground_height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                    actor_base->ground_height - 0x20);
-                ground_offset = ground_height - (u16)actor_base->ground_height;
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
+                ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                    actor_base->ground_height - HEIGHT_STEP);
+                ground_offset = ground_height - actor_base->ground_height;
                 if (ground_offset < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = ground_offset;
                     actor->fall_ticks = 0;
@@ -160,11 +161,11 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         }
         else {
             if ((!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) && (sprite->frameTable == kewne_direction_frames)) {
-                if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+                if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
                     actor->action_count = 0;
                     actor->action_work.height = 0;
                 }
-                if (((u32) ((((u8)(sprite->frame_index))) - 1)) < 4) {
+                if (sprite->frame_index >= 1 && sprite->frame_index <= 4) {
                     s16 bob_tick = actor->action_count;
                     actor->action_count++;
                     actor->action_work.height += rsin(bob_tick * 0xAA) << 5;
@@ -175,13 +176,13 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
                     actor->action_work.height += rsin(bob_tick * 0xAA) << 6;
                 }
             }
-            if (!(actor->action_state_flags & 8)) {
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_offset = actor->height_offset.parts.high;
                 if (height_offset >= (-0x1F)) {
-                    actor->height_offset.parts.high = ((u16) height_offset) - 8;
+                    actor->height_offset.parts.high = height_offset - 8;
                 }
                 else if (height_offset < (-0x28)) {
-                    actor->height_offset.parts.high = ((u16) height_offset) + 8;
+                    actor->height_offset.parts.high = height_offset + 8;
                 }
             }
         }
@@ -189,10 +190,10 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     actor_flags = actor_base->flags1C;
 
     if (actor_flags & ACTOR_REFRESH_GROUND) {
-        actor_base->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+        actor_base->flags1C = actor_flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            actor_base->ground_height - 0x20);
-        if (ground_height < 0x200) {
+            actor_base->ground_height - HEIGHT_STEP);
+        if (ground_height < TERRAIN_NO_FLOOR) {
             actor->height_offset.parts.high += actor_base->ground_height - ground_height;
             actor_base->ground_height = ground_height;
         }

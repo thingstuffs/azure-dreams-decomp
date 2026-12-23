@@ -36,7 +36,7 @@ def fold(text, name='a.c'):
         (root / 'include/shared/thing.h').write_text(HEADER)
         (root / 'src').mkdir()
         (root / 'src' / name).write_text(text)
-        res = F.scan_tu((str(root), 'src/' + name, None, ['src/' + name], True))
+        res = F.scan_tu((str(root), 'src/' + name, None, ['src/' + name], True, None, None, False))
         edits = F.select_edits(res['sites'])
         F.apply_edits(root, edits)
         return (root / 'src' / name).read_text(), res

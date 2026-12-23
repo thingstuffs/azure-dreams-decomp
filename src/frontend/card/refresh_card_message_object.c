@@ -10,17 +10,15 @@
 
 /* Processes the global state, optionally flags its linked object, and returns the state value. */
 s32 refresh_card_message_object(s32 flag_linked_object) {
-    ObjectNodeHeader *linked_object;
     CardDevDialogDisplay *state_data = NODE_BODY(card_message_object);
 
-    if (func_80047FD8(NODE_HEADER(state_data)) != 0) {
+    if (find_active_list_node_80047FD8(NODE_HEADER(state_data)) != 0) {
         if (flag_linked_object != 0) {
-            linked_object = state_data->owner;
-            linked_object->flags |= NODE_TASK_DONE;
+            state_data->owner->flags |= NODE_TASK_DONE;
         }
         process_four_referenced_values(state_data);
         NODE_HEADER(state_data)->flags |= NODE_REMOVE;
-        card_ui_dirty_flags_store_alias[0] = card_ui_dirty_flags | 0x8000;
+        card_ui_dirty_flags |= 0x8000;
     }
     return state_data->selection;
 }

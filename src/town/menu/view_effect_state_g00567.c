@@ -15,8 +15,8 @@ void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner) {
     spawner->intensity_scale = (rcos(g_game_work.view.camera_rotation.parts.viewAngle) + 0x1000) / 2;
     spawner->base_x = -rcos(g_game_work.view.camera_rotation.parts.viewAngle) / 24;
     spawner->angle = ratan2(spawner->base_x, 160);
-    spawner->camera_x = ((u16)g_game_work.view.camera_position.camera_position_x);
-    spawner->camera_y = ((u16)g_game_work.view.camera_position.camera_position_y);
+    spawner->camera_x = g_game_work.view.camera_position.camera_position_x;
+    spawner->camera_y = g_game_work.view.camera_position.camera_position_y;
 
     if (--spawner->spawn_cooldown <= 0) {
         spawner->spawn_cooldown = 15;

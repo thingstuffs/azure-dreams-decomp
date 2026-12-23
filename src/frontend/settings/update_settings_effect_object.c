@@ -33,7 +33,7 @@ void update_settings_effect_object(SettingsEffectObjectBody *effect, ObjectPosit
         motion->x.w.i = motion->x.w.i +
             ((160 - motion->x.w.i) >> 1);
         effect->ticks--;
-        if ((s16)effect->ticks <= 0)
+        if (effect->ticks <= 0)
             effect->state = 16;
     }
         break;

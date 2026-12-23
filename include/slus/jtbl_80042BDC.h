@@ -37,8 +37,7 @@ extern u8 status_end_action_20_text[];
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item/message/text.h"
 extern u8 *find_or_retain_sprite_resource_slot(int a0, s16 a1);
-extern void           update_map_cell_flags_with_item_limit(int a0, int a1, int a2);
-extern void           copy_entity_record(void *obj, void *ent);
+extern void update_map_cell_flags_with_item_limit(s32 a0, s32 a1, u16 a2);
 #include "dungeon/actor/motion.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 

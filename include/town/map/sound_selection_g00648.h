@@ -9,8 +9,6 @@
 #include "town/map/sound_settings_data.h"
 
 extern u16 fallback_sound_pairs[];
-extern u8 D_800D0004[];
-extern u8 D_80110004[];
 extern s16 town_sound_selection_scratch[];
 #include "town/map.h"
 #include "slus.h"

@@ -9,25 +9,25 @@
 struct ObjectNodeHeader;
 
 /* Creates an object, initializes its render data, and runs its callback. */
-void * create_owner_following_sprite(TownObjectRecord *linked_object) {
-    s32 callback_arg;
-    SpriteFrameState *render_data;
-    TownObjectRecord *state;
+void *create_owner_following_sprite(TownObjectRecord *linked_object) {
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
+    TownObjectRecord *follower;
     ObjectNodeHeader *object;
 
     object = allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }
-    state = NODE_BODY(object);
-    callback_arg = *(s32 *)&object->position;
-    render_data = object->sprite;
-    state->parent = linked_object;
+    follower = NODE_BODY(object);
+    position = object->position;
+    sprite = object->sprite;
+    follower->parent = linked_object;
     object->update_callback = place_at_linked_object_offset;
-    render_data->scale_x = render_data->scale_y = 0x1000;
-    render_data->color.word = 0x808080;
-    render_data->source = lookup_item_category_mapped_value(0xD, 3);
+    sprite->scale_x = sprite->scale_y = ONE;
+    sprite->color.word = COLOR_NEUTRAL;
+    sprite->source = lookup_item_category_mapped_value(0xD, 3);
     register_node(object, project_sprite_chain);
-    object->update_callback(state, callback_arg, render_data);
+    object->update_callback(follower, position, sprite);
     return object;
 }

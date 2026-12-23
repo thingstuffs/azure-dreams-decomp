@@ -10,7 +10,7 @@ void advance_object_by_velocity(void *body, ObjectPosition *motion, SpriteFrameS
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    func_8003EA54(sprite);
+    advance_sprite_animation_and_textures_8003EA54(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(body)->flags;
         *flags |= 0x8000;

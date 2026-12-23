@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 #include "town/data.h"
 /* Register scene_command_records with the scene and keep the handle it returns. */
-s32 register_command_records(void)
+struct ObjectNodeHeader *register_command_records(void)
 {
     init_sequential_command_records(scene_command_records);
     return scene_command_shop_handle = town_scene_root->services->open_shop(0, 0, 0, scene_command_records);

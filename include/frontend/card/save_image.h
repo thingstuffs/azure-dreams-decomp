@@ -15,7 +15,7 @@ typedef struct CardSaveImage {
     CardSaveHeaderPrefix prefix;
     char title_and_reserved[0x5C]; /* description starts at +4; palette starts at +0x60 */
     CardSaveIconPalette icon_clut;
-    u8 icon_frames[3][0x80];
+    u32 icon_frames[3][0x20]; /* three 16 x 16 frames of 4-bit pixels */
     u8 pad_200[4];
     s32 checksum;
     /* UNION: card_boot_load_save_and_clear_marker saves and clears the leading halfword of its save image
@@ -37,4 +37,9 @@ typedef struct CardDevSaveWork {
     s32 checksum;
     s32 words[6018];
 } CardDevSaveWork;
+
+/* A save file is the first part of the resident game state (shared/game_state.h): the card screens load it there and
+ * write it from there. */
+#define CARD_SAVE_IMAGE ((CardSaveImage *)0x80010000)
+#define CARD_DEV_SAVE_WORK ((CardDevSaveWork *)0x80010000)
 #endif

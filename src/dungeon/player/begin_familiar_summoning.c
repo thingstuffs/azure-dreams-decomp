@@ -11,6 +11,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/tile.h"
 
 /* Starts the summoning animation and finds a nearby tile, reserving space for an existing linked familiar. */
 s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, DungeonItemEntry *item) {
@@ -30,6 +31,8 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     player->actor.action_id = PLAYER_STATE_SUMMON_FAMILIAR;
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;
+    /* BUG: after a lift that could not create its object, unk_124 still holds LIFT_TARGET_NOT_CREATED. The null test
+     * lets it through, and the species is read from address 0x14. */
     if (child != 0) {
         /* The carried kind byte is -1 on a dropped-item body: read it signed. */
         value = (s8)child->species;
@@ -41,25 +44,25 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(player->actor.facing)], 0, 1);
     selected_item_record_alias.item = item;
     direction_index = (player->actor.facing >> 8) & 0xE;
-    player->actor.target_tile_x = sprite->tile_x + (s8)dir_step_x[direction_index >> 1];
-    next_y = sprite->tile_y + (s8)dir_step_y[direction_index >> 1];
+    player->actor.target_tile_x = sprite->tile_x + dir_step_x[direction_index >> 1];
+    next_y = sprite->tile_y + dir_step_y[direction_index >> 1];
     player->actor.target_tile_y = next_y;
     if (find_valid_nearby_position(0, player->actor.target_tile_x, next_y, &candidate_x, &candidate_y) != 0) {
         value = status << 0x10;
         if (value != 0) {
-            cycle_map_cell_flags(candidate_x, candidate_y, 0x8000);
+            cycle_map_cell_flags(candidate_x, candidate_y, TILE_BLOCKED);
             status = find_valid_nearby_position(0, player->actor.target_tile_x, player->actor.target_tile_y, &checked_x, &checked_y);
-            update_map_cell_flags_with_item_limit(candidate_x, candidate_y, 0x8000);
+            update_map_cell_flags_with_item_limit(candidate_x, candidate_y, TILE_BLOCKED);
             condition = status << 0x10;
             if (condition != 0) {
-                player->actor.target_tile_x = (s8) (u8) checked_x;
-                player->actor.target_tile_y = (s8) (u8) checked_y;
+                player->actor.target_tile_x = checked_x;
+                player->actor.target_tile_y = checked_y;
                 return 1;
             }
             return 0;
         }
-        player->actor.target_tile_x = (s8) (u8) candidate_x;
-        player->actor.target_tile_y = (s8) (u8) candidate_y;
+        player->actor.target_tile_x = candidate_x;
+        player->actor.target_tile_y = candidate_y;
         return 1;
     }
     return 0;

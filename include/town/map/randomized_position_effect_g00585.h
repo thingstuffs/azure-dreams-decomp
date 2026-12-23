@@ -7,7 +7,6 @@ struct TimedPrimitiveBody;
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "sdk/rand.h"

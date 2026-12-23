@@ -2,8 +2,7 @@
 #define TOWN_SCENE_SERVICE_CARPENTER_ROW_DATA_H
 
 #include "common.h"
-#include "town/scene/shop_registration_data.h"
 
-extern TownShopHandle *carpenter_current_row_pointer;
+extern struct ObjectNodeHeader *carpenter_shop_handle;
 
 #endif

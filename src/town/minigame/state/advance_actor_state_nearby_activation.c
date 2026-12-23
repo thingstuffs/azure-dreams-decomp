@@ -3,6 +3,7 @@
 
 #include "shared/entity_objects.h"
 #include "slus.h"
+#include "engine/script.h"
 #include "town/minigame/state.h"
 #include "town/person.h"
 
@@ -11,52 +12,25 @@ static __inline__ s16 distance_exceeds(s32 limit, s32 distance) {
     return limit < __builtin_abs(distance);
 }
 
-s32 service_script_controller(s32, s32 *, s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */
-
 /* Advance the actor state on nearby activation or release, playing the activation sound. */
-void advance_actor_state_nearby_activation(TownObjectRecord *actor, s32 *position, s32 check_param, s32 check_mode) {
-    s32 check_value;
-    s32 next_state;
-
-    check_value = (s32)actor;
-
+void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPosition *position, s32 check_param, s32 check_mode) {
     switch (actor->phase) {
     case 0:
     case 2:
-        {
-            s32 threshold;
-            s32 distance;
-
-            distance = view_reference_entity.x.v;
-            check_value = *position;
-            distance -= check_value;
-            threshold = 0x3FFFFF;
-
-            threshold = distance_exceeds(threshold, distance);
-            if ((threshold == 0) && (service_script_controller(check_value, position, check_param, check_mode) != 0)
-                && (check_town_target_and_callback(actor) != 0)) {
-                SD_Call(0x50B);
-                distance = (u16)actor->phase;
-                threshold = 0x20;
-                actor->timer = threshold;
-                distance++;
-                next_state = distance;
-            } else {
-                return;
-            }
+        if (distance_exceeds(0x3FFFFF, view_reference_entity.x.v - position->x.v) != 0 ||
+            service_script_controller() == 0 || check_town_target_and_callback(actor) == 0) {
+            return;
         }
+        SD_Call(0x50B);
+        actor->timer = 0x20;
+        actor->phase++;
         break;
     case 1:
     case 3:
-        if ((service_script_controller(check_value, position, check_param, check_mode) == 0) || (check_town_target_and_callback(actor) == 0)) {
-            next_state = ((u16) actor->phase + 1) & 3;
-        } else {
+        if (service_script_controller() != 0 && check_town_target_and_callback(actor) != 0) {
             return;
         }
+        actor->phase = (actor->phase + 1) & 3;
         break;
-    default:
-        return;
     }
-
-    actor->phase = next_state;
 }

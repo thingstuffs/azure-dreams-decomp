@@ -93,14 +93,14 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
                 break;
             }
         } else {
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->hp_delta != 0 && begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
             if (actor->mp == 0) {
-                if (g_dungeon_status.flags & 0x2008) {
+                if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, position, sprite, actor);
@@ -300,7 +300,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
         } else {
             s32 actor_flags;
 
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->hp_delta != 0) {
@@ -389,8 +389,6 @@ increment_state:
  */
 void update_directional_action_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display, ActorRecord *actor)
 {
-    u8 *selected_table;
-    u8 *current_table;
     u8 kind;
     s32 direction_index;
 
@@ -398,46 +396,43 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
     switch (kind) {
     case TROLL_SWORD_THIRD:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
-            current_table = display->frameTable;
-            selected_table = troll_kind13_direction_frames;
+            if (display->frameTable != troll_kind13_direction_frames) {
+                display->frameTable = troll_kind13_direction_frames;
+                select_sprite_entry(display, troll_kind13_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         } else {
-            current_table = display->frameTable;
-            selected_table = troll_frame_set_1;
-        }
-        if (current_table != selected_table) {
-            display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(display, selected_table[direction_index & 7], 0);
+            if (display->frameTable != troll_frame_set_1) {
+                display->frameTable = troll_frame_set_1;
+                select_sprite_entry(display, troll_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+            }
         }
         break;
 
     case TROLL_SWORD_FIRST:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
-            current_table = display->frameTable;
-            selected_table = troll_kind14_direction_frames;
+            if (display->frameTable != troll_kind14_direction_frames) {
+                display->frameTable = troll_kind14_direction_frames;
+                select_sprite_entry(display, troll_kind14_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         } else {
-            current_table = display->frameTable;
-            selected_table = troll_frame_set_2;
-        }
-        if (current_table != selected_table) {
-            display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(display, selected_table[direction_index & 7], 0);
+            if (display->frameTable != troll_frame_set_2) {
+                display->frameTable = troll_frame_set_2;
+                select_sprite_entry(display, troll_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+            }
         }
         break;
 
     case TROLL_SWORD_SECOND:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
-            current_table = display->frameTable;
-            selected_table = troll_kind15_direction_frames;
+            if (display->frameTable != troll_kind15_direction_frames) {
+                display->frameTable = troll_kind15_direction_frames;
+                select_sprite_entry(display, troll_kind15_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         } else {
-            current_table = display->frameTable;
-            selected_table = troll_frame_set_3;
-        }
-        if (current_table != selected_table) {
-            display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            if (display->frameTable != troll_frame_set_3) {
+                display->frameTable = troll_frame_set_3;
+                select_sprite_entry(display, troll_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+            }
         }
         break;
 

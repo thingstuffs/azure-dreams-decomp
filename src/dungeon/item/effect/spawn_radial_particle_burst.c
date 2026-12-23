@@ -59,7 +59,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
         frame = sprite->frame_entry;
         texture_data = frame->source;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->color.word = color;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->source = texture_data;
@@ -100,7 +100,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             frame = sprite->frame_entry;
             texture_data = frame->source;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->color.word = color;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->source = texture_data;

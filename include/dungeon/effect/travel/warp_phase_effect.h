@@ -12,7 +12,7 @@ typedef struct WarpPhaseEffectBody {
     struct ObjectNodeHeader *source_node; /* the caster's node: create_warp_phase_effect stores NODE_HEADER(caster) */
     u8 pad_0C[0x18];
     SVECTOR offset; /* from the caster's position to its attachment point */
-    s16 phase;
+    u16 phase;
     s16 initialized;
 } WarpPhaseEffectBody;
 

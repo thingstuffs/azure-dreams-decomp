@@ -1,7 +1,6 @@
 #ifndef DUNGEON_ENGINE_TILE_MAP_H
 #define DUNGEON_ENGINE_TILE_MAP_H
 #include "common.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_item_entries.h"
@@ -16,5 +15,6 @@
 #include "dungeon/level.h"
 
 ActorRecord *find_object_near_tile_height(s32 tile_x, s32 tile_y, s32 target_height);
+void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 
 #endif

@@ -9,8 +9,8 @@ typedef struct EggBombBody {
     DungeonItemEntry item;
     ActorRecord *monster;
     u8 pad_08[2];
-    u16 phase;
-    u16 frames_left;
+    s16 phase;
+    s16 frames_left;
     s16 monster_removed;
 } EggBombBody;
 

@@ -13,11 +13,9 @@ struct DungeonItemEntry;
 
 #include "town/shop/position.h"
 extern s32 item_menu_page_indicator_flash_color;
-void D_800AF96C(ItemMenuObject *);
 #include "engine/menu.h"
 #include "slus/sort_rank_81540.h"
 #include "slus.h"
-void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray);
 void item_menu_record_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Functions defined in this file. */

@@ -28,7 +28,7 @@ s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 action)
     value = chance;
     divisor = value / 2;
     if ((remainder < divisor) || (value == 0xFF)) {
-        if ((s16)set_or_clear_actor_status_slot(actor, STATUS_SLEEP, action) >= 0) {
+        if (set_or_clear_actor_status_slot(actor, STATUS_SLEEP, action) >= 0) {
             return 1;
         }
     }

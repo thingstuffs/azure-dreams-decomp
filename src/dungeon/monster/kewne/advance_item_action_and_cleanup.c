@@ -24,6 +24,7 @@
 #include "dungeon/data.h"
 #include "shared/dungeon_floor.h"
 #include "shared/actor_action_flags.h"
+#include "engine/cd_commands.h"
 
 
 /* Advance an item action through targeting, audio playback, and animation cleanup. */
@@ -79,7 +80,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     }
     action_value = body->action_state_flags;
     has_item = item_or_audio_base;
-    body->action_state_flags = action_value & 0xFF7F;
+    body->action_state_flags = action_value & ~ACTION_SPELL_RELEASED;
     state = *item_addr;
     if (has_item != 0) {
         state |= 0x80;
@@ -137,7 +138,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
-        slot = (s16)resolve_alternate_spell_id(kewne_item_action_choice & 0x7F);
+        slot = resolve_alternate_spell_id(kewne_item_action_choice & 0x7F);
         body->action_timer = kewne_spell_duration_table[slot] - 0x10;
         body->action_phase++;
         return;
@@ -155,14 +156,14 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     }
     item_id = kewne_item_action_choice & 0x7F;
     audio_base = alternate_spell_audio_cues;
-    audio_index = (s16)resolve_alternate_spell_id(item_id);
+    audio_index = resolve_alternate_spell_id(item_id);
     sound_id = 0x1300;
     play_sound_if_enabled(sound_id);
     sound_set_cd_cue_parameters(0, cd_cue_base,
                   (audio_base + ((audio_index << 17) >> 16))[0],
                   (audio_base + ((audio_index << 17) >> 16))[1]);
     cd_param = read_stream_cue_start_offset();
-    Control_CD(0x15, cd_param, 0);
+    Control_CD(CdlSeekL, cd_param, 0);
     body->action_phase++;
 
     /* fallthrough */
@@ -176,7 +177,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
 
     /* fallthrough */
     case 4:
-    if (!(body->action_state_flags & 0x80)) {
+    if (!(body->action_state_flags & ACTION_SPELL_RELEASED)) {
         sprite->frame_ticks--;
     }
 
@@ -184,7 +185,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
           (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
         return;
     }
-    body->action_state_flags |= 0x80;
+    body->action_state_flags |= ACTION_SPELL_RELEASED;
     if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
         return;
     }

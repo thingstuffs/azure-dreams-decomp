@@ -8,6 +8,7 @@
 #include "slus.h"
 #include "slus/data.h"
 #include "slus/node_update_data.h"
+#include "engine/cd_commands.h"
 
 /* Loads the entry's resource data and selects its working buffer. */
 void load_scene_resource_group(s16 entry_index)
@@ -43,13 +44,13 @@ void load_scene_resource_group(s16 entry_index)
                             (resource_info->words[CD_READ_PACKED_TARGET] & offset_mask) + (block_offset << 11),
                             request_a.words,
                             resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                        Control_CD(6, request_a.words, 0);
+                        Control_CD(CdlReadN, request_a.words, 0);
                         block_offset += 0x100;
                         pack_tagged_resource_descriptor(0x100,
                             (resource_info->words[CD_READ_PACKED_TARGET] & offset_mask) + (block_offset << 11),
                             next_request->words,
                             resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                        Control_CD(6, next_request->words, 0);
+                        Control_CD(CdlReadN, next_request->words, 0);
                         drain_cd_command_queue();
                         block_offset += 0x100;
                     }
@@ -61,7 +62,7 @@ void load_scene_resource_group(s16 entry_index)
                     pack_tagged_resource_descriptor(block_count, (packed_info & 0x7FFFFF) + (block_offset << 11),
                         request_a.words,
                         resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                    Control_CD(6, request_a.words, 0);
+                    Control_CD(CdlReadN, request_a.words, 0);
                 }
                 drain_cd_command_queue();
             }

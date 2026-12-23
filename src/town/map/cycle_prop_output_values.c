@@ -1,18 +1,19 @@
 #include "modules/town_map_props.h"
 #include "common.h"
+#include "shared/town_object.h"
 #include "shared/dungeon_delay_views.h"
 #include "shared/sprite_frame_state.h"
 #include "town/map.h"
 #include "engine/script.h"
 
 /* Alternates the rendered mesh between the two indices supplied by the Yorozu prop table. */
-void cycle_prop_output_values(YorozuMeshProp *prop, ObjectPosition *unused_position, LitMeshSprite *output, s32 unused_value2)
+void cycle_prop_output_values(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *output, s32 unused_value2)
 {
     s16 state;
     const s32 *source;
 
     state = prop->phase;
-    source = prop->mesh_indices;
+    source = prop->tail.mesh_prop.mesh_indices;
 
     switch (state) {
     case 0:

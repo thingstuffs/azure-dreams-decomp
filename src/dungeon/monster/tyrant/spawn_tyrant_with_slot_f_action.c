@@ -20,35 +20,35 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Tyrant with default frames at D_8016DFB8, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b, s32 param_c)
+void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
 {
     ActorRecord *result;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
-    s8 held_a;
-    s16 held_b;
-    s32 held_c;
+    s8 saved_tile_x;
+    s16 saved_tile_y;
+    s32 saved_height;
     ActorRecord *state_data;
     SpriteFrameState *part_data;
     u16 tail_flags;
 
-    held_a = param_a;
+    saved_tile_x = tile_x;
     result = 0;
-    held_c = param_c;
-    held_b = param_b;
+    saved_height = spawn_height;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         result = NODE_BODY(object);
-        object->update_callback = D_8016AAA4;
+        object->update_callback = update_tyrant_actor;
         result->species = MONSTER_TYRANT;
         register_node(object, project_sprite_chain);
 
         motion = object->position;
-        motion->z.w.i = held_c;
+        motion->z.w.i = saved_height;
         part_data = object->sprite;
-        part_data->tile_y = held_b;
+        part_data->tile_y = saved_tile_y;
         part_data->frameTable = tyrant_slot_f_direction_frames;
-        part_data->tile_x = held_a;
+        part_data->tile_x = saved_tile_x;
         state_data = result;
 
         if ((spawn_flags & 3) == 1) {
@@ -61,7 +61,7 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 result->action_state_flags |= 0x4000;
             } else {
-                if ((s16)(spawn_flags & -4) == 0 &&
+                if ((spawn_flags & -4) == 0 &&
                     !(result->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         result->flags1C |= ACTOR_ASLEEP;

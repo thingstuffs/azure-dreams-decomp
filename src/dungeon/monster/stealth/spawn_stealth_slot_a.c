@@ -16,11 +16,12 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/stealth.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/blume.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Stealth with frames at stealth_slot_a_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */
-void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
+void *spawn_stealth_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind;
     s32 variant;
     void *obj_alt;
@@ -35,24 +36,24 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         work = NODE_BODY(object);
-        object->update_callback = &D_8014CA8C;
+        object->update_callback = &update_entity_callbacks_and_floor;
         work->species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
         part_a = object->position;
-        part_a->z.w.i = attr_c;
+        part_a->z.w.i = spawn_height;
         part_b = object->sprite;
-        part_b->tile_y = attr_b;
+        part_b->tile_y = tile_y;
         work_copy = work;
         part_b->frameTable = stealth_slot_a_direction_frames;
         kind = spawn_flags & 3;
-        part_b->tile_x = attr_a;
+        part_b->tile_x = tile_x;
         if (kind == 1) {
-            work->flags14 = (s32) (work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
+            work->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             work->flags1C = (work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
         } else if (kind >= 2) {
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(spawn_flags & ~3) == 0) {
+        } else if ((spawn_flags & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
@@ -65,14 +66,14 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
         initialize_actor_sprite_and_animation(object, part_a, part_b, spawn_flags);
         work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
-        work_copy->action_callback.handler = D_8014CF74;
+        work_copy->action_callback.handler = dispatch_blume_actions;
         work_copy->action_data.halves.low = -1;
         if (variant != 0) {
             work_copy->action_data.halves.high = 0;
         } else {
             obj_alt = NODE_HEADER(work_copy);
             work_copy->action_data.halves.high = 1;
-            part_b->tpage_abr = 0x60;
+            part_b->tpage_abr = BLEND_ADD_QUARTER;
             part_b->flags = part_b->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             part_b->clut -= 0x80;
             unlink_node(obj_alt);

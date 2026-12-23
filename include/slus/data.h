@@ -138,13 +138,12 @@ extern struct InputRecord *home_rank_secondary_map_table[];
 extern struct InputRecord *home_rank_tertiary_map_table[];
 extern void *indexed_resource_packages[ ];
 #include "slus/indexed_sprite_bundle_data.h"
-extern s32 item_display_icon_words[ 256 ];
+extern struct SpritePartCommand *item_display_icon_words[ 256 ];
 extern char *item_name_suffix_texts[ ];
 extern char *item_text_checked_fallback_pair[ 4 ];
 extern char *item_text_default_fallback_pair[ 4 ];
 extern s32 item_value_multipliers[ ];
 extern SpriteBundle **loaded_sprite_bundle_attributes;
-extern s32 lower_background_flag[ 3 ];
 extern s16 map_change_pending[ 5 ];
 extern u8 menu_leaf_template_0[ 12 ];
 extern u8 menu_leaf_template_1[ 12 ];

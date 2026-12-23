@@ -24,12 +24,12 @@ void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosi
         node->update_callback = animate_effect_colors;
         register_node(node, project_sprite_chain);
         data = node->sprite;
-        data->tpage_abr = 0x60;
+        data->tpage_abr = BLEND_ADD_QUARTER;
         data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         pos = node->position;
-        pos->x.w.i = ((u16)source_pos->x.w.i);
-        pos->y.w.i = ((u16)source_pos->y.w.i);
-        pos->z.w.i = ((u16)source_pos->z.w.i) - 0x28;
+        pos->x.w.i = source_pos->x.w.i;
+        pos->y.w.i = source_pos->y.w.i;
+        pos->z.w.i = source_pos->z.w.i - 0x28;
         data = node->sprite;
         data->depth_bias = 6;
         data->scale_x = data->scale_y = scale;

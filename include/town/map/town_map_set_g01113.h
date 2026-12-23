@@ -27,6 +27,5 @@ struct WindowModel;
 /* Functions defined in this file. */
 s32 town_map_set(u8 *entries, s32 entry_count);
 #include "town/map/town_map_calls.h"
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct WindowModel *model);
 
 #endif

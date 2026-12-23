@@ -21,10 +21,10 @@ void create_sprite_above_boss(void) {
         effect_state = NODE_BODY(effect);
         effect_state->countdown.remaining_ticks = 0x1E;
         effect_state->countdown.duration = 0x1E;
-        effect->update_callback = &D_801723D0;
+        effect->update_callback = &update_dual_variant_burst_emitter;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->depth_bias = 0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = effect->position;

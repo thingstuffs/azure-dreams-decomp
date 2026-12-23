@@ -21,7 +21,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     GpuContext *manager;
     POLY_FT4 *packet;
     DisplayCommand **primitive_list;
-    u32 *tint;
+    SpriteColor *tint;
     DisplayCommand *primitive;
     u32 depth;
     u32 global_value;
@@ -29,7 +29,6 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     s16 vertex_x;
     s16 vertex_y;
     ObjectNodeHeader *next_batch;
-    unsigned long ot_entry_addr;
 
     global_value = global_addr->view.projection_distance;
     scratch = (QuadBatchScratch *)0x1F800000;
@@ -45,10 +44,8 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     tint = batch->tints;
 
     if (depth < 0x1E0U) {
-        /* BYTES: Keep the scaled depth and the ordering-table base separate. */
-        ot_entry_addr = depth * sizeof(*scratch->ordering_table);
-        ot_entry_addr += (unsigned long)scratch->ordering_table;
-        scratch->unk_C0 = ot_entry_addr;
+        /* BYTES: the address of ordering_table[depth] loads the base into the other register. */
+        scratch->unk_C0 = depth * 4 + (u32)scratch->ordering_table;
         scratch->screen_origin.x -= 0xA0;
         scratch->screen_origin.y -= 0x78;
         PushMatrix();
@@ -145,25 +142,17 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
             if ((primitive->code & 0xFC) == 0x2C) {
                 packet = submit_textured_quad((u32 *)scratch->unk_C0, params,
                                               (SpritePartTexture **)&primitive, packet);
-                multiply_rgb_tint_saturated(&packet[-1].r0, (SpriteColor *)tint);
-                if (primitive != 0) {
-                    continue;
+                multiply_rgb_tint_saturated(&packet[-1].r0, tint);
+                if (primitive == 0) {
+                    tint++;
                 }
-                tint++;
             } else {
-                u32 *ordering_bucket = (u32 *)scratch->unk_C0;
-
-
-                /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-                do {
-                    packet = emit_gpu_packets(ordering_bucket, params, &primitive, (u8 *)packet);
-                } while (0);
-                if (primitive != 0) {
-                    continue;
-                }
+                packet = emit_gpu_packets((u32 *)scratch->unk_C0, params, &primitive, (u8 *)packet);
             }
-            primitive_list++;
-            primitive = *primitive_list;
+            if (primitive == 0) {
+                primitive_list++;
+                primitive = *primitive_list;
+            }
         }
         PopMatrix();
     }
@@ -219,7 +208,7 @@ void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
     AddPrim(ordering_bucket, packet);
     texture_entry = *texture_cursor;
     packet++;
-    if ((s8)texture_entry->flags < 0) {
+    if (texture_entry->flags < 0) {
         *texture_cursor = 0;
     } else {
         *texture_cursor = texture_entry + 1;

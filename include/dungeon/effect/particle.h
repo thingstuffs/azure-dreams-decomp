@@ -34,8 +34,7 @@ typedef struct RibbonSegmentBody {
     u8 pad_1C[0xC];
     SpritePartTexture texture;
     u8 pad_34[0x40];
-    s16 start[2][3];
-    s16 end[2][3];
+    s16 vertices[4][3]; /* near edge in 0 and 1, far edge in 2 and 3 */
 } RibbonSegmentBody;
 void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias);
 void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
@@ -44,7 +43,7 @@ void update_converging_fading_particle(struct ConvergingFadeBody *effect, Object
 /* Countdown state and texture command for the clipped rotating sprites. */
 typedef struct RotatingClippedSpriteBody {
     u8 pad_00[0x18];
-    u16 ticks_remaining;
+    s16 ticks_remaining;
     s16 unk_1A;
     u8 pad_1C[0xC];
     SpritePartTexture part;
@@ -73,7 +72,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data);
 s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad);
 typedef struct DirectionalParticleChainBody {
     s16 state;
-    u16 timer;
+    s16 timer;
     u8 pad_04[0x4];
     s16 has_target;
     s16 chain_index;
@@ -99,7 +98,7 @@ typedef struct DirectionalEffectWork {
     s32 child_flags;
     u8 pad_14[0x3C];
     s16 ticks_left;
-    u16 frame;
+    s16 frame;
 } DirectionalEffectWork;
 void update_directional_actor_effect(struct DirectionalEffectWork *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
@@ -110,9 +109,9 @@ void expire_ribbon_segment(RibbonSegmentBody *segment);
 void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 typedef struct ColorCyclingPulseBody {
     u8 pad_00[0x18];
-    u16 ticks_remaining;
+    s16 ticks_remaining;
     u16 total_ticks;
-    u16 phase_index;
+    s16 phase_index;
     u8 pad_1E[0xA];
     SpritePartTexture parts[4]; /* the sprite's four part commands (the sprite source points at the first) */
 } ColorCyclingPulseBody;
@@ -133,10 +132,10 @@ typedef struct DirectionalActorEffectBody {
     s16 texture_v;
     s16 texture_u_step;
     s16 texture_v_step;
-    u16 frame;
+    s16 frame;
     s16 z_offset;
-    u16 state;
-    u16 timer;
+    s16 state;
+    s16 timer;
 } DirectionalActorEffectBody;
 
 /* Countdown, owning slot, and source record for a linked display sprite. */
@@ -176,7 +175,7 @@ typedef struct ParticleCleanupWork {
     u8 pad_7C[2];
     s16 direction;
     u8 pad_80[2];
-    u16 timer;
+    s16 timer;
     u8 pad_84[4];
     s16 initial_ticks;
     s16 ticks_squared;
@@ -188,7 +187,7 @@ typedef struct ParticleCleanupWork {
     s8 next_tile_y;
 } ParticleCleanupWork;
 
-extern struct RECT D_80024028; /* initial moving clip rectangle */
+extern struct RECT tiled_fade_sprite_clip_rect; /* first texture rectangle of the tiled effect; the timed effect starts its moving rectangle here */
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
@@ -276,7 +275,7 @@ void run_growing_target_effect(struct GrowingTargetSpellBody *effect_state, stru
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
-void update_flickering_layer_sprite(struct LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *sprite);
+void update_flickering_layer_sprite(struct LayeredSpritePulseBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void tick_colored_linear_effect(struct ColoredLinearParticleBody *effect, ObjectPosition *motion);
 void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
@@ -294,13 +293,14 @@ typedef struct ShortLivedRedSparkBody {
     u8 pad_00[0x14];
     s16 direction; /* the slot of JitteredCountdownParticleBody.direction; the one caller passes 0 and nothing reads it */
     u8 pad_16[0x1C];
-    u16 ticks_remaining;
+    s16 ticks_remaining;
     s16 total_ticks;
     u8 pad_36[0xC];
     u16 origin_x;
     u16 origin_y;
     u16 origin_z;
 } ShortLivedRedSparkBody;
+void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *pos, SpriteFrameState *sprite);
 
 /* The two countdown values used by the layered sprite pulse callback. */
 typedef struct LayeredSpritePulseBody {
@@ -393,9 +393,9 @@ typedef struct TimedParticleEmitter {
     u8 pad_04[0x8];
     s32 color; /* the colour its particles take */
     u8 pad_10[0x6];
-    u16 age;
+    s16 age;
     u8 pad_18[6];
-    u16 lifetime;
+    s16 lifetime;
     u8 pad_20[4];
     struct ObjectNodeHeader *anchor; /* node the emitter follows; the colored-effect creators store their source here */
     u8 pad_28[0x14];
@@ -404,11 +404,11 @@ typedef struct TimedParticleEmitter {
     u16 offset_z;
 } TimedParticleEmitter;
 
-void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
+void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 
 void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 renderer_argument);
 
-void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
+void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 
 void spawn_alternating_tick_effects(TimedParticleEmitter *source, ObjectPosition *origin, s32 renderer_argument);
 
@@ -418,18 +418,15 @@ void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_va
 
 extern s32 D_8004136C;
 extern u8 color_cycling_pulse_sprite_sources[48];
-extern u8 ribbon_particle_update_address[];
 extern SpritePartCommand actor_effect_impact_sprite_commands[1];
 extern SpritePartTexture moving_effect_sprite_command;
 extern SpritePartCommand palette_transition_trail_commands[];
 extern s16 D_8002992C;
-void D_8010AC34(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80167C74(TargetedRibbonBody *, ObjectPosition *, SpriteFrameState *);
+void update_targeted_ribbon_trail(TargetedRibbonBody *, ObjectPosition *, SpriteFrameState *);
 struct DampedFadeBody;
 void D_80164DA4(struct DampedFadeBody *, ObjectPosition *);
 s32 D_80166914(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80165580(void *, ObjectPosition *, SpriteFrameState *);
-void D_800245EC(ParticleCleanupEffectBody *, ObjectPosition *, SpriteFrameState *);
 void D_80167A2C(void *, ObjectPosition *, SpriteFrameState *);
 extern SpritePartTexture tint_particle_display_a_source[];
 extern SpritePartTexture tint_particle_display_b_source[];

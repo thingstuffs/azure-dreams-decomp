@@ -4,7 +4,6 @@
 #include "dungeon/monster/glacier.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
@@ -23,8 +22,6 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
 {
     ActorRecord *actor;
     s32 state;
-    u8 current_state;
-    u32 work;
     void *call_actor;
 
     state = body->action_phase;
@@ -42,22 +39,18 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
     case ACTOR_STAGED_ATTACK_START:
         body->action_timer++;
-        if (((s16)body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
             animation->frameTable = glacier_attack_direction_frames;
-            work = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
-            work = ((s32)work >> 9) & 7;
-            work += (u32)glacier_attack_direction_frames;
-            select_sprite_entry(animation, *(u8 *)work, 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            select_sprite_entry(animation, glacier_attack_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             play_sound_if_enabled(0x809);
-            current_state = body->action_phase;
             body->action_timer = 0;
-            body->action_phase = current_state + 1;
+            body->action_phase++;
             return;
         }
         return;
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer++;
-        if (((s16)body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             body->action_timer = 0; body->action_phase++;
             return;

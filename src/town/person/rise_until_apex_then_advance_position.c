@@ -16,7 +16,7 @@
  * longer negative) selects the D_800D6290 entries and installs advance_object_position.
  */
 void rise_until_apex_then_advance_position(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
         initialize_object_entries((object), sprite, person_apex_transition_entries);

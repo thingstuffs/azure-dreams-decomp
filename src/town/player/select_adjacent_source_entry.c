@@ -10,58 +10,35 @@
  */
 s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *candidates)
 {
-    s32 selection;
-    s32 offset;
-    s32 initial_angle;
+    s32 face;
+    s32 mode;
     SceneCollider *entry;
-    SceneCollider *selected;
 
-    initial_angle = destination->facing;
-    selection = initial_angle + 0x100;
-    if (selection >= 0) {
-        selection >>= 7;
-        offset = 0x800D0000;
-    } else {
-        selection = (initial_angle + 0x2FF) >> 7;
-        offset = 0x800D0000;
-    }
-
-    /* The eight face IDs at 0x800D0484 use -1 for diagonal directions. */
-    offset += 0x484;
-    selection &= 0x1C;
-    selection += offset;
-    offset = *(s32 *)selection;
-    if (offset != -1) {
+    face = D_800D0484[((destination->facing + 0x100) / 512) & 7];
+    if (face != -1) {
         if (candidates->pending_flags[0] != 0) {
-            selected = candidates->slots[0];
-            candidates->head.selected = selected;
+            candidates->head.selected = candidates->slots[0];
             candidates->selected_face = 0;
             entry = candidates->head.selected;
-            offset = selected->mode;
-            if ((offset == 1) || (offset == 3)) {
+            mode = entry->mode;
+            if (mode == 1 || mode == 3) {
                 destination->carried_object = 0;
-                selection = 0;
-                return selection;
+                return 0;
             }
-            selection = 2;
             destination->carried_object = entry;
-            return selection;
+            return 2;
         }
-
-        if (candidates->pending_flags[offset] != 0) {
-            selected = candidates->slots[offset];
-            candidates->head.selected = selected;
-            candidates->selected_face = offset;
+        if (candidates->pending_flags[face] != 0) {
+            candidates->head.selected = candidates->slots[face];
+            candidates->selected_face = face;
             entry = candidates->head.selected;
-            offset = entry->mode;
-            if ((offset != 1) && (offset != 3)) {
-                selection = 1;
+            mode = entry->mode;
+            if (mode != 1 && mode != 3) {
                 destination->carried_object = entry;
-                return selection;
+                return 1;
             }
         }
     }
     destination->carried_object = 0;
-    selection = 0;
-    return selection;
+    return 0;
 }

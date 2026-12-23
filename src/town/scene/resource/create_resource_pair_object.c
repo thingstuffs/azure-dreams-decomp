@@ -10,10 +10,10 @@ s32 create_resource_pair_object(void) {
     ObjectNodeHeader *object;
 
     func_8003B0B8(gym_test_string_format, gym_test_format_argument);
-    object = func_800373DC(2);
+    object = allocate_flagged_object_node_800373DC(2);
     if (object == 0) {
         return 0;
     }
-    object->update_callback = D_8052B2A4;
+    object->update_callback = increment_counter_and_load_resource;
     return 0;
 }

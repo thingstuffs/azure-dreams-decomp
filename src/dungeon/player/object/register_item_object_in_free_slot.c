@@ -23,14 +23,9 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
     s32 index;
     void *object;
     s32 found;
-    s32 narrowed;
-    s32 address;
-    u32 flags;
     DungeonItemPosition *entry;
     DungeonItemPosition *positions;
-    u8 *entry_base;
-    ActorRecord *global_object;
-    u32 *slot;
+    DungeonItemEntry *slot;
 
     if (item_record == &held_item_record ||
         item_record == &temporary_item_record ||
@@ -57,13 +52,11 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
     play_sound_if_enabled(0x508);
 
     if (item_record == &held_item_record) {
-        slot = &((u32 *)GAME_STATE->items)[index];
-        *slot = *(u32 *)&held_item_record;
-        global_object = primary_actor_record;
-        flags = global_object->flags1C;
+        slot = &GAME_STATE->items[index];
+        *(u32 *)slot = *(u32 *)&held_item_record;
         *(u32 *)&held_item_record = 0;
-        ((PlayerRecord *)global_object)->unk_124 = 0;
-        global_object->flags1C = flags & ACTOR_CARRYING_CLEAR_MASK;
+        ((PlayerRecord *)primary_actor_record)->unk_124 = 0;
+        primary_actor_record->flags1C &= ~ACTOR_CARRYING;
     } else {
 
         found = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry,
@@ -72,25 +65,14 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             positions = dungeon_ground_item_positions;
             entry = positions + found;
             update_map_cell_flags_with_item_limit(entry->x, entry->y, TILE_HAS_ITEM);
-            ((u32 *)GAME_STATE->items)[index] = *(u32 *)&temporary_item_record;
-        } else {
-            ((u32 *)GAME_STATE->items)[index] = *(u32 *)&temporary_item_record;
         }
+        *(u32 *)&GAME_STATE->items[index] = *(u32 *)&temporary_item_record;
         *(s32 *)((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
     }
-    entry_base = (u8 *)GAME_STATE->items;
-    narrowed = first << 16;
-    narrowed >>= 14;
-    address = narrowed + (s32)entry_base;
-    narrowed = (u16)second;
+    slot = &GAME_STATE->items[(s16)first];
     *(s32 *)item_record = 0;
-    item_record = (DungeonItemEntry *)address;
-    /* BYTES: The game state block is reached through a local page base; naming its member through GAME_STATE changes the compiled unit. */
-    entry_base = (u8 *)0x80010000;
-    address = narrowed << 16;
-    address >>= 14;
-    address += (s32)entry_base;
-    *(void **)(address + 0x29c) = item_record;
+    GAME_STATE->item_list[(s16)second] = slot;
+    item_record = slot;
     }
     return item_record;
 }

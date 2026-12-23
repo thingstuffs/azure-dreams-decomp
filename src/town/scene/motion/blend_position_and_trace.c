@@ -22,12 +22,12 @@ void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weigh
     const char *first_format;
     const char *second_format;
     const char *result_format;
-    fetch_scene_position_xy(&s0, first_input);
+    fetch_scene_position_xy(&s0.x, first_input);
     report = town_scene_root->services->callback_168;
     first_format = town_map_blend_position_trace_format;
     report(first_format, blend_position_first_vector_label, s0.x);
     first_format = 0;
-    fetch_scene_position_xy(&s1, second_input);
+    fetch_scene_position_xy(&s1.x, second_input);
     report_3 = town_scene_root->services->callback_168;
     second_format = town_map_blend_position_trace_format;
     report_3(second_format, blend_position_second_vector_label, s1.x);

@@ -30,8 +30,8 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
         work->base_position[2] = z;
         render = node->sprite;
         render->source = command;
-        render->scale_x = render->scale_y = 0x1000;
-        render->color.word = 0x808080;
+        render->scale_x = render->scale_y = ONE;
+        render->color.word = COLOR_NEUTRAL;
         index = frame;
         if (index != 0) {
             render->tpage_abr = (index - 1) << 5;

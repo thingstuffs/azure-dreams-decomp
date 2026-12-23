@@ -13,5 +13,5 @@ struct SpriteFrameState;
 void person_countdown_update_address(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void D_800C53F8(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-extern s32 countdown_object_heading_entries[];
+extern void *countdown_object_heading_entries[];
 #endif

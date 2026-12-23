@@ -7,7 +7,7 @@
 
 /* Body state shared by grid-menu navigation and its countdown dispatcher. */
 typedef struct GridMenuObject {
-    /* 0x00 */ u8 pad_00[4];
+    /* 0x00 */ s32 result; /* the scene scripts read it when the shop has closed; no writer found */
     /* 0x04 */ s32 selected_index;
     /* 0x08 */ s32 entry_count;
     /* 0x0C */ s32 selected_row;

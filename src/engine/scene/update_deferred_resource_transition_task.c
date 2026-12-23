@@ -7,13 +7,14 @@
 #include "engine/scene.h"
 #include "slus.h"
 #include "slus/data.h"
+#include "slus/node_update_data.h"
 #include "engine/node.h"
 /* Advances the controller state and updates node and global status flags. */
 void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller)
 {
     s16 state = controller->state;
     ObjectNodeHeader *node;
-    s32 global_flags;
+
     if (state == 2) {
         if ((*((u8 *) controller->resource)) != 0) {
             s16 slot_arg = controller->slot_argument;
@@ -21,8 +22,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
                 controller->slot_index = reserve_transition_slot(5, slot_arg);
             }
             unflag_all_active_nodes();
-            /* BYTES: node_update_mode is stored through its literal address; storing to the name does not match. */
-            *(s8 *)0x80080A86 = 0;
+            node_update_mode = 0;
             controller->state = 0;
         }
         return;
@@ -40,14 +40,12 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
             return;
         }
         flag_all_active_nodes();
-        /* BYTES: node_update_mode is stored through its literal address; storing to the name does not match. */
-        *(s8 *)0x80080A86 = (state = 1);
+        node_update_mode = 1;
         node->flags &= 0xF3FF;
     }
-    NODE_HEADER(controller)->flags |= NODE_REMOVE;
-    global_flags = object_flag_block_load_alias[0];
-    global_flags |= 0x8000;
-
-    /* BYTES: The named flags word changes the store sequence. */
-    *(s32 *)0x800814A0 = global_flags;
+    {
+        u16 *flags = &NODE_HEADER(controller)->flags;
+        *flags |= NODE_REMOVE;
+    }
+    D_800814A0_abs |= OBJECT_REMOVE_PENDING;
 }

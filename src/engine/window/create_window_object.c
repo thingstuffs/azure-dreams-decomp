@@ -33,7 +33,7 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     transform->x.w.i = -0x86;
     transform->y.w.i = 0x78;
     transform->z.w.i = 0x200;
-    appearance->color.word = 0x808080;
+    appearance->color.word = COLOR_NEUTRAL;
     appearance->source = &window_default_render_data[0];
     appearance->frame_entry = 0;
     appearance->frame_index = 0;

@@ -50,8 +50,8 @@ typedef struct MapSurfaceXSearch {
 /* Query coordinates, intersection result and bounds for an X-axis search. */
 typedef struct MapSurfaceXQuery {
     s16 result;
-    u16 y;
-    u16 z;
+    s16 y;
+    s16 z;
     u8 pad_06[0x0E];
     MapSurfaceXSearch search;
     u8 pad_30[2];
@@ -128,7 +128,7 @@ s32 check_scratch_quad_half_turn_gaps(void *scratch);
 
 /* Functions defined in this file. */
 s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out);
-s32 find_greatest_cell_intersection(s32, s32, s32);
-s32 find_lowest_surface_height(s32, s32, s32);
+s16 find_greatest_cell_intersection(s32, s32, s32);
+s16 find_lowest_surface_height(s32, s32, s32);
 
 #endif

@@ -13,8 +13,8 @@ void init_menu_panel_blocks(AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 exte
     s16 x_offset, y_offset;
 
     block = &panel->elements[0].block;
-    x_offset = (s16)(x - 0xA0);
-    y_offset = (s16)(y - 0x80);
+    x_offset = x - 0xA0;
+    y_offset = y - 0x80;
     panel->elements[0].link.draw_commands = 0;
     block->fields.x = x_offset;
     block->fields.y = y_offset;

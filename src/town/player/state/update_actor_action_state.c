@@ -14,20 +14,20 @@ void update_actor_action_state(TownPlayerRecord *player, ObjectPosition *motion,
 
     resolve_collision_axis_order(motion);
     if (player->timer >= 15) {
-        target_position = (s32)((u32)(player->move_target_z +
-                   timed_actor_action_z_offsets[21 - player->timer]) << 16);
+        target_position = (player->move_target_z +
+                   attack_leap_z_offsets[21 - player->timer]) << 16;
     } else {
-        target_position = (s32)((u32)player->move_target_z << 16);
+        target_position = player->move_target_z << 16;
     }
 
 
     if (player->timer == 19)
-        dispatch_selected_entry_if_nonzero(timed_scene_handler_entries, player, sprite);
+        dispatch_selected_entry_if_nonzero(attack_direction_frames, player, sprite);
     if (player->timer == 15)
-        dispatch_selected_entry_if_nonzero(timed_action_15_handler_entries, player, sprite);
+        dispatch_selected_entry_if_nonzero(attack_second_phase_direction_frames, player, sprite);
     if (player->timer == 12)
-        dispatch_selected_entry_if_nonzero(timed_action_12_handler_entries, player, sprite);
-    if ((s32)(s16)((u32)(u16)(s16)--player->timer) <= 0) {
+        dispatch_selected_entry_if_nonzero(attack_third_phase_direction_frames, player, sprite);
+    if (--player->timer <= 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;

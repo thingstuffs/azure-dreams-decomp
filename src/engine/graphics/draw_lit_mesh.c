@@ -96,7 +96,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *spr
         }
         if (scratch->clip > 0) {
             scratch->depth -= depth_bias;
-            if ((u32)scratch->depth < 0x1E0) {
+            if (scratch->depth < 0x1E0) {
                 NormalColorCol(
                     &normal_table[face->normal_index],
                     (CVECTOR *)&sprite->color,

@@ -11,13 +11,13 @@ void roll_actor_flag_once(ActorRecord *body, s32 divisor) {
 
     state_flags = body->flags14;
     if (!(state_flags & ACTOR_ONCE_PER_TURN_DONE)) {
-        body->flags14 = (s32) (state_flags | ACTOR_ONCE_PER_TURN_DONE);
-        if (((s32) (generate_random_value() & 0xFFFF) % divisor) != 0) {
+        body->flags14 = state_flags | ACTOR_ONCE_PER_TURN_DONE;
+        if (((generate_random_value() & 0xFFFF) % divisor) != 0) {
             result_flags = body->action_state_flags;
-            result_flags &= 0xFEFF;
+            result_flags &= ~ACTION_ROLL_WON;
         } else {
             result_flags = body->action_state_flags;
-            result_flags |= 0x100;
+            result_flags |= ACTION_ROLL_WON;
         }
         body->action_state_flags = result_flags;
     }

@@ -27,7 +27,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
     angle = object->parent->unk_66;
     sector = angle / 0x200;
     if ((s8)(sector % 4) == object->work_97) {
-        phase_value = rsin((s16)(angle % 0x200) * 2);
+        phase_value = rsin((angle % 0x200) * 2);
         position->z.v = -((phase_value >> 4) * 0x1E00);
         object->unk_66 = 30;
         return;
@@ -39,7 +39,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
 
         object->unk_66 -= 3;
         decay_angle = object->parent->unk_66;
-        amplitude = ((rcos((s16)(decay_angle % 0x200) * 0x18) >> 4)
+        amplitude = ((rcos((decay_angle % 0x200) * 0x18) >> 4)
                      * object->unk_66) << 8;
         offset = -amplitude;
 

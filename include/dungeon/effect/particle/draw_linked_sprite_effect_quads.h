@@ -46,9 +46,9 @@ typedef struct SpriteEffect {
     u16 tex_width;
     u16 tex_height;
     s16 age;
-    u16 ticks_left;
-    u16 phase;
-    u16 size;
+    s16 ticks_left;
+    s16 phase;
+    s16 size;
     u16 tpage;
     u16 clut;
 } SpriteEffect;

@@ -6,8 +6,6 @@
 
 /* Stores a text record in the circular table unless it matches an existing entry. */
 void store_unique_text_record(char *text, s32 type, s32 item_index) {
-    TextRecord *record;
-    u8 *type_base;
     GameState *data_base;
     s32 cursor;
     s32 write_slot, *next_slot;
@@ -20,19 +18,12 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
         }
     }
 
-    cursor = 0;
-    record = GAME_STATE->text_records;
-    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
-    type_base = (u8 *)0x80010000;
-    do {
-        if ((type_base[0x57D2] == type) &&
-            (strncmp(text, record->text, 18) == 0)) {
+    for (cursor = 0; cursor < 64; cursor++) {
+        if (GAME_STATE->text_records[cursor].type == type &&
+            strncmp(text, GAME_STATE->text_records[cursor].text, 18) == 0) {
             return;
         }
-        record++;
-        cursor++;
-        type_base += 19;
-    } while (cursor < 64);
+    }
     next_slot = &GAME_STATE->text_record_next;
     write_slot = *next_slot;
     *next_slot = write_slot + 1;

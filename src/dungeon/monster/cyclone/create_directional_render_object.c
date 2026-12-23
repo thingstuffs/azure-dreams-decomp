@@ -20,7 +20,7 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
 
     object = allocate_flagged_object_node(0x312);
     if (object != NULL) {
-        object->update_callback = &D_8017573C;
+        object->update_callback = &grow_object_after_delay;
         register_node(object, project_sprite_chain);
         object_state = NODE_BODY(object);
         object_state->facing_angle =
@@ -29,8 +29,8 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
         render_data->animation_resource =
             source_sprite->animation_resource;
         render_attr = source_sprite->clut;
-        render_data->color.word = 0x808080;
-        render_data->scale_x = render_data->scale_y = 0x800;
+        render_data->color.word = COLOR_NEUTRAL;
+        render_data->scale_x = render_data->scale_y = ONE / 2;
         render_data->clut = render_attr;
         select_sprite_entry(
             render_data,

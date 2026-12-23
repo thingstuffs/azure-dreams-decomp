@@ -23,11 +23,11 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
     angle = object->origin_y; object->origin_y += 0x40;
     object->heading = angle + 0x440;
 
-    position->x.w.i = ((u16)object->origin_x) +
+    position->x.w.i = object->origin_x +
         rsin(object->origin_y) / (0x1000 / object->origin_x);
-    position->y.w.i = (u16)object->origin_y +
+    position->y.w.i = object->origin_y +
         rcos(object->origin_y) / (0x1000 / object->origin_x) -
-        ((u16)object->origin_x);
+        object->origin_x;
 
     motion_entry = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
     if (motion_entry != 0 && (axis = motion_entry->axis) != 2) {
@@ -38,7 +38,7 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
         }
     } else {
         object->timer--;
-        if ((s16)object->timer > 0) {
+        if (object->timer > 0) {
             return;
         }
     }

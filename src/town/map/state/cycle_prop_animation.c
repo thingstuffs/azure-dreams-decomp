@@ -1,17 +1,18 @@
 #include "engine/graphics/sprite_animation.h"
 #include "modules/town_map_props.h"
 #include "common.h"
+#include "shared/town_object.h"
 #include "shared/sprite_source.h"
 #include "town/map/state.h"
 #include "engine/script.h"
 
 /* Advances sprite animation and cycles two animation entries as the script and object checks change. */
-void cycle_prop_animation(YorozuToggleProp *prop, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void cycle_prop_animation(TownObjectRecord *prop, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     advance_sprite_animation_and_textures(sprite);
-    switch ((s16)prop->phase) {
+    switch (prop->phase) {
     case 0:
         if ((service_script_controller() != 0) && (check_town_target_and_callback(prop) != 0)) {
-            select_record_entry_and_value(sprite, prop->sources[1], 0);
+            select_record_entry_and_value(sprite, prop->tail.sprite_prop.sources[1], 0);
             prop->phase++;
         }
         break;
@@ -22,7 +23,7 @@ void cycle_prop_animation(YorozuToggleProp *prop, ObjectPosition *unused_positio
         break;
     case 2:
         if ((service_script_controller() != 0) && (check_town_target_and_callback(prop) != 0)) {
-            select_record_entry_and_value(sprite, prop->sources[0], 0);
+            select_record_entry_and_value(sprite, prop->tail.sprite_prop.sources[0], 0);
             prop->phase++;
         }
         break;

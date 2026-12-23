@@ -5,12 +5,13 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/tyrant/actions.h"
 #include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
+#include "dungeon/level/tile.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 
-/* Kill the actor: clear its flags, fire the burst at its tile and post its death message. */
-void begin_tyrant_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Starts Tyrant's rage once no activity is pending, and shows its message. */
+void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 burst;
     void *msg;
     void *msg_actor;
@@ -26,11 +27,11 @@ void begin_tyrant_defeat(ActorRecord *body, ObjectPosition *unused_position, Spr
     flags71 = actor->movement_queue_state;
     work_arg = body;
     work = work_arg;
-    actor->movement_queue_state = flags71 & 0x7F;
+    actor->movement_queue_state = flags71 & PATH_LENGTH_MASK;
     part_b = sprite;
-    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         work->action_callback.handler = 0;
-        work->action_id = TYRANT_STATE_HOP_TWICE;
+        work->action_id = TYRANT_STATE_GO_WILD;
         work->action_phase = 0;
         work->action_timer = 0;
         if (!(work->action_state_flags & 0x8000)) {
@@ -42,20 +43,20 @@ void begin_tyrant_defeat(ActorRecord *body, ObjectPosition *unused_position, Spr
         call_flags = actor->flags1C & ACTOR_PLAYER_SIDE;
         call_a0 = part_b->tile_x;
         call_a1 = part_b->tile_y;
-        burst = 0x3000;
+        burst = TILE_OTHER_SIDE_COUNT_MASK;
         if (call_flags) {
-            burst = 0x300;
+            burst = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(call_a0, call_a1, burst);
-        actor->flags1C &= ~0x2000;
-        cycle_map_cell_flags(part_b->tile_x, part_b->tile_y, 0x3000);
+        actor->flags1C &= ~ACTOR_PLAYER_SIDE;
+        cycle_map_cell_flags(part_b->tile_x, part_b->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
         part_b->frameTable = tyrant_frame_set_1;
         select_sprite_entry(part_b, tyrant_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
         msg = get_unused_text_buffer();
         msg_actor = actor;
         msg_handle = msg;
         msg = append_entity_display_text(msg_actor, msg_handle);
-        clear_byte_and_advance(expand_text_control_codes(tyrant_defeat_suffix_text, msg));
+        clear_byte_and_advance(expand_text_control_codes(tyrant_go_wild_suffix_text, msg));
         display_text_with_fullwidth_adjustment(msg_handle);
     }
 }

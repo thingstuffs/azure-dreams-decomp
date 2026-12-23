@@ -31,7 +31,7 @@ void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *pos
     GameWork *state = &g_game_work;
     s16 reference_value;
     s32 action_result;
-    u16 ticks_left;
+    s16 ticks_left;
 
     resolve_collision_axis_order(position);
     store_input_angle(action);
@@ -49,9 +49,9 @@ void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *pos
         initialize_actor_action_state(action, (position), sprite);
         return;
     }
-    ticks_left = ((u16)action->timer) - 1;
+    ticks_left = action->timer - 1;
     action->timer = ticks_left;
-    if ((s16) ticks_left < 0) {
+    if (ticks_left < 0) {
         initialize_action_object_and_play_sound(action, (position), sprite);
         return;
     }

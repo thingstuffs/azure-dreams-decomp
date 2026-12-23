@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/position.h"
 
-extern void func_8004E994(); /* Unprototyped: shared empty hook receives varying ignored arguments. */
+void noop_release_notification(void *text);
 
 /* Updates status colors and exit animation, releases finished objects, and copies their position. */
 void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state) {
@@ -35,9 +35,9 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
     }
 
     color++;
-    if ((s32)info->max_hp /
-        (s32)((info->level >> 1) + 2) >=
-        (s32)info->hp) {
+    if (info->max_hp /
+        ((info->level >> 1) + 2) >=
+        info->hp) {
         color->c.r = -0x80 - phase * 8;
         color->c.g = color->c.b = 0x10;
     }
@@ -74,7 +74,7 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
         } else {
             s32 entry_index;
 
-            func_8004E994(panel->commands[3]);
+            noop_release_notification(panel->commands[3]);
             for (entry_index = 0; entry_index < 4; entry_index++) {
                 void *entry = panel->text_buffers[entry_index];
                 if (entry != 0) {

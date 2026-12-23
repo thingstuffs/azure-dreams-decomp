@@ -72,7 +72,7 @@ void card_boot_update_save_slot_menu_input(struct CardSaveMenuBody *menu);
  * display_vector_defaults (one DisplayPositionWords) into its own storage,
  * links them from a node, and then places the block on screen. */
 
-/* The file-list window stores a 12-byte setup command, four 24-byte
+/* The slot details panel stores a 12-byte setup command, four 24-byte
  * shaded commands and a 12-byte end command in its 0x78-byte buffer. */
 typedef struct CardPanelBoundary {
     u8 id;
@@ -102,16 +102,16 @@ typedef struct CardShadedPanelPackets {
     CardPanelBoundary end;
 } CardShadedPanelPackets;
 
-/* Display entries of the card file-list panel share its position vector. */
-typedef struct CardFileListEntry {
+/* Display entries of the panel that shows the details of the selected slot; they share its position vector. */
+typedef struct CardBootSlotDetailsEntry {
     CardMenuDisplayNode display;
     DisplayPositionWords *vector;
     s32 next;
-} CardFileListEntry;
+} CardBootSlotDetailsEntry;
 
 /* Body of card_rotated_grid_object. The heading holds its own display block
  * and vector. Its chain links the four window, seven text and ten icon entries. */
-typedef struct CardFileListPanel {
+typedef struct CardBootSlotDetails {
     /* 0x000 */ struct ObjectNodeHeader *parent;
     /* 0x004 */ CardShadedPanelPackets panel_packets;
     /* 0x07C */ s32 selected_slot;
@@ -120,19 +120,19 @@ typedef struct CardFileListPanel {
     /* 0xB04 */ MenuDisplayBlock heading_block;
     /* 0xB14 */ DisplayPositionWords heading_vector;
     /* 0xB20 */ DisplayPositionWords vector;
-    /* 0xB2C */ CardChoiceDisplayNode list_heading;
-    /* 0xB3C */ CardFileListEntry *pointers[21];
-    /* 0xB90 */ CardFileListEntry nodes[21];
+    /* 0xB2C */ CardChoiceDisplayNode heading;
+    /* 0xB3C */ CardBootSlotDetailsEntry *pointers[21];
+    /* 0xB90 */ CardBootSlotDetailsEntry nodes[21];
     /* 0xCE0 */ MenuDisplayBlock blocks[21];
-} CardFileListPanel;
+} CardBootSlotDetails;
 
 struct CardChoiceOwner;
 struct CardSlotWindow;
 void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
 void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
-void init_card_choice_nodes(struct CardChoiceOwner *owner, s32 count);
-void init_card_continue_nodes(struct CardCommandPanelBody *owner, s32 count);
-void init_card_file_list_nodes(CardFileListPanel *owner, s32 count);
+void init_card_choice_nodes(struct CardChoiceOwner *choice, s32 count);
+void init_card_continue_nodes(struct CardCommandPanelBody *panel, s32 count);
+void card_boot_init_slot_details_nodes(CardBootSlotDetails *panel, s32 count);
 void init_card_continue_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 extern RECT card_boot_save_icon_frame_rect;

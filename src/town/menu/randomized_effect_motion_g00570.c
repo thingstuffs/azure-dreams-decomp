@@ -18,9 +18,9 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     s32 scale_numerator;
     s32 scale_sample;
 
-    sprite->scale_y = 0x1000;
-    sprite->color.word = 0x808080;
-    sprite->scale_x = 0x1000;
+    sprite->scale_y = ONE;
+    sprite->color.word = COLOR_NEUTRAL;
+    sprite->scale_x = ONE;
     sprite->source = randomized_effect_sprite_sources[obj->variant];
     sprite->frame_entry = 0;
     sprite->frame_index = 0;
@@ -46,7 +46,7 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     if (scale_numerator < 0) {
         scale_numerator = scale_sample + 0x101F;
     }
-    scale = (s32)scale_numerator >> 5;
+    scale = scale_numerator >> 5;
     position->velocity_x.v = rsin(direction_angle) * rsin(tilt_angle) / 4096;
 
     direction_term = rcos(direction_angle);
@@ -78,8 +78,8 @@ void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, Obj
         transform->velocity_y.v = 0;
         transform->velocity_z.v = 0;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
-        sprite->tpage_abr = 0x20;
-        sprite->flags |= 0x1C;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect->callback = decrease_primitive_brightness_and_mark_cleanup;
         transform->velocity_x.v = 0;
         transform->velocity_y.v = 0;

@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u32 *packed_resource_descriptor_table_pointer;
+extern PackedResourceEntry *packed_resource_descriptor_table_pointer;
 
 #endif

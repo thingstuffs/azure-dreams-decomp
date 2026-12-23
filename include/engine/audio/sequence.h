@@ -159,7 +159,7 @@ extern SoundVoiceRecord audio_voice_records[24];
  * reset loop clear them, dispatch_sequence_event reads the next event through read_sequence_byte, the meta-event
  * handler sets the tempo and marks the end of a track, and the tick loop steps each active track. */
 typedef struct SequenceTrack {
-    /* 0x00 */ s32 position; /* sequence read position */
+    /* 0x00 */ u32 position; /* sequence read position */
     /* 0x04 */ s32 loop_position;
     /* 0x08 */ s32 loop_count; /* loop repeat count; 0x7F repeats without end */
     /* 0x0C */ s32 unk_0C;
@@ -167,8 +167,8 @@ typedef struct SequenceTrack {
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 step;
     /* 0x1C */ s32 next_position;
-    /* 0x20 */ s32 tempo; /* tempo step; the tempo meta event and the tempo override set it with tick_step */
-    /* 0x24 */ s32 tick_step;
+    /* 0x20 */ u32 tempo; /* tempo step; the tempo meta event and the tempo override set it with tick_step */
+    /* 0x24 */ u32 tick_step;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 track_finished; /* set by the end-of-track meta event */
     /* 0x30 */ s32 unk_30;
@@ -217,8 +217,8 @@ typedef struct SoundSequenceSlot {
     /* 0x00 */ s16 sequence_id; /* -1 marks a free entry */
     /* 0x02 */ s16 state;
     /* 0x04 */ u8 *data_address; /* recognized sequence header retained by this slot */
-    /* 0x08 */ u16 left_gain;
-    /* 0x0A */ u16 right_gain;
+    /* 0x08 */ s16 left_gain;
+    /* 0x0A */ s16 right_gain;
 } SoundSequenceSlot;
 
 /* Resident table at 0x80086C00: 16 records through 0x80086CBF. */
@@ -279,7 +279,7 @@ s32 compare_byte_span(u8 *p1, u8 *p2, s32 n);
 
 /* decode_note_text.c */
 struct SpritePartTexture;
-void *decode_fullwidth_text(struct SpritePartTexture *entries, const char *text, s32 initial_style);
+struct SpritePartTexture *decode_fullwidth_text(struct SpritePartTexture *entries, const char *text, s32 initial_style);
 
 /* entry_compare_byte_span.c */
 s32 find_sequence_magic_after_offset(s32 start_index);
@@ -333,7 +333,7 @@ void sound_activate_loaded_sequence_slot(s16 slot_index, u8 mode, s16 sub_id);
 void sound_apply_changed_voice_volume_offsets(void);
 
 /* sound_assign_sequence_payload_slot.c */
-void assign_sound_payload_and_release_channel(s32 event);
+void assign_sound_payload_and_release_channel(u16 event);
 
 /* sound_free_sequence_slot.c */
 void sound_free_sequence_slot(s32 slot_id);

@@ -34,11 +34,11 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
         entity_fields->z.w.i = source_fields->z.w.i;
 
         config = entity->sprite;
-        config->tpage_abr = 0x20;
+        config->tpage_abr = BLEND_ADD;
         config->source = return_magic_sprite_data;
-        config->scale_y = 0x1000;
-        config->color.word = 0x808080;
-        config->scale_x = 0x1000;
+        config->scale_y = ONE;
+        config->color.word = COLOR_NEUTRAL;
+        config->scale_x = ONE;
         source_actor = NODE_BODY(source);
         config->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade = NODE_BODY(entity);

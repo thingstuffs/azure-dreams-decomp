@@ -13,11 +13,11 @@ void initialize_secondary_view_state(MapSecondaryCallbackState *state) {
     u16 initial_ac;
     u16 initial_ae;
 
-    initial_ac = ((u16)g_game_work.view.view_offset.parts.view_offset_x);
+    initial_ac = g_game_work.view.view_offset.parts.view_offset_x;
     state->current_x = initial_ac;
     state->saved_x = initial_ac;
 
-    initial_ae = ((u16)g_game_work.view.view_offset.parts.view_offset_y);
+    initial_ae = g_game_work.view.view_offset.parts.view_offset_y;
     state->current_y = initial_ae;
     state->saved_y = initial_ae;
 

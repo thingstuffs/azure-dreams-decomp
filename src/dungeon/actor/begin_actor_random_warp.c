@@ -2,7 +2,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -23,18 +22,18 @@ void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused_positio
     entity->action_phase = 0;
     entity->action_callback.handler = NULL;
     entity->action_timer = 0x10;
-    entity->action_state_flags |= 8;
+    entity->action_state_flags |= ACTION_NO_GRAVITY;
     flags = entity_state->flags1C | 0x10000;
     entity_state->flags1C = flags;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    tile_mask = 0x3000;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (flags & ACTOR_PLAYER_SIDE) {
-        tile_mask = 0x300;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     tile_x_ptr = &sprite->tile_x;
-    while ((s16)select_dungeon_spawn_tile(tile_x_ptr, &sprite->tile_y) < 0) {
+    while (select_dungeon_spawn_tile(tile_x_ptr, &sprite->tile_y) < 0) {
         tile_x_ptr = &sprite->tile_x;
     }
     sprite->room_index = find_active_rect_containing_point(sprite->tile_x,

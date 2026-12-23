@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
@@ -15,6 +14,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Advance the actor animation state, timers, and downward movement. */
@@ -22,7 +22,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
     u8 state;
 
     state = body->action_phase;
-    if ((u32)state >= 5) {
+    if (state >= 5) {
         return;
     }
     switch (state) {
@@ -36,12 +36,12 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         }
         if (body->height_offset.parts.high !=
             (s16)(sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                actor->ground_height - 0x20) -
+                                actor->ground_height - HEIGHT_STEP) -
                   actor->ground_height)) {
             return;
         }
         body->action_phase++;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         return;
 
@@ -78,7 +78,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
             sprite->frameTable = baloon_fall_frames;
             select_sprite_entry(sprite,
                 baloon_fall_frames[VIEW_DIRECTION(actor->facing)],
@@ -96,13 +96,13 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         actor->flags1C |= ACTOR_HOVERING;
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     }
 }

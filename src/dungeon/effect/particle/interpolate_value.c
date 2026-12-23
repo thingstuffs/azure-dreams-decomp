@@ -56,18 +56,18 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             segment = NODE_BODY(node);
             segment->ticks_left = 1;
             segment->unk_1A = 1;
-            node->update_callback = (void *)ribbon_particle_update_address;
+            node->update_callback = expire_ribbon_segment;
             register_node(node, D_80166914);
             render_data = node->sprite;
-            render_data->tpage_abr = 0x20;
+            render_data->tpage_abr = BLEND_ADD;
             render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = node->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             position->z.v = origin->z.v;
             render_data = node->sprite;
-            render_data->scale_x = render_data->scale_y = 0x1000;
-            render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+            render_data->scale_x = render_data->scale_y = ONE;
+            render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
             for (i = 0; i < 4; i++) {
                 segment->colors[i].c.r = sprite->color.c.r;
                 segment->colors[i].c.g = sprite->color.c.g;
@@ -90,8 +90,8 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             texture->v0 += (effect->frame_counter & 3) * 8;
             for (pair = 0; pair < 2; pair++) {
                 for (axis = 0; axis < 3; axis++) {
-                    segment->start[pair][axis] = ribbon_vertices[effect->segment_index][row][1 - pair][axis];
-                    segment->end[pair][axis] = ribbon_vertices[effect->segment_index][row + 1][1 - pair][axis];
+                    segment->vertices[pair][axis] = ribbon_vertices[effect->segment_index][row][1 - pair][axis];
+                    segment->vertices[pair + 2][axis] = ribbon_vertices[effect->segment_index][row + 1][1 - pair][axis];
                 }
             }
         }

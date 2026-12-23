@@ -21,6 +21,6 @@ void initialize_player_object_data(void) {
     position = bufferHeader->position;
     headerValue0C = bufferHeader->sprite;
     clear_object_velocity(position);
-    dispatch_selected_entry_if_nonzero(town_scene_record_handlers, dataBuffer, headerValue0C);
+    dispatch_selected_entry_if_nonzero(standing_direction_frames, dataBuffer, headerValue0C);
     initialize_scene_action_record(dataBuffer, position, headerValue0C);
 }

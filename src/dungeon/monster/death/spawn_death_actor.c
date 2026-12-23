@@ -23,7 +23,7 @@
 
 /* Creates a Death actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_death_actor(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
+void *spawn_death_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -33,27 +33,27 @@ void *spawn_death_actor(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s8 tile_x;
-    s8 tile_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     work = 0;
-    tile_x = value_24;
-    tile_y = value_25;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_801713A8;
+        obj->update_callback = update_death_motion_and_facing;
         work->species = MONSTER_DEATH;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = value_0A;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = flags & 3;
-        part_b->tile_y = tile_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = death_direction_frames;
-        part_b->tile_x = tile_x;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -63,7 +63,7 @@ void *spawn_death_actor(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
         } else if (kind >= 2) {
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+        } else if ((flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               (generate_random_value() & 0x3F) | 0x20);

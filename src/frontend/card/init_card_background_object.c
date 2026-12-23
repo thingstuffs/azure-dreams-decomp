@@ -31,20 +31,17 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
     base = &card_background_object;
     obj = NODE_BODY(base);
 
-    if (func_80047FD8(base) == 0) {
-        base = func_8003C714(0, base, 0xC9);
+    if (find_active_list_node_80047FD8(base) == 0) {
+        base = initialize_scene_object_in_buffer_8003C714(0, base, 0xC9);
         if (base == 0) {
             printf_8007C040(card_background_assert_format, card_background_assert_filename, 0x17A);
             exit_8007BEF0(1);
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
-        u16 flags;
 
         card_dev_flag_object_dirty(NODE_HEADER(obj));
-        flags = card_background_object.flags;
-        flags &= 0x7FFF;
-        card_background_object.flags = flags;
+        card_background_object.flags &= 0x7FFF;
         bzero_8007BFE0(obj, 0x304);
     }
     D_804F281B[0] = 8;
@@ -52,7 +49,9 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
     card_background_init_entry_tables(obj, 7);
     base->sprite = &obj->template_node;
     obj->template_node.next = card_background_bind_dialog_template(obj->entry_table);
-    card_dev_initialize_option_panel(obj, (obj->selection_flag = selection_flag, owner));
-    card_dev_select_sub_block((base->update_callback = card_dev_select_sub_block, obj));
+    obj->selection_flag = selection_flag;
+    card_dev_initialize_option_panel(obj, owner);
+    base->update_callback = card_dev_select_sub_block;
+    card_dev_select_sub_block(obj);
     return base;
 }

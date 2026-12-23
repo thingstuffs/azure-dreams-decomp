@@ -5,6 +5,7 @@
 #include "slus.h"
 #include "dungeon/data.h"
 #include "dungeon/item.h"
+#include "engine/cd_commands.h"
 
 
 /* Load a monster's code module from disc (or reuse the cached one), optionally waiting for the read. */
@@ -30,7 +31,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
     if (cached_id_abs != 2) {
         compare_id = monster_resource_cache_ids[entry->cache_index];
         cached_id_abs = abs(compare_id);
-        compare_id = (u32)resource_id << 16;
+        compare_id = resource_id << 16;
         compare_id >>= 16;
         if ((cached_id_abs == compare_id) && (cached_id_abs != 0x39)) {
             entry->resource_id = asset_id;
@@ -38,7 +39,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
     }
 
     if (entry->resource_id == 0) {
-        id_high = (u32)asset_id << 0x10;
+        id_high = asset_id << 0x10;
         requested_id = id_high >> 0x10;
         if (requested_id == 0x38) {
             data = monster_slot_e_module_base;
@@ -60,7 +61,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
         }
         cd_params = monster_module_read_descriptor;
         pack_tagged_resource_descriptor(read_size, data, cd_params, disc_offset);
-        Control_CD(6, cd_params, 0);
+        Control_CD(CdlReadN, cd_params, 0);
 
         if ((wait_mode << 0x10) != 0) {
             drain_cd_command_queue();
@@ -78,7 +79,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
         if (entry->type != 2) {
             monster_resource_cache_ids[entry->cache_index] = asset_id;
         }
-        loaded_id = (s16)asset_id;
+        loaded_id = asset_id;
         if (loaded_id == 0x38) {
             data = monster_slot_e_module_base;
         } else if (loaded_id == 0x31) {

@@ -15,8 +15,8 @@ void init_minigame_player_actor(TownPlayerRecord *object_data, struct ObjectPosi
     object_data->facing_sector = -1;
     object_data->facing = 0xC00;
     object_data->display_facing = 0xC00;
-    sprite->scale_x = sprite->scale_y = 0x1000;
-    sprite->color.word = 0x808080;
+    sprite->scale_x = sprite->scale_y = ONE;
+    sprite->color.word = COLOR_NEUTRAL;
     sprite->frameTable = minigame_player_direction_frames;
     store_entry_and_set_frame(minigame_player_direction_frames, object_data, sprite);
     unlink_node_if_registered(object_data);

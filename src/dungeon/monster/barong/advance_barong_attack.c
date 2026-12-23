@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -22,7 +21,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     u8 state;
 
     state = body->action_phase;
-    if ((u32)state >= 5) {
+    if (state >= 5) {
         return;
     }
     switch (state) {
@@ -75,7 +74,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     /* fallthrough */
     case 4:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            spend_actor_mp(actor, 0x100);
+            spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = barong_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);

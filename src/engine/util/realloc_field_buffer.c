@@ -17,7 +17,7 @@ ItemMenuPart **rebuild_pointer_pool(u16 **buffer_slot, s32 entry_count, s32 clea
     buffer_slot[0] = (u16 *) entries;
     buffer_slot += 1;
     if (entries != 0) {
-        if (alloc_buffer_array(buffer_slot, (s32)((u32) entry_count >> 4) + 1) == 0) {
+        if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == 0) {
             entries = 0;
         } else {
             bank_slot = bank_bases;
@@ -26,7 +26,7 @@ ItemMenuPart **rebuild_pointer_pool(u16 **buffer_slot, s32 entry_count, s32 clea
                 buffer_slot++;
                 bank_slot++;
             }
-            if (alloc_buffer_array(buffer_slot, (s32)((u32) entry_count >> 4) + 1) == 0) {
+            if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == 0) {
                 entries = 0;
             } else {
                 bank_slot = bank_bases;

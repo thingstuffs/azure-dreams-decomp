@@ -44,7 +44,7 @@ s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 f
     }
 
     if (slot != -1) {
-        slot = (s16) start_voice_on_channel((s16) slot, bank, program, tone, note, fine_note,
+        slot = start_voice_on_channel(slot, bank, program, tone, note, fine_note,
             left_gain, right_gain);
     }
 

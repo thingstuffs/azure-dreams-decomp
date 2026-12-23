@@ -18,57 +18,40 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
     ObjectNodeHeader *effect_item;
     SpriteFrameState *effect_block;
     ObjectPosition *effect_pos;
-    ObjectPosition *source_pos;
-    void (*effect_def)();
-    u8 *height_offsets;
-    u8 *tile_data;
-    u16 x;
-    u16 y;
     s32 random_values[3];
 
     random_values[0] = rand();
     random_values[1] = rand();
     random_values[2] = rand();
-    effect_index = 1;
-    effect_def = animate_orbiting_effect_particle;
-    height_offsets = entity_height_offsets;
-    tile_data = orbiting_particle_sprite_source;
-    while (effect_index >= 0) {
+    for (effect_index = 1; effect_index >= 0; effect_index--) {
         effect_item = allocate_flagged_object_node(0x202);
         if (effect_item != 0) {
-            effect_item->update_callback = effect_def;
+            effect_item->update_callback = animate_orbiting_effect_particle;
             effect_state = NODE_BODY(effect_item);
             register_node(effect_item, project_sprite_chain);
             effect_state->max = (random_values[0] & 0xF) + 0x10;
             effect_state->angle = random_values[1];
-            source_pos = emitter->data;
             effect_pos = effect_item->position;
-            x = source_pos->x.w.i;
-            effect_pos->x.w.i = x;
-            effect_state->source_x = x;
-            y = emitter->data->y.w.i;
-            effect_pos->y.w.i = y;
-            effect_state->source_y = y;
-            effect_pos->z.w.i = emitter->data->z.w.i - *(u8 *)(emitter->meta->species + (s32)height_offsets)
+            effect_state->source_x = effect_pos->x.w.i = emitter->data->x.w.i;
+            effect_state->source_y = effect_pos->y.w.i = emitter->data->y.w.i;
+            effect_pos->z.w.i = emitter->data->z.w.i - entity_height_offsets[emitter->meta->species]
                 - (random_values[2] & 0xF);
             effect_state->work = emitter->data;
             effect_block = effect_item->sprite;
-            effect_block->flags = 0xC;
-            effect_block->source = tile_data;
+            effect_block->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            effect_block->source = orbiting_particle_sprite_source;
             if (effect_index != 0) {
-                effect_block->tpage_abr = 0x20;
+                effect_block->tpage_abr = BLEND_ADD;
             } else {
-                effect_block->tpage_abr = 0x60;
+                effect_block->tpage_abr = BLEND_ADD_QUARTER;
             }
             effect_state->count = 8;
             effect_state->mode = effect_index;
         }
-        effect_index -= 1;
     }
     emitter->count--;
-    if ((s16)emitter->count <= 0) {
-        NODE_HEADER(emitter)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (emitter->count <= 0) {
+        NODE_MARK_REMOVE(emitter);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

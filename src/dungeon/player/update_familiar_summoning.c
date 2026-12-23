@@ -27,6 +27,7 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "engine/cd_commands.h"
 
    /* ((S_80095A10_2 *)arg3)->unk_60 in update_familiar_summoning */
 
@@ -59,21 +60,21 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         create_familiar_deployment_effect_with_owner_state(body, position, animation);
         create_familiar_deployment_overlay(body, position, animation);
         previous_state = body->action_phase;
-        body->action_phase = (u8) (previous_state + 1);
+        body->action_phase = previous_state + 1;
         return;
     case SUMMON_REQUEST:
         load_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
         if (load_resource == 0) {
             previous_state = body->action_phase;
-        body->action_phase = (u8) (previous_state + 1);
+        body->action_phase = previous_state + 1;
         return;
         }
         loaded_entity_sprite_resource = queue_cd_resource(resource_info->subtype);
         load_monster_code_module(resource_info->subtype, load_resource, 0);
         entity_resource_read_complete = 0;
-        Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
         previous_state = body->action_phase;
-        body->action_phase = (u8) (previous_state + 1);
+        body->action_phase = previous_state + 1;
         return;
     case SUMMON_UPLOAD:
         if (entity_resource_read_complete == 0) {
@@ -81,7 +82,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         }
         upload_resource_queue_tiles(state);
         previous_state = body->action_phase;
-        body->action_phase = (u8) (previous_state + 1);
+        body->action_phase = previous_state + 1;
         return;
     case SUMMON_CREATE:
         spawn_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
@@ -91,12 +92,12 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         map_familiar_spawn_variant_code(selected_item_record_alias.item);
         object = load_monster_code_module(resource_info->subtype, spawn_resource, 1)(6,
             actor->target_tile_x, actor->target_tile_y,
-            (s16) (actor->ground_height - 0x20));
+            actor->ground_height - 0x20);
         if (object != 0) {
             actor->target = object;
             familiar_record_slots[resource_info->flags & 0x1F] = object;
             object_scale = NODE_HEADER(object)->sprite;
-            object_scale->scale_x = object_scale->scale_y = 0x800;
+            object_scale->scale_x = object_scale->scale_y = ONE / 2;
             object_position = NODE_HEADER(object)->position;
             object_position->x.w.i = position->x.w.i;
             object_position->y.w.i = position->y.w.i;
@@ -120,13 +121,13 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         return;
     case SUMMON_HOLD:
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         animation->frameTable = familiar_save_frames;
         set_sprite_animation_frame(animation, familiar_save_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         previous_state = body->action_phase;
-        body->action_phase = (u8) (previous_state + 1);
+        body->action_phase = previous_state + 1;
         return;
     case SUMMON_END_POSE:
         animation_flags = animation->flags;
@@ -144,14 +145,14 @@ store_next_state:
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_FINISH:
-        if (actor->target->flags14 & 0x100000) {
+        if (actor->target->flags14 & ACTOR_MOTION_HELD) {
             return;
         }
         resolve_familiar_deployment_request(body, position, animation, resource_info);
         body->action_callback.player_handler = handle_player_input;
         process_unflagged_linked_entries_alt(actor->next_actor_header);
         process_unflagged_linked_entries(actor->next_actor_header);
-        g_dungeon_status.flags |= 0x812;
+        g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         return;
     }
 }

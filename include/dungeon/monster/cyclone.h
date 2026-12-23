@@ -15,7 +15,7 @@ typedef struct RandomizedMotionObjectBody {
     u16 update_count;
     u8 pad_02[0x2];
     s16 phase;
-    u16 radius;
+    s16 radius;
     u16 radius_growth;
 } RandomizedMotionObjectBody;
 
@@ -27,7 +27,6 @@ typedef struct DirectionalRenderObjectBody {
 } DirectionalRenderObjectBody;
 
 struct DirectionalClutEffectBody;
-void advance_cyclone_frame_effect(struct DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
@@ -47,7 +46,6 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
 void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-void advance_eight_tick_animation(struct DirectionalClutEffectBody *anim, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 request_random_slot_effect(ActorRecord *actor);
 void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin);
 
@@ -55,7 +53,6 @@ void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
 void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -63,7 +60,6 @@ s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
 void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct Actor;
-void update_cyclone_actor(struct ActorRecord *input_actor, ObjectPosition *input_motion, SpriteFrameState *sprite);
 
 s32 clear_anorexia_if_present(ActorRecord *actor);
 void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *actor);
@@ -87,15 +83,22 @@ extern u8 cyclone_primary_entity_message[9];
 extern u8 cyclone_anorexia_inflicted_suffix_text[];
 extern u8 cyclone_anorexia_resisted_lead_text[];
 extern u8 cyclone_alternate_entity_message[9];
-void D_80170AE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void D_801751C4(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void D_80175480(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void D_8017573C(DirectionalRenderObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_cyclone_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_eight_tick_animation(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_cyclone_frame_effect(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void grow_object_after_delay(DirectionalRenderObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 cyclone_wait_direction_frames[];
 
 void show_entity_message(s32 alternate_message, ActorRecord *entity);
 
 /* Linked copy of show_entity_message. */
 void func_801763CC(s32, struct ActorRecord *);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum CycloneState {
+    CYCLONE_STATE_CHANGE_APPETITE = 0x17, /* party side: cure anorexia of the target; enemy: inflict it */
+    CYCLONE_STATE_APPETITE_BLOCKED = 0x18, /* the same gesture, stopped by a wall before any target */
+    CYCLONE_STATE_APPETITE_MISSED = 0x19, /* the same gesture, ended by a floor step or with no target in reach */
+};
 
 #endif

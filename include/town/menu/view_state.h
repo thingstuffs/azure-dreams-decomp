@@ -7,7 +7,7 @@
  * Each fading triangle keeps a pointer to it for camera and intensity updates. */
 typedef struct {
     s16 base_x;
-    s16 angle;
+    u16 angle;
     u16 camera_x;
     u16 camera_y;
     s32 intensity_scale;

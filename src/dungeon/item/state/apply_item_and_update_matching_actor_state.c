@@ -35,7 +35,7 @@ s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemE
         return 0;
     }
 
-    if ((u32)entity <= 0x9FFFFFFFU) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, action_id, action_arg);
 
         if (entity->mp == entity->max_mp) {
@@ -43,7 +43,7 @@ s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemE
         }
 
         type_flags = entity_action_selectors[entity->species];
-        if ((s16)feed_actor_restore_mp(entity, ((u32)type_flags >> 8) & 3, action_id) == 0) {
+        if ((s16)feed_actor_restore_mp(entity, (type_flags >> 8) & 3, action_id) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }

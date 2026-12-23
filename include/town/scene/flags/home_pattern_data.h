@@ -2,6 +2,7 @@
 #define TOWN_SCENE_FLAGS_HOME_PATTERN_DATA_H
 
 #include "common.h"
+#include "town/scene/object.h"
 
 typedef struct {
     u8 flags[4];
@@ -14,6 +15,7 @@ extern u8 home_flag_pattern_fallback_value[];
 
 extern s8 *scene_flag_matched_value_tables[];
 extern s16 scene_flag_matched_value_ids[];
+extern TownSpawnEntry *scene_flag_matched_spawn_entries;
 
 extern s16 event_flag_unless_entry_two;
 extern s16 event_flag_unless_entry_three;

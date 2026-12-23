@@ -10,7 +10,7 @@ void scroll_window_y(WindowOverlayBody *overlay) {
 
     overlay->draw.render.model->rotation_y -= 0x140;
     updated_state = overlay->draw.render.model;
-    if ((s16) updated_state->rotation_y < 0) {
+    if (updated_state->rotation_y < 0) {
         updated_state->rotation_y = 0;
         overlay->handler = &select_menu_initializer_from_message_handler;
     }

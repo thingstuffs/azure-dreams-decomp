@@ -24,7 +24,7 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
         object->update_callback = &D_80167A2C;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
-        render_state->tpage_abr = 0x20;
+        render_state->tpage_abr = BLEND_ADD;
         render_state->depth_bias = 0;
         render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         position = object->position;
@@ -32,8 +32,8 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
         position->y.v = origin->y.v + (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 0x11);
         position->z.v = origin->z.v + (ribbon_vertices[ribbon->ribbon_index][0][0][2] << 0x11);
         render_state = object->sprite;
-        render_state->scale_x = render_state->scale_y = 0x1000;
-        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
+        render_state->scale_x = render_state->scale_y = ONE;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         if (ribbon->ribbon_index == 0) {
             select_record_entry_and_value(render_state, effect_sprite_sources, 0);
         }

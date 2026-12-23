@@ -14,7 +14,6 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
 extern u8 battnel_slot_c_direction_frames[];
 extern u8 battnel_slot_c_sleep_direction_frames[];
-void D_8015EA30(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 battnel_slot_d_direction_frames[];
 extern u8 battnel_slot_d_sleep_direction_frames[];
 extern u8 battnel_slot_f_direction_frames[];
@@ -29,7 +28,5 @@ extern u8 battnel_sleep_direction_frames[];
 
 void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void D_80158A30(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void D_8016AA30(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

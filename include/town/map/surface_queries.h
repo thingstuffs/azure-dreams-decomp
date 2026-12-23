@@ -51,7 +51,7 @@ typedef struct SurfaceQueryScratch {
 } SurfaceQueryScratch;
 
 void update_map_world_extents(void);
-s16 adjust_summed_vector_by_entry_component(SurfaceQueryOffset *vector, SurfaceQueryOffset *entries, s32 entry_index);
+s16 adjust_summed_vector_by_entry_component(ObjectPosition *vector, SurfaceQueryOffset *entries, s32 entry_index);
 int find_highest_surface_within_range_at(const SurfaceQueryPosition *record);
 int find_smallest_surface_x_at(const SurfaceQueryPosition *record);
 int find_greatest_cell_intersection_at(const SurfaceQueryPosition *components);
@@ -59,10 +59,10 @@ int find_lowest_surface_height_at(const SurfaceQueryPosition *components);
 int find_highest_valid_cell_height_at(const SurfaceQueryPosition *components);
 
 int find_highest_surface_within_range(int world_x, int world_y, short height);
-int find_highest_valid_cell_height(int world_x, int world_z, int world_y);
+s16 find_highest_valid_cell_height(int world_x, int world_z, int world_y);
 int find_min_qualifying_plane_height(unsigned int query_x, unsigned int query_y, short query_height, TownMapVector **plane_out);
 short find_smallest_surface_x_across_tiles(int query_x, int query_y, int query_z);
-int sign_of_q12_dot_product(int recordTableAddress, int index, TownMapVector *weights);
+int sign_of_q12_dot_product(TownProbeSample *samples, int index, TownMapVector *weights);
 s16 select_lowest_corrected_probe(IntVector3 *origin, TownProbeSample *items, s32 count, TownMapVector **best_item,
                                   s32 best_value, TownMapVector *initial_item);
 

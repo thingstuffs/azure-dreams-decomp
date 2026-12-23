@@ -2,7 +2,7 @@
 #define TOWN_MAP_H
 struct TimedPrimitiveBody;
 struct MapSecondaryCallbackState;
-struct TownWanderBody;
+struct TownObjectRecord;
 
 #include "town/map/body.h"
 struct TownObjectRecord;
@@ -37,8 +37,6 @@ typedef struct WhitePointScratch {
 
 struct TownRingProjection;
 struct GameWork;
-struct S_800A878C_2;
-struct YorozuMeshProp;
 struct ScratchQuad;
 struct SpriteFrameState;
 struct TownCameraState;
@@ -180,7 +178,7 @@ u8 event_fountain_chk(void);
 void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* fill_wrapped_four_by_four_grid.c */
-void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s32 unused_value);
+void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value);
 
 /* find_sound_entry_or_terminator_index.c */
 s32 find_sound_entry_or_terminator_index(s32 target_value);
@@ -198,8 +196,6 @@ s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector 
 /* grid_base.c */
 void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src);
 
-/* handle_town_map_input.c */
-void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* increase_town_record_value.c */
 void increase_town_record_value(TownMapBody *body);
@@ -298,7 +294,7 @@ void build_randomized_offset_records(const ObjectPosition *origin, const IntVect
 /* range_group_checks_g00652.c */
 s32 find_containing_range_group(s32 value, s16 **range_groups);
 s32 find_shared_range_group(s32 value);
-s32 check_masked_value_in_current_range(s32 value);
+s32 check_masked_value_in_current_range(u16 value);
 
 /* release_town_map_record.c */
 
@@ -311,8 +307,6 @@ void request_event_with_toggled_map_bit(void);
 /* request_event_with_toggled_selector.c */
 void request_event_with_toggled_selector(void);
 
-/* restore_town_map_input_state.c */
-void restore_town_map_input_state(TownMapBody *body);
 
 /* retry_sound_sequence_when_ready.c */
 void retry_sound_sequence_when_ready(void);
@@ -405,7 +399,6 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value);
 /* town_map_set_g01113.c */
 s32 town_map_set(u8 *entries, s32 entry_count);
 #include "town/map/town_map_calls.h"
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct WindowModel *model);
 
 /* town_rain_in.c */
 void town_rain_in(s16 x, s16 y);
@@ -429,11 +422,11 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
 void update_current_and_saved_coordinates(struct MapSecondaryCallbackState *state);
 
 /* update_random_idle_wander.c */
-void update_random_idle_wander(struct TownWanderBody *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context);
+void update_random_idle_wander(struct TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context);
 
 /* cycle_prop_output_values.c */
 struct LitMeshSprite;
-void cycle_prop_output_values(struct YorozuMeshProp *prop, struct ObjectPosition *unused_position, struct LitMeshSprite *output, s32 unused_value2);
+void cycle_prop_output_values(struct TownObjectRecord *prop, struct ObjectPosition *unused_position, struct LitMeshSprite *output, s32 unused_value2);
 
 /* update_view_gray_level.c */
 void update_view_gray_level(void);
@@ -443,7 +436,6 @@ typedef struct {
     s32 value[5];
 } TownFiveWords;
 
-void D_8008BED8(TownMapBody *);
 extern TownFiveWords building_pair_indices;
 
 extern SpriteSourceEntry town_burst_particle_sprite_sources[];

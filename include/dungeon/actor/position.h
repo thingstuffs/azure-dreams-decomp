@@ -4,7 +4,6 @@ struct ActorRecord;
 /* Prototypes of the functions defined in src/dungeon/actor/position/. */
 
 #include "common.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_trail_views.h"
 #include "shared/entity.h"
@@ -12,7 +11,6 @@ struct ActorRecord;
 #include "shared/object_node.h"
 
 struct ActorTrailWork;
-struct S_800A9E70_2;
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -20,7 +18,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/motion.h"
 
 /* advance_actor_movement_to_tile.c */
-void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *position, void *input_arg_2, struct ActorRecord *actor_ptr);
+void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *position, SpriteFrameState *sprite, struct ActorRecord *actor_ptr);
 
 /* create_actor_at_tile.c */
 void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height);
@@ -34,7 +32,7 @@ extern struct SpritePartCommand actor_tile_sprite_source;
 void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height);
 
 /* create_actor_with_tile_flags.c */
-void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height);
+struct ActorRecord *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height);
 
 /* create_player_tile_actor_at_coordinates.c */
 void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height);
@@ -45,7 +43,7 @@ extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 s32 interpolate_actor_to_terrain_tile(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* move_actor_to_destination_tile.c */
-void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, void *context);
+void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* update_actor_movement_to_tile.c */
 
@@ -66,6 +64,11 @@ typedef struct ActorStatusPanel {
     /* 0x50 */ void *commands[6]; /* frame, hp digits, mp digits, action text, backdrop, draw mode */
 } ActorStatusPanel;
 
+typedef struct ActorStatusPanelNode {
+    ObjectNodeHeader header;
+    ActorStatusPanel body;
+} ActorStatusPanelNode;
+
 /* update_attached_effect_position.c */
 void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state);
 
@@ -73,7 +76,7 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
 void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite);
 
 void D_800D20D8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-void D_800D4158(ActorRecord *, ObjectPosition *, SpriteFrameState *);
+void update_actor_motion_and_brightness(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 void process_actor_status_transitions(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 

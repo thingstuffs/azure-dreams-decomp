@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for fixed_sign.py (lexical parts: declaration span, read context, respelling)."""
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -61,6 +62,7 @@ class RespellTest(unittest.TestCase):
         self.assertIn('c = get(p)->x.w.i;', out)
         self.assertIn('p->x.unsigned_parts.integer++;', out)
 
+    @unittest.skipUnless(importlib.util.find_spec('capstone'), 'the capstone module is not installed')
     def test_compiled_decision(self):
         import tempfile
         import sign_pun_retire as SP

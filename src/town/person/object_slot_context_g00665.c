@@ -11,12 +11,12 @@ void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *
 }
 
 /*
- * Registers scene slot 0x17 using the four local tables, sets render halfword 9 to 0x280, and
- * clears flag 0x100 in halfword 10.
+ * Registers the object in scene slot 23 with shared tables, sets the sprite palette to 0x280 and
+ * clears SPRITE_OWN_CLUT.
  */
 void init_librarian_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x17, librarian_shared_state_handlers, librarian_shared_indexed_handlers, librarian_shared_animation_tables,
                   librarian_shared_descriptor);
     sprite->clut = 0x280;
-    sprite->flags &= ~0x100;
+    sprite->flags &= ~SPRITE_OWN_CLUT;
 }

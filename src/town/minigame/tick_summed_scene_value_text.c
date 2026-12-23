@@ -21,7 +21,7 @@ void tick_summed_scene_value_text(TownCollectionText *text) {
     switch (text->state) {
     case 0:
         text->timer--;
-        if ((s16)text->timer > 0) {
+        if (text->timer > 0) {
             return;
         }
         text->flags &= 0xFFFD;

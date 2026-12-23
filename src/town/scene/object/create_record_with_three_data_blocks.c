@@ -9,12 +9,12 @@
 /* Allocate a text node, copy its body and register the shared draw callback. */
 void create_record_with_three_data_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks)
 {
-    ObjectNodeHeader *node = func_800374FC(1, &scene_object_factory_data);
+    ObjectNodeHeader *node = allocate_list_node_800374FC(1, &scene_object_factory_data);
 
     if (node != 0) {
         TownCollectionText *body = NODE_BODY(node);
         *body = *data_blocks;
         node->update_callback = callback;
-        func_8003BC18(node, menu_entry_draw_callback_address);
+        register_node_8003BC18(node, menu_entry_draw_callback_address);
     }
 }

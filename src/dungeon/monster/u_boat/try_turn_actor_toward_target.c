@@ -7,28 +7,28 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 /*
- * Checks a compatible neighbor within 64 height units, then starts U-Boat's normal attack or
- * exclusive action mode.
+ * Checks a compatible neighbor within 64 height units, then starts U-Boat's attack. A submerged
+ * U-Boat surfaces first.
  */
-s32 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *nearby_actor;
-    u16 relative_height;
+    s16 relative_height;
     u16 result;
     DungeonGlobalStatus *status;
 
-    result = actor->movement_queue_state & 0x7F;
+    result = actor->movement_queue_state & PATH_LENGTH_MASK;
     actor->movement_queue_state = result;
     status = &g_dungeon_status;
     result = 0;
-    if (status->flags & 0x2000) {
+    if (status->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -38,34 +38,34 @@ s32 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, Sp
         return result;
     }
 
-    if (status->flags & 0x2000) {
+    if (status->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status->flags & 8)) {
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status->flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);
-    if ((u16)(relative_height + 0x40) < 0x81U) {
+    if (relative_height >= -0x40 && relative_height <= 0x40) {
         result = 1;
         if (try_claim_dungeon_action_slot(actor) != 0) {
             return -1;
         }
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) != 0) {
             return -1;
         }
 
         body->action_phase = 0;
-        if (body->tail.scratch.u_boat.aura_active == 0) {
+        if (body->tail.scratch.u_boat.submerged == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
             actor->pending_turn_updates--;
         } else {
-            begin_actor_exclusive_action(body, position, sprite, 1, 1);
+            begin_u_boat_surface(body, position, sprite, 1, 1);
         }
     }
     return result;

@@ -20,7 +20,7 @@ void create_item_category_effect(s32 index, s32 kind) {
     SpriteFrameState *data;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, 0, &D_800A8248, 0);
+    object = create_town_effect_object(0, 0, &follow_view_reference_or_retire, 0);
     state = NODE_BODY(object);
     if (object != NULL) {
         void *dispatch_result;

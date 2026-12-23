@@ -17,6 +17,7 @@
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -49,7 +50,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
         return;
     case PLAYER_JUMP_AIRBORNE:
         action->actor.action_timer++;
-        if ((action->actor.action_work.player.input_flags & 0x10) && ((s16)action->actor.action_timer >= 4)) {
+        if ((action->actor.action_work.player.input_flags & PLAYER_ON_GROUND) && (action->actor.action_timer >= 4)) {
             u8 *animations;
             s32 update_direction;
 
@@ -68,20 +69,20 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
         }
 
         if ((entity->flags1C & (ACTOR_THROW_ACTIVE | ACTOR_CARRYING)) == 0x100000) {
-            if (!(GAME_STATE->log.head.flags & 1)) {
+            if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
                 effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
-                if ((s16)effect_id != 0) {
+                if (effect_id != 0) {
                     s32 saved_state;
 
                     child = action->unk_124;
                     child->flags1C |= ACTOR_THROW_ACTIVE;
                     entity->flags1C |= ACTOR_THROW_ACTIVE;
-                    ((ActorRecord *)action->unk_124)->action_param = effect_id;
-                    ((ActorRecord *)action->unk_124)->accuracy = 0x78;
-                    ((ActorRecord *)action->unk_124)->attack_bonus = 2;
-                    append_packed_action_record(entity, 0x30, action->actor.action_timer, 0);
+                    action->unk_124->action_param = effect_id;
+                    action->unk_124->accuracy = 0x78;
+                    action->unk_124->attack_bonus = 2;
+                    append_packed_action_record(entity, LOG_ACTION_JUMP_OR_THROW, action->actor.action_timer, 0);
 
-                    entity->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
+                    entity->flags1C &= ~ACTOR_CARRYING;
                     saved_state = *(s32 *)&held_item_record;
                     *(s32 *)&held_item_record = 0;
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -101,7 +102,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             entity_flags = entity->flags1C;
             if (entity_flags & ACTOR_THROW_ACTIVE) {
                 entity->flags1C = entity_flags & ~ACTOR_THROW_ACTIVE;
-                g_dungeon_status.flags |= 0x412;
+                g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
                 process_unflagged_linked_entries_alt(entity->next_actor_header);
                 process_unflagged_linked_entries(entity->next_actor_header);
             }

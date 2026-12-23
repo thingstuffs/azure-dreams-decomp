@@ -10,7 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "engine/cd.h"
 #include "dungeon/actor/status.h"
@@ -89,7 +88,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (*item_slot != 0) {
             s16 use_special;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             use_special = is_special;
             if (use_special != 0) {
@@ -160,11 +159,11 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 1;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

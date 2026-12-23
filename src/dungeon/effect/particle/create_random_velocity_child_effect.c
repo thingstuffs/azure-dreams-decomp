@@ -21,9 +21,9 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
     effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
         effect->update_callback = D_80164DA4;
-        effect->position->x.w.i = (u16)parent->position->x.w.i + offset_x;
-        effect->position->y.w.i = (u16)parent->position->y.w.i + offset_y;
-        effect->position->z.w.i = (u16)parent->position->z.w.i + offset_z;
+        effect->position->x.w.i = parent->position->x.w.i + offset_x;
+        effect->position->y.w.i = parent->position->y.w.i + offset_y;
+        effect->position->z.w.i = parent->position->z.w.i + offset_z;
         effect->sprite->depth_bias = 6;
         effect->position->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) << 6);

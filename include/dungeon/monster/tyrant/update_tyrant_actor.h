@@ -30,19 +30,13 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Linked copies of update_tyrant_actor. */
-void func_80158AA4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_8016AAA4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* update_dungeon_actor_behavior at 0x80158F68. */
 void update_a_dungeon_actor_s_behavior_facing_animation_state(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-void D_8014CAA4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-void D_8014CF68(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-void D_8015EAA4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-void D_8015EF68(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 void tyrant_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 

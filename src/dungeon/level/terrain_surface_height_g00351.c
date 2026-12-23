@@ -1,6 +1,7 @@
 /* Terrain surface height. */
 #include "dungeon/level/terrain_surface_height_g00351.h"
 #include "dungeon/level.h"
+#include "sdk/libgte.h"
 
 /* Finds the lowest surface height at (x, y) that meets the minimum height. */
 s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
@@ -37,9 +38,9 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     work->query.cell_index += work->query.best_height << tables->shiftX;
     work->query.best_height = 0x400;
 
-    if (cells[(s16)work->query.cell_index].face_index != 0) {
-        work->query.face_offset = -cells[(s16)work->query.cell_index].height_offset;
-        primitive = tables->cell_faces[cells[(s16)*&work->query.cell_index].face_index];
+    if (cells[work->query.cell_index].face_index != 0) {
+        work->query.face_offset = -cells[work->query.cell_index].height_offset;
+        primitive = tables->cell_faces[cells[*&work->query.cell_index].face_index];
         while (normals[primitive->next].vz < -2047) {
             u8 kind;
 
@@ -69,16 +70,16 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                 work->p3.half.y = p3_y;
                 if (is_point_in_quad(work) != 0) {
                 s32 height = (normals[primitive->next].vx * ((s16)vertices[primitive->v0].xy - (s16)work->query.query_x) +
-                              normals[primitive->next].vy * ((vertices[primitive->v0].xy >> 16) - (s16)work->query.query_y) +
+                              normals[primitive->next].vy * ((vertices[primitive->v0].xy >> 16) - work->query.query_y) +
                               normals[primitive->next].vz * (s16)vertices[primitive->v0].z) / normals[primitive->next].vz;
-                u16 raw_offset;
+                s16 raw_offset;
                     s32 height_limit;
                     s32 cell_height;
 
                     work->query.candidate_height = height;
                     raw_offset = work->query.face_offset;
                     height_limit = work->query.limit;
-                    cell_height = height + (s16)raw_offset;
+                    cell_height = height + raw_offset;
                     work->query.candidate_height = cell_height;
                     if (cell_height >= height_limit) {
                         if (cell_height < work->query.best_height) {
@@ -122,8 +123,8 @@ s32 is_point_in_quad(Work *poly) {
     if (poly->p3.word == 0) {
         return 1;
     }
-    poly->turn.angles[0] = ratan2((s16)poly->p0.half.y, (s16) poly->p0.word);
-    p3_angle = ratan2((s16)poly->p3.half.y, (s16) poly->p3.word);
+    poly->turn.angles[0] = ratan2(poly->p0.half.y, (s16) poly->p0.word);
+    p3_angle = ratan2(poly->p3.half.y, (s16) poly->p3.word);
     poly->turn.angles[3] = p3_angle;
     delta_1 = p3_angle - poly->turn.angles[0];
     turn_1 = (0x1000 - delta_1) & 0xFFF;
@@ -135,7 +136,7 @@ s32 is_point_in_quad(Work *poly) {
     if (poly->p2.word == 0) {
         return 1;
     }
-    p2_angle = ratan2((s16)poly->p2.half.y, (s16) poly->p2.word);
+    p2_angle = ratan2(poly->p2.half.y, (s16) poly->p2.word);
     poly->turn.angles[2] = p2_angle;
     delta_2 = p2_angle - poly->turn.angles[0];
     turn_2 = (poly->turn.angles[3] - delta_2) & 0xFFF;
@@ -147,7 +148,7 @@ s32 is_point_in_quad(Work *poly) {
     if (poly->p1.word == 0) {
         return 1;
     }
-    p1_angle = ratan2((s16)poly->p1.half.y, (s16) poly->p1.word);
+    p1_angle = ratan2(poly->p1.half.y, (s16) poly->p1.word);
     poly->turn.angles[1] = p1_angle;
     delta_3 = (p1_angle - poly->turn.angles[0]) & 0xFFF;
     poly->turn.angles[1] = delta_3;

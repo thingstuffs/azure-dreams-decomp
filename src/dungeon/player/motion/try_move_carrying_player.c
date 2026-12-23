@@ -11,7 +11,6 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/motion.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
@@ -25,6 +24,8 @@ struct SpriteFrameState;
 #include "dungeon/player/familiar_frames.h"
 #include "shared/pad_state.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/tile.h"
+#include "shared/action_log_codes.h"
 
 
 /* Attempts a move and updates the actor position, animation, and movement state. */
@@ -39,28 +40,28 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
                            actor_data->ground_height, 0x20);
 
     if (move_result > 0) {
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
-        direction_index = ((u16)actor_data->facing >> 8) & 0xE;
+        direction_index = (actor_data->facing >> 8) & 0xE;
         tile_x = sprite->tile_x;
         tile_x += dir_step_x[direction_index >> 1];
         sprite->tile_x = tile_x;
         sprite->tile_y += dir_step_y[direction_index >> 1];
 
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
+        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
-        g_dungeon_status.flags |= 8;
+        g_dungeon_status.flags |= TURN_PLAYER_STEP;
         player->actor.action_callback.handler = 0;
 
         if (move_result != 4) {
-            if (GAME_STATE->log.head.flags & 2) {
-                g_dungeon_status.flags |= 0x80;
+            if (GAME_STATE->log.head.flags & LOG_RESTORE) {
+                g_dungeon_status.flags |= TURN_FAST;
             } else if ((dungeon_state->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
-                g_dungeon_status.flags |= 0x80;
+                g_dungeon_status.flags |= TURN_FAST;
             }
         }
 
-        if ((g_dungeon_status.flags & 0x80) || (move_result == 1)) {
+        if ((g_dungeon_status.flags & TURN_FAST) || (move_result == 1)) {
             if (sprite->frameTable != player_carry_move_frames) {
                 sprite->frameTable = player_carry_move_frames;
                 direction_index = VIEW_DIRECTION(actor_data->facing);
@@ -71,7 +72,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             g_dungeon_status.movement_frames_left = 8;
             player->actor.action_id = PLAYER_STATE_CARRY_WALK;
         } else {
-            player->actor.action_state_flags |= 0xC;
+            player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
             sprite->flags |= SPRITE_ANIM_ENDED;
             check_tile_entry_at_adjusted_height(player, motion, sprite, actor_data);
             if (move_result == 2) {
@@ -80,11 +81,11 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             g_dungeon_status.movement_frames_left = 8;
             player->actor.action_id = PLAYER_STATE_CARRY_STEP;
             actor_data->flags1C |= ACTOR_REFRESH_GROUND;
-            append_packed_action_record(actor_data, 8, 0, 0);
+            append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
             return;
         }
 
-        append_packed_action_record(actor_data, 8, 0, 0);
+        append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
     } else {
         sprite->frameTable = player_carry_frames;
         direction_index = ((dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
@@ -96,5 +97,5 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
     clear_pending_action_event();
     check_tile_entry_at_adjusted_height(player, motion, sprite, actor_data);
     actor_data->flags1C |= ACTOR_REFRESH_GROUND;
-    g_dungeon_status.flags |= 0x812;
+    g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
 }

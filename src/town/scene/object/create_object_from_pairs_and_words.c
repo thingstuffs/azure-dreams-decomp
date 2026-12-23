@@ -9,21 +9,17 @@ void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const
 {
     ObjectNodeHeader *object;
     TownCollectionLine *line;
-    s32 copy_index;
+    s32 index;
 
-    object = func_800374FC(1, &scene_object_factory_data);
-    copy_index = 1;
+    object = allocate_list_node_800374FC(1, &scene_object_factory_data);
     if (object != 0) {
         line = NODE_BODY(object);
         line->sequence = owner;
-        /* The destination cursors start at body +4 and +8. Keeping the
-         * store displacements preserves the reverse copy schedule. */
-        do {
-            line->points[copy_index] = points[copy_index];
-            *(CollectionColorCopy *)&line->colors[copy_index] = *(const CollectionColorCopy *)&colors[copy_index];
-            copy_index--;
-        } while (copy_index >= 0);
+        for (index = 1; index >= 0; index--) {
+            line->points[index] = points[index];
+            ((CollectionColorCopy *)line->colors)[index] = ((const CollectionColorCopy *)colors)[index];
+        }
         object->update_callback = callback;
-        func_8003BC18(object, D_805286B8);
+        register_node_8003BC18(object, draw_projected_linked_records);
     }
 }

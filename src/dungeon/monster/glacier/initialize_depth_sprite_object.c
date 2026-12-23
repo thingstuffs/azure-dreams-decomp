@@ -16,13 +16,13 @@ void initialize_depth_sprite_object(ObjectNodeHeader *object, void *state_value,
     body->reference_position = state_value;
     register_node(object, sprite_chain_projector_address);
     render_state = object->sprite;
-    render_state->tpage_abr = 0x20;
+    render_state->tpage_abr = BLEND_ADD;
     render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     dest_params = object->position;
     dest_params->x.w.i = origin->x.w.i;
     dest_params->y.w.i = origin->y.w.i;
     dest_params->z.w.i = origin->z.w.i;
     render_state = object->sprite;
-    render_state->scale_x = render_state->scale_y = 0x1000;
-    render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
+    render_state->scale_x = render_state->scale_y = ONE;
+    render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
 }

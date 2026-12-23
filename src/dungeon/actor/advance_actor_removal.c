@@ -31,6 +31,7 @@ struct DungeonItemEntry;
 #include "dungeon/data.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 struct Entity;
 
@@ -52,12 +53,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     u8 state_or_type;
     u8 effect_x;
     u8 effect_y;
-    void **object_slot16;
-    void **object_slot4;
     s16 template_index;
     TownSlotSnapshot *template_base;
-    DungeonActorPage *globals_page4;
-    DungeonActorPage *globals_page16;
     PlayerRecord *globals4;
     PlayerRecord *globals16;
     s32 *update_flags;
@@ -96,17 +93,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             clear_player_linked_action_flags();
         }
         if (actor->town_monster_slot < 0x40U) {
-            s32 event_index;
-            s32 event_mode;
-
-            event_index = get_entity_class(actor);
-            state4_event = actor;
-            event_mode = 2;
-            create_orbiting_teleport_effect(state4_event,
-                actor_event_values[event_index],
-                (s32)state4_event
-                    == dungeon_actor_ring_anchor->tail.scratch.common.unk_AC.value,
-                    event_mode);
+            create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)],
+                actor == dungeon_actor_ring_anchor->tail.player.familiars[0], 2);
             body->action_timer = 0;
             body->action_phase = 0x10;
             break;
@@ -114,7 +102,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (visual->clut == 0) {
             visual->clut = 0xFF80;
         }
-        visual->tpage_abr = 0x20;
+        visual->tpage_abr = BLEND_ADD;
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body->action_timer = 0x10;
         actor->flags1C |= ACTOR_NO_STATUS_TINT;
@@ -123,19 +111,19 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
 
     case 4:
         visual->color.c.r -=
-            (s32)visual->color.c.r / body->action_timer;
+            visual->color.c.r / body->action_timer;
         visual->color.c.g -=
-            (s32)visual->color.c.g / body->action_timer;
+            visual->color.c.g / body->action_timer;
         visual->color.c.b -=
-            (s32)visual->color.c.b / body->action_timer;
+            visual->color.c.b / body->action_timer;
         scale_x = visual->scale_x;
         visual->scale_x = scale_x +
-            ((s32)(0x400 - scale_x) / body->action_timer);
+            ((0x400 - scale_x) / body->action_timer);
         scale_y = visual->scale_y;
         visual->scale_y = scale_y +
-            ((s32)(0x400 - scale_y) / body->action_timer);
+            ((0x400 - scale_y) / body->action_timer);
         body->action_timer--;
-        if (((s16)body->action_timer > 0) &&
+        if ((body->action_timer > 0) &&
             !(visual->flags & SPRITE_OFFSCREEN)) {
             return 0;
         }
@@ -163,16 +151,14 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             dungeon_actor_ring_anchor->tail.player.familiars[actor_slot4] = 0;
             ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot4] = 0;
         }
-        globals_page4 = (void *)0x800E0000;
-        if (globals_page4->player->pending_item_action != NULL) {
+        if (((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action != NULL) {
             decrement_monster_entry_count(actor->species, 3);
             object_id4 =
-                globals_page4->player->pending_item_action->flags & 0x1F;
-            object_slot4 = &familiar_record_slots[object_id4];
-            ((ActorRecord *)(*object_slot4))->species = 0;
+                ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & 0x1F;
+            ((ActorRecord *)familiar_record_slots[object_id4])->species = 0;
             familiar_record_storage[object_id4].species = 0;
-            globals4 = globals_page4->player;
-            *object_slot4 = NULL;
+            globals4 = (PlayerRecord *)dungeon_actor_ring_anchor;
+            familiar_record_slots[object_id4] = NULL;
             clear_item_slot(globals4->pending_item_action);
         } else {
             decrement_monster_entry_count(actor->species, 2);
@@ -181,9 +167,9 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
-            effect_flags = 0x3000;
+            effect_flags = TILE_OTHER_SIDE_COUNT_MASK;
             if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
-                effect_flags = 0x300;
+                effect_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /*
              * BUG: freeing a lifted familiar clears Koh's occupancy here. Phase 3 drops the carried flag, but
@@ -207,7 +193,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         flags_mask = actor_flags & ACTOR_PARTY_MEMBER;
         adjust_source_value_and_finalize(actor, dungeon_actor_returned_to_town_tail_message);
         if (flags_mask == 0) {
-            actor->flags14 &= ~0x4000;
+            actor->flags14 &= ~ACTOR_PARTY_MEMBER;
         }
         mark_owned_linked_actor_actions(actor);
         actor_type = actor->town_monster_slot;
@@ -225,14 +211,12 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             dungeon_actor_ring_anchor->tail.player.familiars[actor_slot16] = 0;
             ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot16] = 0;
         }
-        globals_page16 = (void *)0x800E0000;
         object_id16 =
-            globals_page16->player->pending_item_action->flags & 0x1F;
-        object_slot16 = &familiar_record_slots[object_id16];
-        ((ActorRecord *)(*object_slot16))->species = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & 0x1F;
+        ((ActorRecord *)familiar_record_slots[object_id16])->species = 0;
         familiar_record_storage[object_id16].species = 0;
-        globals16 = globals_page16->player;
-        *object_slot16 = NULL;
+        globals16 = (PlayerRecord *)dungeon_actor_ring_anchor;
+        familiar_record_slots[object_id16] = NULL;
         clear_item_slot(globals16->pending_item_action);
         if ((s16)get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->flags1C;

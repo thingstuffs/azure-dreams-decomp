@@ -185,6 +185,7 @@ class GateHook(unittest.TestCase):
         calls, seen = [], []
         with patch('linklist.placement', return_value=place), \
                 patch('linklist.rebind_object', return_value={}), \
+                patch('linklist.evidence_scope', return_value=('main', 0)), \
                 patch('source_layout.member_projection', return_value=b'int member(void) { return 1; }\n'), \
                 patch.object(G, 'run', side_effect=lambda argv, env=None: calls.append(argv)), \
                 patch.object(G, 'default_as_flags', return_value=''), \
@@ -198,6 +199,7 @@ class GateHook(unittest.TestCase):
         calls.clear(); seen.clear()
         with patch('linklist.placement', return_value=place), \
                 patch('linklist.rebind_object', return_value={}), \
+                patch('linklist.evidence_scope', return_value=('main', 0)), \
                 patch('source_layout.member_projection', return_value=None), \
                 patch.object(G, 'run', side_effect=lambda argv, env=None: calls.append(argv)), \
                 patch.object(G, 'default_as_flags', return_value=''), \

@@ -3,6 +3,7 @@
 /* Entity display owner. */
 
 #include "common.h"
+#include "town/shop/display_template_data.h"
 #include "town/shop/storage_menu.h"
 
 
@@ -23,9 +24,9 @@ typedef struct EntityDisplayLayout {
 #include "engine/graphics.h"
 void update_slot_menu_elements(StorageMenuObject *, EntityDisplayLayout *, s32);
 
-void copy_contiguous_display_blocks(SpritePartTexture *);
+void copy_contiguous_display_blocks(ShopDisplayShortList *list);
 
-void copy_display_template_blocks(SpritePartTexture *);
+void copy_display_template_blocks(ShopDisplayLongList *list);
 
 void func_800B426C(void *);
 

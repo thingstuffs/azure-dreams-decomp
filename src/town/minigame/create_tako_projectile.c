@@ -19,7 +19,7 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
     if (obj != 0) {
         projectile = NODE_BODY(obj);
         *projectile = *init_data;
-        obj->update_callback = D_8002614C;
+        obj->update_callback = update_object_movement_proximity_reactions;
         register_node(obj, project_sprite_chain);
 
         data = obj->position;
@@ -27,11 +27,11 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
         data->x.v = 0x05380000;
         data->z.v = -0x200000;
         data->y.v = pos_y;
-        entity->scale_x = entity->scale_y = 0x1000;
+        entity->scale_x = entity->scale_y = ONE;
         entity->source = tako_particle_sprite_data;
         entity->frame_index = 0;
         entity->frame_ticks = 0;
-        entity->color.word = 0x00808080;
+        entity->color.word = COLOR_NEUTRAL;
         entity->flags |= SPRITE_HIDDEN;
     }
 }

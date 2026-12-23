@@ -7,6 +7,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/monster_ids.h"
 #include "dungeon/effect_callbacks_api.h"
+#include "dungeon/level/tile.h"
 
 /* Initialize the entity sprite position, scale, color, and active state. */
 void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
@@ -19,15 +20,15 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
 
     state->ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      ((u16)position->z.w.i) - 0x20);
+                      position->z.w.i - 0x20);
 
-    sprite->scale_x = sprite->scale_y = 0x1000;
+    sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = 0x2C808080;
     sprite->flags |= SPRITE_OFFSCREEN;
     insert_node_before_primary_actor(node);
 
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                  (state->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
     state->tail.scratch.common.unk_AC.parts.action_marker = 1;
     state->movement_queue_state = 0;
@@ -36,14 +37,14 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
 }
 
 /* Create an object and initialize its components and flags from the mode and supplied values. */
-void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value,
+void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height,
                     void *sprite_source)
 {
-    s16 tile_x;
+    s16 saved_tile_x;
     SpriteFrameState *sprite;
-    s16 part_a_s16;
+    s16 saved_height;
     ActorRecord *saved_work;
-    s16 tile_y;
+    s16 saved_tile_y;
     s32 kind;
     s16 kind_test;
     s32 flags_14;
@@ -53,9 +54,9 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     ActorRecord *work;
 
     work = 0;
-    tile_x = part_b_byte_24;
-    part_a_s16 = part_a_value;
-    tile_y = part_b_byte_25;
+    saved_tile_x = tile_x;
+    saved_height = spawn_height;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -64,12 +65,12 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
         register_node(obj, project_sprite_chain);
 
         position = obj->position;
-        position->z.w.i = part_a_s16;
+        position->z.w.i = saved_height;
         sprite = obj->sprite;
         kind_test = 1;
-        sprite->tile_y = tile_y;
+        sprite->tile_y = saved_tile_y;
         saved_work = work;
-        sprite->tile_x = tile_x;
+        sprite->tile_x = saved_tile_x;
 
         kind = mode & 3;
         if (kind == kind_test) {

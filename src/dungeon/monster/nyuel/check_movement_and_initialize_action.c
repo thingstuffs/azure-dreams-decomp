@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/nyuel.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
@@ -17,19 +16,20 @@ typedef struct Ent Ent;
 #include "dungeon/data.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Check movement conditions and initialize the actor action and directional animation. */
 /* Starts Nyuel's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
-s32 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *nearby_actor;
-    u16 relative_height;
+    s16 relative_height;
     u16 flags;
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
@@ -38,22 +38,22 @@ s32 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *posi
         return 0;
     }
     flags = g_dungeon_status.flags;
-    if (flags & 0x2000) {
+    if (flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-        if (flags & 8) {
+        if (flags & TURN_PLAYER_STEP) {
             return -1;
         }
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);
-    if ((u16)(relative_height + 0x3F) >= 0x7FU) {
+    if (relative_height < -0x3F || relative_height > 0x3F) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;

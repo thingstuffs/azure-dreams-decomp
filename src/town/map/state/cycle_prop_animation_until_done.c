@@ -2,29 +2,30 @@
 #include "modules/town_map_props.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
+#include "shared/town_object.h"
 #include "shared/sprite_source.h"
 #include "town/map/state.h"
 #include "engine/script.h"
 
 /* Cycles a town prop's animations as its script-controlled trigger becomes active or inactive. */
-void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SpriteSourceEntry *callValue;
 
     advance_sprite_animation_and_textures(sprite);
-    switch (self->state) {
+    switch (self->phase) {
     case 0:
         if (service_script_controller() && check_town_target_and_callback(self)) {
-            callValue = self->sources[1];
+            callValue = self->tail.sprite_prop.sources[1];
             select_record_entry_and_value(sprite, callValue, 0);
-            self->state++;
+            self->phase++;
             return;
         }
         return;
     case 1:
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            callValue = self->sources[2];
+            callValue = self->tail.sprite_prop.sources[2];
             select_record_entry_and_value(sprite, callValue, 0);
-            self->state++;
+            self->phase++;
             return;
         }
         return;
@@ -32,15 +33,15 @@ void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPositio
         if (service_script_controller() && check_town_target_and_callback(self)) {
             return;
         }
-        self->state++;
+        self->phase++;
         return;
     case 3:
         if (!(service_script_controller() && check_town_target_and_callback(self))) {
             return;
         }
-        callValue = self->sources[0];
+        callValue = self->tail.sprite_prop.sources[0];
         select_record_entry_and_value(sprite, callValue, 0);
-        self->state++;
+        self->phase++;
         return;
     case 4:
         if (service_script_controller()) {
@@ -48,6 +49,6 @@ void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPositio
                 return;
             }
         }
-        self->state = 0;
+        self->phase = 0;
     }
 }

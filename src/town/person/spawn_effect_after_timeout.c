@@ -11,7 +11,7 @@
 /* Decrement the object's countdown and advance its state when it expires. */
 void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         create_bouncing_effect_object(position);
         initialize_object_entries((object), sprite, timeout_effect_heading_entries);
         object->handler = &D_800C84B8;

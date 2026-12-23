@@ -4,6 +4,7 @@
 #include "dungeon/player.h"
 #include "engine/graphics.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Resets the player's sleep action state and installs the directional sleep animation. */
@@ -18,7 +19,7 @@ void begin_player_sleep_action(void *record_arg, ObjectPosition *unused_position
     record->action_callback.handler = 0;
     record->action_timer = 0;
     clear_player_linked_action_flags();
-    mask = ~0x20;
+    mask = ~ACTOR_PARALYZED;
     /* mask is set before data is loaded because the original does it in this order. */
     data = &player_sleep_direction_frames;
     entity->flags1C &= mask;

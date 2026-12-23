@@ -21,21 +21,21 @@
 /* Allocate an actor, initialize its parts and mode flags, and return its work area. */
 /* Creates the Ghosh boss node with frames at ghosh_direction_frames, applies spawn flags, and initializes its hidden
  * sprite. */
-void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
+void *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s16 mode_kind;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
     ActorRecord *work;
-    s8 tile_x;
-    s8 tile_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *actor;
     ActorRecord *actor_state;
 
     work = 0;
-    tile_x = config_24;
-    tile_y = config_25;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -45,13 +45,13 @@ void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = config_0a;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         mode_kind = mode & 3;
         part_b->frameTable = ghosh_direction_frames;
-        part_b->tile_y = tile_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
-        part_b->tile_x = tile_x;
+        part_b->tile_x = saved_tile_x;
 
         if (mode_kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);

@@ -25,12 +25,8 @@ void initialize_event_selection_state(s32 unused, s32 unused_second)
 
 /* Applies flag-dependent setup or forwards the arguments to the fallback handler. */
 s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
-    LocalValues indexed_values;
-    TownResidentPage *page;
-    s32 second_or_base;
+    LocalValues indexed_values = event_selection_service_values;
 
-    second_or_base = fallback_second;
-    indexed_values = event_selection_service_values;
     if (get_script_flag_mask(F_end_ending_step0) != 0) {
         if (get_script_flag_mask(F_sbs01_pad19) == 0) {
             town_event_state->dispatchState = 1;
@@ -40,26 +36,17 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
     }
 
     if (town_event_state->dispatchState == 0) {
-        second_or_base = 0x80010000;
-        page = (void *)second_or_base;
-        page->scene_root->services->callback_2EC(
-            (*(s16 *)(indexed_values.value
-                + page->scene_root->services->callback_2D4(0) * 2)),
-            0x100);
+        town_scene_root->services->callback_2EC(indexed_values.value[town_scene_root->services->callback_2D4(0)], 0x100);
+        town_scene_root->services->callback_2F8(0x27, 0x200);
+        town_scene_root->position->default_script = home_default_script;
 
-        page->scene_root->services->callback_2F8(0x27, 0x200);
-
-        /* BYTES: Reading the named root member changes the script store. */
-        (((TownResourceContext *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
-
-        if (page->scene_root->services->callback_2D4(0) == 2) {
-            *page->scene_root->services->callback_314(0xC20, 0x4A0) = 0x25;
-
-            *page->scene_root->services->callback_314(0xD20, 0x4A0) = 0x25;
+        if (town_scene_root->services->callback_2D4(0) == 2) {
+            *town_scene_root->services->callback_314(0xC20, 0x4A0) = 0x25;
+            *town_scene_root->services->callback_314(0xD20, 0x4A0) = 0x25;
         }
         return 1;
     }
 
-    initialize_event_selection_state(fallback_first, second_or_base);
+    initialize_event_selection_state(fallback_first, fallback_second);
     return 0;
 }

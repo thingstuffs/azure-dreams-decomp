@@ -26,7 +26,7 @@ void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRe
     level_low = level & 0xFF;
     if (counter < (level_low << 5) || level_low == 0xFF) {
         if (target->current_attack >= 2) {
-            half = ((s32)target->current_attack + 1) >> 1;
+            half = (target->current_attack + 1) >> 1;
             target->current_attack -= half;
             value = get_unused_text_buffer();
             aux = value;

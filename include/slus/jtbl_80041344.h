@@ -18,7 +18,6 @@ typedef struct {
     } u;
 } S_80041344;
 
-extern u8 *decompress_lz(u8 *src, u8 *dst);
 extern void *memcpy(void *dst, void *src, u32 size);
 
 /* Process resource commands to upload images, copy data, and relocate pointers. */

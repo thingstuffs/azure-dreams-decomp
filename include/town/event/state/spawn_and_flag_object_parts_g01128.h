@@ -26,8 +26,6 @@ typedef struct EffectPartCallbacks {
     TownStateHandler state_callback;
 } EffectPartCallbacks;
 
-void D_8009C4E8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void D_8009C5D8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern u8 randomized_effect_part_source_indices[8];
 extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 

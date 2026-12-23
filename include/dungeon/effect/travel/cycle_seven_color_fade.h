@@ -5,7 +5,6 @@
 #define DUNGEON_OVL_18D6800_H
 #include "common.h"
 #include "dungeon/effect/projected_quad_scratch.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -25,8 +24,8 @@
 typedef struct ReachableTileTravelBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x2];
-    u16 direction;
-    u16 phase_ticks;
+    s16 direction;
+    s16 phase_ticks;
     s16 travel_ticks;
     s16 active_children;
     u8 pad_16[0x2];
@@ -40,7 +39,7 @@ typedef struct ReachableTileWork {
 typedef struct TravelSpinBody {
     ReachableTileTravelBody *owner;
     u8 pad04[12];
-    u16 elapsed_ticks;
+    s16 elapsed_ticks;
     u8 pad12[2];
     s16 duration;
 } TravelSpinBody;
@@ -76,7 +75,7 @@ typedef struct RadialBandBody {
     ReachableTileTravelBody *owner;
     u8 pad_04[0x2];
     s16 frame;
-    u16 tick;
+    s16 tick;
     u16 duration;
     s16 scroll_u;
     s16 scroll_v;
@@ -90,11 +89,11 @@ typedef struct ColoredOffsetSpriteBody {
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *origin, s32 render_param, RadialBandBody *ignored_context);
 void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *sprite);
+s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite);
 s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *sprite);
 void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *origin);
 void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *sprite);
-s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
+struct ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
 void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *origin);
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite);

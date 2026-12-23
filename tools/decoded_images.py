@@ -150,7 +150,8 @@ def manifests(root=ROOT):
                 address, length = number(function['address']), number(function['size'])
                 if not ROW_NAME.fullmatch(symbol) or symbol in seen:
                     raise ValueError('invalid or duplicate decoded function')
-                if 'symbol' in function and (not placed or not IDENTIFIER.fullmatch(source_symbol(function))):
+                # a routine that other images call by name has an object symbol with its address, placed copy or not
+                if 'symbol' in function and not IDENTIFIER.fullmatch(source_symbol(function)):
                     raise ValueError('invalid decoded placement export')
                 export = source_symbol(function)
                 if export in exports:

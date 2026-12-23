@@ -16,7 +16,6 @@
 #include "shared/actor_status_flags.h"
 
 M2C_UNK func_800245BC();
-void spark_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawns particles, moves the effect, and restores its owner after the fade. */
 void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPosition *position) {
@@ -45,7 +44,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
 
             spark = NODE_BODY(particle);
             spark->remaining_ticks = 9;
-            particle->update_callback = spark_particle_update_address;
+            particle->update_callback = accumulate_effect_motion;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -54,15 +53,15 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
             debris->y.w.i = position->y.w.i + ((rand() & 0x1F) - 0x10);
             debris->z.w.i = position->z.w.i + ((rand() & 7) - 4);
             sprite = particle->sprite;
-            sprite->scale_x = 0x2000;
-            sprite->scale_y = 0x1000;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->scale_x = ONE * 2;
+            sprite->scale_y = ONE;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             select_record_entry_and_value(sprite, spark_sprite_entries, 0);
             advance_sprite_animation_and_textures(sprite);
             advance_sprite_animation_and_textures(sprite);
         }
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             if (effect->has_target != 0) {
                 for (effect_index = 0; effect_index < 4; effect_index++) {
                     burst_kind = rand() & 7;
@@ -80,7 +79,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
 
                         spark->remaining_ticks = 0xD;
                         owner_position = NODE_HEADER(effect->target)->position;
-                        particle->update_callback = spark_particle_update_address;
+                        particle->update_callback = accumulate_effect_motion;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -92,8 +91,8 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                         debris->y.w.i = owner_position->y.w.i + ((rand() & 1) - 1);
                         debris->z.w.i = (owner_position->z.w.i - 0x20);
                         sprite = particle->sprite;
-                        sprite->scale_x = sprite->scale_y = 0x1000;
-                        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                        sprite->scale_x = sprite->scale_y = ONE;
+                        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
                     }
                 }
@@ -105,7 +104,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                         spark = NODE_BODY(particle);
                         spark->remaining_ticks = 0xB;
                         owner_position = NODE_HEADER(effect->target)->position;
-                        particle->update_callback = spark_particle_update_address;
+                        particle->update_callback = accumulate_effect_motion;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -114,15 +113,15 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                         debris->y.w.i = owner_position->y.w.i + ((rand() & 1) - 1);
                         debris->z.w.i = owner_position->z.w.i;
                         sprite = particle->sprite;
-                        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                         sprite->depth_bias = 7;
                         if (effect_index == 0) {
-                            sprite->scale_x = 0x1000;
-                            sprite->scale_y = 0x2000;
+                            sprite->scale_x = ONE;
+                            sprite->scale_y = ONE * 2;
                             debris->z.w.i -= 0x14;
                         } else {
-                            sprite->scale_x = 0x2000;
-                            sprite->scale_y = 0x1000;
+                            sprite->scale_x = ONE * 2;
+                            sprite->scale_y = ONE;
                         }
                         select_record_entry_and_value(sprite, spark_sprite_entries, 0);
                     }
@@ -166,11 +165,11 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
     state = effect->state;
     if (state == 1) {
         effect->timer++;
-        if ((s16)effect->timer >= 0x15) {
+        if (effect->timer >= 0x15) {
             if ((effect->chain_index == 4) && (effect->has_target == state)) {
                 effect->target->flags1C &= ~ACTOR_NO_STATUS_TINT;
                 owner_sprite = NODE_HEADER(effect->target)->sprite;
-                owner_sprite->color.c.r = owner_sprite->color.c.g = owner_sprite->color.c.b = 0x80;
+                owner_sprite->color.c.r = owner_sprite->color.c.g = owner_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             }
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

@@ -81,7 +81,7 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position, Spr
         }
 
         if (*motion != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (special_motion != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -102,9 +102,9 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position, Spr
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            effect_pos[0] = ((u16)position->x.w.i);
-            effect_pos[1] = ((u16)position->y.w.i);
-            effect_pos[2] = ((u16)position->z.w.i);
+            effect_pos[0] = position->x.w.i;
+            effect_pos[1] = position->y.w.i;
+            effect_pos[2] = position->z.w.i;
             position = create_actor_spell_effect(actor, motion, special_motion, &body->action_state_flags);
             if (position == 0) {
                 return;
@@ -140,10 +140,10 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position, Spr
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x6;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

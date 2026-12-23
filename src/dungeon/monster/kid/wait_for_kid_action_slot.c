@@ -11,12 +11,12 @@ void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_p
 {
     s32 kind = KID_STATE_REPLACEMENT;
 
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
     entity_data->action_callback.handler = wait_for_kid_action_slot;
     entity_data->action_id = kind;
     entity_data->action_phase = 0;
     actor->pending_turn_updates = 0;
-    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         entity_data->action_callback.handler = 0;
         entity_data->action_id = kind;
         entity_data->action_phase = 0;

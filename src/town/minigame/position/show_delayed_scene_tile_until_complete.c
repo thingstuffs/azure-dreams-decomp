@@ -21,7 +21,7 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *tile)
     switch (state) {
     case 0:
         tile->delay--;
-        if ((s16)tile->delay > 0) {
+        if (tile->delay > 0) {
             return;
         }
         flags = tile->panel.flags;

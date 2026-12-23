@@ -13,7 +13,7 @@ struct SpriteFrameState;
 
 
 /* create_colored_scaled_effect.c */
-void create_colored_scaled_effect(IntVector3 *position);
+void create_colored_scaled_effect(ObjectPosition *position);
 
 /* effect.c */
 #include "town/player/effect/random_spawns.h"
@@ -24,8 +24,7 @@ void fade_and_grow_effect(TownObjectRecord *object, s32 unused, struct SpriteFra
 /* initialize_effect_and_adjust_value_g01140.c */
 void initialize_effect_and_adjust_value(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 compute_height_based_offset(ObjectPosition *position);
-extern void D_800A5638(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
-extern void D_800A5A98(TownPlayerRecord *, ObjectPosition *);
+extern void update_actor_movement_and_actions(TownPlayerRecord *, ObjectPosition *);
 void update_object_view_transition(struct TownPlayerRecord *state_arg, ObjectPosition *motion);
 void update_actor_effect_transition(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);

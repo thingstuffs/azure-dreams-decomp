@@ -24,6 +24,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "engine/item.h"
 #include "shared/pad_state.h"
+#include "shared/action_log_codes.h"
 
 /* Picks up an item, applying special effects or moving it into inventory. */
 s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
@@ -72,9 +73,9 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     }
     free_slot = find_last_zero_entry_run_start();
     free_entry = find_and_clear_empty_item_slot();
-    if ((GAME_STATE->log.head.flags & 1) == 0) {
+    if ((GAME_STATE->log.head.flags & LOG_PLAYBACK) == 0) {
         if ((sys->buttons & PAD_CIRCLE) != 0) {
-            append_packed_action_record(stats_actor, 64, 0, 0);
+            append_packed_action_record(stats_actor, LOG_ACTION_PICK_UP, 0, 0);
             clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
                 message))));
             display_text_with_fullwidth_adjustment(message_handle);
@@ -83,7 +84,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     } else {
         active_effect = advance_monster_timed_sequence();
         if (active_effect != 0) {
-            if ((active_effect->action & 0xF8) == 0x40) {
+            if ((active_effect->action & LOG_ACTION_CODE_MASK) == LOG_ACTION_PICK_UP) {
                 return 1;
             }
             read_monster_script_entry();
@@ -101,7 +102,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             message = expand_text_control_codes(dungeon_ground_item_obtained_first_tail_message, message);
         }
         special_items = dungeon_ground_items;
-        player->actor.action_work.player.input_flags |= 0x80;
+        player->actor.action_work.player.input_flags |= PLAYER_PICKUP_DUE;
         special_item = &special_items[(s16) item_lookup];
         item_kind = special_item->kind;
         if (item_kind == ITEM_KIND_GOODS) {
@@ -117,7 +118,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         } else if (item_kind == ITEM_KIND_COIN) {
             pickup_value = get_scaled_byte_value(special_item);
             player->dungeon_money += pickup_value;
-            create_actor_value_popup(151, stats_actor, (s16) pickup_value, 1);
+            create_actor_value_popup(151, stats_actor, pickup_value, 1);
         }
         consumed_id = (s16) item_lookup;
         pickup_slot = &GAME_STATE->pickup_item;
@@ -143,7 +144,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             /* BYTES: Copy the four item bytes with a single word transfer. */
             *(u32 *)inventory_slot = *(u32 *)stored_item;
             GAME_STATE->item_list[entry_index] = inventory_slot;
-            player->actor.action_work.player.input_flags |= 0x80;
+            player->actor.action_work.player.input_flags |= PLAYER_PICKUP_DUE;
             stored_item->subtype = 0;
             stored_item->kind = ITEM_KIND_NONE;
             update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[stored_id].x, dungeon_ground_item_positions[stored_id].y, TILE_HAS_ITEM);

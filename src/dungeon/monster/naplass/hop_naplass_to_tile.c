@@ -8,19 +8,18 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-typedef struct S_80047784 S_80047784;
 
 
 struct SpriteFrameState;
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -40,9 +39,9 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             sprite,
             naplass_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = -0x120000;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
 
@@ -57,11 +56,11 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             s32 current_y;
 
             target_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / jump_ticks;
             target_y = sprite->tile_y << 6;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
                 body->action_timer;
@@ -71,7 +70,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 2) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -79,7 +78,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = naplass_frame_set_3;
@@ -96,7 +95,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);

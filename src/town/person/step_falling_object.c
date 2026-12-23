@@ -22,7 +22,7 @@ void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, Sprit
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         object->unk_90--;
-        if ((s16)object->unk_90 < 0) {
+        if (object->unk_90 < 0) {
             unlink_node_if_registered(object);
             initialize_falling_object_sprite(object, motion, sprite);
             return;

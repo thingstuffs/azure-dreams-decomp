@@ -27,12 +27,6 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     s32 scaled_coord;
     s32 view_angle;
     s32 angle_offset;
-    s32 visible_0;
-    s32 visible_1;
-    s32 visible_2;
-    s32 visible_3;
-    s32 visible_01;
-    s32 visible_012;
 
     if (effect->base_scale == 0) {
         return;
@@ -54,7 +48,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
-    sort_depth = (biased_depth = depth - 6, biased_depth - (s16)depth_bias);
+    sort_depth = (biased_depth = depth - 6, biased_depth - depth_bias);
     matrix = &sprite_projection_matrix;
     matrix->t[2] = depth * 4;
     scratch->sort_depth = sort_depth;
@@ -69,7 +63,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
         scratch->angles.vx = sprite->angle_x;
         scratch->angles.vz =
-            ((u16)(render_globals->view.view_rotation_offset.view_rotation_offset_z)) +
+            render_globals->view.view_rotation_offset.view_rotation_offset_z +
             (sprite->angle_z - scratch->input.vy);
         view_angle = ((u16)scratch->input.vz + 0x100) & 0x1FF;
         angle_offset = sprite->angle_y - 0x100;
@@ -96,7 +90,6 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
             SVECTOR *vertex_1;
             SVECTOR *vertex_2;
             SVECTOR *vertex_3;
-            s32 *screen_0;
             s32 bottom_y;
 
             scratch->uv_u_start = texture->u0;
@@ -139,12 +132,11 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
             bottom_y = scratch->vertices[0].vy +
                             scratch->uv_v_extent;
-            screen_0 = (s32 *)&scratch->projected_vertices[0];
             scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_y) >> 12;
 
             RotTransPers4(&scratch->vertices[0], vertex_1,
                           vertex_2, vertex_3,
-                          screen_0, (s32 *)&scratch->projected_vertices[1],
+                          (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
                           (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
                           &scratch->depth_cue, &scratch->gte_flag);
 
@@ -165,30 +157,10 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
             packet->y3 =
                 scratch->projected_vertices[3].y + scratch->screen_origin.y;
 
-            visible_0 = 0;
-            if ((u16)(packet->x0 + 0x20) < 0x181U) {
-                visible_0 =
-                    (u16)(packet->y0 + 0x20) < 0x121U;
-            }
-            visible_1 = 0;
-            if ((u16)(packet->x1 + 0x20) < 0x181U) {
-                visible_1 =
-                    (u16)(packet->y1 + 0x20) < 0x121U;
-            }
-            visible_01 = visible_0 | visible_1;
-            visible_2 = 0;
-            if ((u16)(packet->x2 + 0x20) < 0x181U) {
-                visible_2 =
-                    (u16)(packet->y2 + 0x20) < 0x121U;
-            }
-            visible_012 = visible_01 | visible_2;
-            visible_3 = 0;
-            if ((u16)(packet->x3 + 0x20) < 0x181U) {
-                visible_3 =
-                    (u16)(packet->y3 + 0x20) < 0x121U;
-            }
-
-            if ((visible_012 | visible_3) != 0) {
+            if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                 scratch->uv_u_extent += scratch->uv_u_start;
                 scratch->uv_v_extent =
                     (scratch->uv_v_start +
@@ -234,7 +206,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 packet++;
             }
 
-            if ((s8)texture->flags < 0) {
+            if (texture->flags < 0) {
                 break;
             }
             texture++;

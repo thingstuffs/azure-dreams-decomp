@@ -45,13 +45,13 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
     state->count = 0x40;
     object->update_callback = tick_paired_particle_emitter;
     components = object->position;
-    component_x = (u16)origin->x.w.i;
+    component_x = origin->x.w.i;
     components->x.w.i = component_x;
     state->source_x = component_x;
-    component_y = (u16)origin->y.w.i;
+    component_y = origin->y.w.i;
     components->y.w.i = component_y;
     state->source_y = component_y;
-    component_z = (u16)origin->z.w.i;
+    component_z = origin->z.w.i;
     components->z.w.i = component_z;
     state->source_z = component_z;
     state->data = origin;

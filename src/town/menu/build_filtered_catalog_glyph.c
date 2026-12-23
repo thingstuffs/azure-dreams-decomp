@@ -54,7 +54,7 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination) {
         scratch->src = catalog_override_glyph;
     }
 
-    scratch->p0 = (u8 *)0x1F800034;
+    scratch->p0 = scratch->grid;
     for (row = 0; row < 180; row++) {
         *scratch->p0++ = 0;
     }

@@ -107,15 +107,6 @@
       "kind": "runtime_data",
       "evidence": "docs/evidence/dungeon_ovl_19b4800.imports.json"
     },
-    "D_80082E94": {
-      "symbol": "D_80082E94",
-      "kind": "runtime_data",
-      "vma": 2148019860,
-      "view_bytes": 2,
-      "owner": "resident_runtime:slus",
-      "declaration": "src/dungeon/effect/particle/create_display_spawner_effect.c",
-      "evidence": "docs/evidence/dungeon_ovl_19b4800.imports.json"
-    },
     "D_80083160": {
       "symbol": "D_80083160",
       "vma": 2148020576,

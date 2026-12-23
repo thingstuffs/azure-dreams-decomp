@@ -59,7 +59,7 @@ void *select_response_setting_nico_and_ghosh(struct TownObjectSet *dispatch_valu
 void *select_sero_end_response(struct TownObjectSet *set, s32 unused, s32 eventCode);
 void set_ending_event_state(void);
 
-s32 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry);
+u8 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry);
 void set_script_flag_sbs14_pad22(void);
 u8 *get_event_data_pointer(void);
 

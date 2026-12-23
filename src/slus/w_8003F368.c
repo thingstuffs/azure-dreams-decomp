@@ -4,6 +4,7 @@
 #include "sdk/libcd.h"
 #include "slus.h"
 #include "slus/data.h"
+#include "engine/cd_commands.h"
 
 /* Reads and validates the CD location, returning its sector position or zero. */
 s32 query_validated_cd_sector_with_retry(void)
@@ -19,7 +20,7 @@ s32 query_validated_cd_sector_with_retry(void)
     saved_loc = cd_command_result.first_word;
     cd_command_result.first_word = 0;
 
-    if (CdSync(1, sync_result) != 2) {
+    if (CdSync(1, sync_result) != CdlComplete) {
         return 0;
     }
 
@@ -27,7 +28,7 @@ s32 query_validated_cd_sector_with_retry(void)
 
 L8003F3A4:
     for (;;) {
-        if (CdControl(0x10, 0, (cd_location_second_byte_alias - 1)) == 1) {
+        if (CdControl(CdlGetlocL, 0, (cd_location_second_byte_alias - 1)) == 1) {
             break;
         }
         if (--retries_left == 0) {
@@ -39,7 +40,7 @@ L8003F3A4:
 
     retries_left = 0x10;
     recovery_state = cd_command_phase;
-    while (CdSync(1, (cd_location_second_byte_alias - 1)) != 2) {
+    while (CdSync(1, (cd_location_second_byte_alias - 1)) != CdlComplete) {
         if (--retries_left != 0) {
             continue;
         }

@@ -21,7 +21,7 @@ void tick_timed_sound(TimedSoundObject *object)
     }
 
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         SD_Call(0x1603);
         NODE_MARK_REMOVE(object);
     }

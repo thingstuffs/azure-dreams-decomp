@@ -5,8 +5,10 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/menu_display.h"
+#include "shared/vector.h"
 
-typedef void (*Func)(void *, MenuDisplayNode *);
+struct DungeonMenuSetupBody;
+typedef void (*Func)(struct DungeonMenuSetupBody *, MenuDisplayNode *);
 
 
 
@@ -18,11 +20,16 @@ struct DungeonMenuSetupBody;
 
 typedef void (*FinalFunc)(void *);
 
-extern Func dungeon_menu_slot_callbacks[];
+/* Tables of the setup menu: the ring angle of each cursor row, then the update of node slots 1 to 7. */
+typedef struct MenuSlotTables {
+    s16 row_rotations[2];
+    Func slot_updates[7];
+} MenuSlotTables;
+extern MenuSlotTables dungeon_menu_slot_callbacks;
 struct MenuTableSetup;
 void set_object_value_and_negation(struct MenuTableSetup *table, s32 rotation);
 #include "shared/audio_commands.h"
-extern u8 menu_cursor_target_positions[];
+extern UnsignedPair16 menu_cursor_target_positions[];
 
 #include "dungeon/data.h"
 

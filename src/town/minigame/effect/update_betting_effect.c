@@ -83,7 +83,7 @@ void update_betting_effect(TownEffect *effect)
                     frame.motion.velocity_x.v = frame.motion.velocity_y.v =
                         frame.motion.velocity_z.v = 0;
                     frame.motion.x.v = grid_origin_x - (grid_x << 22);
-                    frame.motion.z.v = -((s32)frame.message.y << 19);
+                    frame.motion.z.v = -(frame.message.y << 19);
                     create_bouncing_pickup(message_ptr, &frame.motion);
                 }
                 if (--frame.message.y < 0)
@@ -104,12 +104,12 @@ void update_betting_effect(TownEffect *effect)
                 object->position->y.v = 0x03600000;
                 object->position->z.v = 0xFE000000;
                 object_child->scale_x =
-                    object_child->scale_y = 0x1000;
+                    object_child->scale_y = ONE;
                 object_child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 object_child->source = betting_column_sprite_sources[column];
                 object_child->frame_index = 0;
                 object_child->frame_ticks = 0;
-                object_child->color.word = 0x00808080;
+                object_child->color.word = COLOR_NEUTRAL;
                 object_link->owner = effect;
             }
         }
@@ -135,7 +135,7 @@ void update_betting_effect(TownEffect *effect)
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             primitive->facing = 0;
-            apply_global_scene_value(town_scene_record_handlers);
+            apply_global_scene_value(standing_direction_frames);
             primitive->action_callback = invoke_object_state_callback;
             primitive->sub_callback = (void (*)())draw_translucent_gradient_line_list;
         }
@@ -158,7 +158,7 @@ void update_betting_effect(TownEffect *effect)
             effect->timer = 5;
         }
         if (((controls->pressed_buttons & PAD_UP) != 0 || ((controls->buttons & PAD_UP) != 0 && effect->timer <= 0))
-            && effect->amount < 10000 && (u32)GAME_STATE->town_money >= 100) {
+            && effect->amount < 10000 && GAME_STATE->town_money >= 100) {
             SD_Call(AUDIO_CURSOR_MOVE);
             GAME_STATE->town_money -= 100;
             effect->amount += 100;
@@ -244,7 +244,7 @@ void update_betting_effect(TownEffect *effect)
         if (motion->z.v < (s32)0xFF000000 || angle != 0) {
             break;
         }
-        motion->z.v = (s32)0xFF000000;
+        motion->z.v = 0xFF000000;
         effect->state = 4;
         initialize_scene_action_record(primitive, motion, &reference_tile_object);
         stop_scene_player_and_defer_action_setup();
@@ -259,7 +259,7 @@ void update_betting_effect(TownEffect *effect)
             break;
         }
         SD_Call(0x50A);
-        apply_global_scene_value(type_three_action_handler_table);
+        apply_global_scene_value(expiring_movement_direction_frames);
         motion = &view_reference_entity;
         motion->velocity_y.v = 0x48000;
         motion->velocity_z.v = -0xC0000;
@@ -282,20 +282,20 @@ void update_betting_effect(TownEffect *effect)
             motion->velocity_z.v += 0x20000;
         }
         old_count = effect->count++;
-        frame_index = (s16)old_count;
+        frame_index = old_count;
         switch (frame_index) {
 
         case 0:
             apply_global_scene_value(target_move_direction_frames);
             break;
         case 5:
-            apply_global_scene_value(action_object_handler_table);
+            apply_global_scene_value(action_object_direction_frames);
             break;
         case 20:
             SD_Call(0x508);
             {
                 s32 y_speed = 0x18000;
-                u8 **animation = town_scene_record_handlers;
+                u8 **animation = standing_direction_frames;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
                 child_motion->velocity_z.v = -0xC0000;
@@ -306,7 +306,7 @@ void update_betting_effect(TownEffect *effect)
         case 25:
         case 41:
         case 53:
-            apply_global_scene_value(action_object_handler_table);
+            apply_global_scene_value(action_object_direction_frames);
             break;
         case 21:
         case 37:
@@ -317,7 +317,7 @@ void update_betting_effect(TownEffect *effect)
         case 36:
             SD_Call(0x508);
             {
-                u8 **animation = town_scene_record_handlers;
+                u8 **animation = standing_direction_frames;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
                 child_motion->velocity_z.v = -0x80000;
@@ -328,12 +328,12 @@ void update_betting_effect(TownEffect *effect)
         case 48:
             SD_Call(0x508);
             view_reference_entity.velocity_z.v = -0x40000;
-            apply_global_scene_value(town_scene_record_handlers);
+            apply_global_scene_value(standing_direction_frames);
             break;
         case 61:
             SD_Call(0x508);
             view_reference_entity.velocity_z.v = -0x38000;
-            apply_global_scene_value(town_scene_record_handlers);
+            apply_global_scene_value(standing_direction_frames);
 
         }
 
@@ -341,12 +341,12 @@ void update_betting_effect(TownEffect *effect)
             break;
         }
         {
-            u8 **animation = town_scene_record_handlers;
+            u8 **animation = standing_direction_frames;
             ObjectPosition *child_motion;
             child_motion = &view_reference_entity;
             child_motion->velocity_z.v = -0x50000;
             child_motion->velocity_y.v = 0;
-            child_motion->z.v = (s32)0xFFC00000;
+            child_motion->z.v = 0xFFC00000;
             apply_global_scene_value(animation);
         }
         effect->count = 0;
@@ -376,19 +376,19 @@ void update_betting_effect(TownEffect *effect)
             apply_global_scene_value(target_move_direction_frames);
             break;
         case 5:
-            apply_global_scene_value(action_object_handler_table);
+            apply_global_scene_value(action_object_direction_frames);
             break;
         case 10:
             SD_Call(0x508);
             view_reference_entity.velocity_z.v = -0x40000;
-            apply_global_scene_value(town_scene_record_handlers);
+            apply_global_scene_value(standing_direction_frames);
             break;
         case 18:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = (s32)0xFFFD0000;
+            view_reference_entity.velocity_z.v = 0xFFFD0000;
         /* fallthrough */
         case 26:
-            apply_global_scene_value(town_scene_record_handlers);
+            apply_global_scene_value(standing_direction_frames);
             break;
         }
 
@@ -396,12 +396,12 @@ void update_betting_effect(TownEffect *effect)
             break;
         }
         {
-            u8 **animation = town_scene_record_handlers;
+            u8 **animation = standing_direction_frames;
             ObjectPosition *child_motion;
             child->phase = 4;
             child_motion = &view_reference_entity;
             child_motion->velocity_z.v = 0;
-            child_motion->z.v = (s32)0xFFC00000;
+            child_motion->z.v = 0xFFC00000;
             apply_global_scene_value(animation);
         }
         effect->count = 3;
@@ -419,12 +419,12 @@ void update_betting_effect(TownEffect *effect)
         orbit_component = rsin(0x1000 - orbit_component);
         motion = &view_reference_entity;
         motion_words = motion;
-        motion_words->x.v = (s32)((u32)(orbit_component * 5) << 9) + 0x03600000;
+        motion_words->x.v = ((orbit_component * 5) << 9) + 0x03600000;
         timer_ptr = &effect->timer;
         orbit_component = rcos(0x1000 - *timer_ptr);
-        motion_words->y.v = (s32)((u32)(orbit_component * 5) << 9) + 0x03600000;
+        motion_words->y.v = ((orbit_component * 5) << 9) + 0x03600000;
         if (--effect->count == 0) {
-            apply_global_scene_value(D_800D0080);
+            apply_global_scene_value(button_transition_direction_frames);
         }
         if (child->phase != 0) {
             break;
@@ -447,22 +447,22 @@ void update_betting_effect(TownEffect *effect)
         s32 angle;
         s32 payout_tens;
         s32 payout_hundreds;
-        s32 hundreds_digit;
-        s32 tens_digit;
-        s32 ones_digit;
+        s16 hundreds_digit;
+        s16 tens_digit;
+        s16 ones_digit;
         s32 digit_sum;
         s32 random_value;
         s32 digit_count;
         u16 digit_count_raw;
         s32 digit_index;
         effect->ticks -= 2;
-        if ((s16)effect->ticks < 0) {
+        if (effect->ticks < 0) {
             initialize_town_context_action();
             effect->ticks = 0;
             effect->flags |= 8;
         }
         effect->timer--;
-        if ((s16)effect->timer > 0 || (effect->flags & 8) == 0) {
+        if (effect->timer > 0 || (effect->flags & 8) == 0) {
             break;
         }
 
@@ -471,20 +471,20 @@ void update_betting_effect(TownEffect *effect)
         payout_tens = particle_index / 10;
         ones_digit = particle_index - payout_tens * 10;
         frame.digits[0] = ones_digit;
-        digit_sum = (s16)ones_digit;
+        digit_sum = ones_digit;
         payout_hundreds = payout_tens / 10;
         tens_digit = payout_tens - payout_hundreds * 10;
         frame.digits[1] = tens_digit;
-        digit_sum += (s16)tens_digit;
+        digit_sum += tens_digit;
         hundreds_digit = payout_hundreds - (payout_hundreds / 10) * 10;
-        digit_sum += (s16)hundreds_digit;
+        digit_sum += hundreds_digit;
         frame.digits[2] = hundreds_digit;
         if (digit_sum < 10) {
-            if ((s16)hundreds_digit > 0) {
+            if (hundreds_digit > 0) {
                 digit_sum += 9;
                 frame.digits[2] = hundreds_digit - 1;
                 frame.digits[1] = tens_digit + 10;
-            } else if ((s16)tens_digit > 0) {
+            } else if (tens_digit > 0) {
                 digit_sum += 9;
                 frame.digits[1] = tens_digit - 1;
                 frame.digits[0] = ones_digit + 10;
@@ -502,7 +502,7 @@ void update_betting_effect(TownEffect *effect)
                 frame.message.x = random_value % 3;
                 digit_index = frame.message.x;
                 digit_count = frame.digits[digit_index];
-                digit_count_raw = ((u16)frame.digits[digit_index]);
+                digit_count_raw = frame.digits[digit_index];
             } while (digit_count <= 0);
             /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
             do {
@@ -512,10 +512,10 @@ void update_betting_effect(TownEffect *effect)
             angle = (particle_index << 12) / digit_sum;
             frame.motion.x.v = origin_xy;
             frame.motion.y.v = origin_xy;
-            frame.motion.z.v = (s32)0xFF800000;
-            frame.motion.velocity_x.v = (s32)((u32)(rsin(angle) * 5) << 6);
-            frame.motion.velocity_y.v = (s32)((u32)(rcos(angle) * 5) << 6);
-            frame.motion.velocity_z.v = (s32)0xFFF80000;
+            frame.motion.z.v = 0xFF800000;
+            frame.motion.velocity_x.v = (rsin(angle) * 5) << 6;
+            frame.motion.velocity_y.v = (rcos(angle) * 5) << 6;
+            frame.motion.velocity_z.v = 0xFFF80000;
             create_bouncing_pickup(&frame.message, &frame.motion);
             particle_index++;
         }
@@ -526,7 +526,7 @@ void update_betting_effect(TownEffect *effect)
     case 9:
     {
         effect->timer--;
-        if ((s16)effect->timer > 0) {
+        if (effect->timer > 0) {
             break;
         }
         set_advance_inner_value_callback(betting_display_object);
@@ -547,7 +547,7 @@ void update_betting_effect(TownEffect *effect)
             }
         }
         effect->ticks -= 2;
-        if ((s16)effect->ticks > 0) {
+        if (effect->ticks > 0) {
             break;
         }
         set_advance_inner_value_callback(betting_display_object);

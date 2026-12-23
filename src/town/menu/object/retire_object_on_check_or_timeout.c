@@ -20,7 +20,7 @@ void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition 
         }
     } else {
         object->timer--;
-        if ((s16)object->timer > 0) {
+        if (object->timer > 0) {
             return;
         }
     }

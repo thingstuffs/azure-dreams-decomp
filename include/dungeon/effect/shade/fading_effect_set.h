@@ -23,11 +23,11 @@ typedef struct LinkedPathEffectBody LinkedPathEffectBody;
 #include "sdk/abs.h"
 /* Stage, spiral parameters, source owner, and grayscale intensity for the expanding effect. */
 typedef struct CoordinateSpriteObjectBody {
-    u16 phase;
+    s16 phase;
     s16 phase_ticks;
     s16 spell_variant;
-    u16 radius;
-    u16 angle;
+    s16 radius;
+    s16 angle;
     u16 angular_speed;
     LinkedPathEffectBody *owner;
     u8 brightness;
@@ -39,7 +39,7 @@ typedef struct DelayAndFadeParticleBody {
 struct LinkedPathEffectBody {
     SpellEffectHeader spell;
     s16 pad0C;
-    u16 angle;
+    s16 angle;
     s16 timer;
     s16 pad12;
     s16 active;

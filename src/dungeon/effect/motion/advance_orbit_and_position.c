@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/motion.h"
 #include "slus.h"
@@ -27,7 +26,7 @@ void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *p
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(sprite, &high_particle_sprite_entries, 0);
-        position->x.w.i = orbit->center_x + ((s32) ((rsin(orbit->orbit_angle) >> 4) * 0x1C) >> 8);
-        position->y.w.i = orbit->center_y + ((s32) ((rcos(orbit->orbit_angle) >> 4) * 0x1C) >> 8);
+        position->x.w.i = orbit->center_x + (((rsin(orbit->orbit_angle) >> 4) * 0x1C) >> 8);
+        position->y.w.i = orbit->center_y + (((rcos(orbit->orbit_angle) >> 4) * 0x1C) >> 8);
     }
 }

@@ -17,6 +17,6 @@ SpriteBundle *upload_image_tiles(SpriteBundle *object, u16 texture_page, s32 clu
     set_palette_stp_bits(palette, 0x10, 0);
     upload_vram_row_and_cache(palette, clut_id - 0x80, 0x10, 2);
     relocate_sprite_metadata_pointers(object);
-    offset_sprite_part_chains(object, texture_page, (u16)clut_id, (u16)alternate_page);
+    offset_sprite_part_chains(object, texture_page, clut_id, alternate_page);
     return object;
 }

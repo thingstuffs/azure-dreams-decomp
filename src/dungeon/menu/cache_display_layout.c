@@ -27,7 +27,7 @@ void layout_status_icons(ActorRecord *actor, ItemMenuPart **entries, SpritePartC
     entries[1]->handler = content;
     entries[2]->position->x = -0x10;
     entries[2]->position->y = 0x16;
-    entries[2]->handler = (void *)(unsigned long)(u32)lookup_patterned_display_icon(get_enabled_record_flag_priority(actor));
+    entries[2]->handler = lookup_patterned_display_icon(get_enabled_record_flag_priority(actor));
     entries[20]->position->x = -1;
     entries[20]->position->y = 23;
     entries[20]->handler = get_assigned_familiar_marker(get_menu_actor_index(actor));

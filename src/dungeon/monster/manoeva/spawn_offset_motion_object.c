@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/monster/manoeva/offset_motion_object.h"
@@ -37,10 +36,10 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               motion = body_storage,
               object_data = object->sprite,
               coords = object->position,
-              object->update_callback = &D_80175C60,
+              object->update_callback = &update_offset_motion_object,
               object_data->scale_y = 0x400,
               object_data->scale_x = 0x400,
-              object_data->color.word = 0x808080,
+              object_data->color.word = COLOR_NEUTRAL,
               object_data->animation_resource = source_sprite->animation_resource,
               coords->x.w.i = origin->x.w.i + position_offset.vx,
               coords->y.w.i = origin->y.w.i + position_offset.vy,
@@ -51,7 +50,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               motion->remaining_ticks = 0x10,
               motion->facing_source = &parent_data->facing,
               select_sprite_entry(object_data, 0x45, 0),
-              register_node(object, &D_80175D74),
+              register_node(object, &draw_linked_record_chain),
               angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << 9,
               object_data->angle_y = angle,
               angle == 0x400) ||

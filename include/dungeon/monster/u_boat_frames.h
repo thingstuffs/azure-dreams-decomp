@@ -4,13 +4,13 @@
 
 #include "common.h"
 
-extern u8 u_boat_aura_frames[ ];
+extern u8 uboat_surface_frames[ ];
 extern u8 u_boat_frame_set[];
 extern u8 u_boat_frame_set_1[ ];
 extern u8 u_boat_motion_frames[];
 extern u8 uboat_action_frames[ ];
-extern u8 uboat_aura_later_frames[ ];
-extern u8 uboat_aura_start_frames[ ];
+extern u8 uboat_periscope_frames[ ];
+extern u8 uboat_dive_frames[ ];
 extern u8 uboat_default_frames[ ];
 extern u8 uboat_ready_frames[ ];
 extern u8 uboat_timed_motion_frames[ ];

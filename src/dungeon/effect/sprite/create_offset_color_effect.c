@@ -7,7 +7,7 @@
 
 
 /* Create an object, initialize its state, and copy data with a scaled component offset. */
-s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset)
+ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset)
 {
     ObjectPosition *object_data;
     ObjectNodeHeader *obj;
@@ -16,10 +16,9 @@ s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPo
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         OffsetColorEffectBody *init_state;
-        s32 object_addr;
 
-        obj->update_callback = D_80024088;
-        register_node(obj, D_800241CC);
+        obj->update_callback = update_ramping_color_effect;
+        register_node(obj, draw_four_shaded_quads);
 
         init_state = NODE_BODY(obj);
         init_state->owner = source_effect->owner;
@@ -31,14 +30,13 @@ s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPo
         init_state->brightness = 0;
 
         scale_state = obj->sprite;
-        scale_state->scale_x = scale_state->scale_y = 0x1000;
+        scale_state->scale_x = scale_state->scale_y = ONE;
 
         object_data = obj->position;
         *object_data = *origin;
 
-        object_addr = (s32)obj;
         object_data->z.w.i += offset * 3 / 4;
-        return object_addr;
+        return obj;
     }
-    return 0;
+    return NULL;
 }

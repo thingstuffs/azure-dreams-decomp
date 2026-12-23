@@ -7,7 +7,6 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/particle.h"
 #include "engine/graphics.h"
@@ -16,6 +15,7 @@
 
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/motion.h"
+#include "shared/direction.h"
 
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
 void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -45,12 +45,12 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
     effect->frame_count++;
     switch (state) {
     case 0:
-        sprite->color.word = 0x00808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
         angle = parent->facing;
         particle_effect_active = 1;
-        effect->direction = (angle >> 9) & 7;
+        effect->direction = FACING_DIRECTION(angle);
         effect->spell.phase++;
 
     /* fallthrough */
@@ -98,7 +98,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
     case 2:
         effect->phase_timer++;
-        if ((s16)effect->phase_timer & 1) {
+        if (effect->phase_timer & 1) {
 
             node = allocate_flagged_object_node(0x12);
             if (node != NULL) {
@@ -112,11 +112,11 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
                 index = effect->direction;
                 x_step = &point_base[index];
-                work->velocity_x = (s32)x_step->x << 16;
+                work->velocity_x = x_step->x << 16;
 
                 index = effect->direction;
                 y_step = &point_base[index];
-                work->velocity_y = (s32)y_step->y << 16;
+                work->velocity_y = y_step->y << 16;
                 work->caster = parent;
                 work->target = parent->target;
                 work->chain_index =
@@ -149,7 +149,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                     if (effect->phase_timer == compare_one) {
                         s32 duration;
 
-                        duration = (s16)work->timer;
+                        duration = work->timer;
                         if (duration != 0) {
                             z_step = motion->z.v;
                             other_z = position->z.v;
@@ -184,8 +184,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 spawn_position->y.v = effect->spawn_y;
                 spawn_position->z.v = effect->spawn_z;
                 spawn_sprite = node->sprite;
-                spawn_sprite->color.c.r = spawn_sprite->color.c.g = spawn_sprite->color.c.b = 0x80;
-                spawn_sprite->scale_x = spawn_sprite->scale_y = 0x1000;
+                spawn_sprite->color.c.r = spawn_sprite->color.c.g = spawn_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+                spawn_sprite->scale_x = spawn_sprite->scale_y = ONE;
                 if (effect->phase_timer == 1) {
                     effect->lead_node = node;
                     effect->lead_position = spawn_position;

@@ -49,7 +49,7 @@ enum FloorExitPhase {
     FLOOR_EXIT_DONE = 0x11, /* nothing */
 };
 
-/* ActorRecord.action_phase of PLAYER_STATE_TURN_AND_HOP. */
+/* ActorRecord.action_phase of PLAYER_STATE_DODGE. */
 enum HopReturnPhase {
     HOP_RETURN_WAIT = 0, /* wait */
     HOP_RETURN_OUT = 1, /* hop out */
@@ -80,7 +80,7 @@ enum PlayerActionState {
     PLAYER_STATE_FAMILIAR_CHANGE = 0x26, /* call out or recall a familiar */
     PLAYER_STATE_FAMILIAR_COMMAND = 0x27, /* choose a familiar command */
     PLAYER_STATE_ITEM_TARGET = 0x29, /* choose the target of an item */
-    PLAYER_STATE_TURN_AND_HOP = 0x2A, /* turn to the target, hop and return */
+    PLAYER_STATE_DODGE = 0x2A, /* dodge an attack: turn to the attacker, hop aside and return */
     PLAYER_STATE_USE_ITEM = 0x2C, /* show the item, then use it */
     PLAYER_STATE_DIRECTED_POSE = 0x2E, /* turn to the camera, then play the given frames */
     PLAYER_STATE_SUMMON_FAMILIAR = 0x31, /* summon a familiar */

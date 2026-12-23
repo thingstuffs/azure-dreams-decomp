@@ -5,6 +5,7 @@
 #include "engine/cd.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
+#include "engine/cd_commands.h"
 #include "engine/audio.h"
 
 
@@ -31,7 +32,7 @@ s32 select_sound_stream(s16 entry_index, s16 mode)
         sound_stream_resource_entries[entry_index]->field_0 |=
             ((sound_stream_buffer_index != 0) ? (s32) sound_stream_secondary_marker_address : (s32) sound_stream_primary_marker_address) & 0x7FFFFF;
 
-        Control_CD(6, sound_stream_resource_entries[entry_index], 0);
+        Control_CD(CdlReadN, sound_stream_resource_entries[entry_index], 0);
         sound_stream_buffer_entries[sound_stream_buffer_index] = sound_stream_resource_entries[entry_index];
         drain_cd_command_queue();
     }
@@ -50,11 +51,11 @@ s32 load_sound_set(s16 state_index)
         SoundSetResourceEntry *state_table = sound_set_resources;
         SoundSetResourceEntry *state_entry = state_table + state_index;
 
-        Control_CD(6, state_entry->field4, 0);
+        Control_CD(CdlReadN, state_entry->field4, 0);
         DrawSync(0);
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-        Control_CD(6, state_entry->field0, 0);
-        sound_stream_state_index = (s8)state_index;
+        Control_CD(CdlReadN, state_entry->field0, 0);
+        sound_stream_state_index = state_index;
         drain_cd_command_queue();
         set_sound_payload_slot(gpu_scratch_buffer_base);
         SD_Call(0x11);

@@ -4,9 +4,9 @@
 #include "main/data.h"
 
 /* Initialize window data and configure the four window objects. */
-void configure_card_file_list_windows(CardFileListPanel *window_state) {
+void card_boot_configure_slot_details_pieces(CardBootSlotDetails *window_state) {
     CardShadedPanelPackets *window_data;
-    CardFileListEntry *window;
+    CardBootSlotDetailsEntry *window;
 
     window_data = &window_state->panel_packets;
     card_boot_build_shaded_panel_packets(window_data, 0xF8, 0x48);
@@ -19,15 +19,15 @@ void configure_card_file_list_windows(CardFileListPanel *window_state) {
     window = window_state->pointers[0];
     window->display.block->fields.x = 0x60;
     window->display.block->fields.y = 0x88;
-    window->display.payload.data = &card_file_list_entry_0_display_payload;
+    window->display.payload.data = &card_boot_slot_details_piece_0_parts;
 
     window = window_state->pointers[1];
     window->display.block->fields.x = 0xD0;
     window->display.block->fields.y = 0x88;
-    window->display.payload.data = &card_file_list_entry_1_display_payload;
+    window->display.payload.data = &card_boot_slot_details_piece_1_parts;
 
     window = window_state->pointers[2];
     window->display.block->fields.x = 0x20;
     window->display.block->fields.y = 0x88;
-    window->display.payload.data = &card_file_list_entry_2_display_payload;
+    window->display.payload.data = &card_boot_slot_details_piece_2_parts;
 }

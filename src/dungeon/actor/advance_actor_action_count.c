@@ -33,7 +33,7 @@ void advance_actor_action_count(ActorRecord *body, ObjectPosition *position, Spr
         body->action_phase++;
         return;
     case 1:
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (actor->hp_delta != 0) {
@@ -81,7 +81,7 @@ void advance_actor_action_count(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->flags1C &= ~0x208;
+        actor->flags1C &= ~(ACTOR_ASLEEP | ACTOR_MP_EMPTY);
         body->action_callback.handler = update_actor_facing_animation;
         return;
     default:

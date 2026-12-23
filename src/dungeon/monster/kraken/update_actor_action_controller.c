@@ -28,12 +28,12 @@
 
 
 /* Creates a Kraken actor with a linked display object and initializes its status and tile placement. */
-void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 value_0A)
+void *update_actor_action_controller(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work;
-    s8 tile_x;
-    s8 tile_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
@@ -51,8 +51,8 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
     u16 elem_flags;
 
     work = 0;
-    tile_y = value_25;
-    obj = allocate_list_node(0x112, (tile_x = value_24, &scene_object_list_anchor.next));
+    saved_tile_y = tile_y;
+    obj = allocate_list_node(0x112, (saved_tile_x = tile_x, &scene_object_list_anchor.next));
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_actor_callbacks_movement_and_terrain;
@@ -61,12 +61,12 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
         actor = work;
 
         part_a = obj->position;
-        part_a->z.w.i = value_0A;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = mode & 3;
         part_b->frameTable = kraken_frame_set_1;
-        part_b->tile_x = tile_x;
-        part_b->tile_y = tile_y;
+        part_b->tile_x = saved_tile_x;
+        part_b->tile_y = saved_tile_y;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -77,7 +77,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(mode & ~3) == 0) {
+            if ((mode & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
@@ -120,19 +120,19 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
                     child->flags = child_flags | 0x8000;
                     child_arg = part_b->animation_resource;
                     elem_flags = elem->flags;
-                    elem->tpage_abr = 96;
+                    elem->tpage_abr = BLEND_ADD_QUARTER;
                     elem->animation_resource = child_arg;
                     elem->flags = elem_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
                     elem->clut = part_b->clut - 128;
-                    elem->color.word = ((u32)(0x00C0C0C0));
+                    elem->color.word = 0x00C0C0C0;
                     actor->action_data.child_nodes[count]->update_callback = child_object_update_address;
 
                     select_sprite_entry(elem, 39, 0);
 
                     i++;
                     child->source_id = 0;
-                    set_animation_child_source(part_b, child_texture_entries, 0);
+                    set_animation_child_source(part_b, draw_sprite_effect_quads, 0);
                     child->owner_flags = &obj->flags;
                 }
             }

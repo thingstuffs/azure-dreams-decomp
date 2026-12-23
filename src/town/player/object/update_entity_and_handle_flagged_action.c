@@ -27,7 +27,7 @@ void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, Objec
             }
         } else {
             record_arg->timer--;
-            if ((s16)record_arg->timer <= 0) {
+            if (record_arg->timer <= 0) {
                 init_button_transition_action(record_arg, position, sprite);
             }
         }

@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
@@ -23,8 +22,8 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
         effect_data = NODE_BODY(effect);
         effect_data->source = parent->sprite;
         effect_data->linked_position = parent->position;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->color.word = 0x808080;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite->clut -= 0x80;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->animation_resource = effect_data->source->animation_resource;

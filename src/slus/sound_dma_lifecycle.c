@@ -266,10 +266,10 @@ s32 _spu_t(s32 command, ...)
         spu_dma_ram_address = transfer_arg;
         transfer_arg = VA_ARG(args, s32);
         block_count = (u32)transfer_arg >> 6;
-        partial_block = ((u32)transfer_arg & 0x3F) != 0;
+        partial_block = (transfer_arg & 0x3F) != 0;
         spu_dma_block_count = block_count + partial_block;
         *spu_dma_ram_address_register = spu_dma_ram_address;
-        **(s32 **)&spu_dma_block_control_register = (spu_dma_block_count << 16) | 0x10;
+        *spu_dma_block_control_register = (spu_dma_block_count << 16) | 0x10;
         dma_control = 0x1000201;
         if (spu_dma_read_direction == 1) {
             dma_control = 0x1000200;

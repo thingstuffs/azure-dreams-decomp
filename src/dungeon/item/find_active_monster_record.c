@@ -5,7 +5,7 @@
 #include "dungeon/level/room_count_data.h"
 
 /* Return the first active record containing the coordinates, or -1 if none matches. */
-s32 find_padded_rectangle(s32 pos_x, s32 pos_y) {
+s16 find_padded_rectangle(s32 pos_x, s32 pos_y) {
     DungeonRoom *record;
     s32 index;
     s32 initial_count;

@@ -8,6 +8,6 @@
 
 /* Assign the object data table and initialize it with the shared tables. */
 void initialize_object_resource_table(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    object->animation_tables.as_pv = town_object_animation_table;
+    object->animation_tables.bands = &town_object_animation_table;
     select_object_state_by_mode(object, position, sprite, town_object_default_sprite_commands, town_object_alternate_sprite_commands, &town_object_resource_table);
 }

@@ -8,7 +8,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
@@ -45,7 +44,7 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
     }
     case 1:
         if (actor->mp == 0) {
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
@@ -54,7 +53,7 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
                 return;
             }
 
-            if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
 
@@ -73,12 +72,12 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
                 return;
             }
 
-            if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 ActorRecord *owner;
 
                 owner = primary_actor_record;
 
-                if ((s16)check_entity_relation(actor, NODE_BODY(owner->previous_actor_header)) != 0) {
+                if (check_entity_relation(actor, NODE_BODY(owner->previous_actor_header)) != 0) {
                     return;
                 }
             }

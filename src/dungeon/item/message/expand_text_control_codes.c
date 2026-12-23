@@ -1,10 +1,10 @@
 #include "dungeon/item/message.h"
+#include "dungeon/item.h"
 
 
 /* Copies encoded text, expanding table indices into two-byte characters. */
 u8 *expand_text_control_codes(const u8 *src, u8 *dst)
 {
-    u8 *table_page;
     u8 raw_byte;
     u32 table_mode;
     u32 table_marker;
@@ -13,7 +13,6 @@ u8 *expand_text_control_codes(const u8 *src, u8 *dst)
 
     table_mode = 0;
     table_marker = 0x51;
-    table_page = (u8 *)0x800E0000;
     for (;;) {
         if ((table_mode == 0) && (*src == table_marker)) {
             table_mode = 1;
@@ -34,12 +33,10 @@ u8 *expand_text_control_codes(const u8 *src, u8 *dst)
 
         byte_test = byte_test < 0x80;
         if (table_mode != 0) {
-            u8 **glyph_pairs = (u8 **)(table_page - 0x30A0);
-
             index = *src;
-            *dst++ = (*glyph_pairs)[(index * 2) - 2];
+            *dst++ = text_glyph_pair_table_pointer[(index * 2) - 2];
             src++;
-            *dst++ = (*glyph_pairs)[(index * 2) - 1];
+            *dst++ = text_glyph_pair_table_pointer[(index * 2) - 1];
         } else {
             if (!byte_test) {
                 *dst = raw_byte;

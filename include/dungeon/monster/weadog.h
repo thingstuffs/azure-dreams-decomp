@@ -41,7 +41,7 @@ void advance_timed_hop_and_recover(ActorRecord *body, ObjectPosition *motion, Sp
 
 void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void *spawn_weadog_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
+void *spawn_weadog_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
 void create_random_color_offset_effect(struct ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 initial_32, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -57,20 +57,16 @@ extern SpritePartCommand weadog_projectile_sprite_source[];
 void weadog_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void weadog_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void D_8015FCE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 weadog_tile_move_idle_direction_frames[];
 extern u8 weadog_tile_move_hop_direction_frames[];
-void D_80165CE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 weadog_timed_idle_direction_frames[];
 extern u8 weadog_timed_hop_direction_frames[];
 extern u8 weadog_timed_landing_direction_frames[];
-void D_8016BCE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 weadog_slot_f_idle_direction_frames[];
 extern u8 weadog_slot_f_hop_direction_frames[];
 extern u8 weadog_slot_f_landing_direction_frames[];
-void D_801718E0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-void finish_actor_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity);
+void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum WeadogState {

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/cyclone.h"
 #include "engine/graphics.h"
 #include "slus.h"
@@ -42,8 +41,8 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
     }
     scale = sprite->scale_y + 0x100;
     sprite->scale_x = sprite->scale_y = scale;
-    if ((u16)scale >= 0x1000U || sprite->scale_y >= 0x1000U) {
-        sprite->scale_x = sprite->scale_y = 0x1000;
+    if (scale >= 0x1000 || sprite->scale_y >= 0x1000) {
+        sprite->scale_x = sprite->scale_y = ONE;
         animation->phase++;
     }
 }

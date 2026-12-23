@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/graphics.h"
 
@@ -29,9 +28,9 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
         position->z.w.i = source_pos->z.w.i;
         sprite = effect->sprite;
         sprite->animation_resource = source_sprite->animation_resource;
-        sprite->scale_y = 0x1000;
-        sprite->flags = 0xC;
-        sprite->tpage_abr = 0x20;
+        sprite->scale_y = ONE;
+        sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->color.word = 0xF8F8F8;
         sprite->scale_x = 0;
         sprite->depth_bias = 4;

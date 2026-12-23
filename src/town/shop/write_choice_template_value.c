@@ -1,10 +1,11 @@
+#include "sdk/libc.h"
 #include "town/shop.h"
 #include "town/shop/slot_resource_updates_g00621.h"
 
 /* Writes the table value at entry_index - 2 to the selected entry's destination. */
 void write_choice_template_value(StorageMenuObject *menu, s32 entry_index) {
-    StorageChoiceColors values;
+    s32 colors[4];
 
-    values = storage_choice_template_values;
-    menu->parts[entry_index]->position->color.word = ((s32 *)values.bytes)[entry_index - 2];
+    memcpy(colors, &storage_choice_template_values, sizeof(colors));
+    menu->parts[entry_index]->position->color.word = colors[entry_index - 2];
 }

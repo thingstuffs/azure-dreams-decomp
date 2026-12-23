@@ -9,6 +9,7 @@ void *prepare_encounter_resource_descriptor(s32 input_value) {
     s32 word_value;
     s32 *state_words;
 
+    /* BYTES: the value is the CD position word 0x04816000; as a number it is loaded with an OR in place of the addition. */
     beldo_encounter_cd_descriptor = INITIAL_VALUE;
     word_value = beldo_encounter_cd_descriptor;
 

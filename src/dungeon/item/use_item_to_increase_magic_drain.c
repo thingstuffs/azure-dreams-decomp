@@ -33,7 +33,7 @@ s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item
         return 0;
     }
 
-    if ((u32)target <= 0x9FFFFFFF) {
+    if ((u32)target < KSEG1_BASE) {
         display_item_status_message(target, item, message_kind);
         if (feed_actor_restore_mp(
                 target, (entity_action_selectors[target->species] >> 6) & 3, 0) == 0) {

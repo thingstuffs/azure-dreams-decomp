@@ -12,7 +12,7 @@ void update_message_window(MessageWindow *window) {
     current_message_window_state = window;
 
     if (window->skip_disabled == 0) {
-        if ((((u32)global->buttons) & PAD_CIRCLE) != 0) {
+        if ((global->buttons & PAD_CIRCLE) != 0) {
             if (window->text_advance_mode == 0) {
                 window->text_advance_mode = 1;
             }

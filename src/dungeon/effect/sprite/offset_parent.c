@@ -76,7 +76,7 @@ loop:
         primitive->u0 = primitive->u1 = uv_low;
         primitive->u2 = primitive->u3 = uv_high;
 
-        uv = ((s16)effect->frame >> 2) << 5;
+        uv = (effect->frame >> 2) << 5;
         uv_low = uv - 0x80;
         uv_high = uv - 0x61;
         primitive->v0 = primitive->v2 = uv_low;

@@ -1,0 +1,4 @@
+# file	kind (known, no-tests)	reason	owner: read by tools/tests/run_all.sh
+tools/lanes/test_root_guard.py	no-tests	audit hook the package lander installs in its test processes	package lander
+tools/lanes/r121_sdk/test_decision54.py	no-tests	checks run by run_sdk.py on its own working data	SDK contracts
+tools/tests/test_land_recipe_move.py	known	only where build_slus/ is built: the fixture lacks the module sources; the lander was last used on 2026-10-14	recipe tools

@@ -10,6 +10,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
 
 /* Rotates queued coordinates into the current position and updates tile flags. */
 void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
@@ -19,7 +20,7 @@ void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
     u8 next_x;
     u8 next_y;
 
-    if (actor->movement_queue_state & 0x7F) {
+    if (actor->movement_queue_state & PATH_LENGTH_MASK) {
         status_result = (s16) get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY);
         if (status_result == 0) {
             s32 flags;
@@ -29,9 +30,9 @@ void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
             flags = actor->flags1C;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
-            clear_mask = 0x3000;
+            clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (flags & ACTOR_PLAYER_SIDE) {
-                clear_mask = 0x300;
+                clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, clear_mask);
         }
@@ -52,9 +53,9 @@ void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
             flags = actor->flags1C;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
-            set_mask = 0x3000;
+            set_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (flags & ACTOR_PLAYER_SIDE) {
-                set_mask = 0x300;
+                set_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             cycle_map_cell_flags(tile_x, tile_y, set_mask);
         }

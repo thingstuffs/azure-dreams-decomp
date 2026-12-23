@@ -16,12 +16,13 @@ sys.path.insert(0, str(ROOT / "tools")); sys.path.insert(0, str(ROOT / "tools/fi
 import land_recipe_move as L  # noqa: E402
 from slus_iso import set_tu_recipe  # noqa: E402
 from common import sha_text, read_jsonl  # noqa: E402
+from source_layout import row_path  # noqa: E402
 
 OVL_ROW = "town/func_8032DE74"          # registered 2.7.2 (non-splitting), module census 2.7.2-cdk-G0
 SLUS_ROW = "slus/w_8005A1D0"            # registered 2.7.2-cdk (landed ca253080); exact at 2.8.1 as well
 REAL_FILES = ["ledger/rows.jsonl", "ledger/recipe_trades.jsonl", "ledger/splits/town.jsonl", "ledger/splits/slus.jsonl",
-              "ledger/splits/slus.build.ninja", "tools/build/configure.py", "src/town/func_8032DE74.c",
-              "src/slus/w_8005A1D0.c", "build_slus/build.ninja"]
+              "ledger/splits/slus.build.ninja", "tools/build/configure.py", "ledger/layout.jsonl", "build_slus/build.ninja",
+              *(row_path(r, ROOT).relative_to(ROOT).as_posix() for r in (OVL_ROW, SLUS_ROW))]
 
 
 def real_state():
@@ -32,18 +33,14 @@ def make_tree():
     """A throwaway tree the lander can write: copies of every file it touches, symlinks for the rest."""
     T = Path(tempfile.mkdtemp(prefix="recipe_move_"))
     (T / "ledger/splits").mkdir(parents=True)
-    for f in ("rows.jsonl", "recipe_trades.jsonl", "gate_slus.jsonl"):
+    for f in ("rows.jsonl", "recipe_trades.jsonl", "gate_slus.jsonl", "layout.jsonl", "layout_inline.jsonl"):
         shutil.copy(ROOT / "ledger" / f, T / "ledger" / f)
     for f in ("town.jsonl", "slus.jsonl", "slus.build.ninja"):
         shutil.copy(ROOT / "ledger/splits" / f, T / "ledger/splits" / f)
-    (T / "src/town").mkdir(parents=True)
-    shutil.copy(ROOT / "src/town/func_8032DE74.c", T / "src/town/func_8032DE74.c")
-    (T / "src/slus").mkdir(parents=True)
-    for f in (ROOT / "src/slus").iterdir():
-        if f.name == "w_8005A1D0.c":
-            shutil.copy(f, T / "src/slus" / f.name)
-        else:
-            (T / "src/slus" / f.name).symlink_to(f)
+    for row in (OVL_ROW, SLUS_ROW):
+        copy = T / row_path(row, ROOT).relative_to(ROOT)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(row_path(row, ROOT), copy)
     (T / "tools/build").mkdir(parents=True)
     for f in (ROOT / "tools/build").iterdir():
         if f.name == "configure.py":
@@ -54,15 +51,13 @@ def make_tree():
     for d in ("asm", "assets"):
         (b / d).symlink_to(ROOT / "build_slus" / d)
     shutil.copytree(ROOT / "build_slus/config", b / "config", symlinks=True)
-    (b / "src").symlink_to(T / "src/slus")
+    (b / "src").symlink_to(ROOT / "build_slus/src")
     (b / "tools").symlink_to(T / "tools/build")
     (b / "include").symlink_to(ROOT / "include")
     shutil.copy(ROOT / "build_slus/build.ninja", b / "build.ninja")
     # Current module/partition adapters need their frozen raw provenance and
     # the same manifest context in both authority and exported view.
     (T / "config").symlink_to(b / "config", target_is_directory=True)
-    (T / "raw").symlink_to(ROOT / "raw", target_is_directory=True)
-    (b / "raw").symlink_to(T / "raw", target_is_directory=True)
     # Keep this fixture's before/after recipe transition independent of later
     # real-tree landings of the sample row.
     with L.rooted(T):
@@ -75,7 +70,7 @@ def stage(T, entries):
     lane = T / "lane"
     for rid, to, text in entries:
         c, n = rid.split("/")
-        cur = (T / "src" / c / (n + ".c")).read_text()
+        cur = row_path(rid, T).read_text()
         p = lane / "out" / c / (n + ".c"); p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text if text is not None else cur)
         p.with_name(p.name + ".base_sha").write_text(sha_text(cur) + "\n")
@@ -87,7 +82,7 @@ def stage(T, entries):
 
 def exact_stub(result=True, rule2=True):
     def ov(row, text, cfg):
-        return {"exact": result if text != (ROOT / "src" / row["container"] / Path(row["c_path"]).name).read_text() else rule2}
+        return {"exact": result if text != row_path(row, ROOT).read_text() else rule2}
     def sl(changes):
         return {"result": "MATCH" if result else "NO MATCH", "detail": ""}
     return ov, sl
@@ -138,6 +133,7 @@ class PureTextTests(unittest.TestCase):
         self.assertFalse(L.splits("2.7.2"))
 
 
+@unittest.skipUnless((ROOT / "build_slus/build.ninja").is_file(), "build_slus/ (made by tools/build/build_slus.sh) is not here")
 class LanderTests(unittest.TestCase):
     def setUp(self):
         self.real = real_state()
@@ -166,7 +162,7 @@ class LanderTests(unittest.TestCase):
         return L.Lander(self.T, "t", lane, round_="test", verify_overlay=ov, verify_slus=sl, log=lambda *a: logs.append(" ".join(map(str, a)))), logs
 
     def test_dry_run_writes_nothing(self):
-        cur = (self.T / "src/town/func_8032DE74.c").read_text()
+        cur = row_path(OVL_ROW, self.T).read_text()
         lane = stage(self.T, [(OVL_ROW, "2.7.2-cdk-G0", cur + "\n/* cand */\n"), (SLUS_ROW, "2.8.1", None)])
         before = self.tree_state()
         lz, logs = self.lander(lane)
@@ -176,7 +172,7 @@ class LanderTests(unittest.TestCase):
 
     def test_apply_switches_both_row_kinds_and_records_trades(self):
         os.environ["LAND_MOVE_GATE_OVL"] = "true"; os.environ["LAND_MOVE_GATE_SLUS"] = "true"
-        cur = (self.T / "src/town/func_8032DE74.c").read_text()
+        cur = row_path(OVL_ROW, self.T).read_text()
         cand = cur + "\n/* cand */\n"
         lane = stage(self.T, [(OVL_ROW, "2.7.2-cdk-G0", cand), (SLUS_ROW, "2.8.1", None)])
         pinned0 = (self.T / "ledger/splits/slus.build.ninja").read_text()
@@ -201,7 +197,7 @@ class LanderTests(unittest.TestCase):
         self.assertEqual(pinned, (self.T / "build_slus/build.ninja").read_text())
         edge = [e for e in read_jsonl(self.T / "ledger/splits/slus.jsonl") if e["src"] == "src/w_8005A1D0.c"][0]
         self.assertEqual((edge["ccver"], edge["ccflags"]), ("2.8.1", ""))
-        self.assertEqual((self.T / "src/town/func_8032DE74.c").read_text(), cand)
+        self.assertEqual(row_path(OVL_ROW, self.T).read_text(), cand)
         trades = read_jsonl(self.T / "ledger/recipe_trades.jsonl")[trades0:]
         self.assertEqual({t["id"]: t["kind"] for t in trades}, {OVL_ROW: "coherence", SLUS_ROW: "recipe-switch"})
         self.assertEqual({t["id"]: (t["cfg_from"], t["cfg_to"]) for t in trades},
@@ -211,7 +207,7 @@ class LanderTests(unittest.TestCase):
 
     def test_gate_failure_restores_everything(self):
         os.environ["LAND_MOVE_GATE_OVL"] = "true"; os.environ["LAND_MOVE_GATE_SLUS"] = "false"
-        cur = (self.T / "src/town/func_8032DE74.c").read_text()
+        cur = row_path(OVL_ROW, self.T).read_text()
         lane = stage(self.T, [(OVL_ROW, "2.7.2-cdk-G0", cur + "\n/* cand */\n"), (SLUS_ROW, "2.8.1", None)])
         before = self.tree_state()
         lz, logs = self.lander(lane)
@@ -222,7 +218,7 @@ class LanderTests(unittest.TestCase):
 
     def test_overlay_gate_failure_restores_too(self):
         os.environ["LAND_MOVE_GATE_OVL"] = "false"
-        cur = (self.T / "src/town/func_8032DE74.c").read_text()
+        cur = row_path(OVL_ROW, self.T).read_text()
         lane = stage(self.T, [(OVL_ROW, "2.7.2-cdk-G0", cur + "\n/* cand */\n")])
         before = self.tree_state()
         lz, logs = self.lander(lane)
@@ -231,14 +227,14 @@ class LanderTests(unittest.TestCase):
         self.assertEqual(self.tree_state(), before)
 
     def test_refusals_before_any_write(self):
-        cur = (self.T / "src/town/func_8032DE74.c").read_text()
+        cur = row_path(OVL_ROW, self.T).read_text()
         lane = stage(self.T, [(OVL_ROW, "2.7.2-cdk-G0", cur + "\n/* cand */\n")])
         # stale: the row changed after the candidate was cut
-        (self.T / "src/town/func_8032DE74.c").write_text(cur + "\n")
+        row_path(OVL_ROW, self.T).write_text(cur + "\n")
         lz, logs = self.lander(lane)
         self.assertEqual(lz.plan(), [])
         self.assertTrue(any("skip stale" in l for l in logs), logs)
-        (self.T / "src/town/func_8032DE74.c").write_text(cur)
+        row_path(OVL_ROW, self.T).write_text(cur)
         # a non-splitting target
         lane = stage(self.T, [(OVL_ROW, "2.8.1-G0 -mno-split-addresses", cur + "\n/* c */\n")])
         lz, logs = self.lander(lane)
@@ -251,6 +247,7 @@ class LanderTests(unittest.TestCase):
         self.assertTrue(any("not exact at target" in l for l in logs), logs)
 
 
+@unittest.skipUnless((ROOT / "build_slus/build.ninja").is_file(), "build_slus/ (made by tools/build/build_slus.sh) is not here")
 class RealVerifyTests(unittest.TestCase):
     """The lander's own verification on real bytes (no stubs), dry run only."""
 
@@ -271,7 +268,7 @@ class RealVerifyTests(unittest.TestCase):
         self.assertTrue(plan[0][4])                                   # rule 2 holds: text unchanged
 
     def test_slus_candidate_not_exact_is_refused(self):
-        cur = (self.T / "src/slus/w_8005A1D0.c").read_text()
+        cur = row_path(SLUS_ROW, self.T).read_text()
         broken = cur.replace("{", "{ volatile int zz = 1; (void)zz;", 1) if "{" in cur else cur
         lane = stage(self.T, [(SLUS_ROW, "2.8.1", broken)])
         logs = []

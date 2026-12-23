@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-void copy_forward_word_span(int *dst, int *src, int count);
+void copy_forward_word_span(void *dst, void *src, int count);
 
 #endif

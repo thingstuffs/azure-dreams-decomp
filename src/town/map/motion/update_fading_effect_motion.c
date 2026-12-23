@@ -23,7 +23,7 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
         sprite->color.c.g = shade;
     }
     effect->timer--;
-    if ((s16)effect->timer <= 0) {
+    if (effect->timer <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

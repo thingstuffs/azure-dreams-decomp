@@ -57,14 +57,14 @@ extern unsigned char shared_decode_staging_buffer[16400];
  * the descriptor word, whose first word the caller reads as a block count). */
 typedef struct PackedResourceEntry {
     unsigned int packed_key;
-    int *descriptor; /* the scene list builders store the CD header of the matching object set here */
+    unsigned int *descriptor; /* the scene list builders store the CD header of the matching object set here */
 } PackedResourceEntry;
 
 struct TownServiceTable;
 struct TownResourceLinks;
 struct TownBuildingRecord;
 struct TownPositionState;
-struct TownProgressEntry;
+union TownProgressEntry;
 struct TownSpawnEntry;
 struct GameState;
 struct TownBuildingSlotRectangle;
@@ -90,7 +90,7 @@ typedef struct TownResourceContext {
     /* 0x34 */ PackedResourceEntry *resources;
     /* 0x38 */ struct GameState *town_state; /* the resident game state */
     /* 0x3C */ struct TownBuildingSlotRectangle *rectangles;
-    /* 0x40 */ struct TownProgressEntry *event_data; /* saved progress entries, by entry_index or a fixed slot */
+    /* 0x40 */ union TownProgressEntry *event_data; /* saved progress entries, by entry_index or a fixed slot */
 } TownResourceContext;
 
 extern TownResourceContext town_resource_context;

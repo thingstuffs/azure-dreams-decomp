@@ -7,7 +7,6 @@
 #include "dungeon/level.h"
 #include "shared/actor_status_flags.h"
 
-typedef struct S_80047784 S_80047784;
 
 
 
@@ -22,10 +21,10 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
     u8 *direction_frames;
 
     get_offset_map_cell_value_and_flags(sprite->tile_x - 1, sprite->tile_y,
-                  (actor->facing >> 9) & 7, &tile_flags);
-    if (!(tile_flags & 0x8400)) {
+                  FACING_DIRECTION(actor->facing), &tile_flags);
+    if (!(tile_flags & (TILE_BLOCKED | TILE_HOVER_ONLY))) {
         actor_state->tail.scratch.kewne.charge_ticks++;
-        if ((u32)((s16)actor_state->tail.scratch.kewne.charge_ticks & 0xFFFF) >= 0x3D) {
+        if (actor_state->tail.scratch.kewne.charge_ticks >= 0x3DU) {
             actor_state->tail.scratch.kewne.charge_ticks = 0x3C;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor_state->action_id = KEWNE_STATE_IDLE_TURN;

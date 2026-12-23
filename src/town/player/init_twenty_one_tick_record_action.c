@@ -15,7 +15,7 @@
 #include "town/player/object.h"
 
 void init_twenty_one_tick_record_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player->handler_entries[4], player, sprite);
+    dispatch_selected_entry_if_nonzero(player->direction_frame_sets[4], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = &record_action_update_address;
     player->timer = 0x15;

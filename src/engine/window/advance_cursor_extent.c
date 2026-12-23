@@ -10,7 +10,7 @@
 void advance_cursor_extent(WindowOverlayBody *overlay)
 {
     overlay->draw.render.model->rotation_y += 0x100;
-    if ((s16)overlay->draw.render.model->rotation_y >= 0x401) {
+    if (overlay->draw.render.model->rotation_y >= 0x401) {
         unlink_node(NODE_HEADER(overlay));
         overlay->handler = noop_after_cursor_extent_completion;
         overlay->parent->finished[overlay->index] = 1;

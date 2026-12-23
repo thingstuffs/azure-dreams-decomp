@@ -38,7 +38,7 @@ void create_viewport_transition_object(void) {
             child = object->position;
             child->z.w.i = -1;
             render_data = object->sprite;
-            render_data->flags = 0xC;
+            render_data->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             render_data->source = viewport_transition_sprite_source;
             render_data->scale_x = render_data->scale_y = 0;
             object_state = NODE_BODY(object);
@@ -51,7 +51,7 @@ void create_viewport_transition_object(void) {
             object_state->target_center_y = field_z;
             object_state->state = 0x10;
             object_state->frames_left = 8;
-            color = 0x808080;
+            color = COLOR_NEUTRAL;
             render_data->color.word = color;
             config_word = ((struct ConfigWord *)&GAME_STATE->map_view)->value;
             render_data->angle_y = 0;

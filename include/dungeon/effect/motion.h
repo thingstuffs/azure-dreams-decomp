@@ -15,24 +15,6 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
 struct OrbitTrailBody;
 void update_orbit_projectile_trail(struct OrbitTrailBody *trail, ObjectPosition *position);
 
-/* Position callback work shared by the motion and launcher camera setters. */
-typedef struct TrackedCameraWork {
-    void *payload_start;
-    s16 target_x;
-    s16 target_y;
-    s16 target_z;
-    u8 pad_0A[2];
-    ObjectPosition *target;
-    u8 pad_10[4];
-    s32 mode;
-    s32 unk_18;
-    u8 pad_1C[4];
-    void *unk_20;
-    s16 transition_frames_left;
-    s16 target_view_offset_z;
-    s32 unk_28;
-} TrackedCameraWork;
-
 /* Body allocated by create_item_drop_effect and advanced until the item is
  * placed at its saved grid position. */
 typedef struct ItemDropEffectBody {
@@ -41,7 +23,7 @@ typedef struct ItemDropEffectBody {
     DungeonItemEntry item; /* the dropped item; placed on the floor when the drop lands */
     u8 pad_9C[0x6];
     s16 state;
-    u16 frames_left;
+    s16 frames_left;
     u8 pad_A6[0xA];
     s16 grid_x;
     s16 grid_y;
@@ -57,7 +39,7 @@ typedef struct CylindricalEffectWork {
     u8 pad_00[0xC];
     SVECTOR origin;
     u8 pad_14[0x34];
-    u16 timer;
+    s16 timer;
     u8 pad_4A[2];
     s16 stage;
     u8 pad_4E[0xA];
@@ -102,7 +84,7 @@ struct DelayedSpellSprite;
 void advance_delayed_sprite_animation(struct DelayedSpellSprite *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void advance_linked_object_counter(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-void select_target_sprite_scale(ActorRecord *actor, s32 pair_index);
+void select_target_sprite_scale(ActorRecord *actor, s16 pair_index);
 
 /* Orbit center and angle for the indexed-color sprite. */
 typedef struct IndexedColorSpriteBody {
@@ -162,8 +144,6 @@ extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];
-void D_8010CB64(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8010D648(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 shuffled_clear_column_order[48];
 extern s32 shuffled_clear_pixel_block[4];
 extern u8 shuffled_clear_row_order[44];

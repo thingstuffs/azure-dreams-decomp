@@ -67,7 +67,7 @@ typedef struct OrientedMeshScratch {
     u16 sprite_offset_x;
     u16 sprite_offset_y;
     u8 pad_10C[0x2];
-    u16 segment_angle;
+    s16 segment_angle;
 } OrientedMeshScratch;
 
 struct MATRIX *CompMatrix(void *, void *, void *);

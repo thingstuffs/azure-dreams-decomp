@@ -28,7 +28,7 @@ void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *owner)
     settings = object->sprite;
     settings->source = color_fade_visual_data;
     settings->color.word = 0;
-    settings->scale_x = settings->scale_y = 0x1000;
+    settings->scale_x = settings->scale_y = ONE;
 
     register_node(object, draw_linked_sprites);
 

@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/player/position.h"
@@ -16,11 +15,13 @@
 #include "dungeon/player/object.h"
 #include "engine/graphics.h"
 #include "dungeon/player/familiar_frames.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
-/* Update death movement and animation, then select the next death state. */
-void update_actor_death_motion(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* The player's recoil from a hit: applies the damage, slides back to the tile, then returns to input or starts
+ * the defeat when no HP is left. A set bit 0 of damage_reaction_flags starts the damage reaction again instead. */
+void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     s32 pos_y;
     s32 pos_x;
@@ -31,7 +32,7 @@ void update_actor_death_motion(PlayerRecord *player, ObjectPosition *motion, Spr
     if (player->actor.action_phase == 0) {
         apply_clamped_actor_value_delta(actor);
         player->actor.action_phase++;
-        motion->velocity_x.v = (u32) (rcos(actor->movement_facing) << 9);
+        motion->velocity_x.v = rcos(actor->movement_facing) << 9;
         motion->velocity_y.v = rsin(actor->movement_facing) << 9;
         player->actor.action_timer = 0xC;
     }
@@ -42,7 +43,7 @@ void update_actor_death_motion(PlayerRecord *player, ObjectPosition *motion, Spr
     if ((sprite->frameTable == player_damage_frames_2)
         && (sprite->flags & SPRITE_ANIM_DONE)) {
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer > 0) {
+        if (player->actor.action_timer > 0) {
             frames = sprite->frameTable;
             set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         }
@@ -51,15 +52,15 @@ void update_actor_death_motion(PlayerRecord *player, ObjectPosition *motion, Spr
     if (frames_left > 0) {
         pos_x = motion->x.v;
         pos_y = motion->y.v;
-        motion->x.v = (s32) (pos_x + ((s32) ((((sprite->tile_x << 6) + 0x20)
-            << 0x10) - pos_x) / frames_left));
-        motion->y.v = (s32) (pos_y + ((s32) ((((sprite->tile_y << 6) + 0x20)
-            << 0x10) - pos_y) / player->actor.action_timer));
-        velocity_x = ((u32)motion->velocity_x.v);
-        motion->velocity_x.v = (u32) ((s32) (velocity_x + (velocity_x >> 0x1F)) >> 1);
-        motion->velocity_y.v = ((s32) motion->velocity_y.v / 2);
+        motion->x.v = pos_x + (((((sprite->tile_x << 6) + TILE_SIZE / 2)
+            << 0x10) - pos_x) / frames_left);
+        motion->y.v = pos_y + (((((sprite->tile_y << 6) + TILE_SIZE / 2)
+            << 0x10) - pos_y) / player->actor.action_timer);
+        velocity_x = motion->velocity_x.v;
+        motion->velocity_x.v = (s32) (velocity_x + (velocity_x >> 0x1F)) >> 1;
+        motion->velocity_y.v /= 2;
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer == 0) {
+        if (player->actor.action_timer == 0) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
@@ -68,8 +69,8 @@ void update_actor_death_motion(PlayerRecord *player, ObjectPosition *motion, Spr
         anim_table = player_wait_frames;
         sprite->frameTable = anim_table;
         set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0, 1);
-        if (((s32)g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = (s32) (((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF);
+        if ((s32)g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
+            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         if (actor->hp == 0) {
             if (dungeon_floor_flags & 0x08000000) {

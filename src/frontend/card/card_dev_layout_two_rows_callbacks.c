@@ -9,14 +9,14 @@
    (established .set idiom) rather than declaring undefined func_ externs. */
 
 /* Initializes two child objects and assigns their callbacks. */
-void card_dev_layout_two_rows_callbacks(CardDevSlotMenu *owner) {
+void card_dev_layout_two_rows_callbacks(CardDevSlotMenu *menu) {
     CardMenuDisplayNode *firstChild;
 
-    firstChild = &owner->entry_table[0]->display;
+    firstChild = &menu->entry_table[0]->display;
     firstChild->block->fields.x = 0x40;
     firstChild->block->fields.y = 0x20;
     firstChild->payload.data = &card_dev_slot_menu_entry_0_display_payload;
-    firstChild = &owner->entry_table[1]->display;
+    firstChild = &menu->entry_table[1]->display;
     firstChild->block->fields.x = 0xC0;
     firstChild->block->fields.y = 0x20;
     firstChild->payload.data = &card_dev_slot_menu_entry_1_display_payload;

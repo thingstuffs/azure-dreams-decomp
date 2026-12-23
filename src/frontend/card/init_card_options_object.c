@@ -9,16 +9,12 @@
 
 /* Initializes or retrieves the memory card options object. */
 ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
-    s32 object_status;
     ObjectNodeHeader *object = card_dev_options_object;
     CardDevCommandPanel *subobject;
-    ObjectNodeHeader *object_arg;
 
-    object_arg = object;
     subobject = NODE_BODY(object);
-    object_status = func_80047FD8(object_arg);
-    if (object_status == 0) {
-        object = func_8003C714(0, object, 0x118);
+    if (find_active_list_node_80047FD8(object) == 0) {
+        object = initialize_scene_object_in_buffer_8003C714(0, object, 0x118);
         if (object == 0) {
             printf_8007C040(card_options_assert_format, card_options_assert_filename, 0x151);
             exit_8007BEF0(1);

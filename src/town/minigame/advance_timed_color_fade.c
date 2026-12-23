@@ -6,9 +6,9 @@
 #include "town/minigame/keima.h"
 
 /* Advances a timed color fade and sets completion flags at the final threshold. */
-void advance_timed_color_fade(KeimaFadeState *effect) {
+void advance_timed_color_fade(KeimaFadeState *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s32 phase;
-    s32 frames_left;
+    s16 frames_left;
     u16 phase_value;
     s32 color;
 
@@ -19,13 +19,13 @@ void advance_timed_color_fade(KeimaFadeState *effect) {
     switch (phase) {
     case 0:
         effect->color += 0x40404;
-        if (((s16)effect->delay) < 0) {
+        if ((s16)effect->delay < 0) {
             effect->delay = 0x10E;
             effect->phase++;
         }
         break;
     case 1:
-        if ((s16)frames_left < 0) {
+        if (frames_left < 0) {
             effect->phase = phase_value + 1;
         }
         break;

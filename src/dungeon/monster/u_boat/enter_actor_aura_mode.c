@@ -14,26 +14,28 @@
 #include "dungeon/monster/u_boat.h"
 #include "engine/graphics.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
 
-/* Updates the actor's height offset, spawns an effect, and advances its animation phases. */
-void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Lowers U-Boat to the floor and dives until only the periscope shows, with a dark spot turning on the floor.
+ * The actor stays submerged when its turn logic goes on. */
+void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     s16 target_offset;
     SpriteFrameState *effect_sprite;
     ObjectNodeHeader *effect;
-    UBoatAuraEffectBody *effect_state;
+    UBoatDarkSpotBody *effect_state;
     ObjectPosition *effect_position;
 
     switch (body->action_phase) {
     case 0:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                actor->ground_height - 0x20)
+                                actor->ground_height - HEIGHT_STEP)
         - actor->ground_height;
         if (body->height_offset.parts.high < target_offset) {
             body->height_offset.parts.high += 0xC;
-            if (target_offset < (s16)body->height_offset.parts.high) {
+            if (target_offset < body->height_offset.parts.high) {
                 body->height_offset.parts.high = target_offset;
             }
         } else {
@@ -43,36 +45,36 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->height_offset.parts.high = 0;
         }
         body->action_timer++;
-        if (((s16)body->action_timer == 1) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            body->tail.scratch.u_boat.aura_active = 1;
+        if ((body->action_timer == 1) || (sprite->flags & SPRITE_OFFSCREEN)) {
+            body->tail.scratch.u_boat.submerged = 1;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
             effect = allocate_list_node(0x12,allocation_head);
             if (effect != NULL) {
                 body->tail.scratch.u_boat.effect = effect;
-                effect->update_callback = D_80170CEC;
+                effect->update_callback = update_u_boat_dark_spot;
                 register_node(effect, clipped_sprite_renderer_address);
                 effect_state = NODE_BODY(effect);
                 effect_state->duration = 5;
                 effect_state->owner = body;
                 effect_state->source = position;
                 effect_sprite = effect->sprite;
-                effect_sprite->tpage_abr = 0x40;
+                effect_sprite->tpage_abr = BLEND_SUBTRACT;
                 effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_position = effect->position;
-                effect_position->x.w.i = ((u16) position->x.w.i);
-                effect_position->y.w.i = ((u16) position->y.w.i);
+                effect_position->x.w.i = position->x.w.i;
+                effect_position->y.w.i = position->y.w.i;
                 effect_position->z.w.i = actor->ground_height;
                 effect_sprite = effect->sprite;
                 effect_sprite->scale_x = effect_sprite->scale_y = 0xA00;
                 effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = 0;
-                effect_sprite->source = uboat_aura_sprite_data;
+                effect_sprite->source = uboat_dark_spot_sprite_source;
             }
         }
         if (body->height_offset.parts.high == 0) {
-            sprite->frameTable = uboat_aura_start_frames;
+            sprite->frameTable = uboat_dive_frames;
             select_sprite_entry(sprite,
-                          uboat_aura_start_frames[VIEW_DIRECTION(actor->facing)],
+                          uboat_dive_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             body->action_timer = 2;
             body->action_phase++;
@@ -87,10 +89,10 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
     /* fallthrough */
     case 1:
         body->action_timer--;
-        if (((s16)body->action_timer <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            sprite->frameTable = uboat_aura_later_frames;
+        if ((body->action_timer <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->frameTable = uboat_periscope_frames;
             select_sprite_entry(sprite,
-                          uboat_aura_later_frames[VIEW_DIRECTION(actor->facing)],
+                          uboat_periscope_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             body->action_timer = 3;
             body->action_phase++;
@@ -101,7 +103,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
     /* fallthrough */
     case 2:
         body->action_timer--;
-        if (((s16)body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer = 0x1E;
             body->tail.scratch.u_boat.ticks = 0;
             body->tail.scratch.u_boat.step = 0;
@@ -109,7 +111,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->tail.scratch.u_boat.mode = 0;
             body->tail.scratch.u_boat.phase = 0;
             body->action_phase++;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             sprite->depth_bias = 0;
             body->action_callback.handler = update_actor_turn_and_action;
             g_dungeon_status.active_actor = 0;

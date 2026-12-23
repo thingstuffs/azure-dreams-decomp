@@ -10,12 +10,6 @@
 
 
 
-static inline GpuLinkTag *projected_ordering_entry(ProjectedQuadScratch *scratch)
-{
-    /* BYTES: Compute the scaled depth before adding the ordering-table base. Pointer indexing changes which temporary holds the loaded table base. */
-    return (GpuLinkTag *)((scratch->ot_index << 2) + (unsigned long)scratch->ordering_table);
-}
-
 /* Draw four shaded textured quads around the given position. */
 s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
@@ -184,8 +178,8 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
 
             page_blend = 1;
 
-            addPrim(projected_ordering_entry(scratch), draw_mode);
-            addPrim(projected_ordering_entry(scratch), packet);
+            addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             tile_window.x = 0;
             tile_window.y = 0x80;
@@ -196,7 +190,7 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             tile_ctx->packetCursor = draw_mode_2 + 1;
             SetDrawMode(draw_mode_2, 0, 0, GetTPage(page_depth, page_blend, 0x280, 0x100), &tile_window);
 
-            addPrim(projected_ordering_entry(scratch), draw_mode_2);
+            addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_2);
         }
         quad_index++;
     } while (quad_index < 4);

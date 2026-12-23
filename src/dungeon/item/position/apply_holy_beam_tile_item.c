@@ -22,6 +22,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/effect/dispatch.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/level/tile.h"
 
 
 
@@ -73,10 +74,10 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
         if (!(body->flags1C & ACTOR_PLAYER_SIDE) &&
             body->species < 0x31) {
             update_map_cell_flags_with_item_limit(entity->tile_x,
-                          entity->tile_y, 0x3000);
+                          entity->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             body->flags1C |= ACTOR_PLAYER_SIDE;
             cycle_map_cell_flags(entity->tile_x,
-                          entity->tile_y, 0x300);
+                          entity->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         }
 
         clear_byte_and_advance(text);
@@ -91,7 +92,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
         clear_slots_of_type(body, STATUS_CONFUSION);
     }
 
-    cycle_map_cell_flags(entity->tile_x, entity->tile_y, 2);
+    cycle_map_cell_flags(entity->tile_x, entity->tile_y, TILE_HOLY_BEAM);
     clear_item_slot(object_data);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

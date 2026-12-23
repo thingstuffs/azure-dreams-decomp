@@ -19,7 +19,7 @@ void create_periodic_source_color_effect(ColorEffectSource *source, u32 color)
         effect->update_callback = spawn_periodic_source_effect;
         effect->source = source;
         effect->lifetime = 55;
-        render->tpage_abr = 32;
+        render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = effect->position;
@@ -28,11 +28,11 @@ void create_periodic_source_color_effect(ColorEffectSource *source, u32 color)
         position->z.w.i = source->position->z.w.i;
 
         render = effect->render;
-        render->color.c.r = render->color.c.g = render->color.c.b = 128;
+        render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         /* BYTES: Reading the color directly changes how it is retained across allocation. */
         packed_color = *&color;
-        render->scale_y = 4096;
-        render->scale_x = 4096;
+        render->scale_y = ONE;
+        render->scale_x = ONE;
         render->color.word = packed_color;
         effect->color = packed_color;
         render->clut = 0x7DCE;

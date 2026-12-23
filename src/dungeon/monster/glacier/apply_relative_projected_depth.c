@@ -39,7 +39,7 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *entity, ObjectPos
     coords.x1 = base_position->y.w.i;
     coords.x2 = base_position->z.w.i;
     depth_delta = depth_delta - RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
-    depth_bias = view_direction_depth_biases[VIEW_DIRECTION((s16)entity->facing)] * 2;
+    depth_bias = view_direction_depth_biases[VIEW_DIRECTION(entity->facing)] * 2;
     depth_delta += depth_bias;
     sprite->flags &= ~SPRITE_HIDDEN;
     sprite->depth_bias = depth_delta;

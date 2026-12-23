@@ -6,9 +6,7 @@
 /* Reset the town display, pick the scene's data block and relocate its pointer table. */
 void load_scene_data_block(s32 scene, s32 mode)
 {
-    s32 sentinel;
-    TownSceneListRow *rows;
-    s32 first;
+    TownSceneListRow *row;
 
     if (devkit_block_list_busy_flag != 0) {
         devkit_runtime_methods->print(devkit_block_assert_format, devkit_block_assert_filename, 0xE2);
@@ -23,20 +21,7 @@ void load_scene_data_block(s32 scene, s32 mode)
     } else {
         devkit_scene_list_owner[0]->rows = devkit_block_scene_row_tables[scene];
     }
-    rows = devkit_scene_list_owner[0]->rows;
-    first = rows->tag;
-    sentinel = 0x80;
-    if (first != sentinel) {
-        TownSceneListRow *row;
-        s32 *table;
-        s32 terminator = 0x80;
-        u8 *tag = &rows->tag;
-loop_0:
-        row = (TownSceneListRow *)(tag - 1);
-        table = devkit_block_row_index_lookup;
-        row->key = table[row->key];
-        tag += sizeof(*row);
-        if (*tag != terminator)
-            goto loop_0;
+    for (row = devkit_scene_list_owner[0]->rows; row->tag != 0x80; row++) {
+        row->key = devkit_block_row_index_lookup[0][row->key];
     }
 }

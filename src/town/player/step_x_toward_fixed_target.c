@@ -14,7 +14,7 @@ void step_x_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *positi
     s16 lowered_value;
     u16 current_value;
 
-    current_value = (u16) position->x.w.i;
+    current_value = position->x.w.i;
     if (position->x.w.i < 0x4C2
             ? (raised_value = current_value + 4,
                position->x.w.i = raised_value,

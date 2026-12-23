@@ -36,10 +36,10 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
         color_index <<= 3;
         shade = ~color_index;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
-        select_record_entry_and_value(sprite, high_particle_sprite_entries, (s16) (7 - frame % 8));
+        select_record_entry_and_value(sprite, high_particle_sprite_entries, 7 - frame % 8);
         scale = (frame << 6) + 0x1000;
         sprite->scale_x = sprite->scale_y = scale;
-        sprite->tpage_abr |= 0x20;
+        sprite->tpage_abr |= BLEND_ADD;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         register_node(effect, project_sprite_chain);
         position = effect->position;

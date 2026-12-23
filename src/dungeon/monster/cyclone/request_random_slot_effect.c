@@ -23,16 +23,16 @@ s32 request_random_slot_effect(ActorRecord *actor) {
         return 0;
     }
     seed = generate_random_value() & 0xFFFF;
-    if (((s32)(actor->luck)) != 0) {
-        divisor = ((s32)(actor->luck));
+    if (actor->luck != 0) {
+        divisor = actor->luck;
         remainder = seed % divisor;
         slot = remainder;
     } else {
         slot = 0;
     }
     if (slot < 16) {
-        if ((s16)set_or_clear_actor_status_slot(actor, STATUS_ANOREXIA,
-                (s8)((actor->level >> 2) + 0x20 + (generate_random_value() & 3))) >= 0) {
+        if (set_or_clear_actor_status_slot(actor, STATUS_ANOREXIA,
+                (actor->level >> 2) + 0x20 + (generate_random_value() & 3)) >= 0) {
             return 1;
         }
     }

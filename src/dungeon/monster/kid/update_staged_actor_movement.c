@@ -29,6 +29,7 @@ typedef u32 az_uptr;
 
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
@@ -42,8 +43,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
     u8 *idle_frames;
     s32 idle_angle;
     s32 idle_direction;
-    s32 heading_byte;
-    s32 direction_offset;
+    s32 index;
     s32 return_y_speed;
     s32 return_x_speed;
     s32 random_offset;
@@ -64,42 +64,36 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
     ObjectNodeHeader *particle;
     KidTrailParticleBody *particle_motion;
     SpriteFrameState *sprite;
-    u8 *x_step_entry;
-    u8 *x_step_base;
 
-    heading_raw = ((u16)actor->facing);
-    x_step_entry = (u8 *)dir_step_x;
-    heading_byte = (u32)heading_raw >> 8;
-    direction_offset = heading_byte & 0xE;
-    x_step_base = x_step_entry;
-    x_step = *(s16 *)(direction_offset + x_step_base); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-    y_step = dir_step_y[direction_offset >> 1];
+    index = FACING_DIRECTION(actor->facing);
+    x_step = dir_step_x[index];
+    y_step = dir_step_y[index];
     body->action_timer--;
 
-    if ((u32)(body->action_phase - 1) < 3U) {
-        heading_byte = 15;
+    if (body->action_phase >= 1 && body->action_phase <= 3) {
+        index = 15;
         particle_x_offset = (x_step << 5) - 8;
-        while (heading_byte >= 0) {
+        while (index >= 0) {
             particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (particle != NULL) {
                 register_node(particle, project_sprite_chain);
                 particle_motion = NODE_BODY(particle);
-                particle->update_callback = D_801743EC;
+                particle->update_callback = update_effect_trajectory_and_sprite;
                 sprite = particle->sprite;
                 if (body->action_phase < 3U) {
-                    particle_motion->translation.vx = ((u16) motion->x.w.i) + (rand() & 0xF) - 8;
+                    particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) - 8;
                     random_offset = rand();
                     origin_x = -0x500;
-                    particle_y = ((u16) motion->y.w.i);
+                    particle_y = (u16) motion->y.w.i;
                     random_offset &= 0xF;
                     particle_motion->rotation.vy = origin_x;
                     particle_y += random_offset;
                     particle_y -= 8;
                 } else {
-                    particle_motion->translation.vx = ((u16) motion->x.w.i) + (rand() & 0xF) + particle_x_offset;
+                    particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) + particle_x_offset;
                     random_offset = rand();
                     origin_x = -0x200;
-                    particle_y = ((u16) motion->y.w.i);
+                    particle_y = (u16) motion->y.w.i;
                     random_offset &= 0xF;
                     particle_motion->rotation.vy = origin_x;
                     particle_y += random_offset;
@@ -107,14 +101,14 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
                     particle_y += random_offset;
                 }
                 particle_motion->translation.vy = particle_y;
-                particle_motion->translation.vz = ((u16) motion->z.w.i) + 8;
+                particle_motion->translation.vz = motion->z.w.i + 8;
                 particle_motion->rotation.vx = rand();
-                heading_raw = ((u16)actor->facing);
+                heading_raw = (u16)actor->facing;
                 particle_motion->phase = 0;
                 particle_motion->trail_parameter = 0;
                 particle_motion->rotation.vz = heading_raw;
-                sprite->scale_x = sprite->scale_y = 0x1000;
-                sprite->tpage_abr = 0x60;
+                sprite->scale_x = sprite->scale_y = ONE;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite_data = directional_effect_entries;
                 sprite->frame_entry = sprite_data;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -125,7 +119,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
                 sprite->color.word = color;
                 sprite->source = sprite_source;
             }
-            heading_byte--;
+            index--;
         }
     }
 
@@ -146,8 +140,8 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             select_sprite_entry(tile, move_frames[move_direction], 0);
             motion->velocity_x.v = (-x_step) << 0x12;
             motion->velocity_y.v = (-y_step) << 0x12;
-            body->action_state_flags |= 8;
-            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
+            actor->flags1C &= ~ACTOR_GROUNDED;
             actor->flags1C &= ~ACTOR_HOVERING;
             body->action_timer = 4;
             motion->velocity_z.v = -0x40000;
@@ -204,13 +198,13 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
 
     case 0xFF:
         return_x_speed = tile->tile_x << 6;
-        origin_x = motion->x.w.i - 0x20;
+        origin_x = motion->x.w.i - TILE_SIZE / 2;
         return_x_speed -= origin_x;
         return_x_speed <<= 0xF;
         return_x_speed >>= 1;
         motion->velocity_x.v = return_x_speed;
         return_y_speed = tile->tile_y << 6;
-        origin_y = motion->y.w.i - 0x20;
+        origin_y = motion->y.w.i - TILE_SIZE / 2;
         return_y_speed -= origin_y;
         return_y_speed <<= 0xF;
         return_y_speed >>= 1;
@@ -226,12 +220,12 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_x.v = motion->velocity_y.v = 0;
         actor->flags1C |= ACTOR_HOVERING;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_kid_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_z.v = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         body->tail.scratch.kid.bob_frame = 7;
         idle_frames = kid_alt_direction_frames;

@@ -18,12 +18,19 @@ python3 tools/preflight.py --list                          # the steps in order
 |---|---|---|
 | pre | `git`, `clean`, `build-file` | BASE must be an ancestor of HEAD; no change or untracked file may sit in the landing paths (the lander refuses a dirty tree only after it starts); a generated `build/build.mk` that names a config or ledger file the tree deleted stops every make target with "No rule to make target" until `make configure` regenerates it |
 | regen | `registry`, `layout-inline`, `module-graph`, `link-graph`, `ledger-refresh`, `source-index` | the landing regenerates `ledger/rows.jsonl` from `ledger/splits/`, the module graph, the source indexes and the inline layout extents; each must leave the tree unchanged. A fact written only into a generated file passes every check of that tree and is overwritten by the landing, so the step fails, names the file and restores it. The link graph is captured into `build/preflight/` and compared with `config/link_graph`, never swapped. `--regenerate` keeps the rewrites instead (exit 3) |
-| gate | `scrub`, `new-ledgers`, `added-tokens`, `bridges`, `evidence-values`, `source-layout`, `debt-scan`, `unions`, `ledger-public`, `debt`, `publish-scan`, `retail-text`, `decl-agreement`, `prototypes`, `integrity`, `extra-gates`, `row-db` | the lander's privacy scrub and debt counter (against BASE); new ledger files need `--allow-ledger`; work-local tokens on added lines; bridge rows (any stderr line is a refusal); readability debt, where every refusal must be a row of `--accept-rises` (file, function, class, before, after, reason), and a new union that only holds two pointer types passes when `tools/lint/selected_unions.py` finds its selector tested in two functions, which the step then names; the publish scan of every changed file against BASE's version of it; the ledger and lint checks; `--extra-gates` runs commands kept outside the tree (JSON list of `{"name", "argv"}`; `{root}`, `{base}` and `{tmp}` are substituted) |
+| gate | `scrub`, `new-ledgers`, `added-tokens`, `bridges`, `evidence-values`, `source-layout`, `debt-scan`, `unions`, `ledger-public`, `debt`, `publish-scan`, `retail-text`, `decl-agreement`, `header-declarations`, `prototypes`, `integrity`, `extra-gates`, `row-db` | the lander's privacy scrub and debt counter (against BASE); new ledger files need `--allow-ledger`; work-local tokens on added lines; bridge rows (any stderr line is a refusal); readability debt, where every refusal must be a row of `--accept-rises` (file, function, class, before, after, reason), and a new union that only holds two pointer types passes when `tools/lint/selected_unions.py` finds its selector tested in two functions, which the step then names; the publish scan of every changed file against BASE's version of it; the ledger and lint checks; `--extra-gates` runs commands kept outside the tree (JSON list of `{"name", "argv"}`; `{root}`, `{base}` and `{tmp}` are substituted) |
 | tests | `unit` | the lander's unit modules together, and each changed tool's tests in a process of its own |
 | build | `census`, `ownership` | only with a current `build/check.json` (`make check` of exactly this tree): the physical census check and the ownership report (`tools/lint/closure.py batch`, written to `build/closure/`). `--build auto` (default) records SKIP without a build, `--build require` fails, `--build skip` leaves them to a separate whole-tree check |
 
 Private inputs never enter the tree: the scrub reads `.scrub_patterns` or `AZURE_SCRUB_PATTERNS`, the publish scan
 `PREPUBLISH_EXTRA_PATTERNS`, and anything else comes in through `--extra-gates`.
+
+## All tool tests
+
+`tools/tests/run_all.sh` runs every tool test of the tree, not only those of changed tools, in two to three minutes
+with six to eight jobs. Run it on the tree before a landing. It prints one line per failing file, one per accepted failure
+(`tools/tests/known_failures.tsv`: file, kind, reason, owner) and one per input that is absent with the number of files
+whose tests skipped for it, so a run without the toolchain or the disc is not mistaken for a full one.
 
 ## Receipt
 

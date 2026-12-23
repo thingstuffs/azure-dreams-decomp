@@ -13,6 +13,7 @@
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Create an effect at the target and initialize its state and sound. */
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -25,19 +26,19 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;
 
-    player->actor.action_work.player.input_flags &= 0xFF7F;
+    player->actor.action_work.player.input_flags &= ~PLAYER_PICKUP_DUE;
 
     sprite->frameTable = &player_carry_frames[0];
 
     set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
 
     effect = create_item_render_object(NODE_HEADER(&player->actor), player->held_item, 0, 0, 0);
-    player->unk_124 = effect;
+    player->unk_124 = (ActorRecord *)effect; /* the held item's node, not an actor */
     if (effect != NULL) {
         effect->update_callback = update_held_item_attachment;
         transform = effect->position;
-        transform->x.w.i = (sprite->tile_x << 6) + 0x20;
-        transform->y.w.i = (sprite->tile_y << 6) + 0x20;
+        transform->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+        transform->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
         effect_state = NODE_BODY(effect);
         transform->z.w.i = actor->ground_height;
         effect_state->visibility = 1;

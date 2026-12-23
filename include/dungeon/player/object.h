@@ -5,7 +5,6 @@
 #include "dungeon/player/object/experience.h"
 #include "common.h"
 #include "dungeon/player/object/action_state.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
@@ -31,7 +30,7 @@ void mark_owned_linked_actor_actions(struct ActorRecord *owner_entity);
 void * detach_record_and_update_slot_state(ActorRecord *actor);
 
 
-void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation, PlayerRecord *owner);
+void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner);
 s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 dungeon_item_registered_into_bag_tail_message[];

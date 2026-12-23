@@ -16,19 +16,14 @@
 /* Selects an eligible linked target and initializes the actor's action and directional display. */
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode) {
     s32 target_flags;
-    s32 slot_offset;
     ActorRecord *target;
     ActorRecord *actor_heading;
-    void **slot;
     u8 *direction_frames;
     s16 saved_mode;
 
-    slot_offset = (s32)(target_index << 0x10) >> 0xE;
-    /* BYTES: Keep the indexed byte step from the first familiar slot. */
-    slot = (void **)((u8 *)&player->actor.tail.player.familiars[0] + slot_offset);
-    actor_heading = &player->actor;
-    target = *slot;
+    target = player->actor.tail.player.familiars[(s16)target_index];
     saved_mode = action_mode;
+    actor_heading = &player->actor;
     if (target != 0) {
         target_flags = target->flags1C;
         if (target_flags & ACTOR_PLAYER_AWARE) {
@@ -45,7 +40,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                     build_floating_number_widget(0x23, 0xE0, 0xAC, 3, 1, 6);
                     dungeon_floor_flags |= 0x2000;
                 }
-                if (player->actor.flags1C & 0x100000) {
+                if (player->actor.flags1C & ACTOR_CARRYING) {
                     direction_frames = player_carry_frames;
                 } else {
                     direction_frames = player_wait_frames;

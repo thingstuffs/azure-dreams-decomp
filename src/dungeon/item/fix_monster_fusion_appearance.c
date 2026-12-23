@@ -39,7 +39,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
         return 0;
     }
 
-    if ((u32)entity <= 0x9FFFFFFFU) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, mode);
         /*
          * BUG: Frog species 0x2E passes this restriction even when the saved species is Hikewne. Ovum can then

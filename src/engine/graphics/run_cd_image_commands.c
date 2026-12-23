@@ -1,4 +1,5 @@
 #include "engine/graphics/image_commands.h"
+#include "engine/cd_commands.h"
 #include "common.h"
 
 #include "engine/graphics.h"
@@ -27,9 +28,9 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     void *tile_src;
 
     if (execute == 0) {
-        Control_CD(6, stream_ref, 0);
+        Control_CD(CdlReadN, stream_ref, 0);
         *state = 0;
-        Control_CD(0xFF, set_byte_one, state);
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, state);
         return;
     }
 

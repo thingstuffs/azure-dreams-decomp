@@ -4,6 +4,7 @@
 #include "town/paired_indicators.h"
 #include "town/scene/object.h"
 #include "town/data.h"
+#include "town/scene/dialogue.h"
 #define AZ_FOREIGN_LOCAL_FUNC_8023FA58
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_8023FA58
@@ -11,9 +12,9 @@
 
 extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
-extern u8 D_80526704[];
+extern const u8 devkit_slot_machine_empty_interaction_script[];
 
-extern u8 D_80530154[];
+extern u8 devkit_slot_machine_trigger_bounds[24];
 
 /* Build the town HUD: the frame object, its three child slots, the gauge sprite and the five icons. */
 void create_town_hud(void) {
@@ -25,14 +26,13 @@ void create_town_hud(void) {
     SlotReelBody *reel;
     ObjectPosition *position;
     s32 i;
-    s32 case_value;
     RECT rect;
-    u8 *common_value;
+    const u8 *interaction_script;
     void (*child_handler)();
 
     parent = NULL;
-    object = func_800373DC(0x32);
-    common_value = D_80526704;
+    object = allocate_flagged_object_node_800373DC(0x32);
+    interaction_script = devkit_slot_machine_empty_interaction_script;
     if (object != NULL) {
         controller = object;
         parent = NODE_BODY(controller);
@@ -40,15 +40,15 @@ void create_town_hud(void) {
         controller->update_callback = update_slot_machine;
         position->x.v = 0x04600000;
         position->y.v = 0x03600000;
-        parent->mode_data = common_value;
-        func_8023FA58(parent, position, D_80530154, position);
+        parent->interaction_script = interaction_script;
+        func_8023FA58(parent, position, devkit_slot_machine_trigger_bounds, position);
     }
 
-    child_handler = D_8052D4B8;
+    child_handler = step_tile_column_animation;
     slot = (s8 *)parent + 8;
     i = 2;
     do {
-        object = func_800373DC(2);
+        object = allocate_flagged_object_node_800373DC(2);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
         *(ObjectNodeHeader **)(slot + 0x4C) = object;
@@ -62,26 +62,26 @@ void create_town_hud(void) {
         slot -= 4;
     } while (i >= 0);
 
-    object = func_800373DC(0x136);
+    object = allocate_flagged_object_node_800373DC(0x136);
     i = 4;
     if (object != NULL) {
         /* rgb is initialized from i only to match the original; the value is overwritten below. */
         /* UNION: The initialized rgb local receives the color copied to the new display state. */
         union { s32 v; } rgb = { i };
 
-        func_8003BC18(object, town_hud_object_template);
+        register_node_8003BC18(object, town_hud_object_template);
         position = object->position;
         {
             /* UNION: The state initializer takes the new object's sprite pointer for the stores below. */
             union { s8 *v; } state = { (s8 *)object->sprite };
             LitMeshSprite *mesh = (LitMeshSprite *)state.v;
 
-            object->update_callback = D_8052DE94;
+            object->update_callback = animate_hud_gauge;
             gauge = NODE_BODY(object);
             gauge->machine = parent;
-            mesh->scale[0] = 0x1000;
-            mesh->scale[1] = 0x1000;
-            mesh->scale[2] = 0x1000;
+            mesh->scale[0] = ONE;
+            mesh->scale[1] = ONE;
+            mesh->scale[2] = ONE;
             mesh->mesh_index = 0x2B;
             mesh->clut = 0;
             mesh->flags = 0;
@@ -97,36 +97,31 @@ void create_town_hud(void) {
             position->x.v = 0x04400000;
             position->y.v = 0x02C00000;
             position->z.v = 0;
-            gauge->mode_data = common_value;
+            gauge->interaction_script = interaction_script;
             func_8023FA58(gauge->mode_record,
                           object->position, town_hud_gauge_collision_bounds, position);
         }
     }
 
     do {
-        object = func_800373DC(0x100);
+        object = allocate_flagged_object_node_800373DC(0x100);
         if (object != NULL) {
-            func_8003BC18(object, D_8052E1E0);
-            ((PairedIndicators *)(object + 1))->owner = parent;
-            object->update_callback = D_8052DF68;
-            ((PairedIndicators *)(object + 1))->kind = (s16)i;
+            register_node_8003BC18(object, build_visible_item_line_packets);
+            ((PairedIndicators *)NODE_BODY(object))->owner = parent;
+            object->update_callback = animate_paired_threshold_indicators;
+            ((PairedIndicators *)NODE_BODY(object))->kind = i;
             object = NODE_BODY(object);
             switch (i) {
             case 0:
-                case_value = 1;
-                ((PairedIndicators *)object)->threshold = (s16)case_value;
+                ((PairedIndicators *)object)->threshold = 1;
                 break;
             case 1:
             case 2:
-                case_value = 2;
-                ((PairedIndicators *)object)->threshold = (s16)case_value;
+                ((PairedIndicators *)object)->threshold = 2;
                 break;
             case 3:
             case 4:
-                case_value = 3;
-                ((PairedIndicators *)object)->threshold = (s16)case_value;
-                break;
-            default:
+                ((PairedIndicators *)object)->threshold = 3;
                 break;
             }
             i--;
@@ -138,10 +133,10 @@ void create_town_hud(void) {
     rect.y = 0x1D0;
     rect.w = 0x20;
     rect.h = 1;
-    func_8006E8B8(&rect, town_hud_two_phase_strip_backup);
+    StoreImage_8006E8B8(&rect, town_hud_two_phase_strip_backup);
     rect.x = 0xC0;
     rect.y = 0x1F8;
     rect.w = 0x30;
     rect.h = 1;
-    func_8006E8B8(&rect, town_hud_image_data);
+    StoreImage_8006E8B8(&rect, town_hud_image_data);
 }

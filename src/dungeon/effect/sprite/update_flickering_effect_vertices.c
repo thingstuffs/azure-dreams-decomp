@@ -8,7 +8,9 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/libc.h"
 #include "dungeon/item.h"
@@ -57,7 +59,7 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         motion->y.v += motion->velocity_y.v;
         coord_x = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner->position->z.w.i - 0x30);
-        if (coord_x < 0x200) {
+        if (coord_x < TERRAIN_NO_FLOOR) {
             motion->z.w.i = coord_x;
         }
     }
@@ -78,11 +80,11 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         offset_y = 0;
         offset_x = 0;
         while (distance_or_script < 2) {
-            coord_x = ((actor_data->tile_x + offset_x) << 6) + 0x20;
-            coord_y = ((actor_data->tile_y + offset_y) << 6) + 0x20;
+            coord_x = ((actor_data->tile_x + offset_x) << 6) + TILE_SIZE / 2;
+            coord_y = ((actor_data->tile_y + offset_y) << 6) + TILE_SIZE / 2;
             effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
-            if ((s16)check_enabled_neighbor_height((u32)effect, (u16)coord_y,
-                sample_terrain_surface_height((u32)effect, coord_y, -0x400),
+            if (check_enabled_neighbor_height((u32)effect, (u16)coord_y,
+                sample_terrain_surface_height((u32)effect, coord_y, TERRAIN_FROM_TOP),
                 actor->facing, actor->target) != 0) {
                 break;
             }
@@ -115,8 +117,8 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         distance_or_script = abs_y;
     }
     state_obj->phase_ticks = distance_or_script * 0xC;
-    motion->x.v = ((actor_data->tile_x << 6) + 0x20) << 0x10;
-    motion->y.v = ((actor_data->tile_y << 6) + 0x20) << 0x10;
+    motion->x.v = ((actor_data->tile_x << 6) + TILE_SIZE / 2) << 0x10;
+    motion->y.v = ((actor_data->tile_y << 6) + TILE_SIZE / 2) << 0x10;
     motion->velocity_x.v = (step_x << 0x16) / 12;
     motion->velocity_y.v = (step_y << 0x16) / 12;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -160,7 +162,7 @@ next_effect:
     if (coord_x >= 0) {
         goto next_effect;
     }
-    if ((s16)state_obj->phase_ticks > 0) {
+    if (state_obj->phase_ticks > 0) {
         return;
     }
     state_obj->phase_ticks = 5;
@@ -180,7 +182,7 @@ start_hit:
     state_obj->spell.phase++;
     return;
     case 4:
-    if ((s16)state_obj->phase_ticks > 0) {
+    if (state_obj->phase_ticks > 0) {
         return;
     }
     state_obj->spell.phase++;
@@ -211,12 +213,11 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     s32 query_height;
     s32 z_offset;
     s32 packet_height;
-    u8 *vertex_cursor;
     VertexTransformRequest packet;
 
     obj->parent->child_flags |= 0x8000;
     old_timer = obj->timer--;
-    if ((s16)old_timer < 0) {
+    if (old_timer < 0) {
         obj->state++;
         switch (obj->state) {
         case 1:
@@ -234,7 +235,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         }
     }
 
-    if (obj->state == 1 && (s16)obj->timer < 5) {
+    if (obj->state == 1 && obj->timer < 5) {
         obj->aux = 1;
         obj->color.c.r += (0xFF - obj->color.c.r) >> 2;
         obj->color.c.g += (0x80 - obj->color.c.g) >> 2;
@@ -264,7 +265,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     query_height -= 0x30;
     query_height = (s16)query_height;
     height_or_index = sample_terrain_surface_height(obj->x.w.i, obj->y.w.i, query_height);
-    if (height_or_index < 0x200) {
+    if (height_or_index < TERRAIN_NO_FLOOR) {
         obj->height = height_or_index;
     }
 
@@ -284,18 +285,13 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         obj->vertices[0].vx = obj->vertices[1].vy = vertex_extent;
 
         size_random = rand();
-        /* Starting the cursor at the last point folds the field offset into the initial displacement. */
-        vertex_cursor = (u8 *)obj + 3 * sizeof(DungeonVertex);
         size_jitter = (size_random & 7) + 8;
-        vertex_size += size_jitter;
-        vertex_size = -vertex_size;
-        obj->vertices[2].vx = obj->vertices[3].vy = vertex_size;
+        obj->vertices[2].vx = obj->vertices[3].vy = -(vertex_size + size_jitter);
         obj->vertices[0].vy = obj->vertices[1].vx = obj->vertices[2].vy = obj->vertices[3].vx = 0;
         obj->angle2 += 0x100;
 
         do {
-            ((DungeonVertex *)(vertex_cursor + 0x28))->z = rand() & 15;
-            vertex_cursor -= sizeof(DungeonVertex);
+            obj->vertices[height_or_index].vz = rand() & 15;
         } while (--height_or_index >= 0);
 
         packet.source = obj->vertices;
@@ -303,10 +299,10 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         packet.rotation.vx = packet.rotation.vy = 0;
         packet.rotation.vz = obj->angle;
         packet.translation.vx = obj->x.w.i
-        + (rcos((s16)obj->angle2
+        + (rcos(obj->angle2
             + (obj->z.w.i << 4)) >> 8);
         packet.translation.vy = obj->y.w.i
-        + (rsin((s16)obj->angle2
+        + (rsin(obj->angle2
             + (obj->z.w.i << 4)) >> 8);
         packet_ptr = &packet;
         z_offset = (u16)obj->z.w.i;
@@ -321,7 +317,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     obj->color.c.r -= obj->color.c.r >> 2;
     obj->color.c.g -= obj->color.c.g >> 2;
     obj->color.c.b -= obj->color.c.b >> 2;
-    if ((s16)obj->timer < 10) {
+    if (obj->timer < 10) {
         height_or_index = 3;
         do {
             obj->vertices[height_or_index].vx += obj->dx.w.i;

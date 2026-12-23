@@ -48,27 +48,26 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         grow_ticks = anim->phase_ticks;
         if (grow_ticks != 0) {
             grow_scale = sprite->scale_y;
-            grown_scale = grow_scale + ((s32) (0x1000 - grow_scale) / grow_ticks);
+            grown_scale = grow_scale + ((ONE - grow_scale) / grow_ticks);
             grow_height = sprite->offset_x;
             sprite->scale_x = sprite->scale_y = grown_scale;
-            sprite->offset_x = (grow_height + ((s32) (0x1000
-                - grow_height) / (s16) anim->phase_ticks));
+            sprite->offset_x = grow_height + ((0x1000
+                - grow_height) / anim->phase_ticks);
             grow_target = anim->owner_sprite;
             start_scale = grow_target->scale_y;
-            next_scale = start_scale + ((s32) (0x400 - start_scale) / (s16) anim->phase_ticks);
+            next_scale = start_scale + ((0x400 - start_scale) / anim->phase_ticks);
             grow_target->scale_x = grow_target->scale_y = next_scale;
-            anim->shade_offset = ((u16) anim->shade_offset
-                - (anim->shade_offset / (s16) anim->phase_ticks));
+            anim->shade_offset -= anim->shade_offset / anim->phase_ticks;
         }
         anim->phase_ticks--;
-        if ((s16)anim->phase_ticks > 0) {
+        if (anim->phase_ticks > 0) {
             break;
         }
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_y = ONE;
+        sprite->scale_x = ONE;
         sprite->offset_x = 0x1000;
         target_transform = anim->owner_sprite;
-        target_transform->scale_x = target_transform->scale_y = 0x800;
+        target_transform->scale_x = target_transform->scale_y = ONE / 2;
         anim->shade_offset = 0;
         anim->phase_ticks = 0x20;
         anim->phase++;
@@ -79,11 +78,11 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         orbit_center = &view_reference_entity;
         target_x = orbit_center->x.w.i + (orbit_offset >> 6);
         target_y = orbit_center->y.w.i + (rsin(anim->orbit_angle) >> 6);
-        position->x.w.i = (u16) position->x.w.i + ((target_x - position->x.w.i) / 4);
-        position->y.w.i = (u16) position->y.w.i + ((s32) (target_y - position->y.w.i) / 4);
+        position->x.w.i += (target_x - position->x.w.i) / 4;
+        position->y.w.i += (target_y - position->y.w.i) / 4;
         orbit_offset = (rsin(anim->orbit_offset_phase << 5, target_y) >> 6) + 0x40;
         height_delta = orbit_center->z.w.i - position->z.w.i;
-        position->z.w.i = (u16) position->z.w.i + ((s32) (height_delta - orbit_offset) / 4);
+        position->z.w.i += (height_delta - orbit_offset) / 4;
         anim->orbit_angle = ((u16) anim->orbit_angle + 0x40
             + (rand() & 0x1F));
         exit_mode = anim->exit_mode;
@@ -91,7 +90,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             break;
         }
         anim->phase_ticks--;
-        if ((s16)anim->phase_ticks > 0) {
+        if (anim->phase_ticks > 0) {
             break;
         }
         state_or_mode = exit_mode;
@@ -131,12 +130,10 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             y_step -= y_work;
             y_step /= height_delta;
             position->y.w.i += y_step;
-            position->z.w.i = (s16) ((u16) position->z.w.i
-                + ((s32) (anim->owner->ground_height
-                - position->z.w.i) / (s16) anim->phase_ticks));
+            position->z.w.i += (anim->owner->ground_height - position->z.w.i) / anim->phase_ticks;
         }
         anim->phase_ticks--;
-        if ((s16)anim->phase_ticks > 0) {
+        if (anim->phase_ticks > 0) {
             break;
         }
         anim->phase_ticks = 0x10;
@@ -147,20 +144,19 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         shrink_ticks = anim->phase_ticks;
         if (shrink_ticks != 0) {
             shrink_scale = sprite->scale_y;
-            shrunk_scale = shrink_scale - ((s32) shrink_scale / shrink_ticks);
+            shrunk_scale = shrink_scale - (shrink_scale / shrink_ticks);
             sprite->scale_x = sprite->scale_y = shrunk_scale;
             stretch_height = sprite->offset_x;
-            sprite->offset_x = (stretch_height + ((s32) (0x2000
-                - stretch_height) / (s16) anim->phase_ticks));
+            sprite->offset_x = stretch_height + ((0x2000
+                - stretch_height) / anim->phase_ticks);
             shrink_target = anim->owner_sprite;
             end_scale = shrink_target->scale_y;
-            final_scale = end_scale + ((s32) (0x1000 - end_scale) / (s16) anim->phase_ticks);
+            final_scale = end_scale + ((ONE - end_scale) / anim->phase_ticks);
             shrink_target->scale_x = shrink_target->scale_y = final_scale;
-            anim->shade_offset = ((u16) anim->shade_offset + ((s32) (0x400
-                - anim->shade_offset) / (s16) anim->phase_ticks));
+            anim->shade_offset += (0x400 - anim->shade_offset) / anim->phase_ticks;
         }
         anim->phase_ticks--;
-        if ((s16)anim->phase_ticks > 0) {
+        if (anim->phase_ticks > 0) {
             break;
         }
         owner = anim->owner;
@@ -172,10 +168,10 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
     case 17: {
         rise_ticks = anim->phase_ticks;
         if (rise_ticks != 0) {
-            position->z.w.i = (u16) position->z.w.i + ((s32) (-0x400 - position->z.w.i) / rise_ticks);
+            position->z.w.i += (-0x400 - position->z.w.i) / rise_ticks;
         }
         anim->phase_ticks--;
-        if ((s16)anim->phase_ticks > 0) {
+        if (anim->phase_ticks > 0) {
             break;
         }
         owner = anim->owner;
@@ -185,7 +181,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         return;
     }
     }
-    if (anim->owner->flags14 & 0x100000) {
+    if (anim->owner->flags14 & ACTOR_MOTION_HELD) {
         anim->owner_position->x.w.i = position->x.w.i;
         anim->owner_position->y.w.i = position->y.w.i;
         anim->owner_position->z.w.i = position->z.w.i;

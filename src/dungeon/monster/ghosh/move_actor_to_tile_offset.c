@@ -5,6 +5,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
 
 /* Reposition the current object using an indexed offset from the reference coordinates. */
 void move_actor_to_tile_offset(s32 offset_index) {
@@ -23,14 +24,14 @@ void move_actor_to_tile_offset(s32 offset_index) {
 
     state = ghosh_actor_node;
     object = state->sprite;
-    old_tile_mask = 0x3000;
+    old_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     status = NODE_BODY(state);
     position = state->position;
     object->flags &= ~SPRITE_HIDDEN;
     x = object->tile_x;
     y = object->tile_y;
     if (status->flags1C & ACTOR_PLAYER_SIDE) {
-        old_tile_mask = 0x300;
+        old_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(x, y, old_tile_mask);
     origin = &reference_tile_object;
@@ -42,8 +43,8 @@ void move_actor_to_tile_offset(s32 offset_index) {
     x = object->tile_x;
     updated_y = object->tile_y;
     if (status_flags & ACTOR_PLAYER_SIDE) {
-        cycle_map_cell_flags(x, updated_y, 0x300);
+        cycle_map_cell_flags(x, updated_y, TILE_PLAYER_SIDE_COUNT_MASK);
     } else {
-        cycle_map_cell_flags(x, updated_y, 0x3000);
+        cycle_map_cell_flags(x, updated_y, TILE_OTHER_SIDE_COUNT_MASK);
     }
 }

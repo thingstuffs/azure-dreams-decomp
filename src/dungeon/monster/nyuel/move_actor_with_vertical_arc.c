@@ -7,7 +7,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -17,6 +16,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/nyuel_frames.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Moves the actor to its tile with a vertical arc and completes the timed action. */
@@ -36,8 +36,8 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             break;
         }
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 6;
         body->action_work.height = 0;
         body->action_phase++;
@@ -50,11 +50,11 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
             x_delta = sprite->tile_x;
             axis_pos = motion->x.w.i;
             x_delta <<= 6;
-            axis_pos -= 0x20;
+            axis_pos -= TILE_SIZE / 2;
             x_delta -= axis_pos;
             x_delta <<= 16;
             motion->velocity_x.v = x_delta / move_ticks;
-            axis_pos = motion->y.w.i - 0x20;
+            axis_pos = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - axis_pos) << 16) /
                 body->action_count;
@@ -65,7 +65,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
         next_move_ticks = --body->action_count;
         if (next_move_ticks < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -73,7 +73,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
                         /* fall through */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = nyuel_frame_set_2;
@@ -89,7 +89,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
         break;
     }
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 3);

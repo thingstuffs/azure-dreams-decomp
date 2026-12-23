@@ -19,7 +19,7 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators)
     DR_MODE *draw_mode_prim;
     ObjectNodeHeader *next_link;
     s16 first_depth;
-    s32 avg_depth;
+    s16 avg_depth;
 
     town_state = &g_game_work;
     second_coord = &coords[1];
@@ -36,14 +36,14 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators)
             avg_depth = (first_depth + RotTransPers(&indicators->second_x, &line_prim->second_xy,
                                              &coords[0], second_coord)) >> 1;
             if ((u16)avg_depth < 0x1E0U) {
-                addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)avg_depth], line_prim);
+                addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], line_prim);
 
                 render_state = town_state->draw_buffer;
                 draw_mode_prim = render_state->packetCursor;
                 render_state->packetCursor = draw_mode_prim + 1;
                 SetDrawMode(draw_mode_prim, 0, 0,
                     GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
-                addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)avg_depth], draw_mode_prim);
+                addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], draw_mode_prim);
             }
         }
 

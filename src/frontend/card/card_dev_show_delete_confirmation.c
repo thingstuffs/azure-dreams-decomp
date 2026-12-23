@@ -3,7 +3,7 @@
 #include "frontend/card/message.h"
 #include "frontend/card.h"
 
-/* Forward the context and value with fixed arguments 0x12 and 1. */
+/* Open question 18 for the owner; the answer goes to result_slot. */
 void card_dev_show_delete_confirmation(struct ObjectNodeHeader *owner, s32 *result_slot) {
     init_card_message_object(owner, 0x12, 1, result_slot);
 }

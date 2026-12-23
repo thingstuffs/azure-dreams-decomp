@@ -42,11 +42,11 @@ void *create_linked_effect_segments(ObjectPosition *position) {
         segment_state = NODE_BODY(segment);
         if (segment != NULL) {
             coords = segment->position;
-            segment->update_callback = &D_80024728;
-            x = (u16) position->x.w.i;
+            segment->update_callback = update_following_color_blend_effect;
+            x = position->x.w.i;
             coords->x.w.i = x;
             coords->velocity_x.w.i = x;
-            y = (u16) position->y.w.i;
+            y = position->y.w.i;
             coords->y.w.i = y;
             coords->velocity_y.w.i = y;
             z = position->z.w.i;
@@ -54,14 +54,14 @@ void *create_linked_effect_segments(ObjectPosition *position) {
             coords->velocity_z.w.i = z;
             render_state = segment->sprite;
             render_state->source = &linked_effect_segment_sprite_commands;
-            render_state->scale_x = render_state->scale_y = 0x800;
+            render_state->scale_x = render_state->scale_y = ONE / 2;
             segment_state->steps = 0x10;
             if (segment_index == 0) {
                 segment_state->target_x = coords->x.w.i + (rcos(angle) >> 5);
                 segment_state->target_y = coords->y.w.i + (rsin(angle) >> 5);
                 segment_state->target_z = coords->z.w.i - 0x40;
                 compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->target_x,
-                    (s32) segment_state->target_y, (s32) segment_state->target_z, segment_state->angles);
+                    segment_state->target_y, segment_state->target_z, &segment_state->rotation.vx);
                 setup_params.words[0] = 0x01200340;
                 setup_params.words[1] = 0x200020;
                 draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params.rect, 1, 0);

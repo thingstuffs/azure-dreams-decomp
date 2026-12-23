@@ -50,19 +50,19 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     case 1:
         message = append_entity_display_text(actor, message);
         message = expand_text_control_codes(feed_small_mp_gain_text, message);
-        meter += 0x300;
+        meter += MP_POINTS(3);
         break;
     case 2:
         message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(actor, message));
         if ((item != 0) && (item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
-            meter += 0xA00;
+            meter += MP_POINTS(10);
         } else {
-            meter += 0x3200;
+            meter += MP_POINTS(50);
         }
         break;
     case 3:
         message = expand_text_control_codes(feed_large_mp_gain_text, append_entity_display_text(actor, message));
-        meter += 0x6400;
+        meter += MP_POINTS(100);
         break;
     }
 
@@ -83,7 +83,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     if (meter > 0x10000) {
         meter = 0xFFFF;
     }
-    *(u16 *)&actor->mp_fraction = (u16)meter;
+    *(u16 *)&actor->mp_fraction = meter;
     if (actor->mp != 0) {
         actor->flags1C &= ~ACTOR_MP_EMPTY;
     }

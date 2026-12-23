@@ -27,7 +27,7 @@ void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition 
     next_velocity_y += next_velocity_y >> 5;
     motion_data->velocity_y.v = next_velocity_y;
     object->remaining_ticks--;
-    if ((s16)object->remaining_ticks <= 0) {
+    if (object->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(object);
         return;
     }

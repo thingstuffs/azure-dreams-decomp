@@ -10,7 +10,7 @@
 
 /* Runs two card checks and processes five object entries; installs menu and message callbacks on failure. */
 void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
-    CardDevSaveWork *save = (CardDevSaveWork *)0x80010000;
+    CardDevSaveWork *save = CARD_DEV_SAVE_WORK;
     s32 index;
     s32 *selected;
     ObjectNodeHeader *node_header;
@@ -19,7 +19,7 @@ void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
         save->words[0] = 0;
         selected = &menu->entry_index;
         if (process_entry_with_table_value(*selected, save) != 0) {
-            card_dev_no_op_save(0x80010000);
+            card_dev_no_op_save(CARD_DEV_SAVE_WORK);
             card_dev_cache_slot_summary();
             for (index = 0; index < 5; index++) {
                 card_dev_refresh_slot_window_display(menu->windows[index]);

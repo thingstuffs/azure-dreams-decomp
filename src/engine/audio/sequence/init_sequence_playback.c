@@ -67,13 +67,13 @@ s32 init_sequence_playback(void)
         if (scaled_rate >= 0x100) {
             slot->tick_step = 0xFF;
         }
-        switch ((u32)audio_sequence_timing_division) {
+        switch (audio_sequence_timing_division) {
         case 0x18:
         case 0x3C:
-            slot->tick_step = (u32)slot->tick_step >> 1;
+            slot->tick_step >>= 1;
             break;
         case 0x1E:
-            slot->tick_step = (u32)slot->tick_step >> 2;
+            slot->tick_step >>= 2;
             break;
         }
         read_sequence_byte(slot);
@@ -86,7 +86,7 @@ s32 init_sequence_playback(void)
         audio_sequence_stream_limit = header->stream_limit;
         break;
     }
-    if ((u32)audio_sequence_timing_division >= 0x60) {
+    if (audio_sequence_timing_division >= 0x60) {
         audio_sequence_timing_word = audio_sequence_timing_division;
     } else {
         audio_sequence_timing_word = 0;

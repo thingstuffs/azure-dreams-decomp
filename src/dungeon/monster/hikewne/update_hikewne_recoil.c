@@ -5,10 +5,11 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 
@@ -23,9 +24,9 @@ void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
-            -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
+            -dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
+            -dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 15;
         body->action_phase++;
 
         if (entity->hp == 0) {
@@ -75,18 +76,18 @@ void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
             tile_coord = sprite->tile_x << 6;
             offset_coord = motion->x.w.i;
-            offset_coord -= 0x20;
+            offset_coord -= TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
             offset_coord = motion->y.w.i;
-            offset_coord -= 0x20;
+            offset_coord -= TILE_SIZE / 2;
             tile_coord = sprite->tile_y << 6;
             motion->velocity_y.v =
                 ((tile_coord - offset_coord) << 15) / body->action_timer;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -94,9 +95,9 @@ void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
 
-        x_speed_or_entity = ((s32)g_dungeon_status.pending_display_owner);
+        x_speed_or_entity = (s32)g_dungeon_status.pending_display_owner;
         if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = x_speed_or_entity & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = update_hikewne_actor_behavior;
         return;

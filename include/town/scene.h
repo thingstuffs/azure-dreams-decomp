@@ -120,7 +120,7 @@ struct ObjectNodeHeader;
 typedef struct SlotMachineBody {
     /* 0x00 */ SceneCollider scene; /* handed to the scene initializer */
     /* 0x18 */ u8 pad_18[0x30];
-    /* 0x48 */ void *mode_data;
+    /* 0x48 */ const u8 *interaction_script;
     /* 0x4C */ struct ObjectNodeHeader *reels[3]; /* the three reel nodes (bodies SlotReelBody), by reel index */
     /* 0x58 */ s32 payout; /* winnings of the last spin: the sum over the winning lines of payout table x 1000 x bet */
     /* 0x5C */ s16 state; /* 0 reset, 1 waiting until the coin total reaches 1000 and the player is in place,
@@ -139,10 +139,10 @@ typedef struct SlotGaugeBody {
     /* 0x04 */ s16 state; /* 0 waiting for the machine's reel start, 1 turning, 2 turning back */
     /* 0x06 */ s16 ticks; /* decremented every update; set to 10 when turning starts, state 1 ends at zero */
     /* 0x08 */ u8 mode_record[0x48]; /* passed to the scene initializer */
-    /* 0x50 */ u8 *mode_data;
+    /* 0x50 */ const u8 *interaction_script;
 } SlotGaugeBody;
 
-/* Body of a reel node (created by create_town_hud with the reel callback D_8052D4B8). */
+/* Body of a reel node (created by create_town_hud with the reel callback step_tile_column_animation). */
 typedef struct SlotReelBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state; /* the machine sets 2 to spin and 4 to stop; it waits for 3 before stopping the next */
@@ -153,14 +153,14 @@ typedef struct SlotReelBody {
     /* 0x0E */ s16 angle; /* a wrap at 32 advances the symbol */
 } SlotReelBody;
 
-/* Body of a payout coin node: update_slot_machine allocates one per coin paid, installs D_8052D770 and gives it a
+/* Body of a payout coin node: update_slot_machine allocates one per coin paid, installs step_falling_town_object and gives it a
  * falling scene-node record. */
 typedef struct SlotPayoutBody {
     /* 0x00 */ SlotMachineBody *machine;
-    /* 0x04 */ u16 state; /* the falling coin update advances this through its bounce and collection states */
-    /* 0x06 */ u16 timer;
+    /* 0x04 */ s16 state; /* the falling coin update advances this through its bounce and collection states */
+    /* 0x06 */ s16 timer;
     /* 0x08 */ u8 mode_record[0x48]; /* scene-node record handed to func_8023FA58 */
-    /* 0x50 */ u8 *mode_data; /* D_80526704, as on the machine */
+    /* 0x50 */ const u8 *interaction_script;
     /* 0x54 */ s16 place; /* 2 hundreds, 1 tens, 0 ones: the digit this coin takes off */
 } SlotPayoutBody;
 
@@ -225,7 +225,7 @@ void process_flagged_goods_entries(void);
 struct SignedPair16;
 s32 blend_point_2s_by_signed_weight(struct SignedPair16 *base_point, struct SignedPair16 *other_point,
                                     s32 blend_weight, s32 other_weight, struct SignedPair16 *result_point);
-void fetch_scene_position_xy(struct SignedPair16 *output, s32 handler_arg);
+void fetch_scene_position_xy(s16 *xy, s32 handler_arg);
 
 
 struct UnsignedPair16;
@@ -236,7 +236,7 @@ struct SceneCollider;
 struct CollisionBounds;
 void init_scene_node_mode_3(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void copy_town_record_pair_fields(TownSpawnEntry *dest, const struct UnsignedPair16 *src);
-void copy_words(s32 *dst, s32 *src, s32 count);
+void copy_words(void *dst, void *src, s32 count);
 s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0);
 u8 *get_special_data_by_id(s32 id);
 s32 has_matching_entry_result(s32 first_value, s32 second_value);
@@ -262,7 +262,7 @@ void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
 void init_scene_node_mode_4(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void set_dispatch_mode_two(s32 state_input);
-s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
+s32 find_eligible_entry(struct TownObjectSet *set);
 s32 get_linked_record_value(void);
 s32 get_min_surface_probe_capped(ObjectPosition *motion, struct TownVec **out_detail);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
@@ -332,7 +332,8 @@ s32 apply_entry_set_mascot2(SquareSceneEntry *entry, s32 entry_index);
 
 void set_speech_balloon_preset_c(void);
 
-extern s32 *slot_31_first_source_table[];
+/* Tables of scene slots 31, 59 and 82; slot 59 has tables of its own in another routine. */
+extern void **slot_31_first_source_table[];
 
 extern PersonDescriptor slot_31_second_source_table[];
 
@@ -411,9 +412,8 @@ void func_8001DCD4(s32);
 
 /* Linked copy of run_preliminary_callback_count_ten. */
 s32 func_8001822C(struct TownObjectSet *, s32);
-s32 *D_80017530(void);
-s32 *D_80017598(void);
-s32 *D_800175A4(void);
+struct TownObjectSet *get_data_pointer_16400(void);
+struct TownObjectSet *get_data_pointer_16_a_0_c(void);
 
 /* Choice predicates of TownSceneChoice.predicate (include/town/scene/object.h), installed by scene data and
  * called by find_first_eligible_entry; each returns zero to select the choice. */

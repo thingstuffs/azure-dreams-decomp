@@ -19,7 +19,7 @@ void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused
         actor->flags14 &= ~ACTOR_ATTACK_DODGED;
         return;
     }
-    player->actor.action_id = PLAYER_STATE_TURN_AND_HOP;
+    player->actor.action_id = PLAYER_STATE_DODGE;
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count++;

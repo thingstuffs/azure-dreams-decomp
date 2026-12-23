@@ -29,11 +29,11 @@ void create_encounter_actor_object(void) {
         position_storage = object->position;
         position = position_storage;
         render_state->flags |= SPRITE_HIDDEN;
-        position->x.w.i = ((u16)view_reference_entity.x.w.i);
-        position->y.w.i = ((u16)view_reference_entity.y.w.i);
-        position->z.w.i = ((u16)view_reference_entity.z.w.i);
-        render_state->scale_x = render_state->scale_y = 0x1000;
-        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
+        position->x.w.i = view_reference_entity.x.w.i;
+        position->y.w.i = view_reference_entity.y.w.i;
+        position->z.w.i = view_reference_entity.z.w.i;
+        render_state->scale_x = render_state->scale_y = ONE;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         encounter_recovery_flag = 0;
     }
 }

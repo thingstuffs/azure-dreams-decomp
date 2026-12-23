@@ -6,7 +6,7 @@
 /* Sibling message files declare these templates through their own local views. */
 
 /* Build the requested node links and copy their common display defaults. */
-void init_card_choice_nodes(CardChoiceOwner *owner, s32 count)
+void init_card_choice_nodes(CardChoiceOwner *choice, s32 count)
 {
     s32 i;
     s32 word0;
@@ -14,16 +14,16 @@ void init_card_choice_nodes(CardChoiceOwner *owner, s32 count)
 
     for (i = 0; i < count; i++) {
         word0 = display_block_defaults.words[0];
-        owner->pointers[i] = &owner->nodes[i];
-        owner->blocks[i].words[0] = word0;
-        owner->blocks[i].words[1] = display_block_defaults.words[1];
-        owner->blocks[i].words[2] = display_block_defaults.words[2];
+        choice->pointers[i] = &choice->nodes[i];
+        choice->blocks[i].words[0] = word0;
+        choice->blocks[i].words[1] = display_block_defaults.words[1];
+        choice->blocks[i].words[2] = display_block_defaults.words[2];
         word3 = display_block_defaults.words[3];
-        owner->nodes[i].block = &owner->blocks[i];
-        owner->nodes[i].vector = &owner->vector;
-        owner->blocks[i].words[3] = word3;
+        choice->nodes[i].block = &choice->blocks[i];
+        choice->nodes[i].vector = &choice->vector;
+        choice->blocks[i].words[3] = word3;
     }
-    owner->vector.unk0 = display_vector_defaults.unk0;
-    owner->vector.unk4 = display_vector_defaults.unk4;
-    owner->vector.unk8 = display_vector_defaults.unk8;
+    choice->vector.unk0 = display_vector_defaults.unk0;
+    choice->vector.unk4 = display_vector_defaults.unk4;
+    choice->vector.unk8 = display_vector_defaults.unk8;
 }

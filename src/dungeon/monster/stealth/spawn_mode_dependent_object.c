@@ -26,7 +26,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select, then finish through the mode branch that either zeroes or arms the actor's 0xA6 state. */
 /* Creates Stealth with frames at stealth_frame_set; a random display variant changes sprite flags and unlinks the
  * node. */
-void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
+void *spawn_stealth_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 mode;
@@ -48,20 +48,20 @@ void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         result->species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
         part0 = object->position;
-        part0->z.w.i = spawn_value;
+        part0->z.w.i = spawn_height;
         part1 = object->sprite;
-        part1->tile_y = variant;
+        part1->tile_y = tile_y;
         actor = body;
         part1->frameTable = stealth_frame_set;
         kind = flags & 3;
-        part1->tile_x = kind_id;
+        part1->tile_x = tile_x;
         if (kind == 1) {
             result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else if (kind >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(flags & ~3) == 0) {
+        } else if ((flags & ~3) == 0) {
             if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     result->flags1C |= ACTOR_ASLEEP;
@@ -81,7 +81,7 @@ void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         } else {
             object_base = NODE_HEADER(actor);
             actor->action_data.halves.high = 1;
-            part1->tpage_abr = 0x60;
+            part1->tpage_abr = BLEND_ADD_QUARTER;
             part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             part1->clut -= 0x80;
             unlink_node(object_base);

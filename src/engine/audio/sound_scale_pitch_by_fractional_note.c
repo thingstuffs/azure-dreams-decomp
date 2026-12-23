@@ -15,7 +15,7 @@ u32 _spu_2pitch(s32 pitch, u32 note_offset)
     u32 pitch_scale;
 
     pitch_scale = 0x103B;
-    pitch_low = (u32)pitch << 12;
+    pitch_low = pitch << 12;
     step = 0;
     whole_steps = note_offset >> 5;
     note_offset &= 0x1F;
@@ -29,7 +29,7 @@ u32 _spu_2pitch(s32 pitch, u32 note_offset)
             pitch_high = pitch * pitch_scale;
         } while (step < (s32)whole_steps);
     }
-    return (u32)(pitch_low + (((u32)(pitch_high - pitch_low) >> 5) * note_offset)) >> 12;
+    return (pitch_low + (((u32)(pitch_high - pitch_low) >> 5) * note_offset)) >> 12;
 }
 
 /* Converts a note and fine offset relative to sample tuning into an SPU pitch, capped at 0x3FFF. */
@@ -52,8 +52,8 @@ u32 _spu_note2pitch(u16 center_note, u16 center_fine, u16 note, u16 fine)
     u32 pitch_scale;
     u32 pitch;
 
-    center_tuning = ((s32)center_note << 7) + center_fine;
-    pitch_value = (((s32)note << 7) + fine) - center_tuning;
+    center_tuning = (center_note << 7) + center_fine;
+    pitch_value = ((note << 7) + fine) - center_tuning;
     note_distance = pitch_value;
     if (pitch_value < 0) {
         note_distance = -pitch_value;
@@ -69,12 +69,12 @@ u32 _spu_note2pitch(u16 center_note, u16 center_fine, u16 note, u16 fine)
         }
         base_pitch = 0x1000 >> octaves;
     }
-    pitch_value = (s32)((u32)base_pitch & 0xFFFF);
+    pitch_value = base_pitch & 0xFFFF;
     pitch_scale = 0x103B;
-    lower_pitch = (s32)((u32)pitch_value << 12);
+    lower_pitch = pitch_value << 12;
     fine_offset = abs(octave_offset);
     pitch_steps = (u32)fine_offset >> 5;
-    step_fraction = (u32)fine_offset & 0x1F;
+    step_fraction = fine_offset & 0x1F;
     upper_pitch = pitch_value * pitch_scale;
     step_index = 0;
     if (pitch_steps != 0) {
@@ -86,7 +86,7 @@ u32 _spu_note2pitch(u16 center_note, u16 center_fine, u16 note, u16 fine)
             upper_pitch = pitch_value * pitch_scale;
         } while (step_index < (s32)pitch_steps);
     }
-    pitch = (u32)(lower_pitch + (((u32)(upper_pitch - lower_pitch) >> 5) * step_fraction)) >> 12;
+    pitch = (lower_pitch + (((u32)(upper_pitch - lower_pitch) >> 5) * step_fraction)) >> 12;
     if (pitch >= 0x4000) {
         pitch = 0x3FFF;
     }
@@ -119,7 +119,7 @@ u32 _spu_pitch2note(u16 center_note, u16 center_fine, u16 pitch)
     s32 note;
     s32 fine;
 
-    inverted_pitch = (~(s32)pitch) & 0xFFFF;
+    inverted_pitch = (~pitch) & 0xFFFF;
     top_bit = 0;
     for (scan_index = 15; scan_index >= 0; scan_index--) {
         if (((inverted_pitch >> scan_index) & 1) == 0) {
@@ -131,10 +131,10 @@ u32 _spu_pitch2note(u16 center_note, u16 center_fine, u16 pitch)
     octave_pitch = 1 << top_bit;
     scale = 0x1000;
     for (scan_index = 0; scan_index < 0x30; scan_index++) {
-        row_base = (u32)octave_pitch * scale;
+        row_base = octave_pitch * scale;
         scale *= 0x103B;
         scale >>= 12;
-        row_end = (u32)octave_pitch * scale;
+        row_end = octave_pitch * scale;
         pitch_step = (row_end - row_base) >> 5;
         slot = 0;
         row_index = scan_index * 32;
@@ -145,8 +145,8 @@ u32 _spu_pitch2note(u16 center_note, u16 center_fine, u16 pitch)
             upper_fixed = row_base + upper_offset;
             lower_pitch = lower_fixed >> 12;
             upper_pitch = upper_fixed >> 12;
-            if ((u32)pitch >= lower_pitch) {
-                if ((u32)pitch < upper_pitch) {
+            if (pitch >= lower_pitch) {
+                if (pitch < upper_pitch) {
                     pitch_index = row_index + slot;
                     goto done;
                 }
@@ -159,7 +159,7 @@ u32 _spu_pitch2note(u16 center_note, u16 center_fine, u16 pitch)
 done:
     note_offset = pitch_index / 128;
     fine_offset = pitch_index - note_offset * 128;
-    note = (s32)center_note + note_offset + octave * 12;
-    fine = (s32)center_fine + fine_offset;
-    return (u32)((note << 8) | fine);
+    note = center_note + note_offset + octave * 12;
+    fine = center_fine + fine_offset;
+    return (note << 8) | fine;
 }

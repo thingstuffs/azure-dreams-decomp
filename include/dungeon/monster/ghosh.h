@@ -33,7 +33,7 @@ typedef struct ConditionalSourceEffectBody {
     s16 settle_started;
     u8 pad_16[0x2];
     s16 direction;
-    u16 phase_timer;
+    s16 phase_timer;
     u8 pad_1C[0x8];
     void *owner;
     u8 pad_28[0x1C];
@@ -105,12 +105,10 @@ void brighten_scene_tint(GhoshBrightenBody *effect);
 struct GhoshFadeMessageBody;
 void fade_scene_for_message(struct GhoshFadeMessageBody *effect);
 void select_boss_direction_frame(void *record_data);
-struct S_8016E528_2;
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* begin_ghosh_front_attack.c and its imports. */
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 void install_boss_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *flag_owner);
 
 void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -125,7 +123,7 @@ void clear_actor_action_markers(ActorRecord *actor);
 void update_boss_timed_animation(struct ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, struct ActorRecord *actor);
 
 void create_fade_message_effect(void);
-void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a);
+void *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
 void create_sprite_above_boss(void);
 void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z);
 struct GhoshTrailEmitterBody;
@@ -135,7 +133,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *positio
 
 void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action);
+s16 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action);
 
 void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
@@ -186,12 +184,11 @@ extern u8 dungeon_ghosh_fight_banner_message[];
 extern ActorActionHandler ghosh_callbacks[256];
 
 struct GhoshSideSpriteBody;
-void D_8016E300(struct GhoshSideSpriteBody *body, ObjectPosition *position);
-s32 D_8016EEBC(void);
-void D_80171CC0(GhoshTrailFade *fade, ObjectPosition *position);
-void D_80171E60(GhoshTrailFade *fade, ObjectPosition *position);
+s32 start_actor_fade_effect(void);
+struct ObjectPosition;
+void update_receding_scaled_rgb_fade(struct GhoshTrailFade *fade, struct ObjectPosition *position);
 struct GhoshOverheadBurstBody;
-void D_801723D0(struct GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_dual_variant_burst_emitter(struct GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern ActorActionHandler ghosh_action_handlers[];
 
 /* Functions and data declared for other files. */
@@ -199,7 +196,7 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
 void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset);
 
 void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s16 tail_value_in, s16 mode_in);
-s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action);
+s16 update_boss_action_result(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action);
 s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
 void func_801718E4(u8 *effect, s32 *motion);

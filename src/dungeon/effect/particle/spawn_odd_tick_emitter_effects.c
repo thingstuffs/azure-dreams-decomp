@@ -5,10 +5,8 @@
 #include "dungeon/globals.h"
 
 
-void D_8010BF40(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 /* Spawn effects on early odd ticks and retire the emitter when its timer expires. */
-void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 spawn_param_2) {
+void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
     s16 tick;
     ObjectPosition *effect_state;
     EmitterParticleNode *effect;
@@ -18,7 +16,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
     if ((tick < 0x17) && (tick & 1)) {
         effect = func_7003CF18(0x212);
         if (effect != NULL) {
-            func_7010C274(effect, emitter, origin, spawn_param_2);
+            func_7010C274(effect, emitter, origin, sprite);
             effect->body.remaining_ticks = 0x1E;
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = D_8010BF40;
@@ -34,7 +32,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
         }
     }
     emitter->lifetime--;
-    if ((s16)emitter->lifetime <= 0) {
+    if (emitter->lifetime <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 next_count;
 

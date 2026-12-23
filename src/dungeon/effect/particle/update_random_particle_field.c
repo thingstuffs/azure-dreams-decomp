@@ -5,6 +5,7 @@
 #include "dungeon/effect/particle/update_random_particle_field.h"
 #include "shared/object_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/object.h"
@@ -12,7 +13,7 @@
 #include "dungeon/system.h"
 
 /* Selector bank entry calls the complete native initialization member. */
-void (*const D_80024000)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_random_particle_field;
+void (*const random_particle_field_entry_pointer)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_random_particle_field;
 /* Decrements the amounts of flagged entries in the object's two item slots and returns how many changed. */
 s32 decrement_flagged_item_parameters(ActorRecord *actor) {
     s32 changed_count;
@@ -76,7 +77,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         *output_data = view_reference_entity;
         self->unk_10 = view_reference_entity.x.w.i;
         self->unk_12 = view_reference_entity.y.w.i;
-        page_value = ((u16)view_reference_entity.z.w.i);
+        page_value = (u16)view_reference_entity.z.w.i;
         self->unk_0C = 0x3C;
         self->spell.phase++;
         self->unk_14 = page_value;
@@ -84,7 +85,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
     }
         /* fallthrough */
     case 1:
-    spawn_index = 0x3C - (s16)self->unk_0C;
+    spawn_index = 0x3C - self->unk_0C;
     if (spawn_index >= 8) {
         spawn_index = 8;
     }
@@ -93,7 +94,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
             particle = allocate_list_node(0x202, &scene_object_list_anchor.next);
             if (particle != NULL) {
                 particle->update_callback = random_particle_update_address;
-                register_node(particle, D_80024740);
+                register_node(particle, draw_gradient_line_chain);
                 search_origin = NODE_BODY(particle);
 
                 rand_quotient = rand();
@@ -104,7 +105,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
                 if (value < 0) {
                     value = 0;
                 }
-                search_origin->tail_x = value;
+                search_origin->tail.vx = value;
                 search_origin->pos_x.w.i = value;
 
                 rand_quotient = rand();
@@ -115,11 +116,11 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
                 if (value < 0) {
                     value = 0;
                 }
-                search_origin->unk_0E = value;
+                search_origin->tail.vy = value;
                 search_origin->pos_y.w.i = value;
 
                 value = self->unk_14 - 0x100;
-                search_origin->tail_z = value;
+                search_origin->tail.vz = value;
                 search_origin->pos_z.w.i = value;
                 search_origin->owner = self;
             }
@@ -127,7 +128,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         } while (spawn_index >= 0);
     }
 
-    if ((s16)self->unk_0C == 0x1E) {
+    if (self->unk_0C == 0x1E) {
         target = primary_actor_record;
         if (target != NULL) {
             ActorRecord *lookup_origin = target;
@@ -142,7 +143,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
     }
 
     self->unk_0C--;
-    if ((s16)self->unk_0C > 0) {
+    if (self->unk_0C > 0) {
         return;
     }
     self->unk_0C = 8;
@@ -151,7 +152,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
 
     case 0xFF:
     self->unk_0C--;
-    if ((s16)self->unk_0C > 0) {
+    if (self->unk_0C > 0) {
         return;
     }
     value = (s16)self->particle_flags;
@@ -171,7 +172,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
 void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect) {
     s32 ticks_left;
     s32 surface_height;
-    u16 final_display_y;
+    s16 final_display_y;
     SpriteFrameState *impact_sprite;
     ObjectNodeHeader *impact_effect;
     FallingParticleImpactBody *impact_body;
@@ -189,11 +190,9 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
 
                         /* fallthrough */
     case 1:
-        effect->pos_x.v = (s32) (effect->pos_x.v
-            + effect->unk_28.v);
-        ticks_left = (s16)effect->unk_48;
-        effect->pos_z.v = (s32) (effect->pos_z.v
-            + effect->unk_30.v);
+        effect->pos_x.v += effect->unk_28.v;
+        ticks_left = effect->unk_48;
+        effect->pos_z.v += effect->unk_30.v;
         if (ticks_left > 0) {
             return;
         }
@@ -201,11 +200,11 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         return;
     case 2:
         effect->pos_x.v += effect->unk_28.v;
-        effect->tail_x += (effect->unk_28.w.i * 3) >> 2;
-        effect->tail_z += (effect->unk_30.w.i * 3) >> 2;
+        effect->tail.vx += (effect->unk_28.w.i * 3) >> 2;
+        effect->tail.vz += (effect->unk_30.w.i * 3) >> 2;
         effect->pos_z.v += effect->unk_30.v;
-        surface_height = sample_terrain_surface_height(effect->pos_x.w.i, effect->pos_y.w.i, -0x400);
-        if (surface_height >= 0x201) {
+        surface_height = sample_terrain_surface_height(effect->pos_x.w.i, effect->pos_y.w.i, TERRAIN_FROM_TOP);
+        if (surface_height > TERRAIN_NO_FLOOR) {
             if (effect->pos_z.w.i > 0) {
                 effect->unk_4C = 0xFF;
                 return;
@@ -219,14 +218,14 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         if (impact_effect != 0) {
             SpriteSourceEntry *animation;
 
-            impact_effect->update_callback = D_80024928;
+            impact_effect->update_callback = randomize_color;
             impact_body = NODE_BODY(impact_effect);
             impact_body->owner = effect->owner;
             register_node(impact_effect, project_sprite_chain);
             impact_sprite = impact_effect->sprite;
-            impact_effect->position->x.v = (s32) effect->pos_x.v;
-            impact_effect->position->y.v = (s32) effect->pos_y.v;
-            impact_effect->position->z.v = (s32) effect->pos_z.v;
+            impact_effect->position->x.v = effect->pos_x.v;
+            impact_effect->position->y.v = effect->pos_y.v;
+            impact_effect->position->z.v = effect->pos_z.v;
             impact_sprite->scale_x = impact_sprite->scale_y = 0x500;
             impact_sprite->flags = impact_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
@@ -243,12 +242,11 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         effect->unk_4C++;
         return;
     case 3:
-        effect->tail_x = (effect->tail_x
-            + ((s32) (effect->unk_28.w.i * 3) >> 2));
-        final_display_y = effect->tail_z + ((s32) (effect->unk_30.w.i * 3) >> 2);
-        effect->tail_z = final_display_y;
-        if (effect->pos_z.w.i < (s16) final_display_y) {
-            effect->tail_z = effect->pos_z.w.i;
+        effect->tail.vx += (effect->unk_28.w.i * 3) >> 2;
+        final_display_y = effect->tail.vz + ((effect->unk_30.w.i * 3) >> 2);
+        effect->tail.vz = final_display_y;
+        if (effect->pos_z.w.i < final_display_y) {
+            effect->tail.vz = effect->pos_z.w.i;
             effect->unk_4C = 0xFF;
         }
         return;

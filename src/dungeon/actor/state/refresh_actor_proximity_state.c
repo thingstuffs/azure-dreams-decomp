@@ -8,6 +8,7 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/item.h"
+#include "dungeon/actor/awareness.h"
 
 
 /* Updates the default or linked state and dispatches action (3, 6). */
@@ -19,9 +20,9 @@ void refresh_actor_proximity_state(ActorRecord *actor) {
         update_all_actor_proximity_flags(3, 6);
         return;
     } else {
-        SpriteFrameState *state = ((ObjectNodeHeader *)actor)[-1].sprite;
+        SpriteFrameState *state = NODE_HEADER(actor)->sprite;
 
         state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
-        update_actor_proximity_flag(state, actor, 3, 6, &actor->route_room);
+        update_actor_proximity_flag(state, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &actor->route_room);
     }
 }

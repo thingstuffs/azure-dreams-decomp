@@ -16,7 +16,7 @@
 #include "dungeon/monster/nyuel.h"
 
 
-extern s32 get_tile_chebyshev_distance(void *, void *);
+extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -57,14 +57,14 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
-                entity->flags1C = cleared_flags & ~0x200;
+                entity->flags1C = cleared_flags & ~ACTOR_ASLEEP;
                 body->action_callback.handler = nyuel_action_resume_address;
                 return;
             }
         } else {
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (entity->hp_delta != 0) {
@@ -73,7 +73,7 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
                 }
             }
             if (entity->mp == 0) {
-                if (g_dungeon_status.flags & 0x2008) {
+                if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, position, sprite, entity);
@@ -114,7 +114,7 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
                 s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
-                    ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(entity, STATUS_SLEEP);
                     }
@@ -127,9 +127,9 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
-                entity->flags1C = cleared_flags & ~0x200;
+                entity->flags1C = cleared_flags & ~ACTOR_ASLEEP;
                 body->action_callback.handler = nyuel_action_resume_address;
                 return;
             }
@@ -144,14 +144,14 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
         shade = sprite->color.c.b + 0xC;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         cleared_flags_2 = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
-        entity->flags1C = cleared_flags_2 & ~0x200;
+        entity->flags1C = cleared_flags_2 & ~ACTOR_ASLEEP;
         body->action_callback.handler = nyuel_action_resume_address;
 
         return;

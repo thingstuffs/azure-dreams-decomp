@@ -118,7 +118,7 @@
     },
     {
       "row": "town/func_80091B34",
-      "tu": "src/town/system/apply_bound_adjustments.c",
+      "tu": "src/town/system/context_boundary_adjustment.c",
       "home": "town/func_80091B34",
       "foff": "0x11b34",
       "vma": "0x8008f294",
@@ -1286,7 +1286,7 @@
     {
       "row": "town/func_800B2AB4",
       "home": "town/func_800B2AB4",
-      "tu": "src/town/system/create_item_menu_child_object.c",
+      "tu": "src/town/system/actor_display_resource.c",
       "foff": "0x00032AB4",
       "vma": "0x800B0214",
       "size": 192

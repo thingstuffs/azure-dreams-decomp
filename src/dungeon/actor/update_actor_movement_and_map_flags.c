@@ -18,6 +18,8 @@
 #include "shared/actor_status_flags.h"
 #include "shared/pad_state.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/tile.h"
+#include "shared/action_log_codes.h"
 
 /* Moves the actor and updates its animation, movement state, and map flags. */
 void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -33,28 +35,28 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
     globals = &g_game_work;
     clear_pending_action_event();
     move_result = classify_adjacent_tile_height(actor->facing, position, sprite, actor->ground_height, 0x20);
-    movement_kind = (s16)move_result;
+    movement_kind = move_result;
     if (movement_kind > 0) {
         s16 step_index;
         s16 move_kind;
 
         player->actor.action_phase = 0;
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         step_index = (actor->facing >> 8) & 0xE;
         sprite->tile_x = sprite->tile_x + dir_step_x[step_index >> 1];
         sprite->tile_y = sprite->tile_y + dir_step_y[step_index >> 1];
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
+        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         move_state = &g_dungeon_status;
-        move_state->flags |= 8;
+        move_state->flags |= TURN_PLAYER_STEP;
         player->actor.action_callback.handler = 0;
 
         if (movement_kind != 4) {
-            if (GAME_STATE->log.head.flags & 2) {
+            if (GAME_STATE->log.head.flags & LOG_RESTORE) {
                 void **anim_entry;
 
-                move_state->flags |= 0x80;
+                move_state->flags |= TURN_FAST;
                 anim_table = actor_default_frames;
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
@@ -65,7 +67,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             } else if ((globals->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
                 void **alternate_anim;
 
-                move_state->flags |= 0x80;
+                move_state->flags |= TURN_FAST;
                 alternate_anim = actor_default_frames;
                 sprite->frameTable = alternate_anim;
                 direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
@@ -77,11 +79,11 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
         }
 
         updated_state = &g_dungeon_status;
-        move_kind = (s16)move_result;
-        if ((updated_state->flags & 0x80) || move_kind == 1) {
+        move_kind = move_result;
+        if ((updated_state->flags & TURN_FAST) || move_kind == 1) {
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
-            if (!(updated_state->flags & 0x80)) {
+            if (!(updated_state->flags & TURN_FAST)) {
                 sprite->frameTable = actor_default_frames;
                 direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
                 select_record_entry_and_value(sprite, actor_default_frames[direction & 7], 0);
@@ -91,7 +93,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             }
             updated_state->movement_frames_left = 8;
         } else {
-            player->actor.action_state_flags |= 0xC;
+            player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
             sprite->frameTable = actor_default_frames + 8;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_record_entry_and_value(sprite, (actor_default_frames + 8)[direction & 7], 0);
@@ -105,10 +107,10 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             player->actor.action_id = PLAYER_STATE_FROG_HOP_TO_TILE;
             player->actor.action_timer = 2;
             actor->flags1C |= ACTOR_REFRESH_GROUND;
-            append_packed_action_record(actor, 8, 0, 0);
+            append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);
             return;
         }
-        append_packed_action_record(actor, 8, 0, 0);
+        append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);
     } else {
         void **idle_anim;
 
@@ -122,5 +124,5 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
 
     check_tile_entry_at_adjusted_height(player, position, sprite, actor);
     actor->flags1C |= ACTOR_REFRESH_GROUND;
-    g_dungeon_status.flags |= 0x812;
+    g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
 }

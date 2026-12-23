@@ -12,6 +12,8 @@ struct ObjectPosition;
 #include "dungeon/effect/screen.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
+#include "dungeon/effect/camera_follow.h"
+#include "shared/direction.h"
 
 typedef struct LocalWork {
     ObjectPosition base;
@@ -48,39 +50,27 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         base.z.w.i += motion->attach_offset_z;
     }
 
-    switch ((u32)motion->phase) {
+    switch (motion->phase) {
     case 0:
     {
         ActorRecord *actor = motion->owner;
-        ActorRecord *source;
-                s32 base_y;
-        s32 distance_x;
         u32 direction_offset;
-        s16 *direction_table;
-        s32 tile_x;
 
         motion->unk_28.v = motion->unk_2C.v = motion->unk_30.v = 0;
         motion->unk_34 = motion->unk_38 = motion->unk_3C = 0;
         switch (actor->tail.scratch.golem.action.parts.effect_state) {
         case 1:
-            source = motion->source_actor;
-            tile_x = actor->tail.scratch.golem.tile_x;
-            direction_offset = (source->facing >> 9) & 7;
-            direction_table = dir_step_x;
+            direction_offset = FACING_DIRECTION(motion->source_actor->facing);
             motion->unk_28.w.i =
-                (tile_x * 64) +
-                ((direction_table[direction_offset] + 1) * 32);
+                (actor->tail.scratch.golem.tile_x * 64) +
+                ((dir_step_x[direction_offset] + 1) * 32);
             motion->unk_2C.w.i =
                 (motion->owner->tail.scratch.golem.tile_y * 64) +
                 ((dir_step_y[direction_offset] + 1) * 32);
-            distance_x = (u16)base.z.w.i;
-            motion->unk_30.w.i = distance_x;
+            motion->unk_30.w.i = base.z.w.i;
 
-            base_y = base.y.w.i;
             work.offset.distance[0] = abs(motion->unk_28.w.i - base.x.w.i);
-            tile_x = motion->unk_2C.w.i - base_y;
-            tile_x = abs(tile_x);
-            work.offset.distance[1] = tile_x;
+            work.offset.distance[1] = abs(motion->unk_2C.w.i - base.y.w.i);
             motion->travel_steps = work.offset.distance[0];
             if (motion->travel_steps < (s16)work.offset.distance[1]) {
                 motion->travel_steps = work.offset.distance[1];
@@ -96,39 +86,17 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
 
         case 2:
         {
-            ActorRecord *node;
-            s32 axis = 1;
-            s32 x_distance;
-            s32 distance_y;
-            s32 distance_z;
-            s32 origin_x;
-            s32 origin_y;
-            s32 origin_z;
-            s32 height;
-            s32 position_z;
+            ObjectPosition *target_position;
+            s32 axis;
 
-            node = motion->source_actor->target;
-            x_distance = (s32)NODE_HEADER(node)->position;
-            motion->unk_28.v = ((s32 *)x_distance)[0];
-            motion->unk_2C.v = ((s32 *)x_distance)[1];
-            height = entity_height_offsets[motion->source_actor->target->species];
-            position_z = ((s32 *)x_distance)[2];
-            x_distance = motion->unk_28.w.i;
-            motion->unk_30.v = position_z - (height << 15);
+            target_position = NODE_HEADER(motion->source_actor->target)->position;
+            motion->unk_28.v = target_position->x.v;
+            motion->unk_2C.v = target_position->y.v;
+            motion->unk_30.v = target_position->z.v - (entity_height_offsets[motion->source_actor->target->species] << 15);
 
-            origin_x = base.x.w.i;
-            origin_y = base.y.w.i;
-            x_distance -= origin_x;
-            x_distance = abs(x_distance);
-            work.offset.distance[0] = x_distance;
-            distance_y = motion->unk_2C.w.i - origin_y;
-            distance_y = abs(distance_y);
-            work.offset.distance[1] = distance_y;
-            distance_z = motion->unk_30.w.i;
-            origin_z = base.z.w.i;
-            distance_z -= origin_z;
-            distance_z = abs(distance_z);
-            work.offset.distance[2] = distance_z;
+            work.offset.distance[0] = abs(motion->unk_28.w.i - base.x.w.i);
+            work.offset.distance[1] = abs(motion->unk_2C.w.i - base.y.w.i);
+            work.offset.distance[2] = abs(motion->unk_30.w.i - base.z.w.i);
 
             motion->travel_steps = work.offset.distance[0];
             for (axis = 1; axis < 3; axis++) {
@@ -285,7 +253,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     }
 
     if (motion->phase != 0) {
-        select_nearby_target_and_initialize_slot(NODE_HEADER(motion), position, 8, 0x300);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(motion), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
 #undef base
 }

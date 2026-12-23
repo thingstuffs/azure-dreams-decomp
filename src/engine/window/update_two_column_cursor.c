@@ -18,7 +18,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
 
     input_state = &g_game_work;
     cursor = menu->cursor_state[WINDOW_CHOICE_CURSOR];
-    buttons = ((u32)input_state->pressed_buttons);
+    buttons = input_state->pressed_buttons;
     if ((buttons & PAD_RIGHT) ? 1 : (buttons & PAD_LEFT) != 0) {
         next_cursor = cursor + 1;
         if (cursor & 1) {
@@ -26,7 +26,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
         } else if (next_cursor < menu->message->choice_count) {
             cursor = next_cursor;
         }
-        buttons = ((u32)input_state->pressed_buttons);
+        buttons = input_state->pressed_buttons;
     }
 
     if (buttons & PAD_DOWN) {
@@ -58,7 +58,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
         SD_Call(AUDIO_CURSOR_MOVE);
         menu->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
     }
-    if (((u32)input_state->pressed_buttons) & PAD_CROSS) {
+    if (input_state->pressed_buttons & PAD_CROSS) {
         confirm_list_menu_choice(menu, position, sprite);
     }
 }

@@ -6,10 +6,12 @@
 #include "town/player/coordinates.h"
 #include "town/map/variant_data.h"
 #include "town/player.h"
+#include "town/scene/grid_queries.h"
 
 /* Scales a tile target by 64, adds the grid origin and 32, then tests it against the current position. */
 static u32 is_position_near_grid_cell(s32 target_x, s32 target_y)
 {
+    TownBuildingRecord **banks;
     SVECTOR current_rect;
     SVECTOR target_rect;
     s32 coord_offset;
@@ -18,20 +20,17 @@ static u32 is_position_near_grid_cell(s32 target_x, s32 target_y)
     target_x <<= 6;
     target_y <<= 6;
     current_rect.vz = 0;
-    coord_offset = town_scene_root->banks[0][
-        town_scene_root->entry_index].position_entry.origin_x + 0x20;
+    banks = town_scene_root->banks;
+    coord_offset = banks[0][town_scene_root->entry_index].position_entry.origin_x + 0x20;
     target_x += coord_offset;
     target_rect.vx = target_x;
-    coord_offset = town_scene_root->banks[0][
-        town_scene_root->entry_index].position_entry.origin_y + 0x20;
+    banks = town_scene_root->banks;
+    coord_offset = banks[0][town_scene_root->entry_index].position_entry.origin_y + 0x20;
     target_rect.vz = 0;
     target_y += coord_offset;
     target_rect.vy = target_y;
     return points_within_squared_threshold(&current_rect, &target_rect, 0x20);
 }
-
-/* Include the public prototypes after the file-private definition to keep its internal linkage. */
-#include "town/scene/grid_queries.h"
 
 /* Calls is_position_near_grid_cell with 0x10, 7. */
 u32 is_position_near_fixed_grid_cell(void) {

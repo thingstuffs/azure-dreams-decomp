@@ -34,14 +34,22 @@ of a source file.
 | L1 | No decompiler boilerplate or blocking fidelity spelling; pin erasure has been attempted where pins remain. Whole functions emitted as assembly remain blocking. |
 | L2 | Typed access replaces raw `M2C_FIELD`/`FIELD` access. Partial types may retain unknown fields. |
 | L3 | A recorded source refinement is present, and every tail-jump dependency has an acceptable split audit. Unresolved or intra-function pseudo-call boundaries block it. |
-| L4 | Byte-exact in a current make-checked image, in a registered module with a shared header, no pins or tail-jump dependencies, and no source-driven assembler imitation or contradictory compiler-cell fingerprint. Shared declarations and evidence-backed membership are part of the module review. |
+| L4 | Byte-exact in a current make-checked image, in a registered module with a shared header, no pins or tail-jump dependencies, and no source-driven assembler imitation or contradictory compiler-cell fingerprint. The module is a modern grouping, not a claim about an original file. |
 | L5 | No remaining blocking fidelity site, computed goto, inline assembly, `NON_MATCHING` guard or recorded compiler-model dependency. |
 
 A byte-verified real `jal` call with no assembler rewrite can be excluded from
 the tail-jump count when its split audit establishes that fact. A real call to
 a non-returning function is not automatically a pseudo-call. The evaluator also
-distinguishes a source-dependent assembler workaround from an accepted model of
-an unavailable historical compiler. See [FIDELITY.md](FIDELITY.md).
+distinguishes a source-dependent assembler workaround from dependence on a model
+of the toolchain; no row needs either now. The compilers are known: see
+[FIDELITY.md](FIDELITY.md#compiler-and-assembler-evidence).
+
+L4 and L5 are not a measure of readability. Both require a registered module,
+and the modules and source files are a modern grouping: when last counted, 186
+of the 238 source files that hold several functions of one image did not hold
+neighbours. The build links every piece at its known address, so a matching
+image does not test which functions shared an original file. A low L4 figure
+mostly means that few functions have been put into registered modules.
 
 The machine-readable `l4_residue` and `l5_residue` fields explain why a row stops
 at its current level. A matching image alone grants neither L4 nor L5, and

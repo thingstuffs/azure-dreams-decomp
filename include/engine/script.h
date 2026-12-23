@@ -116,7 +116,6 @@ extern ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT];
 extern int script_status[];
 
 struct MessageWindow;
-struct S_80039B84_0;
 
 /* call_script.c */
 void call_script(u8 *script);

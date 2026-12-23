@@ -8,12 +8,13 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/action_log_codes.h"
 
 typedef struct Ent Ent;
 typedef struct Pos Pos;
 
 /* Reset the entity state and initialize the active dungeon actor. */
-s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_state_flags |= 0x2000;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     if (actor->flags1C & ACTOR_CONFUSED) {
@@ -25,9 +26,9 @@ s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, Sprit
     g_dungeon_status.active_actor = actor;
     body->action_data.halves.high = 0;
     process_unflagged_linked_entries_alt(actor->next_actor_header);
-    append_packed_action_record(actor, 0x18, 0, 0);
+    append_packed_action_record(actor, LOG_ACTION_ATTACK, 0, 0);
     if (check_action_available_without_nearby_actor() != 0) {
-        g_dungeon_status.flags |= 0x80;
+        g_dungeon_status.flags |= TURN_FAST;
     }
     return 0;
 }

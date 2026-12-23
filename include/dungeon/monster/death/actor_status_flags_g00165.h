@@ -18,7 +18,6 @@ extern s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);
-extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void func_801743F0(void *, void *, void *, void *);
 void death_action_resume_address(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 #include "dungeon/monster/death_frames.h"

@@ -7,6 +7,7 @@
 #include "dungeon/monster/weadog.h"
 #include "sdk/abs.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -103,7 +104,7 @@ fall:
             if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                 position->z.w.i) != 0 ||
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                  position->z.w.i) >= 0x200) {
+                                  position->z.w.i) >= TERRAIN_NO_FLOOR) {
                 position->x.v -= motion->velocity_x;
                 motion->velocity_x = 0;
                 motion->acceleration_x = 0;

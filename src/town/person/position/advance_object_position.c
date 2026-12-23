@@ -8,7 +8,7 @@
 
 /* Advance the object's position and stop its movement when it exceeds the limit. */
 void advance_object_position(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         motion->velocity_z.v = 0;

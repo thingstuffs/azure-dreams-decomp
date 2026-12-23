@@ -25,7 +25,7 @@ typedef struct IfritStripWork {
     s16 vertex_count;
     s16 rotation_mode;
     u8 pad_44[4];
-    u16 strip_heights[24];
+    s16 strip_heights[24];
     /* UNION: render_linked_textured_strips supplies screen.word as the projection output and reads its two
      * signed coordinates from the same stack member. */
     union {
@@ -35,11 +35,6 @@ typedef struct IfritStripWork {
     s32 scratch;
 } IfritStripWork;
 
-
-typedef struct S_func_80174228_7 {
-    u8 pad_00[0x48];
-    s16 unk_48;
-} S_func_80174228_7;
 
 typedef struct S_func_80174228_8 {
     u8 pad_00[0x58];
@@ -83,30 +78,25 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
     ObjectNodeHeader *next_node;
     s32 render_arg;
     s32 uv_arg;
-    s32 top_y;
-    s32 bottom_y;
+    s16 top_y;
+    s16 bottom_y;
     s32 half_width;
     s32 left_x;
     u32 addr_mask;
     u32 tag_mask;
-    SVECTOR *vertex;
     POLY_FT4 *prim;
     u8 shade;
     u8 tex_height;
     GpuContext *context;
     GpuContext *context2;
-    u16 *profile_dst;
-    S_func_80174228_7 *profile_mirror;
+    s16 *profile_dst;
     s32 brightness;
     s32 shade_bias;
-    s32 profile_raw;
     s32 vertex_depth;
     s32 screen_x;
     u16 bits_x;
     s32 screen_y;
     u16 bits_y;
-    u16 profile_peak;
-    s32 half_height;
     IfritStripEffectBody *item;
     long render_term;
     GameWork *render_state;
@@ -156,17 +146,16 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
         i = 3;
 
         scratch_ptr = &storage.scratch;
-        vertex = vertices + 3;
 
         while (i >= 0) {
-            vertex_depth = RotTransPers(vertex, &storage.screen.word, scratch_ptr, scratch_ptr);
+            vertex_depth = RotTransPers(&vertices[i], &storage.screen.word, scratch_ptr, scratch_ptr);
             prev_depth = depth;
             screen_x = storage.screen.parts.x;
             biased_depth = prev_depth - 8;
             next_depth = biased_depth + vertex_depth;
             extends_right = (s16)max_xy.word < screen_x;
             depth = next_depth;
-            bits_x = (u16)storage.screen.parts.x;
+            bits_x = storage.screen.parts.x;
             if (extends_right) {
                 max_xy.word &= 0xFFFF0000;
                 max_xy.word = bits_x | max_xy.word;
@@ -175,7 +164,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
                 min_xy.word = bits_x | min_xy.word;
             }
             screen_y = storage.screen.parts.y;
-            bits_y = (u16)storage.screen.parts.y;
+            bits_y = storage.screen.parts.y;
             if ((max_xy.word >> 16) < screen_y) {
                 max_xy.word &= 0xFFFF;
                 max_xy.word = max_xy.word | (bits_y << 16);
@@ -184,24 +173,14 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
                 min_xy.word = min_xy.word | (bits_y << 16);
             }
             i--;
-            if (i >= 0) {
-                vertex--;
-            }
         }
 
-        i = 1;
         depth >>= 2;
-        profile_peak = item->profile_peak.w.i;
-        profile_dst = &storage.strip_heights[0xB];
-        *profile_dst = profile_peak;
-        do {
-            profile_mirror = (S_func_80174228_7 *)((0xB - i) * 2 + (unsigned long)&storage);
-            profile_raw = storage.strip_heights[0xC - i];
-            half_height = (profile_raw << 16) >> 17;
-            profile_dst[i] = half_height;
-            i++;
-            profile_mirror->unk_48 = half_height;
-        } while (i < 0xC);
+        profile_dst = &storage.strip_heights[11];
+        *profile_dst = item->profile_peak.w.i;
+        for (i = 1; i < 12; i++) {
+            storage.strip_heights[11 - i] = profile_dst[i] = storage.strip_heights[12 - i] >> 1;
+        }
 
         if ((u32)depth < 0x1E0U) {
             i = 0;
@@ -238,7 +217,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
                 uv_arg = i * storage.texture_width / 23;
                 prim->u0 = prim->u1 = uv_arg;
                 tex_coord = uv_arg;
-                tex_coord += divide_tex(((u16)storage.texture_width));
+                tex_coord += divide_tex(storage.texture_width);
                 prim->v0 = prim->v2 = 0;
                 prim->u2 = prim->u3 = tex_coord;
 

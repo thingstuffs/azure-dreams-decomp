@@ -11,6 +11,8 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/travel.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 
@@ -36,8 +38,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
     case 0:
         action->timer = 0;
         action->spell.phase++;
-        action->direction = ((u16)owner->facing >> 9) & 7;
-        aux_sprite->color.word = 0x00808080;
+        action->direction = FACING_DIRECTION(owner->facing);
+        aux_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case 1:
@@ -58,8 +60,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
             s16 adjusted_z;
             motion->x.w.i += offset.orientation.vx;
             motion->y.w.i += offset.orientation.vy;
-            adjusted_z = (u16)motion->z.w.i;
-            adjusted_z += (u16)offset.orientation.vz;
+            adjusted_z = motion->z.w.i;
+            adjusted_z += offset.orientation.vz;
             motion->z.w.i = adjusted_z;
         } else {
             motion->z.w.i = position_z - 64;
@@ -119,8 +121,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 last_x = path_x;
                 saved_y = path_y;
                 while (index < 8) {
-                    grid_x = (s16)path_x;
-                    grid_y = (s16)path_y;
+                    grid_x = path_x;
+                    grid_y = path_y;
                     if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
                             action->direction << 9) != 0) {
                         break;
@@ -129,11 +131,11 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                     step_x = binding;
                     probe_z = (u16)owner->ground_height;
                     probe_z -= 32;
-                    probe_z = (u32)probe_z << 16;
+                    probe_z <<= 16;
                     probe_z >>= 16;
                     floor_height = sample_terrain_surface_height(tile_center(grid_x + *step_x),
                         tile_center(grid_y + *(&dir_step_y[action->direction])), probe_z);
-                    if (floor_height >= 513 || (s16)(floor_height - owner->ground_height) < -63) {
+                    if (floor_height > TERRAIN_NO_FLOOR || (s16)(floor_height - owner->ground_height) < -63) {
                         break;
                     }
                     index++;

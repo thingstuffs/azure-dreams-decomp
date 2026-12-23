@@ -19,7 +19,7 @@ s16 copy_sound_slot_info(s16 idx, u8 *dst);
 void free_sound_slot(s16 slot_index);
 
 /* init_sound_slot_from_header.c */
-s32 init_sound_slot_from_header(struct VabHdr *header, s16 requested_slot, u32 spu_addr);
+s16 init_sound_slot_from_header(struct VabHdr *header, s16 requested_slot, u32 spu_addr);
 
 /* init_sound_slot.c */
 s32 init_sound_slot(struct VabHdr *sound, s16 requested_slot);

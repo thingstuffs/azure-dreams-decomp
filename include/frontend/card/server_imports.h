@@ -11,7 +11,9 @@
  * addresses.
  * The 0x8003xxxx to 0x8007xxxx entries are not functions of the released SLUS (they fall in the middle of a
  * function or in data): the server was linked against a development build of the executable, so each is
- * declared once here under its address name.
+ * declared once here. In a name such as printf_8007C040 the word is the current function that the same calls
+ * of the released game reach, and the number is its address in that development build, not its address in the
+ * released game. An import whose function is not known has the address of that build alone.
  * foreign-program: main 0x269000-0x275800; town 0x26E000-0x272000
  */
 #include "common.h"
@@ -50,7 +52,11 @@ s32 card_dev_event_error_handler_804009D4(void);
 s32 card_dev_event_timeout_handler_804009E8(void);
 s32 card_dev_event_new_handler_804009FC(void);
 void process_four_referenced_values(void *object);   /* placed fade_four_entries at 0x804033EC */
-struct CardDevFadeRefs;
+/* The devkit server's four referenced fade values (card_dev's fade_four_entries reads them at +0x68C). */
+typedef struct CardDevFadeRefs {
+    u8 unk_000[0x1F0];
+    void **values[4];
+} CardDevFadeRefs;
 void card_dev_fade_four_values(struct CardDevFadeRefs *refs);
 struct CardDevDialogDisplay;
 /* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
@@ -67,21 +73,21 @@ void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct Obje
 /* Imported declarations, one per address. */
 void func_8003830C(s32, void *);
 void *allocate_card_object_8003C480(s32 mode);
-void *func_8003C714(s32, void *, s32);
+void *initialize_scene_object_in_buffer_8003C714(s32, void *, s32);
 void request_scene_dispatch_state_8003D548(s32 state);
 void card_diagnostic_printf_8003FA78(const char *format, ...);
 void begin_card_chooser_exit_transition_8003FD58(s32, s32, s32, s32);
 void func_80040560(void *, void *);
 /* Links the entries in the order of the index table and returns the head display node; every caller stores it
  * in a display node's next link. */
-struct CardDisplayNode *func_80047358(void *entries, void *template_data, s32 entry_count);
+struct CardDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void *template_data, s32 entry_count);
 s32 func_80047938(void *, s32, s32);
-s32 func_80047FD8(void *);
+s32 find_active_list_node_80047FD8(void *);
 s32 func_800484A4(s32, s32 *);
 s16 draw_tinted_node_sprites_scratch_8004DBDC(void);
 struct CardDevMenu4;
 struct CardDevLoadNode;
-/* Its result is stored in the SME frame entry's next link, like the func_80047358 linkers' results. */
+/* Its result is stored in the SME frame entry's next link, like the build_reverse_indexed_chain_80047358 linkers' results. */
 struct CardDisplayNode *dispatch_context_through_four_entry_table(struct CardDevMenuEntry **entries);
 struct CardDevSlotMenu;
 void assert_slot_store_value_and_process_state(struct ObjectNodeHeader *node, s32 selection);
@@ -110,8 +116,8 @@ u16 GetClut_80078640(s32 x, s32 y);
 /* Devkit libc stubs. The string builders still share byte and word buffer views. */
 void exit_8007BEF0(s32 status) __attribute__((noreturn));
 void puts_8007BF18(const char *message);
-void func_8007BF50(char *, const void *);
-void func_8007BF80(char *, const char *);
+void strcat_8007BF50(char *, const void *);
+void strcpy_8007BF80(char *, const char *);
 void bzero_8007BFE0(void *buffer, s32 size);
 s32 printf_8007C040(const char *format, ...);
 /* Devkit BIOS backup initialization and event stubs. */

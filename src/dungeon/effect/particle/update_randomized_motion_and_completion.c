@@ -14,38 +14,15 @@ extern s32 rand();
 /* Updates a position with randomized motion, reduces speed, and flags completion. */
 void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s32 x_step;
-    s32 coord_value;
-    s32 z_random;
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 z_step;
-
-    z = (*(u16 *)((u8 *)position + 0xA));
-    x = (u16)position->x.w.i;
-    y = (u16)position->y.w.i;
     particle_effect_active = 1;
     if (position->z.w.i <
-        sample_terrain_surface_height(x, y, z + 2)) {
-        x_step = ((dir_step_x[state->direction] *
-                   state->brightness) << 9) +
-                  (rand() & 0xFFFF);
-        coord_value = position->x.v + x_step;
-        position->x.v = coord_value;
-        z_step = ((dir_step_y[state->direction] *
-                   state->brightness) << 9) +
-                    (rand(x_step) & 0xFFFF);
-        coord_value = position->y.v + z_step;
-        position->y.v = coord_value;
-        z_random = rand(z_step);
-        z_step = -0x20000;
-        coord_value = position->z.v + z_step;
-        coord_value -= z_random & 0xFFF;
-        position->z.v = coord_value;
+        sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
+        position->x.v += ((dir_step_x[state->direction] * state->brightness) << 9) + (rand() & 0xFFFF);
+        position->y.v += ((dir_step_y[state->direction] * state->brightness) << 9) + (rand() & 0xFFFF);
+        position->z.v += -0x20000 - (rand() & 0xFFF);
     }
     state->brightness -= 8;
-    if (((s16)state->brightness <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+    if (state->brightness <= 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
         NODE_MARK_REMOVE(state);
     }
 }

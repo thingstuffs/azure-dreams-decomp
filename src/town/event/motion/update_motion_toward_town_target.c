@@ -15,7 +15,7 @@ void update_motion_toward_town_target(TownObjectRecord *object, struct MovingCol
     apply_bound_adjustments(collider, motion);
     resolve_collider_overlaps(collider, motion);
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         initialize_object_and_maybe_play_sound(object, collider, motion, sprite);
     }
 }

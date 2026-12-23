@@ -6,6 +6,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
 
 /* Move the entity to a selected offset from the origin and update its cell flags. */
 void move_boss_to_tile_offset(s32 offset_index) {
@@ -26,7 +27,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
 
     offset_table = ghosh_boss_tile_offsets;
     offsets = *offset_table;
-    old_cell_mask = 0x3000;
+    old_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
     entity_state = NODE_BODY(ghosh_boss_node);
     entity = ghosh_boss_node->sprite;
     position = ghosh_boss_node->position;
@@ -34,7 +35,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     old_x = entity->tile_x;
     old_y = entity->tile_y;
     if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
-        old_cell_mask = 0x300;
+        old_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
     origin = &reference_tile_object;
@@ -44,9 +45,9 @@ void move_boss_to_tile_offset(s32 offset_index) {
     set_record_integer_tile_center(position, entity->tile_x, entity->tile_y);
     new_x = entity->tile_x;
     new_y = entity->tile_y;
-    new_cell_mask = 0x3000;
+    new_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
-        new_cell_mask = 0x300;
+        new_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     cycle_map_cell_flags(new_x, new_y, new_cell_mask);
 }

@@ -10,15 +10,14 @@
 #include "town/scene/object.h"
 #include "town/scene.h"
 #include "town/data.h"
-#define AZ_FOREIGN_LOCAL_FUNC_80058F88
-#define AZ_FOREIGN_LOCAL_FUNC_802441A4
+#define AZ_FOREIGN_LOCAL_SD_CALL_80058F88
+#define AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_FUNC_802441A4
-#undef AZ_FOREIGN_LOCAL_FUNC_80058F88
+#undef AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
+#undef AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 
-void func_80058F88();         /* func_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
-void func_802441A4();                        /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
-extern u8 D_80095AA0[];
+void SD_Call_80058F88();         /* SD_Call_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
+void initialize_town_context_action_802441A4();                        /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 typedef struct CollectionLineSpawnData {
     CollectionLineVector points[2];
     s32 colors[2];
@@ -64,7 +63,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
     owner = sequence->owner;
     state = sequence->state;
     position = owner->position;
-    work = &collection_round_work;
+    work = &devkit_player_record;
     actor = NODE_BODY(owner);
     switch (state) {
     case 0:
@@ -76,19 +75,19 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         sequence->saved_y = start_y;
         town_motion_state.velocity_z.v = -0x200000;
         town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = -0x200000;
-        work->animation = (s32) &func_802483B8;
-        work->update = advance_accumulator_reset_lowering_stored;
+        work->action_callback = (s32) &invoke_object_state_callback_802483B8;
+        work->sub_callback = advance_accumulator_reset_lowering_stored;
 
     /* fallthrough */
     case 1:
         work->angle = (work->angle + 0x200) & 0xFFF;
         sequence->timer_or_angle--;
-        if ((s16)sequence->timer_or_angle <= 0) {
+        if (sequence->timer_or_angle <= 0) {
             sequence->timer_or_angle = 0x10;
             sequence->state = 2;
-            town_motion_state.velocity_x.v = (s32) ((0x420 - sequence->saved_x)
+            town_motion_state.velocity_x.v = ((0x420 - sequence->saved_x)
                 << 0x10) / sequence->timer_or_angle;
-            town_motion_state.velocity_y.v = (s32) ((0x460 - sequence->saved_y)
+            town_motion_state.velocity_y.v = ((0x460 - sequence->saved_y)
                 << 0x10) / sequence->timer_or_angle;
             town_motion_state.velocity_z.v = -0xC0000;
         }
@@ -101,7 +100,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             *position_x = 0x420;
         }
         sequence->timer_or_angle--;
-        if ((s16)sequence->timer_or_angle <= 0) {
+        if (sequence->timer_or_angle <= 0) {
             town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = 0;
             sequence->state = 3;
         }
@@ -123,12 +122,12 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         }
         position = &town_motion_state;
         work->angle = (work->angle + 0x200) & 0xFFF;
-        height_or_index = (s16) func_8025E01C(position);
+        height_or_index = func_8025E01C(position);
         if (!(town_motion_state.z.w.i < height_or_index)) {
-            if ((s16)work->angle == 0x800) {
+            if (work->angle == 0x800) {
                 sequence->state = 4;
                 create_initialize_eight_objects_table(sequence);
-                func_80244660(work, position, D_80095AA0);
+                initialize_scene_action_record_80244660(work, position, &devkit_reference_tile_object);
             }
         }
         break;
@@ -141,18 +140,18 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         break;
 
     case 5:
-        angle = (s16)work->angle;
+        angle = work->angle;
         if (angle >= 0x801) {
             work->angle -= 0x200;
         } else if (angle < 0x800) {
             work->angle += 0x200;
         }
-        if ((func_80052374(angle) == 0) && (actor->state == 8)) {
+        if ((service_script_controller_80052374(angle) == 0) && (actor->state == 8)) {
             work->angle = 0x800;
-            func_80244588();
-            func_802445FC((s32) &func_80290318);
+            stop_scene_player_and_defer_action_setup_80244588();
+            apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
             sequence->saved_x = town_motion_state.x.w.i;
-            center_y = (u16) town_motion_state.y.w.i;
+            center_y = town_motion_state.y.w.i;
             sequence->angle = 0;
             sequence->flags &= 0x7FFF;
             sequence->state = 6;
@@ -184,15 +183,15 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         line_params.points[0].z = line_params.points[1].z = 0;
         line_params.points[0].x = sequence->saved_x;
         line_params.points[0].y = sequence->saved_y;
-        orbit_offset = func_8006A3A4(sequence->angle) / 24;
+        orbit_offset = rsin_8006A3A4(sequence->angle) / 24;
         line_params.points[1].x = sequence->saved_x + orbit_offset;
-        cosine = func_8006A470(sequence->angle);
+        cosine = rcos_8006A470(sequence->angle);
         orbit_offset = cosine / 24;
         line_params.colors[0] = line_params.colors[1] = 0x202020;
         line_params.points[1].y = sequence->saved_y - orbit_offset;
         if (actor->state == 9) {
-            func_80244588();
-            func_802445FC((s32) &func_80290318);
+            stop_scene_player_and_defer_action_setup_80244588();
+            apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
             create_object_pair_word(&set_record_global_flags_object, line_params.points, line_params.colors, sequence);
             sequence->timer_or_angle = 0x200;
             sequence->angle_step = 0;
@@ -228,8 +227,8 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             + sequence->angle_step + 0x1000) & 0xFFF);
         draw_rotating_collection_frame(sequence);
         if (actor->state == 0xA) {
-            func_802441A4();
-            work->animation = (s32) &func_80243A38;
+            initialize_town_context_action_802441A4();
+            work->action_callback = (s32) &func_80243A38;
             round_index = sequence->round_index;
             record_params.y = 0xB6;
             record_params.style = 3;
@@ -269,7 +268,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
                     if (round_counts[sequence->round_index] < 7) {
                         sound = 0x702;
                     }
-                    func_80058F88(sound, item, item_flags);
+                    SD_Call_80058F88(sound, item, item_flags);
                 }
             }
         }
@@ -281,7 +280,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
 
     case 9:
         sequence->timer_or_angle--;
-        if ((s16)sequence->timer_or_angle <= 0) {
+        if (sequence->timer_or_angle <= 0) {
             sequence->state = 0xA;
         }
         break;
@@ -290,9 +289,9 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         round_flags = sequence->flags;
         if (round_flags & 2) {
             sequence->flags = round_flags & 0xFFFD;
-            func_802441A4();
+            initialize_town_context_action_802441A4();
             sequence->round_index++;
-            if ((s16)sequence->round_index == 8) {
+            if (sequence->round_index == 8) {
                 sequence->timer_or_angle = 0x1E;
                 sequence->state = 0xFF;
                 break;
@@ -304,7 +303,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
 
     case 0xFF:
         sequence->timer_or_angle--;
-        if ((s16)sequence->timer_or_angle <= 0) {
+        if (sequence->timer_or_angle <= 0) {
             next_state = sequence->state;
             finish_flags = sequence->flags;
             next_state++;

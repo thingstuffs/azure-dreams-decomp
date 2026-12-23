@@ -2,7 +2,6 @@
 #include "common.h"
 #include "frontend/card/menu_defaults.h"
 
-extern s32 D_8002D6A4[1], D_8002D6A8[1];
 /* Links menu entries to their primitive storage and copies the default primitive and shared settings. */
 void initialize_menu_primitive_entries(CardDevSlotDetails *work, s32 count) {
     s32 i;
@@ -16,6 +15,6 @@ void initialize_menu_primitive_entries(CardDevSlotDetails *work, s32 count) {
         work->nodes[i].settings = work->settings;
     }
     work->settings[0] = menu_settings_defaults[0];
-    work->settings[1] = D_8002D6A4[0];
-    work->settings[2] = D_8002D6A8[0];
+    work->settings[1] = menu_settings_defaults[1];
+    work->settings[2] = menu_settings_defaults[2];
 }

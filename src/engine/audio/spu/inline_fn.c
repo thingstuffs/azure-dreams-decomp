@@ -169,7 +169,7 @@ s32 SpuSetReverbModeParam(SpuReverbAttr *attributes)
         SpuClearReverbWorkArea(spu_reverb_mode[0]);
     }
     if (mode_changed) {
-        func_8005D550(0xD1, spu_reverb_start_address, 0);
+        _spu_FsetRXX(0xD1, spu_reverb_start_address, 0);
         if (reverb_enabled) {
             spu_control = spu_registers->control;
             spu_control |= 0x80;

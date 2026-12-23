@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -43,9 +42,9 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         sprite->frame_ticks -= 2;
         direction_offset = (actor->facing >> 8) & 0xE;
         motion->velocity_x.v -=
-            (s32)dir_step_x[direction_offset >> 1] << 16;
+            dir_step_x[direction_offset >> 1] << 16;
         motion->velocity_y.v -=
-            (s32)dir_step_y[direction_offset >> 1] << 16;
+            dir_step_y[direction_offset >> 1] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frameTable = kewne_uncached_ellipse_attack_rise_direction_frames;
             select_sprite_entry(
@@ -58,7 +57,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
     /* fallthrough */
     case 2:
         body->action_work.parts.high += 0x10;
-        if ((s16)body->action_work.parts.high >= 0x31) {
+        if (body->action_work.parts.high >= 0x31) {
             body->action_work.parts.high = 0x30;
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
@@ -86,14 +85,14 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         short *direction_y = dir_step_y;
 
         motion->velocity_x.v +=
-            (s32)direction_x[(actor->facing >> 9) & 7] << 17;
+            direction_x[FACING_DIRECTION(actor->facing)] << 17;
 
         motion->velocity_y.v +=
-            (s32)direction_y[(actor->facing >> 9) & 7] << 17;
+            direction_y[FACING_DIRECTION(actor->facing)] << 17;
 
-        body->action_work.height -= (s32)(body->action_timer) << 17;
+        body->action_work.height -= body->action_timer << 17;
         body->action_timer++;
-        if ((s16)body->action_timer < 9) {
+        if (body->action_timer < 9) {
             return;
         }
 
@@ -105,10 +104,10 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
             0);
 
         motion->velocity_x.v =
-            -direction_x[(actor->facing >> 9) & 7] << 20;
+            -direction_x[FACING_DIRECTION(actor->facing)] << 20;
 
         motion->velocity_y.v =
-            -direction_y[(actor->facing >> 9) & 7] << 20;
+            -direction_y[FACING_DIRECTION(actor->facing)] << 20;
         body->tail.scratch.kewne_uncached.velocity_step_x = motion->velocity_x.v / 6;
         body->tail.scratch.kewne_uncached.velocity_step_y = motion->velocity_y.v / 6;
         body->action_timer = 0;
@@ -125,12 +124,12 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
     /* fallthrough */
     case 5:
         body->action_timer++;
-        if ((s16)body->action_timer < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

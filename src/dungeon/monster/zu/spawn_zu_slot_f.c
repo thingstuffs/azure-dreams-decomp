@@ -25,7 +25,7 @@
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Zu with default frames at zu_frame_set_6, applies spawn flags, and attempts valid tile placement. */
-void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
+void *spawn_zu_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work = 0;
@@ -35,11 +35,11 @@ void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s8 held_a;
-    s8 held_b;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
-    held_a = attr_a;
-    held_b = attr_b;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -48,13 +48,13 @@ void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = attr_c;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = held_b;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = zu_frame_set_6;
-        part_b->tile_x = held_a;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -66,7 +66,7 @@ void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             right = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = left;
             work->flags1C = right;
-        } else if ((s16)(spawn_flags & ~3) == 0) {
+        } else if ((spawn_flags & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {

@@ -9,5 +9,5 @@
 void initialize_timed_object_action(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     initialize_actor_action_with_defaults(object, position, sprite, &timed_object_action_sprite_source[0]);
     sprite->tpage_abr = 0;
-    sprite->flags |= 0x1C;
+    sprite->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 }

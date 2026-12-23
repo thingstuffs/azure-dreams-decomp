@@ -26,7 +26,7 @@ extern u8 tako_shot_count_label[];
 extern u8 tako_shot_count_text_buffer[];
 extern u8 tako_score_text_buffer[];
 extern u8 tako_counter_text_template[];
-extern u8 tako_minigame_child_resource[];
+extern const u8 tako_empty_interaction_script[];
 extern CollisionBounds tako_target_collision_bounds[];
 extern SpriteSourceEntry tako_minigame_sprites[];
 extern u8 tako_target_alternate_sprite_frames[16];

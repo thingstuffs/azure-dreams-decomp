@@ -11,8 +11,8 @@ void move_position_toward_target_and_finish(TownPlayerRecord *motion, ObjectPosi
 
     steps_left = (motion->timer -= 1);
     if (steps_left > 0) {
-        position->x.v += (((s32) motion->move_target_x << 16) - position->x.v) / steps_left;
-        position->y.v += (((s32) motion->move_target_y << 16)
+        position->x.v += ((motion->move_target_x << 16) - position->x.v) / steps_left;
+        position->y.v += ((motion->move_target_y << 16)
             - position->y.v) / (y_steps_left = motion->timer);
         return;
     }

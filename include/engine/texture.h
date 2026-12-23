@@ -23,7 +23,6 @@ struct ItemMenuPart;
 union StorageVector;
 void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *value, s32 count);
 
-struct S_80047738;
 struct S_800485E0_Obj;
 struct SpritePartList;
 
@@ -52,7 +51,7 @@ void mark_sprite_resource_for_purge(s16 lookup_key);
 void mark_sprite_resources_for_purge(void);
 
 /* offset_sprite_part_chains.c */
-void offset_sprite_part_chains(void *data, s32 flagged_x_offset, s32 y_offset, s32 x_offset);
+void offset_sprite_part_chains(void *data, u16 flagged_x_offset, u16 y_offset, u16 x_offset);
 
 /* prepare_uncached_sprite_resource.c */
 SpriteBundle *prepare_uncached_sprite_resource(s16 entity_index);
@@ -77,10 +76,9 @@ s32 retain_sprite_resource_in_cache(s16 slot_id);
 SpriteBundle **load_and_publish_texture_resource_pair(int resource_id);
 void upload_resource_queue_tiles(u32 unused_state);
 void prepare_resource_queue_sprites(void);
-void func_80047E30(void);
 
 /* select_indirect_table_entry.c */
-void select_indirect_table_entry(void *state_data, s16 table_index, s16 entry_index);
+void select_indirect_table_entry(SpriteFrameState *state_data, s16 table_index, s16 entry_index);
 
 /* texture_build_a_byte_two_color_swapped_pattern_blocks_returns_base.c */
 struct RECT;

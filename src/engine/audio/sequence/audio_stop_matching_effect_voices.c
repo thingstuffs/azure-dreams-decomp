@@ -15,7 +15,7 @@ void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
     audio_update_guard = 1;
 
     for (slot_index = 0; slot_index < audio_voice_count; slot_index++) {
-        if (audio_voice_records[slot_index].active != 0 && (u16)audio_voice_records[slot_index].channel >= 0x10 &&
+        if (audio_voice_records[slot_index].active != 0 && audio_voice_records[slot_index].channel >= 0x10 &&
             audio_voice_records[slot_index].note == (packed_channel >> 8) &&
             audio_voice_records[slot_index].bank_id == (packed_key >> 8) &&
             audio_voice_records[slot_index].program_id == (packed_key & 0x7F)) {

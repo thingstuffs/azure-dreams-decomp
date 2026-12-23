@@ -51,7 +51,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
-    if ((u32)target <= 0x9FFFFFFFU) {
+    if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
         if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action_id) == 0) {
             place_actor_item(target, action_id);
@@ -61,7 +61,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
     } else {
         target_data = NODE_HEADER(target)->sprite;
         if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
-            target->ground_height, &full_recovery_circle_sprite_sources, 0x2800, 0x802020, D_800C152C) == 0) {
+            target->ground_height, &full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == 0) {
             return 0;
         }
         display_formatted_context_message(full_recovery_circle_message);
@@ -85,12 +85,12 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
     switch (mode) {
     case 0:
         effect_scale = sprite->scale_x;
-        effect_scale += (u16)((0x800 - effect_scale) / body->count);
+        effect_scale += (0x800 - effect_scale) / body->count;
         sprite->scale_x = effect_scale;
         sprite->scale_y = effect_scale;
 
         body->count--;
-        if ((s16)body->count > 0)
+        if (body->count > 0)
             return;
 
         object_index = 0;
@@ -102,7 +102,7 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
                 object->current_attack = object->base_attack;
                 object->current_defense = object->base_defense;
                 for (step_index = 1; step_index < 0x21; step_index++) {
-                    clear_slots_of_type(object, (s8)step_index);
+                    clear_slots_of_type(object, step_index);
                 }
                 object->hp_delta = reset_marker;
                 object->flags1C &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
@@ -119,25 +119,23 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
         return;
 
     case 1:
-        body->particle_height = ((u16)body->particle_height +
-            ((0xc0 - body->particle_height) / body->count));
+        body->particle_height += (0xc0 - body->particle_height) / body->count;
         for (step_index = 0; step_index < 4; step_index++) {
             grow_angle = body->orbit_angle + 0x100;
             body->orbit_angle = grow_angle;
-            create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, (s16)grow_angle,
+            create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, grow_angle,
                           body->particle_height, body->angle_delta, 0x802020,
                           body->orbit_radius_shift);
         }
         body->count--;
-        if ((s16)body->count > 0)
+        if (body->count > 0)
             return;
         body->count = 4;
         body->mode += 1;
         return;
 
     case 2:
-        body->particle_height = ((u16)body->particle_height -
-            (body->particle_height / body->count));
+        body->particle_height -= body->particle_height / body->count;
         sprite->color.c.r = (sprite->color.c.r -
             (sprite->color.c.r / body->count));
         sprite->color.c.g = (sprite->color.c.g -
@@ -147,12 +145,12 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
         for (step_index = 0; step_index < 4; step_index++) {
             fade_angle = body->orbit_angle + 0x100;
             body->orbit_angle = fade_angle;
-            create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, (s16)fade_angle,
+            create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, fade_angle,
                           body->particle_height, body->angle_delta, 0x802020,
                           body->orbit_radius_shift);
         }
         body->count--;
-        if ((s16)body->count > 0)
+        if (body->count > 0)
             return;
         NODE_MARK_REMOVE(body);
 
@@ -169,15 +167,15 @@ void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z) {
 
     object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != 0) {
-        object->update_callback = D_800C1718;
+        object->update_callback = update_familiar_restoration_effect;
         register_node(object, clipped_sprite_renderer_address);
         position = object->position;
-        position->x.w.i = ((s32) (tile_x << 0x10) >> 0xA) + 0x20;
-        position->y.w.i = ((s32) (tile_y << 0x10) >> 0xA) + 0x20;
+        position->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
+        position->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;
         position->z.w.i = z;
         render_state = object->sprite;
         render_state->source = &familiar_restore_sprite_data[0];
-        render_state->color.word = 0x808080;
+        render_state->color.word = COLOR_NEUTRAL;
         render_state->depth_bias = 8;
         object_state = NODE_BODY(object);
         object_state->count = 8;

@@ -43,7 +43,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
         return;
     case ACTOR_ATTACK_STRIKE:
         body->action_timer++;
-        if ((s16)body->action_timer != 2) {
+        if (body->action_timer != 2) {
             return;
         }
         play_sound_if_enabled(0x804);
@@ -55,7 +55,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
             return;
         }
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = stealth_behavior_entry;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

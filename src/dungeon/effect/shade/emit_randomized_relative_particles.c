@@ -33,7 +33,7 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
     position->z.w.i = (parent->position->z.w.i
         + emitter->offset_z);
     emitter->age++;
-    if ((s16) emitter->age < 0x14) {
+    if (emitter->age < 0x14) {
         particle_index = 0;
         particle_size = 0x20;
         particle_update = update_phased_jitter_effect;
@@ -62,7 +62,7 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
         }
     }
     emitter->lifetime--;
-    if ((s16)emitter->lifetime <= 0) {
+    if (emitter->lifetime <= 0) {
         NODE_HEADER(emitter)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;

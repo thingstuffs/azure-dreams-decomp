@@ -9,6 +9,7 @@
 #include "shared/entity.h"
 #include "sdk/libgte.h"
 #include "dungeon/player/item.h"
+#include "shared/actor_status_flags.h"
 
 /* Move the effect toward its target, pulse its brightness, and handle expiration. */
 void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position, SpriteFrameState *visual) {
@@ -16,9 +17,6 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     s16 state;
     s32 expiry_mode;
     s16 brightness;
-    s32 current_x;
-    s32 current_y;
-    s32 current_z;
     s16 update_result;
     ObjectNodeHeader *spawn_handle;
     s32 position_updated;
@@ -39,32 +37,29 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 &&((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 != 0) {
-            visual->scale_x = 0x1000;
+            visual->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
-                current_x = position->x.v;
-                position->x.v = current_x +
+                position->x.v +=
                     (effect->target_position->x.v +
-                     (offsets.vx << 16) - current_x) / steps_left;
+                     (offsets.vx << 16) - position->x.v) / steps_left;
 
-                current_y = position->y.v;
-                position->y.v = current_y +
+                position->y.v +=
                     (effect->target_position->y.v +
-                     (offsets.vy << 16) - current_y) / effect->approach_ticks;
+                     (offsets.vy << 16) - position->y.v) / effect->approach_ticks;
 
-                current_z = position->z.v;
-                position->z.v = current_z +
+                position->z.v +=
                     (effect->target_position->z.v +
-                     (offsets.vz << 16) - (effect->approach_ticks << 21) - current_z) /
+                     (offsets.vz << 16) - (effect->approach_ticks << 21) - position->z.v) /
                     effect->approach_ticks;
             } else {
                 effect->approach_ticks = 0;
                 position->x.w.i = effect->target_position->x.w.i
-                    + (u16)offsets.vx;
+                    + offsets.vx;
                 position->y.w.i = effect->target_position->y.w.i
-                    + (u16)offsets.vy;
+                    + offsets.vy;
                 position->z.w.i = effect->target_position->z.w.i
-                    + (u16)offsets.vz;
+                    + offsets.vz;
             }
             if (effect->visibility == 0) {
                 effect->visibility = 1;
@@ -102,12 +97,11 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
             if (spawn_handle != 0) {
                 entity = NODE_BODY(spawn_handle);
                 target = (PlayerRecord *)dungeon_actor_ring_anchor;
-                target->unk_124 = entity;
+                target->unk_124 = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by their flags */
                 entity->item = &held_item_record;
                 entity->state_flags |= 0x80000;
-                /* BYTES: Read the newly stored player link before setting the item's owner. */
-                ((DroppedObjectMotionBody *)target->unk_124)->source_actor = &target->actor;
-                target->actor.flags1C |= 0x100000;
+                target->unk_124->target = &target->actor; /* the carrier backlink of a lifted record */
+                target->actor.flags1C |= ACTOR_CARRYING;
                 NODE_MARK_REMOVE(effect);
             }
         } else if (expiry_mode == 2) {

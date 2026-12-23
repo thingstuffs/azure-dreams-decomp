@@ -99,9 +99,11 @@ void SpuSetKey(s32 key_on, u32 voices)
             }
         } else {
             s32 active_voices = spu_active_voice_mask;
-            SpuKeyRegs *keys = (SpuKeyRegs *)spu_registers;
-            keys->keyon_lo = voices_lo;
-            keys->keyon_hi = voices_hi;
+            volatile u16 *registers = spu_registers;
+
+            /* Key-on registers of voices 0-15 and 16-23. */
+            registers[0x188 / 2] = voices_lo;
+            registers[0x18A / 2] = voices_hi;
             spu_active_voice_mask = active_voices | voices;
         }
         break;
@@ -119,9 +121,11 @@ void SpuSetKey(s32 key_on, u32 voices)
                 spu_keyon_shadow[1] &= ~voices_hi;
             }
         } else {
-            SpuKeyRegs *keys = (SpuKeyRegs *)spu_registers;
-            keys->keyoff_lo = voices_lo;
-            keys->keyoff_hi = voices_hi;
+            u16 *registers = spu_registers;
+
+            /* Key-off registers of voices 0-15 and 16-23. */
+            registers[0x18C / 2] = voices_lo;
+            registers[0x18E / 2] = voices_hi;
             spu_active_voice_mask &= ~voices;
         }
         break;

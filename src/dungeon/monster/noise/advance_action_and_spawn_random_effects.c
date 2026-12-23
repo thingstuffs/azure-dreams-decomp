@@ -71,7 +71,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
         select_sprite_entry(sprite, noise_attack_followup_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
     }
     spawn_tick = body->action_timer;
-    if ((u32) (spawn_tick - 9) < 5U) {
+    if (spawn_tick >= 9 && spawn_tick <= 13) {
         if ((s16) spawn_tick == 9) {
             play_sound_if_enabled(0x810);
         }
@@ -89,7 +89,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                 *effect_sprite = *sprite;
                 effect_sprite->scale_x = effect_sprite->scale_y = 0;
                 effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b =
-                    0x80;
+                    COLOR_NEUTRAL_LEVEL;
                 register_node(effect, project_sprite_chain);
                 animation = noise_particle_frames;
                 effect_sprite->frameTable = &noise_particle_frames;
@@ -118,9 +118,9 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                 position.vx = motion->x.w.i;
                 position.vy = motion->y.w.i;
                 position.vz = motion->z.w.i;
-                effect_sprite->depth_bias = (s16) ((effect_depth - RotTransPers(&position,
+                effect_sprite->depth_bias = (effect_depth - RotTransPers(&position,
                     screen_xy, &projection_aux, &projection_flags))
-                    - (view_direction_depth_biases[VIEW_DIRECTION(effect_data->facing)] * 2));
+                    - (view_direction_depth_biases[VIEW_DIRECTION(effect_data->facing)] * 2);
             }
         }
     }
@@ -128,7 +128,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
 
     case ACTOR_STAGED_ATTACK_FINISH:
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = &update_noise_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

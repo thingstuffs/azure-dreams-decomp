@@ -36,7 +36,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         sprite->frameTable = beldo_frame_set_3;
         select_sprite_entry(sprite, *(beldo_frame_set_3 + VIEW_DIRECTION(owner_data->facing)), 0);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_HIDDEN;
         position = object->position;
         position->x.w.i = base_position->x.w.i;
@@ -49,8 +49,8 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
             position->z.w.i = position->z.w.i + object_data->previous_offset_z;
         }
         sprite->scale_x = sprite_template->scale_x;
-        sprite_height = (u16) sprite_template->scale_y;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite_height = sprite_template->scale_y;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_y = sprite_height;
     }
 }

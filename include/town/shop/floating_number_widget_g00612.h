@@ -27,20 +27,20 @@ typedef struct FloatingNumberWidgetBody {
     s32 target_x; /* the x position the display part eases toward; lower_value_toward_target also reads its low half */
     FloatingNumberPackets *text_buffer; /* panel frame and money text */
     void *label_buffer; /* glyph buffer of the decoded label text */
-    ItemMenuPartPosition display_position; /* 0x10: position block of display_part */
+    StorageDisplayBlock display_block; /* 0x10: position block of display_part */
     ItemMenuDisplayPosition display_vector; /* 0x20: the display vector of every part */
     u8 pad_2C[0xC];
     ItemMenuPart display_part; /* 0x38: the part the node's sprite slot points at; next heads the chain of parts */
     ItemMenuPart *parts[4]; /* 0x48: the parts initialize_four_anchored_nodes links */
     ItemMenuPart part_records[4]; /* 0x58 */
-    ItemMenuPartPosition part_positions[4]; /* 0x98 */
+    StorageDisplayBlock part_blocks[4]; /* 0x98 */
 } FloatingNumberWidgetBody;
 
 extern void refresh_money_display(FloatingNumberWidgetBody *widget);
 extern void func_800B18F8(PanelRectangleCommands *panel);
 extern s32 money_panel_heading_sprite_commands[4];
 extern u8 money_label_text[16];
-void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *position,
+void init_display_blocks_at_position(ItemMenuPart *part, StorageDisplayBlock *block,
                                      ItemMenuDisplayPosition *display_position, s32 x, s32 y);
 
 extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);

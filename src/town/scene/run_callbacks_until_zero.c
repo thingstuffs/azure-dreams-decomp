@@ -5,13 +5,12 @@
 
 /* Notify the object, then run its callbacks in order until one returns zero; return that index. */
 s32 run_callbacks_until_zero(TownObjectSet *set) {
-    s32 i;
+    s32 choice_index = 0;
 
     /* These images store pairs of flag IDs at +0x14. */
-    clear_listed_flag_pairs((s16 *)set->flag_dependencies, set->flag_dependency_count);
-    for (i = 0;; i++) {
-        if (set->choices[i].predicate(set, i) == 0) {
-            return i;
-        }
+    clear_listed_flag_pairs((FlagTestTargetPair16 *)set->flag_dependencies, set->flag_dependency_count);
+    while (set->choices[choice_index].predicate(set, choice_index) != 0) {
+        choice_index++;
     }
+    return choice_index;
 }

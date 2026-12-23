@@ -30,6 +30,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Update creature animation and dispatch its dungeon action. */
 void update_creature_animation_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *creature) {
@@ -38,7 +39,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
     u16 action;
     SpriteFrameState *sprite;
     u32 dungeon_flags = g_dungeon_status.flags;
-    if (dungeon_flags & 0x1000) {
+    if (dungeon_flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_stored_entity_path(actor, position, sprite_arg, creature);
         return;
@@ -51,7 +52,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
         }
         anim_table = garuda_zero_mp_direction_frames;
         sprite_arg->frameTable = anim_table;
-        select_sprite_entry(sprite_arg, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite_arg, anim_table[VIEW_DIRECTION(creature->facing)], 0);
         return;
     }
     sprite = sprite_arg;
@@ -67,7 +68,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             return;
         }
     }
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (creature->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, creature);
             return;
@@ -89,14 +90,14 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             anim_table = garuda_walk_direction_frames;
             if (current_anim != anim_table) {
                 sprite->frameTable = anim_table;
-                select_sprite_entry(sprite, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
+                select_sprite_entry(sprite, anim_table[VIEW_DIRECTION(creature->facing)], 0);
                 sprite->frame_ticks = 1;
                 actor->action_data.halves.high = 0;
                 actor->tail.scratch.garuda.bob_phase = 0;
             }
         }
         creature->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= 0xFFF7;
+        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
         if (creature->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, position, sprite, garuda_hp_delta_direction_frames) != 0) {
                 return;
@@ -128,7 +129,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             return;
         }
         if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                 if (check_entity_relation(creature, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
@@ -152,7 +153,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
         case 8:
         {
             ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
-            actor->tail.scratch.garuda.partner = target;
+            actor->tail.scratch.garuda.target = target;
             if (target == 0) {
                 choose_block_move_slot_a(actor, position, sprite, creature);
                 return;
@@ -161,8 +162,8 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
                 choose_block_move_slot_a(actor, position, sprite, creature);
                 return;
             }
-            if (actor->tail.scratch.garuda.partner->species < 0x33) {
-                begin_garuda_walk(actor, position, sprite, creature);
+            if (actor->tail.scratch.garuda.target->species < 0x33) {
+                begin_garuda_abduct(actor, position, sprite, creature);
                 return;
             }
             choose_block_move_slot_a(actor, position, sprite, creature);
@@ -209,7 +210,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
     }
     if (!(creature->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
-        if ((room_index < 0) || (!(dungeon_rooms[room_index].flags & 2))) {
+        if ((room_index < 0) || (!(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM))) {
             if (!(creature->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 SpriteFrameState *player_pos = &reference_tile_object;
                 if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,

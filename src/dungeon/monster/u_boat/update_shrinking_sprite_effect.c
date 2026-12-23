@@ -3,8 +3,9 @@
 #include "dungeon/monster/u_boat.h"
 #include "shared/object_node.h"
 
-/* Updates effect rotation and fading, then copies three source words to the output. */
-void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
+/* Turns the dark spot and keeps it below U-Boat while it scouts. The spot fades out where the trip ends, and fades
+ * in and out once more where the actor comes up. */
+void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *owner_data;
     ObjectPosition *source_position;
@@ -24,7 +25,7 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
     u16 ticks_3;
     s16 duration_2;
     s32 intensity_2;
-    u16 ticks_2;
+    s16 ticks_2;
 
     owner_data = effect->owner;
     source_position = effect->source;
@@ -129,7 +130,7 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
 
     case 5:
         ticks_2 = effect->ticks--;
-        if ((s16)ticks_2 > 0) {
+        if (ticks_2 > 0) {
             break;
         }
         effect->phase = 2;

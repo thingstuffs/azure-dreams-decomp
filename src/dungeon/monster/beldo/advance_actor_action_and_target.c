@@ -21,7 +21,6 @@
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 
-struct S_80170E18_3;
 
 /* Sparse views for fields not covered by the existing record types. */
 
@@ -88,7 +87,7 @@ void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, 
         if (*action_entry != 0) {
             u8 use_player_target;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             use_player_target = is_special;
 
             if (use_player_target) {
@@ -204,7 +203,7 @@ void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, 
         return;
 
     case 6:
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_timer = 0;
         body->action_phase++;
         return;

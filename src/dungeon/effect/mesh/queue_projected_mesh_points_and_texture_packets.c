@@ -57,7 +57,7 @@ s32 queue_projected_mesh_points_and_texture_packets(PointRecord *item_data, Obje
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }

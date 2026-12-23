@@ -6,7 +6,7 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 
-extern s32 *scene_slot_b_value_7c[];
+extern void **scene_slot_b_value_7c[];
 extern PersonDescriptor scene_slot_b_value_80[];
 extern TownStateHandler scene_slot_b_value_58[];
 extern TownIndexedHandler scene_slot_b_value_5c[];

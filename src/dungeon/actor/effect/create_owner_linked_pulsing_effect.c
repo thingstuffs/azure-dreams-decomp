@@ -17,6 +17,7 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
 #include "dungeon/data.h"
+#include "shared/direction.h"
 
 /* Create and register an object using the spawn position, source state, and owner. */
 void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner) {
@@ -39,8 +40,8 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord 
         map_data = object->sprite;
         map_data->source = &pulsing_effect_sprite_source;
         map_data->flags = map_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        map_data->tile_x = (u16) position->x.w.i >> 6;
-        map_data->tile_y = (u16) position->y.w.i >> 6;
+        map_data->tile_x = position->x.w.i >> 6;
+        map_data->tile_y = position->y.w.i >> 6;
         object_state = NODE_BODY(object);
         object_state->scale_ticks = 0x10;
         object_state->spell_id = active_spell_parameters[0];
@@ -53,9 +54,10 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord 
         object_state->species = 0xFF;
         object_state->property_flags = source_state->flags14;
         object_state->state_flags = source_state->flags1C;
-        object_state->facing = owner->facing - 0x800;
-        object_state->start_z.v = (s32) spawn_pos->z.v;
-        if (create_actor_spell_effect(object_state, &object_state->spell_id, 0, &object_state->action_flags) == 0) {
+        object_state->facing = owner->facing - ANGLE_HALF_TURN;
+        object_state->start_z.v = spawn_pos->z.v;
+        /* The pulse body stands in for the casting actor: its id, flags, facing and links lie where the spell reads them. */
+        if (create_actor_spell_effect((ActorRecord *)object_state, &object_state->spell_id, 0, &object_state->action_flags) == 0) {
             object_flags = object->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object->flags = object_flags;

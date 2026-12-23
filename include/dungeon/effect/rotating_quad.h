@@ -7,7 +7,7 @@
 /* Each point occupies eight bytes. The drawers copy Z separately. */
 typedef struct RotatingQuadVertex {
     ScratchPair xy;
-    u16 z;
+    s16 z;
     u16 pad;
 } RotatingQuadVertex;
 

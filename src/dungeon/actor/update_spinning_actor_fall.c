@@ -3,7 +3,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level.h"
@@ -16,9 +15,12 @@
 #include "dungeon/actor.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/level/movement_limits.h"
 
-/* Advance the object's timed animation and perform its final cleanup. */
-s32 update_spinning_actor_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* The random warp of an actor: it spins and rises. An actor outside the party is then removed; a party member lands
+ * on its new tile. Returns 1 when a party member has landed. */
+s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 force;
     u8 tile_x;
     u8 tile_y;
@@ -30,11 +32,11 @@ s32 update_spinning_actor_fall(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase++;
                 /* fall through */
     case 1:
-        actor->facing += 0x200;
+        actor->facing += ANGLE_STEP;
         position->velocity_z.v -= 0x10000;
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return 0;
         }
 
@@ -50,17 +52,17 @@ s32 update_spinning_actor_fall(ActorRecord *body, ObjectPosition *position, Spri
         } else {
             actor->ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
-                -0x400);
-            body->action_state_flags &= 0xFFF7;
+                TERRAIN_FROM_TOP);
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C &= 0xFFFEFFFF;
             body->action_timer = 0x10;
             body->action_phase++;
         }
         break;
     case 2:
-        actor->facing += 0x200;
+        actor->facing += ANGLE_STEP;
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return 0;
         }
 
@@ -68,9 +70,9 @@ s32 update_spinning_actor_fall(ActorRecord *body, ObjectPosition *position, Spri
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            force = 0x300;
+            force = TILE_PLAYER_SIDE_COUNT_MASK;
         } else {
-            force = 0x3000;
+            force = TILE_OTHER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(tile_x, tile_y, force);
         g_dungeon_status.activity_counts.parts.pending_action_count--;

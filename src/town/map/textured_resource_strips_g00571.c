@@ -56,12 +56,12 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     output = town->packetCursor;
     scratch->order_table = (u8 *)town + 0x8B0;
     origin_y = town_display_offset_y;
-    origin_x = (u16)town_display_offset;
+    origin_x = town_display_offset;
     context_data = sprite->source;
     scratch->texture_table = sprite->source;
     sprite->color.c.code = context_data->code;
 
-    forward_angle = reverse_angle = (u8)object->phase + 0xC00 - (((u16)g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
+    forward_angle = reverse_angle = (u8)object->phase + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
     y = rcos(forward_angle) * 6 - origin_y;
     x = rsin(forward_angle) * 6 - origin_x;
     for (;;) {
@@ -366,12 +366,12 @@ void create_resource_display_object(s16 resource_index) {
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
         object->update_callback = advance_animation_phase_and_frame;
-        register_node(object, D_800A3B1C);
+        register_node(object, emit_linked_segment_chain);
         object->sprite->source = town_strip_display_sources[resource_index];
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xE0;
         sprite = object->sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         position = object->position;
         town_display_offset_y = 0;
         position->x.w.i = 0;

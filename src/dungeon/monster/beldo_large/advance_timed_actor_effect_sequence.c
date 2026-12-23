@@ -18,15 +18,10 @@
 /* Sparse views for fields not covered by the existing record types. */
 
 /* Advances a timed actor sequence, updating effects and directional animation before clearing completion flags. */
-void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite_arg, ActorRecord *actor_arg) {
+void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 anim_mode;
-    u8 *anim_table;
-    u8 *current_anim_table;
     ActorRecord *effect_actor;
     s16 old_timer;
-    s32 direction;
-    SpriteFrameState *sprite = sprite_arg;
-    ActorRecord *actor = actor_arg;
     switch (body->action_phase) {
     case 0:
         create_layered_sprite_pulse(transform);
@@ -38,7 +33,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
 
     case 1:
         body->action_timer--;
-        if ((s16)body->action_timer > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_timer = 0; body->action_phase++;
@@ -46,13 +41,13 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
 
     case 2:
         body->action_timer++;
-        if ((s16)body->action_timer == 1) {
+        if (body->action_timer == 1) {
             create_eight_part_textured_ribbon(body, transform, sprite, &view_reference_entity);
         }
         if (body->action_timer == 2) {
             effect_actor = primary_actor_record;
             ((PlayerRecord *)effect_actor)->damage_reaction_flags |= 1;
-            effect_actor->movement_facing = effect_actor->facing + 0x800;
+            effect_actor->movement_facing = effect_actor->facing + ANGLE_HALF_TURN;
             initialize_timed_motion_step(6, 0xC);
             play_sound_if_enabled(0x601);
             create_player_centered_sequence_effect(body, transform, sprite);
@@ -72,38 +67,38 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
         anim_mode = body->tail.scratch.beldo_large.pose;
         switch (anim_mode) {
         case BELDO_FORM_FIRST:
-            current_anim_table = sprite->frameTable;
-            anim_table = beldo_large_frame_set_2;
+            if (sprite->frameTable != beldo_large_frame_set_2) {
+                sprite->frameTable = beldo_large_frame_set_2;
+                select_sprite_entry(sprite, beldo_large_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         case BELDO_FORM_UNUSED:
-            current_anim_table = sprite->frameTable;
-            anim_table = beldo_large_frame_set_2 + 0x8;
+            if (sprite->frameTable != beldo_large_frame_set_2 + 0x8) {
+                sprite->frameTable = beldo_large_frame_set_2 + 0x8;
+                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x8)[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         case BELDO_FORM_SECOND:
-            current_anim_table = sprite->frameTable;
-            anim_table = beldo_large_frame_set_2 + 0x10;
+            if (sprite->frameTable != beldo_large_frame_set_2 + 0x10) {
+                sprite->frameTable = beldo_large_frame_set_2 + 0x10;
+                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x10)[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
         case BELDO_FORM_THIRD:
-            current_anim_table = sprite->frameTable;
-            anim_table = beldo_large_frame_set_2 + 0x18;
+            if (sprite->frameTable != beldo_large_frame_set_2 + 0x18) {
+                sprite->frameTable = beldo_large_frame_set_2 + 0x18;
+                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x18)[VIEW_DIRECTION(actor->facing)], 0);
+            }
             break;
-        default:
-            body->action_timer = 0; body->action_phase++;
-            return;
         }
-        if (current_anim_table != anim_table) {
-            sprite->frameTable = anim_table;
-            direction = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, *(u8 *)((u32)direction + (unsigned long)anim_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-        }
-        goto advance;
+        body->action_timer = 0; body->action_phase++;
+        return;
 
     case 4:
         old_timer = body->action_timer++;
         if (old_timer < 0x50) {
             return;
         }
-advance:
         body->action_timer = 0; body->action_phase++;
         return;
 

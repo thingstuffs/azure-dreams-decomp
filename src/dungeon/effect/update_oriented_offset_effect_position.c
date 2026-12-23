@@ -22,7 +22,7 @@ void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosit
     u16 new_x;
     u16 new_y;
     u16 new_z;
-    u16 ticks_left;
+    s16 ticks_left;
     ObjectPosition *base_position;
     SpriteFrameState *offset_source;
 
@@ -56,7 +56,7 @@ void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosit
         return;
     }
     if (ticks_left = body->frames_left - 1, body->frames_left = ticks_left,
-        ((s16) ticks_left < 0)) {
+        ticks_left < 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

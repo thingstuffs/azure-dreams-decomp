@@ -33,21 +33,17 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     SpriteFrameState *draw_state;
     ObjectPosition *packet;
     u8 *initial_data = tako_counter_text_template;
-    u8 *src_byte;
-    u8 *first_dst_byte;
-    u8 *second_dst_byte;
-    u8 initial_byte;
     s32 index;
     s32 final_extent;
 
     tw_sd_sq_ld_call(0x24, 0x200);
     create_timed_sound(0x5A);
-    set_packed_2bit_flag(0x3C, (s32)parent_state);
+    set_packed_2bit_flag(0x3C, 0);
 
     object = allocate_flagged_object_node(2);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
-        object->update_callback = D_80025BC8;
+        object->update_callback = update_tako_minigame;
         parent_state->table_y = rand() & 1;
     }
 
@@ -57,7 +53,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->objects[index] = (struct TakoChildNode *)object;
         if (object != NULL) {
-            object->update_callback = D_8002582C;
+            object->update_callback = update_tako_target;
             register_node(object, project_sprite_chain);
             child_state = NODE_BODY(object);
             draw_state = object->sprite;
@@ -68,10 +64,10 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             packet->velocity_z.v = -0x40000;
             child_state->parent = parent_state;
             child_state->column_index = index;
-            draw_state->scale_x = draw_state->scale_y = 0x1000;
+            draw_state->scale_x = draw_state->scale_y = ONE;
             select_record_entry_and_value(draw_state, tako_minigame_sprites, 0);
-            draw_state->color.word = 0x00808080;
-            child_state->resource = tako_minigame_child_resource;
+            draw_state->color.word = COLOR_NEUTRAL;
+            child_state->interaction_script = tako_empty_interaction_script;
             init_scene_node_mode_1(&child_state->scene, object->position, tako_target_collision_bounds);
         }
     }
@@ -80,7 +76,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         object = allocate_list_node(1, &scene_object_list_anchor.next);
         left_state = NODE_BODY(object);
         if (object != NULL) {
-            object->update_callback = D_80026B78;
+            object->update_callback = retire_scene_label_after_exit_flag;
             register_node(object, text_sprite_builder_address);
             left_state->x = 0x20;
             left_state->blend_mode = 3;
@@ -92,24 +88,15 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         }
     }
 
-    index = 1;
-    while (index >= 0) {
-        src_byte = initial_data + index;
-        first_dst_byte = right_data[0] + index;
-        second_dst_byte = right_data[1] + index;
-        initial_byte = *src_byte;
-        index--;
-        do {
-            *second_dst_byte = initial_byte;
-            *first_dst_byte = initial_byte;
-        } while (0);
+    for (index = 1; index >= 0; index--) {
+        right_data[0][index] = right_data[1][index] = initial_data[index];
     }
 
     for (index = 1; index >= 0; index--) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
         right_state = NODE_BODY(object);
         if (object != NULL) {
-            object->update_callback = D_80026BC4;
+            object->update_callback = update_value_text_entry;
             register_node(object, text_sprite_builder_address);
             right_state->x = 0x50;
             right_state->blend_mode = 3;
@@ -131,7 +118,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
 
     object = allocate_list_node(1, &scene_object_list_anchor.next);
     if (object != NULL) {
-        object->update_callback = D_80026C54;
+        object->update_callback = fade_scene_tile_after_linked_flag;
         register_node(object, build_menu_line_tile_packets);
         final_state = NODE_BODY(object);
         final_extent = 0x1C;

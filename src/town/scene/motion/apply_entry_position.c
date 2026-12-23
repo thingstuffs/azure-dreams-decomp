@@ -11,16 +11,11 @@
 void *apply_entry_position(ScenePositionEntry *entries, void *object, TownObjectSet *set, s32 selection)
 {
     s32 entry_index;
-    const TownFlagDependency *position;
     s32 selector;
-    TownFlagDependency *table;
 
     entry_index = find_eight_byte_entry_or_assert(entries, selection);
     selector = entries[entry_index].selector;
-    table = set->flag_dependencies;
-    /* BYTES: the record address is built with integer arithmetic so that table is read before selector is scaled. */
-    position = (const TownFlagDependency *)(selector * 8 + (unsigned long)table);
-    update_dependent_entry_ids(position->source_flag, position->clear_flag, position->target_flag);
+    update_dependent_entry_ids(set->flag_dependencies[selector].source_flag, set->flag_dependencies[selector].clear_flag, set->flag_dependencies[selector].target_flag);
 
     if (object != 0 && all_entries_pass_check(object) != 0) {
         set_script_flag_bit(set->entry_flag);

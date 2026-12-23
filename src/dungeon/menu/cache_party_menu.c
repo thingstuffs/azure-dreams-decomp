@@ -201,7 +201,7 @@ void update_party_preview_target(ObjectNodeHeader *node, s32 actor_index)
     ObjectNodeHeader *preview = menu->preview_controller;
 
     if (preview != 0 && !(preview->flags & OBJECT_REMOVE_PENDING)) {
-        switch_selected_preview(preview, (s16)actor_index);
+        switch_selected_preview(preview, actor_index);
     }
 }
 

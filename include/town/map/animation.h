@@ -27,15 +27,13 @@ typedef struct TownMapFallingMotion {
 
 typedef struct TownMapFallingObject {
     u8 pad_00[0xC];
-    s16 tail_x;
-    s16 tail_y;
-    s16 tail_z;
-    u8 pad_12[0xA];
+    SVECTOR tail; /* the upper end of the streak */
+    u8 pad_14[8];
     TownMapFallingMotion motion;
     u8 pad_34[0x14];
     s16 timer;
     u8 pad_4A[2];
-    u16 state;
+    s16 state;
 } TownMapFallingObject;
 
 typedef struct TownMapSpawnState {
@@ -52,7 +50,7 @@ typedef struct TownMapSpawnState {
 /* Body of the spawner that creates short-lived radial objects. */
 typedef struct ShortLivedSpawnerObject {
     u8 pad_00[0x48];
-    u16 timer;
+    s16 timer;
     s16 count;
 } ShortLivedSpawnerObject;
 

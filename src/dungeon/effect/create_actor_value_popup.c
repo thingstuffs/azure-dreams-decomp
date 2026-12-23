@@ -18,7 +18,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     char text_buffer[16];
     void *callback;
     s16 glyph_or_index;
-    u16 callback_bits;
+    s16 callback_bits;
     s32 callback_kind;
     s32 number;
     s16 space;
@@ -79,7 +79,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        number = (s16) value;
+        number = value;
         if (number >= 0) {
             flags = 0x50;
             text_cursor = text_buffer;
@@ -154,7 +154,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
             build_positioned_text_glyphs(text, value_popup_label_texts[glyph_or_index], text_style);
         }
         callback_bits = callback_mode;
-        callback_kind = (s16) callback_bits;
+        callback_kind = callback_bits;
         if (callback_kind == 1) {
             callback = &update_attached_fading_effect;
             (object->update_callback) = callback;
@@ -166,7 +166,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
             text_metrics = find_record_list_end(text);
             text_position = state->glyphs;
         }
-        offset_record_coordinates(text_position, 0x80 - ((s32) (text_metrics->offset_x + 0x88) / 2),
+        offset_record_coordinates(text_position, 0x80 - ((text_metrics->offset_x + 0x88) / 2),
             (s16) ((0 - state->glyphs[0].offset_y) - 4));
         or_record_list_halfword_flags(text_position, 0x20);
     }

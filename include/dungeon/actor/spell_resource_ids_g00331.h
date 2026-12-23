@@ -14,6 +14,6 @@ typedef struct Inner {
 #include "dungeon/actor/spell_resource_ids_data.h"
 
 /* Functions defined in this file. */
-s32 resolve_spell_effect_resource_id(s16 index);
+s16 resolve_spell_effect_resource_id(s16 index);
 
 #endif

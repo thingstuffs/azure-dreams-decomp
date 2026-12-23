@@ -8,7 +8,7 @@ char *format_reversed_unsigned_decimal(u32 value, s32 width, char *buf, s32 pad)
     u32 quotient;
     char_count = 1;
     quotient_or_width = value / 10u;
-    *buf = (char)((value - quotient_or_width * 10u) + '0');
+    *buf = (value - quotient_or_width * 10u) + '0';
     quotient_or_width = width & 0xFFFF;
     buf++;
     if (char_count < (s32)quotient_or_width) {
@@ -25,11 +25,11 @@ top:
             quotient_or_width += quotient_or_width;
             quotient_or_width = value - quotient_or_width;
             quotient_or_width += '0';
-            *buf++ = (char)quotient_or_width;
+            *buf++ = quotient_or_width;
         } while (char_count < digit_limit);
         quotient_or_width = width & 0xFFFF;
         while (char_count < (s32)quotient_or_width) {
-            *buf++ = (char)pad;
+            *buf++ = pad;
             char_count++;
         }
     }

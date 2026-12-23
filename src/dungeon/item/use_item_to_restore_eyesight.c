@@ -33,7 +33,7 @@ s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16
         return 0;
     }
 
-    if ((u32)actor <= 0x9FFFFFFF) {
+    if ((u32)actor < KSEG1_BASE) {
 
         display_item_status_message(actor, item, effect_arg);
         if (feed_actor_restore_mp(actor,

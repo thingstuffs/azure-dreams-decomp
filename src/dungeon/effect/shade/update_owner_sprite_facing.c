@@ -36,7 +36,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     appearance = record->sprite;
     coords = record->position;
 
-    apply_monster_koyaw_data(effect->flags1C, &sprite->color.c.r);
+    apply_monster_koyaw_data(effect->flags1C, &sprite->color);
 
     saved_actor = effect;
     if ((effect->flags1C & ACTOR_PARALYZED) == 0) {
@@ -80,7 +80,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
 
     direction_index =
         (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9 & 7;
-    sprite->depth_bias = (s32)view_direction_depth_biases[(u8)direction_index] * 4;
+    sprite->depth_bias = view_direction_depth_biases[(u8)direction_index] * 4;
     sprite->scale_x = appearance->scale_x;
     sprite->scale_y = appearance->scale_y;
     sprite->clut = appearance->clut;
@@ -88,14 +88,14 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     if ((record->flags & NODE_REMOVE) == 0) {
         appearance_type = appearance->frameTable;
         if (appearance_type == uboat_ready_frames ||
-            appearance_type == uboat_aura_cancel_frames ||
+            appearance_type == uboat_effect_end_frames ||
             appearance_type == u_boat_frame_set ||
             appearance_type == uboat_action_frames ||
             appearance_type == u_boat_frame_set_2 ||
             appearance_type == uboat_timed_motion_frames ||
             appearance_type == uboat_timed_motion_frames_alt ||
-            appearance_type == uboat_aura_later_frames ||
-            appearance_type == uboat_aura_start_frames) {
+            appearance_type == uboat_periscope_frames ||
+            appearance_type == uboat_dive_frames) {
             NODE_MARK_REMOVE(owner_data);
             saved_actor->tail.scratch.u_boat.state--;
             return;

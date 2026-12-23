@@ -18,11 +18,11 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
 
     command_table = sprite->frameTable;
     if (command_table == &beldo_large_frame_set_8) {
-        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+        if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
             actor->action_count = 0;
             actor->action_work.height = 0;
         }
-        if ((u32) ((u8) SPRITE_FRAME_PAIR(sprite) - 1) < 4U) {
+        if (sprite->frame_index >= 1 && sprite->frame_index <= 4) {
             slow_count = actor->action_count++;
             signed_count = slow_count;
             phase = signed_count * 0xAA;
@@ -34,11 +34,11 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
             actor->action_work.height += rsin(phase) << 6;
         }
     } else if (command_table == &beldo_large_frame_set_14) {
-        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+        if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
             actor->action_count = 0;
             actor->action_work.height = 0;
         }
-        if ((u32) ((u8) SPRITE_FRAME_PAIR(sprite) - 1) < 4U) {
+        if (sprite->frame_index >= 1 && sprite->frame_index <= 4) {
             fast_count = actor->action_count++;
             signed_count = fast_count;
             phase = signed_count * 0x155;

@@ -25,20 +25,16 @@ void spawn_offset_seed_effect(struct ObjectPosition *source_motion);
 void spawn_scattered_seed_effect(struct ObjectPosition *source_motion);
 
 extern u8 shop_display_counter_text_template[];
-extern u8 shop_display_panel_resource[];
+extern const u8 devkit_shop_panel_empty_interaction_script[];
 extern u8 shop_display_panel_collision_bounds[];
 
 extern u8 offset_seed_effect_frames[];
 extern void *offset_seed_effect_frames_source_alias[];
 struct RisingScorePanel;
-void D_8052EA14(struct RisingScorePanel *, struct ObjectPosition *, struct SpriteFrameState *);
 struct TownScoreCounterBody;
-void D_8052EDB8(struct TownScoreCounterBody *);
-void D_8052FA64(void *, ObjectPosition *, SpriteFrameState *);
+void advance_object_by_velocity(void *, ObjectPosition *, SpriteFrameState *);
 struct RisingScoreTextDisplay;
-void D_8052FD0C(struct RisingScoreTextDisplay *);
 struct RisingScoreTextDisplay;
-void D_8052FD60(struct RisingScoreTextDisplay *);
 
 extern MovieListNode town_scene_movie_callback_node;
 

@@ -10,7 +10,7 @@
 extern s16 select_creature_action_and_target(ObjectPosition *, u8 *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: this call retains its local argument widths */
 
 /* Process an entity and clear its high flag when relinking it into the active list. */
-s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord *entity,
+s16 relink_entity_and_clear_high_flag(ObjectPosition *context, void *position, ActorRecord *entity,
                   s16 near_range, s16 far_range, s8 *state_out_addr) {
 
     u16 entity_flags;
@@ -18,8 +18,8 @@ s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord
 
     if (result && (result != TURN_CHOICE_MOVE) && (result != TURN_CHOICE_COMBINED) &&
         ((g_dungeon_status.activity_counts.parts.pending_movement_count != 0) ||
-         ((g_dungeon_status.flags & 0x2808) != 0)) &&
-        ((s16)check_entity_relation(entity,
+         ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE | TURN_PLAYER_STEP)) != 0)) &&
+        (check_entity_relation(entity,
                             NODE_BODY(primary_actor_record->previous_actor_header)) != 0)) {
         s16 failure = TURN_CHOICE_BLOCKED;
 

@@ -15,7 +15,7 @@ struct ObjectNodeHeader;
 
 extern s32 generate_random_value(void);
 extern void func_8015EA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
-extern void func_8015EE68(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
+extern void dispatch_dreamin_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 
-void * spawn_naplass(s16 spawn_flags, s16 value_24, s16 value_25, s16 value_0a);
+void * spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

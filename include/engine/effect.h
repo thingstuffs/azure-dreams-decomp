@@ -74,7 +74,6 @@ struct AnimatedSelectionMenuBody;
 struct MenuSelectionBody;
 struct CardDisplayNode;
 struct ObjectNodeHeader;
-struct S_80051E94;
 struct CdCueSequenceBody;
 struct ShadedLineEffectBody;
 
@@ -115,7 +114,7 @@ void fade_manager_step_out(FadeManagerBody *manager, struct ObjectPosition *unus
 void flag_fade_manager_dirty(void);
 
 /* has_tile_coordinate_pair.c */
-s32 has_tile_coordinate_pair(s32 first_value, s32 second_value);
+s16 has_tile_coordinate_pair(u16 first_value, u16 second_value);
 
 /* init_color_fade_effect.c */
 void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *owner);
@@ -151,7 +150,7 @@ struct ObjectNodeHeader *ensure_selection_menu_and_register_draw(struct ObjectNo
 void init_shaded_line_effect(struct ObjectNodeHeader *node, s16 entry_index);
 
 /* init_polygon_edges.c */
-s32 init_polygon_edges(SVECTOR *vertex_data, ScanEdge *edges, u16 *edge_count);
+s16 init_polygon_edges(SVECTOR *vertex_data, ScanEdge *edges, u16 *edge_count);
 
 /* shallow.c */
 s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *result, s16 target_z);
@@ -201,4 +200,6 @@ s32 calc_gauge_fill(ActorRecord *actor);
 extern u8 color_fade_visual_data[0x10];
 
 void release_selection_menu_object(ObjectNodeHeader *object);
+void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray);
+
 #endif

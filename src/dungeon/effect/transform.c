@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/motion/advance_arc_motion_and_rotation.h"
 
 /* Creates a gray, randomly rotated sprite with copied motion, a saved starting height, and the
    supplied tag. */
@@ -19,19 +20,19 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
         state = NODE_BODY(object);
-        object->update_callback = D_80024020;
+        object->update_callback = advance_arcing_effect_motion;
         state->owner = owner;
         state->elapsed = 0;
         state->duration = duration;
         display = object->sprite;
-        display->color.c.r = display->color.c.g = display->color.c.b = 0x80;
+        display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
         display->source = transform_effect_sprite_source;
         display->clut = 0x7E02;
         display->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
         random_or_height = rounded_random;
         display->angle_z = random_or_height % 4096;
-        display->scale_x = display->scale_y = 0x800;
+        display->scale_x = display->scale_y = ONE / 2;
         register_node(object, project_sprite_chain);
         input_copy = object->position;
         *input_copy = *origin;
@@ -129,7 +130,7 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
     return_value = allocate_flagged_object_node(0x212);
     if (return_value != 0) {
         state = NODE_BODY(return_value);
-        return_value->update_callback = &D_80024264;
+        return_value->update_callback = &update_brightening_growth_effect;
         state->owner = owner;
         state->stage = 0;
         state->stage_ticks = 0;
@@ -142,7 +143,7 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
         sprite->scale_y = 0;
         sprite->scale_x = 0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr |= 0x20;
+        sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &ice_wall_sprite_source, rand() % 16);
         register_node(return_value, transform_effect_tag);

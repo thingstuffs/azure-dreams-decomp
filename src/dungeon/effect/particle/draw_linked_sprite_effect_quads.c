@@ -27,6 +27,7 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "shared/entity_objects.h"
+#include "shared/audio_commands.h"
 #include "shared/slus_callbacks.h"
 
 
@@ -54,12 +55,10 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
     ActorRecord *caster;
     ObjectNodeHeader *location;
 
-    timer = ((volatile DirectionalTargetSpell *) effect)->ticks_left;
-    caster = ((volatile DirectionalTargetSpell *) effect)->effect.caster;
-    phase_or_delay = effect->effect.phase;
-    effect->ticks_left = timer - 1;
+    caster = effect->effect.caster;
     location = NODE_HEADER(caster);
-    switch (phase_or_delay) {
+    effect->ticks_left--;
+    switch (effect->effect.phase) {
     case 0:
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
@@ -86,37 +85,31 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
             sprite_effect = visual;
             object_data->update_callback = update_animated_target_effect;
             register_node(object_data, draw_linked_sprite_effect_quads);
-            pos_x = location->position->x.v + (offset.vx << 0x10);
-            position->x.v = pos_x;
-            sprite_effect->x.v = pos_x;
-            pos_y = location->position->y.v + (offset.vy << 0x10);
-            position->y.v = pos_y;
-            sprite_effect->y.v = pos_y;
-            pos_z = location->position->z.v + (offset.vz << 0x10);
-            position->z.v = pos_z;
-            sprite_effect->z.v = pos_z;
+            sprite_effect->x.v = position->x.v = location->position->x.v + (offset.vx << 0x10);
+            sprite_effect->y.v = position->y.v = location->position->y.v + (offset.vy << 0x10);
+            sprite_effect->z.v = position->z.v = location->position->z.v + (offset.vz << 0x10);
             sprite_effect->owner = effect;
         }
         effect->effect.phase++;
         return;
     case 2:
-        if ( effect->ticks_left > 0) {
+        if (effect->ticks_left > 0) {
             return;
         }
         if (read_sound_mode_blocking_status(4) != 2) {
-            effect_code = 0x300;
+            effect_code = AUDIO_PLAY_CD_CUE;
         } else {
-            effect_code = 0x4300;
+            effect_code = AUDIO_RESUME_CD;
         }
         play_sound_if_enabled(effect_code);
-        phase_or_delay = 0xD;
-        effect->ticks_left = phase_or_delay; effect->effect.phase++;
+        effect->ticks_left = 0xD;
+        effect->effect.phase++;
         return;
     case 3:
-        if ( effect->ticks_left == 2) {
+        if (effect->ticks_left == 2) {
             initialize_timed_motion_step(0x18, 0x10);
         }
-        if ( effect->ticks_left > 0) {
+        if (effect->ticks_left > 0) {
             return;
         }
         object_data = allocate_list_node(0x302, &scene_object_list_anchor.next);
@@ -125,35 +118,32 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
             grid = visual;
             object_data->update_callback = advance_radial_grid_age_and_expire;
             register_node(object_data, draw_fading_radial_effect_grid);
-            direction = (primary_actor_record->facing >> 9) & 7;
+            direction = FACING_DIRECTION(primary_actor_record->facing);
             offset.vx = direction;
             grid->origin_x = reference_tile_object.tile_x + dir_step_x[direction];
             grid->origin_y = reference_tile_object.tile_y + dir_step_y[offset.vx];
             grid->origin_z = position->z.w.i;
             grid->owner = effect;
         }
-        phase_or_delay = 0x10;
-        effect->ticks_left = phase_or_delay; effect->effect.phase++;
+        effect->ticks_left = 0x10;
+        effect->effect.phase++;
         return;
     case 4:
-        if ( effect->ticks_left == 8) {
+        if (effect->ticks_left == 8) {
             ActorRecord *ring_origin = primary_actor_record;
             target = ring_origin;
-            if (target != 0) {
-                location = (ObjectNodeHeader *)&reference_tile_object;
-next_target:
-                target = find_eligible_nearby_entry(((SpriteFrameState *)location)->tile_x, ((SpriteFrameState *)location)->tile_y, ring_origin, target);
+            while (target != 0) {
+                target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, ring_origin, target);
                 if (target != 0) {
                     if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
                         apply_attack_power_and_element_effects(target, 0x10, effect->effect.variant, 0xC, caster->facing,
                             caster, 2);
                     }
-                    goto next_target;
                 }
             }
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
-            if ( effect->ticks_left >= 0) {
+            if (effect->ticks_left >= 0) {
                 return;
             }
         }
@@ -171,87 +161,54 @@ next_target:
 
 /* Projects each linked sprite effect and queues a textured quad centred on its screen position into
  * the ordering table.  The chain runs through each header's chain_next link. */
-s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
+s32 draw_linked_sprite_effect_quads(SpriteEffect *node) {
     SVECTOR world_pos;
     ScreenPoint16 screen_points[2];
     s32 projection_scratch;
-    SpriteEffect *node = first_item;
     GameWork *render_state = &g_game_work;
-    s32 *screen_base = (s32 *)screen_points;
     ObjectNodeHeader *next_node;
 
     for (;;) {
         SpriteEffect *item = node;
-        s32 *screen_point;
-        s32 point_index;
-        u32 depth_index;
+        s32 i;
+        s32 depth;
         s32 half_width;
-        u16 center_z;
+        POLY_FT4 *packet;
+        u8 tex_u;
+        u8 tex_v;
 
         world_pos.vx = item->x.w.i;
         world_pos.vy = item->y.w.i;
-        center_z = item->z.w.i;
-        world_pos.vz = center_z;
-        world_pos.vz = center_z - ((s16)item->size >> 1);
-
-        point_index = 0;
-        screen_point = screen_base;
-        while (point_index < 2) {
-            depth_index = RotTransPers(&world_pos, screen_point, &projection_scratch, &projection_scratch) - 8;
-            screen_point++;
-            point_index++;
+        world_pos.vz = item->z.w.i;
+        world_pos.vz -= item->size >> 1;
+        for (i = 0; i < 2; i++) {
+            depth = RotTransPers(&world_pos, (s32 *)&screen_points[i], &projection_scratch, &projection_scratch) - 8;
             world_pos.vz += item->size;
         }
 
         half_width = (screen_points[0].vy - screen_points[1].vy) >> 1;
-        if (depth_index < 0x1E0U) {
-            GpuContext *packet_pool;
-            POLY_FT4 *packet;
-            u8 tex_v;
-            u8 tex_u;
-            u16 screen_coord;
-            u32 addr_mask = 0;
-            u32 depth_offset;
-            u32 color_or_tag_mask = 0;
-
-            packet_pool = render_state->draw_buffer;
-            packet = packet_pool->packetCursor;
+        if ((u32)depth < 0x1E0) {
+            packet = render_state->draw_buffer->packetCursor;
             /* The cursor reserves a full textured slot for this quad. */
-            packet_pool->packetCursor = (POLY_GT4 *)packet + 1;
+            render_state->draw_buffer->packetCursor = (POLY_GT4 *)packet + 1;
             *(u32 *)&packet->r0 = 0xA0A0A0;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
-
             packet->tpage = item->tpage;
             packet->clut = item->clut;
-            screen_coord = screen_points[0].vx + half_width;
-            packet->x0 = packet->x1 = screen_coord;
-            screen_coord = screen_points[0].vx - half_width;
-            packet->x2 = packet->x3 = screen_coord;
-            screen_coord = screen_points[0].vy;
-            packet->y0 = packet->y2 = screen_coord;
-            screen_coord = screen_points[1].vy;
-            packet->y1 = packet->y3 = screen_coord;
-
+            packet->x0 = packet->x1 = screen_points[0].vx + half_width;
+            packet->x2 = packet->x3 = screen_points[0].vx - half_width;
+            packet->y0 = packet->y2 = screen_points[0].vy;
+            packet->y1 = packet->y3 = screen_points[1].vy;
             tex_u = item->tex_u;
-            addr_mask = 0xFFFFFF;
             packet->u0 = packet->u1 = tex_u;
             tex_u += item->tex_width;
             packet->u2 = packet->u3 = tex_u;
             tex_v = item->tex_v;
-            /* Compute the byte offset before finishing the texture coordinates. */
-            depth_offset = depth_index * sizeof(u32);
             packet->v0 = packet->v2 = tex_v;
             tex_v += item->tex_height;
-            color_or_tag_mask = 0xFF000000;
             packet->v1 = packet->v3 = tex_v;
-
-            packet->tag =
-                (packet->tag & color_or_tag_mask) |
-                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_offset / sizeof(u32)] & addr_mask);
-            (&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] =
-                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & color_or_tag_mask) |
-                ((u32)packet & addr_mask);
+            addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], packet);
         }
 
         next_node = NODE_HEADER(node)->chain_next;
@@ -288,7 +245,7 @@ void update_animated_target_effect(SpriteEffect *effect)
     effect->age++;
     owner->child_flags |= 0x8000;
     last_particle = -1;
-    switch ((s16)effect->phase) {
+    switch (effect->phase) {
     case 0:
         effect->tpage = GetTPage(0, 1, 0x2C0, 0x100);
         effect->clut = GetClut(0xC0, 0x1F7);
@@ -343,7 +300,7 @@ void update_animated_target_effect(SpriteEffect *effect)
             effect->age = 8;
         }
         effect->ticks_left--;
-        if (((s16)effect->ticks_left <= 0) &&
+        if ((effect->ticks_left <= 0) &&
             (effect->age == 0xC)) {
             effect->phase++;
         }
@@ -360,7 +317,7 @@ void update_animated_target_effect(SpriteEffect *effect)
 
     effect->tex_u = ((effect->age & 3) << 5) + 0x80;
     effect->tex_v =
-        (((s16)((u16)effect->age) >> 2) << 5) + 0x80;
+        ((effect->age >> 2) << 5) + 0x80;
     if (particle_index >= 0) {
         particle_data = mark_owner_while_sprite_animates;
         display = &secondary_sprite;
@@ -380,14 +337,14 @@ void update_animated_target_effect(SpriteEffect *effect)
                 particle->position->z.v =
                     effect->z.v +
                     (((rand() & 0x3FF) - 0x1FF) << 11);
-                sprite->scale_x = sprite->scale_y = 0x1000;
-                sprite->tpage_abr = 0x60;
+                sprite->scale_x = sprite->scale_y = ONE;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->frame_entry = display;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 display_link = display->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                sprite->color.word = 0x808080;
+                sprite->color.word = COLOR_NEUTRAL;
                 sprite->source = display_link;
                 particle_state->owner = effect->owner;
                 particle_state->initial_state = 0;
@@ -467,9 +424,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
         s32 age;
         s32 first_cell;
         s32 row_limit;
-        GpuContext *mode_buffer;
         DR_MODE *draw_mode;
-        s32 texture_page;
 
         effect = effect_data;
 
@@ -491,8 +446,6 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
             row_offset = row << 6;
             while (column < 16) {
                 u8 *color_column;
-                s32 dx_square;
-                s32 dy_square;
                 s32 distance;
                 s32 shade;
                 s32 faded_shade;
@@ -505,16 +458,13 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                     &depth_cue, &projection_flags);
 
                 vertex.vx -= effect->center_x;
-                dx_square = vertex.vx * vertex.vx;
                 vertex.vy -= effect->center_y;
-                dy_square = vertex.vy * vertex.vy;
-                distance = SquareRoot0(dx_square + dy_square);
+                distance = SquareRoot0(vertex.vx * vertex.vx + vertex.vy * vertex.vy);
                 shade = rsin(
                     100 * (distance >> 2) -
                     (effect->age << 8));
-                shade = (shade >> 7) + 32;
-                faded_shade = shade * (32 - effect->age);
-                depth_cue = shade;
+                depth_cue = (shade >> 7) + 32;
+                faded_shade = depth_cue * (32 - effect->age);
                 if (faded_shade < 0) {
                     faded_shade += 31;
                 }
@@ -584,12 +534,9 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
             } while (row < saved_row_limit);
         }
 
-        mode_buffer = gw->draw_buffer;
-        draw_mode = mode_buffer->packetCursor;
-        mode_buffer->packetCursor = draw_mode + 1;
-        texture_page = func_80066460(0, 2, 0, 0);
-        SetDrawMode(draw_mode, 0, 0, texture_page & 0xffff, 0);
-
+        draw_mode = gw->draw_buffer->packetCursor;
+        gw->draw_buffer->packetCursor = draw_mode + 1;
+        SetDrawMode(draw_mode, 0, 0, func_80066460(0, 2, 0, 0) & 0xFFFF, 0);
         addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], draw_mode);
 
         next_node = NODE_HEADER(effect_data)->chain_next;

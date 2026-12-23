@@ -9,6 +9,7 @@
 #include "shared/object_flags.h"
 
 #include "common.h"
+#include "dungeon/level/tile.h"
 
 #include "engine/cd.h"
 #include "engine/entity.h"
@@ -120,13 +121,13 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 spawn_mode = 3;
             }
             resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
-            tile_mask = 0x3000;
-            actor->flags1C |= ((u32)(0x10000));
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
+            actor->flags1C |= 0x10000;
             is_registered = (actor->flags14 >> 14) & 1;
             tile_x = child->tile_x;
             tile_y = child->tile_y;
             if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_mask = 0x300;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             set_troll_spawn_variant_code(actor);
@@ -141,7 +142,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             copy_entity_record(created_actor, actor);
             update_owner_class_bits(created_actor);
 
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 if (actor->movement_queue_state > actor->action_param) {
                     g_dungeon_status.activity_counts.parts.pending_movement_count -= (actor->movement_queue_state - actor->action_param);
                 }
@@ -150,13 +151,12 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             created_actor->flags1C &= ~0x10000;
 
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-                u8 *slot_base;
-                int entity_index;
+                PlayerRecord *player;
+
                 spawn_mode = find_linked_object_slot_index(actor);
-                slot_base = (u8 *)((s16)spawn_mode * 4 + (unsigned long)dungeon_actor_ring_anchor);
-                entity_index = (*(DungeonItemEntry **)(slot_base + 0xD0))->flags & 0x1F;
-                familiar_record_slots[entity_index] = created_actor;
-                *(ActorRecord **)(slot_base + 0xAC) = created_actor;
+                player = (PlayerRecord *)dungeon_actor_ring_anchor;
+                familiar_record_slots[player->familiar_items[(s16)spawn_mode]->flags & 0x1F] = created_actor;
+                player->actor.tail.player.familiars[(s16)spawn_mode] = created_actor;
             }
 
             attach_owner = has_owner;
@@ -200,14 +200,14 @@ L_print4B:
     }
     case STATUS_NO_TILE_OCCUPANCY - 1:
         child = NODE_HEADER(actor)->sprite;
-        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         try_move_actor_to_valid_position(actor, NODE_HEADER(actor)->position, child, actor);
         break;
     case STATUS_PLAYER_SIDE - 1:
         child = NODE_HEADER(actor)->sprite;
-        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         actor->flags1C &= ~ACTOR_PLAYER_SIDE;
-        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         break;
     case STATUS_BRAINWASH - 1:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
@@ -216,18 +216,18 @@ L_print4B:
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         child = NODE_HEADER(actor)->sprite;
-        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         actor->flags1C |= ACTOR_PLAYER_SIDE;
-        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         break;
     case 25:
         child = NODE_HEADER(actor)->sprite;
         actor->action_state_flags &= 0x7FFF;
-        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         if (actor->action_state_flags & 0x4000) {
             actor->flags1C |= ACTOR_PLAYER_SIDE;
         }
-        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         child->clut = actor->action_data.halves.high;
         break;
     case STATUS_NO_MP_DRAIN - 1:

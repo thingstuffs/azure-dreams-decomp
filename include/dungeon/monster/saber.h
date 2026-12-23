@@ -12,7 +12,7 @@ typedef struct SelectedItemActionEffectBody {
     /* PAD: Bytes 0x00-0x93, 0x98-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x94];
     s16 facing;
-    u16 ticks_remaining;
+    s16 ticks_remaining;
     u8 pad_98[0x10];
     void *reference_position;
 } SelectedItemActionEffectBody;
@@ -62,7 +62,7 @@ void update_actor_directional_animation(ActorRecord *body, ObjectPosition *posit
 
 
 
-void advance_directional_effect_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
@@ -76,24 +76,20 @@ void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position,
 
 void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
-void begin_saber_action_and_spend_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
+void begin_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
 
-void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
-extern u8 D_80174E04;
+extern u8 saber_hop_start_frames;
 
 extern u8 saber_frame_set_1[];
 extern u8 saber_action_direction_frames[];
 
-void D_8014D728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void D_80159728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void D_80165728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void D_8016B728(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void D_80171320(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler saber_callbacks[];
 
-void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
+void *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
 void saber_attack_actors_on_target_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
 void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -128,8 +124,6 @@ void func_8016C698(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 
 /* Item effect update and its entry in the item use image. */
 struct MovingPosition;
-void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *body, struct MovingPosition *position,
-                                            SpriteFrameState *sprite);
 /* Node body of the fading sprite effect: it moves toward x by an accelerating step and dims its color as scale falls. */
 typedef struct {
     u8 color[3];
@@ -145,13 +139,13 @@ typedef struct {
     s32 vel[3];
 } FadingApproachEffectBody;
 
-void D_80171020(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
+void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
 void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum SaberState {
-    SABER_STATE_DIRECTIONAL_ATTACK = 0x17, /* attack in the facing direction */
+    SABER_STATE_BREAK_OBSTACLES = 0x17, /* strong attack on the tile ahead, also breaks walls and rocks */
 };
 
 #endif

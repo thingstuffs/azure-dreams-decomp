@@ -7,7 +7,10 @@
 
 
 
-/* Set the actor flag, copy the global value into its state, and configure mode 2 with its tables. */
+/*
+ * Registers the object in scene slot 2 with its tables, sets shared_animation and uses
+ * loaded_town_resource_attributes[0] as animation resource.
+ */
 void set_actor_flag_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
     sprite->animation_resource = loaded_town_resource_attributes[0];

@@ -17,8 +17,7 @@
 void *reset_actor_animation_state(ActorRecord *body)
 {
     SpriteFrameState *child;
-    u8 *map;
-    s32 map_index;
+    PlayerRecord *player;
     void *entity_arg;
     ObjectNodeHeader *parent;
     ActorRecord *object;
@@ -45,16 +44,14 @@ void *reset_actor_animation_state(ActorRecord *body)
         if ((body->species == MONSTER_PULUNPA) &&
             (body->action_data.bytes[3] != 0) &&
             (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0)) {
-            map = *(u8 * *)&dungeon_actor_ring_anchor;
-            map_index = body->tail.scratch.pulunpa.recalled_slot_plus_one;
-            map += map_index;
-            map[0xF9] = 1;
+            player = (PlayerRecord *)dungeon_actor_ring_anchor;
+            player->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
         }
         object = NODE_BODY(parent);
         bzero(&object->action_callback, 0x24);
 
         object->tail.scratch.common.unk_AC.address = parent->update_callback;
-        parent->update_callback = D_800D8728;
+        parent->update_callback = update_actor_movement_and_contact;
         *(u32 *)&parent->update_callback &= 0x7FFFFFFF;
         object->tail.scratch.common.unk_A8 = body->species;
         body->species = MONSTER_FROG;

@@ -21,7 +21,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Garuda with default frames at garuda_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_garuda_slot_f(s16 flags, s16 kind_id, s16 variant, s16 spawn_value) {
+void *spawn_garuda_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind;
     s32 left;
     ActorRecord *work = NULL;
@@ -30,26 +30,26 @@ void *spawn_garuda_slot_f(s16 flags, s16 kind_id, s16 variant, s16 spawn_value) 
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
     ActorRecord *actor;
-    s8 saved_kind_id;
-    s8 saved_variant;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
-    saved_kind_id = kind_id;
-    saved_variant = variant;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != NULL) {
         body = obj + 1;
         work = body;
-        obj->update_callback = D_8016AA78;
+        obj->update_callback = update_garuda_actor;
         work->species = MONSTER_GARUDA;
         register_node(obj, project_sprite_chain);
         part_a = obj->position;
-        part_a->z.w.i = spawn_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = flags & 3;
-        part_b->tile_y = saved_variant;
+        part_b->tile_y = saved_tile_y;
         actor = body;
         part_b->frameTable = garuda_slot_f_direction_frames;
-        part_b->tile_x = saved_kind_id;
+        part_b->tile_x = saved_tile_x;
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -57,7 +57,7 @@ void *spawn_garuda_slot_f(s16 flags, s16 kind_id, s16 variant, s16 spawn_value) 
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(flags & ~3) == 0) {
+            if ((flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {

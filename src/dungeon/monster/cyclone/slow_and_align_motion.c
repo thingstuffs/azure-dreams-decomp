@@ -5,10 +5,11 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 /* Slows directional motion, then aligns the entity to its tile and finishes the motion state. */
@@ -20,9 +21,9 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
-            dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
+            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 19;
         motion->velocity_y.v =
-            dir_step_y[(entity->movement_facing >> 9) & 7] << 19;
+            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 19;
         body->action_phase++;
 
         if (entity->hp == 0) {
@@ -71,18 +72,18 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
             tile_coord = sprite->tile_x << 6;
             coord_offset = motion->x.w.i;
-            coord_offset -= 0x20;
+            coord_offset -= TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_coord - coord_offset) << 16) / frames_left;
 
             coord_offset = motion->y.w.i;
-            coord_offset -= 0x20;
+            coord_offset -= TILE_SIZE / 2;
             tile_coord = sprite->tile_y << 6;
             motion->velocity_y.v =
                 ((tile_coord - coord_offset) << 16) / body->action_timer;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -90,9 +91,9 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
 
-        velocity_or_entity = ((s32)g_dungeon_status.pending_display_owner);
+        velocity_or_entity = (s32)g_dungeon_status.pending_display_owner;
         if (velocity_or_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = velocity_or_entity & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = velocity_or_entity & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = dispatch_cyclone_actions;
     /* fallthrough */

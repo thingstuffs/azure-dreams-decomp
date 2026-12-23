@@ -19,12 +19,12 @@
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
     s32 data_word;
-    u8 *sound_table;
     PlayerRecord *player;
     void *message;
 
@@ -84,9 +84,9 @@ print_message:
 
     result->update_callback = update_held_item_attachment;
     primitive = result->position;
-    primitive->x.w.i = (sprite->tile_x << 6) + 0x20;
-    primitive->y.w.i = (sprite->tile_y << 6) + 0x20;
-    primitive->z.w.i = ((u16)actor_state->ground_height) - 0x30;
+    primitive->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+    primitive->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+    primitive->z.w.i = actor_state->ground_height - 0x30;
 
     state = NODE_BODY(result);
     player = (PlayerRecord *)actor;
@@ -105,12 +105,11 @@ print_message:
     *(s32 *)&held_item_record = held_word;
     player->actor.action_id = PLAYER_STATE_LIFT;
     player->actor.action_phase = 0;
-    sound_table = player_carry_frames;
-    sprite->frameTable = sound_table;
+    sprite->frameTable = player_carry_frames;
 
     set_sprite_animation_frame(
         sprite,
-        sound_table[VIEW_DIRECTION(actor_state->facing)],
+        player_carry_frames[VIEW_DIRECTION(actor_state->facing)],
         0,
         1);
     play_sound_if_enabled(0x511);

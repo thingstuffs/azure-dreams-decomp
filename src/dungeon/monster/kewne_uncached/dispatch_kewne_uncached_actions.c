@@ -26,6 +26,7 @@
 #include "dungeon/monster/kewne_uncached.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 /* Update dungeon actor animation, behavior, and facing. */
@@ -33,7 +34,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
     u16 distance;
     s8 room_id;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_actor_path_and_facing(actor, position, sprite, entity);
         return;
@@ -66,7 +67,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         u32 idle_state;
         void *current_anim;
         u8 *anim_table;
@@ -109,7 +110,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         }
 
         entity->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= 0xFFF7;
+        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (entity->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, position, sprite, kewne_uncached_hurt_direction_frames) != 0) {
@@ -147,7 +148,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                 if (check_entity_relation(entity,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -218,7 +219,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(

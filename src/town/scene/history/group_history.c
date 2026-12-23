@@ -5,27 +5,19 @@
 
 /* Advance the group counter and prepend the entry to its twelve-entry history. */
 void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup_arg2, s32 lookup_arg3) {
-    GameState *state;
-    TownResidentPage *page;
-    ItemRecord *goods;
-    s32 variant;
-    s32 group;
+    GameState *state = town_scene_root->town_state;
+    s32 entry_id = entry_index;
+    s32 variant = query_priority_event_state();
+    s32 group = (s16)town_scene_root->links->item_categories[0x18].records.full[entry_id].flags;
     s32 slot;
-    s32 entry_id;
-    s32 old_entry;
 
-    page = (TownResidentPage *)0x80010000;
-    state = page->scene_root->town_state;
-    entry_id = entry_index;
-    variant = query_priority_event_state();
-    goods = page->scene_root->links->item_categories[0x18].records.full;
-    group = (s16)goods[entry_id].flags;
     state->goods_history_heads[group]++;
     if (state->goods_history_heads[group] >= group_history_slots[group][variant].flag) {
         state->goods_history_heads[group] = 0;
     }
     for (slot = 0; slot < 12; slot++) {
-        old_entry = state->goods_history[group][slot];
+        s32 old_entry = state->goods_history[group][slot];
+
         state->goods_history[group][slot] = entry_id;
         entry_id = old_entry;
     }

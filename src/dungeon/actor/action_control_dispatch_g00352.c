@@ -3,6 +3,7 @@
 #include "engine/runtime.h"
 #include "dungeon/actor.h"
 #include "engine/resource.h"
+#include "engine/cd_commands.h"
 #include "shared/game_state.h"
 
 /* Invokes action 0x21 once when its conditions hold, or runs the default action. */
@@ -19,7 +20,7 @@ void request_scene_or_reload_level_module_a(void) {
             return;
         }
     }
-    Control_CD(6, &level_module_read_descriptor_a, 0);
+    Control_CD(CdlReadN, &level_module_read_descriptor_a, 0);
     drain_cd_command_queue();
 }
 
@@ -38,5 +39,5 @@ void request_ending_scene_or_load_floor_module_b(void) {
         }
     }
     func_8003E4FC(6, level_module_read_descriptor_b, 0);
-    func_8003F320();
+    drain_cd_command_queue();
 }

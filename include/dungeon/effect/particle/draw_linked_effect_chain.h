@@ -8,7 +8,6 @@
 #include "shared/sprite_part_command.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/slus_callbacks.h"
@@ -74,16 +73,12 @@ typedef struct LinkedTrailSpellBody {
 
 /* Advance the entity effect sequence, spawning particles and trails before cleanup. */
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
-s32 func_8003DF74(void *, void *, void *, s32);
 s32 func_80069EF8(void);
 #include "slus.h"
-/* Same bank address as create_rotating_directional_sprite. */
-void D_80024C50(LinkedTrailSpellBody *, ObjectPosition *, SpriteFrameState *, s16, s16, s16);
 
 extern const SpriteDirectionSteps rotating_sprite_direction_steps;
 void D_800246F0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
-extern u16 D_80082E94;
 
 extern const SpriteDirectionSteps linked_effect_octant_offsets[1];
 extern SpritePartTexture linked_effect_rotating_particle_command[];

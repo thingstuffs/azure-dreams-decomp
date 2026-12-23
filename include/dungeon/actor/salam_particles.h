@@ -7,7 +7,7 @@
 
 typedef struct SalamParticleBody {
     u8 pad_00[0x96];
-    u16 lifetime;
+    s16 lifetime;
     u8 pad_98[0x18];
     s16 effect_param;
 } SalamParticleBody;

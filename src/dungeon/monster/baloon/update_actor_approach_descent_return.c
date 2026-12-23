@@ -14,7 +14,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
 #include "engine/texture.h"
@@ -33,6 +32,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates the actor's approach, descent, and return sequence. */
 /* Spends MP to descend with the player, then saves party state for a scene change or returns with a
@@ -42,7 +42,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
     ActorRecord *effect_actor;
     s32 tile_dx;
     s32 tile_dy;
-    u16 old_timer;
+    s16 old_timer;
     ActorRecord *player;
     ObjectPosition *scene;
     s32 fall_speed;
@@ -76,7 +76,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         tile_dy = __builtin_abs(tile_dy);
         body->action_timer = ((tile_dx + tile_dy) * 4) + 9;
         body->action_phase++;
-        spend_actor_mp(effect_actor, 0x2000);
+        spend_actor_mp(effect_actor, MP_POINTS(32));
 
         if (reference_tile_object.tile_x == sprite->tile_x) {
             if (reference_tile_object.tile_y > sprite->tile_y) {
@@ -97,19 +97,15 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         } else {
             direction = 5;
         }
-        {
-            /* BYTES: The local pointer keeps the facing store ahead of the dungeon mode load. */
-            s16 *facing_slot = &actor->facing;
-            *facing_slot = direction << 9;
-        }
+        actor->facing = direction << 9;
 
-        if ((dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
+        if ((GAME_STATE->dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
             if (actor->level >= current_dungeon_floor) {
                 for (slot = 0; slot < 2; slot++) {
                     companion = dungeon_actor_ring_anchor->tail.player.familiars[slot];
                     if ((companion != 0) && (companion != actor)) {
                         companion_type = get_entity_class(companion);
-                        create_orbiting_teleport_effect(companion, actor_event_values[companion_type], (s16)slot, 0);
+                        create_orbiting_teleport_effect(companion, actor_event_values[companion_type], slot, 0);
                     }
                 }
             }
@@ -117,8 +113,8 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
     /* fallthrough */
     case 1:
-        target_x = ((reference_tile_object.tile_x << 6) + 0x20) << 16;
-        target_y = ((reference_tile_object.tile_y << 6) + 0x20) << 16;
+        target_x = ((reference_tile_object.tile_x << 6) + TILE_SIZE / 2) << 16;
+        target_y = ((reference_tile_object.tile_y << 6) + TILE_SIZE / 2) << 16;
         target_z = view_reference_entity.z.v - 0x600000;
         approach_ticks = body->action_timer;
         if (approach_ticks >= 0xE) {
@@ -171,7 +167,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
     case 3:
         old_timer = body->action_timer++;
-        if ((s16)old_timer < 7) {
+        if (old_timer < 7) {
             return;
         }
         body->action_phase++;
@@ -184,12 +180,12 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
     case 4:
         scene = &view_reference_entity;
-        fall_speed = (s32)0xFFF40000;
+        fall_speed = 0xFFF40000;
 
         motion->velocity_z.v = fall_speed;
         scene->z.v += fall_speed;
         old_timer = body->action_timer++;
-        if ((s16)old_timer < 0x1B) {
+        if (old_timer < 0x1B) {
             return;
         }
         body->action_timer = 0;
@@ -216,7 +212,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         counter_page = GAME_STATE;
         map_id = scene_mode_code;
 
-        next_floor = ((u16)floor_generation_state.floor_number) + 1; counter_page->dungeon_floor++;
+        next_floor = (u16)floor_generation_state.floor_number + 1; counter_page->dungeon_floor++;
         floor_generation_state.floor_number = next_floor;
         request_scene_dispatch_state(map_id);
         mark_sprite_resources_for_purge();
@@ -235,7 +231,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         scene_base = &scene_object_list_anchor;
         scene_actor = NODE_BODY(scene_base);
         player->flags14 &= ~ACTOR_MOTION_HELD;
-        height = ((u16)view_reference_entity.z.w.i) - ((u16)scene_actor->ground_height);
+        height = view_reference_entity.z.w.i - scene_actor->ground_height;
         player->height_offset.parts.high = height;
         scene_actor->ground_height = height;
         scene_actor->flags1C |= ACTOR_REFRESH_GROUND;
@@ -245,7 +241,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         }
         body->action_phase++;
 
-        if ((dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
+        if ((GAME_STATE->dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
             text_start = get_unused_text_buffer();
             text_end = expand_text_control_codes(dungeon_baloon_ascent_lead_message, text_start);
             text_end = write_text_byte_and_advance(0xA, text_end);
@@ -263,8 +259,8 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
     /* fallthrough */
     case 8:
-        target_x = ((sprite->tile_x << 6) + 0x20) << 16;
-        target_y = ((sprite->tile_y << 6) + 0x20) << 16;
+        target_x = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
+        target_y = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
         target_z = (body->tail.scratch.baloon.saved_ground_height - 0x20) << 16;
         return_ticks = body->action_timer;
         if (return_ticks >= 0xE) {
@@ -312,7 +308,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         body->action_id = ACTOR_STATE_NO_OP;
         g_dungeon_status.active_actor = 0;
         actor->flags1C |= ACTOR_HOVERING;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         sprite->frameTable = baloon_default_frames;
         facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, baloon_default_frames[facing & 7], 0);
@@ -321,8 +317,8 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         body->action_count = 0;
         body->height_offset.parts.high = -0x20;
         actor->ground_height = body->tail.scratch.baloon.saved_ground_height;
-        motion->x.w.i = (sprite->tile_x << 6) + 0x20;
-        motion->y.w.i = (sprite->tile_y << 6) + 0x20;
+        motion->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+        motion->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
         motion->z.w.i = actor->ground_height +
             body->height_offset.parts.high - body->action_work.parts.high;
 

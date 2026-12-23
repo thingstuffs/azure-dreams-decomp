@@ -94,7 +94,7 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }

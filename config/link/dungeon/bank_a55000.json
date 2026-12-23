@@ -27,7 +27,8 @@
         "0x80174860": "0x8015C860",
         "0x800A9C18": "0x800A9C18",
         "0x80170E84": "0x80158E84",
-        "0x800AA36C": "0x800AA36C"
+        "0x800AA36C": "0x800AA36C",
+        "0x80170A28": "0x80158A58"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },

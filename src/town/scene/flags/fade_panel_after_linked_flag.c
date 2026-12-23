@@ -9,7 +9,7 @@
 void fade_panel_after_linked_flag(SceneTileObject *panel) {
     s16 state;
     s32 color;
-    u16 timer;
+    s16 timer;
     TownCollectionSequence *sequence;
     s16 next_state;
     u16 flags;
@@ -19,7 +19,7 @@ void fade_panel_after_linked_flag(SceneTileObject *panel) {
     switch (state) {
     case 0:
         timer = --panel->delay;
-        if ((timer << 0x10) <= 0) {
+        if (timer <= 0) {
             next_state = panel->state;
             flags = panel->panel.flags;
             next_state++;

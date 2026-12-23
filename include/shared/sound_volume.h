@@ -25,14 +25,14 @@ extern short g_volume_scale[8];
 typedef struct SoundPlaybackState {
     /* 0x00 */ unsigned int flags00; /* primary playback status bits; audio reset initializes this word to 0x10 */
     /* 0x04 */ unsigned int flags04; /* secondary playback status bits; audio reset clears this word */
-    /* 0x08 */ unsigned int stream_start_sector;
+    /* 0x08 */ int stream_start_sector;
     /* 0x0C */ unsigned int stream_end_sector;
     /* 0x10 */ unsigned int pending_start_sector;
     /* 0x14 */ unsigned int pending_end_sector;
     /* 0x18 */ unsigned int paused_sector;
     /* 0x1C */ short stream_attenuation_mode;
     /* 0x1E */ short unk_1E;
-    /* 0x20 */ short bank_index;
+    /* 0x20 */ unsigned short bank_index;
     /* 0x22 */ short sequence_slot;
     /* 0x24 */ unsigned char pad_24[2];
     /* 0x26 */ short pending_selection;
@@ -42,9 +42,9 @@ typedef struct SoundPlaybackState {
     /* 0x2D */ unsigned char cd_filter_channel;
     /* 0x2E */ unsigned char pad_2E[2];
     /* 0x30 */ signed char stream_xa_channel;
-    /* 0x31 */ signed char pending_xa_channel;
+    /* 0x31 */ unsigned char pending_xa_channel;
     /* 0x32 */ signed char stream_xa_file;
-    /* 0x33 */ signed char pending_xa_file;
+    /* 0x33 */ unsigned char pending_xa_file;
 } SoundPlaybackState;
 
 /* Both D_80084858 and D_800848F8 are passed to the same initializer. Their
@@ -70,8 +70,8 @@ typedef struct SoundTask {
     /* 0x10 */ short ramp_level; /* current secondary ramp value; increasing updates clamp it at 127 */
     /* 0x12 */ short ramp_target; /* lower target for the decreasing secondary ramp */
     /* 0x14 */ short ramp_step; /* secondary ramp step per active update */
-    /* 0x16 */ short fade_in_step; /* primary fade increase per active update */
-    /* 0x18 */ short fade_out_step; /* primary fade decrease per active update */
+    /* 0x16 */ unsigned short fade_in_step; /* primary fade increase per active update */
+    /* 0x18 */ unsigned short fade_out_step; /* primary fade decrease per active update */
 } SoundTask;
 
 #endif

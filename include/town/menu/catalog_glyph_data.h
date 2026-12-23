@@ -18,7 +18,7 @@ extern CatalogGlyphEntry catalog_glyphs[];
 /* The glyph cache links entries by recency. The initializer writes their glyph offsets and clears their states. */
 typedef struct Entry {
     struct Entry *next;
-    s16 value;
+    u16 value;
     s16 state;
 } Entry;
 

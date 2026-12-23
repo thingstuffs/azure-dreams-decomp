@@ -6,6 +6,7 @@
 #include "common.h"
 #include "frontend/libcard/message.h"
 #include "frontend/card.h"
+#include "frontend/card/save_image.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
 #include "slus.h"
@@ -14,8 +15,8 @@
 
 /* Processes the current selection and stores the next state. */
 void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
-    card_boot_prepare_save_buffer(0x80010000, menu->selection, menu->mode);
-    if (card_boot_write_save_via_temporary_path(menu->selection, 0x80010000) == 0) {
+    card_boot_prepare_save_buffer(CARD_SAVE_IMAGE, menu->selection, menu->mode);
+    if (card_boot_write_save_via_temporary_path(menu->selection, CARD_SAVE_IMAGE) == 0) {
         menu->saved_callback = card_boot_update_save_slot_menu_input;
         card_boot_show_overwrite_failure_notice(NODE_HEADER(menu));
         NODE_HEADER(menu)->update_callback = D_800261C0;

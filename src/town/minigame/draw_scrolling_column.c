@@ -25,7 +25,7 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
             row_y = ((2 - row) << 5) - scroll_y;
             dest_y = row_y + 0x80;
             rect.x = ((tile & 3) * 0x10) + 0x180;
-            src_y = ((s32) tile >> 2) << 5;
+            src_y = (tile >> 2) << 5;
             rect.y = src_y;
             if (row_y < 0) {
                 dest_y = 0x80;

@@ -61,7 +61,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/monster/saber/saber_attack_actors_on_target_tile.c	saber_attack_actors_on_target_tile	possible misuse of comma operator here	1	33
 -Wcomma	src/dungeon/monster/snowman/move_and_shrink_fading_effect.c	prepare_directional_attacks_for_neighbor_entities	possible misuse of comma operator here	1	2051
 -Wcomma	src/dungeon/monster/u_boat/choose_and_execute_actor_step.c	choose_and_execute_actor_step	possible misuse of comma operator here	2	158,158
--Wcomma	src/dungeon/monster/u_boat/leave_actor_aura_mode.c	leave_actor_aura_mode	possible misuse of comma operator here	1	45
+-Wcomma	src/dungeon/monster/u_boat/leave_actor_aura_mode.c	surface_u_boat	possible misuse of comma operator here	1	45
 -Wcomma	src/dungeon/player/check_familiar_deployment_placement.c	check_familiar_deployment_placement	possible misuse of comma operator here	5	46,48,48,50,52
 -Wcomma	src/dungeon/player/motion/try_move_player.c	try_move_player	possible misuse of comma operator here	2	133,134
 -Wcomma	src/dungeon/player/object/can_entity_gain_level.c	distribute_experience_and_report_gains	possible misuse of comma operator here	1	985

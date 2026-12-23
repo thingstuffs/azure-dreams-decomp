@@ -11,8 +11,8 @@ src/dungeon/effect/particle/update_timed_sprite_effect.c	draw_animated_projectil
 src/dungeon/effect/screen/menu.c	create_timed_model_effect	( unsigned long ) & shared_effect_ellipse_parameters - 0x3C	outside	global	1	420
 src/dungeon/effect/screen/menu.c	draw_textured_ellipse_segments	( ( u8 * ) ( & g_game_work ) ) - 0x3160	outside	global	1	143
 src/dungeon/effect/sprite/offset_parent.c	project_linked_vertical_point_quads	( u8 * ) & table_state -> orderTag [ GPU_ORDER_DEPTH_BASE ] + table_offset	unknown	member	3	92,95,96
-src/dungeon/monster/garuda/restore_bank_actor_callback.c	restore_bank_actor_callback	( u8 * ) dir_step_x + return_step_offset	unknown	global	1	349
-src/dungeon/monster/garuda/restore_bank_actor_callback.c	restore_bank_actor_callback	( u8 * ) dir_step_y + return_step_offset	unknown	global	1	350
+src/dungeon/monster/garuda/restore_bank_actor_callback.c	update_garuda_abduct_slot_f	( u8 * ) dir_step_x + return_step_offset	unknown	global	1	349
+src/dungeon/monster/garuda/restore_bank_actor_callback.c	update_garuda_abduct_slot_f	( u8 * ) dir_step_y + return_step_offset	unknown	global	1	350
 src/dungeon/item/create_positioned_view_marker.c	move_actor_beside_player	( s16 * ) & offsets + direction * 2	unknown	local	1	1126
 src/dungeon/item/load_monster_resource_data.c	load_monster_code_module	( u32 ) monster_slot_g_module_base - ( entry -> cache_index * 0x6000 )	unknown	global	1	89
 src/dungeon/item/load_monster_resource_data.c	load_monster_code_module	( u32 ) monster_slot_g_module_base - ( slot_base << 13 )	unknown	global	1	57
@@ -37,11 +37,11 @@ src/dungeon/monster/flame/flame_actions.c	advance_flame_transition	( ( u8 * ) & 
 src/dungeon/monster/flame/flame_actions.c	advance_flame_transition	( u32 * ) flame_transition_effect_offsets - 2	outside	global	1	2666
 src/dungeon/monster/flame/flame_actions.c	advance_flame_transition	( u8 * ) & flame_transition_object - 4	outside	global	1	2666
 src/dungeon/monster/garuda/update_garuda_actor.c	update_garuda_actor	( ( u8 * ) ( & g_dungeon_status ) ) - 0x238	outside	global	1	89
-src/dungeon/monster/garuda/update_garuda_paired_move.c	update_garuda_paired_move	( u8 * ) dir_step_x + return_step_offset	unknown	global	1	332
-src/dungeon/monster/garuda/update_garuda_paired_move.c	update_garuda_paired_move	( u8 * ) dir_step_y + return_step_offset	unknown	global	1	333
+src/dungeon/monster/garuda/update_garuda_paired_move.c	update_garuda_abduct	( u8 * ) dir_step_x + return_step_offset	unknown	global	1	332
+src/dungeon/monster/garuda/update_garuda_paired_move.c	update_garuda_abduct	( u8 * ) dir_step_y + return_step_offset	unknown	global	1	333
 src/dungeon/monster/ghosh/get_y_step.c	advance_actor_path	( u8 * ) & reference_tile_position_alias - 0x24	outside	global	2	153,158
-src/dungeon/monster/golem/scan_forward_tiles_for_target.c	scan_forward_tiles_for_target	( u8 * ) dir_step_x + direction_offset	unknown	global	2	62,72
-src/dungeon/monster/golem/scan_forward_tiles_for_target.c	scan_forward_tiles_for_target	( u8 * ) dir_step_y + direction_offset	unknown	global	1	84
+src/dungeon/monster/golem/scan_forward_tiles_for_target.c	begin_golem_charged_punch	( u8 * ) dir_step_x + direction_offset	unknown	global	2	62,72
+src/dungeon/monster/golem/scan_forward_tiles_for_target.c	begin_golem_charged_punch	( u8 * ) dir_step_y + direction_offset	unknown	global	1	84
 src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_attack	( u8 * ) & dir_step_y + ( direction_offset & 0xE )	unknown	global	1	1178
 src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	( ( u8 * ) griffon_transition_sprite_source ) [ - 4 ]	outside	global	1	2085
 src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	( u32 * ) griffon_cd_effect_resource_offsets - 2	outside	global	1	2094
@@ -50,7 +50,7 @@ src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c	advance_item_use_and_
 src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	( u8 * ) & context -> orderTag [ 16 ] + ot_offset	unknown	member	1	299
 src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	( u8 * ) & context2 -> orderTag [ 16 ] + ot_offset	unknown	member	2	301,302
 src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	( u8 * ) & storage + i * 2 - 0x10	unknown	local	1	220
-src/dungeon/monster/picket/update_picket_dash_and_retreat.c	update_picket_dash_and_retreat	( ( u8 * ) ( & reference_tile_object ) ) + 0x3A8	outside	global	1	86
+src/dungeon/monster/picket/update_picket_dash_and_retreat.c	update_picket_steal	( ( u8 * ) ( & reference_tile_object ) ) + 0x3A8	outside	global	1	86
 src/dungeon/monster/pulunpa/choose_heading_and_advance_actor.c	choose_heading_and_advance_actor	( u8 * ) & reference_tile_position_alias - 0x24	outside	global	1	110
 src/dungeon/monster/tyrant/choose_tyrant_move_direction.c	choose_tyrant_move_direction	( u8 * ) & reference_tile_position_alias - 0x24	outside	global	3	106,112,163
 src/dungeon/player/begin_familiar_command_selection.c	begin_familiar_command_selection	( u8 * ) & player -> actor . unk_AC . address + slot_offset	unknown	member	1	26

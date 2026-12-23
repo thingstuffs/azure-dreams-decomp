@@ -30,17 +30,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_town_map.imports.json"
     },
-    "D_80037714": {
-      "symbol": "D_80037714",
-      "kind": "data",
-      "vma": 2147710740,
-      "foff": 44820,
-      "view_bytes": 1,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_town_map.imports.json"
-    },
     "D_80072210": {
       "symbol": "D_80072210",
       "kind": "data",

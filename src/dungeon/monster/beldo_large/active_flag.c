@@ -8,6 +8,7 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
+#include "shared/actor_status_flags.h"
 #include "engine/node/allocation.h"
 #include "engine/graphics.h"
 #include "engine/node.h"
@@ -20,6 +21,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large_frames.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Extracts flag 0x2000 from the supplied word. */
 static __inline__ u16 active_flag(u32 flags)
@@ -60,18 +62,17 @@ void create_scripted_encounter_object(void) {
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
         st->facing = 0xC00;
         facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0xD00)
-            >> 9) & 7], 0);
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        st->flags1C |= 0x40000;
+        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(0xC00)], 0);
+        sprite->scale_x = sprite->scale_y = ONE;
+        st->flags1C |= ACTOR_HOVERING;
         st->action_work.height = 0;
         masked_flags = active_flag(st->flags1C);
         st->height_offset.parts.high = -0x20;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;
-        cell_mask = 0x3000;
+        cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (masked_flags) {
-            cell_mask = 0x300;
+            cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(cell_x, cell_y, cell_mask);
         unlink_entity_node(st);

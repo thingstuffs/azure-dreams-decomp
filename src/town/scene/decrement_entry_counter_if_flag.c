@@ -5,20 +5,10 @@
 #include "town/player/script_flags.h"
 #include "town/scene/state_data.h"
 
-
-
-
-
 /* Decrement the current entry counter when condition 0x514 is active. */
 void decrement_entry_counter_if_flag(void) {
-    u8 counter;
-    TownEntryStatus *entry;
-
-    if (get_script_flag_mask(F_sbs07_pad29) != 0) {
-        entry = (town_scene_root->entry_index * 8) + ((s32)town_scene_root->event_data);
-        counter = entry->counter;
-        if (counter != 0) {
-            entry->counter = counter - 1;
-        }
+    if (get_script_flag_mask(F_sbs07_pad29) != 0 &&
+        town_scene_root->event_data[town_scene_root->entry_index].status.counter != 0) {
+        town_scene_root->event_data[town_scene_root->entry_index].status.counter--;
     }
 }

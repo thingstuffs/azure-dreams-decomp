@@ -38,17 +38,17 @@ void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosit
     }
 
     timer_obj->timer--;
-    if ((s16)timer_obj->timer < 0) {
+    if (timer_obj->timer < 0) {
         initialize_scene_action_record(timer_obj, position, sprite);
         return;
     }
 
-    if (((u32)state->buttons) & PAD_DIRECTIONS) {
+    if (state->buttons & PAD_DIRECTIONS) {
         initialize_motion_action(timer_obj, position, sprite);
         return;
     }
 
-    if (((u32)state->pressed_buttons) & PAD_TRIANGLE) {
+    if (state->pressed_buttons & PAD_TRIANGLE) {
         initialize_actor_action_state(timer_obj, position, sprite);
         return;
     }

@@ -21,7 +21,7 @@ void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *actor)
         }
     }
 
-    copy_words_forward((int *)snapshot, (int *)actor, 0x13);
+    copy_words_forward(snapshot, actor, 0x13);
 
     /* The equipped weapon and shield pointers are serialized as indices into the 20-entry item table. */
     snapshot->f4C = get_bounded_stride_index((unsigned long)actor->weapon, (unsigned long)GAME_STATE->items, 4, 0x14);

@@ -79,10 +79,10 @@ def slot_literal(slot,root):
   data=literal_words(found[0][1])
   if len(data)!=4*len(re.findall(r'\bu32\b',record[0])):raise ValueError('record initializer extent differs')
  elif kind=='device_pointer':
-  found=re.findall(r'\bstatic\s+(?:s32|u32)\s*\*\s*'+name+r'\s*=\s*\((?:s32|u32)\s*\*\)\s*(0x[0-9a-fA-F]+)\s*;',text)
+  found=re.findall(r'\bstatic\s+(volatile\s+)?(?:s32|u32)\s*\*\s*'+name+r'\s*=\s*\((?:volatile\s+)?(?:s32|u32)\s*\*\)\s*(0x[0-9a-fA-F]+)\s*;',text)
   if len(found)!=1:raise ValueError('device-pointer ownership declaration differs')
-  address=int(found[0],16)
-  if not 0x1f801000<=address<0x1f802000 or address%4:raise ValueError('pointer is outside aligned PSX hardware registers')
+  is_volatile,literal=found[0];address=int(literal,16)
+  if not 0x1f801000<=address<(0x1f803000 if is_volatile else 0x1f802000) or address%4:raise ValueError('pointer is outside aligned PSX hardware registers')
   data=struct.pack('<I',address)
  else:raise ValueError('unsupported literal allocation kind')
  if len(data)!=slot['size']:raise ValueError('literal slot extent differs')

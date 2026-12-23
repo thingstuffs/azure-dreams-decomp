@@ -26,7 +26,7 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         phase_step = effect_index * 3;
         state = NODE_BODY(effect);
         state->owner = owner;
-        effect->update_callback = D_80024330;
+        effect->update_callback = update_expanding_spiral_motion;
         phase_index = phase_step % 8;
         state->angle = phase_index << 9;
         state->radius = 0x20;
@@ -37,12 +37,12 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         state->center_y = position->y.w.i;
         state->center_z = position->z.w.i;
         sprite = effect->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = 0x1800;
         sprite->clut = 0x7E0B;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr |= 0x20;
+        sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
         register_node(effect, project_sprite_chain);
         effect_position = effect->position;

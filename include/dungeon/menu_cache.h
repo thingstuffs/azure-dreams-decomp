@@ -41,11 +41,11 @@ static inline ActorRecord *get_cached_player_familiar(s32 slot)
 }
 
 s32 get_menu_actor_index(struct ActorRecord *actor);
-void *get_menu_actor(s32 index);
+struct ActorRecord *get_menu_actor(s32 index);
 s32 get_menu_actor_mask(void);
-s32 list_menu_actor_records(void **records, s32 include_primary);
-s32 list_menu_actor_records_with_primary(void **records);
-s32 list_menu_linked_actor_records(void **records);
+s32 list_menu_actor_records(struct ActorRecord **records, s32 include_primary);
+s32 list_menu_actor_records_with_primary(struct ActorRecord **records);
+s32 list_menu_linked_actor_records(struct ActorRecord **records);
 s32 get_familiar_menu_state_mask(void);
 s32 count_menu_familiars(void);
 
@@ -92,7 +92,7 @@ typedef struct MenuPanelState {
     s32 last_visible_page;
     FrameState cursor;
     PanelRectangleCommands panel; /* two-colour panel packet */
-    ItemMenuDisplayBlock display;
+    StorageDisplayBlock display;
     ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
@@ -127,7 +127,6 @@ void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner);
 s32 prepare_item_parts(MenuPanelState *display, s32 count);
 ItemMenuPart *link_item_display_entries(ItemMenuPart **entries);
 
-void fade_color_to_gray(void *object, s32 unused);
 void refresh_item_cursor_graphics(MenuPanelState *panel);
 void resume_item_display(ObjectNodeHeader *node);
 void update_menu_panel_colors(MenuPanelState *panel);

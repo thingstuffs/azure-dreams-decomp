@@ -204,28 +204,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
-    "D_80089AA0": {
-      "symbol": "D_80089AA0",
-      "kind": "data",
-      "vma": 2148047520,
-      "foff": 672576,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "xfer_dungeon_A3000",
-      "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
-    },
-    "D_800C7B38": {
-      "symbol": "D_800C7B38",
-      "kind": "data",
-      "vma": 2148301624,
-      "foff": 926680,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "xfer_dungeon_A3000",
-      "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
-    },
     "D_800DCE60": {
       "symbol": "D_800DCE60",
       "kind": "data",
@@ -1301,15 +1279,6 @@
     }
   },
   "runtime_views": {
-    "D_8001022C": {
-      "symbol": "D_8001022C",
-      "kind": "runtime_data",
-      "vma": 2147549740,
-      "view_bytes": 4,
-      "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
-      "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
-    },
     "D_80012090": {
       "symbol": "D_80012090",
       "kind": "runtime_data",
@@ -1346,13 +1315,13 @@
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json",
       "declaration": "include/shared/record_ptrs.h"
     },
-    "D_80082A3B": {
-      "symbol": "D_80082A3B",
+    "D_80082A38": {
+      "symbol": "D_80082A38",
       "kind": "runtime_data",
-      "vma": 2148018747,
-      "view_bytes": 1,
+      "vma": 2148018744,
+      "view_bytes": 280,
       "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
+      "declaration": "include/engine/message/data.h",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
     "D_80082E60": {
@@ -1461,15 +1430,6 @@
       "owner": "resident_runtime:slus",
       "declaration": "src/dungeon/effect/mesh/wave.c",
       "kind": "runtime_data",
-      "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
-    },
-    "D_801DA714": {
-      "symbol": "D_801DA714",
-      "kind": "runtime_data",
-      "vma": 2149426964,
-      "view_bytes": 28,
-      "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     }
   },

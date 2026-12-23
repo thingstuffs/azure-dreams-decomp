@@ -30,7 +30,7 @@ s32 use_item_to_restore_defense(ActorRecord *entity, DungeonItemEntry *item, s16
         return 0;
     }
 
-    if ((s32)entity <= 0x9FFFFFFF) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, use_type);
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
             place_actor_item(entity, item);

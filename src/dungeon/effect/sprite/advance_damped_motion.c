@@ -15,7 +15,7 @@ void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     s32 y_velocity;
     s32 speed;
     s32 y_speed;
-    u16 timer;
+    s16 timer;
     u16 counter;
 
     motion->x.v += motion->velocity_x.v;
@@ -30,7 +30,7 @@ void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     timer = --spark->ticks_left;
     sprite_effect_update_count = counter;
 
-    if ((s16)timer > 0) {
+    if (timer > 0) {
         speed = motion->velocity_x.w.i;
         y_speed = motion->velocity_y.w.i;
         speed += y_speed;

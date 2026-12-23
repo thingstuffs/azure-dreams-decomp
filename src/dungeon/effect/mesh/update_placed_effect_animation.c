@@ -12,14 +12,13 @@
 #include "shared/entity.h"
 #include "slus.h"
 
-extern void func_800243C0(void *, void *);
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/system.h"
 #include "shared/actor_status_flags.h"
-
-extern s16 get_surface_height_at_record(void *);
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 /* Advances the object effect through placement, animation, and cleanup states. */
 void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition *position_out)
@@ -51,7 +50,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             init_page = primary_actor_record;
             spell->counter = 0; spell->spell.phase++;
             ((PlayerRecord *)init_page)->trail_sprite_source = 0;
-            func_800243C0(NODE_HEADER(spell->spell.caster), spell->spell.context);
+            create_random_angle_sprite_effect(NODE_HEADER(spell->spell.caster), spell->spell.context);
         }
     /* fallthrough */
     case 1:
@@ -80,14 +79,14 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
 
     case 2:
         spell->timer--;
-        if ((s16)((u32)(s16)spell->timer) > 0) {
+        if (spell->timer > 0) {
             break;
         }
 
         start_player = primary_actor_record;
         position_out->x.v = view_reference_entity.x.v;
         position_out->y.v = view_reference_entity.y.v;
-        position_out->z.v = (s32)start_player->ground_height << 16;
+        position_out->z.v = start_player->ground_height << 16;
         tile_map = &reference_tile_object;
         spawned_object = scan_actor_along_heading(start_player, tile_map->tile_x, tile_map->tile_y, start_player->facing, 8);
         spell->object = spawned_object;
@@ -96,16 +95,16 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
         } else {
             target_pos = &fallback_pos;
 
-            target_pos->x.w.i = (tile_map->tile_x << 6) + 0x20;
-            target_pos->y.w.i = (tile_map->tile_y << 6) + 0x20;
+            target_pos->x.w.i = (tile_map->tile_x << 6) + TILE_SIZE / 2;
+            target_pos->y.w.i = (tile_map->tile_y << 6) + TILE_SIZE / 2;
 
             for (step_count = 0; step_count < 8; step_count++) {
                 ActorRecord *step_player;
 
                 step_player = primary_actor_record;
-                step_x = dir_step_x[(step_player->facing >> 9) & 7];
+                step_x = dir_step_x[FACING_DIRECTION(step_player->facing)];
                 target_pos->x.w.i += step_x << 6;
-                step_y = dir_step_y[(step_player->facing >> 9) & 7];
+                step_y = dir_step_y[FACING_DIRECTION(step_player->facing)];
                 target_pos->y.w.i += step_y << 6;
                 target_pos->z.w.i = step_player->ground_height;
                 target_pos->z.w.i = get_surface_height_at_record(target_pos);
@@ -120,9 +119,9 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
                     ActorRecord *player;
 
                     player = primary_actor_record;
-                    tile_step_3 = dir_step_x[(player->facing >> 9) & 7];
+                    tile_step_3 = dir_step_x[FACING_DIRECTION(player->facing)];
                     target_pos->x.w.i -= tile_step_3 << 6;
-                    tile_step_4 = dir_step_y[(player->facing >> 9) & 7];
+                    tile_step_4 = dir_step_y[FACING_DIRECTION(player->facing)];
                     target_pos->y.w.i -= tile_step_4 << 6;
                     target_pos->z.w.i = player->ground_height;
                     target_pos->z.w.i = get_surface_height_at_record(target_pos);
@@ -144,7 +143,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
 
     case 3:
         spell->timer--;
-        if ((s32)((u32)(s16)spell->timer << 16) > 0) {
+        if (spell->timer > 0) {
             break;
         }
         phase_or_timer = 0x18;
@@ -184,7 +183,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
 
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             spell->timer--;
-            if ((s32)((u32)(s16)spell->timer << 16) >= 0) {
+            if (spell->timer >= 0) {
                 break;
             }
         }
@@ -194,9 +193,9 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             u32 neutral_color;
             ActorRecord *reset_object;
             apply_attack_power_and_element_effects(spell->object, 10, spell->spell.variant, 10,
-                          (s16)((spell->angle << 9) + 0x800), spell->spell.caster, 1);
-            clear_tint_mask = 0xEFFFFFFF;
-            neutral_color = 0x00808080;
+                          (spell->angle << 9) + 0x800, spell->spell.caster, 1);
+            clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
+            neutral_color = COLOR_NEUTRAL;
             reset_object = spell->object;
             tint_data = NODE_HEADER(reset_object)->sprite;
 

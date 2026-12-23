@@ -19,7 +19,6 @@ struct SpriteFrameState;
 
 #include "dungeon/data.h"
 void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80170BF8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/kid_frames.h"
 #include "dungeon/effect/sprite.h"
 

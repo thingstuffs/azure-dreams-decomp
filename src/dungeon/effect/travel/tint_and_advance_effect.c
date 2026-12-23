@@ -72,11 +72,11 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     owner_motion = owner_base->position;
     switch (state) {
     case BLOCKABLE_SPELL_BEGIN:
-        color = 0x00808080;
+        color = COLOR_NEUTRAL;
         part->color.word = color;
-        part->scale_x = part->scale_y = 0x800;
+        part->scale_x = part->scale_y = ONE / 2;
         part->source = condition_projectile_sprite_source;
-        self->direction = (owner->facing >> 9) & 7;
+        self->direction = FACING_DIRECTION(owner->facing);
         texture_init.words[0] = 0x01000340;
         texture_init.words[1] = 0x00200020;
         draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init.rect, 1, 0);
@@ -94,9 +94,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         motion->x.w.i = owner_motion->x.w.i;
         motion->y.w.i = owner_motion->y.w.i;
         if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
-            motion->z.w.i = (u16)owner_motion->z.w.i - 0x40;
+            motion->z.w.i = owner_motion->z.w.i - 0x40;
         } else {
-            motion->z.w.i = (u16)owner_motion->z.w.i + attach_offset[2];
+            motion->z.w.i = owner_motion->z.w.i + attach_offset[2];
         }
 
         if ((*self->spell.context & 0x80) == 0) {
@@ -104,8 +104,8 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         }
         if ((self->flags & 4) == 0) {
             register_node(NODE_HEADER(self), project_sprite_chain);
-            part->tpage_abr = 0x20;
-            part->color.c.r = part->color.c.g = part->color.c.b = 0x80;
+            part->tpage_abr = BLEND_ADD;
+            part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
             part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= 4;
         }
@@ -220,7 +220,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
 
         if (owner->target != 0) {
             if (self->sound_played == 0) {
-                if ((s16)get_byte_coordinate_chebyshev_distance((u8)self->current_tile.tile.x, (u8)self->current_tile.tile.y,
+                if (get_byte_coordinate_chebyshev_distance((u8)self->current_tile.tile.x, (u8)self->current_tile.tile.y,
                                      (u8)owner->target_tile_x, (u8)owner->target_tile_y) < 5) {
                     self->sound_played = 1;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -228,8 +228,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             }
         }
         if (owner->target != 0 &&
-            /* BYTES: Packed halfword comparison across adjacent target_tile_x/target_tile_y bytes. */
-            *(s16 *)&owner->target_tile_x == self->current_tile.packed) {
+            owner->target_tile_x == self->current_tile.tile.x && owner->target_tile_y == self->current_tile.tile.y) {
             motion->x.w.i = self->target_x;
             motion->y.w.i = self->target_y;
             motion->z.w.i = self->target_z;
@@ -246,11 +245,11 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         self->previous_tile.tile.x = coord;
         self->previous_tile.tile.y = target;
         if (z_pos != 0) {
-            cell_center_x = (((s32)self->current_tile.tile.x << 6) + 0x20) & 0xFFE0;
+            cell_center_x = ((self->current_tile.tile.x << 6) + 0x20) & 0xFFE0;
             height_result = check_left_tile_and_center_height(cell_center_x,
-                tile_center((s32)self->current_tile.tile.y),
+                tile_center(self->current_tile.tile.y),
                 motion->z.w.i);
-            if ((s16)height_result == 0) {
+            if (height_result == 0) {
                 break;
             }
         }
@@ -318,7 +317,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
 
     tint_effect_update_count[0]++;
 
-    switch ((s16)effect->state) {
+    switch (effect->state) {
     case 0:
         object = effect->target;
         object->flags1C |= ACTOR_NO_STATUS_TINT;
@@ -343,7 +342,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
             sprite->color.c.b = 0x40;
         }
 
-        if (tint_effect_phase_counts[0] < 14) {
+        if (tint_effect_phase_counts < 14) {
             effect->state++;
         }
         break;
@@ -365,8 +364,8 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
             sprite->color.c.b = 0x80;
         }
 
-        if (tint_effect_phase_counts[0] == 0) {
-            effect->target->flags1C &= ~0x10000000;
+        if (tint_effect_phase_counts == 0) {
+            effect->target->flags1C &= ~ACTOR_NO_STATUS_TINT;
             NODE_MARK_REMOVE(effect);
         }
         break;
@@ -431,12 +430,12 @@ void *create_spark_burst_effect(ObjectPosition *source_coords)
         coords->y.w.i = source_coords->y.w.i;
         coords->z.w.i = source_coords->z.w.i;
         part = node->sprite;
-        part->scale_x = part->scale_y = 0x1000;
-        part->color.word = 0x808080;
+        part->scale_x = part->scale_y = ONE;
+        part->color.word = COLOR_NEUTRAL;
         select_record_entry_and_value(part, spark_sprite_entries, 0);
-        part->tpage_abr = 0x20;
+        part->tpage_abr = BLEND_ADD;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        angle = (s16)rand();
+        angle = rand();
         for (effect_index = 0; effect_index < 0x10; effect_index++) {
             create_spark_effect(coords, angle, 0x10, 1);
             angle += 0x100;
@@ -449,28 +448,31 @@ void *create_spark_burst_effect(ObjectPosition *source_coords)
 void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 state;
     s32 wave_value;
-    u16 frame_count;
+    s16 frame_count;
 
     tint_effect_update_count[0]++;
     state = effect->state;
     if (state != 2) {
         if (state == 0) {
             effect->initial_delay--;
-            if ((s16)effect->initial_delay > 0) {
+            if (effect->initial_delay > 0) {
                 return;
             }
             effect->state++;
         }
         frame_count = ++effect->frame_count;
-        if ((s16)frame_count >= 0x41) {
+        if (frame_count >= 0x41) {
             effect->state = 2;
         }
     } else {
         sprite->color.word += 0xFFFBFBFC;
         if (sprite->color.c.r < 4) {
-            tint_effect_phase_counts[0]--;
-            (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            tint_effect_phase_counts--;
+            /* BYTES: the two marks form one statement; written apart, the counter update is moved between them. */
+            do {
+                NODE_HEADER(effect)->flags |= NODE_REMOVE;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            } while (0);
             return;
         }
     }
@@ -478,7 +480,7 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
     motion->velocity_z.v += 0x10000;
     if (motion->z.w.i > effect->height_limit)
         motion->z.w.i = effect->height_limit;
-    wave_value = rsin((s16)effect->frame_count << 6);
+    wave_value = rsin(effect->frame_count << 6);
     sprite->color.word += 0x20202;
     sprite->scale_y -= wave_value >> 5;
     if (sprite->color.c.r >= 0x41)
@@ -493,49 +495,37 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
 
 /* Spawns sixteen effects in a ring around the source position. */
 void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
-    register ObjectPosition *origin = source_pos;
-    register s16 state_param = effect_param;
-    register s32 effect_index = 0;
-    void (*callback)(RisingFadingEmitterBody *, ObjectPosition *, SpriteFrameState *) = advance_rising_fading_emitter;
-    register u16 *counter_page = (u16 *)0x80020000;
-    register s32 component_offset = -0x400;
-    register ObjectNodeHeader *effect;
+    s32 effect_index;
+    s32 angle;
+    ObjectNodeHeader *effect;
     ObjectPosition *position;
-    register s32 angle;
-    s32 value;
-    register SpriteFrameState *component;
+    SpriteFrameState *component;
+    RisingFadingEmitterBody *body;
 
-    do {
+    for (effect_index = 0; effect_index < 0x10; effect_index++) {
         effect = allocate_flagged_object_node(0x202);
         if (effect != NULL) {
-            effect->update_callback = callback;
+            effect->update_callback = advance_rising_fading_emitter;
             register_node(effect, draw_linked_sprites_clipped);
             angle = effect_index << 8;
             position = effect->position;
-            value = (u16)origin->x.w.i + (rcos(angle) >> 7);
-            position->x.w.i = value;
-            value = (u16)origin->y.w.i + (rsin(angle) >> 7);
-            position->y.w.i = value;
-            position->z.w.i =
-                origin->z.w.i - 0x100;
+            position->x.w.i = source_pos->x.w.i + (rcos(angle) >> 7);
+            position->y.w.i = source_pos->y.w.i + (rsin(angle) >> 7);
+            position->z.w.i = source_pos->z.w.i - 0x100;
             component = effect->sprite;
-            component->scale_x = 0x800;
+            component->scale_x = ONE / 2;
             component->scale_y = 0x1CCC;
             component->color.word = 0;
             select_record_entry_and_value(component, tinted_travel_sprite_data, 0);
-            value = counter_page[0x57CC / 2];
-            source_pos = NODE_BODY(effect);
+            body = NODE_BODY(effect);
             component->angle_x = 0x400;
-            component->angle_y = component_offset;
-            ((RisingFadingEmitterBody *)source_pos)->effect_value = effect_index;
-            ((RisingFadingEmitterBody *)source_pos)->height_limit = state_param;
-            ((RisingFadingEmitterBody *)source_pos)->initial_delay = (s16)(effect_index * 2);
-            value += 1;
-            counter_page[0x57CC / 2] = value;
+            component->angle_y = angle - 0x400;
+            body->effect_value = effect_index;
+            body->height_limit = effect_param;
+            body->initial_delay = effect_index * 2;
+            tint_effect_phase_counts++;
         }
-        effect_index += 1;
-        component_offset += 0x100;
-    } while (effect_index < 0x10);
+    }
     return effect;
 }
 
@@ -552,10 +542,13 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
     position_data->y.v = position_data->y.v + (rsin(effect->direction_index << 8) * 8);
     brightness = visual_data->color.c.b - 2;
     visual_data->color.c.r = visual_data->color.c.g = visual_data->color.c.b = brightness;
-    if ((u32)(brightness & 0xFF) < 0x20U) {
-        tint_effect_phase_counts[0] = (s16)((u16)tint_effect_phase_counts[0] - 1);
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (brightness < 0x20) {
+        tint_effect_phase_counts--;
+        /* BYTES: the two marks form one statement; written apart, the counter update is moved between them. */
+        do {
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        } while (0);
     }
     decay_value = visual_data->scale_y;
     visual_data->scale_y = decay_value - (decay_value >> 7);
@@ -566,8 +559,6 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size)
 {
     s32 signed_size;
-    s32 render_code;
-    u16 object_count;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -582,21 +573,19 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
         position->y.w.i = source_pos->y.w.i;
         position->z.w.i = source_pos->z.w.i;
         render_state = object->sprite;
-        render_state->color.word = 0x808080;
+        render_state->color.word = COLOR_NEUTRAL;
         render_state->scale_x = 0x400;
         render_state->scale_y = 0x1CCC;
         select_record_entry_and_value(render_state, tinted_travel_sprite_data, 0);
         signed_size = size;
         render_state->angle_y = (signed_size << 8) - 0x400;
-        render_code = 0x60;
-        effect_state = NODE_BODY(object);
-        render_state->tpage_abr = render_code;
-        object_count = (*(u16 *)tint_effect_phase_counts);
+        render_state->tpage_abr = BLEND_ADD_QUARTER;
         render_state->angle_x = 0x400;
+        effect_state = NODE_BODY(object);
         effect_state->direction_index = size;
         effect_state->height_limit = effect_param;
         effect_state->double_direction_index = signed_size * 2;
-        tint_effect_phase_counts[0] = object_count + 1;
+        tint_effect_phase_counts++;
     }
     return object;
 }
@@ -629,9 +618,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
         sample_terrain_surface_height(x, y, probe_z)) {
         if (effect->spawn_mode == 0) {
             x_direction = rcos(effect->heading);
-            motion->x.v = (s32)(motion->x.v +
-                (((s32)(x_direction * effect->remaining_steps) >> 4) +
-                 (rand() & 0xFFFF)));
+            motion->x.v += ((x_direction * effect->remaining_steps) >> 4) + (rand() & 0xFFFF);
 
             y_direction = rsin(effect->heading);
             y_step = ((y_direction * effect->remaining_steps) >> 4) +
@@ -639,12 +626,9 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
             motion->y.v += y_step;
 
             z_velocity_copy = rand();
-            motion->z.v = (s32)(motion->z.v +
-                (-0x20000 - (z_velocity_copy & 0xFFF)));
+            motion->z.v -= 0x20000 + (z_velocity_copy & 0xFFF);
         } else {
-            motion->x.v = (s32)(motion->x.v +
-                rcos(effect->heading) *
-                effect->remaining_steps * 8);
+            motion->x.v += rcos(effect->heading) * effect->remaining_steps * 8;
             y_motion = rsin(effect->heading) *
                       effect->remaining_steps;
             z_velocity = motion->velocity_z.v;
@@ -656,7 +640,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
     }
 
     effect->remaining_steps--;
-    if ((s16)effect->remaining_steps <= 0 ||
+    if (effect->remaining_steps <= 0 ||
         (sprite->flags & SPRITE_OFFSCREEN)) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -731,9 +715,9 @@ void create_spark_effect(ObjectPosition *origin, s16 field_1a, s16 field_1c, s16
 
         if (mode_test == 0) {
             payload->x.w.i =
-                (((u16)origin->x.w.i + (rand() & 0x1F)) - 0x10);
+                (origin->x.w.i + (rand() & 0x1F)) - 0x10;
             payload->y.w.i =
-                (((u16)origin->y.w.i + (rand() & 0x1F)) - 0x10);
+                (origin->y.w.i + (rand() & 0x1F)) - 0x10;
             value_0a = (u16)origin->z.w.i - 0x50;
         } else {
             payload->x.w.i = origin->x.w.i;

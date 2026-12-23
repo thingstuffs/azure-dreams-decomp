@@ -64,7 +64,7 @@ typedef struct PacketColorWords {
     int vertex3_color;
 } PacketColorWords;
 
-/* Three-word display template rooted at D_8002E5E8 and its copied instances. */
+/* Three-word display template rooted at display_vector_defaults and its copied instances. */
 /* Three-word auxiliary display template and its caller-owned copies.
  * initialize_text_entity_templates and initialize_menu_backdrop_display_nodes copy display_vector_defaults into it. */
 typedef struct DisplayPositionWords {
@@ -82,8 +82,8 @@ typedef struct GpuRect {
     union {
         unsigned int word4;
         struct {
-            unsigned short z;
-            unsigned short w;
+            short z;
+            short w;
         } half;
     } data;
 } GpuRect;

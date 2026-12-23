@@ -11,6 +11,7 @@
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/node_update_callbacks.h"
 #include "shared/slus_callbacks.h"
+#include "shared/direction.h"
 
 
 /* Creates an effect at an offset position with direction-based motion and sprite settings. */
@@ -38,21 +39,21 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
 
         render_state = effect->sprite;
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render_state->tpage_abr = 0x20;
+        render_state->tpage_abr = BLEND_ADD;
         render_state->depth_bias = 6;
         render_state->flags |= SPRITE_FLIP_Y;
         motion = effect->position;
-        motion->x.v = (s32) position->x.v;
-        motion->y.v = (s32) position->y.v;
-        motion->z.v = (s32) position->z.v;
-        motion->x.w.i = ((u16)(motion->x.w.i)) + x_offset;
-        motion->y.w.i = ((u16)(motion->y.w.i)) + y_offset;
-        motion->z.w.i = ((u16)(motion->z.w.i)) + z_offset;
-        motion->velocity_x.v = direction_table[((u16)direction_state->facing >> 9) & 7].x * 0x180000;
-        motion->velocity_y.v = direction_table[((u16)direction_state->facing >> 9) & 7].y * 0x180000;
+        motion->x.v = position->x.v;
+        motion->y.v = position->y.v;
+        motion->z.v = position->z.v;
+        motion->x.w.i += x_offset;
+        motion->y.w.i += y_offset;
+        motion->z.w.i += z_offset;
+        motion->velocity_x.v = direction_table[FACING_DIRECTION(direction_state->facing)].x * 0x180000;
+        motion->velocity_y.v = direction_table[FACING_DIRECTION(direction_state->facing)].y * 0x180000;
         sprite = effect->sprite;
-        sprite->scale_x = sprite->scale_y = 0x800;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
 }

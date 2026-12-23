@@ -10,7 +10,7 @@ typedef struct ActorLinkedParticleEffectBody {
     u8 pad_04[6];
     s16 phase;
     u16 facing;
-    u16 rotation_tick;
+    s16 rotation_tick;
     u8 stop_recycling;
     u8 drawn_count;
     u8 particle_values[0x40];

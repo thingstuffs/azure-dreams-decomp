@@ -145,7 +145,7 @@ The landing prints, uncut and after the summary lines (`HEADLINE`, `LINES`, `FIL
 
 A declared line can be true or false. These tests refuse what a machine can tell (all report-only like the rest):
 
-- `region:unreached`: the evidence must be `config/closure_rulings.tsv#<ruling id>` and the id a row of that file;
+- `region:unreached`: the evidence must be `config/closure_rulings.tsv#<ruling id>` and the id a row of that file (it has no row at present);
 - a region line of any kind in a decoded image (this build's own code) is refused;
 - `ack:<rule>:data` over a run with a return word needs a reason after `#` from `jump_table, command_table,
   coordinate_table, text_words, coincidental_words`, is counted on its own `ACKDATA` line, and is refused whatever the

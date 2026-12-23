@@ -8,7 +8,7 @@ void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
     TileCoordinateRecord *entry;
 
     if (tile_key_pair_count < 64) {
-        if ((s16)has_tile_coordinate_pair((u16)first_value, (u16)second_value) == 0) {
+        if (has_tile_coordinate_pair(first_value, second_value) == 0) {
             entry = &tile_coordinate_records[tile_key_pair_count];
             entry->tile_x = first_value;
             entry->tile_y = second_value;
@@ -106,62 +106,34 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
 
 /* Counts flagged tiles along a direction for up to ten in-bounds positions. */
 s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y) {
-    u16 *tiles;
-    MapGrid *config;
-    s16 next_x;
-    s16 next_y;
-    s16 y;
-    s16 x;
-    s32 tile_x;
+    s16 x = start_x;
+    s16 y = start_y;
+    s32 steps_left = 10;
+    s16 flagged_count = 0;
+    MapGrid *map = &g_game_work.map;
+    u16 *cells = map->cells;
     u16 *cell;
-    s32 direction_offset;
-    s32 steps_left;
-    s16 flagged_count;
-    s32 direction_shifted;
-    s16 *x_step;
-    s16 *x_steps;
-    s16 *y_steps = 0;
 
-    x = start_x;
-    y = start_y;
-    steps_left = 0xA;
-    flagged_count = 0;
-    config = &g_game_work.map;
-    tiles = config->cells;
-    if (start_x < 0 || start_x >= (1 << config->shiftX) || start_y < 0 || start_y >= (1 << config->shiftY)) {
+    if (start_x < 0 || start_x >= (1 << map->shiftX) || start_y < 0 || start_y >= (1 << map->shiftY)) {
         return 0;
     }
-    direction_shifted = direction << 0x10;
-    x_steps = dir_step_x;
-    direction_offset = direction_shifted >> 0xF;
-    x_step = (s16 *)((u8 *)x_steps + direction_offset);
     do {
-        tile_x = x;
-        cell = tiles;
-        cell += tile_x + (y << config->shiftX);
-        if ((*cell & 0x8000) &&
-            (flagged_count += 1,
-             ((s16)count_flagged_cells_in_opposite_directions(direction_shifted >> 0x10, tile_x, y) >= 2))) {
+        cell = &cells[x + (y << map->shiftX)];
+        if (*cell & 0x8000) {
+            flagged_count++;
+            if ((s16)count_flagged_cells_in_opposite_directions(direction, x, y) >= 2) {
+                break;
+            }
+        }
+        x += dir_step_x[direction];
+        if (x < 0 || x >= (1 << map->shiftX)) {
             break;
         }
-        next_x = x + (u16)*x_step;
-        x = next_x;
-        if (next_x < 0) {
+        y += dir_step_y[direction];
+        if (y < 0 || y >= (1 << map->shiftY)) {
             break;
         }
-        if (next_x >= (1 << config->shiftX)) {
-            break;
-        }
-        y_steps = dir_step_y;
-        next_y = y + *(u16 *)((u8 *)y_steps + direction_offset);
-        y = next_y;
-        if (next_y < 0) {
-            break;
-        }
-        if (next_y >= (1 << config->shiftY)) {
-            break;
-        }
-        steps_left -= 1;
+        steps_left--;
     } while (steps_left > 0);
     return flagged_count;
 }
@@ -192,12 +164,12 @@ void scan_flagged_tiles_from_camera(void) {
     u32 controlAngle;
 
     clear_flagged_cells_and_reset_list();
-    firstScaledAngle = ((u16)state->camera_position.camera_position_x) >> 6;
-    secondScaledAngle = ((u16)state->camera_position.camera_position_y) >> 6;
-    controlAngle = ((u16)state->camera_rotation.parts.viewAngle);
+    firstScaledAngle = (u16)state->camera_position.camera_position_x >> 6;
+    secondScaledAngle = (u16)state->camera_position.camera_position_y >> 6;
+    controlAngle = (u16)state->camera_rotation.parts.viewAngle;
     if (controlAngle & 0x3FF) {
         count_flagged_tiles_along_direction(
-            ((s32)(((0x400 - controlAngle) & 0xFFF) - 0x400) < 0x801U) * 4,
+            (((ANGLE_QUARTER_TURN - controlAngle) & 0xFFF) - ANGLE_QUARTER_TURN < 0x801) * 4,
             firstScaledAngle,
             secondScaledAngle);
     }

@@ -81,8 +81,8 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             child->work_97 = part_index;
             child->spawn_entry = spawn_entry;
             sprite = node->sprite;
-            sprite->scale_x = 0x1000;
-            sprite->scale_y = 0x1000;
+            sprite->scale_x = ONE;
+            sprite->scale_y = ONE;
             sprite->offset_x = 0xAAA;
             sprite->color.c.r = work->view.tint.parts.tint_r;
             sprite->color.c.g = work->view.tint.parts.tint_g;
@@ -127,7 +127,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             sprite->angle_x = 0x370;
             sprite->angle_y = 0;
             sprite_angle = (u16)parent->unk_66;
-            scale = 0x1000;
+            scale = ONE;
             sprite->scale_x = sprite->scale_y = scale;
             angle_offset = part_index << 10;
             sprite_angle += angle_offset;
@@ -156,7 +156,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         child->spawn_entry = spawn_entry;
         sprite = node->sprite;
         sprite->source = map_particle_second_sprite_entries;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->angle_x = 0x370;
         sprite->angle_y = 0;
         sprite_angle = (u16)parent->unk_66;
@@ -183,9 +183,9 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         child->parent = parent;
         child->spawn_entry = spawn_entry;
         mesh = (LitMeshSprite *)node->sprite;
-        mesh->scale[0] = 0x1000;
-        mesh->scale[1] = 0x1000;
-        mesh->scale[2] = 0x1000;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = ONE;
         mesh->rotation[2] = parent->unk_66;
         palette_red = g_game_work.view.tint.parts.tint_r;
         mesh->color.c.r = palette_red;

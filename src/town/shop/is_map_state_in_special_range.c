@@ -7,7 +7,7 @@ s32 is_map_state_in_special_range(void) {
     MapRuntimeState *global_state = &map_runtime_state;
 
     if (global_state->scene_selector == 12) {
-        if ((u32)((u16)global_state->map_index - 37) < 5) {
+        if (global_state->map_index >= 37 && global_state->map_index <= 41) {
             return 1;
         }
     }

@@ -37,7 +37,7 @@ typedef struct QuadBatchScratch {
  * drawer. Each body starts with parallel command and tint lists. */
 typedef struct QuadBatch {
     struct DisplayCommand **commands;
-    u32 *tints;
+    SpriteColor *tints;
     u16 projection_mode;
 } QuadBatch;
 

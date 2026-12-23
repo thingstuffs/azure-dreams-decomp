@@ -4,6 +4,6 @@
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
 
-#include "town/scene/dispatch_town_callback_fallback_g00763.h" /* Callback, CallbackEntry */
+#include "town/scene/dispatch_town_callback_fallback_g00763.h"
 
 #endif

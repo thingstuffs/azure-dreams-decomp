@@ -32,6 +32,7 @@ sys.path.insert(0, str(HERE.parent))
 from maspsx import MaspsxProcessor  # noqa: E402
 
 
+@unittest.skipUnless((ROOT / "toolchain/maspsx/maspsx.py").is_file(), "toolchain/ (made by tools/setup.sh) is not here")
 class CombinedIntegrationTests(unittest.TestCase):
     def test_cli_offers_no_per_function_option(self):
         # The CLI surface itself is the assertion: no `--retail-*` dial and no

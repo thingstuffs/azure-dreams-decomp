@@ -20,7 +20,7 @@
 typedef struct BouncingTrapEffectBody {
     void *source;
     s16 phase;
-    u16 ticks_left;
+    s16 ticks_left;
     s16 hit_direction;
     s16 floor_height;
 } BouncingTrapEffectBody;
@@ -30,7 +30,7 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 /* Delay, state, and entry index for the monster-den sequence callback. */
 typedef struct ClampEntryAndCreateEffectNodeBody {
     u8 pad_00[0x4];
-    u16 delay_timer;
+    s16 delay_timer;
     u16 state;
     u8 pad_08[0x4];
     s16 entry_index;
@@ -62,7 +62,7 @@ void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused_positio
 typedef struct TrapOwnedTimedEffectBody {
     ActorRecord *owner;
     u8 pad_04[2];
-    u16 ticks_remaining;
+    s16 ticks_remaining;
 } TrapOwnedTimedEffectBody;
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
 void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *body);
@@ -93,7 +93,7 @@ void tick_trap_effect_timer(FivePartTargetEffectBody *effect);
 typedef struct FourOwnerSpriteEffectsBody {
     void *target;
     s16 state;
-    u16 timer;
+    s16 timer;
     s16 mode;
     s16 threshold;
     u16 frame_count;
@@ -131,7 +131,7 @@ extern u8 z_transition_flip_text[];
 /* Body of the registered tile-center segment quad. */
 typedef struct DirectionalTrapBody {
     u8 pad_00[2];
-    u16 ticks_left;
+    s16 ticks_left;
     s16 direction;
     s16 paired_segment;
 } DirectionalTrapBody;

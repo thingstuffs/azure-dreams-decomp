@@ -5,7 +5,7 @@
 
 
 /* Checks distinct neighboring positions for equal values or a successful fallback check. */
-s32 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused) {
+s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused) {
     s32 dx;
     s32 dy;
     u16 query_aux;

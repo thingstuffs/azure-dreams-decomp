@@ -262,7 +262,8 @@ SCAN_NOTES = (
      '(width times height halfwords, or 32 bytes per palette row). Sources for commands 2 and 6 count only when '
      'width bit 0 is clear. When it is set, 7 modifies all but the first color and 8 skips the first color of each row. '
      'The check establishes each source extent. '
-     'Caller evidence for these sectors remains open.'),
+     'Nine Dungeon lists have a compiled reader (image_list_sprite_frames). Caller evidence for the other '
+     'sectors remains open.'),
     (IMAGE_RELOCATION_OFFSETS,
      'The command 9 table ends at the start of the first of two checked image streams. Its relative offset '
      'fields name aligned payload positions or the start of the current group of table records. '
@@ -1149,6 +1150,10 @@ def palette_list_spans(retail):
 
 SPRITE_PART = struct.Struct('<BBbbHHBBBB')
 SPRITE_FRAME = struct.Struct('<HHI')
+DUNGEON_LBA = 0x3016
+# src/engine/graphics/run_cd_image_commands.c: size and digest of the compiled reader.
+IMAGE_READER = 'run_cd_image_commands'
+IMAGE_READER_BODY = (656, '659becfce681153fa84e816c58281cdf7a27693525b4964b5a7c8d57413a92dd')
 
 
 def sprite_frame_targets(retail, sector, table, end):
@@ -1293,6 +1298,106 @@ def image_sprite_spans(retail, lists, *, control=False, structural=None):
             if fields and structural is not None:
                 structural.extend(C.subtract([[base, end]], fields))
     return C.merge(spans)
+
+
+def is_transfer(word):
+    """A MIPS I branch or jump."""
+    return 1 <= word >> 26 <= 7 or (word >> 26 == 0 and word & 0x3f in (8, 9))
+
+
+def image_reader_calls(bank, base, target):
+    """Calls to target with a constant first and third argument: [(call offset, first argument, third argument)].
+
+    Follow only LUI, ADDIU and register moves, from the previous jump through the delay slot.
+    """
+    words = [word for word, in struct.iter_unpack('<I', bank)]
+    call = 3 << 26 | (target & 0xfffffff) >> 2
+    calls = []
+    for i, word in enumerate(words[:-1]):
+        if word != call:
+            continue
+        # The word after an earlier branch or jump is its delay slot and belongs to that transfer.
+        start = i
+        while start > max(0, i - 16) and not is_transfer(words[start-1]):
+            start -= 1
+        if start and is_transfer(words[start-1]):
+            start = min(start + 1, i)
+        known = {0: 0}
+        for at in (*range(start, i), i + 1):
+            op, source, dest = words[at] >> 26, words[at] >> 21 & 31, words[at] >> 16 & 31
+            low = words[at] & 0xffff
+            if op == 15:
+                known[dest] = low << 16
+            elif op == 9 and source in known:
+                known[dest] = known[source] + low - ((low & 0x8000) << 1) & 0xffffffff
+            elif op == 0 and words[at] & 0x7ff in (0x21, 0x25) and source in known and dest in known:
+                known[words[at] >> 11 & 31] = known[source] + known[dest] & 0xffffffff
+            elif op == 0:
+                known.pop(words[at] >> 11 & 31, None)
+            elif op not in (40, 41, 43):
+                known.pop(dest, None)
+            known[0] = 0
+        if 4 in known and 6 in known:
+            calls.append((4*i, known[4], known[6]))
+    return calls
+
+
+def monster_image_reads(retail, code, lists, target):
+    """The image list read of each monster bank whose compiled code loads a list and then runs it.
+
+    Require the same two calls and the same descriptor words in all seven cache slots of a species, with the
+    descriptor inside the bank and both calls inside compiled text. Return {species: transferred extent}.
+    """
+    sector = scene_read_spans.SECTOR_BYTES
+    size = 12 * sector
+    code = C.merge(code)
+    starts = {row[0] for row in lists}
+    reads = {}
+    for species in range(1, 56):
+        if species == 49:
+            continue
+        found = set()
+        for slot in range(7):
+            _, base, at = normal_geometry(species, slot)
+            bank = retail[at:at+size]
+            calls = [row for row in image_reader_calls(bank, base, target)
+                     if C.intersection(code, [[at+row[0], at+row[0]+8]]) == [[at+row[0], at+row[0]+8]]]
+            sources = {source - base for _, source, _ in calls}
+            if ({execute for _, _, execute in calls} != {0, 1} or len(sources) != 1
+                    or not 0 <= min(sources) <= size - 8 or min(sources) % 4):
+                found.add(None)
+                break
+            source = min(sources)
+            found.add((source, *struct.unpack_from('<2I', bank, source)))
+        if None in found or len(found) != 1:
+            continue
+        (_, packed, lba), = found
+        start = (lba - DUNGEON_LBA) * sector
+        end = start + (packed >> 23) * sector
+        # The runner parses the list at the start of the transfer, and every input it names lies inside.
+        if packed & 0x7fffff and start in starts and start < end <= len(retail):
+            reads[species] = [start, end]
+    return reads
+
+
+def checked_image_reads(root, retail, executable, code, lists):
+    """Authenticate the resident reader, then compare each transfer with the disc."""
+    address = int(name_inputs.table(root / 'config/names.tsv')[IMAGE_READER].removeprefix('func_'), 16)
+    base, = struct.unpack_from('<I', executable, 0x18)
+    start = address - base + 0x800
+    size, expected = IMAGE_READER_BODY
+    if hashlib.sha256(executable[start:start+size]).hexdigest() != expected:
+        raise ValueError('monster image list reader differs from its checked body')
+    reads = monster_image_reads(retail, code, lists, address)
+    image = Path(os.environ.get('AZURE_CLEAN_DISC') or root / 'bin/Azure Dreams.bin')
+    volume = scene_read_spans.VOLUMES['dungeon']
+    with scene_read_spans.Disc(image) as disc:
+        if disc.locate(volume) != (DUNGEON_LBA, len(retail)):
+            raise ValueError('unexpected monster image list volume')
+        for a, b in reads.values():
+            if disc.slice(volume, a, b-a) != retail[a:b]:
+                raise ValueError('monster image list transfer differs from the disc')
+    return C.merge(reads.values())
 
 
 def sprite_pixel_input(data, width, height):
@@ -7839,6 +7944,11 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
         if container == 'dungeon':
             classes[IMAGE_SPRITES] = image_sprite_spans(
                 retail, item['lists'], control=control, structural=observations[IMAGE_SPRITES])
+            # The rules above fix some frame bytes. The reads bound the others without checking their content.
+            opaque[IMAGE_SPRITES] = C.intersection(
+                observations[IMAGE_SPRITES],
+                checked_image_reads(root, retail, slus_retail, classes['c_text'], item['lists']))
+            classes[IMAGE_SPRITES] = C.merge(classes[IMAGE_SPRITES] + opaque[IMAGE_SPRITES])
             classes[SIBLING_BANK] = checked_sibling_banks(
                 root, retail, slus_retail, classes['c_text'], registry, item['monster_transfers'])
             observations[TREE_PAGE] = tree_page_spans(retail)
@@ -8145,7 +8255,13 @@ RECORD_CHECKS = {
         'chain while retaining a reference to the first one. All other record bytes, including '
         'unreferenced chains, supply structural evidence only. '
         'The command 9 loop itself changes only the first pointer. With frame targets held fixed, '
-        '`--check` shuffles whole parts 512 times per table and refuses any surviving layout.'),
+        '`--check` shuffles whole parts 512 times per table and refuses any surviving layout. '
+        'Nine of the ten lists have a compiled reader. In all seven cache slots of nine species the '
+        'monster code passes one CD descriptor to '
+        '`src/engine/graphics/run_cd_image_commands.c:29-37`, first to load the list and then to run '
+        'it. The descriptor gives the sector and the number of sectors. The bytes of the frame tables '
+        'that the layout does not fix are opaque reads: the transfer bounds them and their content '
+        'is not checked. No descriptor names the tenth list, so its free bytes stay unclassed.'),
     DISPLACED_SPRITE: (
         'Dungeon species 48 fails the normal metadata pointer check. Its second index '
         'repeats alternate group positions as frame numbers and byte offsets. At a unique group '

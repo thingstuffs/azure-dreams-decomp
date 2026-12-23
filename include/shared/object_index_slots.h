@@ -12,7 +12,7 @@
 typedef struct ObjectIndexSlot {
     /* 0x00 */ signed char motion_id;
     /* 0x01 */ signed char active;
-    /* 0x02 */ unsigned char motion_param;
+    /* 0x02 */ signed char motion_param;
     /* 0x03 */ unsigned char pad_03;
     /* 0x04 */ void *object;
 } ObjectIndexSlot;

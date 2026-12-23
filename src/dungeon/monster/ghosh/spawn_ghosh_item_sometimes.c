@@ -8,6 +8,7 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
+#include "shared/direction.h"
 
 
 
@@ -50,16 +51,16 @@ void spawn_ghosh_item_sometimes(void) {
             effect_state->velocity_x = 0;
             effect_state->velocity_z = 0;
             effect_state->acceleration_z = 0;
-            effect_state->direction = (source_state->facing >> 9) & 7;
+            effect_state->direction = FACING_DIRECTION(source_state->facing);
             sprite = effect->sprite;
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            sprite->depth_bias = ghosh_effect_direction_offsets[(source_state->facing >> 9) & 7].y * 6;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->depth_bias = ghosh_effect_direction_offsets[FACING_DIRECTION(source_state->facing)].y * 6;
             source_state->tail.scratch.ghosh.unk_AA = 0x4D;
             rounded_x = source_pos->x.w.i;
             effect_state->tile_x = rounded_x / 64;
             rounded_y = source_pos->y.w.i;
             effect_state->tile_y = rounded_y / 64;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = ghosh_conditional_item_sprite_source;
             sprite->flags |= SPRITE_HIDDEN;
             effect_state->item_subtype = 3;

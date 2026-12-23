@@ -17,15 +17,14 @@
 #define DIGIT2 (slot_machine_payout_digits[2])
 
 #include "town/scene/value_total_data.h"
-extern u16 D_801328F8[];
-extern u8 D_80526704[];
-extern u8 D_80530154[];
+extern const u8 devkit_slot_machine_empty_interaction_script[];
+extern u8 devkit_slot_machine_trigger_bounds[24];
 
 /* Updates slot machine bets, reels, winning lines, and payout effects. */
 void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 {
-    DevkitMinigameWork *input;
-    u8 *effect_config;
+    DevkitGameWork *input;
+    const u8 *interaction_script;
     SlotPayoutBody *payout_body;
     s32 state_or_buttons;
     s32 symbol_index;
@@ -39,9 +38,9 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     s16 *ticks;
     s16 *state;
 
-    input = &D_8012F130;
+    input = &devkit_game_work;
     state_or_buttons = self->state;
-    effect_config = D_80526704;
+    interaction_script = devkit_slot_machine_empty_interaction_script;
     if ((u32)state_or_buttons >= 8U) {
         return;
     }
@@ -49,7 +48,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     case 0:
         self->win_flags = 0;
         self->bet = 0;
-        func_802441A4(input);
+        initialize_town_context_action_802441A4(input);
         bet_state = 1;
         self->state = bet_state;
     /* fallthrough */
@@ -57,12 +56,12 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         if (COUNT_VALUE < 1000U) {
             return;
         }
-        if (func_80252550(D_80530154, position) == 0) {
+        if (test_three_axis_box_overlap_80252550(devkit_slot_machine_trigger_bounds, position) == 0) {
             return;
         }
-        slot_machine_bet_effect[0] = func_80232868(0, -80, 64);
-        D_801328F8[0] = 0;
-        func_80244588();
+        slot_machine_bet_effect[0] = create_floating_number_widget_80232868(0, -80, 64);
+        devkit_player_record.angle = 0;
+        stop_scene_player_and_defer_action_setup_80244588();
         COUNT_STORE(COUNT_VALUE - 1000);
         bet = &self->bet;
         *bet = 1;
@@ -128,11 +127,11 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     case 3:
     {
         s32 ticks_left = --self->ticks;
-        if ((s16)ticks_left > 0) {
+        if (ticks_left > 0) {
             return;
         }
-        COUNT_STORE(COUNT_VALUE + (s32)self->bet * 1000);
-        func_80232A08(slot_machine_bet_effect[0]);
+        COUNT_STORE(COUNT_VALUE + self->bet * 1000);
+        set_advance_inner_value_callback_80232A08(slot_machine_bet_effect[0]);
         self->state = 0;
         return;
     }
@@ -140,7 +139,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     case 4:
     {
         s32 ticks_left = --self->ticks;
-        if ((s16)ticks_left > 0) {
+        if (ticks_left > 0) {
             return;
         }
         {
@@ -193,164 +192,67 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
                                     /* The padding members are never used; without them the code does not match. */
             struct MatrixFrame {
                 s32 pad[22];
-                s32 values[9];
+                s32 values[3][3];
             } matrix_frame;
-            unsigned long reel_slot_base;
-            u8 *strip_base;
-            unsigned long matrix_cursor;
-            unsigned long reel_slot;
-            s16 *payout_table;
-            s32 bet_count;
+            u16 win_flags;
+            s32 line_payout;
 
-            scan_index = 2;
-            /* The terminal decrements update integer cursors only. */
-            reel_slot_base = (unsigned long)self + 2 * sizeof(self->reels[0]);
-            strip_base = slot_machine_symbol_strips[2];
-            matrix_cursor = (unsigned long)&matrix_frame + 24;
-            row_or_digit_sum = 2;
+            for (scan_index = 2; scan_index >= 0; scan_index--) {
+                for (row_or_digit_sum = 2; row_or_digit_sum >= 0; row_or_digit_sum--) {
+                    matrix_frame.values[scan_index][row_or_digit_sum] = slot_machine_symbol_strips[scan_index]
+                        [(row_or_digit_sum + ((SlotReelBody *)NODE_BODY(self->reels[scan_index]))->symbol) % 12];
+                }
+            }
 
-matrix_outer:
-            {
-                u8 *reel_strip;
-                unsigned long symbol_dst;
-                SlotReelBody *reel;
-                row_or_digit_sum = 2;
-                reel_strip = strip_base;
-                reel_slot = reel_slot_base;
-                symbol_dst = matrix_cursor + 96;
-                do {
-                    {
-                        reel = NODE_BODY(*(ObjectNodeHeader **)(reel_slot + ((unsigned long)self->reels - (unsigned long)self)));
-                        symbol_index = reel->symbol;
-                                                                        /* These lines leave symbol_index unchanged; they are kept because without them the code does not match. */
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                        symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                                                                        /* This is kept as one expression because splitting it does not match. */
-                        *(s32 *)symbol_dst = reel_strip[(row_or_digit_sum + symbol_index) % 12];
-                        symbol_dst -= sizeof(s32);
-                        row_or_digit_sum--;
+            for (scan_index = 0; scan_index < self->bet; scan_index++) {
+                switch (scan_index) {
+                case 0:
+                    if (matrix_frame.values[0][1] == matrix_frame.values[1][1] && matrix_frame.values[0][1] == matrix_frame.values[2][1]) {
+                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[0][1]] * 1000;
+                        win_flags = self->win_flags;
+                        self->win_flags = win_flags | 4;
+                        self->payout += self->bet * line_payout;
+                        if (matrix_frame.values[1][1] == 0) {
+                            self->win_flags = win_flags | 5;
+                        }
                     }
-                } while (row_or_digit_sum >= 0);
-                reel_slot_base -= sizeof(self->reels[0]);
-                strip_base -= sizeof(slot_machine_symbol_strips[0]);
-                matrix_cursor -= 4;
-                scan_index--;
-                matrix_cursor -= 8;
-            }
-            if (scan_index >= 0) {
-                goto matrix_outer;
-            }
-
-            bet_count = self->bet;
-            {
-                                                /* scan_index always comes to zero here; it is written this way because the simpler form does not match. */
-                s32 slot_offset = reel_slot - (unsigned long)self;
-                scan_index = slot_offset * 3 - slot_offset - slot_offset - slot_offset;
-                if (bet_count > 0) {
-                    payout_table = slot_machine_payout_multipliers;
-                    do {
-                        switch (scan_index) {
-                        case 0:
-                        {
-                            u16 win_flags;
-                            if (matrix_frame.values[1] != matrix_frame.values[4] ||
-                                matrix_frame.values[1] != matrix_frame.values[7]) {
-                                break;
-                            }
-                            {
-                                s32 symbol = matrix_frame.values[1];
-                                s32 base_payout = (s32)payout_table[symbol] * 1000;
-                                win_flags = self->win_flags;
-                                self->win_flags = win_flags | 4;
-                                {
-                                    s32 line_payout =
-                                        (s32)self->bet * base_payout;
-                                    self->payout =
-                                        line_payout + self->payout;
-                                }
-                            }
-                            if (matrix_frame.values[4] == 0) {
-                                u16 jackpot_flags = win_flags | 5;
-                                self->win_flags = jackpot_flags;
-                            }
-                            break;
+                    break;
+                case 1:
+                    if (matrix_frame.values[0][0] == matrix_frame.values[1][0] && matrix_frame.values[0][0] == matrix_frame.values[2][0]) {
+                        self->win_flags |= 0x10;
+                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[0][0]] * 1000;
+                        self->payout += self->bet * line_payout;
+                        if (matrix_frame.values[0][0] == 0) {
+                            self->win_flags |= 1;
                         }
-                        case 1:
-                            if (matrix_frame.values[0] == matrix_frame.values[3] &&
-                                matrix_frame.values[0] == matrix_frame.values[6]) {
-                                self->win_flags |= 0x10;
-                                {
-                                    s32 symbol = matrix_frame.values[0];
-                                    s32 base_payout = (s32)payout_table[symbol] * 1000;
-                                    s32 line_payout =
-                                        (s32)self->bet * base_payout;
-                                    self->payout =
-                                        line_payout + self->payout;
-                                }
-                                if (matrix_frame.values[0] == 0) {
-                                    self->win_flags |= 1;
-                                }
-                            }
-                            if (matrix_frame.values[2] != matrix_frame.values[5] ||
-                                matrix_frame.values[2] != matrix_frame.values[8]) {
-                                break;
-                            }
-                            self->win_flags |= 8;
-                            {
-                                s32 symbol = matrix_frame.values[8];
-                                s32 base_payout = (s32)payout_table[symbol] * 1000;
-                                s32 line_payout =
-                                    (s32)self->bet * base_payout;
-                                self->payout =
-                                        line_payout + self->payout;
-                            }
-                            if (matrix_frame.values[8] == 0) {
-                                self->win_flags |= 1;
-                            }
-                            break;
-                        case 2:
-                            if (matrix_frame.values[0] == matrix_frame.values[4] &&
-                                matrix_frame.values[8] == matrix_frame.values[0]) {
-                                self->win_flags |= 0x40;
-                                {
-                                    s32 symbol = matrix_frame.values[4];
-                                    s32 base_payout = (s32)payout_table[symbol] * 1000;
-                                    s32 line_payout =
-                                        (s32)self->bet * base_payout;
-                                    self->payout =
-                                        line_payout + self->payout;
-                                }
-                                if (matrix_frame.values[4] == 0) {
-                                    self->win_flags |= 1;
-                                }
-                            }
-                            if (matrix_frame.values[2] != matrix_frame.values[4] ||
-                                matrix_frame.values[6] != matrix_frame.values[2]) {
-                                break;
-                            }
-                            self->win_flags |= 0x20;
-                            {
-                                s32 symbol = matrix_frame.values[4];
-                                s32 base_payout = (s32)payout_table[symbol] * 1000;
-                                s32 line_payout =
-                                    (s32)self->bet * base_payout;
-                                self->payout =
-                                    line_payout + self->payout;
-                            }
-                            if (matrix_frame.values[4] == 0) {
-                                self->win_flags |= 1;
-                            }
-                            break;
+                    }
+                    if (matrix_frame.values[0][2] == matrix_frame.values[1][2] && matrix_frame.values[0][2] == matrix_frame.values[2][2]) {
+                        self->win_flags |= 8;
+                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[2][2]] * 1000;
+                        self->payout += self->bet * line_payout;
+                        if (matrix_frame.values[2][2] == 0) {
+                            self->win_flags |= 1;
                         }
-                        scan_index++;
-                    } while (scan_index < self->bet);
+                    }
+                    break;
+                case 2:
+                    if (matrix_frame.values[0][0] == matrix_frame.values[1][1] && matrix_frame.values[2][2] == matrix_frame.values[0][0]) {
+                        self->win_flags |= 0x40;
+                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[1][1]] * 1000;
+                        self->payout += self->bet * line_payout;
+                        if (matrix_frame.values[1][1] == 0) {
+                            self->win_flags |= 1;
+                        }
+                    }
+                    if (matrix_frame.values[0][2] == matrix_frame.values[1][1] && matrix_frame.values[2][0] == matrix_frame.values[0][2]) {
+                        self->win_flags |= 0x20;
+                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[1][1]] * 1000;
+                        self->payout += self->bet * line_payout;
+                        if (matrix_frame.values[1][1] == 0) {
+                            self->win_flags |= 1;
+                        }
+                    }
+                    break;
                 }
             }
         }
@@ -363,45 +265,37 @@ matrix_outer:
         }
 
         if (self->win_flags & 1) {
-            effect_obj = func_800373DC(0x100);
+            effect_obj = allocate_flagged_object_node_800373DC(0x100);
             if (effect_obj != 0) {
-                effect_obj->update_callback = D_8052DC78;
+                effect_obj->update_callback = animate_image_strips_signal_completion;
             }
         }
 
         {
-            s32 payout = self->payout;
-            s32 payout_tens = (scan_index = payout / 1000) / 10;
-            s32 hundreds = payout_tens / 10;
-            s32 ones = scan_index - payout_tens * 10;
-            s32 tens = payout_tens;
-            s32 ones_shift_or_split = (tens -= hundreds * 10, ones << 16);
-            s16 narrow_tens = (row_or_digit_sum = ones_shift_or_split >> 16, (s16)tens);
-            s32 signed_tens = narrow_tens;
-            s32 signed_hundreds;
-            s32 hundreds_shift;
-            s16 *digits = slot_machine_payout_digits;
-            row_or_digit_sum += signed_tens;
-            hundreds = hundreds % 10;
-            hundreds_shift = hundreds << 16;
-            payout = hundreds_shift >> 16;
-            signed_hundreds = payout;
-            row_or_digit_sum += signed_hundreds;
+            s16 ones;
+            s16 tens;
+            s16 hundreds;
 
-            digits[0] = ones;
-            DIGIT1 = narrow_tens;
-            DIGIT2 = hundreds;
-            ones_shift_or_split = (row_or_digit_sum < 10);
-            if (ones_shift_or_split) {
-                if (signed_hundreds > 0) {
-                    s32 remaining_hundreds = hundreds - 1;
+            scan_index = self->payout / 1000;
+            ones = scan_index % 10;
+            row_or_digit_sum = ones;
+            tens = scan_index / 10 % 10;
+            row_or_digit_sum += tens;
+            hundreds = scan_index / 100 % 10;
+            row_or_digit_sum += hundreds;
+
+            slot_machine_payout_digits[0] = ones;
+            slot_machine_payout_digits[1] = tens;
+            slot_machine_payout_digits[2] = hundreds;
+            if (row_or_digit_sum < 10) {
+                if (hundreds > 0) {
                     row_or_digit_sum += 9;
-                    DIGIT2 = remaining_hundreds;
-                    DIGIT1 = narrow_tens + 10;
-                } else if (narrow_tens > 0) {
+                    slot_machine_payout_digits[2] = hundreds - 1;
+                    slot_machine_payout_digits[1] = tens + 10;
+                } else if (tens > 0) {
                     row_or_digit_sum += 9;
-                    DIGIT1 = narrow_tens - 1;
-                    digits[0] = ones + 10;
+                    slot_machine_payout_digits[1] = tens - 1;
+                    slot_machine_payout_digits[0] = ones + 10;
                 }
             }
             self->ticks = 0;
@@ -413,7 +307,7 @@ matrix_outer:
     {
         self->ticks++;
         if (self->ticks == 9) {
-            func_802441A4(input);
+            initialize_town_context_action_802441A4(input);
         }
         if (self->ticks & 3) {
             return;
@@ -423,11 +317,11 @@ matrix_outer:
         payout_digits = slot_machine_payout_digits;
         {
             s32 hundreds_left = DIGIT2;
-            if ((s32)payout_digits[0] + DIGIT1 + hundreds_left == 0) {
+            if (payout_digits[0] + DIGIT1 + hundreds_left == 0) {
                 if (!(self->win_flags & 2)) {
                     void *bet_effect = slot_machine_bet_effect[0];
                     self->bet = 0;
-                    func_80232A08(bet_effect);
+                    set_advance_inner_value_callback_80232A08(bet_effect);
                     self->ticks = 10;
                     self->state = 3;
                 }
@@ -441,25 +335,25 @@ matrix_outer:
             SpriteFrameState *sprite;
             s32 tint;
 
-            effect_obj = func_800373DC(0x136);
+            effect_obj = allocate_flagged_object_node_800373DC(0x136);
 
             if (effect_obj == 0) {
                 return;
             }
-            effect_obj->update_callback = D_8052D770;
+            effect_obj->update_callback = step_falling_town_object;
             effect_obj->position->x.v =
-                position->x.v + (s32)0xFEC00000;
+                position->x.v + 0xFEC00000;
             effect_obj->position->y.v =
-                position->y.v + (s32)0xFFC00000;
+                position->y.v + 0xFFC00000;
             effect_obj->position->z.v =
-                position->z.v + (s32)0xFFC00000;
+                position->z.v + 0xFFC00000;
             motion = effect_obj->position;
             motion->velocity_x.v = motion->velocity_y.v = 0;
             effect_obj->position->velocity_z.v = 0x40000;
             payout_body = NODE_BODY(effect_obj);
-            func_8003BC18(effect_obj, score_sprite_draw_callback_address);
+            register_node_8003BC18(effect_obj, score_sprite_draw_callback_address);
             sprite = effect_obj->sprite;
-            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->scale_x = sprite->scale_y = ONE;
 
             if (DIGIT2 != 0) {
                 DIGIT2--;
@@ -474,15 +368,15 @@ matrix_outer:
                 sprite->clut += 5;
             }
 
-            tint = 0x00808080;
+            tint = COLOR_NEUTRAL;
             sprite->frame_entry = score_sprite_handler_address;
             sprite->source = score_sprite_initial_value[0];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = tint;
             payout_body->machine = self;
-            payout_body->mode_data = effect_config;
-            func_8023FA58(payout_body->mode_record, effect_obj->position, falling_object_update_address);
+            payout_body->interaction_script = interaction_script;
+            func_8023FA58(payout_body->mode_record, effect_obj->position, falling_object_bounds);
         }
     }
 

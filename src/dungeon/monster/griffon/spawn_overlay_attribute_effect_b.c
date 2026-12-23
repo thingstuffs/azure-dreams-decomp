@@ -17,13 +17,14 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 /*
  * Spawns a Griffon actor on its 0x112 node: sets its default frames, applies the side flags the
  * low two bits of the spawn flags select (or a random sleep status when none are set), then moves
  * it to a valid tile.
  */
-void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
+void *spawn_griffon_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -33,27 +34,27 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s8 held_a;
-    s8 held_b;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     work = 0;
-    held_a = attr_a;
-    held_b = attr_b;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_80158A50;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_GRIFFON;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = attr_c;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = held_b;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = griffon_slot_c_direction_frames;
-        part_b->tile_x = held_a;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -66,7 +67,7 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0) {
+            if ((spawn_flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {

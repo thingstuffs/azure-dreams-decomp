@@ -92,7 +92,7 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *own
     context = NODE_BODY(base);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x27A);
-        register_node(base, (s32 (*)())card_boot_render_panel_hierarchy);
+        register_node(base, card_boot_render_panel_hierarchy);
     } else {
         card_boot_close_message_dialog(context->mode != 2);
         base->flags &= ~NODE_REMOVE;

@@ -57,7 +57,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         if (sprite->scale_y >= 0xa00) {
             sprite->scale_x = sprite->scale_y -= 0x200;
         } else {
-            sprite->scale_x = sprite->scale_y = 0x800;
+            sprite->scale_x = sprite->scale_y = ONE / 2;
         }
         remaining = 9;
         if (resolve_record_orientation_or_fallback(reference_tile_object.source,
@@ -93,13 +93,13 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
                     node->position->y.w.i = effect->y.w.i + (func_80069EF8() & 63) - 32;
                     node->position->z.w.i = effect->z.w.i - func_80069EF8() % 96;
                     particle->scale_x = particle->scale_y = ONE;
-                    particle->tpage_abr = 0x60;
+                    particle->tpage_abr = BLEND_ADD_QUARTER;
                     particle->frame_entry = effect_sprite_sources;
                     particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     particle->source = effect_sprite_sources[0].source;
                     particle->frame_index = 0;
                     particle->frame_ticks = 0;
-                    particle->color.word = 0x808080;
+                    particle->color.word = COLOR_NEUTRAL;
                 }
             }
         }
@@ -112,7 +112,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
     if (effect->phase != 3) {
         shift = 12;
     }
-    burst = (u16)effect->ticks >= 18 && (u16)effect->ticks < 22;
+    burst = effect->ticks >= 18 && effect->ticks < 22;
     for (i = remaining + burst * 4; i >= 0; i--) {
         node = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (node) {
@@ -132,7 +132,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             }
             particle->scale_x = ONE + (burst << 10);
             particle->scale_y = effect->phase == 3 ? 0x15e0 + (burst << 10) : ONE;
-            particle->tpage_abr = 0x60;
+            particle->tpage_abr = BLEND_ADD_QUARTER;
             particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             particle->frame_entry = &secondary_sprite;
             command = secondary_sprite.source;

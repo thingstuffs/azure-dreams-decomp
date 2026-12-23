@@ -17,13 +17,9 @@ struct SpriteFrameState;
 void finish_snowman_tile_hop(struct ActorRecord *body, struct ObjectPosition *motion,
                              struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-void D_801597F4(struct ActorRecord *body, struct ObjectPosition *position,
-                struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-void D_8016B7F4(struct ActorRecord *body, struct ObjectPosition *position,
-                struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-void D_801537F4(struct ActorRecord *body, struct ObjectPosition *position,
+void update_snowman_behavior(struct ActorRecord *body, struct ObjectPosition *position,
                 struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 #endif

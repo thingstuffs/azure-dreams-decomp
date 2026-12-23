@@ -68,7 +68,7 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
         clear_script_flag_bit(F_sbs01_pad20);
         clear_script_flag_bit(F_sbs01_pad21);
     }
-    town_event_state = (TownEventState *)((u8 *)town_scene_root->event_data + 8);
+    town_event_state = &town_scene_root->event_data[1].event;
     do {
         opcode_result = home_event_opcode_handlers[town_event_state->event_phase]();
     } while (opcode_result == 0);

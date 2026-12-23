@@ -143,8 +143,9 @@ class ProcessTests(unittest.TestCase):
         self.assertEqual(G.full_gate_reasons({'raw/dungeon/a.c','config/overlays/dungeon.rowbase.jsonl','tools/lanes/land_packages.py'},self.plan),[])
 
     def test_gate_fingerprint_and_forced_plan_use_full(self):
-        paths={'tools/gate/overlay_module_gate.py','tools/fidelity/aspsx_diff.py','tools/build/gate_all.py','tools/build/slus_rodata_trim.py','include/native.h'}
-        self.assertEqual(set(G.full_gate_reasons(paths,self.plan)),paths)
+        paths={'tools/gate/overlay_module_gate.py','tools/fidelity/aspsx_diff.py','tools/build/gate_all.py','tools/build/slus_rodata_trim.py'}
+        # A header selects its windows through their input hashes, never the full gate.
+        self.assertEqual(set(G.full_gate_reasons(paths|{'include/native.h'},self.plan)),paths)
         self.assertIn('plan gate_all=full',G.full_gate_reasons([],{**self.plan,'gate_all':'full'}))
 
     def test_isolated_snapshot_never_renames_or_removes_build_ovl(self):

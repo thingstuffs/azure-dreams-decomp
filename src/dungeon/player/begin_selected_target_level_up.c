@@ -15,26 +15,29 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
 
-extern s8  D_80080AA0;
+extern s8  dungeon_music_restart_pending;
 
 /* Starts the selected target's action when ready and reports whether a target is active. */
 s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
-    if (!(dungeon_floor_flags & 0x100000) || g_dungeon_status.active_actor == 0) {
+    if (!(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) || g_dungeon_status.active_actor == 0) {
         return 0;
     }
-    if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & 8)) {
+    if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         actor_state->action_id = PLAYER_STATE_LEVEL_UP;
         actor_state->action_phase = 0;
         actor_state->action_callback.handler = 0;
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), position, 8, 0x300);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (!(target->flags1C & ACTOR_CARRYING)) {
             sprite->frameTable = return_magic_frames;
             set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->facing)], 1, 1);
         }
         play_sound_if_enabled(0x201);
-        if (!(GAME_STATE->log.head.flags & 2)) {
-            D_80080AA0 = 1;
+        if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
+            dungeon_music_restart_pending = 1;
             scene_music_hold = 0;
         }
         actor_state->action_timer = 0x78;

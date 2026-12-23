@@ -4,7 +4,7 @@
 #include "common.h"
 
 
-extern u16 sound_idle_vsync_frame_alias;
+extern u16 sound_idle_vsync_elapsed;
 
 /* Pumps frames until polling returns zero, handling the first poll and caching the VSync field. */
 

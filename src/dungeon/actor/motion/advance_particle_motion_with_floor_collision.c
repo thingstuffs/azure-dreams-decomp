@@ -22,7 +22,7 @@ void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, O
         motion->z.w.i = floor_height;
     }
     particle->lifetime -= 8;
-    if ((s16)particle->lifetime <= 0) {
+    if (particle->lifetime <= 0) {
         NODE_MARK_REMOVE(particle);
     }
 }

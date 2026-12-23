@@ -8,7 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/level.h"
 #include "dungeon/item/actor_target.h"
 #include "sdk/libgte.h"
@@ -28,7 +27,6 @@ typedef struct SpiralingSpriteEffectBody {
 
 /* Advances effect motion and sprite appearance, marking completion after 32 ticks. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
-s32 get_spell_range(s16 entry_index);
 #include "dungeon/data.h"
 void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite);
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

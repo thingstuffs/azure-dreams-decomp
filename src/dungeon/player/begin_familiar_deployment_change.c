@@ -8,6 +8,7 @@
 #include "dungeon/player.h"
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/action_log_codes.h"
 
 /* Initializes object state and its directional display, then dispatches an action. */
 void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 mode, s16 variant) {
@@ -37,11 +38,11 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
     if (selected_item_record_alias.item != NULL) {
         lookup_result = get_item_slot_number(selected_item_record_alias.item);
         action_obj = actor;
-        action_kind = 0x68;
+        action_kind = LOG_ACTION_FAMILIAR_CALL;
         field_value = actor->action_param;
-        action_arg = (s16)lookup_result;
+        action_arg = lookup_result;
     } else {
-        action_kind = 0x88;
+        action_kind = LOG_ACTION_FAMILIAR_RETURN;
         action_obj = actor;
         field_value = action_obj->action_param;
         action_arg = 0;

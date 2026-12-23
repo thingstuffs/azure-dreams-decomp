@@ -8,7 +8,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -20,6 +19,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Moves the actor to its tile with a hop and completes the timed action. */
@@ -36,7 +36,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_count--;
-        if ((s16)body->action_count != 0) {
+        if (body->action_count != 0) {
             break;
         }
 
@@ -45,8 +45,8 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
             sprite,
             weadog_frame_set_7[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -59,11 +59,11 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
             target_x = sprite->tile_x;
             position_x = motion->x.w.i;
             target_x <<= 6;
-            position_x -= 0x20;
+            position_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - position_x) << 16) / move_ticks;
 
             position_y = motion->y.w.i;
-            position_y -= 0x20;
+            position_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - position_y) << 16) /
                 body->action_count;
@@ -73,9 +73,9 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
 
         body->height_offset.value += body->action_work.height;
         body->action_count--;
-        if ((s16)body->action_count < 0) {
+        if (body->action_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -83,7 +83,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
     /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
@@ -112,7 +112,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 

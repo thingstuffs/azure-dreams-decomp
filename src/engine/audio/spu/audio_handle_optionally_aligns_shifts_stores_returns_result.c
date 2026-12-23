@@ -23,7 +23,7 @@ s32 _spu_FsetRXXa(s32 index, u32 address)
     case -2:
         return address;
     default:
-        spu_registers[index] = (u16)shifted_value;
+        spu_registers[index] = shifted_value;
         return address;
     }
 }

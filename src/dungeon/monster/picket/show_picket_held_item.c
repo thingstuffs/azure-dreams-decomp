@@ -14,15 +14,12 @@
 #include "dungeon/monster/picket_frames.h"
 
 
-   /*
- * Plays sound 0x50C, creates the display effect, and waits for the countdown or animation
- * completion. Restores the directional picket frames and handler, charges MP, advances status
- * timers, and clears pending turn and action state.
- */
-void show_picket_held_item(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
+/* Picket throws the carried item out: the item's own update puts it on the floor, and Picket carries nothing. After ten
+ * ticks it stands again, spends 0x200 MP and ends its turn. */
+void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
     u8 *facing_frames;
     void *entity_arg;
-    u16 ticks_left;
+    s16 ticks_left;
 
     switch (body->action_phase) {
     case 0:
@@ -41,7 +38,7 @@ void show_picket_held_item(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     if (!(animation->flags & SPRITE_OFFSCREEN)) {
         ticks_left = body->action_timer--;
-        if ((s16)ticks_left > 0) {
+        if (ticks_left > 0) {
             return;
         }
     }
@@ -49,7 +46,7 @@ void show_picket_held_item(ActorRecord *body, ObjectPosition *position, SpriteFr
     entity_arg = entity;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     animation->frameTable = picket_frame_set_1;
-    spend_actor_mp(entity_arg, 0x200);
+    spend_actor_mp(entity_arg, MP_POINTS(2));
     facing_frames = animation->frameTable;
     select_sprite_entry(animation,
         facing_frames[VIEW_DIRECTION(entity->facing)],

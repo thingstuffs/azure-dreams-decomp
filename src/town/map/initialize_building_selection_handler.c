@@ -18,7 +18,7 @@ void initialize_building_selection_handler(void) {
         entry_table = town_map_variants;
         entry_indices = &town_map_variant;
         body->animation_tick = 0;
-        entry_kind = body->selection_kind = (&entry_table[entry_indices[body->animation_tick]])->tile_entry;
+        entry_kind = body->selection_kind = entry_table[entry_indices[body->animation_tick]].tile_entry;
 
         if (entry_kind != 0x21) {
             if (entry_kind >= 0x21) {

@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -57,7 +56,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
     case ACTOR_ATTACK_STRIKE:
         body->action_timer++;
 
-        if ((s16)body->action_timer == state ||
+        if (body->action_timer == state ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
@@ -74,7 +73,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
         break;
     case ACTOR_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            spend_actor_mp(actor, 0x100);
+            spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = manoeva_action_resume_address;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

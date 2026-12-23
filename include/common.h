@@ -357,12 +357,12 @@ static __inline__ void gte_port_stsv(void *p)
 #define gte_rtpt()              (gte_port_begin(), gte_port_rtps_one(0), \
                                  gte_port_rtps_one(1), gte_port_rtps_one(2), \
                                  gte_port_end())
-/* _nn ("no nops") variants -- see the MIPS arm for when these are correct. The
+/* _b variants (no leading nops) -- see the MIPS arm for when these are correct. The
  * nops are a hardware hazard cover with no portable meaning, so on this arm the
- * _nn forms are exact aliases of the plain ones. */
-#define gte_rtps_nn()           gte_rtps()
-#define gte_rtpt_nn()           gte_rtpt()
-#define gte_ncds_nn()           gte_ncds()
+ * _b forms are exact aliases of the plain ones. */
+#define gte_rtps_b()            gte_rtps()
+#define gte_rtpt_b()            gte_rtpt()
+#define gte_ncds_b()            gte_ncds()
 #define gte_nclip()             (gte_port_begin(), \
                                  gte_port_setmac0( \
                                      (long long)g_gte.sx[0] * g_gte.sy[1] \
@@ -416,14 +416,14 @@ static __inline__ void gte_port_stsv(void *p)
 #define gte_rtv0tr()    __asm__ __volatile__("nop;nop;cop2 0x0480012")
 #define gte_rtps()      __asm__ __volatile__("nop;nop;cop2 0x0180001")
 #define gte_rtpt()      __asm__ __volatile__("nop;nop;cop2 0x0280030")
-/* _nn ("no nops"): the same command without PsyQ's two leading nops. The original omits them where the
+/* _b: the same command without PsyQ's two leading nops. The original omits them where the
  * latency after the preceding transfer is already covered, by the code between the transfer and the command
  * or by a preceding command. Use these only where the original has no leading nops: dropping them where the
  * hazard is real changes GTE results on hardware, and some calls in one function need them while others do
  * not. */
-#define gte_rtps_nn()   __asm__ __volatile__("cop2 0x0180001")
-#define gte_rtpt_nn()   __asm__ __volatile__("cop2 0x0280030")
-#define gte_ncds_nn()   __asm__ __volatile__("cop2 0x0E80413")
+#define gte_rtps_b()    __asm__ __volatile__("cop2 0x0180001")
+#define gte_rtpt_b()    __asm__ __volatile__("cop2 0x0280030")
+#define gte_ncds_b()    __asm__ __volatile__("cop2 0x0E80413")
 #define gte_nclip()     __asm__ __volatile__("nop;nop;cop2 0x1400006")
 #define gte_avsz3()     __asm__ __volatile__("nop;nop;cop2 0x158002D")
 #define gte_nccs()      __asm__ __volatile__("nop;nop;cop2 0x108041B")

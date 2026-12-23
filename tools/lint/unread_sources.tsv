@@ -1,0 +1,14 @@
+# Files that source_readers.py accepts: path<tab>reason. The list may only get shorter (ALLOWED in source_readers.py).
+src/dungeon/effect/motion/interpolate_view_parameters_padding.c	padding between the data of a merged unit
+src/dungeon/effect/motion/launch_effect_to_target_and_apply_damage_jump_table.c	a second listing of a jump table that the switch in the merged unit makes
+src/dungeon/effect/particle/create_display_spawner_effect_padding.c	padding between the data of a merged unit
+src/dungeon/effect/particle/create_display_spawner_effect_vram_rects.c	a second listing of data that the merged unit provides
+src/dungeon/effect/particle/update_palette_particle_transition_entry.c	a second listing of data that the merged unit provides
+src/dungeon/effect/particle/update_palette_particle_transition_jump_table.c	a second listing of a jump table that the switch in the merged unit makes
+src/dungeon/level/choose_random_region_feature_jump_table.c	a second listing of a jump table that the switch in the merged unit makes
+src/dungeon/level/init_random_floor_item_parameters_jump_table.c	a second listing of a jump table that the switch in the merged unit makes
+src/dungeon/monster/volcano/spawn_mode_dependent_112_object_entry.c	a second listing of data that the merged unit provides
+src/dungeon/monster/volcano/update_actor_spell_action_jump_table.c	a second listing of a jump table that the switch in the merged unit makes
+src/dungeon/monster/volcano/update_volcano_turn_action_jump_table.c	a second listing of a jump table that the switch in the merged unit makes
+src/dungeon/monster/volcano/volcano_actions_alignment.c	alignment between the data of a merged unit
+src/town/system/remove_item_menu_entry_objects.c	the decoded menu cache compiles this copy; the town unit has its own

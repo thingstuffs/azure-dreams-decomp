@@ -14,8 +14,6 @@ typedef struct TownPositionHistoryEntry {
     u16 heading;
 } TownPositionHistoryEntry;
 
-extern s16 D_800834C8;
-
 extern TownPositionHistoryEntry town_position_history[8];
 /* Functions defined in this file. */
 #include "town/person.h"

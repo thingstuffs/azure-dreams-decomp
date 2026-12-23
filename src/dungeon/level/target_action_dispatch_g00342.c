@@ -6,12 +6,13 @@
 #include "dungeon/level.h"
 #include "dungeon/item.h"
 #include "engine/entity/effect_slots.h"
+#include "dungeon/level/tile.h"
 
 /* Selects and initializes an entry at the given position, returning its slot. */
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader *attached_node) {
     s16 slot;
     s32 free_slot;
-    s32 entry_type;
+    s16 entry_type;
     DungeonItemEntry *entries;
     DungeonItemEntry *entry;
 
@@ -37,7 +38,7 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     dungeon_floor_object_positions[slot].height = z;
     dungeon_floor_object_positions[slot].flags = 0;
     dungeon_floor_object_positions[slot].attached_node = attached_node;
-    dungeon_floor_object_positions[slot].sprite_source_word = floor_object_sprite_sources[(s16)entry_type];
+    dungeon_floor_object_positions[slot].sprite_source_word = floor_object_sprite_sources[entry_type];
     return slot;
 }
 
@@ -70,7 +71,7 @@ s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 
         if (trap_request_blocked != 0) {
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
-            g_dungeon_status.flags |= 0x812;
+            g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         }
         slot_base = dungeon_floor_object_positions;
         status = &slot_base[slot_index];

@@ -3,7 +3,6 @@
 #include "town/scene/list_setup.h"
 #include "town/event/object_setup.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/menu.h"
 #include "town/person.h"
 #include "town/scene.h"

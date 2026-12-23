@@ -6,6 +6,7 @@
 #include "town/menu/catalog.h"
 
 #include "sdk/libgpu_types.h"
+#include "engine/cd_commands.h"
 
 
 /* Load a texture and its palette, then advance the loader after upload. */
@@ -29,9 +30,9 @@ void load_catalog_detail_texture(CatalogDisplay *loader)
     } else {
         pack_tagged_resource_descriptor(8, catalog_texture_buffer, catalog_texture_request,
                       catalog_texture_resources[loader->selected_entry][1]);
-        Control_CD(6, catalog_texture_request, 0);
+        Control_CD(CdlReadN, catalog_texture_request, 0);
         loader->texture_load_done = 0;
-        Control_CD(0xFF, resource_completion_callback_address, &loader->texture_load_done);
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &loader->texture_load_done);
         loader->texture_load_phase++;
     }
     if (loader->texture_load_done == 0) {

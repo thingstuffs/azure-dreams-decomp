@@ -39,7 +39,7 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     copy_window_params(&object->draw, (const WindowParameters *)attached_node_default_parameters);
     prepend_embedded_object_node(owner, object);
 
-    color = 0x00808080;
+    color = COLOR_NEUTRAL;
     initial_state_14 = attached_node_initial_word_14;
     /* The first handler takes only the attached body. A direct slot store reorders the page write. */
     *(void (**)(AttachedMessageWindowBody *))&object->handler = install_speaker_name_plate_handler;

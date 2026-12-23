@@ -3,7 +3,6 @@
 #include "dungeon/monster/golem.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/scene.h"
 #include "engine/graphics.h"
 #include "dungeon/monster/golem_frames.h"

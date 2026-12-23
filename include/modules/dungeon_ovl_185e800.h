@@ -11,7 +11,6 @@
 #include "sdk/rand.h"
 #include "dungeon/effect/sprite/landing_entries.h"
 struct ObjectNodeHeader *allocate_list_node(s32, void *);
-s32 get_spell_range(s16);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 #include "engine/node/registration.h"
 void run_delayed_sprite_projectile(DelayedTargetEffect *, ObjectPosition *);

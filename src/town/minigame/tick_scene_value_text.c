@@ -21,7 +21,7 @@ void tick_scene_value_text(TownCollectionText *message)
     switch (message->state) {
     case 0:
         message->timer--;
-        if ((s16)message->timer <= 0) {
+        if (message->timer <= 0) {
             message->flags &= 0xFFFD;
             message->state++;
         }

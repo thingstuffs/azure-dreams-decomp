@@ -314,7 +314,8 @@
         "0x80175FB4": "0x80151FB4",
         "0x80175FA8": "0x80151FA8",
         "0x800B835C": "0x800B835C",
-        "0x80175D7C": "0x80151D7C"
+        "0x80175D7C": "0x80151D7C",
+        "0x800F75EC": "0x80151B1C"
       },
       "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
     }

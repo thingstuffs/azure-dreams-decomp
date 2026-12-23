@@ -1,7 +1,8 @@
 """Cross-container native views must use the proven map of their actual asset."""
-import json,tempfile,unittest
+import json,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from gate import overlay_module_gate as G
 
 class ExternalAssets(unittest.TestCase):

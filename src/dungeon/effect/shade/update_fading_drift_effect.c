@@ -15,7 +15,7 @@ void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, 
     position->z.v += -0xA0000;
     advance_sprite_animation_and_textures(visual);
 
-    if ((s16)body->elapsed_ticks < 0x11) {
+    if (body->elapsed_ticks < 0x11) {
         color = visual->color.c.r;
         if (color != 0) {
             visual->color.c.r = color - 0xC;

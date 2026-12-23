@@ -286,7 +286,11 @@
       "home": "dungeon/func_80B9A94C",
       "foff": "0xBC094C",
       "vma": "0x8016E14C",
-      "size": 1172
+      "size": 1172,
+      "bindings": {
+        "0x800D67B0": "0x8016E0B4",
+        "0x801748F0": "0x8016E108"
+      }
     },
     {
       "row": "dungeon/func_80BA0DE0",

@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_image_buffer.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "slus.h"
 #include "engine/graphics.h"
 #include "dungeon/effect.h"
@@ -36,6 +35,10 @@ extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/kid.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/map_cell_flags.h"
+#include "engine/cd_commands.h"
 
 /* Updates an actor transition through turning, color fading, effects, and replacement. */
 /* Loads Unicorn's transition effects, fades the view tint and emits angular sparks, then replaces the
@@ -70,16 +73,16 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
             if (direction == 2) {
                 return;
             }
-            actor->facing += 0x200;
+            actor->facing += ANGLE_STEP;
             return;
         }
 
         run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
-        Control_CD(0x15, read_stream_cue_start_offset(), NULL);
+        Control_CD(CdlSeekL, read_stream_cue_start_offset(), NULL);
         unicorn_effect_load_done[0] = 0;
-        Control_CD(0xFF, set_byte_one, unicorn_effect_load_done);
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, unicorn_effect_load_done);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
@@ -111,8 +114,8 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         if (node == NULL) {
             return;
         }
-        node->update_callback = D_801745D8;
-        register_node(node, D_80173F68);
+        node->update_callback = finish_kid_effect_and_tint;
+        register_node(node, project_kid_sprite_chain);
         body->tail.scratch.unicorn.effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
@@ -120,8 +123,8 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         unicorn_sprite_vertex_y_offset = -0x10;
         node->position->z.v = position->z.v;
         effect_sprite = node->sprite;
-        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
-        effect_sprite->color.word = 0x808080;
+        effect_sprite->scale_x = effect_sprite->scale_y = ONE;
+        effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = lookup_masked_byte_table(actor) - 1;
         if (effect_index < 0) {
             effect_index = rand() % 3;
@@ -145,7 +148,7 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
             body->action_timer = 0x10;
             body->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
-            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
+            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
             unlink_entity_node(actor);
             node = NODE_HEADER(actor);
             /* Active node dispatch tests the sign bit of this callback word. */
@@ -163,7 +166,7 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         body->action_timer = 0x10;
         body->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         /* Active node dispatch tests the sign bit of this callback word. */

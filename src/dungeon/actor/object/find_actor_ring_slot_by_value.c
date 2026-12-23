@@ -4,22 +4,16 @@
 #include "dungeon/actor/object.h"
 
 
-/* Finds the first matching value in the four slots at offset 0xE4, or returns -1. */
-s32 find_actor_ring_slot_by_value(ActorRecord *target_actor) {
+/* Returns the menu slot that holds the actor, or -1. The scan reads four words; the last two lie past the
+ * two menu slots. */
+s16 find_actor_ring_slot_by_value(ActorRecord *target_actor) {
+    PlayerRecord *player = (PlayerRecord *)dungeon_actor_ring_anchor;
     s32 slot;
-    ActorRecord **slot_ptr;
-    s16 match_index;
 
-    slot = 0;
-    slot_ptr = (ActorRecord **)dungeon_actor_ring_anchor;
-    do {
-        if (slot_ptr[0x39] != target_actor) {
-            slot++;
-            slot_ptr++;
-            continue;
+    for (slot = 0; slot < 4; slot++) {
+        if (player->menu_alternate[slot] == target_actor) {
+            return slot;
         }
-        match_index = (s16)slot;
-        return match_index;
-    } while (slot < 4);
+    }
     return -1;
 }

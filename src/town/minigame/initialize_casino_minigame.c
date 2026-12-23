@@ -11,21 +11,13 @@
 #include "sdk/libgpu.h"
 #include "town/data.h"
 
-typedef struct CasinoNode CasinoNode;
-
-/* The casino display root node; the model and digit nodes are reached through NODE_BODY. */
-struct CasinoNode {
-    ObjectNodeHeader header;
-    TownEffect display;
-};
-
 /* Builds the casino display: the betting model and three payout digits under
  * one display root, then saves the palette row the digits recolour. */
 s32 initialize_casino_minigame(void)
 {
     TownEffect *display = 0;
     RECT rect = casino_palette_rect_init;
-    void *callback_data = casino_minigame_callback_data;
+    const u8 *interaction_script = casino_empty_interaction_script;
     ObjectNodeHeader *node;
     SpinPhaseWork *main;
     MinigameTransitionObject *digit;
@@ -40,10 +32,8 @@ s32 initialize_casino_minigame(void)
 
     node = allocate_flagged_object_node(2);
     if (node != 0) {
-        CasinoNode *root = (CasinoNode *)node;
-
-        display = &root->display;
-        root->header.update_callback = update_betting_effect;
+        display = NODE_BODY(node);
+        node->update_callback = update_betting_effect;
     }
 
     node = allocate_flagged_object_node(0x136);
@@ -71,12 +61,12 @@ s32 initialize_casino_minigame(void)
         mesh->frame_entry = 0;
         mesh->frame_index = 0;
         mesh->frame_ticks = 0;
-        mesh->color.word = 0x00808080;
+        mesh->color.word = COLOR_NEUTRAL;
         position->x.v = 0x03600000;
         position->y.v = 0x03600000;
         position->z.v = 0;
         main->target = *position;
-        main->callback_data = callback_data;
+        main->interaction_script = interaction_script;
         init_scene_node_mode_3(&main->scene, &main->target, casino_main_model_bounds);
     }
 
@@ -103,12 +93,12 @@ s32 initialize_casino_minigame(void)
             mesh->scale[0] = ONE;
             mesh->scale[1] = ONE;
             mesh->scale[2] = ONE;
-            mesh->color.word = 0x00808080;
+            mesh->color.word = COLOR_NEUTRAL;
             mesh->mesh_index = casino_digit_source_ids[digit->index];
             position->x.v = (index << 23) + 0x04600000;
             position->y.v = 0x03600000;
             position->z.v = 0;
-            digit->callback_data = callback_data;
+            digit->interaction_script = interaction_script;
             init_scene_node_mode_3(&digit->scene, position, casino_digit_bounds);
         }
     }

@@ -5,8 +5,7 @@
 #include "engine/item.h"
 #include "slus.h"
 #include "dungeon/player/familiar_record.h"
-extern int func_80021300(ActorRecord *actor);
-extern int card_boot_timeout_operation(int a0);
+#include "dungeon/menu_cache.h"
 /* Resolves an indexed value and converts it unless its code is 2. */
 ActorRecord *resolve_familiar_slot_value(int index)
 {
@@ -18,9 +17,9 @@ ActorRecord *resolve_familiar_slot_value(int index)
     else {
         value = familiar_record_slots[index];
     }
-    value_code = func_80021300(value);
+    value_code = get_menu_actor_index(value);
     if (value_code != 2) {
-        value = (ActorRecord *)card_boot_timeout_operation(value_code);
+        value = get_menu_actor(value_code);
     }
     return value;
 }

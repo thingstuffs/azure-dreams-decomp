@@ -11,8 +11,6 @@ struct SpriteFrameState;
 #include "engine/node/registration.h"
 #include "slus/imports.h"
 
-struct S_8003FF2C;
-struct S_8003FFF0;
 
 /* create_linked_zukan_task.c */
 void *create_linked_zukan_task(struct ObjectNodeHeader *parent);

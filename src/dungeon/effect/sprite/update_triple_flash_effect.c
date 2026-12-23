@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "slus.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/flash_entries.h"
@@ -16,7 +15,7 @@ void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosition *un
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
         body->flash_count++;
-        if ((s16)body->flash_count >= 3) {
+        if (body->flash_count >= 3) {
             NODE_HEADER(body)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

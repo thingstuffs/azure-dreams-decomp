@@ -15,15 +15,13 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
 
     advance_sprite_animation_and_textures(sprite);
     if (effect->copy_position != 0) {
-        sprite->color.c.r = (sprite->color.c.r
-            - ((s32) sprite->color.c.r / effect->fade_steps_left));
-        sprite->color.c.g = (sprite->color.c.g
-            - ((s32) sprite->color.c.g / effect->fade_steps_left));
-        blue = sprite->color.c.b - ((s32) sprite->color.c.b / effect->fade_steps_left);
+        sprite->color.c.r -= sprite->color.c.r / effect->fade_steps_left;
+        sprite->color.c.g -= sprite->color.c.g / effect->fade_steps_left;
+        blue = sprite->color.c.b - (sprite->color.c.b / effect->fade_steps_left);
         sprite->color.c.b = blue;
-        sprite->depth_bias = ((u16)(sprite->depth_bias)) - 1;
+        sprite->depth_bias--;
         effect->fade_steps_left--;
-        if ((s16)effect->fade_steps_left > 0) {
+        if (effect->fade_steps_left > 0) {
             return;
         }
     } else {

@@ -13,7 +13,7 @@ struct TownPlayerRecord;
 /* Initialize the record, assign its handler table, and clear the first flag. */
 void initialize_record_with_handler_table(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity(position);
-    dispatch_selected_entry_if_nonzero(town_scene_record_handlers, record_arg, sprite);
+    dispatch_selected_entry_if_nonzero(standing_direction_frames, record_arg, sprite);
     record_arg->sub_callback = dispatch_state_callback_by_mode;
     player_handler_reset_byte = 0;
 }

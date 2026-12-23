@@ -17,7 +17,7 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y)
     s16 pen_x;
     s16 dest_y;
     s32 code_u16;
-    s16 lead_byte;
+    u16 lead_byte;
     s16 draw_tile;
 
     cursor = text;
@@ -29,9 +29,9 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y)
             lead_byte = cursor[0];
             lead_byte <<= 8;
             glyph_code = cursor[1];
-            glyph_code |= (u16)lead_byte;
+            glyph_code |= lead_byte;
             tile_index = glyph_code;
-            code_u16 = tile_index & 0xFFFF;
+            code_u16 = tile_index;
             cursor += 2;
             if (code_u16 == 0x8140) {
                 tile_index = 0;

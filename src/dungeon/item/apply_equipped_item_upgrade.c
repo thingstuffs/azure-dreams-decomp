@@ -23,7 +23,6 @@ struct DroppedObjectMotionBody;
 /* Applies an item effect to its target and prepares the resulting message. */
 s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type,
     struct DroppedObjectMotionBody *effect_value) {
-    ActorRecord *actor;
     u8 *text_target;
     u8 *text_cursor;
     DungeonItemEntry *linked_item;
@@ -34,20 +33,14 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
         return resolve_item_attack(item, effect_value);
     }
 
-    actor = dungeon_actor_ring_anchor;
-    if (target_addr == actor) {
-        u8 item_flags;
-        s32 result;
-
-        ((PlayerRecord *)actor)->pending_item_action = item;
-        begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
-        item_flags = item->flags;
-        result = 0;
-        item->flags = item_flags & 0xDF;
-        return result;
+    if (target_addr == dungeon_actor_ring_anchor) {
+        ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = item;
+        begin_mode_selected_item_action(dungeon_actor_ring_anchor, &view_reference_entity, &reference_tile_object, dungeon_actor_ring_anchor);
+        item->flags &= 0xDF;
+        return 0;
     }
 
-    if ((u32)target_addr <= 0x9FFFFFFF) {
+    if ((u32)target_addr < KSEG1_BASE) {
         display_actor_item_status_message(target_addr, item);
         if (feed_actor_restore_mp(target_addr, entity_action_selectors[target_addr->species] & 3, 0) == 0) {
             place_actor_item(target_addr, item);
@@ -58,21 +51,16 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
         return 1;
     }
 
-    linked_item = actor->shield;
+    linked_item = dungeon_actor_ring_anchor->shield;
     if (linked_item != 0) {
         u8 *text_end;
         u8 *message_end;
 
         if (!(item->flags & 0x20)) {
-            u8 item_flags;
-            s32 result;
-
-            ((PlayerRecord *)actor)->upgrade_effect_color = 0x802020;
-            begin_parameterized_actor_action(actor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
-            item_flags = item->flags;
-            result = 0;
-            item->flags = item_flags | 0x20;
-            return result;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->upgrade_effect_color = 0x802020;
+            begin_parameterized_actor_action(dungeon_actor_ring_anchor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
+            item->flags |= 0x20;
+            return 0;
         }
 
         if (!(linked_item->flags & 0x40)) {

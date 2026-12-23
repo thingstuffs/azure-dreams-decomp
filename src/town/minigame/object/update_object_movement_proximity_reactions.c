@@ -88,7 +88,7 @@ loop_0:
             projectile->timer = 6;
             color_state = &reference_tile_object;
             if (color_state->color.c.r >= 9) {
-                color_state->color.unsigned_word -= 0x80808;
+                color_state->color.word -= 0x80808;
             }
             sprite->flags |= SPRITE_HIDDEN;
             SD_Call(0x506);
@@ -101,7 +101,7 @@ loop_0:
             break;
         }
         type_index = owner->counter - 3;
-        if ((u32)type_index < 3) {
+        if (type_index < 3) {
             SD_Call(0x513);
             projectile->velocity_x = 0x180000;
             projectile->phase = TAKO_SHOT_DEFLECTED;
@@ -113,7 +113,7 @@ loop_0:
             }
             break;
         }
-        if ((u32)type_index >= 7) {
+        if (type_index >= 7) {
             break;
         }
 
@@ -125,7 +125,7 @@ loop_0:
             effect = allocate_flagged_object_node(0x136);
             if (effect != 0) {
                 effect_state = NODE_BODY(effect);
-                effect->update_callback = D_80026748;
+                effect->update_callback = drift_and_shrink_reaction_effect;
                 register_node(effect, project_sprite_chain);
                 effect_position = effect->position;
                 effect_sprite = effect->sprite;
@@ -134,7 +134,7 @@ loop_0:
                 effect_position->z.v = position->z.v;
                 effect_state->drift_x = projectile->velocity_x;
                 effect_state->target = object;
-                effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+                effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                 if (remaining != 0) {
                     effect_sprite->source = proximity_reaction_positive_y_sprite_source;
                     effect_position->velocity_y.v = 0x80000;
@@ -144,7 +144,7 @@ loop_0:
                 }
                 effect_sprite->frame_index = 0;
                 effect_sprite->frame_ticks = 0;
-                effect_sprite->color.word = 0x00808080;
+                effect_sprite->color.word = COLOR_NEUTRAL;
             }
             remaining--;
         } while (remaining >= 0);

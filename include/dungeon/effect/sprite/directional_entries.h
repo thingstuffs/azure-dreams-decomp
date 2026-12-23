@@ -5,10 +5,10 @@
 #include "shared/sprite_source.h"
 
 /* Horizontal offsets indexed by the eight facing directions. The scale belongs
- * to each table. Y is an unsigned halfword for wrapping velocity arithmetic. */
+ * to each table. */
 typedef struct OctantStep {
     s16 x;
-    u16 y;
+    s16 y;
 } OctantStep;
 
 typedef struct {

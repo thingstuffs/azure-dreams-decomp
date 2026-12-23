@@ -25,7 +25,7 @@ void initialize_three_component_interpolation(void *state_data, s16 *target, s32
         state->delta[1] = target[1] - current_values[1];
         delta_z = (u16)target[2] - (u16)current_values[2];
         state->output = current_values;
-        ((ViewSlot *)((u8 *)state - 4))->callback = advance_camera_interpolation;
+        camera_slot_of_body(state)->callback = advance_camera_interpolation;
         state->delta[2] = delta_z;
     }
 }

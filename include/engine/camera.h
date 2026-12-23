@@ -7,6 +7,13 @@
 struct FixedPosition3D;
 struct CameraRotationTarget;
 struct ViewSlot;
+struct CameraInterpolationBody;
+
+/* The camera slot whose data is body: the body starts right after the slot's callback word. */
+static inline struct ViewSlot *camera_slot_of_body(struct CameraInterpolationBody *body)
+{
+    return (struct ViewSlot *)((void **)body - 1);
+}
 
 /* advance_three_component_interpolation.c */
 void initialize_three_component_interpolation(void *state_data, s16 *target, s32 duration, s16 *current_values);
@@ -15,7 +22,7 @@ void initialize_three_component_interpolation(void *state_data, s16 *target, s32
 void copy_camera_rotation(void);
 
 /* lookup_byte_by_key.c */
-s32 map_fullwidth_character_to_glyph_byte(s32 char_code);
+u8 map_fullwidth_character_to_glyph_byte(s32 char_code);
 
 /* move_view_record.c */
 void move_view_record(struct ViewSlot *dst, struct ViewSlot *src);

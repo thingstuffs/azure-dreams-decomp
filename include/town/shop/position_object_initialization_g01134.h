@@ -13,12 +13,12 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/list_setup.h"
 
-void D_8009BC44(struct TownObjectRecord *, struct MovingCollider *, struct ObjectPosition *, struct SpriteFrameState *);
 
-/* The queue shifts whole aligned words and fills each item byte separately. */
-typedef struct QueuedTownItem {
+/* UNION: a queue entry is filled item byte by item byte, and moved and cleared as one word. */
+typedef union QueuedTownItem {
     DungeonItemEntry item;
-} __attribute__((aligned(4))) QueuedTownItem;
+    s32 word;
+} QueuedTownItem;
 extern QueuedTownItem shop_record_queue[20];
 
 /* Functions defined in this file. */

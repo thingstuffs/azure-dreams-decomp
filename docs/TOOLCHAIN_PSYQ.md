@@ -59,6 +59,14 @@ That directory is not committed (`/toolchain/` is in `.gitignore`).
 | `toolchain/genuine/psyq/psyq4.4/ASPSX.EXE` | `SDevTC ASPSX version 2.79`, from the **PlayStation Programmer Tool Runtime Library 4.4** (Psy-Q SDK 4.4, DTL-S2350), file `PSYQ\BIN\ASPSX.EXE`. The Psy-Q 4.5 SDK ships the byte-identical file. Proprietary: bring your own. | 89,600 | `fcb987495ba18f9d8b5dc29696f7e6650091d3d86471c60b2a8aa00396888992` |
 | `toolchain/genuine/bin/wibo` | **wibo 1.1.0** (Linux x86_64), a small Win32 loader that runs `ASPSX.EXE` (MIT, github.com/decompals/wibo, release asset `wibo-x86_64`). Open source: setup downloads it. | 6,985,552 | `b9ab9f2c5eb014bc79a97f1a2bee9a7ab177d905a7d2f637da5735820021c40c` |
 
+Version 2.79 is the one the check uses, not a claim about the original. The SDK 4.4 file is dated
+1998-05-22, after the game's own files (1998-03-06). Version 2.67 is the likely original: it ships with the SDK 4.1,
+whose compiler matches the game's main compiler. That is an inference. When all units were compared, versions 2.67 and 2.79 gave the
+same instructions and relocations as the free build for all 7,490 units of the load images and all 845 of the
+executable, so the bytes do not tell the two versions apart. Of the 826 units in the extra check images, 43 from
+the development tools differ with both versions, only in how constants are loaded; the older 2.34 is known to
+fit some of them.
+
 These two files are all the gate uses. It runs `wibo ASPSX.EXE -q -G0 [-0] -o OUT.OBJ IN.S`.
 
 The gate does **not** use:

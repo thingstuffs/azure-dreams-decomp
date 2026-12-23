@@ -31,24 +31,21 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     case 0:
         value1E = sprite->scale_y;
         byteValue = sprite->color.c.r;
-        sprite->scale_y = value1E + ((s32)(0x1000 - value1E) / body->stage_ticks);
+        sprite->scale_y = value1E + ((ONE - value1E) / body->stage_ticks);
         byteDistance = 0x80 - byteValue;
         value3C = body->radius_scale;
         nextByteValue = byteValue + ((byteDistance - value3C) / body->stage_ticks);
         sprite->color.c.r = nextByteValue;
         sprite->color.c.g = nextByteValue;
         sprite->color.c.b = nextByteValue;
-        position->x.w.i = ((u16)position->x.w.i + ((s32)(body->target_x
-            - position->x.w.i) / body->stage_ticks));
-        position->y.w.i = ((u16)position->y.w.i + ((s32)(body->target_y
-            - position->y.w.i) / body->stage_ticks));
-        position->z.w.i = (position->z.w.i + ((s32)(body->target_z
-            - position->z.w.i) / body->stage_ticks));
+        position->x.w.i += (body->target_x - position->x.w.i) / body->stage_ticks;
+        position->y.w.i += (body->target_y - position->y.w.i) / body->stage_ticks;
+        position->z.w.i += (body->target_z - position->z.w.i) / body->stage_ticks;
         body->stage_ticks--;
-        if ((s16)body->stage_ticks <= 0) {
+        if (body->stage_ticks <= 0) {
             body->stage_ticks = 0x10;
-            sprite->scale_y = 0x1000;
-            sprite->color.word = 0x00808080;
+            sprite->scale_y = ONE;
+            sprite->color.word = COLOR_NEUTRAL;
             if (body->radius_scale != 0) {
                 body->stage = 2;
             } else {
@@ -70,12 +67,12 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
         break;
     case 2:
         byteNext = sprite->color.c.r;
-        byteNext -= (s32)byteNext / body->stage_ticks;
+        byteNext -= byteNext / body->stage_ticks;
         sprite->color.c.r = byteNext;
         sprite->color.c.g = byteNext;
         sprite->color.c.b = byteNext;
         body->stage_ticks--;
-        if ((s16)body->stage_ticks <= 0) {
+        if (body->stage_ticks <= 0) {
             NODE_MARK_REMOVE(body);
         }
         break;
@@ -89,7 +86,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     }
     tickCountNext = ring_effect_work[9] + 1;
     ring_effect_work[9] = tickCountNext;
-    if ((u32)(tickCountNext & 0xFF) >= 0x20U) {
+    if (tickCountNext >= 0x20) {
         ring_effect_work[9] = 0;
     }
 }

@@ -14,7 +14,7 @@ void update_target_offset_from_max_hp(DungeonMenuSetupBody *menu, ItemMenuPart *
         ItemMenuPartPosition *position = owner->position;
 
         if (current_value < 0x80U) {
-            position->x = -(s32)current_value / 2 - 1;
+            position->x = -current_value / 2 - 1;
         } else {
             position->x = -0x40;
         }

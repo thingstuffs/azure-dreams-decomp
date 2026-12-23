@@ -9,12 +9,12 @@
 void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 owner_flags;
-    u16 state_ticks;
+    s16 state_ticks;
 
     switch (body->action_phase) {
     case 0:
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_z.v = -0x160000;
@@ -22,10 +22,10 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
         return;
     case 1:
         state_ticks = ++body->action_timer;
-        if ((body->action_work.player.input_flags & 0x10) == 0) {
+        if ((body->action_work.player.input_flags & PLAYER_ON_GROUND) == 0) {
             return;
         }
-        if ((s16)state_ticks < 4) {
+        if (state_ticks < 4) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -41,7 +41,7 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
         owner_flags = actor->flags1C;
         if (owner_flags & ACTOR_THROW_ACTIVE) {
             actor->flags1C = owner_flags & ~ACTOR_THROW_ACTIVE;
-            g_dungeon_status.flags |= 0x412;
+            g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
         }

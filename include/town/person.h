@@ -56,16 +56,16 @@ void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, Sprite
 
 /* Zero-terminated entry list shared by the quarter-turn and timed-countdown
  * initializers (contents not yet established). */
-extern s32 moving_reaction_entries[];
+extern void *moving_reaction_entries[];
 
 /* Person data in registration order. */
 extern TownStateHandler bunny_state_handlers[];
 extern TownIndexedHandler bunny_script_action_handlers[];
-extern s32 *bunny_animation_lists[];
+extern void **bunny_animation_lists[];
 extern PersonDescriptor bunny_descriptor[];
 extern TownStateHandler barten_state_handlers[];
 extern TownIndexedHandler barten_script_action_handlers[];
-extern s32 *barten_animation_lists[];
+extern void **barten_animation_lists[];
 extern PersonDescriptor barten_descriptor[];
 
 void reset_person_heading_three_quarter_turn(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -106,8 +106,8 @@ void push_position_history(void);
 
 void fill_position_history(void);
 void initialize_mother_event_defaults(TownObjectRecord *object);
-void set_person_velocity_from_angle(TownObjectRecord *object, void *unusedContext, ObjectPosition *motion);
-void apply_town_motion_step(void *unused_first, void *unused_second, ObjectPosition *motion);
+void set_person_velocity_from_angle(TownObjectRecord *object, TownObjectRecord *unused_object, ObjectPosition *motion);
+void apply_town_motion_step(TownObjectRecord *unused_object, TownObjectRecord *unused_same_object, ObjectPosition *motion);
 
 void anyone_now_pos_get(s32 actor_id);
 struct ObjectNodeHeader *psn_lookable_get(s16 target_id);
@@ -142,7 +142,7 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
 
 void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern s32 *slot_81_first_source_table[];
+extern void **slot_81_first_source_table[];
 
 extern PersonDescriptor slot_81_second_source_table[];
 
@@ -152,13 +152,11 @@ extern TownIndexedHandler slot_81_second_registration_table[];
 
 void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
-extern TownStateHandler D_800D61F8[];
 
-void D_800C283C(TownObjectRecord *);
-void D_800C7CF0(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
-void D_800C7E70(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void D_800C9F58(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void D_800CA020(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void move_mother_event_output_to_target(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
+void restore_heading_when_timer_ends(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void lower_reaction_output_until_expiry(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void advance_nico_reaction(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler reaction_action_handlers[];
 
 void randomize_person_color(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite);

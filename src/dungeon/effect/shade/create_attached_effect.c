@@ -32,7 +32,7 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
         effect->update_callback = update_attached_effect;
         register_node(effect, project_sprite_chain);
         render_data = effect->sprite;
-        render_data->tpage_abr = 0x60;
+        render_data->tpage_abr = BLEND_ADD_QUARTER;
         render_data->depth_bias = 0;
         render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         source_position = NODE_HEADER(owner->target)->position;
@@ -41,7 +41,7 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
         position->y.w.i = source_position->y.w.i;
         position->z.w.i = source_position->z.w.i - 0x32;
         render_data = effect->sprite;
-        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_data->scale_x = render_data->scale_y = 0;
         effect_state->part = attached_effect_sprite_source;
         render_data->source = &effect_state->part;

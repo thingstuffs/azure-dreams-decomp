@@ -24,6 +24,7 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/tile.h"
 
 /* Advances the actor transition state and updates shared actor data and tile flags. */
 void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *work) {
@@ -89,7 +90,7 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
             tile = NODE_HEADER(actor)->sprite;
             x = tile->tile_x;
             y = tile->tile_y;
-            tile_mask = (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000;
+            tile_mask = (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
             update_map_cell_flags_with_item_limit(x, y, tile_mask);
             unlink_entity_node(actor);
             NODE_MARK_REMOVE(actor);
@@ -104,10 +105,10 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
     case 3:
         entry = sprite;
 
-        spend_actor_mp(work, 0x800);
+        spend_actor_mp(work, MP_POINTS(8));
         work->flags1C |= ACTOR_PLAYER_SIDE;
-        update_map_cell_flags_with_item_limit(entry->tile_x, entry->tile_y, 0x3000);
-        cycle_map_cell_flags(entry->tile_x, entry->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(entry->tile_x, entry->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
+        cycle_map_cell_flags(entry->tile_x, entry->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         work->ai_mode = state;
         display_record_name_message(work->target);
         work->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

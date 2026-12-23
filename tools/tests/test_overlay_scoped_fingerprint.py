@@ -10,6 +10,7 @@ sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'tools/gate')]
 import overlay_module_gate as G
 import overlay_scoped_fingerprint as F
 
+@unittest.skipUnless((ROOT/"toolchain/compilers/gcc-2.7.2-cdk").is_dir(), "toolchain/ (made by tools/setup.sh) is not here")
 class ScopedFingerprint(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
@@ -563,6 +564,7 @@ class ScopedFingerprint(unittest.TestCase):
   with self.edit('ledger/splits/dungeon.jsonl',lambda v:v[3].update(config='2.7.2-cdk-G0 -Bextra'),refresh=True):
    with self.assertRaisesRegex(ValueError,'unmodelled compiler recipe override: -Bextra'):self.fp()
 
+@unittest.skipUnless((ROOT/"toolchain/compilers/gcc-2.7.2-cdk").is_dir(), "toolchain/ (made by tools/setup.sh) is not here")
 class TownScopedFingerprint(unittest.TestCase):
  write=ScopedFingerprint.__dict__['write']
  refresh=ScopedFingerprint.__dict__['refresh']

@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/actor_action.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
@@ -62,7 +61,7 @@ void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, S
         return;
     case ACTOR_RECOIL_IN_PLACE_SETTLE:
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -70,7 +69,7 @@ void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, S
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity_data)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = weadog_action_resume_address;
 

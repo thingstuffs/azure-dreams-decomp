@@ -142,7 +142,7 @@ void run_deferred_callbacks(struct MovieListNode *head);
 void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 
 /* reset_node_pool.c */
-void reset_node_pool(u8 *unused_buffer);
+void reset_node_pool(void);
 
 /* scene_begin_transition_data_read.c */
 void scene_begin_transition_data_read(u8 *state);

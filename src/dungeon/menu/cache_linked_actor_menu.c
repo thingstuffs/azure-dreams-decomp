@@ -31,6 +31,8 @@
 #include "engine/graphics.h"
 #include "dungeon/effect/screen.h"
 #include "shared/pad_state.h"
+#include "dungeon/actor.h"
+#include "shared/action_log_codes.h"
 
 void show_cached_linked_actor_notice(void)
 {
@@ -155,31 +157,21 @@ void update_cached_actor_command_row_motion(CachedLinkedActorPanel *panel)
 
     y = delta + 10;
     panel->parts[1]->position->y = previous * 16 + y;
-    row = 0;
-    if (row < panel->action_count) {
-        do {
-            s32 shade = panel->row_highlight[row];
-            /* BYTES: shade slot row_highlight[row] as byte address + row + member offset 0x18; indexing the member, or adding the offset before the row, grows the function by a word. */
-            u8 *highlight = (u8 *)panel + row + 0x18;
-            s32 next_shade;
-            s32 slide;
+    for (row = 0; row < panel->action_count; row++) {
+        s32 level = panel->row_highlight[row];
+        s32 slide;
 
-            if (row == panel->selected_row) {
-                next_shade = brighten_cached_menu_highlight(shade, panel->transition_frames, panel->transition_tick);
-            } else {
-                next_shade = fade_cached_menu_highlight(shade);
-            }
-            *highlight = next_shade;
-            slide = panel->row_highlight[row];
-            panel->parts[row + 26]->position->x = slide + 77;
-            panel->parts[row + 38]->position->x = slide + 143;
-            panel->parts[row + 2]->position->x = slide + 9;
-            panel->parts[row + 14]->position->x = slide + 145;
-            panel->parts[row + 26]->position->color.c.r = 104 + panel->row_highlight[row] * 3;
-            panel->parts[row + 26]->position->color.c.g = 104 + panel->row_highlight[row] * 3;
-            panel->parts[row + 26]->position->color.c.b = 96 + panel->row_highlight[row] * 4;
-            row++;
-        } while (row < panel->action_count);
+        panel->row_highlight[row] = row == panel->selected_row
+            ? brighten_cached_menu_highlight(level, panel->transition_frames, panel->transition_tick)
+            : fade_cached_menu_highlight(level);
+        slide = panel->row_highlight[row];
+        panel->parts[row + 26]->position->x = slide + 77;
+        panel->parts[row + 38]->position->x = slide + 143;
+        panel->parts[row + 2]->position->x = slide + 9;
+        panel->parts[row + 14]->position->x = slide + 145;
+        panel->parts[row + 26]->position->color.c.r = 104 + panel->row_highlight[row] * 3;
+        panel->parts[row + 26]->position->color.c.g = 104 + panel->row_highlight[row] * 3;
+        panel->parts[row + 26]->position->color.c.b = 96 + panel->row_highlight[row] * 4;
     }
     if (panel->transition_tick < panel->transition_frames) {
         panel->transition_tick++;
@@ -329,21 +321,20 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
 }
 
 void initialize_actor_command_background(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
-                                                ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position)
+                                                StorageDisplayBlock *display, ItemMenuDisplayPosition *position)
 {
-    MenuDisplayBlock *display_words = (MenuDisplayBlock *)display;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 first_position_word;
 
-    display_words->words[0] = display_block_defaults.words[0];
-    display_words->words[1] = display_block_defaults.words[1];
-    display_words->words[2] = display_block_defaults.words[2];
+    display->words[0] = display_block_defaults.words[0];
+    display->words[1] = display_block_defaults.words[1];
+    display->words[2] = display_block_defaults.words[2];
     first_position_word = display_vector_defaults.unk0;
-    display_words->words[3] = display_block_defaults.words[3];
+    display->words[3] = display_block_defaults.words[3];
     position->words.unk0 = first_position_word;
     position->words.unk4 = vector_defaults->unk4;
     position->words.unk8 = vector_defaults->unk8;
-    links->display = display;
+    links->display = &display->display;
     links->position = position;
     links->unk_00 = 0;
     links->display->x = 2;
@@ -567,13 +558,13 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
 
     if ((u32)slot < 3) {
         const DefEntry *definitions = item_action_definitions;
-        return (const char *)definitions[actor->abilities[slot].id].normal_description;
+        return definitions[actor->abilities[slot].id].normal_description;
     }
     slot = action - 5;
     if ((u32)slot < 3) {
         const DefEntry *definitions = item_action_definitions;
         s32 alternate = resolve_alternate_spell_id(actor->abilities[slot].id);
-        return (const char *)definitions[alternate].alternate_description;
+        return definitions[alternate].alternate_description;
     }
     if (action == 8) {
         return cached_actor_direct_attack_hint;
@@ -740,7 +731,7 @@ void apply_actor_command(CachedLinkedActorPanel *panel)
     /* Request 12 passes the familiar slot in the item word. */
     selected_item_record_alias.item = (DungeonItemEntry *)(long)slot;
     if (action != 0) {
-        append_packed_action_record(actor, 128, (s16)panel->actor_index, (s16)actor->action_flags);
+        append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index, actor->action_flags);
         actor->action_flags |= ACTOR_ACTION_PENDING;
     }
 }

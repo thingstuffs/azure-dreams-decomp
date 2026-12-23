@@ -3,7 +3,6 @@
 #include "shared/sprite_part_command.h"
 #include "common.h"
 #include "dungeon/level/direction_offsets.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -49,31 +48,11 @@ typedef struct FloorCollapseWork {
     s16 y0; /* first tile row (room y - 1) */
     s16 x1; /* tile column past the rectangle (room x + w + 1) */
     s16 y1; /* tile row past the rectangle (room y + h + 1) */
-    u16 lower_delay; /* frames until the next lowering pass */
+    s16 lower_delay; /* frames until the next lowering pass */
     s16 player_in_room; /* set when the player stood in the room and was teleported; phase 1 then leaves the floor */
     s16 message_step; /* warning message shown last (1..3) */
     s16 message_delay; /* frames until the next warning message */
 } FloorCollapseWork;
-
-/* Camera slot data of the target tracker: the view slot's callback is called with the address of the
- * slot's second word, and select_nearby_target_and_initialize_slot fills the same bytes. */
-typedef struct TargetTrackingBody {
-    void *output; /* points at the position words that follow */
-    u16 x; /* tracked position, X */
-    u16 y; /* tracked position, Y */
-    s16 height; /* terrain height under the tracked position, or its Z when the terrain query fails */
-    u8 pad_0A[0x2];
-    u16 *target_position; /* the tracked object's position words (x, y, z halfwords at +2, +6, +0xA) */
-    u8 pad_10[0x4];
-    s32 work_14; /* the view slot's progress word; the target selection sets it to 9 */
-    s32 work_18; /* the view slot's interpolation step word; the target selection clears it */
-    u8 pad_1C[0x8];
-    s16 frames_left; /* frames left in the camera's height transition */
-    s16 offset_z; /* view offset the transition approaches */
-    s32 work_28; /* the view slot's word after the transition pair; the target selection clears it */
-    u8 pad_2C[0x8];
-    ObjectNodeHeader *tracked_node; /* node followed by the tracker; cleared when it is removed */
-} TargetTrackingBody;
 
 /* Lifetime and activity index for the vertical particle burst update. */
 typedef struct VerticalParticleBurstBody {
@@ -99,9 +78,7 @@ typedef struct DampedParticleBurstBody {
  * caller stores its floor-position index in the same body at state +0x20. */
 typedef struct CentralChildEffectState {
     void *parent;
-    u8 pad4[9];
-    s8 angle;
-    u8 pad14[2];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); the creator sets v0 from the frame */
     s16 mode;
     s16 value;
     u8 pad20[4];

@@ -5,16 +5,15 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 
-extern void copy_entity_record(void *dst, void *src);
 /* Copies source template data, updates object direction fields, and sets a flag. */
 void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonItemEntry *item)
 {
-    D_800E3E48_Entry *template_entry;
+    FamiliarRecord *template_entry;
     s32 direction;
     s32 upper_bits_mask;
     if (item != 0) {
         template_entry = &familiar_record_storage[item->flags & 0x1F];
-        copy_entity_record(actor, template_entry);
+        copy_entity_record(actor, (ActorRecord *)template_entry);
         upper_bits_mask = -8;
         actor->flags14 &= upper_bits_mask;
         actor->flags1C &= upper_bits_mask;

@@ -1,6 +1,6 @@
 #ifndef TOWN_MAP_OBJECT_H
 #define TOWN_MAP_OBJECT_H
-struct TownPropAnimationActor;
+struct TownObjectRecord;
 struct LitMeshSprite;
 /* Prototypes of the functions defined in src/town/map/object/. */
 
@@ -56,10 +56,9 @@ void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *
 void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* select_title_handler_when_script_idle.c */
-void select_title_handler_when_script_idle(struct MapSecondaryCallbackState *state);
 
 /* init_default_sprite_object.c */
-void init_default_sprite_object(struct TownPropAnimationActor *actor, ObjectPosition *position, SpriteFrameState *sprite);
+void init_default_sprite_object(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* select_camera_target.c */
 void select_camera_target(struct TownCameraState *camera);
@@ -68,8 +67,7 @@ void select_camera_target(struct TownCameraState *camera);
 void enable_camera_target_selection(struct TownCameraState *camera);
 
 
-void D_800A549C(struct MapSecondaryCallbackState *);
-void D_800A54FC(struct MapSecondaryCallbackState *);
+void select_title_handler_when_script_idle(struct MapSecondaryCallbackState *);
 
 void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

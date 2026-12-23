@@ -7,18 +7,13 @@
 #include "town/scene/state_data.h"
 
 #include "town/data.h"
-extern s32 D_80019A30;
+extern const u8 library_shared_response[];
 
 /* Updates shared state and increments the current table entry if the selector-10 check returns zero. */
-s32 *apply_entry_values_and_count_entry(TownObjectSet *set, s32 unused, s32 selector) {
-    TownResourceContext *context;
-    TownEntryStatus *entries;
-
+const u8 *apply_entry_values_and_count_entry(TownObjectSet *set, s32 unused, s32 selector) {
     apply_entry_keyed_values(&library_entry_count_response_entries, set, selector);
     if (selector == 10 && resolve_entry_flag(&library_entry_count_response_entries, set, 10) == 0) {
-        context = town_scene_root;
-        entries = (TownEntryStatus *)context->event_data;
-        entries[context->entry_index].ready_count++;
+        town_scene_root->event_data[town_scene_root->entry_index].status.ready_count++;
     }
-    return &D_80019A30;
+    return library_shared_response;
 }

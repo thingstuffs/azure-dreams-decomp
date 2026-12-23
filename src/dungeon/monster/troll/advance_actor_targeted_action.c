@@ -86,7 +86,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
             }
         }
         if (*move != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player_target != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -163,11 +163,11 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
             spawn_growing_rotating_flash(body, transform, sprite);
         }
         body->action_timer--;
-        if ((s16)body->action_timer > 0 &&
+        if (body->action_timer > 0 &&
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_phase++;
         return;
 

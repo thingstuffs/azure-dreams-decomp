@@ -9,8 +9,8 @@ void spawn_person_radial_effects(struct ObjectPosition *origin);
 struct SpriteFrameState;
 struct TownObjectRecord;
 void D_800CC524(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-extern s32 timeout_effect_heading_entries[];
-extern s32 selfi_magic_fade_heading_entries[];
+extern void *timeout_effect_heading_entries[];
+extern void *selfi_magic_fade_heading_entries[];
 typedef struct {
     s16 unk0;
     s16 x;
@@ -23,6 +23,6 @@ typedef struct {
     s16 unk14;
     s16 vertical_acceleration;
 } PersonRadialEffectSource;
-void spawn_person_offset_effect(PersonRadialEffectSource *radial_source, u32 angle);
+void spawn_person_offset_effect(PersonRadialEffectSource *radial_source, s16 angle);
 
 #endif

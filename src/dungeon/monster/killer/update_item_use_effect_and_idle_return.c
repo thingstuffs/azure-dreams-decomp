@@ -90,7 +90,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
             s32 direction;
             SpriteFrameState *target_sprite;
 
-            actor->action_state_flags &= 0xFF7F;
+            actor->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             if (use_player != 0) {
                 target = primary_actor_record;
@@ -141,7 +141,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
                     sprite_flags = sprite->animation_resource;
                     effect_sprite = effect->header.sprite;
 
-                    effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+                    effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                     effect_sprite->animation_resource = sprite_flags;
                     effect_sprite->flags = sprite->flags;
                     effect_sprite->clut = sprite->clut;
@@ -199,7 +199,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        actor->action_state_flags |= 0x80;
+        actor->action_state_flags |= ACTION_SPELL_RELEASED;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

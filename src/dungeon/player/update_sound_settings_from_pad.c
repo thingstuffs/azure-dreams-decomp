@@ -19,6 +19,8 @@
 #include "engine/camera.h"
 #include "shared/pad_state.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
 /* Config-screen input step: apply the pad's sound-setting changes and report whether input is still accepted. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
@@ -38,7 +40,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     }
     else {
         input_flags = GAME_STATE->log.head.flags;
-        if (((input_flags & 0xC) || (input_flags & 1)) || (actor->action_id == PLAYER_STATE_MENU)) {
+        if (((input_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (input_flags & LOG_PLAYBACK)) || (actor->action_id == PLAYER_STATE_MENU)) {
             stopped = 1;
         }
         else
@@ -65,9 +67,9 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
             if (base->buttons & PAD_TRIANGLE) {
                 if (base->pressed_buttons & PAD_L2) {
                     changed = 1;
-                    value = (u16) ((GAME_STATE->camera_pitch_index + 1) & 3);
+                    value = (GAME_STATE->camera_pitch_index + 1) & 3;
                     GAME_STATE->camera_pitch_index = value;
-                    dungeon_camera_targets.rotation.x = camera_pitch_presets[(u16) value];
+                    dungeon_camera_targets.rotation.x = camera_pitch_presets[value];
                 }
             }
             if (changed != 0) {
@@ -78,10 +80,10 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
         }
         if (base->buttons & PAD_TRIANGLE) {
             if (base->pressed_buttons & PAD_L1) {
-                value = (s16) ((GAME_STATE->camera_depth_index + 1) & 3);
+                value = (GAME_STATE->camera_depth_index + 1) & 3;
                 GAME_STATE->camera_depth_index = value;
-                dungeon_floor_flags |= 0x40;
-                camera_depth_target[0] = camera_depth_presets[(u16) value];
+                dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
+                camera_depth_target[0] = camera_depth_presets[value];
             }
         }
         if (base->buttons & PAD_TRIANGLE) {

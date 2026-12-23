@@ -1,49 +1,38 @@
 #include "common.h"
 #include "shared/object_node.h"
+#include "shared/record_ptrs.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo/command_ticks_data.h"
 #include "shared/game_state.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/data.h"
+#include "shared/action_log_codes.h"
 
 /* Resets state and processes occupied entries in the two-slot object table. */
 void reset_and_release_beldo_effect_slots(void) {
-    s16 slot_index;
-    s16 next_slot;
-    void *familiar;
-    ActionLogEntry *saved_state;
-    BeldoEffectScriptState *active_state;
-    ObjectNodeHeader *object_header;
-    u8 *table_page;
-    GameState *page;
-    u16 state_flags;
+    GameState *game = GAME_STATE;
+    BeldoEffectScriptState *state = NODE_BODY(beldo_active_entity);
+    s16 slot;
 
-    slot_index = 0;
-    table_page = (u8 *)0x800E0000;
-    page = GAME_STATE;
-    active_state = NODE_BODY(beldo_active_entity);
-    active_state->script_active = 1;
-    state_flags = page->log.head.flags;
+    state->script_active = 1;
     beldo_command_ticks = 0;
-    /* Signed halfword stores keep the script load after the three clears. */
-    *(s16 *)&page->log.head.cursor = 0; /* BYTES: the member store moves the script load */
-    *(s16 *)&page->log.head.repeat = 0; /* BYTES: the member store moves the script load */
-    *(s16 *)&page->log.head.length = 0; /* BYTES: the member store moves the script load */
-    state_flags = (state_flags | 9) & 0xFFEF;
-    page->log.head.flags = state_flags;
-    saved_state = beldo_reset_log_script_pointer;
-    page->log.data = saved_state;
+    game->log.head.cursor = 0;
+    game->log.head.repeat = 0;
+    game->log.head.length = 0;
+    game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
+    game->log.data = beldo_entry_log_script_pointers[3];
     beldo_effect_stream = beldo_effect_scripts[0];
-    active_state->script_index = 0;
+    state->script_index = 0;
 
-    do {
-        familiar = *(void **)(*(u8 **)(table_page + 0x3D7C) + slot_index * 4 + 0xAC);
+    for (slot = 0; slot < 2; slot++) {
+        ActorRecord *familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+
         if (familiar != 0) {
+            ObjectNodeHeader *node;
+
             unlink_entity_node(familiar);
-            object_header = NODE_HEADER(*(void **)(*(u8 **)(table_page + 0x3D7C) + slot_index * 4 + 0xAC));
-            *(u32 *)&object_header->update_callback |= 0x80000000;
+            node = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
+            *(u32 *)&node->update_callback |= 0x80000000;
         }
-        next_slot = slot_index + 1;
-        slot_index = next_slot;
-    } while (next_slot < 2);
+    }
 }

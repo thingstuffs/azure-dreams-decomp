@@ -21,13 +21,13 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     s32 direction;
     s32 shade;
     SpriteFrameState *linked_rgb;
-    s32 raw_shade;
+    s16 raw_shade;
     s16 linked_shade;
     s32 final_coord;
     u16 final_z;
     s32 previous_z;
     s32 current_z;
-    u16 z;
+    s16 z;
     s32 x_target;
     s32 x_current;
     s32 y_target;
@@ -44,7 +44,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     }
 
     final_z = obj->position.y.parts.whole.u;
-    z = obj->position.z.parts.whole.u;
+    z = obj->position.z.parts.whole.s;
     obj->history[0].x = obj->position.x.parts.whole.u;
     linked_obj = obj->follow;
     obj->history[0].y = final_z;
@@ -84,7 +84,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 obj->position.x.parts.whole.u = final_coord + 0x20;
                 final_coord = (room->tile_y + *y_adjust) << 6;
                 obj->position.y.parts.whole.u = final_coord + 0x20;
-                final_z = (u16)view_reference_entity.z.w.i; obj->state.u++;
+                final_z = view_reference_entity.z.w.i; obj->state.u++;
                 obj->position.z.parts.whole.u = final_z;
             }
             break;
@@ -110,7 +110,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
             linked_rgb = obj->follow->sprite;
             raw_shade = linked_rgb->color.c.r - obj->shade_offset.s * 8;
             linked_shade = raw_shade;
-            if ((s16)raw_shade < 0) {
+            if (raw_shade < 0) {
                 linked_shade = 0;
             }
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = linked_shade;
@@ -121,7 +121,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
             }
         } else if (obj->previous.x.parts.whole.s == obj->position.x.parts.whole.s && obj->previous.y.parts.whole.s == obj->position.y.parts.whole.s) {
             previous_z = obj->previous.z.parts.whole.s;
-            current_z = (s16)z;
+            current_z = z;
             if (previous_z == current_z) {
                 NODE_MARK_REMOVE(obj);
                 return;

@@ -32,8 +32,8 @@ ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *sele
     upper_draw_context[1].draw.b0 = 0;
     initialize_menu_backdrop_display_nodes(body, 7);
 
-    node->sprite = (SpriteFrameState *)body->template_anchor;
-    body->display_node_chain = link_menu_backdrop_display_nodes(&body->node_pointers[0]);
+    node->sprite = (SpriteFrameState *)&body->display;
+    body->display.next = link_menu_backdrop_display_nodes(&body->node_pointers[0]);
     body->selection = selection;
     initialize_menu_backdrop_layout(body, owner);
     node->update_callback = update_menu_backdrop_variant;

@@ -6,6 +6,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/action_log_codes.h"
 
 
 /* Conditionally advances the dungeon counter and processes the input through the result chain. */
@@ -16,13 +17,13 @@ void announce_familiar_defeat(ActorRecord *actor) {
     void *result;
 
     saved_input = actor;
-    if (!(GAME_STATE->log.head.flags & 1)) {
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         event_flag = &dungeon_event_pending_flag;
         *event_flag = 1; g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     initial_result = get_unused_text_buffer();
     result = expand_text_control_codes(familiar_defeated_message, append_entity_display_text(saved_input, initial_result));
-    if (!(GAME_STATE->log.head.flags & 1)) {
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         result = copy_four_text_bytes(familiar_defeat_text,
             write_text_byte_and_advance(0x4C, write_text_byte_and_advance(0x11, result)));
     }

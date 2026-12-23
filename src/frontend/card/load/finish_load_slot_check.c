@@ -5,12 +5,12 @@
 #include "shared/object_node.h"
 #include "frontend/card/server_aliases.h"
 
-extern s32 D_80010208;
+extern s32 dungeon_save_marker_word;
 
 /* Updates the state and selects its next callback based on the current entry check. */
 void finish_load_slot_check(CardDevLoadSlotScreen *screen)
 {
-    CardDevSaveWork *save = (CardDevSaveWork *)0x80010000;
+    CardDevSaveWork *save = CARD_DEV_SAVE_WORK;
     ObjectNodeHeader *state_base;
     s32 check_result;
 
@@ -25,7 +25,7 @@ void finish_load_slot_check(CardDevLoadSlotScreen *screen)
     } else {
         card_info_set_value_and_refresh(screen->information, screen->selection);
         card_dev_refresh_slot_window_display(screen->windows[screen->selection]);
-        if (D_80010208 != 0) {
+        if (dungeon_save_marker_word != 0) {
             state_base->update_callback = set_global;
         } else {
             state_base->update_callback = handle_menu_selection_input;

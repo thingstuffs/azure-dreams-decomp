@@ -74,7 +74,7 @@ void initialize_party_choice(CachedPartyChoice *choice)
 /* The concrete body type is used because each selector has its own field offsets. */
 s32 find_party_choice(CachedPartyChoice *choice, s32 actor_index)
 {
-    void *actor = get_menu_actor(actor_index);
+    ActorRecord *actor = get_menu_actor(actor_index);
     s32 actor_count = choice->actor_count;
     s32 index;
 
@@ -286,12 +286,7 @@ void ease_cached_party_choice_focus(CachedPartyChoice *choice)
         }
         /* BYTES: Read X through the entry again. Using block makes the function 28 bytes shorter. */
         current = choice->entries[row]->display->block->fields.x;
-        /* BYTES: the store is written in each arm; one store after the arms places three loop values differently (21 words). */
-        if (row != 0) {
-            block->fields.x = current + (distance + choice->spacing) / 4;
-        } else {
-            block->fields.x = current + distance / 4;
-        }
+        block->fields.x = current + (row != 0 ? distance + choice->spacing : distance) / 4;
     }
     if (choice->focus_step == 1) {
         choice->spacing -= (choice->spacing + 4) >> 2;

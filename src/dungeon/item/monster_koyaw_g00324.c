@@ -1,62 +1,50 @@
 #include "dungeon/item/monster_koyaw_g00324.h"
 #include "dungeon/item.h"
+#include "shared/actor_status_flags.h"
 
-/* Blends three source channels toward 0x80 using a triangular phase weight. */
-void compute_pulsing_tint_offsets(const CVECTOR *src, s8 *dst)
+/* Fades the colour from neutral grey (0x80) toward the source tint and back over 32 frames. */
+void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color)
 {
-    s16 weight;
-    s32 delta_0;
-    s32 delta_1;
-    s32 delta_2;
-    weight = g_game_work.frame_counter;
+    s16 red;
+    s16 green;
+    s16 blue;
+    s16 weight = g_game_work.frame_counter;
+
     weight &= 0x1F;
     if (weight & 0x10) {
-        weight = (-weight) & 0x1F;
+        weight = -weight & 0x1F;
         if (weight == 0) {
             weight = 0x10;
         }
     }
-    delta_0 = (0x80 - src->r) * weight;
-    if (delta_0 < 0) {
-        delta_0 += 15;
-    }
-    delta_0 = ((u32) delta_0) >> 4;
-    delta_1 = (0x80 - src->g) * weight;
-    if (delta_1 < 0) {
-        delta_1 += 15;
-    }
-    delta_1 = ((u32) delta_1) >> 4;
-    delta_2 = (0x80 - src->b) * weight;
-    if (delta_2 < 0) {
-        delta_2 += 15;
-    }
-    delta_2 = ((u32) delta_2) >> 4;
-    dst[0] = (-0x80) - delta_0;
-    dst[1] = (-0x80) - delta_1;
-    weight = delta_2;
-    dst[2] = (-0x80) - weight;
+    red = (0x80 - src->r) * weight / 16;
+    green = (0x80 - src->g) * weight / 16;
+    blue = (0x80 - src->b) * weight / 16;
+    color->c.r = 0x80 - red;
+    color->c.g = 0x80 - green;
+    color->c.b = 0x80 - blue;
 }
 
-/* Selects koyaw data from the flags and applies it unless disabled. */
-void apply_monster_koyaw_data(s32 flags, s8 *dst) {
-    if (!(flags & 0x10000000)) {
-        const CVECTOR *koyaw_data;
-        if (flags & 8) {
-            koyaw_data = &mp_empty_status_tint_color;
-        } else if (flags & 0x20) {
-            koyaw_data = &paralyzed_status_tint_color;
-        } else if (flags & 0x40) {
-            koyaw_data = &poisoned_status_tint_color;
-        } else if (flags & 0x400) {
-            koyaw_data = &confused_status_tint_color;
-        } else if (flags & 0x10) {
-            koyaw_data = &blind_status_tint_color;
-        } else {
+/* Tints the sprite colour for the first active status, unless an effect owns the colour. */
+void apply_monster_koyaw_data(s32 flags, SpriteColor *color) {
+    if (!(flags & ACTOR_NO_STATUS_TINT)) {
+        const CVECTOR *tint;
 
-            koyaw_data = &neutral_status_tint_color;
+        if (flags & ACTOR_MP_EMPTY) {
+            tint = &mp_empty_status_tint_color;
+        } else if (flags & ACTOR_PARALYZED) {
+            tint = &paralyzed_status_tint_color;
+        } else if (flags & ACTOR_POISONED) {
+            tint = &poisoned_status_tint_color;
+        } else if (flags & ACTOR_CONFUSED) {
+            tint = &confused_status_tint_color;
+        } else if (flags & ACTOR_BLIND) {
+            tint = &blind_status_tint_color;
+        } else {
+            tint = &neutral_status_tint_color;
         }
-        if (koyaw_data != 0) {
-            compute_pulsing_tint_offsets(koyaw_data, dst);
+        if (tint != NULL) {
+            compute_pulsing_tint_offsets(tint, color);
         }
     }
 }

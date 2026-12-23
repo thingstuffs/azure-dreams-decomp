@@ -28,15 +28,17 @@ extern ObjectPosition town_motion_state;
  * first two addresses, rotate the angle and submit this record to func_80244660.
  * The actor also changes the first address as its animation advances. */
 typedef struct TownRoundAnimation {
-    s32 animation; /* address word also compared as an integer by the actor */
-    void *update;
+    s32 action_callback; /* address word also compared as an integer by the actor */
+    void *sub_callback;
     u8 pad_08[8];
-    u16 angle;
+    s16 angle;
     u8 pad_12[2];
 } TownRoundAnimation;
 
 void advance_accumulator_reset_lowering_stored(s32 unused, void *position);
-extern TownRoundAnimation collection_round_work;
+extern TownRoundAnimation devkit_player_record;
+/* The reference tile object of the older build (0x80095AA0), third argument of its scene action record setup. */
+extern struct SpriteFrameState devkit_reference_tile_object;
 
 /* Interior Y coordinate imported independently at 0x80132AEC. */
 extern volatile s32 collection_target_y;
@@ -103,7 +105,7 @@ typedef struct TownCollectionActor {
     /* 0x18 */ u8 pad_18[0x50];
     /* 0x68 */ s16 state;
     /* 0x6A */ u8 pad_6A[2];
-    /* 0x6C */ u16 timer;
+    /* 0x6C */ s16 timer;
     /* 0x6E */ u8 pad_6E[0x3A];
     /* 0xA8 */ s32 flags;
     /* 0xAC */ TownCollectionSequence *sequence;
@@ -120,7 +122,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence);
 /* Forty-eight bytes copied from the collection setup into each text node. */
 typedef struct TownCollectionText {
     s16 state;
-    u16 timer;
+    s16 timer;
     char *text;
     s16 *value;
     TownCollectionSequence *sequence;
@@ -149,11 +151,13 @@ void create_object_pair_word(TownCollectionLineUpdate callback, const Collection
 
 extern char collection_round_score_texts[][2];
 extern u32 scene_value_total_base_alias[4];
-extern u8 betting_fall_sprite_animation[];
-extern u8 betting_result_sprite_animation[];
-extern u8 betting_launch_sprite_animation[];
-extern u8 betting_bounce_sprite_animation_a[];
-extern u8 betting_bounce_sprite_animation_b[];
+/* Tables of two pointers to rows of eight direction frames, as in the released build. */
+extern u8 *devkit_standing_direction_frames[2];
+extern u8 *devkit_button_transition_direction_frames[2];
+extern u8 *devkit_expiring_movement_direction_frames[2];
+extern u8 *devkit_target_move_direction_frames[2];
+extern u8 *devkit_action_object_direction_frames[2];
+extern u8 *devkit_movement_interaction_direction_frames[2];
 extern s32 D_802BC5C8[3];
 extern void *betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];
@@ -161,11 +165,10 @@ extern s16 slot_machine_payout_digits[];
 extern RECT collection_center_vram_rect_template;
 
 struct BettingScoreSprite;
-void D_8052B054(struct BettingScoreSprite *, ObjectPosition *);
-extern u8 D_8052B1EC[];
+void animate_betting_game_sprite(struct BettingScoreSprite *, ObjectPosition *);
 struct SlotPayoutBody;
-void D_8052D770(struct SlotPayoutBody *, ObjectPosition *, struct SpriteFrameState *);
+struct ObjectPosition;
+void step_falling_town_object(struct SlotPayoutBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *part);
 struct MinigameImageAnimationObject;
-void D_8052DC78(struct MinigameImageAnimationObject *);
 
 #endif

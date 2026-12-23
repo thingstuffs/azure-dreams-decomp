@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_index_slots.h"
-#include "records/Rec_D_80082E80.h"
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object_setup.h"
@@ -17,7 +16,7 @@ void reset_indexed_flag_install_handlers(TownObjectRecord *object, ObjectPositio
         object_index_slots[object->slot].motion_id = 0;
         object->state_handlers = town_actor_mode_13_state_handlers;
         object->indexed_handlers = town_actor_mode_13_indexed_handlers;
-        object->animation_tables.as_pv = town_actor_mode_13_animation_tables;
+        object->animation_tables.lists = town_actor_mode_13_animation_tables;
         object->descriptor = &town_actor_mode_13_descriptor;
         object->bounds_index = 1;
         object->flip_inverted |= 1;

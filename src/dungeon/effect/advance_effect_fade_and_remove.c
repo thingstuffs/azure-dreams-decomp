@@ -4,7 +4,6 @@
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect/motion/variant_effect_with_random_motion.h"
 #include "slus.h"
 
@@ -23,10 +22,10 @@ void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, O
             select_record_entry_and_value(sprite, effect->sprite_entries, 0);
         }
     }
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     velocity_x = motion->velocity_x.v;
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     motion->velocity_x.v = (velocity_x - (velocity_x >> 4));
     motion->velocity_y.v = (motion->velocity_y.v - (motion->velocity_y.v
         >> 4));
@@ -45,7 +44,7 @@ void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, O
     sprite->angle_y = (sprite->angle_y
         + effect->angle_y_step);
     effect->lifetime--;
-    if ((s16)effect->lifetime <= 0) {
+    if (effect->lifetime <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

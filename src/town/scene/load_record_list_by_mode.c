@@ -1,56 +1,27 @@
 #include "common.h"
+#include "town/data.h"
 #include "town/devkit.h"
+#include "town/devkit/work_trace_data.h"
 #include "town/scene.h"
 #include "town/scene/list_setup.h"
+#include "town/scene/list_setup_data.h"
 
-#include "town/data.h"
-
-typedef struct TownGlobals {
-    u8 pad_0000[0x3514];
-    char data3514[0x28];
-    char data353C[4048];
-    TownSceneListRow data450C[9];
-    TownSceneListRow *table[12];
-    s32 flag45F0;
-    u8 pad45F4[0x10];
-    TownSceneListOwner *state4604;
-    u8 pad4608[4];
-    s32 *lookup460C;
-    TownOverlayTraceMethods *callbacks4610;
-} TownGlobals;
-
-extern TownGlobals D_town_data_view __asm__("D_00000000");
-extern TownGlobals D_town_ptr_view __asm__("D_00000000");
-extern TownGlobals D_town_flag_load_view __asm__("D_00000000");
-
-/* Runs setup callbacks, chooses the mode-specific record list, and remaps fields until the terminator. */
+/* Installs the scene list of the mode or index and replaces each row's key index by its key. */
 void load_record_list_by_mode(s32 table_index, s32 mode) {
-    TownSceneListRow *rows;
-    s32 sentinel;
-    u8 *tags;
-    s32 i;
-    if (D_town_flag_load_view.flag45F0 != 0) {
-        D_town_ptr_view.callbacks4610->print(
-            D_town_data_view.data3514, D_town_ptr_view.data353C, 0xE1);
-        D_town_ptr_view.callbacks4610->set_mode(1);
+    TownSceneListRow *row;
+
+    if (mode_list_entered_flag != 0) {
+        overlay_trace_methods->print(mode_list_assert_format, mode_list_assert_filename, 0xE1);
+        overlay_trace_methods->set_mode(1);
     }
-    D_town_data_view.flag45F0 = 1;
+    mode_list_entered_flag = 1;
     shift_index_and_add_offset_b();
     if (mode == 2) {
-        D_town_ptr_view.state4604->rows = D_town_ptr_view.data450C;
+        overlay_work_state.list_owner->rows = mode_two_scene_list_rows;
     } else {
-        D_town_ptr_view.state4604->rows = D_town_ptr_view.table[table_index];
+        overlay_work_state.list_owner->rows = mode_list_scene_row_tables[table_index];
     }
-    rows = D_town_ptr_view.state4604->rows;
-    if (rows->tag != 0x80) {
-        sentinel = 0x80;
-        tags = &rows->tag;
-        i = 0;
-        do {
-            TownSceneListRow *row = (TownSceneListRow *)(tags + i * sizeof(*row) - 1);
-            row->key =
-                D_town_ptr_view.lookup460C[row->key];
-            i++;
-        } while (tags[i * sizeof(*rows)] != sentinel);
+    for (row = overlay_work_state.list_owner->rows; row->tag != 0x80; row++) {
+        row->key = overlay_work_state.row_key_lookup[row->key];
     }
 }

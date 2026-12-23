@@ -55,7 +55,7 @@ ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s
                 child->flags1C |= ACTOR_PLAYER_SIDE;
             }
             child->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
-            second->flags |= 0x400;
+            second->flags |= SPRITE_DOUBLE_OFFSETS;
             initialize_actor_sprite_and_animation(obj, first, second, init_flags);
             child->action_id = ACTOR_STATE_NONE;
             child->route_room = -1;

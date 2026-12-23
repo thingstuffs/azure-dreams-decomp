@@ -12,7 +12,7 @@ s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount)
 {
     GameWork *sharedState = &g_game_work;
     s16 effectiveSectorCount;
-    s32 sectorAngle;
+    s16 sectorAngle;
     s32 roundedAngle;
 
     effectiveSectorCount = sectorCount;
@@ -20,8 +20,8 @@ s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount)
         effectiveSectorCount = 1;
     }
     sectorAngle = 0x1000 / effectiveSectorCount;
-    roundedAngle = sharedState->view.camera_rotation.parts.viewAngle + (s16) sectorAngle / 2;
-    roundedAngle += 0x400;
+    roundedAngle = sharedState->view.camera_rotation.parts.viewAngle + sectorAngle / 2;
+    roundedAngle += ANGLE_QUARTER_TURN;
     roundedAngle -= referenceAngle;
-    return (s32) (roundedAngle & 0xFFF) / (s16) sectorAngle;
+    return (roundedAngle & 0xFFF) / sectorAngle;
 }

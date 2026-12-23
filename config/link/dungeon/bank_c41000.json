@@ -19,7 +19,9 @@
         "0x8016ABB8": "0x80164BB8",
         "0x8016E494": "0x80168494",
         "0x8016E4FC": "0x801684FC",
-        "0x8016B3A8": "0x801653A8"
+        "0x8016B3A8": "0x801653A8",
+        "0x80170BB8": "0x80164BB8",
+        "0x801713A8": "0x801653A8"
       },
       "evidence": "r124w_carve1 run 2: complete registered-home section equality"
     },

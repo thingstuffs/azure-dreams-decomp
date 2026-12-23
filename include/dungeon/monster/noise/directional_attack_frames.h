@@ -4,6 +4,6 @@
 #include "common.h"
 
 extern u8 noise_attack_followup_direction_frames[];
-extern u8 noise_action_23_direction_frames[];
+extern u8 noise_play_flute_direction_frames[];
 
 #endif

@@ -78,8 +78,8 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
         motion->velocity_y.v = velocity_y;
         motion->velocity_z.w.i = -0xC - (rand() & 0xF);
     }
-    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-    sprite->scale_x = sprite->scale_y = 0x1000;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+    sprite->scale_x = sprite->scale_y = ONE;
     effect_data->angle_x_step = (rand() & 0x1FF) - 0x100;
     effect_data->angle_y_step = (rand() & 0x1FF) - 0x100;
     effect_data->lifetime = (rand() & 0x1F) + 0x20;

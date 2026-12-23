@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
@@ -18,16 +17,16 @@
 void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
     u8 state;
-    u16 timer;
+    s16 timer;
 
     state = body->action_phase;
-    if ((u32)state >= 5) {
+    if (state >= 5) {
         return;
     }
     switch (state) {
     case 0:
         timer = body->action_timer++;
-        if ((s16)timer < 4 && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (timer < 4 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         body->action_timer = 0; body->action_phase++;
@@ -52,7 +51,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
 
     case 2:
         body->action_timer++;
-        if ((s16)body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor_data, sprite, actor_data->facing, 1);
             body->action_timer = 0;
             body->action_phase++;
@@ -70,7 +69,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        spend_actor_mp(actor_data, 0x100);
+        spend_actor_mp(actor_data, MP_POINTS(1));
         body->action_callback.handler = update_hikewne_actor_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor_data);

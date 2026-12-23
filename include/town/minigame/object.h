@@ -27,7 +27,7 @@ struct IndicatorChild;
  * hits and emergences here, and the counter and fade elements read its flags. */
 typedef struct MoleGameController {
     /* 0x00 */ s16 state;
-    /* 0x02 */ u16 timer;
+    /* 0x02 */ s16 timer;
     /* 0x04 */ u16 phase; /* hole of the next mole (0-3) */
     /* 0x06 */ s16 score; /* moles hit; compared with and stored as the best score */
     /* 0x08 */ s16 rate; /* moles that emerged; shortens the spawn interval */
@@ -41,7 +41,7 @@ typedef struct MoleGameController {
 typedef struct MoleActorBody {
     SceneCollider scene;
     u8 pad_18[0x30];
-    void *surfaced_data; /* D_800200FC, stored when the mole reaches the surface and becomes hittable */
+    const u8 *interaction_script; /* set when the mole reaches the surface and becomes hittable */
     u8 pad4C[0x68 - 0x4C];
     s16 phase; /* the switch in update_actor_movement_animation_collision: 0 starts the rise, 8 retires the node */
     u8 pad6A[0x98 - 0x6A];
@@ -49,17 +49,17 @@ typedef struct MoleActorBody {
     u8 pad9C[0xA0 - 0x9C];
     s16 hole; /* hole index 0-3 (the controller's phase at spawn): bit 0 selects the horizontal frames */
     s16 ticks; /* counts down each update; a phase ends when it reaches zero */
-    u16 flags; /* bit 1: surfaced (surfaced_data stored) */
+    u16 flags; /* bit 1: surfaced (interaction_script stored) */
     s16 duration; /* the phase length the rise chose, reused by later phases */
     u8 padA8[0xAC - 0xA8];
     MoleGameController *controller;
 } MoleActorBody;
 
-/* Body for the minigame target routine's phase, countdown, and setup value. */
+/* Body for the minigame target routine's phase, countdown and interaction script. */
 typedef struct ObjectStatePositionObject {
     /* 0x00 */ SceneCollider scene;
     /* 0x18 */ u8 pad_18[0x30];
-    /* 0x48 */ s32 setup_value;
+    /* 0x48 */ const u8 *interaction_script;
     /* 0x4C */ u8 pad_4C[0x1C];
     /* 0x68 */ s16 phase;
     /* 0x6A */ u8 pad_6A[2];
@@ -76,7 +76,7 @@ typedef struct MinigameTransitionObject {
     /* 0x04 */ struct TownEffect *owner; /* the display root */
     /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
-    /* 0x50 */ void *callback_data;
+    /* 0x50 */ const u8 *interaction_script;
     /* 0x54 */ s16 index; /* selects the digit's mesh and screen column */
 } MinigameTransitionObject;
 
@@ -198,7 +198,8 @@ extern u8 spawn_controller_actor_frames[];
 
 void minigame_display_callback_a(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 spawn_survival_label[];
-void D_80024B48(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
-void D_80026748(void *, ObjectPosition *, SpriteFrameState *);
+void update_actor_movement_animation_collision(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
+struct TakoHitSparkBody;
+void drift_and_shrink_reaction_effect(struct TakoHitSparkBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

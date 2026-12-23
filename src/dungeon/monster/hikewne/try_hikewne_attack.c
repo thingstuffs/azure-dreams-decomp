@@ -12,6 +12,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 
@@ -21,7 +22,7 @@ struct ActorRecord;
 
 /* Starts Hikewne's attack against a compatible neighbor within 64 height units; returns 1, 0 if
  * unsuitable, or -1 if busy. */
-s32 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
+s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s32 result;
     s32 action_ready;
     ActorRecord *nearby_actor;
@@ -29,11 +30,11 @@ s32 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     actor_flags = actor_data->movement_queue_state;
 
-    actor_flags &= 0x7F;
+    actor_flags &= PATH_LENGTH_MASK;
     actor_data->movement_queue_state = actor_flags;
     action_ready = 0;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -42,14 +43,14 @@ s32 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor_data->facing);
     result = 0;
 
-    if ((s16)check_entity_interaction_compatibility(actor_data, nearby_actor) == 0) {
+    if (check_entity_interaction_compatibility(actor_data, nearby_actor) == 0) {
         return action_ready;
     }
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     if ((actor_data->action_flags & ACTOR_ACTION_PENDING) == 0) {
-        if (g_dungeon_status.flags & 8) {
+        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return -1;
         }
     }
@@ -60,7 +61,7 @@ s32 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     action_ready = 1;
     if ((actor_data->action_flags & ACTOR_ACTION_PENDING) == 0) {
-        if (g_dungeon_status.flags & 8) {
+        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return -1;
         }
     }
@@ -68,7 +69,7 @@ s32 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor_data), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor_data), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
 
     if (try_claim_dungeon_action_slot(actor_data) != 0) {
         return -1;

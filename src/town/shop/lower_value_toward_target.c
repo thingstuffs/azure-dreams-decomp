@@ -14,7 +14,7 @@ void lower_value_toward_target(FloatingNumberWidgetBody *widget) {
     state = widget->display_part.position;
     target_value = widget->target_x;
     current_value = state->x;
-    current_bits = ((u16)state->x);
+    current_bits = state->x;
     if (target_value < current_value) {
         adjustment = current_value + 4;
         adjustment = target_value - adjustment;

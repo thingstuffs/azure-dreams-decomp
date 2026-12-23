@@ -15,6 +15,6 @@ void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_
     sprite->frame_entry = frame;
     frame_data = frame->source;
     sprite->frame_index = frame_index;
-    sprite->flags = (sprite->flags & ~0x40) | 0x20;
+    sprite->flags = (sprite->flags & ~SPRITE_UPDATED_THIS_FRAME) | SPRITE_UPLOAD_ONCE;
     sprite->source = frame_data;
 }

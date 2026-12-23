@@ -29,7 +29,7 @@ void start_actor_directional_action(ActorRecord *body, ObjectPosition *unused_po
     s32 table_kind;
     u8 *direction_table;
 
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
     table_kind = body->tail.scratch.beldo_large.pose;
     body->action_id = BELDO_LARGE_STATE_RIBBON_KNOCK_BACK;
     body->action_callback.handler = 0;

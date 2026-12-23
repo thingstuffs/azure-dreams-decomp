@@ -35,12 +35,12 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
         effect->position->y.w.i =
             parent->position->y.w.i;
         effect->position->z.w.i =
-            (u16)parent->position->z.w.i - 0x14;
+            parent->position->z.w.i - 0x14;
         direction = &actor_direction_step_pairs[(angle >> 9) & 7];
         pos_x = effect->position;
-        pos_x->x.w.i = (u16)pos_x->x.w.i + (direction->x * 0x10);
+        pos_x->x.w.i += direction->x * 0x10;
         pos_y = effect->position;
-        pos_y->y.w.i = (u16)pos_y->y.w.i + (direction->y * 0x10);
+        pos_y->y.w.i += direction->y * 0x10;
         effect->sprite->depth_bias = 6;
         effect->position->velocity_x.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;

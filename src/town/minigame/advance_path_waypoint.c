@@ -22,7 +22,7 @@ void advance_path_waypoint(ObjectPosition *position, MinigameProgressPair16 *pro
         entry_y = entry->y;
         if (point_y >= entry_y && (entry_y + entry->height) >= point_y) {
             progress->checkpoint_index++;
-            if ((s16)progress->checkpoint_index >= 0xE) {
+            if (progress->checkpoint_index >= 0xE) {
                 progress->checkpoint_index = 0;
                 progress->lap_count++;
             }

@@ -9,7 +9,7 @@ typedef struct VariantEffectWithRandomMotionBody {
     u8 pad_00[0x8];
     SpriteSourceEntry *sprite_entries;
     u8 pad_0C[0x4];
-    u16 lifetime;
+    s16 lifetime;
     s16 fade_color;
     u16 angle_x_step;
     u16 angle_y_step;

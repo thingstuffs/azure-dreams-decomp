@@ -7,7 +7,6 @@ struct ObjectPosition;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/object.h"
 #include "dungeon/level.h"
@@ -21,6 +20,8 @@ struct ObjectPosition;
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/attack_frame_data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
 void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
@@ -31,7 +32,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     s32 vertical_velocity;
     s32 launch_direction_offset;
     s32 resume_direction_offset;
-    u16 mix_delay;
+    s16 mix_delay;
     u8 jt_index;
 
 #define motion motion
@@ -60,7 +61,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     /* fallthrough */
     case 2:
         if ((unsigned short)player->actor.action_data.halves.high == 0) {
-            select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
+            select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             animation->frameTable = player_attack_target_select_direction_frames;
             set_sprite_animation_frame(animation, player_attack_target_select_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
@@ -87,7 +88,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
                 next_animations = player_attack_frame_groups_alt;
             }
             player->action_frames = next_animations;
-            player->actor.action_state_flags &= 0xFFF7;
+            player->actor.action_state_flags &= ~ACTION_NO_GRAVITY;
             player->actor.action_phase++;
             return;
         }
@@ -124,7 +125,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 15:
         player->actor.action_timer--;
-        if (((s16)player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
+        if ((player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             sound_id = 0x606;
             if (actor->weapon != 0) {
                 sound_id = 0x605;
@@ -141,21 +142,21 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 6:
         animation->flags |= SPRITE_ANIM_PAUSED;
-        player->actor.action_state_flags |= 8;
+        player->actor.action_state_flags |= ACTION_NO_GRAVITY;
         vertical_velocity = motion->velocity_z.v;
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
         mix_delay = --player->actor.action_timer;
         attack_saved_velocity_z[0] = vertical_velocity;
-        if ((s16)mix_delay < 0) {
+        if (mix_delay < 0) {
             resume_direction_offset = (actor->facing >> 8) & 0xE;
             motion->velocity_x.v = (dir_step_x[resume_direction_offset >> 1] << 0x11);
             motion->velocity_y.v = (dir_step_y[resume_direction_offset >> 1] << 0x11);
             motion->velocity_z.v = vertical_velocity;
             animation->flags &= ~SPRITE_ANIM_PAUSED;
             player->actor.action_timer = 4;
-            player->actor.action_state_flags &= 0xFFF7;
+            player->actor.action_state_flags &= ~ACTION_NO_GRAVITY;
             player->actor.action_phase++;
             create_oriented_offset_effect(NODE_HEADER(player), player->trail_sprite_source, 0x40);
             mix_animations = player->action_frames;
@@ -176,16 +177,16 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             if (player->special_attack == 0) {
                 ActorRecord *attack_target;
 
-                attack_target = (ActorRecord *)resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+                attack_target = resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
                 if (attack_target != 0) {
-                    update_attached_effect_state(player->actor.tail.player.attack_spell_id, (s32)(unsigned long)attack_target, actor);
+                    update_attached_effect_state(player->actor.tail.player.attack_spell_id, attack_target, actor);
                     player->actor.tail.player.attack_spell_id = 0;
                 } else {
                     attack_target = actor->target;
                     if (attack_target != 0) {
                         actor->target = 0;
                         attack_target->flags1C &= ~ACTOR_NO_STATUS_TINT;
-                        NODE_HEADER(attack_target)->sprite->color.word = 0x808080;
+                        NODE_HEADER(attack_target)->sprite->color.word = COLOR_NEUTRAL;
                         }
                 }
             } else {
@@ -207,7 +208,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
                 /* fallthrough */
     case 8:
-        if (player->actor.action_work.player.input_flags & 0x10) {
+        if (player->actor.action_work.player.input_flags & PLAYER_ON_GROUND) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (player->actor.tail.player.attack_spell_id != 0) {
                 player->actor.tail.player.attack_spell_id = 0;
@@ -234,12 +235,12 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             player->actor.action_timer = 2;
             delta_x = animation->tile_x << 6;
             delta_y = motion->x.w.i;
-            delta_y -= 0x20;
+            delta_y -= TILE_SIZE / 2;
             delta_x -= delta_y;
             motion->velocity_x.v = ((delta_x << 0x10) / player->actor.action_timer);
-            delta_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = ((s32) (((animation->tile_y << 6) - delta_y)
-                << 0x10) / player->actor.action_timer);
+            delta_y = motion->y.w.i - TILE_SIZE / 2;
+            motion->velocity_y.v = (((animation->tile_y << 6) - delta_y)
+                << 0x10) / player->actor.action_timer;
 load_state_9b:
 bump_state_9b:
             player->actor.action_phase++;
@@ -253,7 +254,7 @@ bump_state_9b:
         s32 end_mask;
         s32 end_timer_state;
         player->actor.action_timer--;
-        if (((s16)player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
+        if ((player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             SpriteFrameState *case10_animation;
 
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -264,7 +265,7 @@ bump_state_9b:
             process_unflagged_linked_entries(actor->next_actor_header);
             end_base = &g_dungeon_status;
             end_mask = ~ACTOR_ELEMENT_MASK;
-            end_base->flags |= 0x412;
+            end_base->flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             player->actor.action_callback.player_handler = handle_player_input;
             end_timer_state = attack_spell_used_flag[0];
             actor->flags14 &= end_mask;

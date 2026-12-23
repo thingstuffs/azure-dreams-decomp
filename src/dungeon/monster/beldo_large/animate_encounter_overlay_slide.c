@@ -13,7 +13,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
                                      struct SpriteFrameState *unused_sprite) {
     u32 next_timer;
 
-    switch ((s16)transition->phase) {
+    switch (transition->phase) {
     case 0:
     default:
         return;
@@ -30,7 +30,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
     case 3:
         position->y.w.i -= 8;
         transition->slide_timer--;
-        if ((s16)transition->slide_timer > 0) {
+        if (transition->slide_timer > 0) {
             return;
         }
         transition->slide_timer = 0x11;
@@ -41,7 +41,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
     case 4:
         position->y.w.i += 8;
         transition->slide_timer--;
-        if ((s16)transition->slide_timer > 0) {
+        if (transition->slide_timer > 0) {
             return;
         }
         if (transition->variant == 0) {
@@ -60,7 +60,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
     case 11:
         position->y.w.i -= 8;
         transition->slide_timer--;
-        if ((s16)transition->slide_timer > 0) {
+        if (transition->slide_timer > 0) {
             return;
         }
         if (transition->variant == 0) {

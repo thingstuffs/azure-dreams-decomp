@@ -12,7 +12,7 @@
 /* Initializes an object with default state and clears the shared flag. */
 void begin_countdown_advance_cursor_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity((position));
-    dispatch_selected_entry_if_nonzero(approach_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(walk_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &tick_countdown_or_advance_cursor;
     player->timer = 0x10;

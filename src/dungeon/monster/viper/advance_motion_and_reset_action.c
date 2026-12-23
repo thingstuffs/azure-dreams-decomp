@@ -83,7 +83,7 @@ void advance_motion_and_reset_action(ActorRecord *body, ObjectPosition *transfor
         }
 
         if (*motion != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -106,9 +106,9 @@ void advance_motion_and_reset_action(ActorRecord *body, ObjectPosition *transfor
                 actor->target_tile_x = abs_x;
                 actor->target_tile_y = abs_y;
             }
-            saved_pos[0] = ((u16)transform->x.w.i);
-            saved_pos[1] = ((u16)transform->y.w.i);
-            saved_pos[2] = ((u16)transform->z.w.i);
+            saved_pos[0] = transform->x.w.i;
+            saved_pos[1] = transform->y.w.i;
+            saved_pos[2] = transform->z.w.i;
             if (create_actor_spell_effect(actor, motion, use_player, &body->action_state_flags) == 0) {
                 return;
             }
@@ -141,7 +141,7 @@ void advance_motion_and_reset_action(ActorRecord *body, ObjectPosition *transfor
         if ((sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         if ((sprite->frame_index == 7 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -149,7 +149,7 @@ void advance_motion_and_reset_action(ActorRecord *body, ObjectPosition *transfor
             body->action_timer = 8;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

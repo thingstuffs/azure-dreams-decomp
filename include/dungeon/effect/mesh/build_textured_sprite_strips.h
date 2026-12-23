@@ -52,8 +52,8 @@ extern void RotTransPers4(void *, void *, void *, void *, void *, void *, void *
 extern void RotMatrix(void *, void *);
 extern s32 RotTransPers(void *, void *, void *, void *);
 extern s16 traveling_strip_effect_updated[5];
+extern u16 strip_mask_pixels[0x18 * 0x15]; /* one block of the image read back by update_inverted_mask_strip_effect */
 extern s32 rsin(s32);
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern SpritePartTexture traveling_strip_control_command;
 extern SpritePartTexture traveling_strip_mask_command;
 extern SpritePartTexture traveling_strip_pulse_command;
@@ -62,7 +62,6 @@ extern SpritePartTexture traveling_strip_main_command;
 void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster);
 void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position);
 void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position);
 void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);

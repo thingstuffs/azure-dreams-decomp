@@ -20,7 +20,6 @@ struct SpriteFrameState;
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity_objects.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
@@ -32,9 +31,9 @@ typedef struct EffectAndInitializeSpriteBody {
     ObjectNodeHeader *source_node;
     ObjectNodeHeader *target_node;
     u16 *spell_context;
-    u16 phase;
+    s16 phase;
     s16 creation_clear; /* zeroed by allocate_effect_and_initialize_sprite; no reader */
-    u16 unk_10;
+    s16 unk_10;
     u16 unk_12;
 } EffectAndInitializeSpriteBody;
 
@@ -77,8 +76,8 @@ typedef struct EffectWithEndpointsBody {
     MATRIX transform;
     SVECTOR direction;
     s16 ticks;
-    s16 phase;
-    s16 angle;
+    u16 phase;
+    u16 angle;
 } EffectWithEndpointsBody;
 
 /* Spell state for three directed effects, target tint, and the delayed attack. */
@@ -89,7 +88,7 @@ typedef struct ThreeWayTargetSpellBody {
     u16 elapsed_ticks;
     u8 pad_12[0x2];
     ActorRecord *target;
-    u16 ticks_left;
+    s16 ticks_left;
     s16 active_children;
 } ThreeWayTargetSpellBody;
 
@@ -102,12 +101,8 @@ typedef struct ThreeWayTargetSpellBody {
 
 #include "slus.h"
 #include "dungeon/item/actor_target.h"
-s16 get_surface_height_at_record(ObjectPosition *position);
 
-void D_800240F0(EffectAndInitializeSpriteBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_8002455C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
-void D_80024918(EffectWithEndpointsBody *);
 extern M2C_UNK three_way_target_effect_sprite_source;
 
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);

@@ -3,7 +3,7 @@
 #include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
-/* Initializes a request with selector 0 and mode 1. */
-void card_boot_show_format_confirmation(ObjectNodeHeader *request_id, s32 *result) {
-    card_boot_create_or_reset_message_dialog(request_id, 0, 1, result);
+/* Open question 0 for the owner; the answer goes to result. */
+void card_boot_show_format_confirmation(ObjectNodeHeader *owner, s32 *result) {
+    card_boot_create_or_reset_message_dialog(owner, 0, 1, result);
 }

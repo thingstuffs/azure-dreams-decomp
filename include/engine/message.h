@@ -10,7 +10,6 @@
 
 s32 check_state_or_global_flags(MessageWindow *window);
 
-struct S_80042BDC;
 
 /* advance_message_on_confirm_flag.c */
 void advance_message_on_confirm_flag(MessageWindow *window);

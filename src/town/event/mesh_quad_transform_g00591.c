@@ -14,12 +14,12 @@ void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src) {
 }
 
 /* Apply rotation, scale, and translation to a vector and copy the result back. */
-void transform_vector(s32 transform, SVECTOR *vector, VECTOR *transformed) {
+void transform_vector(MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *transformed) {
     s32 flags;
 
     TransMatrix(0x1F800054, &mesh_transform_translation);
-    RotMatrix(transform + 8, 0x1F800054);
-    ScaleMatrix(0x1F800054, transform + 0x10);
+    RotMatrix(&mesh->rotation, 0x1F800054);
+    ScaleMatrix(0x1F800054, &mesh->scale);
     SetRotMatrix(0x1F800054);
     SetTransMatrix(0x1F800054);
     RotTrans(vector, transformed, &flags);
@@ -83,10 +83,10 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             copy_menu_point(vertex_3, &vertices[quad_indices[3]]);
 
             PushMatrix();
-            transform_vector((s32)mesh, vertex_0, vertex_work);
-            transform_vector((s32)mesh, vertex_1, vertex_work);
-            transform_vector((s32)mesh, vertex_2, vertex_work);
-            transform_vector((s32)mesh, vertex_3, vertex_work);
+            transform_vector(mesh, vertex_0, vertex_work);
+            transform_vector(mesh, vertex_1, vertex_work);
+            transform_vector(mesh, vertex_2, vertex_work);
+            transform_vector(mesh, vertex_3, vertex_work);
             PopMatrix();
 
             add_entity_position_to_menu_vector(vertex_0, origin);
@@ -118,7 +118,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
-                          (u16)GetTPage(0, 0, 0x140, 0), 0);
+                          GetTPage(0, 0, 0x140, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
             addPrim(&scratch->ordering_table[scratch->ordering_depth], quad);
@@ -127,7 +127,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
-                          (u16)GetTPage(0, 1, 0x140, 0), 0);
+                          GetTPage(0, 1, 0x140, 0), 0);
 
             quad_indices += 4;
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);

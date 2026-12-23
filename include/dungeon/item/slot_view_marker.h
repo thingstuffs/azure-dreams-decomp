@@ -19,8 +19,8 @@ typedef struct MarkerTransitionBody {
 
 /* Body allocated by create_slot_positioned_effect and advanced by its node callback. */
 typedef struct SlotViewMarkerBody {
-    u16 state;
-    u16 rest_angle;
+    s16 state;
+    s16 rest_angle;
     s16 turn_steps;
     u8 pad_06[2];
     s16 unk_08;

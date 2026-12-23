@@ -21,6 +21,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -42,14 +43,14 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
     s16 previous_state;
     u16 sprite_flags;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         void *paused_actor = body;
         pause_callback = body->action_callback.handler;
         if (pause_callback == &update_actor_animation_and_dispatch) {
             pause_callback(paused_actor, motion, sprite, paused_actor);
             return;
         }
-        body->movement_queue_state &= 0x7F;
+        body->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -62,15 +63,15 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         }
         ((s32 (**)(void *, void *, void *, void *))&kraken_action_handlers)
         [body->action_id](body, motion, sprite, body);
-        if ((s16)previous_state != body->pending_turn_updates) {
+        if (previous_state != body->pending_turn_updates) {
             try_move_actor_to_valid_position(body, motion, sprite, body);
         }
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (!(body->flags1C & ACTOR_HOVERING) &&
-            !(body->action_state_flags & 8)) {
+            !(body->action_state_flags & ACTION_NO_GRAVITY)) {
             motion->velocity_z.v = motion->velocity_z.v +
-                (body->fall_ticks * 0x14000);
+                (body->fall_ticks * FALL_SPEED_PER_TICK);
             body->fall_ticks++;
         } else {
             body->fall_ticks = 0;
@@ -93,7 +94,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             } else {
                 sprite->flags &= ~SPRITE_FLIP_X;
             }
-            apply_monster_koyaw_data(actor_base->flags1C, &sprite->color.c.r);
+            apply_monster_koyaw_data(actor_base->flags1C, &sprite->color);
             if (!(actor_base->flags1C & ACTOR_PARALYZED)) {
                 if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                     advance_sprite_animation_and_textures(sprite);
@@ -102,7 +103,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
                 actor_base->flags1C &= ~ACTOR_HOVERING;
             }
-            animated_flags = actor_base->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
+            animated_flags = actor_base->flags1C & ~ACTOR_GROUNDED;
             actor_base->flags1C = animated_flags;
             if (animated_flags & ACTOR_HOVERING) {
                 if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
@@ -111,7 +112,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         body->tail.scratch.kraken.height_offset.value = 0;
                     } else if (animation_table == kraken_hop_direction_frames) {
                         body->action_work.parts.ticks++;
-                        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+                        if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
                             body->action_work.parts.ticks = 0;
                             body->tail.scratch.kraken.height_offset.value = 0;
                         }
@@ -122,10 +123,10 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         }
                     }
                 }
-                if (!(body->action_state_flags & 8)) {
+                if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     hover_floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                        actor_base->ground_height - 0x20) -
-                        ((u16)actor_base->ground_height);
+                        actor_base->ground_height - HEIGHT_STEP) -
+                        actor_base->ground_height;
                     if (body->height_offset.parts.high > (hover_floor_offset - 0x20)) {
                         body->height_offset.parts.high -= 8;
                     } else if (body->height_offset.parts.high <
@@ -138,9 +139,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 body->tail.scratch.kraken.unk_A8 = 0;
                 body->tail.scratch.kraken.height_offset.value = 0;
                 body->height_offset.value -= height_adjustment;
-                if (!(body->action_state_flags & 8)) {
+                if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                        actor_base->ground_height - 0x20) -
+                        actor_base->ground_height - HEIGHT_STEP) -
                         actor_base->ground_height;
                     if (floor_offset < body->height_offset.parts.high) {
                         body->height_offset.parts.high = floor_offset;
@@ -156,7 +157,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             } else {
                 sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
             }
-            static_flags = actor_base->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
+            static_flags = actor_base->flags1C & ~ACTOR_GROUNDED;
             actor_base->flags1C = static_flags;
             if (!(static_flags & ACTOR_HOVERING)) {
 
@@ -164,9 +165,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 body->tail.scratch.kraken.unk_A8 = 0;
                 body->tail.scratch.kraken.height_offset.value = 0;
                 body->height_offset.value -= height_adjustment;
-                if (!(body->action_state_flags & 8)) {
+                if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                        actor_base->ground_height - 0x20) -
+                        actor_base->ground_height - HEIGHT_STEP) -
                         actor_base->ground_height;
                     if (floor_offset < body->height_offset.parts.high) {
                         body->height_offset.parts.high = floor_offset;
@@ -182,7 +183,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         body->tail.scratch.kraken.height_offset.value = 0;
                     } else if (static_animation_table == kraken_hop_direction_frames) {
                         body->action_work.parts.ticks++;
-                        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
+                        if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
                             body->action_work.parts.ticks = 0;
                             body->tail.scratch.kraken.height_offset.value = 0;
                         }
@@ -193,10 +194,10 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         }
                     }
                 }
-                if (!(body->action_state_flags & 8)) {
+                if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     hover_floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                        actor_base->ground_height - 0x20) -
-                        ((u16)actor_base->ground_height);
+                        actor_base->ground_height - HEIGHT_STEP) -
+                        actor_base->ground_height;
                     if (body->height_offset.parts.high > (hover_floor_offset - 0x20)) {
                         body->height_offset.parts.high -= 8;
                     } else if (body->height_offset.parts.high < (hover_floor_offset - 0x28)) {
@@ -207,11 +208,11 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         }
         actor_flags = actor_base->flags1C;
         if (actor_flags & ACTOR_REFRESH_GROUND) {
-            actor_base->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+            actor_base->flags1C = actor_flags & ~ACTOR_REFRESH_GROUND;
             tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
-                actor_base->ground_height - 0x20);
-            if (tile_height < 0x200) {
+                actor_base->ground_height - HEIGHT_STEP);
+            if (tile_height < TERRAIN_NO_FLOOR) {
                 body->height_offset.parts.high = body->height_offset.parts.high +
                     (actor_base->ground_height - tile_height);
                 actor_base->ground_height = tile_height;

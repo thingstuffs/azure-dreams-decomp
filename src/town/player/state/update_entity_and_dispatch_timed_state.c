@@ -19,11 +19,11 @@ void update_entity_and_dispatch_timed_state(TownPlayerRecord *state_arg, ObjectP
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     state_arg->timer--;
-    if ((s16)state_arg->timer < 0) {
+    if (state_arg->timer < 0) {
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
         if (town_interaction_pending != 0 && create_item_menu_unless_minigame(&NODE_HEADER(state_arg)->next) != 0) {
-            dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state_arg, sprite);
+            dispatch_selected_entry_if_nonzero(standing_direction_frames, state_arg, sprite);
             initialize_shared_scene_data(state_arg, position, sprite);
             return;
         }

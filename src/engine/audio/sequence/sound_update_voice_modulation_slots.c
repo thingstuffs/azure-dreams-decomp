@@ -19,7 +19,7 @@ void sound_update_voice_modulation_slots(void) {
     }
 
     for (slot = 0; slot < audio_voice_count; slot++) {
-        if ((u16)audio_voice_records[slot].channel < 0x10) {
+        if (audio_voice_records[slot].channel < 0x10) {
             audio_update_voice_vibrato(&audio_voice_records[slot]);
             audio_update_voice_tremolo(&audio_voice_records[slot]);
             audio_update_voice_pitch(&audio_voice_records[slot], 0);

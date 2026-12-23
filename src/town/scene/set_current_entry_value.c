@@ -9,5 +9,5 @@
 void set_current_entry_value(s32 value, s32 unused_1, s32 unused_2, s32 unused_3) {
     TownResourceContext *root = town_scene_root;
 
-    root->event_data[root->entry_index].value = value;
+    root->event_data[root->entry_index].progress.value = value;
 }

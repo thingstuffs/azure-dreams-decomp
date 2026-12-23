@@ -781,7 +781,7 @@
       "vma": "0x8016dc30",
       "size": 48,
       "bindings": {
-        "0x80173F90": "0x8016DF90"
+        "0x80173F84": "0x8016DF84"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -794,7 +794,7 @@
       "size": 268,
       "bindings": {
         "0x8009A028": "0x8009A028",
-        "0x80173F90": "0x8016DF90",
+        "0x80173F84": "0x8016DF84",
         "0x80173FBC": "0x8016DFBC",
         "0x80174710": "0x8016E710",
         "0x80174714": "0x8016E714",

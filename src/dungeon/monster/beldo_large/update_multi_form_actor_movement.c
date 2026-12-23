@@ -13,41 +13,31 @@
  * floor-trap result.
  */
 void update_multi_form_actor_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 mode;
-    u8 *mode_table;
-    u8 *current_table;
-
-    mode = body->tail.scratch.beldo_large.pose;
-    switch (mode) {
+    switch (body->tail.scratch.beldo_large.pose) {
     case BELDO_FORM_FIRST:
-        current_table = sprite->frameTable;
-        mode_table = beldo_large_frame_set_2;
+        if (sprite->frameTable != beldo_large_frame_set_2) {
+            sprite->frameTable = beldo_large_frame_set_2;
+            select_sprite_entry(sprite, beldo_large_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+        }
         break;
     case BELDO_FORM_UNUSED:
-        current_table = sprite->frameTable;
-        mode_table = beldo_large_frame_set_5;
+        if (sprite->frameTable != beldo_large_frame_set_5) {
+            sprite->frameTable = beldo_large_frame_set_5;
+            select_sprite_entry(sprite, beldo_large_frame_set_5[VIEW_DIRECTION(actor->facing)], 0);
+        }
         break;
     case BELDO_FORM_SECOND:
-        current_table = sprite->frameTable;
-        mode_table = beldo_large_frame_set_1;
+        if (sprite->frameTable != beldo_large_frame_set_1) {
+            sprite->frameTable = beldo_large_frame_set_1;
+            select_sprite_entry(sprite, beldo_large_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        }
         break;
     case BELDO_FORM_THIRD:
-        current_table = sprite->frameTable;
-        mode_table = beldo_large_frame_set_3;
-        break;
-    default:
-        if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
-            if (check_actor_floor_trap(sprite, actor) > 0) {
-                body->action_callback.handler = beldo_large_action_resume_address;
-            }
+        if (sprite->frameTable != beldo_large_frame_set_3) {
+            sprite->frameTable = beldo_large_frame_set_3;
+            select_sprite_entry(sprite, beldo_large_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
         }
-        return;
-        return;
-    }
-    if (current_table != mode_table) {
-        sprite->frameTable = mode_table;
-        select_sprite_entry(sprite, *(u8 *)(VIEW_DIRECTION(actor->facing) /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-            + (u32) mode_table), 0);
+        break;
     }
 
     if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {

@@ -6,6 +6,7 @@
 #include "dungeon/monster/manoeva.h"
 #include "shared/actor_property_flags.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/item.h"
 
 /* Checks the adjacent tile's flags and whether its sampled value is below 0x200. */
@@ -16,12 +17,12 @@ s32 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
     if (get_offset_map_cell_value_and_flags(tile_x, tile_y, direction, &tile_flags) == 0) {
         return 0;
     }
-    if (!(tile_flags & 0xB700)) {
+    if (!(tile_flags & (TILE_OCCUPANT_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
         sample = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[direction]),
             tile_center(tile_y + dir_step_y[direction]),
             height - 0x20);
         *sample_out = sample;
-        if (sample < 0x200) {
+        if (sample < TERRAIN_NO_FLOOR) {
             return 1;
         }
     }
@@ -67,12 +68,12 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     }
 
     direction = ((actor->facing >> 9) + 4) & 7;
-    initial_result = (u16)check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &hit) << 16;
+    initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &hit) << 16;
     if (initial_result == 0) {
         for (trial_dir = 0; trial_dir < 8; trial_dir++) {
-            if ((s16)check_adjacent_tile_height((s16)(source_sprite->tile_x + dir_step_x[direction]),
-                                   (s16)(source_sprite->tile_y + dir_step_y[direction]),
-                                   origin->z.w.i, (s16)trial_dir, &hit) != 0) {
+            if ((s16)check_adjacent_tile_height(source_sprite->tile_x + dir_step_x[direction],
+                                   source_sprite->tile_y + dir_step_y[direction],
+                                   origin->z.w.i, trial_dir, &hit) != 0) {
                 target_x = (u16)dir_step_x[trial_dir] + (source_sprite->tile_x + (u16)dir_step_x[direction]);
                 target_y = (u16)dir_step_y[trial_dir] + (source_sprite->tile_y + (u16)dir_step_y[direction]);
                 break;
@@ -97,8 +98,8 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     work->source = source_sprite;
     work->position = origin;
 
-    display->scale_x = display->scale_y = 0x1000;
-    display->color.word = 0x00808080;
+    display->scale_x = display->scale_y = ONE;
+    display->color.word = COLOR_NEUTRAL;
     display->animation_resource = source_sprite->animation_resource;
     display->clut = source_sprite->clut;
 

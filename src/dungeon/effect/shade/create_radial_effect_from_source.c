@@ -37,7 +37,7 @@ void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 u
         *(s32 *)(NODE_BODY(object)) = stored_value;
 
         do {
-            create_moving_fading_particle(child, (s16)(step << 8), 0x40, -0x100, origin_or_owner);
+            create_moving_fading_particle(child, step << 8, 0x40, -0x100, origin_or_owner);
             step += 1;
         } while (step < 0x10);
     }

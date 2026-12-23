@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "engine/graphics.h"
 
@@ -31,24 +30,24 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
     switch (player->actor.action_phase) {
     case HOP_RETURN_WAIT:
         player->actor.action_timer--;
-        if ((s16) player->actor.action_timer >= 9) {
+        if (player->actor.action_timer >= 9) {
             return;
         }
         sprite->frameTable = player_hop_frames;
         set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
-        player->actor.action_state_flags |= 0xC;
+        player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
         player->actor.action_phase++;
         play_sound_if_enabled(0x701);
         return;
     case HOP_RETURN_OUT:
         if (player->actor.action_timer != 0) {
-            position->x.v = (s32) (position->x.v + (rcos(actor->facing + 0x400) << 6));
-            position->y.v = (s32) (position->y.v + (rsin(actor->facing + 0x400) << 6));
-            player->actor.height_offset.parts.high = (s32) (0 - rsin(player->actor.action_timer
+            position->x.v += rcos(actor->facing + ANGLE_QUARTER_TURN) << 6;
+            position->y.v += rsin(actor->facing + ANGLE_QUARTER_TURN) << 6;
+            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer
                 << 8)) >> 8;
         }
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer > 0) {
+        if (player->actor.action_timer > 0) {
             return;
         }
         sprite->frameTable = player_landing_frame_set;
@@ -73,7 +72,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
 
             target_x = sprite->tile_x << 6;
             current_x = position->x.w.i - 0x20;
-            position->x.v = (s32) (position->x.v + ((target_x - current_x) << 0x10) / frames_left);
+            position->x.v += ((target_x - current_x) << 0x10) / frames_left;
             y_step = sprite->tile_y;
             y_step <<= 6;
             y_origin = position->y.w.i - 0x20;
@@ -83,11 +82,11 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             y_step = y_numerator / y_remaining;
             y_work = position->y.v + y_step;
             position->y.v = y_work;
-            player->actor.height_offset.parts.high = (s32) (0 - rsin(player->actor.action_timer
+            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer
                 << 8)) >> 8;
         }
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer > 0) {
+        if (player->actor.action_timer > 0) {
             return;
         }
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
@@ -106,8 +105,8 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         }
         player->actor.action_callback.player_handler = next_behavior;
         actor->flags14 &= ~ACTOR_ATTACK_DODGED;
-        player->actor.action_state_flags &= 0xFFF3;
-        player->actor.action_work.player.input_flags |= 0x10;
+        player->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
+        player->actor.action_work.player.input_flags |= PLAYER_ON_GROUND;
         return;
     }
 }

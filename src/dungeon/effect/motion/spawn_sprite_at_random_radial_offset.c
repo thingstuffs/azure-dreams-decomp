@@ -37,13 +37,13 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
         }
         effect_state->angle = (random_value % 4096);
         render_data = effect->sprite;
-        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(render_data, effect_sprite_sources, 0);
-        render_data->scale_x = render_data->scale_y = 0x1000;
-        render_data->tpage_abr |= 0x20;
+        render_data->scale_x = render_data->scale_y = ONE;
+        render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->angle_z =
-            (s32)(0 - ((rcos(effect_state->angle -
+            (0 - ((rcos(effect_state->angle -
                                       scene_state->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
         register_node(effect, project_sprite_chain);
         position = effect->position;

@@ -42,7 +42,7 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         entry_id = digit_base;
         entry_number = digit_base | 1;
         do {
-            if (is_catalog_entry_available((u8)entry_id) != 0) {
+            if (is_catalog_entry_available(entry_id) != 0) {
                 menu->parts->entries[sprite_slot++]->handler = catalog_number_marker;
                 if (entry_index == menu->column_index) {
                     menu->parts->entries[sprite_slot]->handler = selected_digits[entry_number / 10];
@@ -81,7 +81,7 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         entry_id = digit_base;
         entry_number = digit_base | 1;
         do {
-            if (is_catalog_entry_available((u8)entry_id) != 0) {
+            if (is_catalog_entry_available(entry_id) != 0) {
                 menu->parts->entries[sprite_slot++]->handler = catalog_number_marker;
                 if (entry_index == menu_row_index(menu->column_index, menu->row_index)) {
                     menu->parts->entries[sprite_slot]->handler = selected_digits[entry_number / 10];
@@ -108,5 +108,5 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
     }
 
     display_sprite = menu->parts->cursor->position;
-    display_sprite->scale_x = display_sprite->scale_y = 0x1000;
+    display_sprite->scale_x = display_sprite->scale_y = ONE;
 }

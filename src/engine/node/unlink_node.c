@@ -12,7 +12,7 @@ void unlink_node(ObjectNodeHeader *node) {
         if (next_node != 0) {
             next_node->draw_prev = prev_node;
         }
-        if (prev_node >= (ObjectNodeHeader *)registered_draw_objects && prev_node < (ObjectNodeHeader *)((u8 *)registered_draw_objects + 0x80)) {
+        if ((ObjectNodeHeader **)prev_node >= registered_draw_objects && (ObjectNodeHeader **)prev_node < &registered_draw_objects[0x20]) {
             prev_node->next = next_node;
         } else {
             prev_node->chain_next = next_node;

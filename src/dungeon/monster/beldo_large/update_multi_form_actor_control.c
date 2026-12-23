@@ -26,11 +26,9 @@
 
 struct ActorRecord; 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-struct Rec_func_800A9E70_arg0;
-struct Rec_D_80082E80; struct Rec_func_800A9E70_arg0;
+#include "dungeon/level/room_flags.h"
+#include "shared/action_log_codes.h"
 
-struct Rec_func_800A9E70_arg0;
-struct Rec_func_800A9E70_arg0;
 
 /* Updates dungeon actor actions, facing, and idle animations. */
 /* Dispatches movement, attacks, and spells for four actor forms, with separate idle frames and timed idle
@@ -49,10 +47,10 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
     s32 action_id;
     s8 room_id;
     u16 action_flags;
-    u16 pose2_idle_ticks;
-    u16 pose2_anim_ticks;
-    u16 pose3_idle_ticks;
-    u16 pose3_anim_ticks;
+    s16 pose2_idle_ticks;
+    s16 pose2_anim_ticks;
+    s16 pose3_idle_ticks;
+    s16 pose3_anim_ticks;
     s32 inactive_pose;
     s32 flagged_pose;
     s32 anim_state;
@@ -62,7 +60,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
     u32 clear_mask;
     s32 state_changed;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = 0xE;
         advance_multi_form_turn_path(actor, position, sprite, entity);
         if (actor->tail.scratch.beldo_large.state != 1) {
@@ -146,7 +144,7 @@ commit_sleep_pose:
         }
     }
 check_idle_state:
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         s16 idle_state;
 
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
@@ -187,7 +185,7 @@ check_idle_state:
             actor->action_count = 0;
             actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
         }
-        actor->action_state_flags &= 0xFFF3;
+        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (entity->hp_delta != 0) {
             active_pose = actor->tail.scratch.beldo_large.pose;
             switch (active_pose) {
@@ -219,7 +217,7 @@ check_idle_state:
             return;
         }
         if (can_entity_gain_level(entity) != 0) {
-            if (((s32)g_dungeon_status.active_actor) != entity) {
+            if ((s32)g_dungeon_status.active_actor != entity) {
                 return;
             }
             if (g_dungeon_status.pending_display_owner != 0) {
@@ -228,7 +226,7 @@ check_idle_state:
             if ((s16) g_dungeon_status.activity_counts.parts.pending_action_count >= 2) {
                 return;
             }
-            if (g_dungeon_status.flags & 8) {
+            if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
                 return;
             }
             entity->experience = 0;
@@ -247,19 +245,19 @@ check_idle_state:
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                 if (check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (GAME_STATE->log.head.flags & 8) {
+            if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
                 run_beldo_large_action_script(actor, position, sprite);
-                entity->movement_queue_state &= 0x7F;
+                entity->movement_queue_state &= PATH_LENGTH_MASK;
                 update_actor_status_and_mp(entity);
                 entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
-            if ((s16)resolve_actor_movement_action(actor, position, sprite, 0) == 0) {
+            if (resolve_actor_movement_action(actor, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -272,7 +270,7 @@ check_idle_state:
         action_id = entity->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_id) {
         case TURN_ACTION_ATTACK:
-            if ((s16)try_actor_attack(actor, position, sprite, entity) != 0) {
+            if (try_actor_attack(actor, position, sprite, entity) != 0) {
                 return;
             }
             start_actor_attack(actor, position, sprite, entity);
@@ -327,8 +325,8 @@ check_idle_state:
     pose_actor = actor;
     entity_flags = entity->flags1C;
     if (!(entity_flags & ACTOR_PLAYER_SIDE)) {
-        if (!(GAME_STATE->log.head.flags & 8)) {
-            if (room_id < 0 || !(dungeon_rooms[room_id].flags & 2)) {
+        if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
+            if (room_id < 0 || !(dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) {
                 if (!(entity_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                     if (test_neighbor_position_relation(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
@@ -339,7 +337,7 @@ check_idle_state:
             }
         }
     }
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
@@ -348,7 +346,7 @@ check_idle_state:
     if (entity->flags1C & ACTOR_PARALYZED) {
         return;
     }
-    if (GAME_STATE->log.head.flags & 8) {
+    if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         return;
     }
     idle_pose = pose_actor->tail.scratch.beldo_large.pose;
@@ -385,7 +383,7 @@ check_idle_state:
         }
         if (pose2_table == beldo_large_frame_set_1 || sprite->frameTable == beldo_large_frame_set_1) {
             pose2_idle_ticks = pose_actor->action_count++;
-            if ((s16) pose2_idle_ticks >= pose_actor->action_work.parts.ticks) {
+            if (pose2_idle_ticks >= pose_actor->action_work.parts.ticks) {
                 sprite->frameTable = beldo_large_frame_set_12;
                 select_sprite_entry(sprite, beldo_large_frame_set_12[VIEW_DIRECTION(entity->facing)], 0);
                 advance_sprite_animation_and_textures(sprite);
@@ -396,7 +394,7 @@ check_idle_state:
             return;
         }
         pose2_anim_ticks = pose_actor->action_count++;
-        if ((s16) pose2_anim_ticks < 0x12) {
+        if (pose2_anim_ticks < 0x12) {
             return;
         }
         sprite->frameTable = beldo_large_frame_set_1;
@@ -417,7 +415,7 @@ check_idle_state:
         }
         if (pose3_table == idle_table || sprite->frameTable == idle_table) {
             pose3_idle_ticks = pose_actor->action_count++;
-            if ((s16) pose3_idle_ticks >= pose_actor->action_work.parts.ticks) {
+            if (pose3_idle_ticks >= pose_actor->action_work.parts.ticks) {
                 sprite->frameTable = beldo_large_frame_set_9;
                 select_sprite_entry(sprite, beldo_large_frame_set_9[VIEW_DIRECTION(entity->facing)], 0);
                 advance_sprite_animation_and_textures(sprite);
@@ -428,7 +426,7 @@ check_idle_state:
             return;
         }
         pose3_anim_ticks = pose_actor->action_count++;
-        if ((s16) pose3_anim_ticks < 0x12) {
+        if (pose3_anim_ticks < 0x12) {
             return;
         }
         sprite->frameTable = beldo_large_frame_set_3;

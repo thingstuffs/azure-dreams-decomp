@@ -42,11 +42,11 @@ s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action,
     if (target == state) {
         ((PlayerRecord *)state)->pending_item_action = action;
         begin_mode_selected_item_action(state, &view_reference_entity, &reference_tile_object, state);
-        action->flags &= (u8)~0x20;
+        action->flags &= ~0x20;
         return 0;
     }
 
-    if ((u32)target <= 0x9FFFFFFF) { /* not the KSEG1 alias of the deferred re-entry */
+    if ((u32)target < KSEG1_BASE) {
 
         display_actor_item_status_message(target, action);
 
@@ -70,7 +70,7 @@ s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action,
             if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && item->subtype == ITEM_TRAINED_WAND)) {
                 if (!(item->flags & 0x40)) {
                     value = append_item_name_with_affixes(item, action_value);
-                    if ((s8)item->amount < 0x63) {
+                    if (item->amount < 0x63) {
                         item->amount++;
                     }
                     value = append_value_seven_suffix(expand_text_control_codes(weapon_upgrade_lead_text, value));

@@ -27,7 +27,7 @@ void spawn_directional_effects(ObjectPosition *origin, s32 effect_count)
                             (rand() & 0x1F)) - 0x10;
                 effect.velocity_x = rcos(angle) << 5;
                 effect.velocity_y = rsin(angle) << 5;
-                spawn_person_offset_effect(&effect, (s16)angle);
+                spawn_person_offset_effect(&effect, angle);
                 angle += angle_step;
             } while (spawned < effect_count);
         }

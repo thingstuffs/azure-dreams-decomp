@@ -12,7 +12,7 @@ typedef struct GhoshSideSpriteBody {
     u8 pad_00[0x12];
     s16 stage;
     u8 pad_14[6];
-    u16 timer;
+    s16 timer;
     u8 pad_1C[0x10];
     SpritePartTexture sprite_data;
 } GhoshSideSpriteBody;

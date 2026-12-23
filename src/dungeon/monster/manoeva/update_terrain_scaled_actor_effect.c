@@ -29,7 +29,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
     u16 scale_value;
     u8 effect_kind;
 
-    height_scale = 0x1000;
+    height_scale = ONE;
     target_scale = height_scale;
     if (effect->expanding == 0) {
         if (*effect->owner_action_flags & 1) {
@@ -46,13 +46,13 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
             return;
         }
 
-        if (((s8)owner->unk_87) != -1) {
+        if ((s8)owner->unk_87 != -1) {
             ObjectPosition *sample_position = effect->owner_position;
 
             sampled_height = sample_terrain_surface_height(sample_position->x.w.i, sample_position->y.w.i,
                                 sample_position->z.w.i - 4);
         } else {
-            sampled_height = (u16)effect->owner_position->z.w.i;
+            sampled_height = effect->owner_position->z.w.i;
         }
 
         source_position = effect->owner_position;
@@ -75,7 +75,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
                 if (effect->base_scale >= 0x1001) {
                     next_scale = scale_value - 0x400;
                     effect->base_scale = next_scale;
-                    if (next_scale < 0x1000) {
+                    if (next_scale < ONE) {
                         effect->base_scale = scale_cap;
                     }
                 } else {
@@ -87,13 +87,13 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
                 }
             } else {
                 effect->base_scale += 0x800;
-                if (scale_cap < (s16)effect->base_scale) {
+                if (scale_cap < effect->base_scale) {
                     effect->base_scale = target_scale;
                 }
             }
         } else {
             effect->base_scale -= 0x400;
-            if ((s16)effect->base_scale < 0) {
+            if (effect->base_scale < 0) {
                 effect->base_scale = 0;
             }
         }
@@ -128,11 +128,11 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         } else {
             effect->corner0_scale_x = effect->corner0_scale_y = effect->corner1_scale_x =
                 effect->corner1_scale_y = effect->corner2_scale_x = effect->corner2_scale_y =
-                effect->corner3_scale_x = effect->corner3_scale_y = 0x1000;
+                effect->corner3_scale_x = effect->corner3_scale_y = ONE;
         }
     } else {
         sprite->scale_x += 0x100;
-        if ((s16)sprite->scale_x > 0x2000U) {
+        if (sprite->scale_x > 0x2000) {
             NODE_MARK_REMOVE(effect);
             return;
         }

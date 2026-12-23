@@ -1,6 +1,7 @@
 #include "engine/graphics/sprite_animation.h"
 #include "slus.h"
 #include "engine/node.h"
+#include "engine/window.h"
 /* Map resource loading, linked display objects, marker updates, and building selection input. */
 
 struct ObjectNodeHeader;
@@ -31,27 +32,26 @@ void process_pending_resource_load(void)
     }
 }
 
-/*
- * Writes the value as four command bytes, stores the command opcode, and starts the town resource
- * script.
- */
-void write_resource_command(s32 value, s32 command) {
-    town_resource_command[3] = value >> 8;
-    town_resource_command[2] = value;
-    town_resource_command[4] = value >> 0x10;
-    town_resource_command[5] = value >> 0x18;
+/* Calls the script of a text, then runs one more opcode: wait for a button, or park. */
+void write_resource_command(u8 *text, s32 command) {
+    s32 address = (s32)text; /* the script holds the address byte by byte, at an odd place */
+
+    town_resource_command[3] = address >> 8;
+    town_resource_command[2] = address;
+    town_resource_command[4] = address >> 0x10;
+    town_resource_command[5] = address >> 0x18;
     town_resource_command[6] = command;
     call_script(town_resource_command);
 }
 
-/* Calls write_resource_command with town_map_resource_ids[entry_index], 0x23. */
+/* Shows the text of one place of the town map; the script then stays parked. */
 void write_town_map_resource_command(s32 entry_index) {
-    write_resource_command(town_map_resource_ids[entry_index], 0x23);
+    write_resource_command(town_map_place_texts[entry_index], 0x23);
 }
 
 /* Allocates and links 11 map objects with runtime slots, returning 0 when setup cannot complete. */
 s32 town_map_set(u8 *entries, s32 entry_count) {
-    s8 *link_slots;
+    TownMapBody *body;
     s32 count;
     ObjectNodeHeader *objects[11];
     WindowModel *resources[11];
@@ -100,27 +100,23 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
 
     object_cursor = objects;
     resource_cursor = resources;
-    count = 0;
-    link_slots = town_map_link_slots;
-    while (1) {
-        TownMapBody *payload;
-        s8 linked_slot = *(s8 *)(count + (unsigned long)link_slots);
-        TownMapBody *linked_data;
-        if (linked_slot == count) {
-            linked_data = 0;
+    for (count = 0; count < 11; count++) {
+        TownMapBody *linked;
+        s8 slot = town_map_link_slots[count];
+
+        if (slot == count) {
+            linked = 0;
         } else {
-            linked_data = NODE_BODY(objects[linked_slot]);
+            linked = NODE_BODY(objects[slot]);
         }
-        payload = NODE_BODY(*object_cursor);
-        payload->selection = 0;
-        payload->entry_count = entry_count;
-        payload->entries = entries;
-        initialize_town_map_object_state(count++, linked_data, *object_cursor++, *resource_cursor++);
-        if (count >= 11) {
-            town_map_status = 0;
-            return 1;
-        }
+        body = NODE_BODY(*object_cursor);
+        body->selection = 0;
+        body->entry_count = entry_count;
+        body->entries = entries;
+        initialize_town_map_object_state(count, linked, *object_cursor++, *resource_cursor++);
     }
+    town_map_status = 0;
+    return 1;
 }
 
 /* Sets town_map_status to 0xFF and returns one. */
@@ -163,14 +159,14 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
     record->type_id = mode;
     mode_entry = mode_table[mode];
     if (mode_entry != 0) {
-        record->window_callback = &D_80037714;
+        record->window_callback = draw_window_rects;
         copy_window_params(NODE_BODY(init_context), mode_entry);
     } else {
         record->window_callback = 0;
     }
     record->unk_60 = 0;
-    display->color.word = 0x00808080;
-    if ((u32)(mode - 9) < 2U) {
+    display->color.word = COLOR_NEUTRAL;
+    if (mode >= 9 && mode <= 10) {
         select_record_entry_and_value(display, &town_map_marker_sprite_source, 0);
     } else {
         display->source = 0;
@@ -185,7 +181,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
         town_map_selection = *record->entries;
     }
     record->update = advance_town_map_countdown_callback;
-    record->timer = (s16)(s8)town_map_countdown_ticks[mode];
+    record->timer = (s8)town_map_countdown_ticks[mode];
     record->next_update = town_map_next_updates[mode];
     if (mode == 9) {
         unlink_node_if_registered(record);
@@ -229,7 +225,7 @@ void lower_town_map_object_value_to_input(TownMapBody *body)
  */
 void lower_town_map_value_to_input(TownMapBody *body) {
     body->context->rotation_y -= 0x200;
-    if ((s16)body->context->rotation_y < 0) {
+    if (body->context->rotation_y < 0) {
         body->context->rotation_y = 0;
         body->update = handle_town_map_input;
         body->timer = town_map_state_ids[body->type_id];
@@ -245,7 +241,7 @@ void raise_town_map_value_to_input(TownMapBody *actor) {
     WindowModel *sub = actor->context;
 
     sub->rotation_x += 0x200;
-    if ((s16)actor->context->rotation_x > 0) {
+    if (actor->context->rotation_x > 0) {
         actor->context->rotation_x = 0;
         actor->update = handle_town_map_input;
         actor->timer = town_map_state_ids[actor->type_id];
@@ -259,7 +255,7 @@ void raise_town_map_value_to_input(TownMapBody *actor) {
  */
 void lower_town_map_value_and_resume_input(TownMapBody *body) {
     body->context->rotation_x -= 0x200;
-    if ((s16)body->context->rotation_x < 0) {
+    if (body->context->rotation_x < 0) {
         body->context->rotation_x = 0;
         body->update = handle_town_map_input;
         body->timer = town_map_state_ids[body->type_id];
@@ -286,7 +282,7 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
         s32 buttons;
 
         body->timer--;
-        if ((s16)body->timer <= 0) {
+        if (body->timer <= 0) {
             body->timer = 0;
             if (input->pressed_buttons & PAD_SECOND(PAD_UP)) {
                 position->z.w.i += 0x10;

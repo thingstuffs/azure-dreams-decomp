@@ -33,22 +33,22 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
     next_angle = angle + 0x190;
     sprite->angle_z = next_angle;
     sprite->depth_bias = owner_value;
-    if ((u16)next_angle >= 0x1001U) {
+    if (next_angle >= 0x1001) {
         sprite->angle_z = angle - 0xE70;
     }
 
-    mode = (s16)effect->phase;
+    mode = effect->phase;
     current_mode = effect->phase;
     switch (mode) {
     case 0:
         grow_step = effect->phase_ticks + 1;
         duration = effect->phase_duration;
-        grow_scale = ((s32)(grow_step << 16) >> 9) / duration;
+        grow_scale = ((grow_step << 16) >> 9) / duration;
         effect->phase_ticks = grow_step;
         sprite->color.c.r = grow_scale;
         sprite->color.c.g = grow_scale;
         sprite->color.c.b = grow_scale;
-        if ((s16)effect->phase_ticks >= 5) {
+        if (effect->phase_ticks >= 5) {
             effect->phase++;
             return;
         }
@@ -72,12 +72,12 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
     }
     case 2:
         shrink_step = effect->phase_ticks - 1;
-        shrink_scale = ((s32)(shrink_step << 16) >> 9) / effect->phase_duration;
+        shrink_scale = ((shrink_step << 16) >> 9) / effect->phase_duration;
         effect->phase_ticks = shrink_step;
         sprite->color.c.r = shrink_scale;
         sprite->color.c.g = shrink_scale;
         sprite->color.c.b = shrink_scale;
-        if ((s16)effect->phase_ticks <= 0) {
+        if (effect->phase_ticks <= 0) {
             NODE_MARK_REMOVE(effect);
         }
 

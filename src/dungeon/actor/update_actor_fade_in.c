@@ -18,7 +18,7 @@ s32 update_actor_fade_in(ActorRecord *actor, ObjectPosition *unused_position, Sp
         sprite->color.c.g += (0x80 - sprite->color.c.g) / sprite->color.c.code;
         sprite->color.c.b += (0x80 - sprite->color.c.b) / sprite->color.c.code;
         if (sprite->color.c.code >= 8) {
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             actor->action_phase++;
         }
         return 0;

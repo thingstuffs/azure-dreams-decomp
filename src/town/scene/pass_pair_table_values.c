@@ -7,10 +7,10 @@
 
 /* Pass a pair of 16-bit table values to func_80000B90. */
 void pass_pair_table_values(void) {
-    s32 pair_offset;
+    s32 pair;
 
-    for (pair_offset = 4; pair_offset < 8; pair_offset += 4) {
-        func_80000B90(*(u16 *)(D_FFFFFE94 + pair_offset + 0xF10));
-        func_80000B90(*(u16 *)(D_FFFFFE94 + pair_offset + 0xF12));
+    for (pair = 1; pair < 2; pair++) {
+        func_80000B90(D_FFFFFE94.flag_pairs[pair][0]);
+        func_80000B90(D_FFFFFE94.flag_pairs[pair][1]);
     }
 }

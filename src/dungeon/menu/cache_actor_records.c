@@ -31,9 +31,9 @@ s32 get_menu_actor_index(ActorRecord *actor)
     return 2;
 }
 
-void *get_menu_actor(s32 index)
+ActorRecord *get_menu_actor(s32 index)
 {
-    void *actor;
+    ActorRecord *actor;
     if (index == 2) {
         actor = primary_actor_record;
     } else {
@@ -51,7 +51,7 @@ s32 get_menu_actor_mask(void)
     return mask;
 }
 
-s32 list_menu_actor_records(void **records, s32 include_primary)
+s32 list_menu_actor_records(ActorRecord **records, s32 include_primary)
 {
     s32 count = 0;
     if (include_primary) {
@@ -69,12 +69,12 @@ s32 list_menu_actor_records(void **records, s32 include_primary)
     return count;
 }
 
-s32 list_menu_actor_records_with_primary(void **records)
+s32 list_menu_actor_records_with_primary(ActorRecord **records)
 {
     return list_menu_actor_records(records, 1);
 }
 
-s32 list_menu_linked_actor_records(void **records)
+s32 list_menu_linked_actor_records(ActorRecord **records)
 {
     return list_menu_actor_records(records, 0);
 }

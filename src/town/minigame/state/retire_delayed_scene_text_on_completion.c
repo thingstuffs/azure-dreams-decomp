@@ -15,7 +15,7 @@ void retire_delayed_scene_text_on_completion(TownCollectionText *text) {
     switch (state) {
     case 0:
         text->timer--;
-        if ((s16)text->timer > 0) {
+        if (text->timer > 0) {
             return;
         }
         flags = text->flags;

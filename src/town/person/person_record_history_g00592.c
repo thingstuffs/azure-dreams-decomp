@@ -39,7 +39,7 @@ void push_position_history(void)
     newest_record->x = view_reference_entity.x.w.i;
     newest_record->y = view_reference_entity.y.w.i;
     newest_record->z = view_reference_entity.z.w.i;
-    newest_record->heading = D_800834C8;
+    newest_record->heading = scene_object_payload_alias.facing;
 }
 
 /* Copies three halfwords from the selected table entry into the destination. */

@@ -28,6 +28,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 
@@ -44,7 +45,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
     u8 *anim_table;
     ActorRecord *player;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         func_80172384(body, position, sprite, actor);
         return;
@@ -71,7 +72,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~0x40000;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(body, position, sprite, blume_wait_direction_frames) != 0) {
@@ -79,7 +80,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
     }
 
-    if ((g_dungeon_status.flags & 0x2000) == 0) {
+    if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
@@ -97,7 +98,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, blume_hurt_direction_frames) != 0) {
@@ -111,7 +112,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
 
-        if ((s16)can_entity_gain_level(actor) != 0) {
+        if (can_entity_gain_level(actor) != 0) {
             process_selected_actor_record(body, position, sprite, actor);
         }
     }
@@ -130,13 +131,13 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         action_flags = actor->action_flags;
         if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-            if (g_dungeon_status.flags & 0x2000) {
-                if ((s16)check_entity_relation(
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+                if (check_entity_relation(
                         actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((s16)relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -149,7 +150,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
 
         switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if ((s16)try_dragon_attack(body, position, sprite, actor) != 0) {
+            if (try_dragon_attack(body, position, sprite, actor) != 0) {
                 return;
             }
             begin_dragon_attack(body, position, sprite, actor);
@@ -187,9 +188,9 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
     status_flags = actor->flags1C;
     if (!(status_flags & ACTOR_PLAYER_SIDE)) {
         if ((tile_id < 0) ||
-            !(dungeon_rooms[tile_id].flags & 2)) {
+            !(dungeon_rooms[tile_id].flags & ROOM_HOLY_BEAM)) {
             if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
-                if ((s16)test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
@@ -200,7 +201,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

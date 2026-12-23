@@ -18,7 +18,7 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     ObjectPosition *position;
     ItemCategory *item_category_table;
     ItemCategory *item_category;
-    s32 *results;
+    SpritePartCommand **results;
 
     entity = allocate_flagged_object_node(0x12);
     if (entity == 0) {
@@ -42,23 +42,23 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     position->y.w.i = source_pos->y.w.i;
     position->z.w.i = source_pos->z.w.i - 0x20;
 
-    work->velocity_x = barong_direction_vectors[(actor->facing >> 9) & 7].x << 18;
-    work->velocity_y = barong_direction_vectors[(actor->facing >> 9) & 7].y << 18;
+    work->velocity_x = barong_direction_vectors[FACING_DIRECTION(actor->facing)].x << 18;
+    work->velocity_y = barong_direction_vectors[FACING_DIRECTION(actor->facing)].y << 18;
     work->velocity_z = -0x80000;
     work->acceleration_z = 0x14900;
-    work->direction = (actor->facing >> 9) & 7;
+    work->direction = FACING_DIRECTION(actor->facing);
 
     render = entity->sprite;
-    render->scale_x = render->scale_y = 0x1000;
-    render->depth_bias = barong_direction_vectors[(actor->facing >> 9) & 7].y * 6;
+    render->scale_x = render->scale_y = ONE;
+    render->depth_bias = barong_direction_vectors[FACING_DIRECTION(actor->facing)].y * 6;
 
     body->action_work.parts.high = 0x4D;
-    work->cell_x = (s16)source_pos->x.w.i / 0x40;
-    work->cell_y = (s16)source_pos->y.w.i / 0x40;
+    work->cell_x = source_pos->x.w.i / 0x40;
+    work->cell_y = source_pos->y.w.i / 0x40;
 
     results = item_display_icon_words;
     item_category_table = item_category_groups;
-    render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+    render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
 
     item_category = &item_category_table[work->item.kind];
     render->source = results[item_category->record_format == 0

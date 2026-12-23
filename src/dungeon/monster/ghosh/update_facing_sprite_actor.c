@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/texture.h"
 #include "slus.h"
 

@@ -6,8 +6,8 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-extern s32 D_8001E958;
-extern u8 D_80021CC0[];
+extern s32 home_selected_event_in_ending;
+extern u8 home_selected_event_response[];
 
 /* Selects a response buffer by request type, refreshing state for the initial request. */
 u8 *select_response_buffer(struct TownObjectSet *set, s32 entry_index, s32 request) {
@@ -19,8 +19,8 @@ u8 *select_response_buffer(struct TownObjectSet *set, s32 entry_index, s32 reque
             town_event_state->selected_entry = find_first_enabled_entry_id();
         }
         if (town_event_state->selected_entry != 0) {
-            D_8001E958 = 1;
-            return D_80021CC0;
+            home_selected_event_in_ending = 1;
+            return home_selected_event_response;
         }
         return home_ending_event_response;
     }

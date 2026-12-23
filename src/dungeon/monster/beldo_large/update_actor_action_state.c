@@ -73,7 +73,7 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
             }
         } else {
             held_base = &g_dungeon_status;
-            if (held_base->flags & 0x1000) {
+            if (held_base->flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->hp_delta != 0) {
@@ -82,7 +82,7 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
                 }
             }
             if (actor->mp == 0) {
-                if (held_base->flags & 0x2008) {
+                if (held_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, position, target, actor);

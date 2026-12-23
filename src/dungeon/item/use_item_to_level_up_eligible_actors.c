@@ -44,7 +44,7 @@ s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *
         return 0;
     }
 
-    if ((u32)target <= 0x9FFFFFFF) {
+    if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
         if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action_id) == 0) {
             place_actor_item(target, action_id);

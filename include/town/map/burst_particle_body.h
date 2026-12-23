@@ -10,7 +10,7 @@ typedef struct TownBurstParticleBody {
     s16 target_y;
     s16 target_z;
     u8 pad_12[0x36];
-    u16 ticks_left;
+    s16 ticks_left;
     u8 pad_4A[2];
     s16 phase;
 } TownBurstParticleBody;

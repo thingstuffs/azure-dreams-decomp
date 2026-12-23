@@ -2,7 +2,7 @@
 #include "dungeon/effect/sprite.h"
 
 /* Return whether the 64-entry table lacks the byte pair 1, 0x12. */
-s32 ground_items_lack_special_pair(void) {
+s16 ground_items_lack_special_pair(void) {
     s32 entry_index;
     s32 subtype;
     s32 kind;

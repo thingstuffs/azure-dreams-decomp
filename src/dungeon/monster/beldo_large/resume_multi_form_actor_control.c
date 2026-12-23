@@ -8,6 +8,7 @@
 #include "dungeon/monster/beldo_large.h"
 #include "engine/object.h"
 #include "dungeon/data.h"
+#include "shared/action_log_codes.h"
 
 
 /* Update shared state and the controller callback, then process and mark linked objects. */
@@ -21,9 +22,9 @@ void resume_multi_form_actor_control(ActorRecord *body, ObjectPosition *unused_p
 
     state = &g_dungeon_status;
 
-    gs->log.head.flags = gs->log.head.flags | 8; state->activity_counts.parts.pending_action_count++;
+    gs->log.head.flags = gs->log.head.flags | LOG_SCRIPTED_SCENE; state->activity_counts.parts.pending_action_count++;
     if (state->pending_display_owner == NODE_HEADER(actor)) {
-        *(u32 *)&state->pending_display_owner &= 0x7FFFFFFF;
+        *(u32 *)&state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
     }
 
     queue_pool_service_script(encounter_transition_pool_script);

@@ -4,6 +4,7 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/mesh.h"
+#include "shared/direction.h"
 
 
 
@@ -18,8 +19,8 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
     case 0:
         func_800257B8();
         func_800257B8();
-        primary_actor_record->facing -= 0x200;
-        if ((s16)entity->elapsed_ticks < 8) {
+        primary_actor_record->facing -= ANGLE_STEP;
+        if (entity->elapsed_ticks < 8) {
             break;
         }
         entity->elapsed_ticks = 0; entity->phase++;
@@ -31,7 +32,7 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         entity->origin.x.v += entity->step_x;
         entity->origin.y.v += entity->step_y;
         entity->origin.z.v += entity->step_z;
-        if ((s16)entity->elapsed_ticks < 12) {
+        if (entity->elapsed_ticks < 12) {
             break;
         }
         entity->elapsed_ticks = 0; entity->phase++;
@@ -40,14 +41,14 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
     case 2:
         func_800257B8();
         func_800257B8();
-        if ((s16)entity->elapsed_ticks < 4) {
+        if (entity->elapsed_ticks < 4) {
             break;
         }
         entity->elapsed_ticks = 0; entity->phase++;
         break;
 
     case 3:
-        if ((s16)entity->elapsed_ticks < 8) {
+        if (entity->elapsed_ticks < 8) {
             break;
         }
             entity->elapsed_ticks = 0; entity->phase++;

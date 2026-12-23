@@ -11,8 +11,12 @@
 #include "dungeon/level.h"
 #include "dungeon/effect/sprite.h"
 
-extern void func_80024060();
 #include "dungeon/effect/sprite/node_update_callbacks.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
+
+/* The first word of object_flag_block, as a scalar of its own. */
+extern s32 D_800814A0;
 
 /* Moves to a target cell, runs child effects, and retires the controller. */
 void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -29,7 +33,6 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     long index;
     void *destination;
     s32 diff;
-    u8 *global_page;
     void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
     s32 origin_coord;
     s16 floor_height;
@@ -44,11 +47,11 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     case 0:
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        ctrl->angle = ((u16)root->facing >> 9) & 7;
+        ctrl->angle = FACING_DIRECTION(root->facing);
         for (index = 7; index >= 0; index--) {
             ctrl->children[index] = 0;
         }
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case 1:
@@ -127,18 +130,18 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
                     break;
                 }
 
-                direction = (s16)ctrl->angle;
-                floor_height = sample_terrain_surface_height(tile_center(cell_x + *(&dir_step_x[direction])),
+                direction = ctrl->angle;
+                floor_height = sample_terrain_surface_height(tile_center(cell_x + dir_step_x[direction]),
                     tile_center(cell_y + dir_step_y[direction]),
-                                             ((u16)root->ground_height) - 32);
-                if (floor_height >= 513) {
+                                             root->ground_height - HEIGHT_STEP);
+                if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16)(floor_height - (u16)root->ground_height) < -63) {
+                if ((s16)(floor_height - root->ground_height) < -63) {
                     break;
                 }
 
-                direction_2 = (s16)ctrl->angle;
+                direction_2 = ctrl->angle;
                 index++;
                 cell_x += dir_step_x[direction_2];
                 cell_y += dir_step_y[direction_2];
@@ -154,8 +157,8 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             target_2[0].w.i = ((target_cell_x << 16) >> 10) + 32;
             target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + 32;
             target_2[2].w.i = -1024;
-            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, -1024);
-            if ((s16)target_2[2].w.i >= 513) {
+            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
+            if (target_2[2].w.i >= 513) {
                 target_2[2].w.i = motion->z.w.i + 32;
             }
 
@@ -180,7 +183,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         ctrl->timer = 0;
         ctrl->spell.phase++;
         for (index = 7; index >= 0; index--) {
-            ctrl->children[index] = create_expanding_spiral_effect(ctrl, motion, (s16)index);
+            ctrl->children[index] = create_expanding_spiral_effect(ctrl, motion, index);
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
@@ -205,17 +208,15 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         if (ctrl->timer < 17) {
             break;
         }
-        func_80024060(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
+        apply_randomized_effect_near_center(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
         ctrl->timer = 0;
         ctrl->spell.phase++;
 
         index = 7;
-        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-        global_page = (u8 *)0x80080000;
         do {
             if (ctrl->children[index] != 0) {
                 ctrl->children[index]->flags |= NODE_REMOVE;
-                *(u32 *)(global_page + 0x14A0) |= 0x8000;
+                D_800814A0 |= OBJECT_REMOVE_PENDING;
                 ctrl->children[index] = 0;
             }
             index--;

@@ -18,7 +18,7 @@ s32 is_player_in_target_region(void) {
     position = town_scene_root->position;
     x = position->x;
     y = position->y;
-    if ((u32)(x - 0x341) < 0x5FU) {
+    if (x >= 0x341 && x <= 0x39F) {
         if (y < 0x3F0) {
             return 1;
         }

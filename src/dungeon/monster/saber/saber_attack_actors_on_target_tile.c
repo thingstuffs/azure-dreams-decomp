@@ -31,10 +31,10 @@ void saber_attack_actors_on_target_tile(ActorRecord *cursor, s32 tile_x, s32 til
             (tile->tile_y == (match_y & 0xFFFF)) &&
             (height = height_data->z.w.i, height <= target_height + 0x38) &&
             (height > target_height - 0x38) &&
-            ((u32)(cursor->species - 0x33) >= 4U)) {
+            (cursor->species < 0x33 || cursor->species > 0x36)) {
             actor->accuracy = 0x7C;
             actor->attack_bonus =
-                ((s32)(actor->current_attack * 3) >> 1);
+                (actor->current_attack * 3) >> 1;
             prepare_directional_attack(actor, sprite,
                           actor->facing, 1, 0);
         }

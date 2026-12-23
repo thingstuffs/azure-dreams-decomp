@@ -21,7 +21,7 @@ SpriteAttachmentEntry *resolve_record_orientation_or_fallback(SpriteAttachmentEn
     } else if (sprite->flags & SPRITE_ANIM_DONE) {
         record = records;
         out_vec->vx = out_vec->vy = 0;
-        out_vec->vz = (s16)-0x40;
+        out_vec->vz = -0x40;
     }
     return record;
 }

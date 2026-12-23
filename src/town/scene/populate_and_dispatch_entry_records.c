@@ -40,7 +40,7 @@ loop_0:
     packed_word |= flag_bits & ~packed_word;
     half_bits = (u16)record->callback_id;
     record->callback_id = packed_word | half_bits;
-    if ((u8)entry->active != 0) {
+    if (entry->active != 0) {
         ((EntryCallback)entry->creation_argument)(record);
         entry++;
     } else {

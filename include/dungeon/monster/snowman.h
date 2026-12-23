@@ -22,9 +22,7 @@ struct ObjectPosition;
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/def_table.h"
 #include "sdk/libc.h"
@@ -87,14 +85,10 @@ s32 generate_random_value(); /* Callers pass zero or one argument. The function 
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 check_movement_clearance_and_height(u32, void *, void *, s16);
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
+s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -102,9 +96,8 @@ struct ObjectNodeHeader;
 
 #include "engine/cd.h"
 
-s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-s32 func_80042900(ActorRecord *entry, s32 effect_id);
-s32 get_tile_chebyshev_distance(void *, void *);
+s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #include "engine/graphics.h"
@@ -143,13 +136,13 @@ void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPo
 void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z);
-void *spawn_snowman(s16 flags, s16 kind_id, s16 variant, s32 spawn_value);
+void *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height);
 void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_snowman_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *state);
 void choose_snowman_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 void begin_snowman_step_animation(ActorRecord *actor_state, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-s32 try_snowman_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_snowman_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_snowman_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 relink_snowman_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void move_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -167,12 +160,12 @@ void advance_snowman_mp_action(ActorRecord *body, ObjectPosition *actor_index, S
 void update_snowman_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void update_thrown_snowman(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void settle_snowman_on_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void resume_snowman_after_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_snowman_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void fade_in_snowman(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 void prepare_directional_attacks_for_neighbor_entities(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
-void begin_snowman_action_and_spend_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
-void advance_directional_attack_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void begin_snowman_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
+void update_snowman_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 s32 project_snowman_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
 void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *sprite, ActorRecord *actor);
@@ -184,7 +177,7 @@ void propagate_snowman_action_flag(ActorRecord *body, ObjectPosition *motion, Sp
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum SnowmanState {
-    SNOWMAN_STATE_DIRECTIONAL_ATTACK = 0x17, /* special attack in the facing direction */
+    SNOWMAN_STATE_BREAK_OBSTACLES = 0x17, /* strong attack on the tile ahead, also breaks walls and rocks */
     SNOWMAN_STATE_REPLACEMENT = 0x18, /* replaced by another monster */
 };
 

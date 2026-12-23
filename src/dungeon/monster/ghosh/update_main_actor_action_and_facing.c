@@ -24,6 +24,8 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
+#include "shared/action_log_codes.h"
 struct ActorRecord;
 
 /* Update the actor's dungeon action, animation, and facing direction. */
@@ -35,21 +37,18 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
     s32 action_id;
     s8 tile_index;
     u16 action_flags;
-    u8 *action_data;
-    void *current_anim;
-    u8 *idle_anim;
     s32 flag_mask_hi;
     DungeonRoom *tile_table;
     DungeonRoom *tile_entry;
     ActorRecord *active_actor;
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_entity_along_path(actor, position, sprite, entity);
         return;
     }
     if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == ghosh_frame_set_12) {
-            flag_mask_hi = (s32)0xFFFB0000;
+            flag_mask_hi = 0xFFFB0000;
             actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = ACTOR_REST_WAIT;
             actor->action_callback.handler = 0;
@@ -60,7 +59,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             return;
         }
     }
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         override_flag = entity->flags1C & ACTOR_PUSH_PENDING;
         if (override_flag) {
             begin_pushed_actor_move(actor, position, sprite, entity);
@@ -68,23 +67,21 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         }
         if (actor->action_id != ACTOR_STATE_NO_OP) {
             if (actor->tail.scratch.ghosh.phase == 0) {
-                current_anim = sprite->frameTable;
-                idle_anim = ghosh_frame_set_3;
+                if (sprite->frameTable != ghosh_frame_set_3) {
+                    sprite->frameTable = ghosh_frame_set_3;
+                    select_sprite_entry(sprite, ghosh_frame_set_3[VIEW_DIRECTION(entity->facing)], 0);
+                }
             } else {
-                current_anim = sprite->frameTable;
-                idle_anim = ghosh_frame_set_4;
-            }
-            if (current_anim != idle_anim) {
-                sprite->frameTable = idle_anim;
-                action_data = (u8 *)VIEW_DIRECTION(entity->facing);
-                action_data += (u32)idle_anim; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-                select_sprite_entry(sprite, *action_data, 0);
+                if (sprite->frameTable != ghosh_frame_set_4) {
+                    sprite->frameTable = ghosh_frame_set_4;
+                    select_sprite_entry(sprite, ghosh_frame_set_4[VIEW_DIRECTION(entity->facing)], 0);
+                }
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
-        actor->action_state_flags &= 0xFFF3;
+        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->tail.scratch.ghosh.progress.parts.mode == 0) {
-            if (!(GAME_STATE->log.head.flags & 8)) {
+            if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                 if (entity->hp_delta != 0) {
                     if (begin_ready_actor_directional_action(actor, position, sprite, ghosh_ready_action_frames) != 0) {
                         return;
@@ -93,14 +90,14 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             } else {
                 if (entity->hp_delta != 0) {
                     if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-                        *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+                        *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
                     }
                 }
             }
         } else {
             if (entity->hp_delta != 0) {
                 if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-                    *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+                    *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
                 }
             }
         }
@@ -130,19 +127,19 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                 if (check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (GAME_STATE->log.head.flags & 8) {
+            if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
                 execute_actor_script_command(actor, position, (sprite));
-                entity->movement_queue_state &= 0x7F;
+                entity->movement_queue_state &= PATH_LENGTH_MASK;
                 update_actor_status_and_mp(entity);
                 entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
-            if ((s16)dispatch_actor_action_phase(actor, position, sprite, 0) == 0) {
+            if (dispatch_actor_action_phase(actor, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -156,7 +153,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         switch (action_id) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if ((s16)begin_ghosh_front_attack(actor, position, sprite, entity) != 0) {
+            if (begin_ghosh_front_attack(actor, position, sprite, entity) != 0) {
                 return;
             }
             begin_ghosh_directional_attack(actor, position, sprite, entity);
@@ -191,13 +188,13 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
     if (entity_flags & ACTOR_PLAYER_SIDE) {
         return;
     }
-    if (GAME_STATE->log.head.flags & 8) {
+    if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         return;
     }
     if (tile_index >= 0) {
         tile_table = dungeon_rooms;
         tile_entry = &tile_table[tile_index];
-        if (tile_entry->flags & 2) {
+        if (tile_entry->flags & ROOM_HOLY_BEAM) {
             return;
         }
     }

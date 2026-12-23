@@ -22,7 +22,7 @@ void finish_maximum_tile_move(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_callback.handler = &dispatch_dragon_actions;
         body->height_offset.value = 0;
     }
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->height_offset.parts.high = 0;
     }
 }

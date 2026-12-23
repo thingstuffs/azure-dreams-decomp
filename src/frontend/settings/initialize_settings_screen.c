@@ -53,17 +53,17 @@ void initialize_settings_screen(void) {
     animation_tick_scale = 1;
     levels = volume_slider_levels;
     if (saved_sequence_volume_scale != 0x7FFF) {
-        first_level = (s32) saved_sequence_volume_scale >> 7;
+        first_level = saved_sequence_volume_scale >> 7;
     }
     second_level = 0x100;
     levels[0] = first_level;
     if (saved_voice_gain_scale != 0x7FFF) {
-        second_level = (s32) saved_voice_gain_scale >> 7;
+        second_level = saved_voice_gain_scale >> 7;
     }
     third_level = 0x100;
     levels[1] = second_level;
     if (saved_cd_playback_volume_scale != 0x7FFF) {
-        third_level = (s32) saved_cd_playback_volume_scale >> 7;
+        third_level = saved_cd_playback_volume_scale >> 7;
     }
     levels[2] = third_level;
     SD_Call(0x200);
@@ -83,13 +83,11 @@ void initialize_settings_screen(void) {
         settings = NODE_BODY(screen_object);
         screen_object->position->y.w.i = 0xF0;
         settings->fade.param = 0x20;
-        settings->shade = (u8) GAME_STATE->options.draw_mode >> 5;
+        settings->shade = GAME_STATE->options.draw_mode >> 5;
         index = 2;
-        (*(s16 *)((u8 *)settings + 0xE)) = (u8)GAME_STATE->options.option_color;
-        (*(s16 *)((u8 *)settings + 0x10)) = /* BYTES: Shifting the options color changes the green channel load. */
-            ((const u8 *)&GAME_STATE->options.option_color)[1];
-        /* BYTES: Shifting the options color changes the blue channel load. */
-        settings->color_channels[2] = ((const u8 *)&GAME_STATE->options.option_color)[2];
+        settings->color_channels[0] = GAME_STATE->options.option_color & 0xFF;
+        settings->color_channels[1] = (GAME_STATE->options.option_color >> 8) & 0xFF;
+        settings->color_channels[2] = (GAME_STATE->options.option_color >> 16) & 0xFF;
         do {
             if (settings->color_channels[index] >= 0xFF) {
                 settings->color_channels[index] = 0x100;

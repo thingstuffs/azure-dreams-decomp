@@ -6,21 +6,21 @@ static u32 ovm_press_iq[33] = { 0x40000001, 0x13101002, 0x16161310, 0x16161616, 
 static u32 ovm_press_coefficient[33] = { 0x60000000, 0x5A825A82, 0x5A825A82, 0x5A825A82, 0x5A825A82, 0x6A6D7D8A, 0x18F8471C, 0xB8E3E707, 0x82759592, 0x30FB7641, 0x89BECF04, 0xCF0489BE, 0x764130FB, 0xE7076A6D, 0xB8E38275, 0x7D8A471C, 0x959218F8, 0xA57D5A82, 0x5A82A57D, 0xA57D5A82, 0x5A82A57D, 0x8275471C, 0x6A6D18F8, 0xE7079592, 0xB8E37D8A, 0x89BE30FB, 0xCF047641, 0x7641CF04, 0x30FB89BE, 0xB8E318F8, 0x82756A6D, 0x95927D8A, 0xE707471C };
 struct OvmPressIdentification { u32 signature; u32 release; };
 static struct OvmPressIdentification ovm_press_identification = { 0x150E7350, 0x0040AE9C };
-static s32 *movie_mdec_input_dma_address = (s32 *)0x1F801080;
-static s32 *movie_mdec_input_dma_blocks = (s32 *)0x1F801084;
-static s32 *movie_mdec_input_dma_control = (s32 *)0x1F801088;
-static s32 *movie_mdec_output_dma_address = (s32 *)0x1F801090;
-static s32 *movie_mdec_output_dma_blocks = (s32 *)0x1F801094;
-static s32 *movie_mdec_output_dma_control = (s32 *)0x1F801098;
-static s32 *movie_gpu_dma_address = (s32 *)0x1F8010A0;
-static s32 *movie_gpu_dma_blocks = (s32 *)0x1F8010A4;
-static s32 *movie_gpu_dma_control = (s32 *)0x1F8010A8;
-static s32 *movie_cd_dma_address = (s32 *)0x1F8010B0;
-static s32 *movie_cd_dma_blocks = (s32 *)0x1F8010B4;
-static s32 *movie_cd_dma_control = (s32 *)0x1F8010B8;
-static s32 *movie_mdec_data_register = (s32 *)0x1F801820;
-static u32 *movie_mdec_status_register = (u32 *)0x1F801824;
-static s32 *movie_dma_priority_register = (s32 *)0x1F8010F0;
+static volatile u32 *movie_mdec_input_dma_address = (u32 *)0x1F801080;
+static volatile u32 *movie_mdec_input_dma_blocks = (u32 *)0x1F801084;
+static volatile u32 *movie_mdec_input_dma_control = (u32 *)0x1F801088;
+static volatile u32 *movie_mdec_output_dma_address = (u32 *)0x1F801090;
+static volatile u32 *movie_mdec_output_dma_blocks = (u32 *)0x1F801094;
+static volatile u32 *movie_mdec_output_dma_control = (u32 *)0x1F801098;
+static volatile u32 *movie_gpu_dma_address = (u32 *)0x1F8010A0;
+static volatile u32 *movie_gpu_dma_blocks = (u32 *)0x1F8010A4;
+static volatile u32 *movie_gpu_dma_control = (u32 *)0x1F8010A8;
+static volatile u32 *movie_cd_dma_address = (u32 *)0x1F8010B0;
+static volatile u32 *movie_cd_dma_blocks = (u32 *)0x1F8010B4;
+static volatile u32 *movie_cd_dma_control = (u32 *)0x1F8010B8;
+static volatile u32 *movie_mdec_data_register = (u32 *)0x1F801820;
+static volatile u32 *movie_mdec_status_register = (u32 *)0x1F801824;
+static volatile u32 *movie_dma_priority_register = (u32 *)0x1F8010F0;
 static const char ovm_press_option[] = "MDEC_rest:bad option(%d)\n";
 static const char ovm_press_input[] = "MDEC_in_sync";
 static const char ovm_press_output[] = "MDEC_out_sync";
@@ -42,45 +42,19 @@ void set_movie_decode_mode(s32 mode) {
 }
 
 
+/* Copy whole words. */
+static inline void copy_table_words(u32 *dst, const u32 *src, s32 count) {
+    while (--count != -1) {
+        *dst++ = *src++;
+    }
+}
+
+
 /* Copy the decoder's two quantisation tables and its coefficients into the environment record. */
 DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
-    u32 *first_src;
-    u32 *second_src;
-    u32 *third_src;
-    s32 *first_dst;
-    s32 *second_dst;
-    s32 *third_dst;
-    s32 first_word;
-    s32 second_word;
-    s32 third_word;
-    s32 first_countdown;
-    s32 second_countdown;
-    s32 third_countdown;
-
-    first_dst = (s32 *)env->iq_y;
-    first_src = &ovm_press_iq[1];
-    for (first_countdown = 0xF; first_countdown != -1; first_countdown--) {
-        first_word = *first_src;
-        first_src++;
-        *first_dst = first_word;
-        first_dst++;
-    }
-    second_dst = (s32 *)env->iq_c;
-    second_src = &ovm_press_iq[17];
-    for (second_countdown = 0xF; second_countdown != -1; second_countdown--) {
-        second_word = *second_src;
-        second_src++;
-        *second_dst = second_word;
-        second_dst++;
-    }
-    third_dst = (s32 *)env->dct;
-    third_src = &ovm_press_coefficient[1];
-    for (third_countdown = 0x1F; third_countdown != -1; third_countdown--) {
-        third_word = *third_src;
-        third_src++;
-        *third_dst = third_word;
-        third_dst++;
-    }
+    copy_table_words((u32 *)env->iq_y, &ovm_press_iq[1], sizeof(env->iq_y) / sizeof(u32));
+    copy_table_words((u32 *)env->iq_c, &ovm_press_iq[17], sizeof(env->iq_c) / sizeof(u32));
+    copy_table_words((u32 *)env->dct, &ovm_press_coefficient[1], sizeof(env->dct) / sizeof(u32));
     return env;
 }
 
@@ -90,29 +64,8 @@ DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
 
 /* Copies the environment's two quantisation tables into the decoder tables and starts their transfer to the decoder. */
 DECDCTENV *copy_decoder_blocks_to_globals(DECDCTENV *env) {
-    s32 *src;
-    u32 *dst;
-    s32 word;
-    s32 word_index;
-
-    src = (s32 *)env->iq_y;
-    dst = &ovm_press_iq[1];
-    for (word_index = 0xF; word_index != -1; word_index--) {
-        word = *src;
-        src++;
-        *dst = word;
-        dst++;
-    }
-
-    dst = &ovm_press_iq[17];
-    src = (s32 *)env->iq_c;
-    for (word_index = 0xF; word_index != -1; word_index--) {
-        word = *src;
-        src++;
-        *dst = word;
-        dst++;
-    }
-
+    copy_table_words(&ovm_press_iq[1], (u32 *)env->iq_y, sizeof(env->iq_y) / sizeof(u32));
+    copy_table_words(&ovm_press_iq[17], (u32 *)env->iq_c, sizeof(env->iq_c) / sizeof(u32));
     start_decoder_input_dma(ovm_press_iq, 0x20);
     start_decoder_input_dma(ovm_press_coefficient, 0x20);
     return env;
@@ -178,19 +131,19 @@ s32 register_mode_one_callback(void (*callback)(void)) {
 static void reset_decoder_and_load_tables(s32 mode) {
     switch (mode) {
     case 0:
-        *(volatile u32 *)movie_mdec_status_register = 0x80000000;
-        *(volatile u32 *)movie_mdec_input_dma_control = 0;
-        *(volatile u32 *)movie_mdec_output_dma_control = 0;
-        *(volatile u32 *)movie_mdec_status_register = 0x60000000;
+        *movie_mdec_status_register = 0x80000000;
+        *movie_mdec_input_dma_control = 0;
+        *movie_mdec_output_dma_control = 0;
+        *movie_mdec_status_register = 0x60000000;
         start_decoder_input_dma(ovm_press_iq, 0x20);
         start_decoder_input_dma(ovm_press_coefficient, 0x20);
         return;
     case 1:
-        *(volatile u32 *)movie_mdec_status_register = 0x80000000;
-        *(volatile u32 *)movie_mdec_input_dma_control = 0;
-        *(volatile u32 *)movie_mdec_output_dma_control = 0;
-        (void)*(volatile s32 *)movie_mdec_output_dma_control;
-        *(volatile u32 *)movie_mdec_status_register = 0x60000000;
+        *movie_mdec_status_register = 0x80000000;
+        *movie_mdec_input_dma_control = 0;
+        *movie_mdec_output_dma_control = 0;
+        (void)*movie_mdec_output_dma_control;
+        *movie_mdec_status_register = 0x60000000;
         return;
     default:
         printf(&movie_decoder_option_format, mode);
@@ -262,17 +215,17 @@ static s32 report_decoder_error_and_reset(const char *diagnostic_value) {
     u32 output_dma_busy;
 
     printf(&movie_decoder_timeout_format, diagnostic_value);
-    decoder_status = *(volatile u32 *) movie_mdec_status_register;
-    input_dma_busy = (*(volatile u32 *)movie_mdec_input_dma_control >> 0x18) & 1;
-    output_dma_busy = (*(volatile u32 *) movie_mdec_output_dma_control >> 0x18) & 1;
+    decoder_status = *movie_mdec_status_register;
+    input_dma_busy = (*movie_mdec_input_dma_control >> 0x18) & 1;
+    output_dma_busy = (*movie_mdec_output_dma_control >> 0x18) & 1;
     printf(&movie_decoder_dma_format, input_dma_busy, output_dma_busy, *movie_mdec_input_dma_address, *movie_mdec_output_dma_address);
-    printf(&movie_decoder_fifo_format, (u32) ~decoder_status >> 0x1F, (decoder_status >> 0x1E) & 1, (decoder_status >> 0x1D) & 1,
+    printf(&movie_decoder_fifo_format, ~decoder_status >> 0x1F, (decoder_status >> 0x1E) & 1, (decoder_status >> 0x1D) & 1,
            (decoder_status >> 0x1C) & 1, (decoder_status >> 0x1B) & 1, (decoder_status >> 0x19) & 1,
            (decoder_status >> 0x17) & 1);
     *movie_mdec_status_register = 0x80000000;
     *movie_mdec_input_dma_control = 0;
     *movie_mdec_output_dma_control = 0;
-    (void) *(volatile u32 *) movie_mdec_output_dma_control;
+    (void) *movie_mdec_output_dma_control;
     *movie_mdec_status_register = 0x60000000;
     return 0;
 }

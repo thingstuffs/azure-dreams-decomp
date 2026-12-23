@@ -38,7 +38,7 @@ void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition 
         }
     }
     emitter->lifetime--;
-    if ((s16)emitter->lifetime <= 0) {
+    if (emitter->lifetime <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 next_count;
 

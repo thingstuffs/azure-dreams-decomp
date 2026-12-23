@@ -47,7 +47,7 @@ void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectP
     case 3: {
         s32 position;
         position = motion->z.v;
-        position += (s32)0xFFF00000;
+        position += 0xFFF00000;
         motion->z.v = position;
         if ((s32)0xFE000000 < position) {
             return;

@@ -10,8 +10,8 @@ s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, S
     s32 result;
 
     if (body->action_phase == 0) {
-        actor->movement_queue_state &= 0x7F;
-        if (g_dungeon_status.flags & 0x2000) {
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
             return 0;
         }
         if (try_claim_dungeon_action_slot(actor) != 0) {

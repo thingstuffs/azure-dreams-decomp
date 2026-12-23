@@ -60,13 +60,13 @@ int update_reset_button_hold(void)
         drain_cd_command_queue();
         while (read_sound_mode_blocking_status(4) == 0x100) {
             service_cd_command_queue();
-            update_vsync_frame_id(2);
+            service_sound_on_vsync_elapsed_change(2);
         }
 
         SD_Call(0x74);
         while (read_sound_mode_blocking_status(4) != 0) {
             service_cd_command_queue();
-            update_vsync_frame_id(2);
+            service_sound_on_vsync_elapsed_change(2);
         }
 
         drain_cd_command_queue();
@@ -75,11 +75,11 @@ int update_reset_button_hold(void)
         flags = runtime_dispatch_state.status_flags;
         runtime_state_restore_requested = 0;
         scene_music_hold = 0;
-        D_80080AA0 = 0;
+        dungeon_music_restart_pending = 0;
         runtime_dispatch_state.status_flags = flags & ~2;
         sound_set_cd_playback_volume_scale(saved_setting);
-        sound_set_sequence_volume_scale((s16)saved_sequence_volume_scale);
-        sound_set_voice_gain_scale((s16)saved_voice_gain_scale);
+        sound_set_sequence_volume_scale(saved_sequence_volume_scale);
+        sound_set_voice_gain_scale(saved_voice_gain_scale);
         SD_Call(0x7F);
         reset_game_state_preserving_session_fields();
         animation_tick_scale = 2;

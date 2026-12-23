@@ -41,7 +41,7 @@ typedef struct Objects {
     u8 pad_18[0x4];
     s16 unk_1C;
     s16 unk_1E;
-    u16 unk_20;
+    s16 unk_20;
     s16 unk_22;
     s16 unk_24;
     s16 unk_26;
@@ -120,14 +120,6 @@ typedef struct SelectionController {
     s16 selected;
 } SelectionController;
 
-typedef struct S_80026190_15 {
-    u8 pad_00[0x14A0];
-    /* UNION: update_selection_menu_controller reads the flag word as volatile (s), stores it plain (u) and
-     * may store it again as volatile. */
-    union { volatile s32 s; s32 u; } unk_14A0;   /* accessed as both */
-} S_80026190_15;
-
-
 /* Initializes child objects and copies source entities, or requests their shutdown. */
 
 /* Initializes an effect, fades its color in and out, and flags completion. */
@@ -191,7 +183,7 @@ typedef struct {
     s32 eye[3];
     u8 pad3[4];
     u8 matrix[0x20];
-    PackedQuadVertex vertices[4];
+    SVECTOR vertices[4];
     s32 out0;
     s32 out1;
     u8 pad8[0x28];
@@ -239,17 +231,17 @@ extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
 
 #include "engine/texture.h"
 struct ObjectNodeHeader;
+extern int D_800814A0; /* object_flag_block.flags as a scalar; the member changes the order of the removal marks */
 extern s16 selection_menu_closing;
 extern u8 player_camera_reset_frames[];
 #include "engine/cd.h"
 extern void func_80042640(void *, s16);
-extern void copy_entity_record(void *, void *);
 struct ActorRecord;
 extern void unlink_node(void *);
 extern void enqueue_script_message_command(void);
 
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void update_map_cell_flags_with_item_limit(u8, u8, s32);
+extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
 #include "dungeon/effect/tracked_sprite.h"
 void set_message_mode(int value);
 void call_message_mode_handler(void);
@@ -260,7 +252,6 @@ extern s16 D_8002713A[];
 #include "sdk/libgte.h"
 #include "dungeon/item.h"
 extern s32 func_800656C0();
-void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 extern s16 selection_blink_timer[5];
 extern s16 selection_blink_target[5];
 extern s16 selection_animation_counters[5];

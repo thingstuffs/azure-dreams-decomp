@@ -12,7 +12,7 @@
 
 /* Run the object's indexed handler, clear its table flag, and reset its state. */
 void run_player_indexed_handler(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player->handler_entries[5], player, sprite);
+    dispatch_selected_entry_if_nonzero(player->direction_frame_sets[5], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     initialize_record_with_handler_table(player, position, sprite);
 }

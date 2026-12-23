@@ -6,6 +6,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/gpu_scratch_data.h"
+#include "engine/cd_commands.h"
 
 /* Per-id "last processed" byte counter, indexed by field0-1. */
 
@@ -23,15 +24,15 @@ void audio_load_sound_effect_bank(s16 record_id)
     s32 available;
 
     record = &sound_effect_bank_descriptors[record_id];
-    slot = (s16)(record->bank_slot - 1);
+    slot = record->bank_slot - 1;
     processed_id = &sound_effect_loaded_record_ids[slot];
     if (*processed_id != record_id + 1) {
         drain_audio_commands_and_service_channels();
-        *processed_id = (u8)(record_id + 1);
+        *processed_id = record_id + 1;
         DrawSync(0);
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-        Control_CD(6, record->header_read, 0);
-        Control_CD(6, record->body_read, 0);
+        Control_CD(CdlReadN, record->header_read, 0);
+        Control_CD(CdlReadN, record->body_read, 0);
         drain_cd_command_queue();
         ready_value = 1;
         set_sound_payload_slot(gpu_scratch_buffer_base);

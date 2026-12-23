@@ -8,6 +8,7 @@
 
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -27,8 +28,8 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     s16 base_height;
     s32 base_height_u;
 
-    if (g_dungeon_status.flags & 0x2000) {
-        update_obj->movement_queue_state &= 0x7F;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+        update_obj->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -52,10 +53,10 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     motion->x.v = x + dx;
     motion->y.v = y + dy;
 
-    if (body->action_state_flags & 8) {
+    if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
     fall_offset = body->height_offset.value;
@@ -63,9 +64,9 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     fall_flags = body->action_state_flags;
     body->height_offset.value = fall_offset + fall_speed;
 
-    if (!(fall_flags & 4) && (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            (update_obj->ground_height) - 0x20)) < 0x200) {
-            base_height_u = ((u16)update_obj->ground_height);
+    if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+            (update_obj->ground_height) - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
+            base_height_u = (u16)update_obj->ground_height;
             base_height = update_obj->ground_height;
             if (body->height_offset.parts.high + base_height < ground_height) {
                 u16 object_flags = body->action_state_flags;
@@ -83,14 +84,14 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
 
             if ((update_obj->flags1C) & ACTOR_REFRESH_GROUND) {
                 s32 tile_x;
-                update_obj->flags1C &= ~0x40000000;
+                update_obj->flags1C &= ~ACTOR_REFRESH_GROUND;
                 tile_x = (sprite->tile_x << 6) | 0x20;
-                ground_height = sample_terrain_surface_height(tile_x, (sprite->tile_y << 6) | 0x20, (update_obj->ground_height) - 0x20);
+                ground_height = sample_terrain_surface_height(tile_x, (sprite->tile_y << 6) | 0x20, (update_obj->ground_height) - HEIGHT_STEP);
                 body->height_offset.parts.high += (update_obj->ground_height) - ground_height;
                 update_obj->ground_height = ground_height;
             }
     } else {
-        update_obj->flags1C &= ~0x08000000;
+        update_obj->flags1C &= ~ACTOR_GROUNDED;
     }
 
     motion->z.w.i = (update_obj->ground_height) + body->height_offset.parts.high;

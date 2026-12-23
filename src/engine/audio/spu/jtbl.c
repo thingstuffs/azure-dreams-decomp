@@ -283,8 +283,8 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     SpuVoiceRegisters *voice_regs;
     u16 *pitch_regs;
     u16 *envelope_regs;
-    s32 volume_or_note;
-    s32 right_volume;
+    u16 volume_or_note;
+    u16 right_volume;
     s16 left_mode;
     s16 right_mode;
     u16 pitch;
@@ -390,10 +390,10 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
         right_volume &= 0xFFF;
     }
     sign_bias = 0x8000;
-    left_volume_bits = (u16) volume_or_note;
+    left_volume_bits = volume_or_note;
     voice_attr->volume.left = (left_volume_bits < 0x4000U) ? volume_or_note : (left_volume_bits - sign_bias);
     sign_bias = 0x8000;
-    right_volume_bits = (u16) right_volume;
+    right_volume_bits = right_volume;
     voice_attr->volume.right = (right_volume_bits < 0x4000U) ? right_volume : (right_volume_bits - sign_bias);
     voice_attr->volmode.right = right_mode;
     pitch_regs = (u16 *) spu_registers;
@@ -414,8 +414,8 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     envelope_regs = (u16 *) spu_registers;
     address_shift = spu_address_unit_shift;
     voice_attr->envx = envelope_regs[voice_word + 6];
-    voice_attr->addr = ((s32) envelope_regs[voice_word + 3]) << address_shift;
-    voice_attr->loop_addr = ((s32) envelope_regs[voice_word + 7]) << address_shift;
+    voice_attr->addr = envelope_regs[voice_word + 3] << address_shift;
+    voice_attr->loop_addr = envelope_regs[voice_word + 7] << address_shift;
 
     adsr_low = envelope_regs[voice_word + 4];
     adsr_high = envelope_regs[voice_word + 5];

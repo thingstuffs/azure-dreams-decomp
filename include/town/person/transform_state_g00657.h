@@ -11,7 +11,6 @@
 #include "town/scene/active_object_overlap_g00529.h"
 
 extern CollisionBounds transform_collision_bounds[];
-extern void D_800C2A10(void *object);
 extern s16 transform_reference_angle;
 
 /* Functions defined in this file. */

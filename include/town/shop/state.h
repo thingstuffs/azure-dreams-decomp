@@ -41,7 +41,6 @@ s32 test_linked_flag_80700c7c(s32 flag_index);
 void set_linked_flag_80700cd0(s32 bit_index);
 s32 test_linked_flag_80701134(s32 flag_index);
 void set_linked_flag_80700d1c(s32 bit_index);
-s32 test_linked_flag_80700dc0(s32 flag_index);
 
 /* Additional diagnostic copies recovered while resolving import floors. */
 s32 test_linked_flag_80000c6c(s32 index);
@@ -60,13 +59,11 @@ void func_80000B90(s32 bit_index);
 
 /* Linked copies of clear_indexed_flag. */
 void clear_indexed_flag_bit_unless(s32);
-void func_80700C28(s32);
 void func_80003C1C(s32);
 
 /* Linked copies of set_indexed_flag. */
 void set_indexed_flag_bit_unless(s32);
 void func_80003BCC(s32);
-void func_80700BD8(s32);
 
 /* test_indexed_flag at 0x80003C70. */
 s32 test_indexed_flag_treating_indices(s32);

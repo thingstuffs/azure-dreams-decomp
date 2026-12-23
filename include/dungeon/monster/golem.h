@@ -42,17 +42,16 @@ typedef struct RandomizedOffsetObjectBody {
     ActorRecord *source_actor;
 } RandomizedOffsetObjectBody;
 
-s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor);
-s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite);
-s32 initialize_directional_animation_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr);
-s32 scan_forward_tiles_for_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor);
+struct ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite);
+s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr);
+s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 
 void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, ObjectPosition *position, SpriteFrameState *context);
 void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos);
 void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite);
 
@@ -65,19 +64,18 @@ s32 consume_pending_flag(ActorRecord *body, ActorRecord *flag_actor);
 void finish_successful_actor_action(ActorRecord *action_entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/callback.h"
 void *create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *source_sprite);
 
 void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *incoming_actor);
+void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 void golem_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void D_80175018(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_line_effect_toward_target(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler golem_behavior_handlers[];
 
@@ -88,9 +86,9 @@ void initialize_directional_action_state(ActorRecord *body, ObjectPosition *posi
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum GolemState {
     GOLEM_STATE_IDLE_POSE = 0x17, /* pose when the player has stood in the idle pose */
-    GOLEM_STATE_CHARGE = 0x18, /* charge for the ranged attack */
-    GOLEM_STATE_CHARGED = 0x19, /* charged: the next special action is the ranged attack, any other drops the charge */
-    GOLEM_STATE_RANGED_ATTACK = 0x1A, /* effect that runs along the tiles ahead */
+    GOLEM_STATE_CHARGE = 0x18, /* charge for the punch */
+    GOLEM_STATE_CHARGED = 0x19, /* charged: the next special action is the punch, any other drops the charge */
+    GOLEM_STATE_CHARGED_PUNCH = 0x1A, /* punch whose effect runs up to eight tiles ahead */
 };
 
 #endif

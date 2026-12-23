@@ -8,7 +8,7 @@
 /* Moves a particle while halving its velocity and fading its saved color over the remaining lifetime. */
 void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *unused_sprite)
 {
-    u16 remaining;
+    s16 remaining;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -21,7 +21,7 @@ void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosit
     state->faded.c.b = state->initial.c.b * state->life / state->initial_life;
     remaining = --state->life;
     state->display.word = state->faded.word;
-    if ((s16)remaining <= 0) {
+    if (remaining <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }

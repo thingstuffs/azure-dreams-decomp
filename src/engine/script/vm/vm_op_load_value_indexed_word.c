@@ -27,16 +27,16 @@ void script_load_table_word_by_variable(MessageWindow *window) {
     table_offset = values->variables[src_index];
     address_byte_2 = address_bytes[2];
     table_offset <<= 2;
-    entry = (u8 *)((u32)operands[1] + ((u32)address_bytes[1] << 8)
+    entry = (u8 *)(operands[1] + (address_bytes[1] << 8)
                    + (address_byte_2 << 16) + ((u32)address_bytes[3] << 24)
                    + table_offset);
     window->cursor = operands + 5;
 
     value = entry[0];
     values->variables[dst_index] = value;
-    value += (u32)entry[1] << 8;
+    value += entry[1] << 8;
     values->variables[dst_index] = value;
-    value += (u32)entry[2] << 16;
+    value += entry[2] << 16;
     values->variables[dst_index] = value;
     value += (u32)entry[3] << 24;
     values->variables[dst_index] = value;

@@ -9,6 +9,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/pad_state.h"
+#include "shared/actor_status_flags.h"
 
 /* Waits for status slot 1 to clear, processes linked actors, and updates pending-action and dungeon flags. */
 void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
@@ -28,14 +29,14 @@ void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_positio
         break;
     case 1:
                 /* callResource is set from actor in two places on purpose; this is needed to match the original. */
-        if ((g_dungeon_status.flags & 4) == 0 && (body->action_work.player.input_flags & 0x10) != 0) {
+        if ((g_dungeon_status.flags & TURN_INPUT_HELD) == 0 && (body->action_work.player.input_flags & PLAYER_ON_GROUND) != 0) {
             guard = work->buttons & PAD_CIRCLE;
             callResource = actor;
             if (guard != 0) {
                 guard = check_action_available_without_nearby_actor();
                 callResource = actor;
                 if (guard != 0) {
-                    (&g_dungeon_status)->flags |= 0x80;
+                    (&g_dungeon_status)->flags |= TURN_FAST;
                 }
             }
             if ((s16)get_entity_effect_value(callResource, STATUS_SLEEP) == 0) {
@@ -45,15 +46,15 @@ void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_positio
             } else {
                 process_unflagged_linked_entries_alt(actor->next_actor_header);
                 process_unflagged_linked_entries(actor->next_actor_header);
-                g_dungeon_status.flags |= 0x812;
+                g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             }
         }
         break;
     case 2:
-        actor->flags1C &= ~0x200;
+        actor->flags1C &= ~ACTOR_ASLEEP;
         process_unflagged_linked_entries_alt(actor->next_actor_header);
         process_unflagged_linked_entries(actor->next_actor_header);
-        g_dungeon_status.flags |= 0x812;
+        g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         body->action_callback.player_handler = update_actor_commands_and_facing;
         g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
         break;

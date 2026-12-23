@@ -55,7 +55,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *position, 
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
 

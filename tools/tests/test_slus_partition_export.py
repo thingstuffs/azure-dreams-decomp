@@ -27,6 +27,10 @@ class ExportFixture(unittest.TestCase):
         script = self.root / "tools/build/mk_slus_root.sh"
         script.parent.mkdir(parents=True)
         script.write_bytes(EXPORTER.read_bytes())
+        for path in ("tools/source_layout.py", "tools/gate/source_layout.py"):
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(EXPORTER.parents[2] / path, target)
         for path in (
             "toolchain/compilers/gcc-2.7.2/cc1",
             ".venv/bin/splat",

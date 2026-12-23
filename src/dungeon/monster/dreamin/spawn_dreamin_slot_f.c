@@ -23,7 +23,7 @@
 /* Allocates an object and initializes its state, placement, and mode. */
 /* Creates Dreamin with default frames at D_8016D86C, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
+void *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 mode;
     SpriteFrameState *placement;
     ObjectPosition *object_data;
@@ -31,13 +31,13 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
     ActorRecord *extended_state;
     ActorRecord *state = 0;
     void *body;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     s32 state_flags;
     s32 pending_flags;
 
-    saved_x = x;
-    saved_y = y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         body = object + 1;
@@ -46,13 +46,13 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         object_data = object->position;
-        object_data->z.w.i = initial_value;
+        object_data->z.w.i = spawn_height;
         placement = object->sprite;
         mode = init_flags & 3;
-        placement->tile_y = saved_y;
+        placement->tile_y = saved_tile_y;
         extended_state = body;
         placement->frameTable = &dreamin_slot_f_spawn_frames;
-        placement->tile_x = saved_x;
+        placement->tile_x = saved_tile_x;
         if (mode == 1) {
             state_flags = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             pending_flags = state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -62,7 +62,7 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
             state->flags14 |= ACTOR_CLASS_ENABLED;
             state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(init_flags & ~3) == 0) {
+            if ((init_flags & ~3) == 0) {
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         state->flags1C |= ACTOR_ASLEEP;

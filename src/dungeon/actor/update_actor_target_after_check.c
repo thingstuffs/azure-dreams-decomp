@@ -20,7 +20,7 @@ void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, 
         body->action_callback.handler = &update_actor_facing_animation;
         body->height_offset.value = 0;
     }
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->height_offset.parts.high = 0;
     }
 }

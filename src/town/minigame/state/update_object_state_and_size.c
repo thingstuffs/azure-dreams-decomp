@@ -31,7 +31,7 @@ void update_object_state_and_size(SceneTileObject *tile) {
         coord = 0 - coord;
         offset = coord >> 6;
         if (coord < 0) {
-            offset = (s32) (coord + 0x3F) >> 6;
+            offset = (coord + 0x3F) >> 6;
         }
         if (offset < 0) {
             offset = 0;

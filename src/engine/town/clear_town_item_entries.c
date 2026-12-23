@@ -3,6 +3,8 @@
 #include "town/shop/item_pointer_removal_g00615.h"
 
 #include "engine/town.h"
+#include "shared/dungeon_item_entries.h"
+#include "shared/item_ids.h"
 #include "town/shop.h"
 
 
@@ -14,16 +16,16 @@ void clear_town_item_entries(void)
         DungeonItemEntry **entry_slot = &GAME_STATE->item_list[0];
 
         do {
-            u8 *entry = (u8 *)*entry_slot;
+            DungeonItemEntry *entry = *entry_slot;
 
-            if (entry[1] == 0x13) {
-                TownSlotSnapshot *snapshot = game->item_monsters + (entry[3] & 0x1F);
+            if (entry->kind == ITEM_KIND_FAMILIAR) {
+                TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & 0x1F);
                 s8 slot_code = snapshot->town_monster_slot;
                 s32 record_code = slot_code;
 
                 if (record_code >= 0) {
                     itm_mon_koyaw_set(record_code & 0x3F, entry,
-                                      &GAME_STATE->item_monsters[entry[3] & 0x1F], 0);
+                                      &GAME_STATE->item_monsters[entry->flags & 0x1F], 0);
                     del_t_item_w_ptr(*entry_slot);
                     continue;
                 }

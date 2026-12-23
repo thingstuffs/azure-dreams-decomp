@@ -33,7 +33,7 @@ typedef struct CachedLinkedActorPanel {
     s16 opening_step;
     s32 actor_index;
     ActorRecord *actor;
-    ItemMenuDisplayBlock display;
+    StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
@@ -98,7 +98,7 @@ void run_actor_command_input(CachedLinkedActorPanel *panel);
 void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel);
 s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count);
 void initialize_actor_command_background(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
-                                                ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+                                                StorageDisplayBlock *display, ItemMenuDisplayPosition *position);
 void *create_actor_command_description(s32 action, ActorRecord *actor);
 void populate_actor_command_descriptions(CachedLinkedActorPanel *panel, ActorRecord *actor);
 s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, ActorRecord *actor);
@@ -109,7 +109,6 @@ void clear_actor_command_parts(CachedLinkedActorPanel *panel);
 void restart_actor_command_panel(CachedLinkedActorPanel *panel);
 
 const char *get_actor_command_hint(s32 action, ActorRecord *actor);
-s16 resolve_alternate_spell_id(s32 tile_index);
 extern const char *const cached_actor_direct_attack_hint;
 extern const char *const cached_actor_current_direction_move_hint;
 extern const char *const cached_actor_stay_hint;

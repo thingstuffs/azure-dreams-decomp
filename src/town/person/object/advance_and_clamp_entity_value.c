@@ -10,7 +10,7 @@
 void advance_and_clamp_entity_value(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 limit;
 
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     limit = get_clamped_transform_coordinate(motion);
     if (limit < motion->z.w.i) {
         limit = get_clamped_transform_coordinate(motion);

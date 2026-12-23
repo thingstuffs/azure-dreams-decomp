@@ -15,7 +15,7 @@ s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
         rv = -1;
         return rv;
     }
-    if (flags & 0x20) {
+    if (flags & TILE_HAS_OBJECT) {
         for (i = 0; i < 0x20; i++) {
             if (floor_objects[i].kind != 0 && dungeon_floor_object_positions[i].x == x &&
                 dungeon_floor_object_positions[i].y == y) {
@@ -24,7 +24,7 @@ s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
                     delta = -delta;
                 }
                 if (delta < 0x40) {
-                    rv = (s16)i;
+                    rv = i;
                     return rv;
                 }
             }

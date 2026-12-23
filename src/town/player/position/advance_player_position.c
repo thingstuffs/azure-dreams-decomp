@@ -14,7 +14,7 @@
 void advance_player_position(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 limit;
 
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     limit = query_capped_surface_height(motion, &position_query_scratch);
     if (limit < motion->z.w.i) {
         set_height_and_slope_velocity((motion), limit, &position_query_scratch);

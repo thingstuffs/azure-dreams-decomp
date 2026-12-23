@@ -20,9 +20,9 @@ void update_radial_effect(RadialEffectState *effect) {
 
     position_table = &reference_tile_object;
     if (resolve_record_orientation_or_fallback(position_table->source, position_table, &position_offset, 0) != 0) {
-        effect->center.x = ((u16)view_reference_entity.x.w.i) + position_offset.vx;
-        effect->center.y = ((u16)view_reference_entity.y.w.i) + position_offset.vy;
-        effect->center.z = ((u16)view_reference_entity.z.w.i) + position_offset.vz + 0x20;
+        effect->center.x = view_reference_entity.x.w.i + position_offset.vx;
+        effect->center.y = view_reference_entity.y.w.i + position_offset.vy;
+        effect->center.z = view_reference_entity.z.w.i + position_offset.vz + 0x20;
     }
 
     switch (effect->state) {
@@ -53,7 +53,7 @@ void update_radial_effect(RadialEffectState *effect) {
 
                 object->position->velocity_z.v = -0x40000;
                 object_inner->scale_x = object_inner->scale_y = 0x600;
-                object_inner->tpage_abr = 0x20;
+                object_inner->tpage_abr = BLEND_ADD;
                 object_inner->frame_entry = object_template;
                 object_inner->flags = object_inner->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 object_inner->source = object_template->source;
@@ -62,24 +62,24 @@ void update_radial_effect(RadialEffectState *effect) {
                 object_inner->color.word = effect->color;
                 spiral->center = effect->center;
                 object->position->z.w.i = effect->center.z;
-                spiral->angle = (spawn_index << 9) + ((s16)effect->timer * 0x28);
-                spiral->radius.v = 0x180000 - ((0x3C - (s16)effect->timer) << 0xD);
+                spiral->angle = (spawn_index << 9) + (effect->timer * 0x28);
+                spiral->radius.v = 0x180000 - ((0x3C - effect->timer) << 0xD);
                 spiral->radius_speed.w.i = 6;
-                spiral->radius_accel = ((s16)effect->timer - 0x3C) << 0xC;
+                spiral->radius_accel = (effect->timer - 0x3C) << 0xC;
             }
             spawn_index -= 1;
         }
     }
 
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             effect->timer = 8;
             effect->state = 0xFF;
         }
         return;
     case 0xFF:
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
             NODE_MARK_REMOVE(effect);
         }

@@ -50,8 +50,7 @@ typedef struct SevenEntryMenuBackdropBody {
     /* 0x1E8 */ MenuDisplayBlock template_block;
     /* 0x1F8 */ StorageVector template_vector;
     /* 0x204 */ StorageVector display_position;
-    /* 0x210 */ u8 template_anchor[0x0C];
-    /* 0x21C */ void *display_node_chain;
+    /* 0x210 */ MenuDisplayNode display; /* its next field heads the chain of the seven entries */
     /* 0x220 */ AnimatedPanelLink *node_pointers[7];
     /* 0x23C */ AnimatedPanelLink nodes[7];
     /* 0x2AC */ MenuDisplayBlock blocks[7];
@@ -82,9 +81,8 @@ s32 call_menu_state_callback(MenuSelectionBody *obj);
 struct ObjectNodeHeader *create_animated_selection_menu(s32 initial_id);
 
 /* create_animated_selection_menu_owner.c */
-struct ObjectNodeHeader *create_animated_selection_menu_owner(struct ObjectNodeHeader *actor, s32 initial_id);
 /* Registered code-address alias of create_animated_selection_menu_owner. */
-struct ObjectNodeHeader *D_8004F5F4(struct ObjectNodeHeader *actor, s32 initial_id);
+struct ObjectNodeHeader *create_animated_selection_menu_owner(struct ObjectNodeHeader *actor, s32 initial_id);
 
 /* create_menu_backdrop.c */
 struct ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);

@@ -34,6 +34,7 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "engine/cd_commands.h"
 
 struct Entity;
 
@@ -97,7 +98,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         next_state = player->actor.action_phase + 2;
         break;
     case FAMILIAR_CHANGE_MESSAGE:
-        if (!(actor->target->flags1C & 0x800000)) {
+        if (!(actor->target->flags1C & ACTOR_SHRINK_DONE)) {
             return;
         }
         message_text = get_unused_text_buffer();
@@ -136,7 +137,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             loaded_entity_sprite_resource = begin_sprite_resource_load((*selected_item)->subtype, &sprite_resource_completion_flag);
             load_monster_code_module((*selected_item)->subtype, load_id, 0);
             entity_resource_read_complete = 0;
-            Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
+            Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
         }
         player->actor.action_phase++;
         return;
@@ -156,13 +157,13 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             map_familiar_spawn_variant_code(*selected_item);
             new_object = load_monster_code_module((*selected_item)->subtype, create_id, 1)(1,
                 actor->target_tile_x, actor->target_tile_y,
-                (s16) (actor->ground_height - 0x20));
+                actor->ground_height - 0x20);
             if (new_object != NULL) {
                 familiar_slot = &player->actor.tail.player.familiars[familiar_deployment_slots];
                 *familiar_slot = new_object;
                 familiar_record_slots[(*selected_item)->flags & 0x1F] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
-                object_scale->scale_x = object_scale->scale_y = 0x800;
+                object_scale->scale_x = object_scale->scale_y = ONE / 2;
                 object_position = NODE_HEADER(new_object)->position;
                 object_position->x.w.i = position->x.w.i;
                 object_position->y.w.i = position->y.w.i;
@@ -201,7 +202,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         break;
     case FAMILIAR_CHANGE_HOLD:
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer > 0) {
+        if (player->actor.action_timer > 0) {
             return;
         }
         sprite->frameTable = familiar_save_frames;
@@ -215,7 +216,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_callback.player_handler = handle_player_input;
         process_unflagged_linked_entries_alt(actor->next_actor_header);
         process_unflagged_linked_entries(actor->next_actor_header);
-        g_dungeon_status.flags |= 0x812;
+        g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         sprite->flags &= ~SPRITE_UPLOAD_ALWAYS;
     /* fallthrough */
     case FAMILIAR_CHANGE_STEP:

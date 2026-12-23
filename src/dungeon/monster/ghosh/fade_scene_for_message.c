@@ -23,13 +23,13 @@ void *get_unused_text_buffer(); /* K&R: this retail call passes three ignored ar
 void fade_scene_for_message(GhoshFadeMessageBody *effect) {
     s32 state;
     s32 state_arg;
-    u16 frames;
+    s16 frames;
     GameWork *fade_colors;
     void *result;
     void *first_result;
     u8 cur;
 
-    state = ((s16)effect->state);
+    state = (s16)effect->state;
     state_arg = effect->state;
     fade_colors = &g_game_work;
 
@@ -57,7 +57,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect) {
 
     case 1:
         frames = effect->timer++;
-        if ((s16)frames < 0x3C) {
+        if (frames < 0x3C) {
             return;
         }
         effect->timer = 0;

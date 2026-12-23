@@ -33,7 +33,7 @@ void update_ground_countdown_unless_busy(TownPlayerRecord *player, ObjectPositio
     }
 
     player->timer--;
-    if ((s16)player->timer < 0) {
+    if (player->timer < 0) {
         install_actor_interaction_handler(player, position, sprite);
     }
 }

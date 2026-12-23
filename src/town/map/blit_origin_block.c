@@ -6,7 +6,7 @@ void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst) {
     s16 col;
     s16 row;
     u16 height;
-    u16 width;
+    s16 width;
     u16 y_offset;
     u16 offset_or_pixel;
 
@@ -20,7 +20,7 @@ void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst) {
     row = 0;
     while ((row << 0x10) < (height << 0x10)) {
         col = 0;
-        while (col < (s16) width) {
+        while (col < width) {
             offset_or_pixel = *src;
             if (offset_or_pixel != 0) {
                 dst[((row + (s16) dst_y) << 7) + col + (s16) dst_x] = offset_or_pixel;

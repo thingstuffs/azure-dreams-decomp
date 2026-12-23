@@ -31,7 +31,7 @@ void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s
                     (first_key = first->experience,
                      second_key = second->experience,
                      (first_key == second_key))) {
-                    choose_first = ((s16)g_dungeon_status.turn_counter) & 1;
+                    choose_first = g_dungeon_status.turn_counter & 1;
                 } else {
                     choose_first = second_key < first_key;
                 }

@@ -25,7 +25,6 @@ void initialize_actor_primary_handler(TownObjectRecord *actor, ObjectPosition *u
 
 void initialize_reaction_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern s32 D_800834A8;
 
 struct ObjectPosition;
 struct SpriteFrameState;

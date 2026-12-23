@@ -34,10 +34,10 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
         register_node(object, project_sprite_chain);
         render = object->sprite;
         render->animation_resource = sprite->animation_resource;
-        render->scale_x = render->scale_y = 0x800;
-        render->color.word = 0x00808080;
+        render->scale_x = render->scale_y = ONE / 2;
+        render->color.word = COLOR_NEUTRAL;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render->tpage_abr |= 0x20;
+        render->tpage_abr |= BLEND_ADD;
         select_sprite_entry(render, 0x47, 0);
         transform = object->position;
         motion_data = NODE_BODY(object);

@@ -19,7 +19,7 @@ s32 deduct_cost_if_affordable(void) {
     context = town_scene_root;
     costProvider = context->services;
     getCost = costProvider->get_item_buy_money;
-    requiredAmount = (u32) getCost(&square_scene_service_050_record);
+    requiredAmount = getCost(&square_scene_sale_item);
 
     updatedContext = town_scene_root;
     balanceOwner = updatedContext->town_state;

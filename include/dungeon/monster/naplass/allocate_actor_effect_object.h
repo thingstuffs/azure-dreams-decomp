@@ -22,9 +22,5 @@ struct ObjectNodeHeader;
 
 
 extern s32 generate_random_value(void);
-struct ActorRecord;
-struct ObjectPosition;
-struct SpriteFrameState;
-void D_80170A3C(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void * allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value);
+void * allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

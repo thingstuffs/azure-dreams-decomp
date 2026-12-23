@@ -1,6 +1,8 @@
 #include "common.h"
 #include "engine/entity.h"
 #include "shared/entity.h"
+#include "shared/actor_property_flags.h"
+#include "shared/item_ids.h"
 
 
 /* Copy record fields, merge flags, update the tagged group, and refresh the destination. */
@@ -21,7 +23,7 @@ void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record)
     dst_record->level = src_record->level;
     dst_record->ai_mode = src_record->ai_mode;
     dst_record->species = src_record->species;
-    dst_record->flags14 = (dst_record->flags14 | src_record->flags14) & 0xFFEFFFFF;
+    dst_record->flags14 = (dst_record->flags14 | src_record->flags14) & ~ACTOR_MOTION_HELD;
     dst_record->experience = src_record->experience;
     dst_record->flags1C = (dst_record->flags1C | src_record->flags1C) & 0xEFF6FEFF;
     dst_record->attack_power = src_record->attack_power;
@@ -43,7 +45,7 @@ void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record)
     if (dst_record->carried_item.kind == 0) {
         __builtin_memcpy(&dst_record->carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
     }
-    if (src_record->carried_item.kind == 0xF) {
+    if (src_record->carried_item.kind == ITEM_KIND_SWORD) {
         __builtin_memcpy(&dst_record->carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
         if (src_record->weapon != 0) {
             dst_record->weapon = &dst_record->carried_item;

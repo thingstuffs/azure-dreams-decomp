@@ -3,7 +3,6 @@
 #define TOWN_MENU_H
 struct SpriteFrameState;
 struct TownObjectRecord;
-struct Rec_D_80100B70;
 
 #include "common.h"
 struct DoorTransitionEffect;
@@ -20,6 +19,7 @@ s32 load_menu_display_resource(struct ShopWindow *, s32);
 
 /* Functions and data declared for other files. */
 struct ObjectPosition;
+struct IntVector3;
 s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
 
 void initialize_sprite_defaults(struct TownObjectRecord *body, SpriteFrameState *sprite, s32 mesh_index);
@@ -34,6 +34,7 @@ void arrange_ten_objects_in_menu_columns(ItemMenuPart **objects);
 void update_paged_menu_record(AlternateStorageOwner *menu);
 
 struct ObjectPosition;
+struct IntVector3;
 struct CollisionBounds;
 s32 test_three_axis_box_overlap(struct CollisionBounds *box, struct ObjectPosition *position);
 
@@ -56,11 +57,11 @@ struct ObjectNodeHeader;
 void initialize_menu_overlay_objects(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
 void initialize_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_3);
-u8 is_catalog_entry_available(s32 index);
+u8 is_catalog_entry_available(u8 index);
 void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-s32 store_target_record_value_and_kind(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
+s32 store_target_record_value_and_subtype(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unused1, s32 unused2, SpriteFrameState *sprite);
+void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *position, struct IntVector3 *origin, SpriteFrameState *sprite);
 void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect);
 void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg);
 void initialize_catalog_entry_packets(void);
@@ -83,4 +84,3 @@ void spawn_randomized_motion_burst(ObjectPosition *origin);
 void start_effect_when_bookshelf_fell(struct TownObjectRecord *object);
 
 #endif
-void D_80126704(struct CatalogDisplay *);

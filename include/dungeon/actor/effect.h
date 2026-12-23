@@ -35,8 +35,8 @@ typedef struct OwnerLinkedPulseBody {
     s16 height_offset;
     u8 pad_8C[4];
     UFixed1616 start_z;
-    u16 brightness;
-    u16 scale_ticks;
+    s16 brightness;
+    s16 scale_ticks;
     u16 action_flags;
     u8 phase;
     u8 pad_9B[2];
@@ -95,7 +95,7 @@ typedef struct OffsetSpritePulseBody {
     void *source_body;
     u8 pad_08[0x5C];
     s16 phase;
-    u16 ticks_left;
+    s16 ticks_left;
     u16 frame;
     s16 brightness;
 } OffsetSpritePulseBody;
@@ -119,11 +119,12 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
 
 void unmark_selected_item(void *selection);
 /* Functions and data declared for other files. */
-s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, DungeonItemEntry *object_data);
+s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, void *sprite_source, DungeonItemEntry *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
+s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);
 #include "dungeon/actor/effect/create_item_render_object_api.h"
-s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z);
+s32 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z);
 
 s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
 
@@ -170,10 +171,10 @@ typedef struct BouncingItemBody {
     u8 pad_00[0x98];
     s32 item_descriptor;
     u8 pad_9C[4];
-    u16 state;
+    s16 state;
     u16 pad_a2;
-    u16 counter;
-    u16 remaining;
+    s16 counter;
+    s16 remaining;
 } BouncingItemBody;
 
 void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual);

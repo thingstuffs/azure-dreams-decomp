@@ -75,7 +75,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion
     sprite->frame_entry = score_sprite_handler_address;
     sprite->source = score_sprite_initial_value[0];
     sprite->frame_index = 0;
-    sprite->frame_ticks = func_80071494() & 3;
+    sprite->frame_ticks = rand_80071494() & 3;
     sprite->flags &= ~SPRITE_HIDDEN;
 
     value = st->kind;
@@ -94,7 +94,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion
 
 /* fallthrough */
 case 2:
-    func_8003EA54(sprite);
+    advance_sprite_animation_and_textures_8003EA54(sprite);
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
@@ -105,8 +105,8 @@ case 2:
     }
 
     motion->z.v = -0x400000;
-    motion->velocity_z.v = ((func_80071494() & 0xff) << 11) - 0x180000;
-    st->timer = (func_80071494() & 0xf) + 30;
+    motion->velocity_z.v = ((rand_80071494() & 0xff) << 11) - 0x180000;
+    st->timer = (rand_80071494() & 0xf) + 30;
     st->state = 3;
     return;
 
@@ -114,7 +114,7 @@ case 2:
     {
         s32 floor;
         s32 z;
-        func_8003EA54(sprite);
+        advance_sprite_animation_and_textures_8003EA54(sprite);
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += 0x30000;
         z = motion->z.v;
@@ -123,7 +123,7 @@ case 2:
             motion->z.v = floor;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 1;
         }
-        if (func_80240810(score_bounce_update_address, motion, score_bounce_motion_data, &town_motion_state)) {
+        if (offset_boxes_overlap_80240810(score_sprite_bounds, motion, devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 choice;
             product = st->kind;
@@ -148,7 +148,7 @@ case 2:
     }
 
     case 4:
-        if (func_80240810(score_bounce_update_address, motion, score_bounce_motion_data, &town_motion_state)) {
+        if (offset_boxes_overlap_80240810(score_sprite_bounds, motion, devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 choice;
             product = st->kind;
@@ -175,7 +175,7 @@ case 2:
             step_result = sprite->flags & ~SPRITE_HIDDEN;
         }
         sprite->flags = step_result;
-        if (func_80240810(score_bounce_update_address, motion, score_bounce_motion_data, &town_motion_state)) {
+        if (offset_boxes_overlap_80240810(score_sprite_bounds, motion, devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 choice;
             product = st->kind;
@@ -195,7 +195,7 @@ case 2:
     }
 
     case 6:
-        func_8023FB18(&st->work[0]);
+        unlink_scene_list_node_8023FB18(&st->work[0]);
         node_flags = &NODE_HEADER(st)->flags;
         *node_flags |= 0x8000;
         scene_object_flags |= 0x8000;

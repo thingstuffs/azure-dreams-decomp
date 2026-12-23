@@ -9,8 +9,8 @@
 #include "town/player/state.h"
 #include "shared/town_root.h"
 
-extern char D_8001C8AF[];
-extern char D_8001C8DC[];
+extern char bar_selector_12_pad11_message[];
+extern char bar_selector_12_pad12_message[];
 
 /* Select dialogue from event state and update flags for the selected interaction. */
 char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id)
@@ -34,10 +34,10 @@ char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_
     case 0:
         if (get_script_flag_mask(F_sbs32_pad14) == 0) {
             if (get_script_flag_mask(F_sbs32_pad11) != 0) {
-                return D_8001C8AF;
+                return bar_selector_12_pad11_message;
             }
             if (get_script_flag_mask(F_sbs32_pad12) != 0) {
-                return D_8001C8DC;
+                return bar_selector_12_pad12_message;
             }
             return event_string_fallback;
         }

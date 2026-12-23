@@ -14,7 +14,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     s32 has_match;
     u32 first_id;
     u32 second_id;
-    s32 slot;
+    u8 slot;
     s32 record_id;
     u8 pair_id;
     s32 slot_index;
@@ -36,9 +36,9 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         pair_id = records[entry_id].partner_building_id;
         if (pair_id == 0)
             return 0;
-        for (slot = 0; (u8)slot < 0x21; slot++) {
-            if (GAME_STATE->building_slots[(u8)slot][0] == pair_id &&
-                GAME_STATE->building_slots[(u8)slot][1] != entry_id) return 1;
+        for (slot = 0; slot < 0x21; slot++) {
+            if (GAME_STATE->building_slots[slot][0] == pair_id &&
+                GAME_STATE->building_slots[slot][1] != entry_id) return 1;
         }
         return 0;
     }
@@ -59,10 +59,9 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     {
         s32 excluded_id = 0;
         slot = 0;
-        /* BYTES: index from the save page before adding the building slot offset. */
         record_id = key & 0xFF;
         do {
-            slot_index = slot & 0xFF;
+            slot_index = slot;
             first_id = GAME_STATE->building_slots[slot_index][0];
             if (first_id == record_id)
                 return 0;
@@ -77,7 +76,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
                     has_match = 1;
             }
             slot++;
-        } while ((u8)slot < 0x21);
+        } while (slot < 0x21);
         return has_match;
     }
     case 2:

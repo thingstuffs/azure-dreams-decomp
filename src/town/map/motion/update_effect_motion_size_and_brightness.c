@@ -3,7 +3,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/position_views.h"
 #include "slus.h"
 #include "town/map/motion.h"
@@ -22,11 +21,11 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         size = sprite->scale_y + 0x80;
         sprite->scale_x = sprite->scale_y = size;
         sprite->color.word += 0x80808;
-        position->x.w.i = (u16) position->x.w.i + ((s32) (body->target_x - position->x.w.i) >> 2);
-        position->y.w.i = (u16) position->y.w.i + ((s32) (body->target_y - position->y.w.i) >> 2);
-        position->z.w.i = (u16) position->z.w.i + ((s32) (body->target_z - position->z.w.i) >> 2);
+        position->x.w.i += (body->target_x - position->x.w.i) >> 2;
+        position->y.w.i += (body->target_y - position->y.w.i) >> 2;
+        position->z.w.i += (body->target_z - position->z.w.i) >> 2;
         grow_end_state = 0xFF;
-        if (!((s16) body->ticks_left > 0)) {
+        if (!(body->ticks_left > 0)) {
             body->phase = grow_end_state;
         }
         return;

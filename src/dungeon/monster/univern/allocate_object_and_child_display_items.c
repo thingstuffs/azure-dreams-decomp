@@ -11,146 +11,90 @@
 #include "dungeon/actor.h"
 #include "slus/data.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/monster/univern.h"
 
 /* Creates a Univern actor and its linked directional display, then initializes status and tile placement. */
-void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
+void *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    ObjectNodeHeader *root;
-    ObjectPosition *copy;
-    s32 outer_index;
-    s32 saved_kind;
-    s32 height_or_entry;
-    s16 saved_part_y;
-    u16 tile_x;
-    ActorRecord *object;
-    ActorRecord *stable_object;
-    s32 kind_copy;
-    SpriteFrameState *part;
-    ObjectNodeHeader *allocated;
-    s32 allocation_size;
-    ObjectNodeHeader **list_head;
+    ObjectNodeHeader *node;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
+    ActorRecord *actor;
+    ActorRecord *body;
+    s32 child_index;
+    s32 entry_index;
 
-    saved_kind = kind;
-    object = 0;
-    allocation_size = 0x112;
-    tile_x = part_x;
-    list_head = &scene_object_list_anchor.next;
-    height_or_entry = copy_value;
-    saved_part_y = part_y;
-    allocated = allocate_list_node(allocation_size, list_head);
-    kind_copy = saved_kind;
-    root = allocated;
-    if (allocated != 0) {
-        ObjectNodeHeader *init_root;
-        void *setup;
-        void *part_callback;
-        s32 object_flags;
-        s32 secondary_flags;
+    actor = NULL;
+    node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    if (node != NULL) {
+        actor = NODE_BODY(node);
+        node->update_callback = update_univern_motion_and_facing;
+        actor->species = MONSTER_UNIVERN;
+        register_node(node, project_sprite_chain);
 
-        object = NODE_BODY(allocated);
-        init_root = allocated;
-        setup = project_sprite_chain;
-        init_root->update_callback = D_8016ABB8;
-        object->species = MONSTER_UNIVERN;
-        register_node(init_root, setup);
+        position = node->position;
+        position->z.w.i = spawn_height;
+        body = actor;
+        sprite = node->sprite;
+        sprite->frameTable = univern_slot_f_direction_frames;
+        sprite->tile_x = tile_x;
+        sprite->tile_y = tile_y;
 
-        part_callback = univern_slot_f_direction_frames;
-        copy = root->position;
-        copy->z.w.i = height_or_entry;
-        stable_object = object;
-        part = root->sprite;
-        part->frameTable = part_callback;
-        part->tile_x = tile_x;
-        part->tile_y = saved_part_y;
-
-        if ((saved_kind & 3) == 1) {
-            object_flags = object->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            secondary_flags = object->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            object->flags14 = object_flags;
-            object->flags1C = secondary_flags;
-        } else if ((saved_kind & 3) >= 2) {
-            object_flags = object->flags14 | ACTOR_CLASS_ENABLED;
-            secondary_flags = object->flags1C | ACTOR_PLAYER_SIDE;
-            object->flags14 = object_flags;
-            object->flags1C = secondary_flags;
-        } else {
-            object_flags = saved_kind & ~3;
-            if ((s16)object_flags == 0) {
-                if ((object->flags14 & ACTOR_RESIST_SLEEP) == 0) {
-                    if (generate_random_value() & 1) {
-                        object->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(object, STATUS_SLEEP,
-                            (generate_random_value() & 0x3F) | 0x20);
-                        part->frameTable = univern_slot_f_sleep_direction_frames;
-                    }
+        if ((flags & 3) == 1) {
+            actor->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
+            actor->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+        } else if ((flags & 3) >= 2) {
+            actor->flags14 |= ACTOR_CLASS_ENABLED;
+            actor->flags1C |= ACTOR_PLAYER_SIDE;
+        } else if ((flags & ~3) == 0) {
+            if (!(actor->flags14 & ACTOR_RESIST_SLEEP)) {
+                if (generate_random_value() & 1) {
+                    actor->flags1C |= ACTOR_ASLEEP;
+                    set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    sprite->frameTable = univern_slot_f_sleep_direction_frames;
                 }
             }
         }
 
-        initialize_actor_sprite_and_animation(root, copy, part, (s16)kind_copy);
+        initialize_actor_sprite_and_animation(node, position, sprite, flags);
 
-        outer_index = 0;
-        stable_object->action_id = ACTOR_STATE_NONE;
-        stable_object->route_room = -1;
-        stable_object->action_callback.handler = D_8016B3A8;
-        object->flags1C |= ACTOR_HOVERING;
-        stable_object->height_offset.parts.high = -48;
-        stable_object->tail.scratch.univern.bob_frame = 0;
-        stable_object->action_count = 1;
-        stable_object->action_state_flags |= 0x4000;
+        child_index = 0;
+        body->action_id = ACTOR_STATE_NONE;
+        body->route_room = -1;
+        body->action_callback.handler = dispatch_univern_actions;
+        actor->flags1C |= ACTOR_HOVERING;
+        body->height_offset.parts.high = -48;
+        body->tail.scratch.univern.bob_frame = 0;
+        body->action_count = 1;
+        body->action_state_flags |= 0x4000;
 
         do {
+            ObjectNodeHeader *child = allocate_list_node(0x112, &scene_object_list_anchor.next);
 
-            allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            stable_object->action_data.child_nodes[outer_index] = allocated;
-            if (allocated != 0) {
-                s32 item_index;
-                s32 more_items;
+            body->action_data.child_nodes[child_index] = child;
+            if (child != NULL) {
+                BlockSpriteBody *block = NODE_BODY(child);
 
-                saved_kind = (s32)NODE_BODY(allocated);
-                ((BlockSpriteBody *)saved_kind)->entry_count = 1;
-                item_index = 0;
-                do {
-                    BlockSpriteBody *block;
-                    SpriteFrameState *item;
-                    void **frame_slot;
-                    s32 direction_index;
-                    struct SpriteBundle **part_value;
-                    ObjectNodeHeader *outer_child;
+                block->entry_count = 1;
+                for (entry_index = 0; entry_index < block->entry_count; entry_index++) {
+                    SpriteFrameState *entry = &block->entries[entry_index];
+                    struct SpriteBundle **bundle;
 
-                    block = (BlockSpriteBody *)saved_kind;
-                    item = &block->entries[item_index];
                     block->flags |= 0x8000;
-                    part_value = part->animation_resource;
-                    item->tpage_abr = 0x20;
-                    item->color.word = 0x00808080;
-                    item->animation_resource = part_value;
-                    outer_child = stable_object->action_data.child_nodes[outer_index];
-                    height_or_entry = 0;
-                    outer_child->update_callback = child_object_update_address;
-                    frame_slot = &item->frameTable;
-                    *frame_slot = univern_slot_f_direction_frames + 0x50;
-                    direction_index = ((view_facing_angle_alias +
-                        object->facing + 0x100) >> 9) & 7;
-                    select_sprite_entry(item,
-                        (univern_slot_f_direction_frames + 0x50)[direction_index], height_or_entry);
-                    item_index++;
+                    bundle = sprite->animation_resource;
+                    entry->tpage_abr = BLEND_ADD;
+                    entry->color.word = COLOR_NEUTRAL;
+                    entry->animation_resource = bundle;
+                    body->action_data.child_nodes[child_index]->update_callback = child_object_update_address;
+                    entry->frameTable = univern_slot_f_direction_frames + 0x50;
+                    select_sprite_entry(entry, (univern_slot_f_direction_frames + 0x50)[VIEW_DIRECTION(actor->facing)], 0);
                     block->source_id = 1;
-                    set_animation_child_source(part, child_texture_entries, 1);
-                    more_items = item_index < block->entry_count;
-                    block->owner_flags = &root->flags;
-                } while (more_items);
+                    set_animation_child_source(sprite, draw_sprite_effect_quads, 1);
+                    block->owner_flags = &node->flags;
+                }
             }
-
-            outer_index++;
-            if (outer_index >= stable_object->action_count) {
-                break;
-            }
-        } while (1);
-
-        try_move_actor_to_valid_position(stable_object, copy, part, object);
-
+        } while (++child_index < body->action_count);
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
-
-    return object;
+    return actor;
 }

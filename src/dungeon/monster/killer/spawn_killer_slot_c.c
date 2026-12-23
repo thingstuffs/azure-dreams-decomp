@@ -28,63 +28,50 @@ typedef struct ActorSprite ActorSprite;
 /* Allocates and initializes a dungeon object with flags and placement parameters. */
 /* Creates Killer with default frames at killer_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) {
-    ActorRecord *object_state;
-    void *body;
-    ObjectNodeHeader *object;
-    u16 saved_value;
-    ObjectPosition *base_data;
-    s8 saved_y;
-    s8 saved_x;
-    s32 mode_or_flags;
-    s32 config_value;
-    SpriteFrameState *placement;
-    ActorRecord *extended_state;
+void *spawn_killer_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+{
+    ObjectNodeHeader *node;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
+    ActorRecord *actor;
+    ActorRecord *body;
 
-    saved_x = pos_x;
-    saved_value = init_value;
-    saved_y = pos_y;
-    pos_y = 0;
-    object_state = (void *)pos_y;
-    pos_x = 0x112;
-    object = allocate_list_node(pos_x, &scene_object_list_anchor.next);
-    if (object != NULL) {
-        body = object + 1;
-        object_state = body;
-        object->update_callback = &update_killer_motion_and_facing_slot_c;
-        object_state->species = MONSTER_KILLER;
-        register_node(object, project_sprite_chain);
-        base_data = object->position;
-        base_data->z.w.i = saved_value;
-        placement = object->sprite;
-        mode_or_flags = init_flags & 3;
-        placement->tile_y = saved_y;
-        extended_state = body;
-        placement->frameTable = killer_slot_c_direction_frames;
-        placement->tile_x = saved_x;
-        if (mode_or_flags == 1) {
-            object_state->flags14 = (s32) (object_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
-            object_state->flags1C = (object_state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
-        } else if (mode_or_flags >= 2) {
-            object_state->flags14 |= ACTOR_CLASS_ENABLED;
-            object_state->flags1C |= ACTOR_PLAYER_SIDE;
-        } else {
-            config_value = init_flags & ~3;
-            if ((s16)config_value == 0) {
-                if (!(object_state->flags14 & ACTOR_RESIST_SLEEP)) {
-                    if (generate_random_value() & 1) {
-                        object_state->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(object_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                        placement->frameTable = killer_slot_c_sleep_direction_frames;
-                    }
+    actor = NULL;
+    node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    if (node != NULL) {
+        actor = NODE_BODY(node);
+        node->update_callback = update_killer_motion_and_facing_slot_c;
+        actor->species = MONSTER_KILLER;
+        register_node(node, project_sprite_chain);
+        position = node->position;
+        position->z.w.i = spawn_height;
+        sprite = node->sprite;
+        sprite->tile_y = tile_y;
+        body = actor;
+        sprite->frameTable = killer_slot_c_direction_frames;
+        sprite->tile_x = tile_x;
+
+        if ((flags & 3) == 1) {
+            actor->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
+            actor->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+        } else if ((flags & 3) >= 2) {
+            actor->flags14 |= ACTOR_CLASS_ENABLED;
+            actor->flags1C |= ACTOR_PLAYER_SIDE;
+        } else if ((flags & ~3) == 0) {
+            if (!(actor->flags14 & ACTOR_RESIST_SLEEP)) {
+                if (generate_random_value() & 1) {
+                    actor->flags1C |= ACTOR_ASLEEP;
+                    set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    sprite->frameTable = killer_slot_c_sleep_direction_frames;
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, base_data, placement, (s16)(s32) init_flags);
-        extended_state->action_id = ACTOR_STATE_NONE;
-        extended_state->route_room = -1;
-        extended_state->action_callback.handler = update_the_entity_action_facing_direction_animation_dungeon_state;
-        try_move_actor_to_valid_position(extended_state, base_data, placement, object_state);
+
+        initialize_actor_sprite_and_animation(node, position, sprite, flags);
+        body->action_id = ACTOR_STATE_NONE;
+        body->route_room = -1;
+        body->action_callback.handler = update_the_entity_action_facing_direction_animation_dungeon_state;
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
-    return object_state;
+    return actor;
 }

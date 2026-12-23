@@ -24,7 +24,7 @@ ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin,
         draw_textured_ellipse(&shared_effect_ellipse_parameters, &init_data.rect, 1, 0);
 
         part = object->position;
-        object->update_callback = D_800243C4;
+        object->update_callback = advance_linked_segment_flash;
         part->x.w.i = origin->x.w.i;
         part->y.w.i = origin->y.w.i;
         part->z.w.i = origin->z.w.i;

@@ -2,6 +2,7 @@
 #define INCLUDE_TOWN_SCENE_ENTRY_FLAG_QUERIES_H
 
 #include "common.h"
+#include "town/devkit/runtime_callback_owner_data.h"
 
 struct TownObjectSet;
 
@@ -24,11 +25,11 @@ extern u8 grandpa_variant_45_pad03_clear_response[];
 extern char bar_casino_build_response_text[];
 extern char bar_state_flags_selector_18_message[];
 extern char bar_status_flags_selector_18_message[];
-extern u8 D_00000DC4[];
-extern u8 D_00000F48[];
+extern DevSlot D_00000DC4[][2];
+extern DevSlot D_00000F48[][2];
 extern u8 carpenter_action_flag_response[];
 extern u8 town_map_selfi_kenka_override_response[];
-extern u8 D_80700714[];
+extern u16 devkit_scene_flag_pairs[][2];
 struct InputRecord;
 
 extern u8 grandpa_house_required_entry_flags[];

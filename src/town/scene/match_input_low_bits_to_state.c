@@ -11,5 +11,5 @@ s32 match_input_low_bits_to_state(TownInput *input)
     s32 value = input->value;
 
     value &= 0x3F;
-    return state->town_progress[0].value == value;
+    return state->town_progress[0].progress.value == value;
 }

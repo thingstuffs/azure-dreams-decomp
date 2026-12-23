@@ -2,7 +2,6 @@
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.h"
 
@@ -16,7 +15,7 @@ void fade_countdown_color(HikewneCountdownBody *effect, ObjectPosition *unused_p
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     advance_sprite_animation_and_textures(sprite);
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

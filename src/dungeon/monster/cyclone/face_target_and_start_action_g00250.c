@@ -4,6 +4,8 @@
 #include "dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/player/object/action_state.h"
 
 #include "shared/dungeon_status.h"
@@ -17,11 +19,11 @@ void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, S
     SpriteFrameState *target;
     u8 *direction_frames;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2008)) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))) {
         if (try_claim_dungeon_action_slot(actor) == 0) {
             actor_base = NODE_HEADER(actor);
-            apply_camera_offset_and_select_target(actor_base, position, 8, 0x300);
+            apply_camera_offset_and_select_target(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             if (try_claim_dungeon_action_slot(actor) == 0) {
                 target = NODE_HEADER(actor->target)->sprite;
                 actor->facing = get_rounded_facing_and_rounding_flag(
@@ -31,7 +33,7 @@ void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, S
                     target->tile_y,
                     &distance);
                 direction_frames = cyclone_frame_set_2;
-                body->action_id = 0x17;
+                body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
                 body->action_phase = 0;
                 body->action_callback.handler = 0;
                 sprite->frameTable = direction_frames;
@@ -41,8 +43,8 @@ void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, S
                     0);
                 advance_status_timers(actor);
                 actor->pending_turn_updates--;
-                body->action_state_flags |= 8;
-                select_nearby_target_and_initialize_slot(actor_base, position, 8, 0x300);
+                body->action_state_flags |= ACTION_NO_GRAVITY;
+                select_nearby_target_and_initialize_slot(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
         }
     }
@@ -63,13 +65,13 @@ s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     s16 floor_height;
     ActorRecord *target;
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
     attempt = 0;
-    direction = (actor->facing >> 9) & 7;
+    direction = FACING_DIRECTION(actor->facing);
     step_offset = direction << 1;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
@@ -91,12 +93,12 @@ s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
         }
 
         floor_y = dir_step_y;
-        floor_x = (((try_x + *x_step) << 6) + 0x20) & 0xFFE0;
+        floor_x = (((try_x + *x_step) << 6) + TILE_SIZE / 2) & 0xFFE0;
         y_step = (s16 *)(step_offset + (u8 *)floor_y); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-        floor_y = (((try_y + *y_step) << 6) + 0x20) & 0xFFE0;
+        floor_y = (((try_y + *y_step) << 6) + TILE_SIZE / 2) & 0xFFE0;
         floor_height = sample_terrain_surface_height(floor_x, floor_y,
-                              actor->ground_height - 0x20);
-        if (floor_height >= 0x201) {
+                              actor->ground_height - HEIGHT_STEP);
+        if (floor_height > TERRAIN_NO_FLOOR) {
             body->tail.scratch.cyclone.offset--;
             return 3;
         }
@@ -124,24 +126,24 @@ s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
     }
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & 8)) {
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    body->action_id = 0x17;
+    body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
     sprite->frameTable = cyclone_frame_set_2;
     select_sprite_entry(sprite,
                   cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)],
@@ -155,12 +157,12 @@ s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
 void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *frame_table;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         void *actor_base = NODE_HEADER(actor);
-        apply_camera_offset_and_select_target(actor_base, position, 8, 0x300);
+        apply_camera_offset_and_select_target(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
-            body->action_id = 0x17;
+            body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
             body->action_callback.handler = 0;
             body->action_phase = 0;
             frame_table = &dungeon_resource_buffer[D_801764A0_OFF];
@@ -168,43 +170,43 @@ void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *p
             select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
         }
     }
 }
 
 /* Clear the actor flag and, when allowed, start a directional animation and update its action state. */
 void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
-            body->action_id = 0x18;
+            body->action_id = CYCLONE_STATE_APPETITE_BLOCKED;
             body->action_callback.handler = 0;
             body->action_phase = 0;
             animation->frameTable = cyclone_frame_set_2;
             select_sprite_entry(animation, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
         }
     }
 }
 
 /* Attempt an actor action and initialize its state and directional animation on success. */
 void attempt_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
-            body->action_id = 0x19;
+            body->action_id = CYCLONE_STATE_APPETITE_MISSED;
             body->action_callback.handler = 0;
             body->action_phase = 0;
             sprite->frameTable = cyclone_frame_set_2;
             select_sprite_entry(sprite, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
         }
     }
 }

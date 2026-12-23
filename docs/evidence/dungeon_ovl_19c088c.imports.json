@@ -32,17 +32,6 @@
       "map": "native_bank_native_ovl_19c088c_map",
       "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json"
     },
-    "D_80024C50": {
-      "symbol": "D_80024C50",
-      "kind": "data",
-      "vma": 2147634256,
-      "foff": 27006032,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_19c088c_map",
-      "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json"
-    },
     "D_80026180": {
       "symbol": "D_80026180",
       "kind": "data",
@@ -146,15 +135,6 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json",
       "declaration": "src/dungeon/effect/particle/propagate_target_flags_effect.c"
-    },
-    "D_80082E94": {
-      "symbol": "D_80082E94",
-      "kind": "runtime_data",
-      "vma": 2148019860,
-      "view_bytes": 2,
-      "owner": "resident_runtime:slus",
-      "declaration": "src/dungeon/effect/particle/create_display_spawner_effect.c",
-      "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json"
     },
     "D_80083160": {
       "symbol": "D_80083160",

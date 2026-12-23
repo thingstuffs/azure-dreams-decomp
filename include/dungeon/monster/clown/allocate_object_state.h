@@ -11,11 +11,8 @@
 struct ObjectNodeHeader;
 
 void clown_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void D_8014D014(struct ActorRecord *body, struct ObjectPosition *position,
-                struct SpriteFrameState *sprite, struct ActorRecord *actor);
 extern u8 clown_slot_a_direction_frames[];
 extern u8 clown_slot_a_sleep_direction_frames[];
 
@@ -24,5 +21,5 @@ extern s32 generate_random_value(void);
 
 /* Allocates an object and initializes its state, placement, and callbacks. */
 
-void *allocate_object_state_and_callbacks(s16 init_flags, s16 grid_x, s16 grid_y, s16 type_id);
+void *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

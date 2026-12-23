@@ -8,10 +8,10 @@
  * Builds selected-slot details for a nonzero cached card header, or the memory-task text for an
  * empty header.
  */
-void select_memory_task_exit(CardDevSlotDetails *owner) {
-    if (card_slot_header_cache[owner->selected_slot].marker) {
-        card_build_selected_slot_details(owner);
+void select_memory_task_exit(CardDevSlotDetails *panel) {
+    if (card_slot_header_cache[panel->selected_slot].marker) {
+        card_build_selected_slot_details(panel);
     } else {
-        build_memory_task_text(owner);
+        build_memory_task_text(panel);
     }
 }

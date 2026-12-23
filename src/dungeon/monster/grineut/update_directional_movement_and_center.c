@@ -6,10 +6,10 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -20,7 +20,7 @@ void update_directional_movement_and_center(ActorRecord *body, ObjectPosition *m
     s16 timer;
     s32 tracked_entity;
 
-    direction = (entity->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(entity->movement_facing);
     switch (body->action_phase) {
     case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
@@ -100,27 +100,27 @@ void update_directional_movement_and_center(ActorRecord *body, ObjectPosition *m
             s32 offset_y;
 
             tile_x = sprite->tile_x << 6;
-            offset_x = motion->x.w.i - 0x20;
+            offset_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
             tile_y = sprite->tile_y << 6;
-            offset_y = motion->y.w.i - 0x20;
+            offset_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((tile_y - offset_y) << 15) / body->action_timer;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
-        motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
+        motion->x.v = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
+        motion->y.v = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
+        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = grineut_slot_d_action_callback;
         break;

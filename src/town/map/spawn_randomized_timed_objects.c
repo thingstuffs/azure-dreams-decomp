@@ -45,17 +45,17 @@ void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
                 random_value = rand();
                 coord_term = town->view.camera_position.camera_position_x;
                 random_coord = coord_term + random_value % 1024 - 512;
-                coords->tail_x = random_coord;
+                coords->tail.vx = random_coord;
                 coords->motion.fixed.x.w.i = random_coord;
                 coord_term = rand()
                 % spawner->span_y;
                 base_coord = spawner->base_y;
                 fixed_coord = -0x180;
-                coords->tail_z = fixed_coord;
+                coords->tail.vz = fixed_coord;
                 coords->motion.fixed.z.w.i = fixed_coord;
                 count_bits = base_coord;
                 count_bits += coord_term;
-                coords->tail_y = count_bits;
+                coords->tail.vy = count_bits;
                 coords->motion.fixed.y.w.i = count_bits;
             }
             spawn_count -= 1;

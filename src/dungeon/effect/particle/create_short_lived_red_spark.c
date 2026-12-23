@@ -9,11 +9,6 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 
-
-   /* ((S_80166204_4 *)arg0)->unk_08 in create_short_lived_red_spark */
-
-extern void D_80165A0C();
-
 /* Creates an offset effect with randomized motion and initializes its display properties. */
 void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z,
     s32 velocity_z) {
@@ -25,7 +20,7 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        effect->update_callback = &D_80165A0C;
+        effect->update_callback = tick_linear_effect_with_double_refresh;
         effect->position->x.w.i =
             (source->position->x.w.i + offset_x);
         effect->position->y.w.i =

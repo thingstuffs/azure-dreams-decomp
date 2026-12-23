@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/state_updates.h"

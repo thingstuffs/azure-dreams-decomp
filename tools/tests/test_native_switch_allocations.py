@@ -55,6 +55,7 @@ class Segment:
  @property
  def size(self):return self.end-self.start
 
+@unittest.skipUnless((ROOT/"toolchain/compilers/gcc-2.7.2-cdk/gcc").is_file(), "toolchain/ (made by tools/setup.sh) is not here")
 class PromotedParameter(unittest.TestCase):
  def test_public_word_prototype_and_c89_short_definition_are_compatible(self):
   gcc=ROOT/'toolchain/compilers/gcc-2.7.2-cdk'
@@ -97,6 +98,7 @@ class Projection(unittest.TestCase):
    self.assertEqual(receipts[0]['projected_rows'],[a['id'] for a in G.all_members(m)])
    self.assertEqual([(s.start,s.end) for s in segs if s.kind=='raw'],[(0x1034,0x2000)])
    self.assertEqual([s.bytes_path.read_bytes() for s in segs if s.module_key],[b'T'*52,b'C'*300,b'N'*64])
+ @unittest.skipUnless((ROOT/"baserom/slus_006.14").is_file(), "baserom/slus_006.14 (made by tools/setup.sh) is not here")
  def test_partial_function_rejected(self):
   with patch.object(G,'load_modules',return_value=[manifest()]),self.assertRaisesRegex(ValueError,'partial'):G.project_segments([Segment(0x2004,0x212C,'c',0x80017004,match=True)],ROOT/'work','dungeon_test',ROOT)
 

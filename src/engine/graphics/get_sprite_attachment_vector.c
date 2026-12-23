@@ -26,7 +26,7 @@ SpriteAttachmentEntry *get_sprite_attachment_vector(SpriteAttachmentEntry *table
     } else if (sprite->flags & SPRITE_ANIM_DONE) {
         entry = table;
         out_vec->vx = out_vec->vy = 0;
-        out_vec->vz = (s16)-0x40;
+        out_vec->vz = -0x40;
     }
     return entry;
 }

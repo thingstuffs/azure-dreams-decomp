@@ -62,7 +62,7 @@ void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;

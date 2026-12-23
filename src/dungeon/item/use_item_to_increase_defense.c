@@ -31,7 +31,7 @@ s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *update_v
         return 0;
     }
 
-    if ((u32)entity <= 0x9FFFFFFF) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, update_value, update_mode);
         if (feed_actor_restore_mp(
                 entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {

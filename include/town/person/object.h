@@ -10,7 +10,6 @@ struct TownObjectRecord;
 #include "shared/vector.h"
 
 struct TownObjectRecord;
-struct S_800C3960_0;
 struct SpriteFrameState;
 
 /* advance_and_clamp_entity_value.c */
@@ -80,8 +79,8 @@ void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused
 /* Install the generic person handlers, store the four per-person data tables
  * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
  * object_index_slots[slot]. */
-void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, s32 **animation_tables, PersonDescriptor *descriptor);
-void register_object_slot_with_tables(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, s32 **animation_tables, PersonDescriptor *descriptor);
+void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
+void register_object_slot_with_tables(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
 
 /* reset_heading_and_update_object.c */
 void reset_heading_and_update_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -152,7 +151,7 @@ s32 is_default_object_data(TownObjectRecord *object);
 void process_checked_transform_object(TownObjectRecord *object, s32 check_value_1, s32 check_value_2, s32 check_value_3);
 
 /* process_transform_object_on_zero.c */
-void process_transform_object_on_zero(void *object, s32 value, s32 options, s32 mode);
+void process_transform_object_on_zero(struct TownObjectRecord *object, s32 value, s32 options, s32 mode);
 
 /* reset_matching_transform_object.c */
 void reset_matching_transform_object(TownObjectRecord *object);
@@ -206,7 +205,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
 void update_transform_object_on_request(TownObjectRecord *object, s32 request_data, s32 request_param, s32 check_param);
 
 /* Functions and data declared for other files. */
-void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprite, s32 *entries);
+void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprite, void **entries);
 
 void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -214,17 +213,17 @@ void unregister_and_update_object(TownObjectRecord *object, ObjectPosition *posi
 
 void start_person_scale_animation(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-extern s32 countdown_expiry_entry_group[];
+extern void *countdown_expiry_entry_group[];
 
 void run_record_countdown_expiry(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void initialize_countdown_expiry_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-extern s32 effect_spawn_countdown_entries[];
+extern void *effect_spawn_countdown_entries[];
 
 void start_effect_spawn_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-extern s32 entity_countdown_entries[];
+extern void *entity_countdown_entries[];
 
 void advance_counter_and_start_entity_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 

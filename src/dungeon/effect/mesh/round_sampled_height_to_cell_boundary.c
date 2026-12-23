@@ -5,6 +5,8 @@
 
 #include "dungeon/level/terrain_surface_height_g00351.h"
 #include "dungeon/effect/mesh.h"
+#include "sdk/libgte.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Rounds the sampled or fallback height up to a 64-unit boundary relative to the cell height. */
@@ -26,7 +28,7 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
     height = sample_terrain_surface_height(view->camera_position.camera_position_x,
         view->camera_position.camera_position_y,
         view->camera_position.camera_position_z - 0x20);
-    if (height < 0x201) {
+    if (height <= TERRAIN_NO_FLOOR) {
         biased_height = height + 0x3F;
     } else {
         height = primary_actor_record->ground_height;

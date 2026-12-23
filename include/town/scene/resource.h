@@ -35,8 +35,5 @@ typedef struct GymTimerBody {
 
 void increment_counter_and_load_resource(GymTimerBody *body);
 extern u8 gym_timer_format[];
-struct ObjectPosition;
-struct SpriteFrameState;
-void D_8052B2A4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

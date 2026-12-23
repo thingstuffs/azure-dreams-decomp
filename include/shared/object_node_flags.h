@@ -8,6 +8,7 @@
 #define NODE_KEEP_STORAGE 0x80 /* on removal the node is not put back on the free list */
 #define NODE_EVICTABLE 0x200 /* may be removed when a new node finds no room */
 #define NODE_SKIP_DRAW 0x800 /* the draw callback is not run */
+/* 0x2000 has two meanings, on two kinds of node: tasks of scenes and menus, and actors on a dungeon floor. */
 #define NODE_TASK_DONE 0x2000 /* scene and menu tasks: a linked task tells its parent that it finished */
 #define NODE_EFFECT_STRUCK 0x2000 /* dungeon actor node: already hit by the running area effect */
 

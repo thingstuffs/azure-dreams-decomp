@@ -9,6 +9,7 @@ struct ObjectNodeHeader;
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/level.h"
 #include "shared/actor_action_flags.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -22,7 +23,7 @@ void finish_multi_form_actor_sequence(void)
     object = NODE_BODY(beldo_actor_nodes);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    GAME_STATE->log.head.flags &= 0xFFF6;
+    GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     func_8016ECFC();
     for (i = 0; i < 2; i++) {

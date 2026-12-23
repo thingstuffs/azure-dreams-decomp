@@ -8,7 +8,7 @@
  * expand_fade_effect_and_expire, which tracks the source, expands, and fades. */
 typedef struct BeldoExpandingFadeBody {
     u8 pad_00[0x96];
-    u16 ticks_left;
+    s16 ticks_left;
     u8 pad_98[0x10];
     s16 duration;
     u8 pad_AA[2];
@@ -22,8 +22,6 @@ struct SpriteFrameState;
 void create_beldo_expanding_fade(struct ActorRecord *unused_body, struct ObjectPosition *source_transform,
                                  struct SpriteFrameState *sprite_template, struct ActorRecord *actor);
 
-void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect, struct ObjectPosition *position,
-                                   struct SpriteFrameState *sprite);
-void D_80170D44(BeldoExpandingFadeBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

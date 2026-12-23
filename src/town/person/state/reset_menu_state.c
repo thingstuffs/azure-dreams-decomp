@@ -15,7 +15,7 @@ void reset_menu_state(TownObjectRecord *menu, ObjectPosition *position, SpriteFr
         object_index_slots[menu->slot].motion_id = 0;
         menu->state_handlers = town_actor_response_state_handlers;
         menu->indexed_handlers = town_actor_response_indexed_handlers;
-        menu->animation_tables.as_pv = town_actor_response_animation_tables;
+        menu->animation_tables.lists = town_actor_response_animation_tables;
         menu->descriptor = &town_actor_response_descriptor;
         menu->bounds_index = 0;
         apply_object_setup_and_update(menu, position, sprite);

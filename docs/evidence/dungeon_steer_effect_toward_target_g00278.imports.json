@@ -19,7 +19,6 @@
   ],
   "view_bytes_method": {
     "D_800814A0": "word_default",
-    "D_80170ED8": "retail_string",
     "D_801712C4": "retail_string"
   },
   "address_only_anchors": {}

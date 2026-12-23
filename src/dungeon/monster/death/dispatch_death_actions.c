@@ -24,6 +24,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 
@@ -37,7 +38,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
     s8 room_id;
     u16 action_state;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_entity_path_state(body, position, sprite, actor);
         return;
@@ -70,7 +71,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         void *current_anim;
         u8 *anim_table;
         s32 motion_value_3;
@@ -99,7 +100,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         actor->flags1C |= ACTOR_HOVERING;
 
         if (actor->hp_delta != 0) {
@@ -145,7 +146,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                 if (check_entity_relation(actor,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -168,7 +169,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
 
         case TURN_ACTION_ATTACK - 1:
         case TURN_ACTION_SPECIAL - 1:
-            if ((s16)try_death_attack(body, position, sprite, actor) != 0) {
+            if (try_death_attack(body, position, sprite, actor) != 0) {
                 return;
             }
             begin_death_attack(body, position, sprite, actor);
@@ -217,7 +218,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(
@@ -232,7 +233,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

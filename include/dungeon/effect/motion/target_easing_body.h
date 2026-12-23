@@ -21,7 +21,7 @@ typedef struct TargetEasingEffectBody {
     /* 0x38 */ s32 vel_y;
     /* 0x3C */ s32 vel_z;
     /* 0x40 */ u8 pad_40[0x8];
-    /* 0x48 */ u16 ticks_left;
+    /* 0x48 */ s16 ticks_left;
 } TargetEasingEffectBody;
 
 /* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent

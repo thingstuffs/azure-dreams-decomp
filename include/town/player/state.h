@@ -106,7 +106,7 @@ void run_action_with_flag_fallback(struct TownPlayerRecord *player, ObjectPositi
 
 
 
-extern s32 town_item_menu_bag_full_message;
+extern u8 town_item_menu_bag_full_message[];
 
 void update_state_limits(ObjectPosition *position);
 

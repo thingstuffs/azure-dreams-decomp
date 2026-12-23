@@ -24,8 +24,8 @@ s16 evaluate_summed_vector_minus_base(IntVector3 *position,
     result = find_smallest_surface_x_at(&query_position.position);
 
     /* Preserve the sentinel when no surface intersects the sample. */
-    if (result == (s16)0x7FFF) {
-        return (u16)0x7FFF;
+    if (result == 0x7FFF) {
+        return 0x7FFF;
     }
 
     /* Convert the fixed-point displacement to whole units toward zero. */

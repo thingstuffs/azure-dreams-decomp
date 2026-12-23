@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/town_object.h"
 #include "town/scene/collection.h"
 #include "town/scene/animation.h"
 #include "shared/object_node.h"
@@ -18,7 +19,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
     s32 *target_y;
     ObjectNodeHeader *obj;
     SpriteFrameState *part;
-    FallingTimedSceneObject *actor;
+    TownObjectRecord *actor;
     FallingSceneLabel *label;
     FallingScenePanel *panel;
 
@@ -43,21 +44,21 @@ void run_menu_entry_animation(FallingSceneController *self) {
                 if (self->state == 0) {
                     self->count--;
                 }
-                obj = func_800374FC(0x136, &scene_object_factory_data);
+                obj = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
                 if (obj != 0) {
                     obj->update_callback = animate_falling_timed_object;
-                    func_8003BC18(obj, score_sprite_draw_callback_address);
+                    register_node_8003BC18(obj, score_sprite_draw_callback_address);
                     part = obj->sprite;
                     actor = NODE_BODY(obj);
                     obj->position->x.v = 0x03200000;
                     obj->position->y.v = 0x02E00000;
-                    obj->position->z.v = (s32)0xFFFC0000;
-                    actor->phase = self->phase;
-                    actor->owner = self;
-                    part->scale_x = part->scale_y = 0x1000;
+                    obj->position->z.v = 0xFFFC0000;
+                    actor->tail.falling.path = self->phase;
+                    actor->tail.falling.owner = self;
+                    part->scale_x = part->scale_y = ONE;
                     part->depth_bias = -0x100;
-                    func_80034A1C(part, falling_timed_object_spawn_frames, 0);
-                    part->color.word = 0x00808080;
+                    select_record_entry_and_value_80034A1C(part, falling_timed_object_spawn_frames, 0);
+                    part->color.word = COLOR_NEUTRAL;
                 }
                 self->flags |= 1;
             }
@@ -74,11 +75,11 @@ void run_menu_entry_animation(FallingSceneController *self) {
             break;
         }
                         /* fall through */
-        obj = func_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = D_8052BC34;
-            func_8003BC18(obj, menu_entry_draw_callback_address);
+            register_node_8003BC18(obj, menu_entry_draw_callback_address);
             label->x = 0x7C;
             label->y = 0x78;
             label->clut = 0x7C80;
@@ -86,11 +87,11 @@ void run_menu_entry_animation(FallingSceneController *self) {
             label->text = result_data;
             label->ticks = 0x96;
         }
-        obj = func_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
-            func_8003BC18(obj, menu_cursor_object_template);
+            register_node_8003BC18(obj, menu_cursor_object_template);
             panel->x = 0x74;
             panel->y = 0x74;
             panel->width = 0x58;
@@ -104,11 +105,11 @@ void run_menu_entry_animation(FallingSceneController *self) {
         break;
 
     case 2:
-        obj = func_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = D_8052BC34;
-            func_8003BC18(obj, menu_entry_draw_callback_address);
+            register_node_8003BC18(obj, menu_entry_draw_callback_address);
             label->x = 0x80;
             label->y = 0x78;
             label->clut = 0x7C80;
@@ -116,11 +117,11 @@ void run_menu_entry_animation(FallingSceneController *self) {
             label->color = 0x00808080;
             label->ticks = 0x96;
         }
-        obj = func_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
-            func_8003BC18(obj, menu_cursor_object_template);
+            register_node_8003BC18(obj, menu_cursor_object_template);
             panel->x = 0x78;
             panel->y = 0x74;
             panel->width = 0x50;
@@ -149,11 +150,11 @@ void run_menu_entry_animation(FallingSceneController *self) {
         }
         if (GAME_STATE->best_score_339C < self->value) {
             GAME_STATE->best_score_339C = self->value;
-            func_80050BFC(0x553);
+            set_resident_bit_80050BFC(0x553);
         } else {
-            func_80050BD8(0x553);
+            clear_resident_bit_80050BD8(0x553);
         }
-        func_8003F75C(1);
+        clear_alternate_texture_regions_8003F75C(1);
         {
             u16 *flags = &NODE_HEADER(self)->flags;
             *flags |= 0x8000;

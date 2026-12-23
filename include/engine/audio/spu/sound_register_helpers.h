@@ -5,9 +5,8 @@
 #include "common.h"
 #include "engine/audio/spu.h"
 
-typedef volatile u16 SoundRegister16;
-
-extern u16 *spu_registers;
+/* The sound registers, indexed by halfword. */
+extern volatile u16 *spu_registers;
 #include "slus/data.h"
 #include "engine/audio/spu/sound_range_records.h"
 

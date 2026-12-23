@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 
 
@@ -10,18 +9,19 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 /* Dispatches the actor's action state and updates its activity flags. */
-s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action)
+s16 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action)
 {
     ActorRecord *base = actor;
     s16 action_state;
     s32 result;
 
     if (base->tail.scratch.ghosh.relink_enabled != 0) {
-        action_state = relink_entity_and_clear_high_flag(position, sprite, base, 3, 6,
+        action_state = relink_entity_and_clear_high_flag(position, sprite, base, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
                               &base->route_room);
-        if ((s16)action_state < 0) {
+        if (action_state < 0) {
             return 0;
         }
         if ((s16)force_action != 0) {
@@ -44,7 +44,7 @@ s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, Sp
         return 0;
 
     case TURN_CHOICE_ACT:
-        base->movement_queue_state &= 0x7F;
+        base->movement_queue_state &= PATH_LENGTH_MASK;
         if (has_pending_dungeon_activity(base) != 0) {
             result = 0;
             base->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -53,9 +53,9 @@ s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, Sp
                         /* fall through */
 
     default:
-        base->movement_queue_state &= 0x7F;
+        base->movement_queue_state &= PATH_LENGTH_MASK;
         result = 1;
-        if (!(g_dungeon_status.flags & 8)) {
+        if (!(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
             return result;
         }
         result = 0;

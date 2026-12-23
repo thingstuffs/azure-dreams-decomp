@@ -11,7 +11,6 @@ struct SpriteFrameState;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
@@ -47,7 +46,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
         }
 
         body->tail.scratch.cyclone.timer--;
-        if ((s16)body->tail.scratch.cyclone.timer < 0) {
+        if (body->tail.scratch.cyclone.timer < 0) {
             motion->velocity_x.v =
                 motion->velocity_y.v =
                     motion->velocity_z.v = 0;
@@ -79,14 +78,14 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
 
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->tail.scratch.cyclone.timer--;
-        if ((s16)body->tail.scratch.cyclone.timer < 0) {
+        if (body->tail.scratch.cyclone.timer < 0) {
             motion->velocity_x.v =
                 motion->velocity_y.v =
                     motion->velocity_z.v = 0;
         }
 
         body->action_timer++;
-        if (((s16)body->action_timer == 5) || (animation->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 5) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             play_sound_if_enabled(0x808);
         }
@@ -94,7 +93,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
     /* fallthrough */
     case ACTOR_STAGED_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            spend_actor_mp(actor, 0x100);
+            spend_actor_mp(actor, MP_POINTS(1));
             set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
             motion->velocity_x.v =
                 motion->velocity_y.v =

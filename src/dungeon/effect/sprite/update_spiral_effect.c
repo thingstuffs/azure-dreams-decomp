@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "slus.h"
@@ -25,7 +24,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     motion->y.v += velocity_y;
     motion->z.v += velocity_z;
 
-    switch ((s16)effect->stage) {
+    switch (effect->stage) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {

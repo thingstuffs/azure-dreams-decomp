@@ -23,8 +23,8 @@ struct ObjectNodeHeader *create_town_prop_graphic_object(const s32 *position, vo
         object_pos->x.v = position[0];
         object_pos->y.v = position[1];
         object_pos->z.v = position[2];
-        render_data->color.word = 0x808080;
-        render_data->scale_x = render_data->scale_y = 0x1000;
+        render_data->color.word = COLOR_NEUTRAL;
+        render_data->scale_x = render_data->scale_y = ONE;
         select_record_entry_and_value(render_data, frames, 0);
     }
     return object;

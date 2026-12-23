@@ -32,7 +32,7 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     do {
         slot = allocate_list_node(0x212, &node->next);
         if (slot != 0) {
-            init_shaded_line_effect(slot, (s16)slot_index);
+            init_shaded_line_effect(slot, slot_index);
             body->children[slot_index] = slot;
         }
         slot_index++;

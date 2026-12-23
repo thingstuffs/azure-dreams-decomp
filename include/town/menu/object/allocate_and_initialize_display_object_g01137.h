@@ -16,11 +16,7 @@ struct TownObjectRecord;
 #include "town/menu/window.h"
 struct ObjectNodeHeader;
 
-extern void D_800A2180(DoorDisplayBody *, ObjectPosition *, struct LitMeshSprite *);
-extern void D_800A21EC(DoorDisplayBody *, ObjectPosition *, struct LitMeshSprite *);
 #include "engine/graphics/lit_mesh_callback_data.h"
-extern s32 D_800A2338;
-extern s32 D_800A23D0;
 
 /* Shared import declarations; data casts preserve each measured view. */
 

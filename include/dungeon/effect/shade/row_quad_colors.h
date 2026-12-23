@@ -10,7 +10,7 @@ extern RotatingQuadVertex particle_quad_vertices[];
 extern RotatingQuadVertex D_80026648[];
 
 /* Packed color words shared by the shaded quad producer and renderer. */
-extern u32 row_quad_top_color;
-extern u32 row_quad_bottom_color;
+extern SpriteColor row_quad_top_color;
+extern SpriteColor row_quad_bottom_color;
 
 #endif

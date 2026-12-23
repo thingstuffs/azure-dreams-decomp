@@ -6,7 +6,7 @@
 /* Pulunpa overlay direction frame table at 0x80176360. */
 extern u8 pulunpa_frame_set_3[];
 
-extern u8 D_80176328[];
+extern u8 pulunpa_alternate_move_direction_frames[];
 extern u8 pulunpa_reset_direction_frames[];
 extern u8 pulunpa_hurt_direction_frames[];
 #endif

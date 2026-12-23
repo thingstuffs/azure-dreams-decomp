@@ -57,7 +57,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
 

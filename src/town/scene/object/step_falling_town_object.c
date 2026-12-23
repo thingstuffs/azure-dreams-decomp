@@ -15,16 +15,8 @@
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
 void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
-    SceneWordTriple values;
-    s32 *valuep;
+    SceneWordTriple values = falling_object_kind_values;
     s32 object_value;
-    s32 next_timer;
-    s32 timer3;
-    s32 timer4;
-    s32 call_result;
-
-    values = falling_object_kind_values;
-    valuep = values.word;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -32,9 +24,9 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
 
     obj->machine->win_flags |= 2;
 
-    switch ((s16)obj->state) {
+    switch (obj->state) {
     case 0:
-        func_8003EA54(part);
+        advance_sprite_animation_and_textures_8003EA54(part);
         motion->velocity_z.v += 0x40000;
         obj->mode_record[0x15] = 0;
         if (motion->z.v < 0) {
@@ -42,20 +34,19 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         }
         motion->z.v = 0;
         obj->timer = 15;
-        motion->velocity_x.v = ((func_80071494() % 448) - 128) << 12;
-        motion->velocity_y.v = ((func_80071494() % 160) + 64) << 12;
+        motion->velocity_x.v = ((rand_80071494() % 448) - 128) << 12;
+        motion->velocity_y.v = ((rand_80071494() % 160) + 64) << 12;
         motion->velocity_z.v = -0x100000;
         obj->state++;
         return;
     case 1:
-        func_8003EA54(part);
+        advance_sprite_animation_and_textures_8003EA54(part);
         motion->velocity_z.v += 0x40000;
-        next_timer = obj->timer - 1;
-        obj->timer = next_timer;
+        obj->timer--;
         if (motion->z.v < 0) {
             return;
         }
-        if ((s16)next_timer > 0) {
+        if (obj->timer > 0) {
             motion->z.v = 0;
             motion->velocity_z.v = -motion->velocity_z.v;
             return;
@@ -63,17 +54,17 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         motion->z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        motion->velocity_z.v = ((func_80071494() & 0xFF) << 11) + (-0x150000);
-        obj->timer = (func_80071494() & 0xF) + 30;
+        motion->velocity_z.v = ((rand_80071494() & 0xFF) << 11) - 0x150000;
+        obj->timer = (rand_80071494() & 0xF) + 30;
         obj->state++;
         return;
     case 2:
-        func_8003EA54(part);
+        advance_sprite_animation_and_textures_8003EA54(part);
         motion->velocity_z.v += 0x30000;
         obj->timer--;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
-            if (((s16)obj->timer) < 0) {
+            if (obj->timer < 0) {
                 object_value = falling_object_settled_sprite_sources[obj->place];
                 part->clut = 0;
                 part->frame_index = 0;
@@ -86,40 +77,35 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
                 motion->velocity_z.v = -motion->velocity_z.v >> 1;
             }
         }
-        call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
-        if (call_result != 0) {
-            scene_value_total = values.word[obj->place] * 1000 + scene_value_total;
-            /* BYTES: A direct state store changes the order around the scene total update. */
+        if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
+            scene_value_total += values.word[obj->place] * 1000;
+            /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
-                u16 *state_word = &obj->state;
+                s16 *state_word = &obj->state;
                 *state_word = 255;
             }
-            return;
         }
         return;
     case 3:
-        timer3 = --obj->timer;
-        if ((s16)timer3 < 0) {
+        if (--obj->timer < 0) {
             obj->timer = 31;
             obj->state++;
         }
-        call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
-        if (call_result != 0) {
-            scene_value_total = valuep[obj->place] * 1000 + scene_value_total;
-            /* BYTES: A direct state store changes the order around the scene total update. */
+        if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
+            scene_value_total += values.word[obj->place] * 1000;
+            /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
-                u16 *state_word = &obj->state;
+                s16 *state_word = &obj->state;
                 *state_word = 255;
             }
-            return;
         }
         return;
     case 4:
-        if (func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state) != 0) {
-            scene_value_total = valuep[obj->place] * 1000 + scene_value_total;
-            /* BYTES: A direct state store changes the order around the scene total update. */
+        if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
+            scene_value_total += values.word[obj->place] * 1000;
+            /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
-                u16 *state_word = &obj->state;
+                s16 *state_word = &obj->state;
                 *state_word = 255;
             }
         }
@@ -128,14 +114,13 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         } else {
             part->flags &= ~SPRITE_HIDDEN;
         }
-        timer4 = --obj->timer;
-        if ((s16)timer4 > 0) {
+        if (--obj->timer > 0) {
             return;
         }
         obj->state = 255;
         return;
     case 255:
-        func_8023FB18(obj->mode_record);
+        unlink_scene_list_node_8023FB18(obj->mode_record);
         {
             u16 *flags = &NODE_HEADER(obj)->flags;
             *flags |= 0x8000;

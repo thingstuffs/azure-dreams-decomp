@@ -1,7 +1,6 @@
-/* Registers/copies a 3-short position (x,y,z) from a nested pointer into the
- * global state table D_80083160 at offsets 0xBC/0xBE/0xC0. Sibling of
- * copy_camera_position_from_object (same D_80083160 fields):
- * a0 is a pointer to a struct whose offset 0 holds a pointer to a small
+/* Copies three shorts (x, y, z) from a nested pointer into g_game_work at offsets
+ * 0xBC, 0xBE and 0xC0, the ones copy_camera_position_from_object writes too:
+ * source is a pointer to a struct whose offset 0 holds a pointer to a small
  * struct of three shorts at offsets 0x0/0x2/0x4. */
 
 #include "shared/vec3s.h"

@@ -4,7 +4,7 @@
 #include "shared/game_state.h"
 
 /* Test an indexed bit, treating indices zero and one as constant false and true. */
-s32 test_resident_bitmap_bit(s32 bit_id) {
+s32 test_resident_bitmap_bit(s16 bit_id) {
     u32 bit_index = bit_id & 0xFFFF;
     u32 bit_value = 1;
 

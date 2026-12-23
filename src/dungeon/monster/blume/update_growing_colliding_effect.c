@@ -4,7 +4,6 @@
 #include "dungeon/monster/blume.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "slus.h"
 
 
@@ -37,10 +36,10 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         effect->velocity_z += effect->acceleration_z;
         move_height = position->z.w.i;
         if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            (u16)position->z.w.i - 4) - 0x10) < move_height) {
+            position->z.w.i - 4) - 0x10) < move_height) {
             effect->velocity_z = 0;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                (u16)position->z.w.i - 4)
+                position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
             if (effect->phase_latch == 0) {
@@ -49,19 +48,19 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             }
         }
         effect->tick_count++;
-        if (!((s16)effect->tick_count & 3)) {
+        if (!(effect->tick_count & 3)) {
             advance_sprite_animation_and_textures(sprite);
         }
         sprite->scale_x += 0x64;
-        if ((u32)((s16)sprite->scale_x & 0xFFFF) >= 0x2001U) {
-            sprite->scale_x = 0x2000;
+        if (sprite->scale_x >= 0x2001) {
+            sprite->scale_x = ONE * 2;
         }
         sprite->scale_y += 0x64;
-        if ((u32)((s16)sprite->scale_y & 0xFFFF) >= 0x2001U) {
-            sprite->scale_y = 0x2000;
+        if (sprite->scale_y >= 0x2001) {
+            sprite->scale_y = ONE * 2;
         }
         effect->ticks_left--;
-        if ((s16)effect->ticks_left <= 0) {
+        if (effect->ticks_left <= 0) {
             effect->phase_latch = 0;
             effect->phase++;
         }
@@ -79,21 +78,21 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             effect->velocity_x = effect->velocity_y = 0;
         }
         sprite->scale_x += 0xC8;
-        if ((u32)((s16)sprite->scale_x & 0xFFFF) >= 0x2001U) {
-            sprite->scale_x = 0x2000;
+        if (sprite->scale_x >= 0x2001) {
+            sprite->scale_x = ONE * 2;
         }
         sprite->scale_y += 0xC8;
-        if ((u32)((s16)sprite->scale_y & 0xFFFF) >= 0x2001U) {
-            sprite->scale_y = 0x2000;
+        if (sprite->scale_y >= 0x2001) {
+            sprite->scale_y = ONE * 2;
         }
         position->z.v += effect->velocity_z;
         effect->velocity_z += effect->acceleration_z;
         fade_height = position->z.w.i;
         if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            (u16)position->z.w.i - 4) - 0x10) < fade_height) {
+            position->z.w.i - 4) - 0x10) < fade_height) {
             effect->velocity_z = 0;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                (u16)position->z.w.i - 4)
+                position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
             if (effect->phase_latch == 0) {
@@ -101,11 +100,11 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
                 effect->ticks_left = 0;
             }
         }
-        fade_level = ((s16)effect->ticks_left << 7) / (s16)effect->tick_count;
+        fade_level = (effect->ticks_left << 7) / effect->tick_count;
         sprite->color.c.b = 0;
         sprite->color.c.r = sprite->color.c.g = fade_level;
         effect->ticks_left--;
-        if ((s16)effect->ticks_left <= 0) {
+        if (effect->ticks_left <= 0) {
             (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

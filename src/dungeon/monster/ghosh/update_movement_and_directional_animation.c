@@ -16,6 +16,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates movement, directional animation, and action completion. */
 void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition *motion,
@@ -32,37 +33,37 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
-        body->action_state_flags |= 8;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_work.height = 0;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_count;
-        body->height_offset.value = (s32) (body->height_offset.value - body->action_work.height);
+        body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             tile_x = sprite->tile_x << 6;
-            pixel_offset = motion->x.w.i - 0x20;
-            motion->velocity_x.v = ((s32) ((tile_x - pixel_offset) << 0x10) / move_ticks);
-            pixel_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = ((s32) (((sprite->tile_y << 6) - pixel_y)
-                << 0x10) / (s16) body->action_count);
-            body->action_work.height = (s32) ((0 - rsin(body->action_count * 0x199))
-                << 0xA);
+            pixel_offset = motion->x.w.i - TILE_SIZE / 2;
+            motion->velocity_x.v = ((tile_x - pixel_offset) << 0x10) / move_ticks;
+            pixel_y = motion->y.w.i - TILE_SIZE / 2;
+            motion->velocity_y.v = (((sprite->tile_y << 6) - pixel_y)
+                << 0x10) / body->action_count;
+            body->action_work.height = (0 - rsin(body->action_count * 0x199))
+                << 0xA;
         }
-        body->height_offset.value = (s32) (body->height_offset.value + body->action_work.height);
+        body->height_offset.value += body->action_work.height;
         body->action_count--;
-        if ((s16)body->action_count < 0) {
+        if (body->action_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     /* fallthrough */
     case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
@@ -88,7 +89,7 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         advance_status_timers(entity);

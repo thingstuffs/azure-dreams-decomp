@@ -1,10 +1,10 @@
 #include "dungeon/effect/motion.h"
 /* A second copy of other code. Only the symbols it refers to differ. */
-#define zu_timed_effect_scale_x_steps zu_slot_f_timed_effect_scale_x_steps
-#define zu_timed_effect_scale_y_steps zu_slot_f_timed_effect_scale_y_steps
-#define zu_object_callback D_8016E688
-#define zu_timed_effect_return_direction_frames timed_visual_slot_f_return_frames
-#define zu_timed_effect_wait_direction_frames timed_visual_slot_f_wait_frames
+#define zu_bark_scale_x_steps zu_slot_f_timed_effect_scale_x_steps
+#define zu_bark_scale_y_steps zu_slot_f_timed_effect_scale_y_steps
+#define zu_object_callback draw_linked_gradient_quads
+#define zu_bark_return_direction_frames timed_visual_slot_f_return_frames
+#define zu_bark_wait_direction_frames timed_visual_slot_f_wait_frames
 #define create_cylindrical_effect func_8016E5E0
 #include "modules/dungeon_ovl_fa7000.h"
 #include "dungeon/actor/timed_visual_slot_f.h"
@@ -21,7 +21,7 @@
 #include "engine/scene.h"
 #include "shared/actor_action_flags.h"
 
-extern u8 D_8016E688[];
+s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
 void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -61,14 +61,14 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             spawn_offset.distance[0] = spawn_offset.distance[1] = spawn_offset.distance[2] = 0;
         }
 
-        effect_object = func_8003FD64(0x201, &scene_object_list_anchor.next);
+        effect_object = allocate_list_node(0x201, &scene_object_list_anchor.next);
         if (effect_object != NULL) {
-            func_8004491C(effect_object, D_8016E688);
+            func_8004491C(effect_object, draw_linked_gradient_quads);
             effect_object->update_callback = func_8016E5E0;
-            spawned_data = (CylindricalEffectWork *)(effect_object + 1);
-            spawned_data->origin.vx = (u16)motion->x.w.i + spawn_offset.distance[0];
-            spawned_data->origin.vy = (u16)motion->y.w.i + spawn_offset.distance[1];
-            spawned_data->origin.vz = (u16)motion->z.w.i + spawn_offset.distance[2];
+            spawned_data = NODE_BODY(effect_object);
+            spawned_data->origin.vx = motion->x.w.i + spawn_offset.distance[0];
+            spawned_data->origin.vy = motion->y.w.i + spawn_offset.distance[1];
+            spawned_data->origin.vz = motion->z.w.i + spawn_offset.distance[2];
             spawned_data->shade = 0x80;
             spawned_data->timer = active_state;
         }
@@ -99,7 +99,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -113,7 +113,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            spend_actor_mp(actor, 0x800);
+            spend_actor_mp(actor, MP_POINTS(8));
             sprite->frameTable = timed_visual_slot_f_return_frames;
             select_sprite_entry(sprite,
                 timed_visual_slot_f_return_frames[VIEW_DIRECTION(actor->facing)],
@@ -122,7 +122,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             advance_status_timers(actor);
             actor->pending_turn_updates = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            body->action_callback.address = func_8016B138;
+            body->action_callback.address = update_zu_behavior;
         }
         break;
     }

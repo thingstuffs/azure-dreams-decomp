@@ -303,7 +303,8 @@
         "0x807AFB48": "0x807AFB48",
         "0x80172358": "0x80172358",
         "0x800F71A4": "0x800F71A4",
-        "0x80172DDC": "0x80172DDC"
+        "0x80172DDC": "0x80172DDC",
+        "0x800F75EC": "0x80157B1C"
       },
       "evidence": "LL3a attestation sha256:0a31488e61279217d6157d75e72c8ccde5eb5e7410736b329e425e68dd53f558; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     }

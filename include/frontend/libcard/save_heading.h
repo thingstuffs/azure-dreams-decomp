@@ -29,7 +29,5 @@ typedef struct CardHeadingDrawState {
     MenuDisplayBlock blocks[SAVE_HEADING_COUNT];
 } CardHeadingDrawState;
 
-extern MenuDisplayBlock D_8002E5D8;
-extern DisplayPositionWords D_8002E5E8;
 
 #endif

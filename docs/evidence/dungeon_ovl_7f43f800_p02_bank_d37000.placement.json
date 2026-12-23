@@ -10,17 +10,6 @@
   },
   "basis": "Computational LL5 rehearsal: complete native TU membership, existing link-list address rules and declared home storage view extents projected into the explicit destination image. Final destination storage/type/ownership review remains pending.",
   "views": {
-    "D_80171358": {
-      "symbol": "D_80171358",
-      "kind": "data",
-      "vma": 2148971352,
-      "foff": 13859672,
-      "view_bytes": 21672,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "destination_image",
-      "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02_bank_d37000.placement.json"
-    },
     "D_80174E88": {
       "symbol": "D_80174E88",
       "kind": "data",
@@ -90,17 +79,6 @@
         "declaration": "include/shared/object_node.h"
       },
       {
-        "symbol": "D_80171358",
-        "kind": "data",
-        "vma": 2148971352,
-        "foff": 13859672,
-        "view_bytes": 21672,
-        "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "map": "destination_image",
-        "evidence": "docs/evidence/dungeon_ovl_7f43f800_p02_bank_d37000.placement.json"
-      },
-      {
         "symbol": "D_80174E88",
         "kind": "data",
         "vma": 2148986504,
@@ -161,6 +139,11 @@
         "symbol": "rand",
         "kind": "function",
         "vma": 2147917560
+      },
+      {
+        "symbol": "func_80171320",
+        "kind": "function",
+        "vma": 2148971352
       },
       {
         "symbol": "func_80171760",

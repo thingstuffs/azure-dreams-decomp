@@ -5,6 +5,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/player.h"
+#include "shared/direction.h"
 
 
 /* Initializes an offset position and sends a message at action phase three. */
@@ -21,9 +22,9 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
         position->y.v = object_position->y.v;
         position->z.v = object_position->z.v;
         position->x.w.i +=
-            direction_offsets[(((u16)actor->facing >> 9) & 7) * 2] * 6;
+            direction_offsets[FACING_DIRECTION(actor->facing) * 2] * 6;
         position->y.w.i +=
-            direction_offsets[(((u16)actor->facing >> 9) & 7) * 2 + 1] * 6;
+            direction_offsets[FACING_DIRECTION(actor->facing) * 2 + 1] * 6;
     }
 
     if (action->phase == 3) {

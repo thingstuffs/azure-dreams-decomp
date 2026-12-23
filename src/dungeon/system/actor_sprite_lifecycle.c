@@ -1,3 +1,4 @@
+#include "dungeon/actor/state_ids.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 /* Actor sprite lifecycle and its file-private helper. */
@@ -24,7 +25,7 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
         return 1;
     }
 
-    return (u32)(actor->species - 46) < 2;
+    return actor->species >= 46 && actor->species <= 47;
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
@@ -64,7 +65,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
         if (action_flags & ACTOR_ACTION_PENDING) {
             if (!(action_flags & ACTOR_ACTION_AUTOMATIC)) {
                 action_type = action_flags & ACTOR_ACTION_CODE_MASK;
-                if (((u32)(action_type - 5) < 3U) || (action_type == 0xC)) {
+                if ((action_type >= 5 && action_type <= 7) || (action_type == 0xC)) {
                     entity->action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
                 }
             }
@@ -91,7 +92,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
 
     if ((entity->flags1C & ACTOR_PLAYER_SIDE) ||
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        if ((u32)(body->action_id - 0x13) >= 2U) {
+        if (body->action_id < 0x13 || body->action_id > 0x14) {
             if (entity->pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
                     if (has_pending_dungeon_activity(entity) != 0) {
@@ -100,9 +101,9 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                 } else {
                     active_entity = g_dungeon_status.active_actor;
                     if (active_entity != entity) {
-                        if ((((s32)g_dungeon_status.pending_display_owner) == 0) && (active_entity == 0) &&
+                        if ((g_dungeon_status.pending_display_owner == 0) && (active_entity == 0) &&
                             (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
-                            !(g_dungeon_status.flags & 0x2008) &&
+                            !(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) &&
                             (entity->town_monster_slot == 0xFD)) {
                             g_dungeon_status.active_actor = entity;
                         } else {
@@ -127,9 +128,9 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                     entity->flags14 = entity_flags & ~ACTOR_LEAVE_AFTER_FADE;
                     next_anim = entity_flags & ACTOR_PARTY_MEMBER;
                     if (next_anim) {
-                        next_anim = 1;
+                        next_anim = ACTOR_STATE_RECALL;
                     } else {
-                        next_anim = 2;
+                        next_anim = ACTOR_STATE_REMOVAL;
                     }
                     body->action_id = next_anim;
                     body->action_phase = 0;
@@ -141,7 +142,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                         begin_actor_fade_draw(body, position, sprite, entity);
                         return 0;
                     }
-                    body->action_id = 0;
+                    body->action_id = ACTOR_STATE_ARRIVE;
                     body->action_phase = 0;
                 }
             }

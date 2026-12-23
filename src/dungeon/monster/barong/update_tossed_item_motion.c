@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/barong.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Update motion and terrain collisions, then settle at a target or finish falling. */
@@ -70,16 +71,12 @@ settle:
             s32 offset_y;
 
             step_x = position->velocity_x.w.i << 6;
-            offset_x = position->x.w.i - 0x20;
-            position->x.w.i = (u16)position->x.w.i + (step_x
-                - offset_x) / frames_left;
+            offset_x = position->x.w.i - TILE_SIZE / 2;
+            position->x.w.i += (step_x - offset_x) / frames_left;
             step_y = position->velocity_y.w.i << 6;
-            offset_y = position->y.w.i - 0x20;
-            position->y.w.i = (u16)position->y.w.i + (step_y
-                - offset_y) / motion->settle_frames;
-            position->z.w.i = (u16)position->z.w.i +
-                ((position->velocity_z.w.i
-                    - position->z.w.i) / motion->settle_frames);
+            offset_y = position->y.w.i - TILE_SIZE / 2;
+            position->y.w.i += (step_y - offset_y) / motion->settle_frames;
+            position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->settle_frames;
         }
         if (motion->settle_frames <= 0) {
             colors.subtype = motion->item.subtype;
@@ -105,12 +102,12 @@ fall:
         sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0xC8);
         fall_cell_x = motion->cell_x;
         fall_cell_y = motion->cell_y;
-        height = (u16)position->z.w.i;
+        height = position->z.w.i;
         fall_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(fall_cell_x), tile_origin(fall_cell_y),
                            height - 0x20) - 7) < fall_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                (u16)position->z.w.i - 0x20);
+                position->z.w.i - 0x20);
             position->z.w.frac = 0;
             NODE_MARK_REMOVE(motion);
             return;
@@ -141,7 +138,7 @@ fall:
                 if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                    position->z.w.i) != 0) ||
                     sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                  position->z.w.i) >= 0x200) {
+                                  position->z.w.i) >= TERRAIN_NO_FLOOR) {
                     position->x.v -= motion->velocity_x;
                     motion->velocity_x = 0;
                     motion->acceleration_x = 0;
@@ -149,20 +146,20 @@ fall:
                     motion->velocity_y = 0;
                     motion->acceleration_y = 0;
                 } else {
-                    motion->cell_x += (u8)directions[motion->direction].x;
-                    motion->cell_y += (u8)directions[motion->direction].y;
+                    motion->cell_x += directions[motion->direction].x;
+                    motion->cell_y += directions[motion->direction].y;
                 }
                 sprite->depth_bias = 0;
             }
         }
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
-        height_2 = (u16)position->z.w.i;
+        height_2 = position->z.w.i;
         flight_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                            height_2 - 0x20) - 0x10) < flight_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                (u16)position->z.w.i - 0x20);
+                position->z.w.i - 0x20);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
@@ -170,7 +167,7 @@ fall:
             motion->velocity_x = 0;
             motion->phase++;
             if (find_valid_floor_item_position(motion->cell_x, motion->cell_y,
-                               (s16)((u16)position->z.w.i - 0x20),
+                               position->z.w.i - 0x20,
                                &position->velocity_x.w.i,
                                &position->velocity_y.w.i,
                                &position->velocity_z.w.i) == 0) {

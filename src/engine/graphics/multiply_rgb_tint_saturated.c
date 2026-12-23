@@ -19,7 +19,7 @@ void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint)
     for (channel_index = 0; channel_index < 3;) {
         s32 tinted_channel = (*color_channel * *tint_channel) >> 7;
         if (tinted_channel < 0x100) {
-            *color_channel = (u8)tinted_channel;
+            *color_channel = tinted_channel;
         } else {
             *color_channel = 0xFF;
         }

@@ -1,11 +1,6 @@
 #include "common.h"
 #include "town/devkit.h"
 
-typedef struct S_808B2E74_0 {
-    u8 pad_00[0xF40];
-    u8 *unk_F40;
-} S_808B2E74_0;   /* the state block at its constant address */
-
 /* Clears bitmap bits for three pairs of stored IDs. */
 void clear_stored_id_bits(void)
 {
@@ -15,12 +10,17 @@ void clear_stored_id_bits(void)
     for (slot = 1; slot < 4; slot++) {
         s32 first_id;
         s32 second_id;
+        s32 first_index;
+        s32 second_index;
 
         slot_offset = slot;
         slot_offset <<= 1;
-        first_id = *(s16 *)(devkit_overlay_page.target_id_bytes + slot * 2);
-        ((S_808B2E74_0 *)0xA0700000)->unk_F40[first_id / 32] &= ~(1 << (first_id % 32));
-        second_id = *(s16 *)(devkit_overlay_page.source_id_bytes + slot_offset);
-        ((S_808B2E74_0 *)0xA0700000)->unk_F40[second_id / 32] &= ~(1 << (second_id % 32));
+        first_id = devkit_overlay_page.target_ids[slot];
+        first_index = first_id / 32;
+        devkit_state_block_pointer->flag_bits[first_index] &= ~(1 << (first_id % 32));
+        /* BYTES: source_ids[slot] makes a second stepping pointer; the original adds the offset. */
+        second_id = *(s16 *)((u8 *)devkit_overlay_page.source_ids + slot_offset);
+        second_index = second_id / 32;
+        devkit_state_block_pointer->flag_bits[second_index] &= ~(1 << (second_id % 32));
     }
 }

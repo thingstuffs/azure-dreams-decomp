@@ -39,28 +39,6 @@
     }
   },
   "views": {
-    "D_80024020": {
-      "symbol": "D_80024020",
-      "kind": "data",
-      "vma": 2147631136,
-      "foff": 25946144,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_18be820_map",
-      "evidence": "docs/evidence/dungeon_ovl_7e765800.imports.json"
-    },
-    "D_80024264": {
-      "symbol": "D_80024264",
-      "kind": "data",
-      "vma": 2147631716,
-      "foff": 25946724,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_7e765800_map",
-      "evidence": "docs/evidence/dungeon_ovl_7e765800.imports.json"
-    },
     "D_80024C78": {
       "symbol": "D_80024C78",
       "kind": "data",

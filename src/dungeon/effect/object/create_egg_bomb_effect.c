@@ -9,7 +9,7 @@
 
 /* Allocates an object, copies the source coordinates, and increments the object counter. */
 void *create_egg_bomb_effect(ActorRecord *actor, s32 *init_value, s16 unused_dispatch_mode) {
-    u16 coord_z;
+    s16 coord_z;
     ObjectPosition *src_coords;
     ObjectNodeHeader *object;
     ObjectPosition *dst_coords;
@@ -27,7 +27,7 @@ void *create_egg_bomb_effect(ActorRecord *actor, s32 *init_value, s16 unused_dis
         dst_coords->y.w.i = src_coords->y.w.i;
         coord_z = src_coords->z.w.i;
         dst_coords->z.w.i = coord_z;
-        spawn_directed_and_scattered_particles((s16) dst_coords->x.w.i, (s16) dst_coords->y.w.i, (s16) coord_z);
+        spawn_directed_and_scattered_particles(dst_coords->x.w.i, dst_coords->y.w.i, coord_z);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     return object;

@@ -14,7 +14,7 @@
 void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
     s32 state;
-    s32 volume;
+    s32 mp_cost;
     u8 *facing_frames;
 
     state = body->action_phase;
@@ -42,7 +42,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
         return;
     case ACTOR_LONG_ATTACK_STRIKE:
-        if ((s16)ticks_left > 0)
+        if (ticks_left > 0)
             return;
         play_sound_if_enabled(0x809);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -52,10 +52,10 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0)
             return;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        volume = 0x100;
+        mp_cost = MP_POINTS(1);
         if (body->action_state_flags & 0x8000)
-            volume = 0x800;
-        spend_actor_mp(actor, volume);
+            mp_cost = MP_POINTS(8);
+        spend_actor_mp(actor, mp_cost);
         body->action_callback.handler = update_dungeon_actor_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

@@ -13,21 +13,6 @@
 
 struct IntVector3;
 
-
-
-typedef struct {
-    u8 pad_00[0x72];
-    s16 angle;
-} Inner;
-
-typedef struct {
-    u8 pad_00[8];
-    u16 *coords;
-    u8 pad_0C[0x14];
-    Inner inner;
-} Object;
-
-
 #include "engine/node.h"
 
 /* Functions defined in this file. */

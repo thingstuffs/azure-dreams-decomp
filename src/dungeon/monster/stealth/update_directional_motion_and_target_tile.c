@@ -4,12 +4,13 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 
 #include "dungeon/monster/stealth.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 /* Updates directional movement and returns the entity to its target tile. */
 void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
@@ -26,7 +27,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
     u8 state;
 
     state = body->action_phase;
-    direction = (entity->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(entity->movement_facing);
 
     switch (state) {
     case ACTOR_RECOIL_HIT:
@@ -89,18 +90,18 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         return_timer = body->action_timer;
         if (return_timer != 0) {
             target_x = sprite->tile_x << 6;
-            origin_x = motion->x.w.i - 0x20;
+            origin_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - origin_x) << 15) / return_timer;
             target_y = sprite->tile_y << 6;
-            origin_y = motion->y.w.i - 0x20;
+            origin_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - origin_y) << 15) /
                 body->action_timer;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -108,7 +109,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = stealth_behavior_entry;
 

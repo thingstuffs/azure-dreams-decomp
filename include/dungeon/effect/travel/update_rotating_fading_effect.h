@@ -22,8 +22,8 @@
 typedef struct TargetTravelStatusBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x2];
-    u16 direction;
-    u16 phase_ticks;
+    s16 direction;
+    s16 phase_ticks;
     s16 travel_ticks;
     s16 active_children;
     u8 pad_16[2];

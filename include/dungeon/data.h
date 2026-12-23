@@ -29,7 +29,6 @@
 
 struct CallbackEntry;
 struct DungeonParameters;
-struct S_800B50B0_Entity;
 
 
 /* Data declarations. */
@@ -50,7 +49,7 @@ extern u8 poison_cure_text[ 25 ];
 
 extern s16 bounded_runtime_counter;
 extern u8 fullwidth_period[ ];
-extern s32 item_panel_display_ids;
+extern s32 item_panel_display_ids[3];
 extern s32 saved_random_seed[ ];
 
 extern u8 *dungeon_menu_text_entries[ ];
@@ -74,7 +73,7 @@ extern s32 tile_actor_sprite_entries;
 extern u8 actor_attack_frames[ ];
 extern s16 camera_depth_target[ 5 ];
 extern u8 camera_height_tracking[ ];
-extern u16 effect_saved_position[ ];
+extern struct ObjectPosition effect_saved_position; /* a tracked position after its object is gone */
 extern u8 familiar_defeat_text[ ];
 extern u8 familiar_save_alt_frames[ ];
 extern u8 familiar_save_frames[ ];
@@ -101,7 +100,6 @@ extern SpriteSourceEntry random_motion_sprite_data_a[ ];
 extern SpriteSourceEntry random_motion_sprite_data_b[ ];
 extern SpriteSourceEntry random_motion_sprite_data_c[ ];
 
-extern M2C_UNK familiar_menu_action_data;
 extern u8 familiar_removed_during_change;
 extern u8 player_damage_frames[ ];
 extern u8 player_height_step_frames[ ];
@@ -135,7 +133,7 @@ extern u32 nyuel_image_commands;
 extern u8 nyuel_image_load_done[ ];
 extern u8 picket_frame_set_8[ ];
 extern MonsterInitialStats species_base_stats[];
-extern char stack_split_text[ ];
+extern char attack_loss_text[ ];
 extern u8 status_name_separator[ 12 ];
 extern u8 unicorn_effect_load_done[ ];
 extern u8 unicorn_image_load_done[ ];
@@ -145,7 +143,6 @@ extern u8 baloon_fall_frames[ 8 ];
 
 #include "dungeon/monster/beldo_frames.h"
 void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 child_texture_entries[ ];
 extern u8 death_frame_set_4[ 8 ];
 extern u8 death_frame_set_5[ 8 ];
 extern u8 death_frame_set_6[ 8 ];
@@ -165,13 +162,13 @@ extern u8 ashra_frame_set_2[ ];
 
 
 extern s32 beldo_old_transition_flags[ 3 ];
-extern u8 garuda_walk_text[ 16 ];
+extern u8 garuda_away_text[ 16 ];
 extern u8 golem_frame_set_2[];
 extern u8 golem_frame_set_4[ 8 ];
 #include "dungeon/monster/troll_frames.h"
 
 
-extern SpritePartCommand uboat_aura_sprite_data[];
+extern SpritePartCommand uboat_dark_spot_sprite_source[];
 
 extern u8 griffon_frame_set_9[ ];
 void griffon_slot_c_action_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -337,13 +334,12 @@ extern u8 rustproof_ability_text[];
 extern u8 sleep_proof_ability_text[];
 extern u8 special_floor_callback_modules[9];
 extern u8 spell_proof_ability_text[];
-extern char stack_split_named_text[];
-extern char stack_split_opening_text[];
-extern char stack_split_unnamed_text[];
+extern char attack_loss_named_text[];
+extern char attack_loss_opening_text[];
+extern char attack_loss_unnamed_text[];
 extern u8 strength_increased_ability_text[];
 void battnel_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 player_facing_camera_direction_frames[];
-extern u8 player_item_render_update_address[];
 void ashra_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 return_effect_sprite_source[];
 s32 actor_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -359,19 +355,19 @@ extern u8 nyuel_frame_set_8[];
 extern u8 player_facing_camera_end_direction_frames[];
 extern u8 thrown_item_barong_catch;
 extern u8 zu_action_direction_frames[];
-extern s32 beldo_active_entity_stale_bank;
+extern struct ObjectNodeHeader *beldo_active_entity_stale_bank;
 extern s16 beldo_command_ticks_stale_bank;
-extern s32 beldo_effect_scripts_stale_bank;
-extern s32 beldo_effect_stream_stale_bank;
+extern u8 *beldo_effect_scripts_stale_bank[];
+extern u8 *beldo_effect_stream_stale_bank;
 extern u8 killer_slot_f_item_use_effect_direction_frames[];
-extern u8 paired_move_fall_rise_direction_frames[];
-extern u8 paired_move_idle_direction_frames[];
-extern u8 paired_move_start_direction_frames[];
+extern u8 garuda_abduct_flight_frames_slot_f[];
+extern u8 garuda_abduct_idle_frames_slot_f[];
+extern u8 garuda_abduct_launch_frames_slot_f[];
 extern SpritePartCommand viewport_transition_sprite_source[];
 s32 zu_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 zu_roar_direction_frames[];
-extern u8 zu_timed_effect_return_direction_frames[];
-extern u8 zu_timed_effect_wait_direction_frames[];
+extern u8 zu_bark_direction_frames[];
+extern u8 zu_bark_return_direction_frames[];
+extern u8 zu_bark_wait_direction_frames[];
 
 extern ActorActionHandler gravity_motion_callbacks[];
 extern u8 zu_frame_set_3[];
@@ -384,10 +380,10 @@ extern SpritePartTexture chasing_star_first_trail_sprite_command;
 extern SpritePartTexture chasing_star_second_sparkle_sprite_commands;
 extern RECT timed_rectangle_effect_rect_init;
 extern const u8 zu_slot_f_roar_suffix_text[20];
-extern struct ActionLogEntry *beldo_reset_log_data_pointer;
+extern struct ActionLogEntry *beldo_reset_log_data_pointer[];
 extern struct ActionLogEntry view_marker_transition_log_script[];
 extern u8 monster_slot_g_module_base[];
-extern u8 mandara_wavy_strip_material[];
+extern u8 mandara_wavy_strip_texture_rect[];
 extern u8 manoeva_transform_refused_lead_text[];
 extern s32 nyuel_cd_effect_resource_offsets;
 extern void *nyuel_transition_sprite_source[];
@@ -413,10 +409,10 @@ extern ActorRecord barong_turn_probe_actor;
 extern struct ActionLogEntry *beldo_directional_log_scripts_entry_2_alias[];
 extern struct ActionLogEntry *beldo_reset_log_script_pointer;
 extern u8 dungeon_baloon_ascent_lead_message[];
-extern u8 garuda_paired_move_flight_frames[];
-extern u8 garuda_paired_move_launch_frames[];
+extern u8 garuda_abduct_flight_frames[];
+extern u8 garuda_abduct_launch_frames[];
 extern u8 glacier_hop_start_frames[];
-extern u8 golem_action_24_direction_frames[];
+extern u8 golem_charge_direction_frames[];
 extern u8 ifrit_strip_texture_rect_alias[];
 extern u8 kewne_reset_direction_frames[];
 extern u8 kewne_slot_d_reset_direction_frames[];
@@ -451,7 +447,7 @@ extern u8 troll_slot_d_form_13_attack_direction_frames[8];
 extern u8 troll_slot_d_form_14_attack_direction_frames[8];
 extern u8 troll_slot_f_form_13_attack_direction_frames[8];
 extern u8 troll_slot_f_form_14_attack_direction_frames[8];
-extern u8 viper_item_grab_return_frames[];
+extern u8 viper_egg_grab_return_frames[];
 extern u8 viper_slot_d_idle_direction_frames[];
 extern u8 viper_staged_backstep_frames[8];
 extern u8 viper_staged_leap_frames[8];

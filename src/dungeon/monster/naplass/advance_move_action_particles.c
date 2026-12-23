@@ -32,8 +32,7 @@
  * status. */
 void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = D_80173EC0;
-    s32 direction_offset;
+    void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = update_shrinking_homing_effect;
     u8 *move_slot;
     s32 phase;
     s32 is_special;
@@ -45,7 +44,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
     s32 abs_x;
     s32 abs_y;
     SpriteFrameState *record;
-    s32 counter;
+    s32 index;
     ObjectNodeHeader *particle;
     u16 source_x;
     u16 offset_x;
@@ -56,18 +55,11 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
     s32 color;
     void *effect_value;
     NaplassHomingParticleBody *particle_fields;
-    u32 heading;
-    u8 *direction_x_ptr;
     is_special = 0;
-    direction_x_ptr = dir_step_x;
-    heading = ((u16)actor->facing);
-    counter = heading >> 8;
-    direction_offset = counter & 0xE;
-    direction_x_ptr += direction_offset;
-    direction_x = *(s16 *)direction_x_ptr;
+    index = FACING_DIRECTION(actor->facing);
+    direction_x = dir_step_x[index];
+    direction_y = dir_step_y[index];
     phase = body->action_phase;
-    direction_y = dir_step_y[direction_offset >> 1];
-
     switch (phase) {
     case ACTOR_SPELL_CAST:
     {
@@ -115,7 +107,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
             }
         }
         if (*move_slot != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             special_flag = is_special;
             if (special_flag != 0) {
                 move_object = primary_actor_record;
@@ -142,9 +134,9 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                 actor->target_tile_x = abs_x;
                 actor->target_tile_y = abs_y;
             }
-            origin.vx = ((u16) position->x.w.i);
-            origin.vy = ((u16) position->y.w.i);
-            origin.vz = ((u16) position->z.w.i);
+            origin.vx = position->x.w.i;
+            origin.vy = position->y.w.i;
+            origin.vz = position->z.w.i;
             if (create_actor_spell_effect(actor, move_slot, is_special,
                               &body->action_state_flags) == 0) {
                 return;
@@ -180,7 +172,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
             (sprite->flags & SPRITE_ANIM_STEPPED)) {
             body->tail.scratch.naplass.particle_ticks = 4;
         }
-        if ((u32)(((u8)(sprite->frame_index)) - 1) < 2U &&
+        if (sprite->frame_index >= 1 && sprite->frame_index <= 2 &&
             sprite->frameTable != naplass_frame_set_1) {
             if (resolve_record_orientation_or_fallback(
                     sprite->source, sprite, &attachment.orientation, 1) == 0) {
@@ -188,9 +180,9 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
             }
             body->tail.scratch.naplass.particle_ticks--;
             if (body->tail.scratch.naplass.particle_ticks >= 0) {
-                counter = 9;
+                index = 9;
                 effect_base = &secondary_sprite;
-                for (; counter >= 0; counter--) {
+                for (; index >= 0; index--) {
                     SpriteFrameState *particle_data;
                     particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (particle != 0) {
@@ -205,7 +197,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                         particle->update_callback = particle_callback;
 
                         random_x = generate_random_value() & 0x3F;
-                        origin_x = ((u16) position->x.w.i);
+                        origin_x = (u16) position->x.w.i;
                         particle_x = attachment.distance[0];
 
                         origin_x += particle_x;
@@ -215,24 +207,24 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                         particle->position->x.w.i =
                             origin_x - 0x1F;
                         particle->position->y.w.i =
-                            ((u16) position->y.w.i) + attachment.distance[1] +
-                            ((s32)direction_y << 6) + (generate_random_value() & 0x3F) - 0x1F;
+                            position->y.w.i + attachment.distance[1] +
+                            (direction_y << 6) + (generate_random_value() & 0x3F) - 0x1F;
                         particle->position->z.v =
                             position->z.v;
-                        source_x = ((u16) position->x.w.i);
+                        source_x = position->x.w.i;
                         offset_x = attachment.distance[0];
                         particle_fields = NODE_BODY(particle);
                         particle_fields->target_x = source_x + offset_x;
-                        source_y = ((u16) position->y.w.i);
+                        source_y = position->y.w.i;
                         offset_y = attachment.distance[1];
                         color = 0x700000;
                         particle_fields->target_y = source_y + offset_y;
-                        source_z = ((u16) position->z.w.i);
+                        source_z = position->z.w.i;
                         offset_z = attachment.distance[2];
                         particle_fields->frames_left = 4;
                         particle_fields->target_z = source_z + offset_z;
                         particle_data->scale_x = particle_data->scale_y = 0x600;
-                        particle_data->tpage_abr = 0x60;
+                        particle_data->tpage_abr = BLEND_ADD_QUARTER;
                         particle_data->frame_entry = effect_base;
                         particle_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         effect_value = effect_base->source;
@@ -251,7 +243,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 3;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
         if (body->action_timer <= 0) {

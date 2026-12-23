@@ -13,7 +13,7 @@
 void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite)
 {
     SVECTOR offset;
-    SpriteFrameState *position_data;
+    SpriteFrameState *owner_sprite;
     SpriteFrameState *target_part= sprite;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
@@ -24,10 +24,10 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     s32 reverse_phase;
 
     owner = root->owner;
-    position_data = owner->sprite;
+    owner_sprite = owner->sprite;
     owner_position = owner->position;
 
-    if (!(position_data->flags & SPRITE_HIDDEN)) {
+    if (!(owner_sprite->flags & SPRITE_HIDDEN)) {
         target_part->flags &= ~SPRITE_HIDDEN;
     }
 
@@ -50,13 +50,13 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     }
 
     command = target_part->source;
-    target_part->scale_x = position_data->scale_x;
-    target_part->scale_y = position_data->scale_y;
-    target_part->flags = position_data->flags;
+    target_part->scale_x = owner_sprite->scale_x;
+    target_part->scale_y = owner_sprite->scale_y;
+    target_part->flags = owner_sprite->flags;
     command->code &= 0xFE;
 
     if (root->offset_id == 1) {
-        phase = position_data->frame_index;
+        phase = owner_sprite->frame_index;
         if (phase < 8) {
             shade_a = (phase * 14) + 0x20;
             target_part->color.c.b = shade_a;
@@ -68,8 +68,8 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
             target_part->color.c.g = shade_a;
             target_part->color.c.r = shade_a;
         }
-        if (!(position_data->flags & SPRITE_OFFSCREEN) &&
-            position_data->frame_index == 0xC && position_data->frame_ticks == 1) {
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
+            owner_sprite->frame_index == 0xC && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
@@ -77,7 +77,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     if (root->offset_id == 2) {
         s32 shade;
 
-        phase = position_data->frame_index;
+        phase = owner_sprite->frame_index;
         if (phase < 8) {
             reverse_phase = 7;
             reverse_phase -= phase;
@@ -90,8 +90,8 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
         target_part->color.c.b = shade;
         target_part->color.c.g = shade;
         target_part->color.c.r = shade;
-        if (!(position_data->flags & SPRITE_OFFSCREEN) &&
-            position_data->frame_index == 0x4 && position_data->frame_ticks == 1) {
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
+            owner_sprite->frame_index == 0x4 && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }

@@ -24,6 +24,7 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Updates actor behavior, animation, and facing from its status and current tile. */
 void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -38,7 +39,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
 #define actor_arg actor_head
 #define context_arg context
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor_head->action_id = ACTOR_STATE_NO_OP;
         advance_actor_along_queued_path(actor_head, context, sprite, actor);
         return;
@@ -62,7 +63,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
             actor_head->action_id = ACTOR_STATE_ASLEEP;
             actor_head->action_phase = 1;
             actor_head->action_callback.handler = 0;
-            actor->flags1C &= ~0x40000;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(actor_head, context, sprite, hikewne_frame_set) != 0) {
@@ -70,7 +71,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         }
     }
 
-    if ((g_dungeon_status.flags & 0x2000) == 0) {
+    if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor_head, context, sprite, actor);
             return;
@@ -93,7 +94,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         }
 
         actor->flags1C |= ACTOR_HOVERING;
-        actor_head->action_state_flags &= 0xFFF7;
+        actor_head->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor_head, context, sprite, hikewne_frame_set_18) != 0) {
@@ -110,7 +111,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
             return;
         }
 
-        if ((s16)can_entity_gain_level(actor) != 0) {
+        if (can_entity_gain_level(actor) != 0) {
             process_selected_actor_record(actor_head, context, sprite, actor);
         }
     }
@@ -132,13 +133,13 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         }
         action_flags = actor->action_flags;
         if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-            if (g_dungeon_status.flags & 0x2000) {
-                if ((s16)check_entity_relation(
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+                if (check_entity_relation(
                         actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((s16)relink_hikewne_path(actor_head, context, sprite, 0) == 0) {
+            if (relink_hikewne_path(actor_head, context, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -153,7 +154,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         case TURN_ACTION_ATTACK - 1:
         case TURN_ACTION_SPECIAL - 1:
         case TURN_ACTION_SPECIAL_2 - 1:
-            if ((s16)try_hikewne_attack(actor_head, context, sprite, actor) != 0) {
+            if (try_hikewne_attack(actor_head, context, sprite, actor) != 0) {
                 return;
             }
             begin_hikewne_attack(actor_head, context, sprite, actor);
@@ -197,7 +198,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         return;
     }
     if (tile_index >= 0) {
-        if (dungeon_rooms[tile_index].flags & 2) {
+        if (dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM) {
             return;
         }
     }
@@ -205,7 +206,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         return;
     }
 
-    if ((s16)test_neighbor_position_relation(
+    if (test_neighbor_position_relation(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
         return;

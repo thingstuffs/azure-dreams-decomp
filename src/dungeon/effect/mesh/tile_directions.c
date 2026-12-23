@@ -12,8 +12,6 @@
 #include "slus/owned_800448BC.h"
 #include "dungeon/level.h"
 
-extern s16 sound_idle_vsync_frame_alias[8];
-
 /* Marks and processes up to ten eligible tiles in each perpendicular direction, returning the total. */
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     MapGrid *settings = &g_game_work.map;
@@ -23,8 +21,8 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     s16 minus_dir = (direction - 2) & 7;
     u16 first_count;
     u16 second_count;
-    s16 first_x = dir_step_x[(s16)direction] + origin_x;
-    s16 first_y = dir_step_y[(s16)direction] + origin_y;
+    s16 first_x = dir_step_x[direction] + origin_x;
+    s16 first_y = dir_step_y[direction] + origin_y;
     s16 second_x = dir_step_x[minus_dir] + first_x;
     s16 second_y = dir_step_y[minus_dir] + first_y;
     s32 step = 0;
@@ -80,75 +78,35 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
 
 /* Counts flagged tiles along a direction for up to eleven steps. */
 s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y) {
-    s32 bound_bit;
-    u16 flags;
-    s32 saved_offset;
-    s16 *saved_x_step;
-    s16 *y_step;
-    s32 direction;
-    s32 byte_offset;
-    s16 *x_base;
-    s16 *x_step;
-    MapGrid *bounds;
-    s16 x_acc;
-    s16 y_acc;
+    MapGrid *map = &g_game_work.map;
+    s32 direction = scan_direction;
+    s32 remaining = 11;
+    s32 count = 0;
     s16 x;
     s16 y;
-    s32 remaining;
-    s32 count;
+    u16 flags;
 
-    remaining = 11;
-    direction = scan_direction;
-    x_base = dir_step_x;
-    byte_offset = direction * 2;
-    x_step = x_base + direction;
-    count = 0;
-    x_acc = start_x - *x_step;
-    x = (u16)x_acc;
-    bounds = &g_game_work.map;
-
-    if (x < 0 || x >= ((bound_bit = 1) << bounds->shiftX)) {
+    x = start_x - dir_step_x[direction];
+    if (x < 0 || x >= (1 << map->shiftX)) {
         return 0;
     }
-
-    y_step = &dir_step_y[direction];
-    y_acc = start_y - *y_step;
-    y = (s16)y_acc;
-    if (y < 0) {
+    y = start_y - dir_step_y[direction];
+    if (y < 0 || y >= (1 << map->shiftY)) {
         return 0;
     }
-    if (y >= (bound_bit << bounds->shiftY)) {
-        return 0;
-    }
-
-    saved_offset = byte_offset;
-    saved_x_step = x_step;
     do {
-        u8 *loop_y_base;
-        s16 *loop_x_step;
-        x = (s16)x_acc;
-        y = (s16)y_acc;
-        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != 0 &&
-            (flags & 4)) {
+        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != 0 && (flags & 4)) {
             count++;
             if (mark_tiles_beside_direction(direction, x, y) >= 2) {
                 break;
             }
         }
-
-        loop_x_step = saved_x_step;
-        x_acc += *loop_x_step;
-        x = (s16)x_acc;
-        if (x < 0 || x >= (1 << bounds->shiftX)) {
+        x += dir_step_x[direction];
+        if (x < 0 || x >= (1 << map->shiftX)) {
             break;
         }
-
-        loop_y_base = (u8 *)dir_step_y;
-        loop_y_base += saved_offset;
-        y_step = (s16 *)loop_y_base;
-        y_acc += *y_step;
-        y = (s16)y_acc;
-        if (y < 0 || y >= (1 << bounds->shiftY)) {
+        y += dir_step_y[direction];
+        if (y < 0 || y >= (1 << map->shiftY)) {
             break;
         }
     } while (--remaining > 0);
@@ -169,7 +127,7 @@ void clear_listed_tile_flags(void) {
         tile->flags &= 0xFF7F;
     }
     /* tile_key_pair_count is the halfword at +4 from this symbol. */
-    sound_idle_vsync_frame_alias[2] = 0;
+    tile_key_pair_count = 0;
     tile_coordinate_records->tile_x = 0;
 }
 

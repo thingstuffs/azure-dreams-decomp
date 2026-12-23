@@ -24,7 +24,7 @@
 
 /* Creates a Hikewne actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_at_0A)
+void *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s32 spawn_height)
 {
     s32 kind;
     s32 flags14;
@@ -46,13 +46,13 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
 
         part_a = object->position;
         handler = hikewne_direction_frames;
-        part_a->z.w.i = value_at_0A;
+        part_a->z.w.i = spawn_height;
         part_b = object->sprite;
         kind = mask & 3;
-        part_b->tile_y = value_at_25;
+        part_b->tile_y = tile_y;
         actor2 = actor;
         part_b->frameTable = handler;
-        part_b->tile_x = value_at_24;
+        part_b->tile_x = tile_x;
         actor->action_count = 0;
 
         if (kind == 1) {
@@ -65,7 +65,7 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
             flags1c = actor->flags1C | ACTOR_PLAYER_SIDE;
             actor->flags14 = flags14;
             actor->flags1C = flags1c;
-        } else if ((s16)(mask & ~3) == 0 && !(actor->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
+        } else if ((mask & ~3) == 0 && !(actor->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
             set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
             part_b->frameTable = hikewne_frame_set_2;
         }
@@ -76,7 +76,7 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
         actor2->action_callback.handler = update_hikewne_actor_behavior;
         actor->flags1C |= ACTOR_HOVERING;
         actor2->height_offset.parts.high = -0x20;
-        part_b->tpage_abr = 0x20;
+        part_b->tpage_abr = BLEND_ADD;
         part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor2, part_a, part_b, actor);
     }

@@ -18,15 +18,6 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_occupied_slot_window_g00386.imports.json",
       "declaration": "include/frontend/libcard/occupied_slot_window_g00386.h"
-    },
-    "D_80083EA4": {
-      "symbol": "D_80083EA4",
-      "kind": "runtime_data",
-      "vma": 2148023972,
-      "view_bytes": 32768,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/main_occupied_slot_window_g00386.imports.json",
-      "declaration": "include/frontend/libcard/occupied_slot_window_g00386.h"
     }
   },
   "views": {},

@@ -17,14 +17,15 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/killer.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 
 /* Allocates an actor and initializes its parts, position, and spawn flags. */
 /* Creates Killer with default frames at killer_slot_b_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_value) {
-    s16 saved_x;
-    s16 saved_y;
+void *spawn_killer_slot_b(s16 spawn_flags, s32 tile_x, s32 tile_y, s16 spawn_height) {
+    s16 saved_tile_x;
+    s16 saved_tile_y;
     ActorRecord *work;
     ActorRecord *actor;
     s32 alloc_kind;
@@ -40,24 +41,24 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
 
     work = NULL;
     alloc_kind = 0x112;
-    saved_x = grid_x;
+    saved_tile_x = tile_x;
     alloc_desc = &scene_object_list_anchor.next;
-    saved_y = grid_y;
-    random_bits = (s32) *(s8 *)0x4A64;
+    saved_tile_y = tile_y;
+    random_bits = *(s8 *)0x4A64;
     obj = allocate_list_node(alloc_kind, alloc_desc);
     if (obj != NULL) {
         actor = NODE_BODY(obj);
         work = actor;
-        obj->update_callback = &D_80152A7C;
+        obj->update_callback = &update_dragon_motion_and_facing;
         work->species = MONSTER_KILLER;
         register_node(obj, project_sprite_chain);
         part_a = obj->position;
-        part_a->z.w.i = part_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = saved_y;
+        part_b->tile_y = saved_tile_y;
         part_b->frameTable = killer_slot_b_direction_frames;
-        part_b->tile_x = saved_x;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             flags_14 = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);

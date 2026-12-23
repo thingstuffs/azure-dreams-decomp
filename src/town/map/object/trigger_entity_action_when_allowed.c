@@ -9,8 +9,8 @@
 /* Triggers the entity action and updates its handler when its predicate and distance checks pass. */
 void trigger_entity_action_when_allowed(map_trigger_record *entity)
 {
-    s32 x_distance;
-    s32 y_distance;
+    s16 x_distance;
+    s16 y_distance;
 
     x_distance = abs(entity->x - view_reference_entity.x.w.i);
     y_distance = abs(entity->y - view_reference_entity.y.w.i);
@@ -25,10 +25,10 @@ void trigger_entity_action_when_allowed(map_trigger_record *entity)
         }
     }
 
-    if ((s16)x_distance > entity->limit_x) {
+    if (x_distance > entity->limit_x) {
         return;
     }
-    if ((s16)y_distance > entity->limit_y) {
+    if (y_distance > entity->limit_y) {
         return;
     }
 

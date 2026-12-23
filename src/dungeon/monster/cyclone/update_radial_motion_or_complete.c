@@ -19,8 +19,8 @@ void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, Object
 
     motion->radius += motion->radius_growth;
     position->x.v = position->velocity_x.v + (((rcos(motion->phase) >> 4) *
-                           (s16)motion->radius) << 8);
-    y_offset = (rsin(motion->phase) >> 4) * (s16)motion->radius;
+                           motion->radius) << 8);
+    y_offset = (rsin(motion->phase) >> 4) * motion->radius;
     position->z.w.i -= 2;
     position->y.v = position->velocity_y.v + (y_offset << 8);
 }

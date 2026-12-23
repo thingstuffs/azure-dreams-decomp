@@ -9,6 +9,8 @@ struct ObjectNodeHeader;
 #include "shared/record_ptrs.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
+#include "shared/game_state.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -20,10 +22,9 @@ void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused
     ActorRecord *actor;
 
     actor = NODE_BODY(ghosh_actor_node);
-    /* BYTES: The halfword cast keeps the body address separate from the field displacement. */
-    *(u16 *)&actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= 0xF7FFFFFF;
-    system_update_flags &= 0xFFF6;
+    GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     func_8016E264();
 

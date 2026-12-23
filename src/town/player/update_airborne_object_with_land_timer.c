@@ -22,12 +22,12 @@
 /* Advance the state counter and update the entity, handling threshold and flag transitions. */
 void update_airborne_object_with_land_timer(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 threshold;
-    u16 counter;
+    s16 counter;
 
-    counter = ((u16)player->timer) + 1;
+    counter = player->timer + 1;
     player->timer = counter;
-    if ((s16) counter == 6) {
-        dispatch_selected_entry_if_nonzero(action_object_handler_table, player, sprite);
+    if (counter == 6) {
+        dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     }
     resolve_collision_axis_order(motion);
     store_input_angle(player);

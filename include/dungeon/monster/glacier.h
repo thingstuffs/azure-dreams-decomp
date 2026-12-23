@@ -6,16 +6,16 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Body of the 0x212 pushing effect create_facing_offset_object allocates (its update runs update_pushing_effect):
- * the effect's phase and timer, the direction index it advances along, the actor that owns it, the actor nodes it
+/* Body of the 0x212 node that create_glacier_ice allocates for the ice (update_glacier_ice moves it):
+ * its phase and timer, the direction index it advances along, the actor that owns it, the actor nodes it
  * pushes (find_eligible_actor_on_tile and find_species_actor_on_tile return a node) and the tile it works on. */
-typedef struct GlacierPushEffectBody {
+typedef struct GlacierIceBody {
     u8 pad_00[0x16];
-    u16 phase;
+    s16 phase;
     u8 pad_18[2];
     u16 angle_copy;
     s16 direction;
-    u16 timer;
+    s16 timer;
     u8 pad_20[6];
     s16 unk_26;
     ActorRecord *owner;
@@ -25,7 +25,7 @@ typedef struct GlacierPushEffectBody {
     u8 pad_40[0xC];
     s8 tile_x;
     s8 tile_y;
-} GlacierPushEffectBody;
+} GlacierIceBody;
 
 /* Body of the 0x212 particles created during Glacier's forward-tile action. */
 typedef struct CollidingSpriteParticleBody {
@@ -53,7 +53,7 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
 
 
 
-void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
+void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
 
 
 
@@ -67,13 +67,12 @@ void advance_particle_with_collision(struct DirectionalEffectBody *motion, Objec
 void update_glacier_actor(ActorRecord *entity_arg, ObjectPosition *motion_arg, SpriteFrameState *monster_arg);
 
 struct SelectedItemActionEffectBody;
-void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void spawn_brief_directional_particle(GlacierPushEffectBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void spawn_directional_particle(GlacierPushEffectBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void spawn_directional_particle(GlacierIceBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
 struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *cursor, s32 wanted_24, s32 wanted_25, s32 height_center);
 
@@ -81,11 +80,16 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
 void glacier_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void glacier_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_801708D4(struct SelectedItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void D_80170B48(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler glacier_callbacks[];
 
 struct ObjectNodeHeader *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center);
-void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
+void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum GlacierState {
+    GLACIER_STATE_CREATE_ICE = 0x17, /* make ice on the tile ahead that slides on and pushes an actor along, then spin */
+};
+
 #endif

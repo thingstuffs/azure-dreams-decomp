@@ -215,12 +215,6 @@
       "basis": "Address-only code-label view of town/func_8009A5F4"
     },
     {
-      "symbol": "D_800A5638",
-      "kind": "function",
-      "vma": 2148161080,
-      "basis": "Address-only code-label view of town/func_800A7ED8"
-    },
-    {
       "symbol": "func_80033AA8",
       "kind": "function",
       "vma": 2147695272

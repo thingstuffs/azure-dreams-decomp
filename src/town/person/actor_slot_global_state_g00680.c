@@ -6,8 +6,8 @@
 #include "town/person.h"
 
 /*
- * Sets actor byte 0x93 to one, copies loaded_town_resource_attributes[0] into the output state,
- * and configures scene slot 75 with the four local tables.
+ * Registers the object in scene slot 75 with the horse tables, sets shared_animation and uses
+ * loaded_town_resource_attributes[0] as animation resource.
  */
 void configure_actor_slot_75_and_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
@@ -17,8 +17,8 @@ void configure_actor_slot_75_and_copy_global(TownObjectRecord *actor, ObjectPosi
 }
 
 /*
- * Sets actor byte 0x93 to one, copies loaded_town_resource_attributes[0] into the output state,
- * and configures scene slot 76 with the four local tables.
+ * Registers the object in scene slot 76 with the horse tables, sets shared_animation and uses
+ * loaded_town_resource_attributes[0] as animation resource.
  */
 void configure_actor_slot_76_and_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
@@ -28,8 +28,8 @@ void configure_actor_slot_76_and_copy_global(TownObjectRecord *actor, ObjectPosi
 }
 
 /*
- * Sets actor byte 0x93 to one, copies loaded_town_resource_attributes[0] into the output state,
- * and configures scene slot 77 with the four local tables.
+ * Registers the object in scene slot 77 with the horse tables, sets shared_animation and uses
+ * loaded_town_resource_attributes[0] as animation resource.
  */
 void configure_actor_slot_77_and_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
@@ -39,8 +39,8 @@ void configure_actor_slot_77_and_copy_global(TownObjectRecord *actor, ObjectPosi
 }
 
 /*
- * Sets actor byte 0x93 to one, copies loaded_town_resource_attributes[0] into the output state,
- * and configures scene slot 78 with the four local tables.
+ * Registers the object in scene slot 78 with the horse tables, sets shared_animation and uses
+ * loaded_town_resource_attributes[0] as animation resource.
  */
 void configure_actor_slot_78_and_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;

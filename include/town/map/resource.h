@@ -25,8 +25,6 @@ void town_se_reserve(s16 effect_id, s16 sound_id);
 /* town_seq_reserve.c */
 void town_seq_reserve(s16 sequence_effect, s16 sequence_id);
 
-/* write_resource_command.c */
-void write_resource_command(s32 value, s32 code);
 
 #include "town/map/state_data.h"
 

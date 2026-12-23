@@ -9,7 +9,7 @@
 
 /* Initialize four message slots with their data and command parameters. */
 void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
-    u8 data_buffer[8];
+    char data_buffer[8];
     CardChoiceDisplayNode *slot;
 
     slot = slot_owner->pointers[5];
@@ -18,12 +18,12 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     slot->payload.data = &card_boot_occupied_slot_display_payload;
 
     slot = slot_owner->pointers[1];
-    slot->payload.data = decode_fullwidth_text(slot_owner->title_glyphs, card_slot_payload[slot_owner->slot_index], 1);
+    slot->payload.data = decode_fullwidth_text(slot_owner->title_glyphs, card_save_slot_metadata[slot_owner->slot_index].title, 1);
     slot->block->fields.x = 0xF0;
     slot->block->fields.y = 0x91;
 
     slot = slot_owner->pointers[4];
-    func_8004E5A0(*(s32 *)(card_slot_payload[slot_owner->slot_index] + 0x20), 4, (char *)data_buffer);
+    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].unk_2C, 4, (char *)data_buffer);
     remap_flagged_string_bytes(data_buffer);
     slot->payload.data = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
     slot->block->fields.x = 0x147;

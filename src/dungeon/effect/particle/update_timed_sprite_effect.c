@@ -14,6 +14,8 @@
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/slus_callbacks.h"
+#include "dungeon/level/movement_limits.h"
+#include "dungeon/actor/ability_eligibility.h"
 /* Projectile movement and impact sequencing with projected textured sprite animation. */
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
@@ -81,12 +83,12 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
                     particle_data = NODE_BODY(child);
                 }
                 child->position->velocity_z.v = -rand() << 1;
-                sprite->scale_x = sprite->scale_y = 0x1000;
+                sprite->scale_x = sprite->scale_y = ONE;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 if (rand() & 1) {
                     sprite->flags |= SPRITE_FLIP_X;
                 }
-                sprite->tpage_abr = 96;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->frame_entry = &secondary_sprite;
                 sprite->source = secondary_sprite.source;
                 sprite->frame_index = 0;
@@ -127,13 +129,13 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
             for (distance = 0; distance < get_spell_range(7); distance++) {
                 s32 probe_x, probe_y;
 
-                index_or_x = (caster_sprite->tile_x + step_x * distance) * 64 + 32;
-                offset_y = (caster_sprite->tile_y + step_y * distance) * 64 + 32;
-                /* BYTES: passed directly, the masked values take other saved registers. */
+                index_or_x = (caster_sprite->tile_x + step_x * distance) * 64 + TILE_SIZE / 2;
+                offset_y = (caster_sprite->tile_y + step_y * distance) * 64 + TILE_SIZE / 2;
+                /* BYTES: passed directly, the compiler keeps the masked values elsewhere and the code does not match. */
                 probe_x = index_or_x & 0xFFFF;
                 probe_y = offset_y & 0xFFFF;
-                if ((s16)check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x, probe_y, caster_obj->position->z.w.i - 128),
-                    caster->facing, *(s32 *)&caster->target) != 0) {
+                if (check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x, probe_y, caster_obj->position->z.w.i - 128),
+                    caster->facing, (s32)caster->target) != 0) {
                     break;
                 }
             }
@@ -152,7 +154,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         target_pos.x.w.i = (facing_or_tile << 6) + 32;
         facing_or_tile = caster->target_tile_y;
         target_pos.y.w.i = (facing_or_tile << 6) + 32;
-        target_pos.z.w.i = sample_terrain_surface_height((u16)target_pos.x.w.i, (u16)target_pos.y.w.i,
+        target_pos.z.w.i = sample_terrain_surface_height(target_pos.x.w.i, target_pos.y.w.i,
                                            caster_obj->position->z.w.i - 48);
         if (target_pos.z.w.i >= 512) {
             target_pos.z.w.i = caster_obj->position->z.w.i;
@@ -257,7 +259,7 @@ next_record:
     world_point.vx = position->x.w.i;
     frame_record = render_record;
     world_point.vy = position->y.w.i;
-    world_point.vz = (u16)position->z.w.i - 14;
+    world_point.vz = position->z.w.i - 14;
 
     for (endpoint = 0; endpoint < 2; endpoint++) {
         depth = RotTransPers(&world_point, (s32 *)&screen_base[endpoint], projection_out, projection_out) - 8;
@@ -281,8 +283,8 @@ next_record:
         poly->clut = GetClut(0, 0x1F8);
 
         half_width = height >> 1;
-        poly->x0 = poly->x1 = screen[0].vx + (u16)half_width;
-        poly->x2 = poly->x3 = screen[0].vx - (u16)half_width;
+        poly->x0 = poly->x1 = screen[0].vx + half_width;
+        poly->x2 = poly->x3 = screen[0].vx - half_width;
         poly->y0 = poly->y2 = screen[0].vy;
         poly->y1 = poly->y3 = screen[1].vy;
 
@@ -290,7 +292,7 @@ next_record:
         tex_u = (tex_u & 3) << 5;
         poly->u0 = poly->u1 = tex_u;
         poly->u2 = poly->u3 = tex_u + 31;
-        tex_v = ((s16)frame_record->frame >> 2) * 32;
+        tex_v = (frame_record->frame >> 2) * 32;
         poly->v0 = poly->v2 = tex_v - 128;
         poly->v1 = poly->v3 = tex_v - 97;
 
@@ -377,9 +379,8 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
             effect->phase++;
         } else {
             sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0x200);
-            sprite->color.c.r = (sprite->color.c.r
-                - (u8) effect->fade_step);
-            green_blue = sprite->color.c.b - ((s16)((u16) effect->fade_step) >> 2);
+            sprite->color.c.r -= effect->fade_step;
+            green_blue = sprite->color.c.b - (effect->fade_step >> 2);
             sprite->color.c.g = sprite->color.c.b = green_blue;
         }
                         /* fall through */

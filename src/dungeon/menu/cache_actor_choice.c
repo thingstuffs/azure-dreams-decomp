@@ -27,6 +27,7 @@
 #include "engine/texture.h"
 #include "slus.h"
 #include "shared/pad_state.h"
+#include "shared/action_log_codes.h"
 
 /* Fade both linked actor entries using the two selection states. */
 const u8 cached_actor_shade_keys[2][2] = {{0, 1}, {1, 0}};
@@ -72,10 +73,8 @@ void position_cached_actor_choice_entries(CachedActorChoice *choice)
             s32 delta = row[choice->selected_index] - start;
             s32 weight = choice->transition_tick * 12;
             s32 offset = delta * weight / choice->transition_frames;
-            /* BYTES: the Y origin is read as its low halfword; reading the whole member changes the load (one word). */
-            s32 base = (u16)choice->origin_y - 92;
 
-            node->block->fields.y = start * 12 + base + offset;
+            node->block->fields.y = start * 12 + (choice->origin_y - 92) + offset;
         }
     }
 }
@@ -91,7 +90,7 @@ void initialize_actor_choice(CachedActorChoice *choice)
 /* The concrete body type is used because each selector has its own field offsets. */
 s32 find_actor_choice(CachedActorChoice *choice, s32 actor_index)
 {
-    void *actor = get_menu_actor(actor_index);
+    ActorRecord *actor = get_menu_actor(actor_index);
     s32 actor_count = choice->actor_count;
     s32 index;
 
@@ -267,7 +266,7 @@ void poll_cached_actor_message_switch(CachedActorMessage *message)
     }
 }
 
-ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner)
+ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner, s32 unused_argument)
 {
     ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
 
@@ -349,7 +348,7 @@ void confirm_familiar_behavior(ObjectNodeHeader *node)
         s16 command_mode = mode;
 
         set_linked_actor_code_and_mirror(actor_index, command_mode);
-        append_packed_action_record(dungeon_actor_ring_anchor, 120, actor_index, command_mode);
+        append_packed_action_record(dungeon_actor_ring_anchor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index, command_mode);
     }
 }
 
@@ -387,22 +386,21 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel)
 
 void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
                                                   ItemMenuDisplayLinks *links,
-                                                  ItemMenuDisplayBlock *display,
+                                                  StorageDisplayBlock *display,
                                                   ItemMenuDisplayPosition *position)
 {
-    MenuDisplayBlock *display_words = (MenuDisplayBlock *)display;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 first_position_word;
 
-    display_words->words[0] = display_block_defaults.words[0];
-    display_words->words[1] = display_block_defaults.words[1];
-    display_words->words[2] = display_block_defaults.words[2];
+    display->words[0] = display_block_defaults.words[0];
+    display->words[1] = display_block_defaults.words[1];
+    display->words[2] = display_block_defaults.words[2];
     first_position_word = display_vector_defaults.unk0;
-    display_words->words[3] = display_block_defaults.words[3];
+    display->words[3] = display_block_defaults.words[3];
     position->words.unk0 = first_position_word;
     position->words.unk4 = vector_defaults->unk4;
     position->words.unk8 = vector_defaults->unk8;
-    links->display = display;
+    links->display = &display->display;
     links->position = position;
     links->unk_00 = 0;
     links->display->x = 72;

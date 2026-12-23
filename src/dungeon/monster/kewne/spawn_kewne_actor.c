@@ -21,7 +21,7 @@
 
 /* Create an entity at the given grid position and initialize its behavior and spawn flags. */
 /* Creates Kewne with default frames at kewne_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
+void *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *entity;
     ObjectPosition *position;
@@ -29,12 +29,12 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
     ActorRecord *actor;
     s32 spawn_mode;
     ActorRecord *entity_data;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     entity_data = 0;
-    saved_x = grid_x;
-    saved_y = grid_y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (entity != 0) {
         entity_data = NODE_BODY(entity);
@@ -43,13 +43,13 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
         register_node(entity, project_sprite_chain);
 
         position = entity->position;
-        position->z.w.i = height;
+        position->z.w.i = spawn_height;
         placement = entity->sprite;
         spawn_mode = spawn_flags & 3;
-        placement->tile_y = saved_y;
+        placement->tile_y = saved_tile_y;
         actor = entity_data;
         placement->frameTable = kewne_direction_frames;
-        placement->tile_x = saved_x;
+        placement->tile_x = saved_tile_x;
 
         if (spawn_mode == 1) {
             entity_data->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -57,7 +57,7 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
         } else if (spawn_mode >= 2) {
             entity_data->flags14 |= ACTOR_CLASS_ENABLED;
             entity_data->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(spawn_flags & -4) == 0) {
+        } else if ((spawn_flags & -4) == 0) {
             if (!(entity_data->flags14 & ACTOR_RESIST_SLEEP)) {
                 void *call_entity = entity;
                 void *call_position = position;

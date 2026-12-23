@@ -3,14 +3,14 @@
 #include "shared/object_flags.h"
 
 #include "engine/effect.h"
+#include "slus/data.h"
+
 /* Fade through seven table entries, then advance the owner and mark completion. */
 void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *visual)
 {
-    u8 *flags_page;
-    u16 next_tick = body->timer + 1;
+    s16 next_tick = body->timer + 1;
     s32 phase = body->state;
     u16 saved_phase = body->state;
-    u32 flags;
     u8 brightness;
     s16 entry_index;
     body->timer = next_tick;
@@ -32,7 +32,7 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         break;
 
     case 2:
-        if (((s16) next_tick) >= 0x3F) {
+        if (next_tick >= 0x3F) {
             body->state = saved_phase + 1;
             body->timer = 0;
         }
@@ -55,12 +55,11 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         }
         body->owner->child2 = 0;
         body->owner->finished++;
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        flags = ((u32)object_flag_block.flags);
-        flags |= OBJECT_REMOVE_PENDING;
-        /* BYTES: Naming the shared flags changes the store sequence. */
-        flags_page = (u8 *) 0x80080000;
-        *((u32 *) (flags_page + 0x14A0)) = flags;
+        {
+            u16 *flags = &NODE_HEADER(body)->flags;
+            *flags |= NODE_REMOVE;
+        }
+        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
         break;
 
     default:
@@ -69,12 +68,11 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         visual->color.c.r = 0;
         body->owner->child2 = 0;
         body->owner->finished++;
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        flags = ((u32)object_flag_block.flags);
-        flags |= OBJECT_REMOVE_PENDING;
-        /* BYTES: Naming the shared flags changes the store sequence. */
-        flags_page = (u8 *) 0x80080000;
-        *((u32 *) (flags_page + 0x14A0)) = flags;
+        {
+            u16 *flags = &NODE_HEADER(body)->flags;
+            *flags |= NODE_REMOVE;
+        }
+        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
         break;
     }
 }

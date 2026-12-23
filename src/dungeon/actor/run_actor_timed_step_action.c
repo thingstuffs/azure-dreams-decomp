@@ -11,7 +11,7 @@ void run_actor_timed_step_action(ActorRecord *body, ObjectPosition *motion, Spri
 
     switch (body->action_phase) {
     case 0:
-        if ((body->action_work.player.input_flags & 0x10) == 0) {
+        if ((body->action_work.player.input_flags & PLAYER_ON_GROUND) == 0) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -29,7 +29,7 @@ void run_actor_timed_step_action(ActorRecord *body, ObjectPosition *motion, Spri
         return;
     case 2:
         body->action_timer--;
-        if (((s16)body->action_timer <= 0) &&
+        if ((body->action_timer <= 0) &&
             ((value = part->flags,
               part->flags = value & ~SPRITE_ANIM_PAUSED,
               (value & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) ||

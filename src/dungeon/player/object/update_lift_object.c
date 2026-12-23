@@ -29,8 +29,9 @@
 
 
 /* Updates the timed effect state, entity flags, and directional animation. */
-void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation, PlayerRecord *owner) {
+void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner) {
     void *effect_id;
+    s8 *message_text;
     ActorRecord *message_actor;
     u8 *effect_result;
     u8 state;
@@ -46,7 +47,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             SpriteFrameState *effect_target;
             ActorRecord *carried;
             s32 entity_flags;
-            s32 wait_roll;
+            s16 wait_roll;
 
             lift_jitter_offsets[0] = 0;
             lift_jitter_offsets[1] = 0;
@@ -57,7 +58,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
                 if (!(entity_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
                     wait_roll = random_dungeon_range_16(0, 0x10);
                     effect_target = animation;
-                    if ((s16)wait_roll < 6) {
+                    if (wait_roll < 6) {
                         effect_state->actor.action_timer = 0x10;
                         effect_state->actor.action_phase++;
                         return;
@@ -79,7 +80,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             lift_jitter_offsets[0] = (rand() & 0xF) - 8;
             lift_jitter_offsets[1] = (rand() & 0xF) - 8;
             effect_state->actor.action_timer--;
-            if ((s16)effect_state->actor.action_timer > 0) {
+            if (effect_state->actor.action_timer > 0) {
                 return;
             }
             play_sound_if_enabled(0x510);
@@ -88,14 +89,14 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             entity = effect_state->unk_124;
             saved_global = *(s32 *)&held_item_record;
             *(s32 *)&held_item_record = 0;
-            entity->flags1C &= 0xFFF7FFFF;
+            entity->flags1C &= ~ACTOR_LIFTED;
             saved_held_item_word = saved_global;
-            owner->actor.flags1C &= 0xFFEFFFFF;
+            owner->actor.flags1C &= ~ACTOR_CARRYING;
             effect_state->actor.action_phase++;
             return;
         }
 
-        g_dungeon_status.flags |= 0x412;
+        g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         process_unflagged_linked_entries_alt(owner->actor.next_actor_header);
         process_unflagged_linked_entries(owner->actor.next_actor_header);
         target = animation;
@@ -119,7 +120,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     }
 
     effect_state->actor.action_timer--;
-    if ((s16)effect_state->actor.action_timer > 0) {
+    if (effect_state->actor.action_timer > 0) {
         return;
     }
     animation->flags &= ~SPRITE_ANIM_PAUSED;
@@ -129,9 +130,9 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     message_actor = effect_state->message_actor;
     effect_id = effect_result;
     effect_result = append_entity_display_text(message_actor, effect_id);
-    saved_effect_id = effect_id;
+    message_text = effect_id;
     clear_byte_and_advance(expand_text_control_codes(dungeon_lift_object_too_heavy_tail_message, effect_result));
-    display_text_with_fullwidth_adjustment(saved_effect_id);
+    display_text_with_fullwidth_adjustment(message_text);
     target = animation;
     effect_state->actor.action_callback.player_handler = handle_player_input;
     target->frameTable = player_wait_frames;

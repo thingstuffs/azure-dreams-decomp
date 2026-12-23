@@ -22,9 +22,10 @@ struct ObjectNodeHeader;
 
 #include "dungeon/monster/action_effects.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
 
 /* Creates an object at the given tile and height, initializing its sprite and tile flags. */
-void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height)
+ActorRecord *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height)
 {
     ObjectPosition *position;
     ActorRecord *entity = NULL;
@@ -49,14 +50,14 @@ void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spaw
         position = object->position;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         sprite->clut = 0x7E40;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
-        object->update_callback = &D_800D4158;
+        object->update_callback = &update_actor_motion_and_brightness;
         entity->action_callback.address = &actor_default_action_address;
         sprite->room_index =
             find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
@@ -72,9 +73,9 @@ void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spaw
         insert_node_before_primary_actor(object);
         sprite_tile_x = sprite->tile_x;
         sprite_tile_y = sprite->tile_y;
-        tile_flags = 0x3000;
+        tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
         if (entity->flags1C & ACTOR_PLAYER_SIDE) {
-            tile_flags = 0x300;
+            tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(sprite_tile_x, sprite_tile_y, tile_flags);
         entity->action_id = ACTOR_STATE_NO_OP;

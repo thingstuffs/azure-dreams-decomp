@@ -22,12 +22,12 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
     object_state = NODE_BODY(object);
     transform = object->position;
     sprite = object->sprite;
-    transform->x.v = (s32) position->x.v;
-    transform->y.v = (s32) position->y.v;
+    transform->x.v = position->x.v;
+    transform->y.v = position->y.v;
     {
         s32 *height = &transform->z.v;
 
-        *height = (s32) (position->z.v + (-0x240000));
+        *height = position->z.v + (-0x240000);
     }
     transform->velocity_x.v = emote_initial_xy_velocity[0];
     transform->velocity_y.v = emote_initial_xy_velocity[1];
@@ -35,8 +35,8 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
     object_state->handler = on_ground;
     object_state->unk_90 = 2;
     load_emote_launch_velocity(object_state, transform, sprite);
-    sprite->scale_x = sprite->scale_y = 0x1000;
-    sprite->color.word = 0x808080;
+    sprite->scale_x = sprite->scale_y = ONE;
+    sprite->color.word = COLOR_NEUTRAL;
     select_record_entry_and_value(sprite, graphic_id, 0);
     register_node_if_unregistered(object_state, project_sprite_chain);
     return object;
@@ -45,7 +45,7 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
 /* Copy the indexed table value to the output and advance the object state. */
 void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *unused_sprite) {
     motion->velocity_z.v = emote_launch_z_velocities[object->unk_90];
-    object->state_callback = &D_800A7360;
+    object->state_callback = &advance_emote_motion;
 }
 
 /* Invoke the object's callback. */
@@ -57,9 +57,9 @@ void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *moti
 
 /* Accumulate motion offsets and switch the object handler when the final offset is nonnegative. */
 void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
         object->state_callback = &advance_position_and_handle_ground_contact;
@@ -85,7 +85,7 @@ void advance_position_and_handle_ground_contact(TownObjectRecord *object, Object
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         object->unk_90--;
-        if ((s16)object->unk_90 < 0) {
+        if (object->unk_90 < 0) {
             unlink_node_if_registered(object);
             callback = object->handler;
             callback(object, motion, sprite);

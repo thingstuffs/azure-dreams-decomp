@@ -10,5 +10,5 @@ void initialize_scene_slot_39(TownObjectRecord *object, ObjectPosition *unused_p
     register_object_slot_with_tables(object, 0x27, town_actor_slots_70_to_73_shared_state_handlers, town_actor_slots_70_to_73_shared_indexed_handlers, town_actor_slots_70_to_73_shared_animation_tables,
                   town_actor_slots_70_to_73_shared_descriptor);
     sprite->clut = 0;
-    sprite->flags &= ~0x100;
+    sprite->flags &= ~SPRITE_OWN_CLUT;
 }

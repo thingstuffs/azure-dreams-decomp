@@ -7,6 +7,7 @@
 #include "engine/util.h"
 #include "engine/item.h"
 #include "sdk/libc.h"
+#include "shared/item_ids.h"
 
 /*
  * Builds text glyphs for an item's numeric value and flag marker, returning 0 for unsupported
@@ -35,7 +36,7 @@ static void *format_item_value_and_flag_marker(struct SpritePartTexture *output,
             text[0xE] = 0x7A;
         }
     } else {
-        if (category != 4) {
+        if (category != ITEM_KIND_BALL) {
             return 0;
         }
         format_int_space_padded(item->amount, 2, &text[0xB]);

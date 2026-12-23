@@ -3,7 +3,6 @@
 
 /* Prototypes of the functions defined in src/dungeon/player/state/. */
 #include "common.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"

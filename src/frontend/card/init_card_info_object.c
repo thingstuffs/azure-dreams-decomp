@@ -15,8 +15,8 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
 
     base = &card_dev_info_object;
     card_state = NODE_BODY(base);
-    if (func_80047FD8(base) == 0) {
-        base = func_8003C714(0, base, 0x387);
+    if (find_active_list_node_80047FD8(base) == 0) {
+        base = initialize_scene_object_in_buffer_8003C714(0, base, 0x387);
         if (base == 0) {
             printf_8007C040(card_info_assert_format, card_info_assert_filename, 0x1A0);
             exit_8007BEF0(1);

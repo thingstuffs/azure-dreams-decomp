@@ -5,7 +5,7 @@
 
 extern M2C_UNK D_80408D28;
 
-/* Forwards value to func_80047358 with D_80408D28 and constant 0x15. */
+/* Forwards value to build_reverse_indexed_chain_80047358 with D_80408D28 and constant 0x15. */
 MenuDisplayNode *card_info_bind_template(struct CardDevMenuEntry **entries) {
-    return func_80047358(entries, &D_80408D28, 0x15);
+    return build_reverse_indexed_chain_80047358(entries, &D_80408D28, 0x15);
 }

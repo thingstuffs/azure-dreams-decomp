@@ -15,7 +15,7 @@
 void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused)
 {
     s32 rect[2];
-    s32 angle;
+    u8 angle;
     u16 facing;
     s32 base_angle;
     s32 motion_angle;
@@ -33,7 +33,7 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
     rect[0] = 0x01800380;
     rect[1] = 0x400040;
     angle = ((view_facing_angle_alias + 0x500) >> 9) & 7;
-    facing = (u8)angle << 9;
+    facing = angle << 9;
     sprite = angular_effect_ellipse_source;
     data = rect;
     draw_textured_ellipse(sprite, data, 1, 0);
@@ -62,10 +62,10 @@ spawn:
         effect_state->step_y = (rsin(motion_angle) * rcos(sample_angle)) >> scale_shift;
         effect_state->step_z = rsin(sample_angle) << ((group_index >> 1) + 7);
         sprite = effect->sprite;
-        data = (void *)0x808080;
+        data = (void *)COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x400;
         sprite->source = angular_effect_sprite_source;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->color.word = (s32)data;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_state->fade_ticks = 0xC;

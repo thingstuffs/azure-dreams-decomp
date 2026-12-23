@@ -32,7 +32,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
         register_node(object, draw_linked_mesh_chain);
 
         display = object->sprite;
-        display->color.word = 0x808080;
+        display->color.word = COLOR_NEUTRAL;
         display->source = &orbiting_teleport_mesh;
         display->depth_bias = 0xC;
 

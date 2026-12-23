@@ -8,7 +8,7 @@
 void map_familiar_spawn_variant_code(DungeonItemEntry *entrySelector)
 {
     if (entrySelector->subtype == 0x16) {
-        D_800E3E48_Entry *entries = familiar_record_storage;
+        FamiliarRecord *entries = familiar_record_storage;
         u8 entryCode = entries[entrySelector->flags & 0x1F].carried_item.subtype;
         u8 mappedCode;
 

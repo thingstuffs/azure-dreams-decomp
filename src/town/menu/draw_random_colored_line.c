@@ -25,8 +25,8 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     line->vertices[1].color.word = (rand() * rand()) & 0xFFFFFF;
     SetLineG2(line);
     SetSemiTrans(line, 1);
-    copy_moving_position_to_menu_point(&scratch->vertices[0], (ObjectPosition *)start_point);
-    copy_moving_position_to_menu_point(&scratch->vertices[1], (ObjectPosition *)end_point);
+    copy_moving_position_to_menu_point(&scratch->vertices[0], (Fixed1616 *)start_point);
+    copy_moving_position_to_menu_point(&scratch->vertices[1], (Fixed1616 *)end_point);
     scratch->depth = RotTransPers(
         &scratch->vertices[0], &scratch->screen.words[0], &scratch->interp, &scratch->flag);
     RotTransPers(

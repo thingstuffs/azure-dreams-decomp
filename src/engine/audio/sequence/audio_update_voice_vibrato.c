@@ -11,8 +11,6 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
     s8 wave;
     u8 delay_ticks;
     u8 ramp_ticks;
-    u8 *phase_unsigned;
-    s8 *phase_signed;
 
     target_level = envelope->vibrato_target_depth;
     if (target_level != 0) {
@@ -33,13 +31,9 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
             }
             envelope->vibrato_ramp_ticks++;
         }
-                        /* vibrato_phase is written through an unsigned pointer and read back through a signed
-                         * one because the simpler form does not match. */
-        phase_unsigned = (u8 *)&envelope->vibrato_phase;
-        phase_signed = &envelope->vibrato_phase;
-        *phase_unsigned = *phase_unsigned + envelope->vibrato_rate;
+        envelope->vibrato_phase += envelope->vibrato_rate;
         envelope->vibrato_restart = 0;
-        phase = *phase_signed;
+        phase = envelope->vibrato_phase;
         if (phase < 0) {
             phase = -phase;
             doubled_phase = phase << 1;
@@ -47,7 +41,7 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
             if ((phase << 25) < 0) {
                 wave = -doubled_phase;
             }
-            scaled_wave = envelope->vibrato_depth * (s8)wave;
+            scaled_wave = envelope->vibrato_depth * wave;
             if (scaled_wave > 0) {
                 scaled_wave = -scaled_wave;
             }
@@ -57,7 +51,7 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
             if ((phase << 25) < 0) {
                 wave = -doubled_phase;
             }
-            scaled_wave = envelope->vibrato_depth * (s8)wave;
+            scaled_wave = envelope->vibrato_depth * wave;
             if (scaled_wave < 0) {
                 scaled_wave = -scaled_wave;
             }

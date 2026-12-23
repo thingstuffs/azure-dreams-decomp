@@ -7,9 +7,9 @@
 /* Update scale from elapsed ticks and advance when the countdown expires. */
 void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     sprite->scale_x = ((object->unk_90 - object->timer) * 8) + 0x1000;
-    sprite->scale_y = 0x1000 - ((object->unk_90 - object->timer) * 2);
+    sprite->scale_y = ONE - ((object->unk_90 - object->timer) * 2);
     object->timer--;
-    if ((s16)object->timer < 0) {
+    if (object->timer < 0) {
         initialize_neutral_primitive(object, position, sprite);
     }
 }
@@ -18,5 +18,5 @@ void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *p
 void initialize_neutral_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object->state_callback = update_opposing_scale_effect;
     object->timer = 0x16;
-    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 }

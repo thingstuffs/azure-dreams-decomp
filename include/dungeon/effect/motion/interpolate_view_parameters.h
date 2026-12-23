@@ -17,7 +17,6 @@ struct SpriteFrameState;
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"
@@ -88,7 +87,7 @@ typedef struct AttachedRandomAngleEffectBody {
     s16 phase;
     s16 timer;
     s16 launch_delay;
-    u16 radius;
+    s16 radius;
     s16 orbit_angle;
     u8 pad_0E[0x12];
     s32 target_x;
@@ -108,20 +107,15 @@ void AddPrim(void *, void *);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 extern u8 camera_z_ease_pending_flag[16];
 
-void D_800241E4(DeceleratingSpriteEffect *, ObjectPosition *, SpriteFrameState *);
 #include "dungeon/effect/sprite/shared_entries.h"
-void D_8002441C(ScreenFlashBody *, ObjectPosition *, SpriteFrameState *);
-void D_8002457C(TargetCompletionEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 #include "dungeon/effect/sprite/rotating_entries.h"
 extern SpritePartCommand orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
-void D_80024C0C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand orbit_projectile_sprite_source[];
 #include "dungeon/effect/sprite/shared_entries.h"
-void D_80025094(AttachedRandomAngleEffectBody *, ObjectPosition *, struct SpriteFrameState *);
 #include "shared/entity_height_offsets.h"
-struct TrackedCameraWork;
-void interpolate_view_parameters(struct TrackedCameraWork *tracker);
+struct ViewSlotWork;
+void interpolate_view_parameters(struct ViewSlotWork *tracker);
 s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 request_value, s16 request_param);
 void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *sprite);
 void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor);

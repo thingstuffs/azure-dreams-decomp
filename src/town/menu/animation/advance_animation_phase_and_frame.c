@@ -13,7 +13,6 @@
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
     s32 phase;
     s16 offset;
-    u16 offset_bits;
     TownObjectRecord *watched;
 
     offset = anim->transition;
@@ -32,18 +31,17 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
         }
         anim->frame++;
         watched = NODE_BODY(town_menu_watched_actor);
-        if (watched->handler == &D_800C5100) {
+        if (watched->handler == &accelerate_to_lower_limit) {
             anim->transition = 1;
         }
         break;
     case 1:
-        offset = (s16)town_display_offset;
-        offset_bits = (u16)town_display_offset;
+        offset = town_display_offset;
         if (offset < -0x1FFF) {
             town_display_offset = -0x2000;
         } else {
             anim->step -= 0x20;
-            offset = offset_bits + anim->step;
+            offset = town_display_offset + anim->step;
             town_display_offset = offset;
             if (offset < -0x1FFF) {
                 town_display_offset = -0x2000;
@@ -53,7 +51,7 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
             anim->target += 0x20;
         }
         if (anim->state == 0) {
-            phase = (s16)(anim->offset + 0x1C00 - (u16)anim->target);
+            phase = (s16)(anim->offset + 0x1C00 - anim->target);
             anim->phase += 2;
             phase %= 0x1C00;
             anim->offset = phase;

@@ -11,6 +11,7 @@
 #include "dungeon/system.h"
 #include "engine/node.h"
 #include "slus.h"
+#include "shared/direction.h"
 
 /* Update trail motion, emit interpolated particles, and build fading trail segments. */
 void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPosition *origin, SpriteFrameState *color) {
@@ -69,7 +70,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
         if (effect_data->phase_ticks == 0xC) {
             create_ribbon_head_sprite(effect_data, origin, color);
             ((PlayerRecord *)primary_actor_record)->damage_reaction_flags |= 1;
-            primary_actor_record->movement_facing = primary_actor_record->facing + 0x800;
+            primary_actor_record->movement_facing = primary_actor_record->facing + ANGLE_HALF_TURN;
             initialize_timed_motion_step(6, 0xC);
             play_sound_if_enabled(0x601);
         }
@@ -126,7 +127,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
         x = trail[2][0][0] + trail[2][1][0] + delta_x * i / steps;
         y = trail[2][0][1] + trail[2][1][1] + delta_y * i / steps;
         z = trail[2][0][2] + trail[2][1][2] + delta_z * i / steps;
-        create_jittered_child_effect(NODE_HEADER(effect_data), color->color.word, 10, (s16)x, (s16)y, (s16)z);
+        create_jittered_child_effect(NODE_HEADER(effect_data), color->color.word, 10, x, y, z);
     }
     if (ribbon_vertices[effect_data->ribbon_index][0][0][0] != 400 &&
         ribbon_vertices[effect_data->ribbon_index][0][0][1] != 400 &&
@@ -140,15 +141,15 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
                 node->update_callback = expire_ribbon_segment;
                 register_node(node, &D_80166D14);
                 sprite = node->sprite;
-                sprite->tpage_abr = 0x20;
+                sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 position = node->position;
                 position->x.v = origin->x.v;
                 position->y.v = origin->y.v;
                 position->z.v = origin->z.v;
                 sprite = node->sprite;
-                sprite->scale_x = sprite->scale_y = 0x1000;
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->scale_x = sprite->scale_y = ONE;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 for (i = 0; i < 4; i++) {
                     segment->colors[i].c.r = color->color.c.r * (8 - row) / 8;
                     segment->colors[i].c.g = color->color.c.g * (8 - row) / 8;
@@ -158,8 +159,8 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
                 select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
                 for (pair = 0; pair < 2; pair++) {
                     for (axis = 0; axis < 3; axis++) {
-                        segment->start[pair][axis] = ribbon_vertices[effect_data->ribbon_index][row][pair][axis];
-                        segment->end[pair][axis] = ribbon_vertices[effect_data->ribbon_index][row + 1][pair][axis];
+                        segment->vertices[pair][axis] = ribbon_vertices[effect_data->ribbon_index][row][pair][axis];
+                        segment->vertices[pair + 2][axis] = ribbon_vertices[effect_data->ribbon_index][row + 1][pair][axis];
                     }
                 }
             }

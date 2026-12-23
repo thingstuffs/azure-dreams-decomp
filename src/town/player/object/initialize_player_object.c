@@ -9,7 +9,7 @@
 void initialize_player_object(TownPlayerRecord *player) {
     ObjectIndexSlot *slots;
 
-    player->handler_entries = town_player_handler_entries;
+    player->direction_frame_sets = town_player_direction_frame_sets;
     player->slot = 1;
     slots = object_index_slots;
     slots[1].object = NODE_HEADER(player);

@@ -17,7 +17,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/position_views.h"
 #include "engine/node/allocation.h"
 #include "dungeon/system.h"
@@ -27,6 +26,7 @@
 #include "dungeon/item.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "shared/direction.h"
 #include "engine/node/registration.h"
 
 
@@ -93,13 +93,13 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
 
     source = strike->timed.effect.caster;
     source_sprite = NODE_HEADER(source)->sprite;
-    count = (source->facing >> 9) & 7;
+    count = FACING_DIRECTION(source->facing);
     step_x = dir_step_x[count];
     step_y = dir_step_y[count];
     spawn_state = strike->timed.effect.phase;
     strike->timed.ticks_left--;
     source_object = NODE_HEADER(source);
-    if ((u32) (spawn_state - 1) < 3U) {
+    if (spawn_state >= 1 && spawn_state <= 3) {
         count = 3;
         if ((s16) spawn_state < 3) {
             count = 5;
@@ -117,9 +117,9 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 spawn_position = object->position;
                 callback = particle_callback;
                 object->update_callback = callback;
-                spawn_position->x.v = (s32) position->x.v;
+                spawn_position->x.v = position->x.v;
                 particle_data = NODE_BODY(object);
-                object->position->y.v = (s32) position->y.v;
+                object->position->y.v = position->y.v;
                 for (jitter_count = 1; jitter_count >= 0; jitter_count--) {
                     spawn_value = rand();
                     jitter_position_x = object->position;
@@ -163,7 +163,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
     case 0:
         if (*strike->timed.effect.context & 0x80) {
             found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y, source->facing,
-                (s32)(s16) get_spell_range(6));
+                get_spell_range(6));
             source->target = found_target;
             if (found_target == NULL) {
                 source->target_tile_x = source_sprite->tile_x;
@@ -178,17 +178,17 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                     return;
                 }
             }
-            position->x.v = (s32) source_object->position->x.v;
-            position->y.v = (s32) source_object->position->y.v;
-            position->z.v = (s32) source_object->position->z.v;
+            position->x.v = source_object->position->x.v;
+            position->y.v = source_object->position->y.v;
+            position->z.v = source_object->position->z.v;
             count = abs(source->target_tile_x - source_sprite->tile_x);
             jitter_count = abs(source->target_tile_y - source_sprite->tile_y);
             if (count < jitter_count) {
                 count = jitter_count;
             }
             strike->timed.ticks_left = count * 4;
-            position->velocity_x.v = (s32) (step_x << 0x14);
-            position->velocity_y.v = (s32) (step_y << 0x14);
+            position->velocity_x.v = step_x << 0x14;
+            position->velocity_y.v = step_y << 0x14;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             strike->timed.effect.phase += 1;
             return;
@@ -196,7 +196,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         break;
 
     case 1:
-        if ((s16) strike->timed.ticks_left >= 0) {
+        if (strike->timed.ticks_left >= 0) {
             position->x.v += position->velocity_x.v;
             position->y.v += position->velocity_y.v;
             return;
@@ -206,7 +206,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         return;
 
     case 2:
-        if ((s16) strike->timed.ticks_left <= 0) {
+        if (strike->timed.ticks_left <= 0) {
             sprite_flags = 0x100000;
             target = source->target;
             if (target == NULL) {
@@ -242,22 +242,22 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 }
                 burst_position->x.w.i = ((origin_x + (random_x - ((rounded_x >> 7) << 7)))
                     - 0x40);
-                rounded_y = rand((s32) origin_x, burst_position);
+                rounded_y = rand(origin_x, burst_position);
                 random_y = rounded_y;
                 burst_position_y = object->position;
                 origin_y = (u16)position->y.w.i;
                 particle_data->target_y = origin_y;
                 burst_position_y->y.w.i = ((origin_y + (random_y % 128))
                     - 0x40);
-                rounded_height = rand((s32) origin_y, burst_position_y);
+                rounded_height = rand(origin_y, burst_position_y);
                 random_height = rounded_height;
                 burst_position = object->position;
                 particle_data->target_z = ground_height;
                 burst_position->z.w.i = (ground_height + (random_height % 64)) - 0x80;
                 color = 0x101010;
                 sprite_flags = sprite->flags;
-                sprite->scale_x = sprite->scale_y = 0x1000;
-                sprite->tpage_abr = 0x20;
+                sprite->scale_x = sprite->scale_y = ONE;
+                sprite->tpage_abr = BLEND_ADD;
                 sprite->color.word = color;
                 sprite->frame_entry = homing_particle_sprite_entries;
                 sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -278,23 +278,23 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         height_step = height_delta / 10;
         target_position->z.w.i += height_step;
         sprite = object->sprite;
-        if ((u16) sprite->scale_x >= 0x21C1U) {
-            sprite->scale_x = 0x2000;
+        if (sprite->scale_x >= 0x21C1) {
+            sprite->scale_x = ONE * 2;
         }
         scale_random = rand();
         sprite->scale_x = sprite->scale_x + ((scale_random & 0x1FF) + 0x100);
-        if ((u16) sprite->scale_y < 0x76CU) {
-            sprite->scale_y = 0x800;
+        if (sprite->scale_y < 0x76C) {
+            sprite->scale_y = ONE / 2;
         }
         sprite->scale_y = sprite->scale_y - ((rand() & 0xFF) + 0x80);
-        if ((s16) strike->timed.ticks_left > 0) {
+        if (strike->timed.ticks_left > 0) {
             return;
         }
         if (source->target == NULL) {
             strike->timed.effect.phase = 0xFF;
             return;
         }
-        apply_attack_power_and_element_effects(source->target, 8, strike->timed.effect.variant, 4, (s32) source->facing, source, 2);
+        apply_attack_power_and_element_effects(source->target, 8, strike->timed.effect.variant, 4, source->facing, source, 2);
         strike->timed.ticks_left = 6;
         strike->timed.effect.phase = 0xF0;
         return;
@@ -303,18 +303,18 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         sprite = NODE_HEADER(source->target)->sprite;
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
-        sprite->scale_x = scale_x + ((s32) (0x1000 - scale_x) >> 2);
-        sprite->scale_y = scale_y + ((s32) (0x1000 - scale_y) >> 2);
-        if ((s16) strike->timed.ticks_left <= 0) {
-            sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = scale_x + ((ONE - scale_x) >> 2);
+        sprite->scale_y = scale_y + ((ONE - scale_y) >> 2);
+        if (strike->timed.ticks_left <= 0) {
+            sprite->scale_x = sprite->scale_y = ONE;
             strike->timed.effect.phase = 0xFF;
-            source->target->flags14 &= ~0x100000;
+            source->target->flags14 &= ~ACTOR_MOTION_HELD;
             return;
         }
         return;
 
     case 0xFF:
-        if (((s16)strike->timed.particle_flags) & 0x8000) {
+        if ((s16)strike->timed.particle_flags & 0x8000) {
             strike->timed.particle_flags &= 0x7FFF;
             return;
         }
@@ -357,12 +357,9 @@ void update_shrinking_effect_sprite(HomingShrinkParticle *owner, ObjectPosition 
 void update_homing_brightening_effect(HomingBrightenParticle *effect, struct ObjectPosition *position, SpriteFrameState *sprite) {
     TimedSpellBody *owner;
 
-    position->x.w.i = ((u16) position->x.w.i
-        + ((effect->target_x - position->x.w.i) / 12));
-    position->y.w.i = ((u16) position->y.w.i
-        + ((effect->target_y - position->y.w.i) / 12));
-    position->z.w.i = ((u16) position->z.w.i + ((effect->target_z
-        - position->z.w.i) / 10));
+    position->x.w.i += (effect->target_x - position->x.w.i) / 12;
+    position->y.w.i += (effect->target_y - position->y.w.i) / 12;
+    position->z.w.i += (effect->target_z - position->z.w.i) / 10;
     sprite->color.word += 0xC0C0C;
     owner = effect->spell;
     owner->particle_flags |= 0x8000;

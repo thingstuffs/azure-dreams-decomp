@@ -2,7 +2,7 @@
 
 The three 56-byte entries in each resource 4 slot call resident movement
 steps in order: `interpolate_actor_to_terrain_tile`,
-`update_spinning_actor_fall`, and `update_actor_fade_in`. Each tests the
+`update_actor_random_warp`, and `update_actor_fade_in`. Each tests the
 step's return value and, on completion, stores the slot's Kid updater at
 actor offset `0x8c`. The resident call targets are `0x800ac480`,
 `0x800ac5c8`, and `0x800ace34` respectively. The fade-in step reads three

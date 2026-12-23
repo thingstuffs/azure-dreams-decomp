@@ -7,5 +7,5 @@
 
 /* Append the fixed item record of the square to the town items. */
 void append_global_town_item(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    append_town_item(&square_scene_service_050_record);
+    append_town_item(&square_scene_sale_item);
 }

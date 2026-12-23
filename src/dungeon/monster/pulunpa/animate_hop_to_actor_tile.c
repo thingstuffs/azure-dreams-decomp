@@ -7,7 +7,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -18,6 +17,7 @@
 #include "dungeon/monster/pulunpa_direction_frames.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -38,8 +38,8 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
                 sprite,
                 pulunpa_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            body->action_state_flags |= 8;
-            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
+            actor->flags1C &= ~ACTOR_GROUNDED;
             body->action_count = 5;
             body->action_work.height = 0;
             body->action_phase++;
@@ -55,12 +55,12 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
         if (hop_frames != 0) {
             motion->velocity_x.v =
                 (((sprite->tile_x << 6) -
-                  ({ motion->x.w.i - 0x20; })) <<
+                  ({ motion->x.w.i - TILE_SIZE / 2; })) <<
                  0x10) /
                 hop_frames;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) -
-                  (tile_origin_y = motion->y.w.i - 0x20)) <<
+                  (tile_origin_y = motion->y.w.i - TILE_SIZE / 2)) <<
                  0x10) /
                 body->action_count;
             body->action_work.height =
@@ -69,9 +69,9 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
         body->height_offset.value =
             body->height_offset.value + body->action_work.height;
         body->action_count--;
-        if ((s16)body->action_count < 0) {
+        if (body->action_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -80,7 +80,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
 
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
@@ -95,7 +95,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);

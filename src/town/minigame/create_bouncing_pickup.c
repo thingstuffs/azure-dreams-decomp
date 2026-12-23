@@ -11,9 +11,9 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition 
     ObjectNodeHeader *allocated;
     minigame_pickup_source *payload;
     SpriteFrameState *part;
-    u8 *table;
+    const u8 *interaction_script;
 
-    table = casino_minigame_callback_data;
+    interaction_script = casino_empty_interaction_script;
     allocated = allocate_flagged_object_node(0x136);
     if (allocated != 0) {
         payload = NODE_BODY(allocated);
@@ -22,13 +22,13 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition 
         *allocated->position = *source_motion;
         register_node(allocated, project_sprite_chain);
         part = allocated->sprite;
-        part->scale_x = part->scale_y = 0x1000;
+        part->scale_x = part->scale_y = ONE;
         part->source = minigame_pickup_sprite_sources[source_data->x];
         part->frame_index = 0;
         part->frame_ticks = 0;
-        part->color.word = 0x808080;
+        part->color.word = COLOR_NEUTRAL;
         part->flags |= SPRITE_HIDDEN;
-        payload->callback_data = table;
+        payload->interaction_script = interaction_script;
         init_scene_node_mode_1(&payload->scene, allocated->position, minigame_source_bounds);
     }
 }

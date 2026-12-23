@@ -3,6 +3,7 @@
 #include "dungeon/actor.h"
 #include "dungeon.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/motion.h"
 
 
 /* Processes active status, counts completed transitions, and dispatches follow-up work. */

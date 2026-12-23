@@ -4,6 +4,9 @@
 #include "dungeon/monster/unicorn/update_directional_motion_and_recenter_actor.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/map_cell_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/unicorn.h"
@@ -16,7 +19,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
     s32 direction;
     s32 tracked_entity;
 
-    direction = (actor->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(actor->movement_facing);
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(actor);
@@ -76,25 +79,25 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             s32 current_y;
 
             tile_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((tile_x - current_x) << 15) >> 1;
 
             tile_y = sprite->tile_y << 6;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((tile_y - current_y) << 15) >> 1;
         }
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
+        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
         if (tracked_entity == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.address = &unicorn_action_continuation_address;
         return;
@@ -140,14 +143,14 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
 
     entity->flags1C |= ACTOR_NO_STATUS_TINT;
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         if (sprite->color.c.r >= 0x10) {
             sprite->color.word += 0xFFEFEFF0;
         }
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     } else {
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
     }
 
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -156,18 +159,18 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
         }
     }
 
-    tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
+    tracked_entity = (s32)g_dungeon_status.pending_display_owner;
     if (tracked_entity == (s32)NODE_HEADER(entity)) {
-        g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
+        g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
     }
     distribute_experience_and_report_gains(entity);
     detach_record_and_update_slot_state(entity);
 
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    tile_mask = 0x3000;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (entity->flags1C & ACTOR_PLAYER_SIDE) {
-        tile_mask = 0x300;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     unlink_entity_node(entity);

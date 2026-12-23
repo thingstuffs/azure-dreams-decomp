@@ -37,7 +37,7 @@ void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, S
         break;
     case 2:
         body->anim_tick++;
-        if ((s16) body->anim_tick >= body->anim_period) {
+        if (body->anim_tick >= body->anim_period) {
             advance_sprite_animation_and_textures(sprite);
             body->anim_tick = 0;
         }

@@ -1,6 +1,29 @@
 #ifndef SHARED_ENTITY_H
 #define SHARED_ENTITY_H
 
+/* ActorRecord.movement_queue_state */
+#define PATH_CHOICE_OPEN 0x80 /* the actor has not chosen its move for this turn */
+#define PATH_LENGTH_MASK 0x7F /* number of tiles queued in path_x and path_y; `&= PATH_LENGTH_MASK` closes the choice */
+
+/* ActorRecord.action_work.player.input_flags. 0x400 is only read: nothing that sets it is known. */
+#define PLAYER_ON_GROUND 0x10
+#define PLAYER_CROSS_HELD 0x40 /* the cross button must be let go before it counts again */
+#define PLAYER_PICKUP_DUE 0x80 /* an item was picked up; its animation follows */
+#define PLAYER_WAKE_DUE 0x100 /* the monsters nearby will be woken */
+#define PLAYER_ON_MENU_TILE 0x200 /* the tile opens a menu, as an elevator does */
+#define PLAYER_AIRBORNE 0x800 /* was above the ground in the last frame */
+
+/* ActorRecord.action_state_flags. The bits from 0x1000 up mean something else for each species. */
+#define ACTION_FACING_ROUNDED_UP 0x2 /* the target's direction is a little below the facing chosen: detours turn to the lower side first */
+#define ACTION_NO_LANDING 0x4 /* the actor passes through the ground */
+#define ACTION_NO_GRAVITY 0x8 /* height speed is not increased by falling */
+#define ACTION_SPELL_RELEASED 0x80 /* the caster lets the waiting spell effect start */
+#define ACTION_ROLL_WON 0x100 /* this turn's one-in-n ability roll succeeded */
+
+#define MP_POINTS(n) ((n) * 0x100) /* n MP, in the 1/256 MP of ActorRecord.mp_fraction and mp together */
+
+#define FALL_SPEED_PER_TICK 0x14000 /* fall speed added per frame and tick in the air: 1.25 world units, in 1/65536 */
+
 #include "game.h" /* ActorAbility */
 #include "shared/actor_status.h"
 #include "sdk/libgte_matrix.h"
@@ -66,7 +89,7 @@ typedef struct EntityRec {
     /* 0x004 */ Fixed1616 y;                      /* world y (the second ground axis; dirStepY pairs with it) */
     /* 0x008 */ Fixed1616 z;                      /* height: compared with the ground height func_800BCB04 returns (func_807B0110) */
     /* 0x00C */ int unk_0C; /* overlays ObjectPosition.velocity_x and packed ActorRecord ability bytes; owner determines meaning */
-    /* 0x010 */ int unk_10; /* overlays ObjectPosition.velocity_y and ActorRecord template bytes; some users read individual bytes */
+    /* 0x010 */ unsigned int unk_10; /* overlays ObjectPosition.velocity_y and ActorRecord template bytes; some users read individual bytes */
     /* 0x014 */ int flags14; /* overlays ObjectPosition.velocity_z and ActorRecord property flags; not a universal flag word */
     /* 0x018 */ int unk_18;                       
     /* 0x01C */ int flags1C;                      /* the actor status bit word (ActorRecord.flags1C, shared/actor_status_flags.h) under the legacy view */
@@ -220,7 +243,10 @@ typedef struct ActorRecord {
     /* 0x054 */ int status_flags; /* derived-effect mask; bits 1..4 double HP/MP/attack/defense baselines, capped at 255 by apply_entity_effects */
     /* 0x058 */ struct ObjectNodeHeader *previous_actor_header; /* previous live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
     /* 0x05C */ struct ObjectNodeHeader *next_actor_header; /* next live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
-    /* 0x060 */ struct ActorRecord * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target */
+    /* 0x060 */ struct ActorRecord * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target.
+                                                    * Manoeva also keeps a floor item here. As a signed word: 0 is none, above 0 is the item's index in
+                                                    * dungeon_ground_items plus one, and an actor's address is negative. update_manoeva_transform
+                                                    * stores the index and spawn_manoeva_from_record tests the sign and reads it. */
     /* 0x064 */ short hp_delta; /* signed pending HP delta; effective HP is hp + hp_delta before applying queued damage */
     /* 0x066 */ unsigned char max_mp; /* effective maximum MP: level_max_mp, doubled under a status bit and capped at 255 */
     /* 0x067 */ unsigned char unk_67;
@@ -231,7 +257,7 @@ typedef struct ActorRecord {
     /* 0x06D */ signed char pending_turn_updates; /* queued turn updates; update_actor_status_and_mp spends MP and advances status timers once per decrement */
     /* 0x06E */ short turn_speed; /* 8.8 turns per game turn: apply_entity_effects sets 0x100, doubles it under the speed status and halves it when slowed; apply_scaled_entity_velocity and the tile classifier multiply by it, nothing accumulates it */
     /* 0x070 */ unsigned char unk_70;
-    /* 0x071 */ unsigned char movement_queue_state; /* queued-path state/count; update_actor_status_and_mp clears its high control bit before processing */
+    /* 0x071 */ unsigned char movement_queue_state; /* queued-path state/count, unsigned in most uses; the (s8) tests against 0 ask for the control bit 0x80, which update_actor_status_and_mp clears before processing */
     /* 0x072 */ signed char target_tile_x; /* target map column, in tiles */
     /* 0x073 */ signed char target_tile_y; /* target map row, in tiles */
     /* 0x074 */ unsigned char path_x[8]; /* queued path map columns; indexed by the path cursor the movement handlers keep at +0x8A */
@@ -284,7 +310,7 @@ typedef struct ActorRecord {
         ActorScratchHalves halves;
         unsigned char bytes[4];
         void *address; /* kraken links its child ObjectNodeHeader through this scratch slot */
-        struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below action_count, which kid, univern and kraken set to 1. Flame keeps three from this word on, over unk_A8 and unk_AC; those are not read through this member */
+        struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below action_count, which kid, univern and kraken set to 1. Flame keeps three, in this word and the two after it, and reads all three through this member */
     } action_data; /* second work word of the current action */
     /* UNION: initialize_dungeon_actor sets both player anchors to the embedded actor.
      * Of 182 reviewed spell and familiar accesses, 103 have trace rows, all on the player
@@ -300,8 +326,8 @@ typedef struct ActorRecord {
             /* 0x0AC */ struct ActorRecord *familiars[4];
         } player;
         /* UNION: The action handler selects the scratch layout. The movement and attack
-         * handlers of a given monster share its body. For example, enter_actor_aura_mode
-         * stores the effect node and clears the steps that update_actor_movement_history
+         * handlers of a given monster share its body. For example, submerge_u_boat
+         * stores the effect node and clears the steps that update_u_boat_wall_following
          * reads. Its effect also follows the owner back to those same steps. */
         union {
             struct {
@@ -317,7 +343,7 @@ typedef struct ActorRecord {
                     ActorScratchHalves halves;
                     struct {
                         unsigned char mode; /* Red in the damage fade. */
-                        signed char action_marker; /* Handler scratch: action marker or damage fade green. */
+                        unsigned char action_marker; /* Handler scratch: action marker or damage fade green. */
                         unsigned char effect_state; /* Handler scratch: creature effect state or damage fade blue. */
                         unsigned char motion_flag; /* Handler scratch: Beldo movement flag; the Golem height arc keeps its own flag here. */
                     } parts;
@@ -331,7 +357,7 @@ typedef struct ActorRecord {
                     ActorScratchHalves halves; /* plain signed halves: a choice, no use found that tells the sign */
                     struct {
                         unsigned char mode; /* Ghosh action counter. */
-                        unsigned char aura_active; /* Aura flag in shared action checks. */
+                        unsigned char submerged; /* The byte of u_boat.submerged; nothing uses it by this path. */
                         signed char unk_B6; /* Handler scratch: the scripted Ghosh creator sets it and descent clears it. */
                         unsigned char pad_B7; /* Handler scratch: the last byte of the shared word. */
                     } parts;
@@ -394,7 +420,11 @@ typedef struct ActorRecord {
                 /* 0x0BA */ unsigned short saved_tpage;
             } cyclone;
             struct {
-                /* 0x0A8 */ struct ActorRecord *partner; /* selected by the paired move */
+                /* 0x0A8 */ short tile_x; /* the tile where the dropped item comes to rest */
+                /* 0x0AA */ short tile_y;
+            } picket_drop;
+            struct {
+                /* 0x0A8 */ struct ActorRecord *target; /* the actor that Garuda takes away */
                 /* 0x0AC */ ActorActionHandler saved_handler;
                 /* 0x0B0 */ short move_ticks;
                 /* 0x0B2 */ short bob_phase;
@@ -413,7 +443,7 @@ typedef struct ActorRecord {
                 /* 0x0B2 */ unsigned char substep;
                 /* 0x0B3 */ unsigned char phase;
                 /* 0x0B4 */ unsigned char mode;
-                /* 0x0B5 */ unsigned char aura_active;
+                /* 0x0B5 */ unsigned char submerged; /* only the periscope is above the floor */
                 /* 0x0B6 */ short saved_x;
                 /* 0x0B8 */ unsigned short saved_y;
                 /* 0x0BA */ unsigned short saved_ground_height;
@@ -588,7 +618,7 @@ typedef struct PlayerRecord {
     /* 0x0DC */ unsigned char pad_DC[8];
     /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */
     /* 0x0EC */ unsigned char pad_EC[4];
-    /* 0x0F0 */ void *selected_floor_entry; /* selected four-byte floor/map item entry, or null */
+    /* 0x0F0 */ DungeonItemEntry *selected_floor_entry; /* selected four-byte floor/map item entry, or null */
     /* 0x0F4 */ struct SpritePartCommand *trail_sprite_source;                       /* player transition data */
     /* 0x0F8 */ unsigned short luck_phase; /* advanced once per player turn; the turn update sets luck from rsin(luck_phase) (a smaller swing around a lower base while cursed); carried across floors in GAME_STATE->carry.player_F8 */
     /* 0x0FA */ unsigned char familiar_slot_state[2]; /* the blue collar unlocks slot one, deployment checks the slot state */
@@ -607,7 +637,7 @@ typedef struct PlayerRecord {
     /* 0x11C */ struct ActorRecord *message_actor; /* actor a pending player message names: the lift path stores an actor it cannot lift and update_lift_object prints its name; begin_actor_spell_action stores the casting actor */
     /* 0x120 */ short familiar_command_from_menu;
     unsigned char pad_122[2];
-    /* 0x124 */ void *unk_124; /* Lift lookup result, which can also be a dropped-item body or a failure sentinel. */
+    /* 0x124 */ ActorRecord *unk_124; /* actor the player lifts, carries, pushes or throws, or null; the lift lookup can also leave a dropped-item body or a failure sentinel here */
     /* 0x128 */ int turn_random;
 } PlayerRecord;                                   /* 0x12C */
 

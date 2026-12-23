@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
@@ -24,8 +25,8 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     MATRIX *composed_matrix;
     s32 base_x;
     s32 center_x;
-    s32 center_y;
-    u16 base_y;
+    s16 center_y;
+    s16 base_y;
     s32 copies;
     s32 copy_index;
     s32 sin_x;
@@ -37,7 +38,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     s16 *amplitude_base;
     s16 *amplitude;
     SpritePartCommand *record;
-    POLY_FT4 *prim;
+    SpriteQuadPacket *prim;
     s32 scale;
     s32 abs_offset;
     s16 sx;
@@ -45,12 +46,6 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     s16 ex;
     s16 ey;
     s32 screen_coord;
-    s32 visible_0;
-    s32 visible_1;
-    s32 visible_01;
-    s32 visible_2;
-    s32 visible_012;
-    s32 visible_3;
     s32 u_end;
     s32 v_end;
     s32 v_end_bits;
@@ -88,7 +83,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
         /* read through a plain s16 pointer, because a member read moves ahead of the matrix stores above */
         depth_value = scratch->ordering_depth - *&render_state->depth_bias;
         scratch->ordering_depth = depth_value;
-        if (((u32) depth_value) < 0x1E0) {
+        if ((u32) depth_value < 0x1E0) {
             copies = 1;
             do {
                 PushMatrix();
@@ -101,7 +96,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
             scratch->screen_origin.y = center_y;
             base_y = center_y;
             if (abs_offset < 0x330) {
-                abs_offset = (s16) center_y;
+                abs_offset = center_y;
                 if (abs_offset < 0) {
                     abs_offset = -abs_offset;
                 }
@@ -119,7 +114,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     amplitude = amplitude_base + copy_index;
                     product_x = (*amplitude) * sin_x;
                     scratch->screen_origin.x = base_x - (product_x / 4096);
-                    sin_y = rsin(ratan2((s16) base_y, 0x200));
+                    sin_y = rsin(ratan2(base_y, 0x200));
                     product_y = (*amplitude) * sin_y;
                     scratch->screen_origin.y = base_y - (product_y / 4096);
                 }
@@ -162,25 +157,25 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     if ((record->flags ^ scratch->context_flags) & 1) {
                         sx = (-record->offset_x) - scratch->angles.vx;
                         scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
-                        ex = sx - (u16)scratch->uv_u_extent;
+                        ex = sx - scratch->uv_u_extent;
                         scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
                     }
                     else {
                         sx = record->offset_x - scratch->angles.vx;
                         scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
-                        ex = sx + (u16)scratch->uv_u_extent;
+                        ex = sx + scratch->uv_u_extent;
                         scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
                     }
                     if ((record->flags ^ scratch->context_flags) & 2) {
                         sy = (-record->offset_y) - scratch->angles.vy;
                         scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
-                        ey = sy - (u16)scratch->uv_v_extent;
+                        ey = sy - scratch->uv_v_extent;
                         scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
                     }
                     else {
                         sy = record->offset_y - scratch->angles.vy;
                         scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
-                        ey = sy + (u16)scratch->uv_v_extent;
+                        ey = sy + scratch->uv_v_extent;
                         scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
                     }
                     scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
@@ -208,26 +203,11 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     prim->y2 = screen_coord;
                     prim->x3 = (scratch->screen[3].x) + scratch->screen_origin.x;
                     prim->y3 = (scratch->screen[3].y) + scratch->screen_origin.y;
-                    visible_0 = 0;
-                    if (((u16) (prim->x0 + 0x20)) < 0x181) {
-                        visible_0 = ((u16) (prim->y0 + 0x20)) < 0x121;
-                    }
-                    visible_1 = 0;
-                    if (((u16) (prim->x1 + 0x20)) < 0x181) {
-                        visible_1 = ((u16) (prim->y1 + 0x20)) < 0x121;
-                    }
-                    visible_01 = visible_0 | visible_1;
-                    visible_2 = 0;
-                    if (((u16) (prim->x2 + 0x20)) < 0x181) {
-                        visible_2 = ((u16) (prim->y2 + 0x20)) < 0x121;
-                    }
-                    visible_012 = visible_01 | visible_2;
-                    visible_3 = 0;
-                    if (((u16) (prim->x3 + 0x20)) < 0x181) {
-                        visible_3 = ((u16) (prim->y3 + 0x20)) < 0x121;
-                    }
-                    if (visible_012 | visible_3) {
-                        setlen(prim, 9); /* packet length in words */
+                    if (SPRITE_ON_SCREEN(prim->x0, prim->y0) |
+                        SPRITE_ON_SCREEN(prim->x1, prim->y1) |
+                        SPRITE_ON_SCREEN(prim->x2, prim->y2) |
+                        SPRITE_ON_SCREEN(prim->x3, prim->y3)) {
+                        prim->tag.len = 9; /* packet length in words */
                         render_state->flags &= ~SPRITE_OFFSCREEN;
                         u_end = scratch->uv_u_extent + scratch->uv_u_start;
                         scratch->uv_u_extent = u_end;
@@ -243,15 +223,15 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                         v_start_bits = scratch->uv_v_start << 8;
                         scratch->uv_v_extent = v_end_bits;
                         scratch->uv_v_start = v_start_bits;
-                        *(u32 *)&prim->u0 = (v_start_bits + scratch->uv_u_start)
+                        prim->tex0.word = (v_start_bits + scratch->uv_u_start)
                         + ((render_state->clut + record->clut) << 16);
                         if (copy_index != 0) {
                             packed_uv = (u16)scratch->uv_v_start;
                             packed_uv += (u16)scratch->uv_u_extent;
-                            *(u16 *)&prim->u1 = packed_uv;
+                            prim->tex1.halves.uv = packed_uv;
                             texture_bias = render_state->tpage_abr;
                             if (texture_bias != 0) {
-                                texture_page = (texture_bias + (record->tpage & 0xFF9F)) | 0x20;
+                                texture_page = (texture_bias + (record->tpage & 0xFF9F)) | BLEND_ADD;
                             }
                             else {
                                 texture_page = record->tpage | 0x20;
@@ -260,7 +240,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                         else {
                             packed_uv = (u16)scratch->uv_v_start;
                             packed_uv += (u16)scratch->uv_u_extent;
-                            *(u16 *)&prim->u1 = packed_uv;
+                            prim->tex1.halves.uv = packed_uv;
                             texture_bias = render_state->tpage_abr;
                             if (texture_bias != 0) {
                                 texture_page = texture_bias + (record->tpage & 0xFF9F);
@@ -269,18 +249,18 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                                 texture_page = record->tpage;
                             }
                         }
-                        prim->tpage = texture_page;
+                        prim->tex1.halves.attr = texture_page;
                         packed_uv = (u16)scratch->uv_v_extent;
                         packed_uv += (u16)scratch->uv_u_start;
-                        *(u16 *)&prim->u2 = packed_uv;
-                        *(u16 *)&prim->u3 = ((u16)scratch->uv_v_extent) + ((u16)scratch->uv_u_extent);
+                        prim->tex2.halves.uv = packed_uv;
+                        prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
                         if (prim->x0 > prim->x3) {
-                            prim->u1--;
-                            prim->u3--;
+                            prim->tex1.bytes.u--;
+                            prim->tex3.bytes.u--;
                         }
                         if (prim->y0 > prim->y3) {
-                            prim->v2--;
-                            prim->v3--;
+                            prim->tex2.bytes.v--;
+                            prim->tex3.bytes.v--;
                         }
                         draw_code = record->code;
                         render_state->color.c.code = draw_code;
@@ -301,17 +281,17 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                         else {
                             render_state->color.c.code |= 1;
                         }
-                        *(u32 *)&prim->r0 = render_state->color.word;
+                        prim->color.word = render_state->color.word;
                         if (copy_index != 0) {
-                            prim->r0 >>= 2;
-                            prim->g0 >>= 2;
-                            prim->b0 >>= 2;
+                            prim->color.c.r >>= 2;
+                            prim->color.c.g >>= 2;
+                            prim->color.c.b >>= 2;
                         }
                         AddPrim(scratch->ordering_table + scratch->ordering_depth, prim);
                     }
                 }
 
-                if (((s8) record->flags) < 0) {
+                if ((s8) record->flags < 0) {
                     break;
                 }
                 record++;

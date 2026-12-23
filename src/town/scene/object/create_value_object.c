@@ -10,11 +10,11 @@
 void create_value_object(s16 object_value) {
     ObjectNodeHeader *object;
 
-    object = func_800373DC(2);
+    object = allocate_flagged_object_node_800373DC(2);
     if (object != NULL) {
         TimedSoundObject *sound = NODE_BODY(object);
 
-        object->update_callback = D_8052FEDC;
+        object->update_callback = play_timed_sound_sequence;
         sound->timer = object_value;
     }
 }

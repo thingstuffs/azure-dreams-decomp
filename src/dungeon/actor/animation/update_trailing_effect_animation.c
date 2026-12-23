@@ -15,7 +15,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     u16 brightness_offset;
     s16 phase;
     s16 frames_left;
-    u16 fade_brightness;
+    s16 fade_brightness;
     SpritePartTexture *next_frame;
     u8 fade_in_brightness;
     u8 fade_out_brightness;
@@ -77,8 +77,8 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
                 related_sprite->color.c.b = ((effect->ticks & 3) * 0x10) + 0x40;
             }
 
-            fade_brightness = effect->brightness.u;
-            fade_brightness = fade_brightness - ((s16)fade_brightness >> 3);
+            fade_brightness = effect->brightness.s;
+            fade_brightness -= fade_brightness >> 3;
             effect->brightness.u = fade_brightness;
             fade_out_brightness = effect->brightness.byte;
             sprite->color.c.g = fade_out_brightness;
@@ -109,7 +109,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
 
         frames_left = effect->timer.u - 1;
         effect->timer.s = frames_left;
-        if ((frames_left <= 0) && ((s16)brightness == 0)) {
+        if ((frames_left <= 0) && (brightness == 0)) {
             NODE_MARK_REMOVE(effect);
         }
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;

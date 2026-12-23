@@ -8,11 +8,11 @@
 /* Moves the position toward the object's target over the remaining steps, then lowers its height by 0x40
  * and clamps it with get_clamped_transform_coordinate. */
 void move_position_toward_target(TownObjectRecord *object, ObjectPosition *position_data, SpriteFrameState *sprite) {
-    u16 remaining_count;
+    s16 remaining_count;
     s32 remaining;
 
     remaining_count = --object->timer;
-    remaining = (s16)remaining_count;
+    remaining = remaining_count;
     if (remaining <= 0) {
         position_data->x.v = object->target_x << 16;
         position_data->y.v = object->target_y << 16;

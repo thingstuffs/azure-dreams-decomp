@@ -11,6 +11,8 @@
 #include "dungeon/player/state.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/picket.h"
+#include "shared/direction.h"
+#include "shared/item_ids.h"
 
 /*
  * Attempts to take an item from the tile ahead or a neighboring actor's inventory, rejecting
@@ -18,15 +20,15 @@
  */
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 direction = ((u16)actor->facing >> 9) & 7;
+    s32 direction = FACING_DIRECTION(actor->facing);
     s16 ground_index;
     ActorRecord *target;
     DungeonItemEntry *item;
     s32 count;
     s32 i;
 
-    ground_index = find_floor_item_at_world_position((s16)(sprite->tile_x + dir_step_x[direction]),
-                                                     (s16)(sprite->tile_y + dir_step_y[direction]),
+    ground_index = find_floor_item_at_world_position(sprite->tile_x + dir_step_x[direction],
+                                                     sprite->tile_y + dir_step_y[direction],
                                                      actor->ground_height);
     if (ground_index >= 0) {
         picket_slot_f_item_result[0] = *(s32 *)&dungeon_ground_items[ground_index];
@@ -48,7 +50,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
                 return 0;
             }
             count = (s16)((generate_random_value() & 0xFFFF) % (s16)count);
-            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == 0x13) {
+            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == ITEM_KIND_FAMILIAR) {
                 return 0;
             }
             if (GAME_STATE->items[count].flags & 0x20) {

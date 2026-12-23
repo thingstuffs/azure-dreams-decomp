@@ -15,19 +15,21 @@ struct ObjectPosition;
 #include "dungeon/player/object/action_state.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
-/* Scan up to eight tiles ahead for a valid target and update the entity action state. */
-s32 scan_forward_tiles_for_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Looks up to eight tiles ahead for a target, as far as the floor stays level, and starts the punch, with a target or
+ * without. Returns 0 when it started and -1 otherwise. */
+s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 dir_index;
     u16 initial_direction;
     s16 *delta_x;
     s16 *delta_y;
     s32 step_count;
-    u16 tile_x;
-    u16 tile_y;
-    s32 signed_x;
-    s32 signed_y;
+    s16 tile_x;
+    s16 tile_y;
     s32 direction_offset;
     s32 check_result;
     ActorRecord *target;
@@ -38,24 +40,24 @@ s32 scan_forward_tiles_for_target(ActorRecord *body, ObjectPosition *position, S
     s16 next_height;
     u16 direction;
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & 8)) {
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     check_result = try_claim_dungeon_action_slot(actor);
     step_count = 0;
-    if ((s16)check_result != 0) {
+    if (check_result != 0) {
         return -1;
     }
 
-    dir_index = (actor->facing >> 9) & 7;
+    dir_index = FACING_DIRECTION(actor->facing);
     direction_offset = dir_index * 2;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
@@ -70,20 +72,18 @@ s32 scan_forward_tiles_for_target(ActorRecord *body, ObjectPosition *position, S
         u16 next_y;
 
         delta_x = &dir_step_x[dir_index];
-        signed_x = (s16)tile_x;
-        world_x = tile_origin(signed_x);
-        signed_y = (s16)tile_y;
-        world_y = tile_origin(signed_y);
+        world_x = tile_origin(tile_x);
+        world_y = tile_origin(tile_y);
         if (check_layer_offset_height(world_x, world_y,
                            actor->ground_height, direction << 9) != 0) {
             break;
         }
 
-        next_world_x = tile_center(signed_x + *delta_x);
+        next_world_x = tile_center(tile_x + *delta_x);
         delta_y = (s16 *)((u8 *)dir_step_y + direction_offset); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it */
-        next_height = sample_terrain_surface_height(next_world_x, tile_center(signed_y + *delta_y),
-            actor->ground_height - 0x20);
-        if (next_height >= 0x201) {
+        next_height = sample_terrain_surface_height(next_world_x, tile_center(tile_y + *delta_y),
+            actor->ground_height - HEIGHT_STEP);
+        if (next_height > TERRAIN_NO_FLOOR) {
             break;
         }
         if ((u16)(next_height - actor->ground_height + 0x3F) >= 0x7F) {
@@ -103,15 +103,15 @@ s32 scan_forward_tiles_for_target(ActorRecord *body, ObjectPosition *position, S
         }
 
         step_count++;
-        initial_direction = (u32)(tile_x + (u16)*delta_x);
-        tile_x = (s32)initial_direction;
-        next_y = tile_y + (u16)*delta_y;
+        initial_direction = tile_x + *delta_x;
+        tile_x = initial_direction;
+        next_y = tile_y + *delta_y;
         tile_y = next_y;
         body->tail.scratch.golem.tile_y = next_y;
-        body->tail.scratch.golem.tile_x = (s32)initial_direction;
+        body->tail.scratch.golem.tile_x = initial_direction;
     } while (step_count < 8);
 
-    body->action_id = GOLEM_STATE_RANGED_ATTACK;
+    body->action_id = GOLEM_STATE_CHARGED_PUNCH;
     body->action_phase = 0;
     body->action_callback.handler = 0;
     body->action_timer = 8;
@@ -124,7 +124,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *body, ObjectPosition *position, S
         prepare_directional_attack(actor, sprite, actor->facing,
                       (s16)(step_count + 1), actor->target);
     } else {
-        select_nearby_target_and_initialize_slot(copy_dest, position, 8, 0x300);
+        select_nearby_target_and_initialize_slot(copy_dest, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
     return 0;
 }

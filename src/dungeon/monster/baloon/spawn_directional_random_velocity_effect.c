@@ -56,11 +56,11 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
         part = node->sprite;
 
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part->tpage_abr = 0x60;
+        part->tpage_abr = BLEND_ADD_QUARTER;
         part->flags |= SPRITE_FLIP_Y;
-        part->scale_x = 0x800;
-        part->scale_y = 0x800;
-        part->color.c.r = part->color.c.g = part->color.c.b = 0x80;
+        part->scale_x = ONE / 2;
+        part->scale_y = ONE / 2;
+        part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
         part->flags |= SPRITE_OWN_CLUT;
         part->clut = 0x7DCF;
         select_record_entry_and_value(part, effect_sprite_sources, 0);

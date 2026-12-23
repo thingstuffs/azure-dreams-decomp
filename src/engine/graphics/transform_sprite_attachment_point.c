@@ -32,8 +32,8 @@ void transform_sprite_attachment_point(SpriteFrameState *sprite, SpriteAttachmen
     scratch->input.vx = view_angle_x;
     scratch->input.vy = view_angle_y;
     scratch->input.vz = view_angle_z;
-    scratch->angles.vx = (sprite->angle_x - 0x400) - (u16)scratch->input.vx;
-    scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.view_rotation_offset_z)) + (sprite->angle_z - (u16)scratch->input.vy);
+    scratch->angles.vx = (sprite->angle_x - 0x400) - scratch->input.vx;
+    scratch->angles.vz = render_state->view.view_rotation_offset.view_rotation_offset_z + (sprite->angle_z - scratch->input.vy);
     scratch->angles.vy = sprite->angle_y;
     offset_x = sprite->offset_x;
     scratch->matrix_D0.t[0] = offset_x;
@@ -76,7 +76,7 @@ void transform_sprite_attachment_point(SpriteFrameState *sprite, SpriteAttachmen
     base_angle = render_state->view.view_rotation_offset.view_rotation_offset_z;
     scratch->position.vy = transformed_y;
     scratch->input.vz = base_angle - final_angle_z;
-    result->vz += ((s32)scratch->position.vy * rcos(scratch->input.vx)) >> 12;
+    result->vz += (scratch->position.vy * rcos(scratch->input.vx)) >> 12;
     result->vx = (scratch->position.vx * rcos(scratch->input.vz)) >> 12;
     result->vy = (scratch->position.vx * rsin(scratch->input.vz)) >> 12;
     PopMatrix();

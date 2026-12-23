@@ -38,6 +38,7 @@ Ledgers (own grammar each):
   accepted    tools/lint/accepted_warning_sites.tsv function and callees
   soundness   tools/lint/soundness_gcc_baseline.json identities [file, function, ...]
   bridges     ledger/bridge_casts.jsonl function, site_id and the member/function spellings of cast_text
+  clones      ledger/clone_sources.jsonl map of each copy, by tools/lint/clone_maps.py; only with a base revision
   fields      ledger/fields.jsonl census rows (type, name, off: name and previous_name), site rows `file:function:var`
 History tables (ledger/names.jsonl, ledger/prototype_identities.jsonl, layout_inline) and frozen text
 (`(renamed from X)`, func_<addr> identities) are never rewritten.
@@ -74,7 +75,7 @@ ACCEPTED = 'tools/lint/accepted_warning_sites.tsv'
 SOUNDNESS = 'tools/lint/soundness_gcc_baseline.json'
 BRIDGES = 'ledger/bridge_casts.jsonl'
 FIELDS = 'ledger/fields.jsonl'
-LEDGERS = ('debt', 'union_ids', 'floors', 'proto', 'accepted', 'soundness', 'bridges', 'fields')
+LEDGERS = ('debt', 'union_ids', 'floors', 'proto', 'accepted', 'soundness', 'bridges', 'fields', 'clones')
 
 IDENT = re.compile(r'[A-Za-z_]\w*')
 IDENT_ONLY = re.compile(r'^[A-Za-z_]\w*$')
@@ -1123,9 +1124,21 @@ def main(argv=None):
     if report.collisions and not args.skip_collisions:
         print(f'REFUSED: {len(report.collisions)} collision(s); nothing written', file=sys.stderr)
         return 2
-    files = rekey.changed()
+    clones, followed = None, []
+    if args.base and (only is None or 'clones' in only):
+        import clone_maps
+        clones, followed, refused = clone_maps.step(args.root, args.base)
+        print('\n'.join(['clones: ' + line for line in followed + [f'{len(followed)} maps follow']]))
+        if refused:
+            print('REFUSED clone maps, nothing written:\n' + '\n'.join(refused), file=sys.stderr)
+            return 2
+    elif (args.root / 'ledger/clone_sources.jsonl').is_file():
+        print('clones: not looked at (needs --base)')
+    files = rekey.changed() + (['ledger/clone_sources.jsonl'] if followed else [])
     if args.write:
         rekey.write()
+        if followed:
+            atomic_io.write_text(args.root / 'ledger/clone_sources.jsonl', clones)
         print('ledger rekey WROTE', ', '.join(files) if files else '(nothing to change)')
         return 0
     print('ledger rekey would change ' + (', '.join(files) if files else 'nothing'))

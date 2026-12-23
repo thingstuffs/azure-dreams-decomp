@@ -149,14 +149,10 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
 
         if ((u32)depth_index < 0x1E0) {
             if (
-                (((u16)((u16)packet->x0 + 0x20) < 0x181) &&
-                 ((u16)((u16)packet->y0 + 0x20) < 0x121)) |
-                (((u16)(packet->x1 + 0x20) < 0x181) &&
-                 ((u16)(packet->y1 + 0x20) < 0x121)) |
-                (((u16)(packet->x2 + 0x20) < 0x181) &&
-                 ((u16)(packet->y2 + 0x20) < 0x121)) |
-                (((u16)((u16)packet->x3 + 0x20) < 0x181) &&
-                 ((u16)((u16)packet->y3 + 0x20) < 0x121))
+                SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                SPRITE_ON_SCREEN(packet->x3, packet->y3)
                 ) {
                 setlen(packet, 9);
                 packet->code = 0x2C;
@@ -230,7 +226,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
             }
         }
     } else {
-        callback = *(Callback *)&texture->data;
+        callback = (Callback)texture->data.callback;
         if (callback != 0) {
             callback(quad, position, sprite, texture);
         }
@@ -530,8 +526,8 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
                                       render_data->divisor);
             point_packet->color.c.g = ((point_packet->color.c.g * render_data->intensity) /
                                       render_data->divisor);
-            blue = (u8)((point_packet->color.c.b * render_data->intensity) /
-                        render_data->divisor);
+            blue = (point_packet->color.c.b * render_data->intensity) /
+                        render_data->divisor;
             setlen(point_packet, 2);
             point_packet->color.c.code = 0x6A;
             point_packet->color.c.b = blue;
@@ -565,7 +561,7 @@ void advance_point_effect_toward_terrain(TerrainSeekingPointBody *body, ObjectPo
     }
 
     body->intensity -= 4;
-    if ((s16)body->intensity <= 0) {
+    if (body->intensity <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -643,7 +639,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
             p->sprite_source.u0 = old - 0x1E;
         }
         p->latitude_span += 0x28;
-        if ((s16)p->latitude_span < 0x800) {
+        if (p->latitude_span < 0x800) {
             return;
         }
         p->latitude_span = 0x800; p->mode++;
@@ -655,7 +651,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
             p->sprite_source.u0 = old - 0x1E;
         }
         p->timer++;
-        if ((s16)p->timer >= 11) {
+        if (p->timer >= 11) {
             p->timer = 0; p->mode++;
         }
         h1 = p->current_radius;
@@ -686,7 +682,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
             p->sprite_source.u0 = old - 0x1E;
         }
         p->timer++;
-        if ((s16)p->timer >= 31) {
+        if (p->timer >= 31) {
             p->timer = 0; p->mode++;
             return;
         }
@@ -702,7 +698,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
             r0 = (rand() & 0xFF) | 0x80;
             r1 = (s16)((rand() & 0x7F) - 0x40);
             r2 = (s16)((rand() & 0x7F) - 0x40);
-            r3 = (s16)((rand() & 0x3F) - 0x60);
+            r3 = (rand() & 0x3F) - 0x60;
             color = 0xE04040;
             create_terrain_seeking_point_effect(NODE_HEADER(p), 0, color, r0, r1, r2, r3);
         }
@@ -710,7 +706,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
 
     case 5:
         p->timer++;
-        if ((s16)p->timer >= 16) {
+        if (p->timer >= 16) {
             p->timer = 0; p->mode++;
             return;
         }
@@ -730,7 +726,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
 
     case 7:
         p->timer--;
-        if ((s16)p->timer > 0) {
+        if (p->timer > 0) {
             return;
         }
         NODE_MARK_REMOVE(p);
@@ -751,12 +747,11 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 
     owner = effect->owner;
     sphere_particle_effect_updated = 1;
-    /* BYTES: A direct marker read with the named removal access changes the update sequence. */
-    if ((s16)owner->quad_marker == 0x37) {
+    if (owner->quad_marker == 0x37) {
         /* vertex 0 of the quad */
         effect->vertex_x[0] =
-            (u16)((effect->radius *
-                   rcos(effect->angle)) >> 12);
+            (effect->radius *
+                   rcos(effect->angle)) >> 12;
         y_factor = rsin(effect->angle);
         effect->vertex_y[0] = (effect->radius * y_factor) >> 12;
         effect->vertex_z[0] = 0;
@@ -815,7 +810,7 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     SpriteFrameState *work;
     ObjectPosition *dst;
     u32 state;
-    u16 old_count;
+    s16 old_count;
     s16 count;
     s32 result;
     s32 value;
@@ -834,14 +829,14 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     caster_position = caster_node->position;
     switch (state) {
     case 0:
-        setup = 0x00808080;
+        setup = COLOR_NEUTRAL;
         sprite->color.word = setup;
-        setup = 0x1000;
+        setup = ONE;
         sprite->scale_x = sprite->scale_y = setup;
         effect->sprite_part = animated_effect_sprite_source;
         sprite->source = &effect->sprite_part;
         (&sphere_particle_effect_updated)[0] = 1;
-        effect->direction = ((obj->facing >> 9) & 7);
+        effect->direction = FACING_DIRECTION(obj->facing);
         effect->spell.phase++;
     /* fallthrough */
     case 1:
@@ -871,8 +866,8 @@ L0_adjust_z:
         }
         if (!(effect->render_flags & 4U)) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
-            sprite->tpage_abr = 0x20;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->render_flags |= 4;
         }
@@ -881,7 +876,7 @@ L0_adjust_z:
             target_position = NODE_HEADER(obj->target)->position;
             effect->dest_x = target_position->x.w.i;
             effect->dest_y = target_position->y.w.i;
-            effect->dest_z = ((u16)target_position->z.w.i - entity_height_offsets[obj->target->species] - 0x60);
+            effect->dest_z = target_position->z.w.i - entity_height_offsets[obj->target->species] - 0x60;
             resident_work = NODE_HEADER(obj)->sprite;
             effect->front_tile_x = resident_work->tile_x +
                 dir_step_x[effect->direction];
@@ -929,7 +924,7 @@ L0_adjust_z:
                 register_node(spawn, project_linked_quad_record);
                 work = spawn->sprite;
                 work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                work->tpage_abr = 0x20;
+                work->tpage_abr = BLEND_ADD;
                 dst = spawn->position;
                 quad->radius = (rand() & 7) + 12;
                 quad->angle = rand() & 0xFFF;
@@ -942,7 +937,7 @@ L0_adjust_z:
                 dst->y.v = (quad->radius * value) << 4;
                 dst->z.w.i = motion->z.w.i;
                 work = spawn->sprite;
-                scale = 0x1000;
+                scale = ONE;
                 work->scale_x = work->scale_y = scale;
                 alpha = 0x80;
                 work->color.c.r = work->color.c.g = work->color.c.b = alpha;
@@ -965,7 +960,7 @@ L0_adjust_z:
         }
         result = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                                motion->z.w.i, obj->target);
-        if ((s16)result == 0) {
+        if (result == 0) {
             node = obj->target;
             if (node == 0) {
                 sprite->color.c.r -= 4;
@@ -1038,7 +1033,7 @@ L1_calc:
             second_spawn->update_callback = spawn_randomized_spark_burst;
             register_node(second_spawn, draw_chained_object_records);
             work = second_spawn->sprite;
-            work->tpage_abr = 0x20;
+            work->tpage_abr = BLEND_ADD;
             work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             dst = second_spawn->position;
             dst->x.v = target_position->x.v;
@@ -1047,8 +1042,8 @@ L1_calc:
             dst->z.v = target_position->z.v -
                 (entity_height_offsets[target_actor->species] << 15);
             work = second_spawn->sprite;
-            work->scale_x = work->scale_y = 0x1000;
-            work->color.c.r = work->color.c.g = work->color.c.b = 0x80;
+            work->scale_x = work->scale_y = ONE;
+            work->color.c.r = work->color.c.g = work->color.c.b = COLOR_NEUTRAL_LEVEL;
             sphere->sprite_source = animated_effect_target_sprite_source;
             work->source = &sphere->sprite_source;
         }
@@ -1058,7 +1053,7 @@ L1_calc:
 
     case 4:
         effect->phase_timer++;
-        if ((s16)effect->phase_timer < 30) {
+        if (effect->phase_timer < 30) {
             sprite->color.c.r = ((30 - effect->phase_timer) * 0x80) / 30;
             sprite->color.c.g = ((30 - effect->phase_timer) * 0x80) / 30;
             sprite->color.c.b = ((30 - effect->phase_timer) * 0xE0) / 30;
@@ -1117,7 +1112,7 @@ L1_calc:
         tail_node = obj->target;
         tail_node->flags1C &= ~ACTOR_NO_STATUS_TINT;
         fade_entry = NODE_HEADER(tail_node)->sprite;
-        fade_entry->color.c.r = fade_entry->color.c.g = fade_entry->color.c.b = 0x80;
+        fade_entry->color.c.r = fade_entry->color.c.g = fade_entry->color.c.b = COLOR_NEUTRAL_LEVEL;
         apply_water_protect_status(obj->target, effect->spell.variant, obj);
         effect->phase_timer = 13;
         effect->spell.phase++;
@@ -1126,7 +1121,7 @@ L1_calc:
 
     case 7:
         old_count = effect->phase_timer++;
-        if ((s16)old_count < 15) {
+        if (old_count < 15) {
             return;
         }
         seen = (&sphere_particle_effect_updated)[0];

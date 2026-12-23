@@ -14,13 +14,13 @@ s32 store_charge_for_selected_row(s32 unused_0, s32 unused_1, s32 unused_2, s32 
     u8 kind;
 
     slot = town_scene_root->event_data + town_scene_root->entry_index;
-    kind = (u8)selected_scene_row_index;
+    kind = selected_scene_row_index;
     request[1] = 0x19;
     request[0] = kind;
-    slot->event_index = kind;
+    slot->progress.event_index = kind;
     handler_result = town_scene_root->services->get_item_buy_money(request);
     scene_charge = handler_result;
-    slot->value = handler_result;
+    slot->progress.value = handler_result;
     return handler_result;
 }
 

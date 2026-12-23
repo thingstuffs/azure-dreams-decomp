@@ -16,14 +16,14 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 
     if (effect->phase == 0) {
         effect->ticks_left--;
-        if ((s16)effect->ticks_left <= 0) {
+        if (effect->ticks_left <= 0) {
             duration = 0x38;
             effect->ticks_left = duration;
             effect->phase++;
         }
     } else if (effect->phase == 1) {
         if (dungeon->frame_counter & 1) {
-            brightness = (u16)((s16)((u16)effect->brightness) >> 1);
+            brightness = effect->brightness >> 1;
         } else {
             if (effect->brightness < 0xc0) {
                 effect->brightness += 8;
@@ -32,7 +32,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
         }
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         effect->ticks_left--;
-        if ((s16)effect->ticks_left <= 0) {
+        if (effect->ticks_left <= 0) {
             duration = 0x1c;
             effect->ticks_left = duration;
             effect->phase++;
@@ -48,7 +48,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         }
         effect->ticks_left--;
-        if ((s16)effect->ticks_left <= 0) {
+        if (effect->ticks_left <= 0) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -56,7 +56,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 
     tick = ++effect->frame;
     if (effect->phase != 0) {
-        scale = (rsin((s32)(tick << 0x10) >> 7) >> 4) + 0x1000;
+        scale = (rsin((tick << 0x10) >> 7) >> 4) + 0x1000;
         sprite->scale_x = scale;
         sprite->scale_y = scale;
         sprite->angle_z += 0x555;

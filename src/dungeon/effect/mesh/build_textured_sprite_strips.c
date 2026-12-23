@@ -1,4 +1,5 @@
 #include "dungeon/effect.h"
+#include "dungeon/effect/linked_point_packet.h"
 #include "dungeon/effect/sprite.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgpu_packets.h"
@@ -19,6 +20,9 @@
 #include "dungeon/item.h"
 #include "sdk/memory.h"
 #include "shared/entity.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/effect/mesh_callbacks_api.h"
 void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) = update_traveling_strip_effect;
 const Box strip_texture_rect = {832,256,96,84};
 const Box strip_small_texture_rect = {832,340,4,4};
@@ -139,7 +143,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     scratch->sort_depth = 0;
     scratch->screen_origin.x = screen_pos[0] - 0xA0;
     scratch->screen_origin.y = screen_pos[1] - 0x78;
-    saved_draw_mode = (u16) draw_mode;
+    saved_draw_mode = draw_mode;
     mode_bits = draw_mode << 0x10;
     if (mode_bits != 0) {
         DR_PRIO *priority = (DR_PRIO *)packet;
@@ -149,7 +153,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     }
     quad_words = 9;
     view_matrix = &effect_view_matrix;
-    view_matrix->t[2] = (s32) state_page->view.projection_distance;
+    view_matrix->t[2] = state_page->view.projection_distance;
     PushMatrix();
     view_x = state_page->view.camera_rotation.parts.camera_rotation_x;
     view_y = state_page->view.camera_rotation.parts.camera_rotation_y;
@@ -158,8 +162,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     scratch->input.vy = view_y;
     scratch->input.vz = view_z;
     scratch->angles.vx = frame->angle_x;
-    scratch->angles.vz = frame->angle_z - (u16) scratch->input.vy;
-    angle_or_pivot = (((u16) scratch->input.vz + 0x100) & 0x1FF);
+    scratch->angles.vz = frame->angle_z - scratch->input.vy;
+    angle_or_pivot = (scratch->input.vz + 0x100) & 0x1FF;
     angle_bias = frame->angle_y - 0x100;
     scratch->angles.vy = angle_or_pivot + angle_bias;
     pivot_x = frame->offset_x;
@@ -171,7 +175,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     RotMatrix(&scratch->angles, &scratch->matrix_D0);
     scratch->input.vx = frame->scale_x;
     scale_y = frame->scale_y;
-    scratch->input.vz = (s32)0x1000;
+    scratch->input.vz = 0x1000;
     scratch->input.vy = scale_y;
     ScaleMatrix(&scratch->matrix_D0, &scratch->input);
     CompMatrix(view_matrix, &scratch->matrix_D0, &scratch->matrix_50);
@@ -191,10 +195,10 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
             s32 clut_value;
             u16 tpage_value;
 
-            scratch->uv_u_start = (s32) part->data.texture.u0;
-            scratch->uv_v_start = (s32) part->data.texture.v0;
-            scratch->uv_u_extent = (s32) part->data.texture.width;
-            scratch->uv_v_extent = (s32) part->data.texture.height;
+            scratch->uv_u_start = part->data.texture.u0;
+            scratch->uv_v_start = part->data.texture.v0;
+            scratch->uv_u_extent = part->data.texture.width;
+            scratch->uv_v_extent = part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & 1) {
                 edge_x = -part->offset_x - scratch->extent_x;
                 scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
@@ -259,25 +263,25 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                     packet->clut = clut_value;
                 }
             } else {
-                clut_value = (u16) part->clut;
+                clut_value = part->clut;
                 packet->clut = clut_value;
             }
-            *(u16 *)&packet->u0 = (s16) ((u16) scratch->uv_v_start + (u16) scratch->uv_u_start); /* BYTES: Separate U and V stores change the texture setup. */
-            *(u16 *)&packet->u1 = (s16) ((u16) scratch->uv_v_start +  scratch->uv_u_extent); /* BYTES: Separate U and V stores change the texture setup. */
+            *(u16 *)&packet->u0 = scratch->uv_v_start + scratch->uv_u_start; /* BYTES: Separate U and V stores change the texture setup. */
+            *(u16 *)&packet->u1 = scratch->uv_v_start +  scratch->uv_u_extent; /* BYTES: Separate U and V stores change the texture setup. */
             tpage_offset = frame->tpage_abr;
 
             if (tpage_offset != 0) {
                 base_tpage = part->tpage & 0xFF9F;
                 tpage_value = tpage_offset + base_tpage;
             } else {
-                tpage_value = (u16) part->tpage;
+                tpage_value = part->tpage;
             }
             packet->tpage = tpage_value;
-            *(u16 *)&packet->u2 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_start); /* BYTES: Separate U and V stores change the texture setup. */
-            *(u16 *)&packet->u3 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_extent); /* BYTES: Separate U and V stores change the texture setup. */
+            *(u16 *)&packet->u2 = scratch->uv_v_extent | scratch->uv_u_start; /* BYTES: Separate U and V stores change the texture setup. */
+            *(u16 *)&packet->u3 = scratch->uv_v_extent | scratch->uv_u_extent; /* BYTES: Separate U and V stores change the texture setup. */
             if (packet->x0 > packet->x3) {
                 right_u = packet->u3;
-                packet->u3 = (u8) (right_u + 0xFF);
+                packet->u3 = right_u + 0xFF;
                 packet->u1 = right_u;
             }
             if (packet->y0 > packet->y3) {
@@ -298,8 +302,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
             }
             first_quad = packet;
             *(s32 *)&packet->r0 = frame->color.word; /* BYTES: Separate channels change the quad setup. */
-            sprite->strip_top = (u16) packet->y0;
-            strip_bottom = (u16) packet->y0 + sprite->slot_offset[0];
+            sprite->strip_top = packet->y0;
+            strip_bottom = packet->y0 + sprite->slot_offset[0];
             packet->y3 = strip_bottom;
             packet->y2 = strip_bottom;
             addPrim(scratch->ordering_table, packet);
@@ -401,72 +405,47 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param)
 {
     u16 draw_pos[2];
-    s32 draw_y;
-    s32 rect_y;
-    DR_AREA *clip_packet;
-    GameWork *page_ptr;
-    u32 tag_mask;
+    s32 y;
+    GpuContext *context = g_game_work.draw_buffer;
+    GameWork *work;
+    DR_AREA *clip_packet = context->packetCursor;
+    s16 second_buffer = context != upper_draw_context;
     u32 *order_table;
-    GpuContext *draw_page;
-    GpuContext *packet_page;
-    s16 offset_y;
-    u16 *call_pos;
-    u32 *call_order_table;
-    s32 call_param;
 
-    draw_page = g_game_work.draw_buffer;
-    clip_packet = draw_page->packetCursor;
-    offset_y = draw_page != upper_draw_context;
-    draw_page->packetCursor = clip_packet + 1;
-    page_ptr = &g_game_work;
+    context->packetCursor = clip_packet + 1;
+    work = &g_game_work;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
-    tag_mask = 0xFF000000U;
-
-    clip_packet->tag = (clip_packet->tag & tag_mask) |
-                            (draw_page->orderTag[528] & 0x00FFFFFFU);
-    draw_page->orderTag[528] = (draw_page->orderTag[528] & tag_mask) |
-                             ((u32)clip_packet & 0x00FFFFFFU);
+    addPrim(&context->orderTag[528], clip_packet);
 
     draw_pos[0] = screen_pos->x;
-    draw_y = screen_pos->y;
-    order_table = &draw_page->orderTag[528];
-    if (offset_y != 0) {
-        draw_y -= 0xE0;
+    y = screen_pos->y;
+    order_table = &context->orderTag[528];
+    if (second_buffer) {
+        y -= 0xE0;
     }
-    call_pos = draw_pos;
-    call_param = (s16)draw_param;
-    call_order_table = order_table;
-    draw_pos[1] = draw_y;
-    build_textured_sprite_strips(call_pos, draw_data, call_order_table, call_param);
+    draw_pos[1] = y;
+    build_textured_sprite_strips(draw_pos, draw_data, order_table, draw_param);
 
     if (clear_rect != 0) {
-        SpriteClipFillPacket *fill_packet;
+        SpriteClipFillPacket *fill_packet = g_game_work.draw_buffer->packetCursor;
 
-        packet_page = g_game_work.draw_buffer;
-        fill_packet = packet_page->packetCursor;
-        packet_page->packetCursor = fill_packet + 1;
+        g_game_work.draw_buffer->packetCursor = fill_packet + 1;
         fill_packet->command = 0x60000000;
         fill_packet->tag.len = 3;
         fill_packet->x = clip_rect->x;
-        rect_y = clip_rect->y;
-        if (offset_y != 0) {
-            rect_y -= 0xE0;
+        y = clip_rect->y;
+        if (second_buffer) {
+            y -= 0xE0;
         }
-        fill_packet->y = rect_y;
+        fill_packet->y = y;
         fill_packet->size = clip_rect->size;
-        fill_packet->tag.addr = *order_table;
-        *order_table = (*order_table & tag_mask) |
-                            ((u32)fill_packet & 0x00FFFFFFU);
+        addPrim(order_table, fill_packet);
     }
 
-    packet_page = page_ptr->draw_buffer;
-    clip_packet = packet_page->packetCursor;
-    packet_page->packetCursor = clip_packet + 1;
+    clip_packet = work->draw_buffer->packetCursor;
+    work->draw_buffer->packetCursor = clip_packet + 1;
     SetDrawArea(clip_packet, clip_rect);
-    clip_packet->tag = (clip_packet->tag & 0xFF000000U) |
-                            (*order_table & 0x00FFFFFFU);
-    *order_table = (*order_table & 0xFF000000U) |
-                        ((u32)clip_packet & 0x00FFFFFFU);
+    addPrim(order_table, clip_packet);
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile
@@ -478,12 +457,12 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     GameWork *render_state = &g_game_work;
     u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    PointPacket *packet_start;
+    LinkedPointPacket *packet_start;
     u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
-    PointPacket *tile;
-    PointPacket *draw_mode;
+    LinkedPointPacket *tile;
+    LinkedPointPacket *draw_mode;
     GpuContext *final_render_ctx;
     s32 draw_page;
     ObjectNodeHeader *next_node;
@@ -498,28 +477,28 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
         scratch->y = position->y.w.i;
         scratch->z = position->z.w.i;
         scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->data,
+        scratch->index = RotTransPers(scratch, &tile->point.data,
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
+            *(u32 *)&tile->point.r = point->color; /* BYTES: Channel stores change brightness scaling. */
 
-            tile->r = tile->r * point->brightness / 256;
+            tile->point.r = tile->point.r * point->brightness / 256;
 
-            tile->g = tile->g * point->brightness / 256;
+            tile->point.g = tile->point.g * point->brightness / 256;
 
-            tile->b = tile->b * point->brightness / 256;
+            tile->point.b = tile->point.b * point->brightness / 256;
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], tile);
+            setlen(&tile->point, 2);
+            tile->point.code = 0x6A;
+            addPrim(&scratch->ot[scratch->index], &tile->point);
 
             draw_mode = scratch->cursor;
             scratch->cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, (u16)draw_page, 0);
+            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], draw_mode);
+            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -547,13 +526,13 @@ void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position)
     s32 height_limit;
     s32 random_value;
 
-    z = (u16)position->z.w.i;
-    x = (u16)position->x.w.i;
-    y = (u16)position->y.w.i;
+    z = position->z.w.i;
+    x = position->x.w.i;
+    y = position->y.w.i;
     probe_z = z + 2;
     traveling_strip_effect_updated[0] = 1;
     height_limit = sample_terrain_surface_height(x, y, probe_z);
-    if ((s16)(u16)position->z.w.i < height_limit) {
+    if (position->z.w.i < height_limit) {
         random_value = rand();
         position->z.v += 0x20000 + (random_value & 0xFFF);
     }
@@ -641,7 +620,7 @@ void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state)
     while (slot_index < 9) {
         offset_delta = rsin(anim_state->slot_phase[slot_index - 1]) >> 9;
         offset = anim_state->slot_offset[slot_index - 1];
-        phase = (u16)anim_state->slot_phase[slot_index - 1];
+        phase = anim_state->slot_phase[slot_index - 1];
         offset += offset_delta;
         next_phase = phase + 0x50;
         anim_state->slot_phase[slot_index - 1] = next_phase;
@@ -655,7 +634,7 @@ void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state)
         slot_index += 1;
     }
 
-    if ((s16)anim_state->timer <= 0) {
+    if (anim_state->timer <= 0) {
         NODE_HEADER(anim_state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -668,13 +647,13 @@ void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state)
  */
 void tick_strip_effect_countdown(StripCountdownBody *strip)
 {
-    u16 counter;
+    s16 counter;
 
     counter = strip->counter;
     traveling_strip_effect_updated[0] = 1;
     counter--;
     strip->counter = counter;
-    if ((counter << 16) <= 0) {
+    if (counter <= 0) {
         NODE_MARK_REMOVE(strip);
     }
 }
@@ -691,7 +670,7 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
 
     object = effect->target;
     traveling_strip_effect_updated[0] = 1;
-    if ((u32)(object->species - 0x33) < 4U) {
+    if (object->species >= 0x33 && object->species <= 0x36) {
         NODE_MARK_REMOVE(effect);
         return;
     }
@@ -701,7 +680,7 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
     sprite->flags &= ~SPRITE_HIDDEN;
     linked_sprite->flags |= SPRITE_HIDDEN;
 
-    timer = (s16)effect->timer;
+    timer = effect->timer;
     if (timer < 20) {
         intensity = ((20 - timer) * 96) / 20 + 32;
         sprite->color.c.r = intensity;
@@ -714,7 +693,7 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
         sprite->color.c.b = intensity;
     }
 
-    if ((s16)effect->timer <= 0) {
+    if (effect->timer <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags;
         linked_flags = linked_sprite->flags;
@@ -735,7 +714,6 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
     s32 i;
     s32 width;
     s32 state;
-    u8 *page;
     u16 *pixel;
 
     image_rect = strip_texture_rect;
@@ -744,24 +722,24 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
     traveling_strip_effect_updated[0] = 1;
     switch (state) {
     case 0:
-        for (column = 0, page = (u8 *)0x80020000; column < 4; column++) {
+        for (column = 0; column < 4; column++) {
             for (row = 0; row < 4; row++) {
                 mask_rect.x = column * 0x18 + 0x340;
                 mask_rect.y = row * 0x15 + 0x154;
                 mask_rect.w = 0x18;
                 mask_rect.h = 0x15;
-                StoreImage(&mask_rect, page + 0x6820);
+                StoreImage(&mask_rect, strip_mask_pixels);
                 while (DrawSync(1) != 0) {
                 }
-                pixel = (u16 *)(page + 0x6820);
+                pixel = strip_mask_pixels;
                 for (i = 0; i < 0x18 * 0x15; i++, pixel++) {
                     if (*pixel == 0) {
-                        *pixel = -0x1;
+                        *pixel = 0xFFFF;
                     } else {
                         *pixel = 0;
                     }
                 }
-                LoadImage(&mask_rect, page + 0x6820);
+                LoadImage(&mask_rect, strip_mask_pixels);
             }
         }
         body->state++;
@@ -783,17 +761,17 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
         center.x = 0x370;
         center.y = 0x12a;
         draw_clipped_sprite_strips(body->strip_child, &image_rect, &center, 1, 1);
-        if ((s16)body->timer < 0x15) {
-            sprite->color.c.b = ((s16)body->timer << 7) / 20;
-            sprite->color.c.g = ((s16)body->timer << 7) / 20;
-            sprite->color.c.r = ((s16)body->timer << 7) / 20;
+        if (body->timer < 0x15) {
+            sprite->color.c.b = (body->timer << 7) / 20;
+            sprite->color.c.g = (body->timer << 7) / 20;
+            sprite->color.c.r = (body->timer << 7) / 20;
         }
-        if ((s16)body->timer >= 0x51) {
-            sprite->color.c.b = ((0x64 - (s16)body->timer) << 7) / 20;
-            sprite->color.c.g = ((0x64 - (s16)body->timer) << 7) / 20;
-            sprite->color.c.r = ((0x64 - (s16)body->timer) << 7) / 20;
+        if (body->timer >= 0x51) {
+            sprite->color.c.b = ((0x64 - body->timer) << 7) / 20;
+            sprite->color.c.g = ((0x64 - body->timer) << 7) / 20;
+            sprite->color.c.r = ((0x64 - body->timer) << 7) / 20;
         }
-        if ((s16)++body->timer >= 0x65) {
+        if (++body->timer >= 0x65) {
             body->timer = 0;
             body->state++;
             body->parent->burst_done = 1;
@@ -801,7 +779,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
         }
         break;
     }
-    if ((u32)(body->target->species - 0x33) < 4U) {
+    if (body->target->species >= 0x33 && body->target->species <= 0x36) {
         sprite->flags |= SPRITE_HIDDEN;
     }
 }
@@ -843,10 +821,10 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
         void *effect_object;
         ObjectPosition *target_motion_m;
     case 0:
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
         effect->part = traveling_strip_main_command;
         sprite->source = &effect->part;
-        direction_2 = ((u16)owner->facing >> 9) & 7;
+        direction_2 = FACING_DIRECTION(owner->facing);
         traveling_strip_effect_updated[0] = 1;
         effect->direction = direction_2;
         effect->effect.phase++;
@@ -877,8 +855,8 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
         }
         if ((effect->flags & 4) == 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
-            sprite->tpage_abr = 32;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 128;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = 2000;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags |= 4;
@@ -923,11 +901,11 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
         direction_steps = work.direction_steps;
 
         x_step = direction_steps + effect->direction;
-        motion->velocity_x.v = (s32)x_step->x << 16;
+        motion->velocity_x.v = x_step->x << 16;
         y_step = direction_steps + effect->direction;
-        motion->velocity_y.v = (s32)(u16)y_step->y << 16;
+        motion->velocity_y.v = y_step->y << 16;
         motion->velocity_z.v =
-            (((s32)effect->target_height << 16) - motion->z.v) /
+            ((effect->target_height << 16) - motion->z.v) /
             effect->flight_ticks;
         effect->timer = 0;
         effect->shrinking = 0;
@@ -953,7 +931,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
         }
         result = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                                motion->z.w.i, owner->target);
-        if ((s16)result == 0) {
+        if (result == 0) {
             u16 previous_angle;
             u16 angle;
 
@@ -971,7 +949,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
                 sprite->scale_y -= effect->pulse_step;
             }
             effect->pulse_ticks++;
-            if ((s16)effect->pulse_ticks >= effect->pulse_period) {
+            if (effect->pulse_ticks >= effect->pulse_period) {
                 effect->pulse_ticks = 0;
                 effect->shrinking ^= 1;
             }
@@ -990,7 +968,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
                 target_render = NODE_HEADER(current_target)->sprite;
                 if ((u32)(kind_or_shade - 0x33) >= 4) {
                     target_render->flags |= SPRITE_ANIM_PAUSED;
-                    owner->target->flags14 |= 0x100000;
+                    owner->target->flags14 |= ACTOR_MOTION_HELD;
                 }
 
                 target_motion_m = NODE_HEADER(owner->target)->position;
@@ -1010,7 +988,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
 update_coords:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        motion->z.v += (u32)motion->velocity_z.v;
+        motion->z.v += motion->velocity_z.v;
         return;
 
     case 3:
@@ -1041,7 +1019,7 @@ update_coords:
             sprite->scale_y -= effect->pulse_step;
         }
         effect->pulse_ticks++;
-        if ((s16)effect->pulse_ticks >= effect->pulse_period) {
+        if (effect->pulse_ticks >= effect->pulse_period) {
             effect->pulse_ticks = 0;
             effect->shrinking ^= 1;
         }
@@ -1108,7 +1086,7 @@ update_coords:
             child_render = upper_effect->sprite;
 
             child_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            child_render->tpage_abr = 64;
+            child_render->tpage_abr = BLEND_SUBTRACT;
             child_render->depth_bias = 0;
             flags = child_render->flags;
             child_render->flags = flags | SPRITE_HIDDEN;
@@ -1125,7 +1103,7 @@ update_coords:
             child_render->scale_y = 4100;
             target_height = entity_height_offsets[owner->target->species];
 
-            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = 128;
+            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_render->offset_y = (-target_height) / 2;
             child_data->parts[0] = traveling_strip_mask_command;
             child_render->source = child_data->parts;
@@ -1141,7 +1119,7 @@ update_coords:
             register_node(lower_effect, project_sprite_chain);
             child_render = lower_effect->sprite;
             child_render->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            child_render->tpage_abr = 32;
+            child_render->tpage_abr = BLEND_ADD;
             child_render->flags |= SPRITE_HIDDEN;
             child_data->owner = owner;
             child_data->target = owner->target;
@@ -1156,8 +1134,8 @@ update_coords:
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
             child_render = lower_effect->sprite;
-            child_render->scale_x = child_render->scale_y = 4096;
-            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = 128;
+            child_render->scale_x = child_render->scale_y = ONE;
+            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_data->parts[0] = traveling_strip_pulse_command;
             child_render->source = child_data->parts;
             part_tpage = GetTPage(2, 1, 832, 424);
@@ -1176,7 +1154,7 @@ update_coords:
             child_render = ring_effect->sprite;
 
             child_render->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            child_render->tpage_abr = 32;
+            child_render->tpage_abr = BLEND_ADD;
             child_render->depth_bias = 0;
             flags = child_render->flags;
             child_render->flags = flags | SPRITE_HIDDEN;
@@ -1190,9 +1168,9 @@ update_coords:
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
             child_render = ring_effect->sprite;
-            child_render->scale_x = 4096;
-            child_render->scale_y = 4096;
-            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = 128;
+            child_render->scale_x = ONE;
+            child_render->scale_y = ONE;
+            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             descriptor_src = traveling_strip_animation_slot_commands;
 
             do {
@@ -1228,7 +1206,7 @@ update_coords:
             child_render = control_effect->sprite;
 
             child_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            child_render->tpage_abr = 32;
+            child_render->tpage_abr = BLEND_ADD;
             child_render->depth_bias = 0;
             flags = child_render->flags;
             child_render->flags = flags | SPRITE_HIDDEN;
@@ -1241,8 +1219,8 @@ update_coords:
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
             child_render = control_effect->sprite;
-            child_render->scale_x = child_render->scale_y = 4096;
-            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = 128;
+            child_render->scale_x = child_render->scale_y = ONE;
+            child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_data->parts[0] = traveling_strip_control_command;
             child_render->source = child_data->parts;
         }
@@ -1274,11 +1252,11 @@ update_coords:
             sprite->scale_y -= effect->pulse_step;
         }
         effect->pulse_ticks++;
-        if ((s16)effect->pulse_ticks >= effect->pulse_period) {
+        if (effect->pulse_ticks >= effect->pulse_period) {
             effect->pulse_ticks = 0;
             effect->shrinking ^= 1;
         }
-        if ((u32)(effect->timer - 11) < 20) {
+        if (effect->timer >= 11 && effect->timer <= 30) {
             kind_or_shade = sprite->color.c.b - 3;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = kind_or_shade;
         }
@@ -1313,9 +1291,9 @@ update_coords:
         }
         target_render = NODE_HEADER(owner->target)->sprite;
         target_render->flags &= ~SPRITE_ANIM_PAUSED;
-        owner->target->flags14 &= 0xFFEFFFFF;
-        owner->target->flags1C &= 0xEFFFFFFF;
-        target_render->color.c.r = target_render->color.c.g = target_render->color.c.b = 128;
+        owner->target->flags14 &= ~ACTOR_MOTION_HELD;
+        owner->target->flags1C &= ~ACTOR_NO_STATUS_TINT;
+        target_render->color.c.r = target_render->color.c.g = target_render->color.c.b = COLOR_NEUTRAL_LEVEL;
         effect->effect.phase = 8;
         effect->timer = 30;
         return;
@@ -1324,10 +1302,10 @@ update_coords:
     {
         s32 active_flag;
         u16 previous_timer = effect->timer;
-        u16 timer = previous_timer + 1;
+        s16 timer = previous_timer + 1;
 
         effect->timer = timer;
-        if ((s16)timer < 31) {
+        if (timer < 31) {
             return;
         }
         active_flag = traveling_strip_effect_updated[0];

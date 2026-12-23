@@ -11,11 +11,12 @@
 #include "dungeon/player/item.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/actor_status_flags.h"
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
 void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -41,7 +42,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             player->actor.action_phase++;
             break;
         }
-        actor->facing += 0x200;
+        actor->facing += ANGLE_STEP;
         break;
     case PLAYER_EAT_MESSAGE:
         if (find_flagged_record_by_id(sprite->source, 0) == 0) {
@@ -49,7 +50,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
         }
         if (player->pending_item_action == &held_item_record) {
             player->unk_124 = 0;
-            player->actor.flags1C &= 0xFFEFFFFF;
+            player->actor.flags1C &= ~ACTOR_CARRYING;
         }
         spawned = create_item_render_object(
             NODE_HEADER(player), player->pending_item_action, 0, 0, 0);
@@ -57,9 +58,9 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             spawned->update_callback = update_held_item_attachment;
             position = spawned->position;
             position->x.w.i =
-                (sprite->tile_x << 6) + 0x20;
+                (sprite->tile_x << 6) + TILE_SIZE / 2;
             position->y.w.i =
-                (sprite->tile_y << 6) + 0x20;
+                (sprite->tile_y << 6) + TILE_SIZE / 2;
             position->z.w.i =
                 actor->ground_height - 0x30;
             spawned_state = NODE_BODY(spawned);

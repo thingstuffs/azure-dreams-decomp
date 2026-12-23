@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/item.h"
 #include "engine/scene.h"
 #include "dungeon/monster/manoeva/knockback_travel_g00260.h"
@@ -71,7 +70,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
         }
 
         motion->ticks_left--;
-        if ((s16)motion->ticks_left > 0) {
+        if (motion->ticks_left > 0) {
             break;
         }
 
@@ -118,7 +117,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                 motion->target_height);
             if (created != 0) {
                 func_80042640(created, 0x1E);
-                created->flags14 &= ~7;
+                created->flags14 &= ~ACTOR_ELEMENT_MASK;
                 created_flags_14 = created->flags14;
                 motion_flags = motion->inherited_flags;
                 created->flags1C &= ~7;

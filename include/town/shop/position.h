@@ -8,9 +8,7 @@
 #include "shared/entity.h"
 #include "shared/item_menu.h"
 
-struct S_8009EE9C_0;
 struct SceneCollider;
-struct S_800B5264_0;
 struct ShopWindow;
 struct SpriteFrameState;
 
@@ -38,7 +36,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
 void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 void bob_entity_and_dispatch_handler(TownObjectRecord *entity, struct SceneCollider *selected, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void start_slot_entity_move_toward_view(TownObjectRecord *entity, struct SceneCollider *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite);
-s32 get_target_itemp(void);
+struct DungeonItemEntry *get_target_itemp(void);
 void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite);
 void bob_entity_and_wait_for_event(TownObjectRecord *object, struct SceneCollider *event, ObjectPosition *position, struct SpriteFrameState *sprite);
 void unlink_entity_and_set_bob_handler(TownObjectRecord *object, struct SceneCollider *unused_entry, ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite);

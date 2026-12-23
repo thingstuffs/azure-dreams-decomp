@@ -20,7 +20,7 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     s32 scale;
     s32 pan_sum;
 
-    bank = &banks[((s32)(audio_current_bank_slot))];
+    bank = &banks[audio_current_bank_slot];
     pan_sum = bank->transfer.pan + voice->program_pan;
     pan_sum += voice->tone_pan;
     pan_value_2 = sound_params->unk_04;
@@ -59,16 +59,16 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     }
 
     channel_gains = audio_sequence_slots;
-    gain_entry = &channel_gains[((s32)(audio_current_bank_slot))];
-    product = left_volume * (s16)gain_entry->left_gain;
-    scale = (s16)gain_entry->right_gain;
+    gain_entry = &channel_gains[audio_current_bank_slot];
+    product = left_volume * gain_entry->left_gain;
+    scale = gain_entry->right_gain;
     pan_value = right_volume * scale;
     left_volume = product >> 7;
     right_volume = pan_value >> 7;
     voice->left_volume = (left_volume * (voice->velocity_flags & 0x7F)) >> 7;
     voice->right_volume = (right_volume * (voice->velocity_flags & 0x7F)) >> 7;
 
-    if (((u32)sound_params->unk_2C) >= 0x40) {
+    if ((u32)sound_params->unk_2C >= 0x40) {
         voice->left_volume = (voice->left_volume * voice->left_volume) >> 14;
         voice->right_volume = (voice->right_volume * voice->right_volume) >> 14;
     }

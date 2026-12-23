@@ -4,11 +4,8 @@
 
 /* Interpolate toward the saved coordinates, then snap and restore heading on expiry. */
 void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 steps_left;
-
     position->z.w.i = get_clamped_transform_coordinate(position);
-    steps_left = --object->timer;
-    if (steps_left <= 0) {
+    if (--object->timer <= 0) {
         position->x.w.i = object->origin_x;
         position->y.w.i = object->origin_y;
         object->heading = object->origin_heading;
@@ -16,7 +13,6 @@ void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPositi
         return;
     }
 
-    position->x.w.i += (object->origin_x - position->x.w.i) / steps_left;
-    /* BYTES: Sign-extend the timer for the second signed division. */
+    position->x.w.i += (object->origin_x - position->x.w.i) / object->timer;
     position->y.w.i += (object->origin_y - position->y.w.i) / object->timer;
 }

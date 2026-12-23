@@ -13,6 +13,6 @@ void initialize_indexed_callback_state(TownObjectRecord *object, ObjectPosition 
     object_index_slots[object->slot].motion_id = 0;
     object->phase = 0;
     object->sequence_step = 0;
-    object->handler = D_800CBFAC;
+    object->handler = invoke_state_indexed_callback;
     object->timer = 0;
 }

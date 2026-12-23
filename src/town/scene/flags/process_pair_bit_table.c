@@ -4,16 +4,13 @@
 #include "common.h"
 #include "town/scene/flags.h"
 
-extern u8 D_80700716[];
 
 /* Process the pair of 16-bit table entries at byte offset four. */
 void process_pair_16_bit_table(void) {
-    s32 byte_offset;
-    u16 second_entry;
+    s32 pair;
 
-    for (byte_offset = 4; byte_offset < 8; byte_offset += 4) {
-        func_80700C28(*(u16 *)(D_80700714 + byte_offset));
-        second_entry = *(u16 *)(D_80700716 + byte_offset);
-        func_80700C28(second_entry);
+    for (pair = 1; pair < 2; pair++) {
+        clear_indexed_flag(devkit_scene_flag_pairs[pair][0]);
+        clear_indexed_flag(devkit_scene_flag_pairs[pair][1]);
     }
 }

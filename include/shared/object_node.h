@@ -25,7 +25,8 @@ typedef struct ObjectNodeHeader {
     /* 0x0C */ struct SpriteFrameState *sprite; /* optional sprite/render part; flags 0x100, 0x6 or 0x41 select its payload offset; lifetime follows the node.
                 * The registered draw routine decides the record: draw_linked_lit_meshes reads a LitMeshSprite here, whose
                 * word +0x08 is a mesh number (not the part list) and whose halfword +0x20 is the Z scale (not a width). */
-    /* 0x10 */ void (*update_callback)(); /* update callback address; active-node dispatch passes body, position and sprite pointers */
+    /* 0x10 */ void (*update_callback)(); /* run_active_node_callbacks calls it with (body, position, sprite): the node's own record, ObjectPosition * and SpriteFrameState *.
+                * No parameter list is written because the first argument is a different record for each kind of node. */
     /* 0x14 */ struct ObjectNodeHeader *draw_prev; /* draw-registration backlink: the previous node registered for the same draw callback, or the registered_draw_objects slot that heads the chain (register_node/unlink_node) */
     /* 0x18 */ struct ObjectNodeHeader *chain_next; /* next object registered for the same draw callback, or null */
     /* 0x1C */ unsigned short draw_slot; /* registered_draw_objects slot index stored by register_node */

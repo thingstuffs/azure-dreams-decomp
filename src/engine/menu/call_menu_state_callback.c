@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/menu.h"
+#include "dungeon/menu_cache.h"
 #include "shared/object_node.h"
 #include "engine/menu.h"
 #include "slus/data.h"
@@ -15,7 +15,7 @@ s32 call_menu_state_callback(MenuSelectionBody *obj) {
     if (menu_state_callback_flags[obj->selected_entry] != 0) {
         callback_arg = obj->result;
         if (callback_arg == 2) {
-            s32 query_result = func_800213AC();
+            s32 query_result = get_menu_actor_mask();
             query_result ^= 2;
             callback_arg = (u32)query_result < 1;
         }

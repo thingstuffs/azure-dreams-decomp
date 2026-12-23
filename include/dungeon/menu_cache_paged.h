@@ -8,7 +8,7 @@
 struct OutlinedGradientCommands;
 /* The paged menu allocates 26 draw parts and uses four groups of six rows. */
 typedef struct CachedPagedMenu {
-    void *motion_callback;
+    void (*motion_callback)(); /* called with the body, position and display links; the handlers declare what they use */
     s32 row_transition_duration;
     s32 row_transition_progress;
     s16 initial_x;
@@ -47,13 +47,10 @@ typedef struct CachedPagedMenu {
     u16 *resources[8];
 } CachedPagedMenu;
 
-/* The view's allocation and the other actions' success flags share this result.
- * The two dispatch consumers test it for zero. */
-/* Null requests a retry. Completion returns the opened node or the sentinel. */
-typedef ObjectNodeHeader *CachedPagedActionResult;
-/* The non-null result of an action that finished without opening a node (the consumers test for zero). */
-#define PAGED_MENU_ACTION_DONE ((ObjectNodeHeader *)1)
-typedef CachedPagedActionResult (*CachedPagedMenuAction)(CachedPagedMenu *menu);
+/* What a menu action returns: zero asks for another try on the next frame, any other value ends the menu.
+ * view_paged_item returns the address of the node it opened. */
+#define PAGED_MENU_ACTION_DONE 1
+typedef s32 (*CachedPagedMenuAction)(CachedPagedMenu *menu);
 extern CachedPagedMenuAction cached_paged_menu_actions[19];
 
 void release_paged_menu(CachedPagedMenu *menu);
@@ -84,7 +81,7 @@ ObjectNodeHeader *open_paged_item_menu_with_source(ObjectNodeHeader *owner, s32 
                                                          s32 selected_row, s32 x, s32 y,
                                                          struct DungeonItemEntry *item, s32 source_mode);
 
-CachedPagedActionResult dispatch_paged_menu_action(CachedPagedMenu *menu);
+s32 dispatch_paged_menu_action(CachedPagedMenu *menu);
 void run_paged_menu_action(CachedPagedMenu *menu);
 void poll_paged_menu_input(CachedPagedMenu *menu);
 void run_paged_menu_input(CachedPagedMenu *menu);
@@ -104,25 +101,25 @@ void dispatch_paged_owner_resume(CachedPagedMenu *menu);
 void close_paged_menu_owner(CachedPagedMenu *menu);
 void resume_paged_menu_owner(CachedPagedMenu *menu);
 ObjectNodeHeader *release_paged_menu_owner(CachedPagedMenu *menu);
-CachedPagedActionResult confirm_paged_owner_close(CachedPagedMenu *menu);
+s32 confirm_paged_owner_close(CachedPagedMenu *menu);
 
-CachedPagedActionResult view_paged_item(CachedPagedMenu *menu);
-CachedPagedActionResult request_item_equip(CachedPagedMenu *menu);
-CachedPagedActionResult request_item_unequip(CachedPagedMenu *menu);
-CachedPagedActionResult request_item_use(CachedPagedMenu *menu);
-CachedPagedActionResult request_item_hold(CachedPagedMenu *menu);
-CachedPagedActionResult request_familiar_slot_change(CachedPagedMenu *menu);
-CachedPagedActionResult request_familiar_alternate_deployment(CachedPagedMenu *menu);
-CachedPagedActionResult open_paged_fusion_menu(CachedPagedMenu *menu);
-CachedPagedActionResult open_paged_party_menu(CachedPagedMenu *menu);
-CachedPagedActionResult open_paged_linked_actor_menu(CachedPagedMenu *menu);
-CachedPagedActionResult request_target_item_use(CachedPagedMenu *menu);
-CachedPagedActionResult request_familiar_deployment(CachedPagedMenu *menu);
-CachedPagedActionResult request_item_registration_mode_two(CachedPagedMenu *menu);
-CachedPagedActionResult request_item_registration_mode_one(CachedPagedMenu *menu);
-CachedPagedActionResult request_marked_item_use(CachedPagedMenu *menu);
-CachedPagedActionResult request_familiar_target(CachedPagedMenu *menu);
-CachedPagedActionResult open_paged_familiar_prompt(CachedPagedMenu *menu);
+s32 view_paged_item(CachedPagedMenu *menu);
+s32 request_item_equip(CachedPagedMenu *menu);
+s32 request_item_unequip(CachedPagedMenu *menu);
+s32 request_item_use(CachedPagedMenu *menu);
+s32 request_item_hold(CachedPagedMenu *menu);
+s32 request_familiar_slot_change(CachedPagedMenu *menu);
+s32 request_familiar_alternate_deployment(CachedPagedMenu *menu);
+s32 open_paged_fusion_menu(CachedPagedMenu *menu);
+s32 open_paged_party_menu(CachedPagedMenu *menu);
+s32 open_paged_linked_actor_menu(CachedPagedMenu *menu);
+s32 request_target_item_use(CachedPagedMenu *menu);
+s32 request_familiar_deployment(CachedPagedMenu *menu);
+s32 request_item_registration_mode_two(CachedPagedMenu *menu);
+s32 request_item_registration_mode_one(CachedPagedMenu *menu);
+s32 request_marked_item_use(CachedPagedMenu *menu);
+s32 request_familiar_target(CachedPagedMenu *menu);
+s32 open_paged_familiar_prompt(CachedPagedMenu *menu);
 
 extern const char *const cached_paged_item_action_labels[];
 const char *get_paged_item_action_label(s32 action);

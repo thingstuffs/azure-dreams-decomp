@@ -11,7 +11,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "engine/cd.h"
 #include "dungeon/actor/status.h"
@@ -22,6 +21,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -97,7 +97,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             u8 is_special;
             SpriteFrameState *target_sprite;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             is_special = flag;
             if (is_special != 0) {
@@ -160,10 +160,10 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
     /* fallthrough */
     case 2:
         body->action_phase++;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
     /* fallthrough */
@@ -171,12 +171,12 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 7;
             sprite->flags |= SPRITE_ANIM_DONE;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             return;
         }
 
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              actor->ground_height - 0x20);
+                              actor->ground_height - HEIGHT_STEP);
         if ((body->height_offset.parts.high -
              (s16)(floor_height - actor->ground_height)) != 0) {
             return;
@@ -192,11 +192,11 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (timer < 12 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         sprite->flags |= SPRITE_ANIM_PAUSED;
         body->action_timer = 0x12;
         body->action_phase++;
-        for (effect_count = 0; (s16)effect_count < 3; effect_count++) {
+        for (effect_count = 0; effect_count < 3; effect_count++) {
             spawn_angled_random_velocity_effect(NODE_HEADER(body),
                           actor->facing, 0xE0E0E0);
         }
@@ -207,17 +207,17 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_timer = 0;
         }
         if (body->action_timer >= 10) {
-            for (effect_count = 0; (s16)effect_count < 3; effect_count++) {
+            for (effect_count = 0; effect_count < 3; effect_count++) {
                 spawn_angled_random_velocity_effect(NODE_HEADER(body),
                               actor->facing, 0xE0E0E0);
             }
         }
-        if ((u32)((u16)body->action_timer - 10) < 7) {
+        if (body->action_timer >= 10 && body->action_timer <= 16) {
             s16 angle;
 
             for (angle = 0; angle < 0x1000; angle += 0x200) {
                 if (angle != actor->facing) {
-                    for (effect_count = 0; (s16)effect_count <= 0; effect_count++) {
+                    for (effect_count = 0; effect_count <= 0; effect_count++) {
                         spawn_directional_random_velocity_effect(NODE_HEADER(body), angle);
                     }
                 }
@@ -225,7 +225,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_timer = 0;
@@ -233,7 +233,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         state = body->action_state_flags;
         stage = body->action_phase;
         stage++;
-        state |= 8;
+        state |= ACTION_NO_GRAVITY;
         body->action_phase = stage;
         body->action_state_flags = state;
         sprite->frameTable = baloon_fall_frames;
@@ -261,7 +261,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 baloon_default_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_count = 0;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_HOVERING;
             body->height_offset.parts.high = -0x20;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));

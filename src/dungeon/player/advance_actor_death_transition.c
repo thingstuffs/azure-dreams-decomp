@@ -16,6 +16,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
+#include "shared/action_log_codes.h"
 
 /* Waits for the death animation and delay, then changes scenes or restores player input in state 0x10. */
 void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -35,10 +36,10 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
 
     case 1:
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             break;
         }
-        if (GAME_STATE->log.head.flags & 4) {
+        if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
             if (dungeon_button_latch == 0) {
                 dungeon_button_latch = state;
                 request_scene_dispatch_state(3);
@@ -60,7 +61,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
     case 0x10:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             entity->hp = entity->max_hp;
-            entity->facing = 0x400 - ((((u16)work->view.camera_rotation.parts.viewAngle) + 0x100) & 0xE00);
+            entity->facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
             body->action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }

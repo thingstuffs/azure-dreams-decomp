@@ -1,10 +1,12 @@
 #include "common.h"
 #include "town/shop.h"
 #include "shared/game_state.h"
+#include "shared/dungeon_item_entries.h"
+#include "shared/item_ids.h"
 
 
 /* itm_mon_koyaw_set: Store slot flags and copy the monster record for type 0x13. */
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *snapshot, s8 record_byte)
+void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 record_byte)
 {
     u8 *flags;
     u8 *copy_flags;
@@ -15,12 +17,12 @@ void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *snapshot, s8
 
     flags = (u8 *)0x80010000;
     flags += slot * 4;
-    flags[0x980] = entry_flags[0];
-    flags[0x981] = entry_flags[1];
-    flags[0x982] = entry_flags[2];
-    flags[0x983] = entry_flags[3];
+    flags[0x980] = entry->subtype;
+    flags[0x981] = entry->kind;
+    flags[0x982] = entry->amount;
+    flags[0x983] = entry->flags;
 
-    if (entry_flags[1] == 0x13) {
+    if (entry->kind == ITEM_KIND_FAMILIAR) {
         GAME_STATE->town_monsters[slot] = *snapshot;
         flags_offset = slot * 4;
         copy_page = (u8 *)0x80010000;

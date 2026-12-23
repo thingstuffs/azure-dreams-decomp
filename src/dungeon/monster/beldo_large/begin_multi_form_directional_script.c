@@ -2,6 +2,7 @@
 #include "shared/game_state.h"
 #include "common.h"
 #include "shared/object_node.h"
+#include "shared/record_ptrs.h"
 #include "shared/sys_flags.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
@@ -10,65 +11,51 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/data.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
 
 
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
-    EncounterScriptStep **direction_table;
-    u16 unused_result;
+    GameState *game = GAME_STATE;
+    ActorRecord *script_actor = NODE_BODY(beldo_actor_nodes);
+    ObjectNodeHeader *node;
+    ActorRecord *actor;
+    SpriteFrameState *sprite;
+    u16 rounding_flag;
+    u16 heading;
     s32 slot;
-    u16 direction;
-    u8 *work_page;
-    GameState *sys_work;
-    ObjectNodeHeader *active_object;
-    ActorRecord *object_state;
-    SpriteFrameState *position_data;
-    BeldoScriptControl *control;
-    void *entry;
-    u32 handler_index;
-    ActionLogEntry **handler_table;
 
-    slot = 0;
-    work_page = (u8 *)0x800E0000;
-    sys_work = GAME_STATE;
-    control = NODE_BODY(beldo_actor_nodes);
-    control->script_active = 1;
-    sys_work->log.head.cursor = 0;
-    sys_work->log.head.repeat = 0;
-    sys_work->log.head.length = 0;
-    g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
-    active_object = beldo_actor_nodes;
-    sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
-    handler_index = actor_direction_dispatch_key >> 7;
-    handler_table = beldo_directional_log_scripts;
-    sys_work->log.data = *(ActionLogEntry **)((u8 *)handler_table + (handler_index & 0x1C));
-    position_data = active_object->sprite;
-    dungeon_floor_flags |= 0x200000;
-    object_state = NODE_BODY(active_object);
-    direction = get_rounded_facing_and_rounding_flag(position_data->tile_x, position_data->tile_y,
-                              reference_tile_object.tile_x, reference_tile_object.tile_y, &unused_result);
-    object_state->facing = direction;
-    direction >>= 7;
+    script_actor->tail.scratch.beldo_large.script_active = 1;
+    game->log.head.cursor = 0;
+    game->log.head.repeat = 0;
+    game->log.head.length = 0;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
+    node = beldo_actor_nodes;
+    game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
+    game->log.data = beldo_directional_log_scripts[(actor_direction_dispatch_key >> 9) & 7];
+    sprite = node->sprite;
+    dungeon_floor_flags |= FLOOR_MENU_BLOCKED;
+    actor = NODE_BODY(node);
+    heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+        reference_tile_object.tile_x, reference_tile_object.tile_y, &rounding_flag);
+    actor->facing = heading;
     beldo_script_timer = 0;
+    encounter_script_cursor = beldo_directional_action_scripts[(heading >> 9) & 7];
 
-    direction_table = beldo_directional_action_scripts;
-    direction &= 0x1C;
-    encounter_script_cursor = *(EncounterScriptStep **)((u8 *)direction_table + direction);
+    for (slot = 0; slot < 2; slot++) {
+        ActorRecord *familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot];
 
-    do {
-        entry = *(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC);
-        if (entry != 0) {
-            ObjectNodeHeader *entry_header;
-            func_80164BA4(entry);
-            unlink_entity_node(*(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC));
-            entry_header = NODE_HEADER(*(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC));
-            *(u32 *)&entry_header->update_callback |= 0x80000000;
+        if (familiar != 0) {
+            ObjectNodeHeader *familiar_node;
+
+            func_80164BA4(familiar);
+            unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
+            familiar_node = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
+            *(u32 *)&familiar_node->update_callback |= 0x80000000;
         }
-        slot++;
-    } while (slot < 2);
+    }
     upload_encounter_texture();
 }
 
-/* In begin_multi_form_directional_script the table pointer is kept in the local handler_table to match the
- * original. */

@@ -73,9 +73,9 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
                 saved_sequence_volume_scale = volume_slider_levels[0] < 0x100 ? volume_slider_levels[0] << 7 : 0x7FFF;
                 saved_voice_gain_scale = volume_slider_levels[1] < 0x100 ? volume_slider_levels[1] << 7 : 0x7FFF;
                 saved_cd_playback_volume_scale = volume_slider_levels[2] < 0x100 ? volume_slider_levels[2] << 7 : 0x7FFF;
-                sound_set_sequence_volume_scale((s16)saved_sequence_volume_scale);
-                sound_set_voice_gain_scale((s16)saved_voice_gain_scale);
-                sound_set_cd_playback_volume_scale((s16)saved_cd_playback_volume_scale);
+                sound_set_sequence_volume_scale(saved_sequence_volume_scale);
+                sound_set_voice_gain_scale(saved_voice_gain_scale);
+                sound_set_cd_playback_volume_scale(saved_cd_playback_volume_scale);
                 break;
             case 4:
             case 5:
@@ -96,7 +96,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         if (!(pad->pressed_buttons & (PAD_CROSS | PAD_START))) {
             return;
         }
-        step = (s16)menu->shade << 5;
+        step = menu->shade << 5;
         value = GAME_STATE->options.option_color & 0xFF000000;
         value += (menu->color_channels[0] < 0x100 ? menu->color_channels[0] : 0xFF) +
                  (menu->color_channels[1] < 0x100 ? menu->color_channels[1] << 8 : 0xFF00) +

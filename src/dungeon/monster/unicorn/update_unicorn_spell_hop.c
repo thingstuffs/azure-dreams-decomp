@@ -84,7 +84,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
         if (*move_id != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -108,16 +108,16 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
 
-            position[0] = ((u16) motion->x.w.i);
-            position[1] = ((u16) motion->y.w.i);
-            position[2] = ((u16) motion->z.w.i);
+            position[0] = motion->x.w.i;
+            position[1] = motion->y.w.i;
+            position[2] = motion->z.w.i;
             if (create_actor_spell_effect(actor, move_id, use_player,
                               &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
-            create_two_row_object_group(position, (s16)(((s32)*move_id - 1) % 3));
+            create_two_row_object_group(position, (*move_id - 1) % 3);
             body->action_phase++;
             return;
         }
@@ -146,8 +146,8 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             sprite,
             unicorn_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_timer = 8;
         motion->velocity_z.v = -0x100000;
         body->action_phase++;
@@ -156,7 +156,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     case 2:
         motion->velocity_z.v += 0x10000;
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         sprite->frameTable = unicorn_spell_cast_direction_frames;
@@ -184,7 +184,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
         body->action_timer = 3;
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -193,7 +193,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             sprite,
             unicorn_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
 
         body->action_phase++;

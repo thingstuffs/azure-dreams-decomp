@@ -41,7 +41,7 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
         sprite = effect->sprite;
         sprite->depth_bias = -4;
         sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        sprite_scale = 0x1000 / (s32) (func_80167088(5) + 8);
+        sprite_scale = ONE / (func_80167088(5) + 8);
         sprite->color.word = scale;
         sprite->scale_x = sprite->scale_y = sprite_scale;
         effect_state->launch_color = scale;

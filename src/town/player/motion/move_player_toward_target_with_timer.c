@@ -10,20 +10,18 @@
 
 /* Move toward the target position and advance the motion state when the countdown ends. */
 void move_player_toward_target_with_timer(TownPlayerRecord *motion, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 steps_left;
+    s16 steps_left;
 
     position->z.w.i = query_lowered_transform_position(position);
-    steps_left = ((u16)motion->timer) - 1;
+    steps_left = motion->timer - 1;
     motion->timer = steps_left;
-    if ((s16) steps_left <= 0) {
+    if (steps_left <= 0) {
         position->x.w.i = motion->move_target_x;
         position->y.w.i = motion->move_target_y;
         motion->facing = motion->saved_facing;
         initialize_record_with_handler_table(motion, (position), sprite);
         return;
     }
-    position->x.w.i = (u16) (((u16)position->x.w.i) + ((s32) ((s16) motion->move_target_x
-        - (s16) ((u16)position->x.w.i)) / (s16) steps_left));
-    position->y.w.i = (u16) (((u16)position->y.w.i) + ((s32) ((s16) motion->move_target_y
-        - (s16) ((u16)position->y.w.i)) / (s16) ((u16)motion->timer)));
+    position->x.w.i += (motion->move_target_x - position->x.w.i) / steps_left;
+    position->y.w.i += (motion->move_target_y - position->y.w.i) / motion->timer;
 }

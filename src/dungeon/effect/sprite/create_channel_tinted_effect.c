@@ -3,7 +3,6 @@
 #include "common.h"
 #include "shared/slus_callbacks.h"
 
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "engine/node.h"
 #include "dungeon/effect/sprite.h"
@@ -15,14 +14,11 @@ struct Elem;
 #include "dungeon/effect/sprite/flash_entries.h"
 
 /* Creates a colored object, copies its transform, and applies a vertical offset. */
-s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 y_offset) {
+ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 y_offset) {
     s16 color_channel;
     u16 pos_y;
-    s32 phase_value;
-    s32 phase_rounded;
     void *data_ptr;
     ObjectPosition *transform_ptr;
-    s32 object_result;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     ChannelTintedFlashBody *state;
@@ -55,24 +51,18 @@ s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPositio
         data_ptr = visual;
         visual->clut = 0x7DCF;
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        visual->tpage_abr |= 0x60;
+        visual->tpage_abr |= BLEND_ADD_QUARTER;
         visual->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(data_ptr, &flash_sprite_entries, 0);
-        phase_rounded = rand();
-        phase_value = phase_rounded;
-        if (phase_value < 0) {
-            phase_rounded = phase_value + 0xFFF;
-        }
-        visual->angle_z = phase_value % 4096;
-        visual->scale_x = visual->scale_y = 0x2000;
+        visual->angle_z = rand() % 4096;
+        visual->scale_x = visual->scale_y = ONE * 2;
         register_node(object, project_sprite_chain);
         transform_ptr = object->position;
         *transform_ptr = *transform;
         pos_y = transform_ptr->z.w.i;
-        object_result = (s32) object;
         pos_y -= saved_y_offset;
         transform_ptr->z.w.i = pos_y;
-        return object_result;
+        return object;
     }
-    return 0;
+    return NULL;
 }

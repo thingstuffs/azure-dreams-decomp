@@ -17,11 +17,13 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
+#include "dungeon/monster/naplass/allocate_kind_object.h"
 
 /* Allocates an object and initializes its state and attached data from the supplied flags and values. */
 /* Creates Dreamin with default frames at dreamin_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value_25, s16 value_0a) {
+void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 init_mode;
     SpriteFrameState *data_0c;
     ObjectPosition *position;
@@ -29,37 +31,37 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
     ActorRecord *extended_state;
     ActorRecord *state = NULL;
     void *body;
-    s8 tile_x;
-    s8 tile_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *object_arg;
     void *data_arg;
 
-    tile_x = value_24;
-    tile_y = value_25;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         body = object + 1;
         state = body;
-        object->update_callback = D_80158A3C;
+        object->update_callback = update_dragon_motion_and_facing;
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         position = object->position;
-        position->z.w.i = value_0a;
+        position->z.w.i = spawn_height;
         data_0c = object->sprite;
         init_mode = init_flags & 3;
-        data_0c->tile_y = tile_y;
+        data_0c->tile_y = saved_tile_y;
         extended_state = body;
         data_0c->frameTable = dreamin_slot_c_direction_frames;
-        data_0c->tile_x = tile_x;
+        data_0c->tile_x = saved_tile_x;
         if (init_mode == 1) {
-            state->flags14 = (s32) (state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
+            state->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             state->flags1C = (state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
         } else if (init_mode >= 2) {
             state->flags14 |= ACTOR_CLASS_ENABLED;
             state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             object_arg = object;
-            if ((s16)(init_flags & ~3) == 0) {
+            if ((init_flags & ~3) == 0) {
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     data_arg = position;
                     if (generate_random_value() & 1) {
@@ -72,7 +74,7 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
         initialize_actor_sprite_and_animation(object, position, data_0c, init_flags);
         extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->action_callback.handler = D_80158E68;
+        extended_state->action_callback.handler = dispatch_dreamin_actions;
         try_move_actor_to_valid_position(extended_state, position, data_0c, state);
     }
     return state;

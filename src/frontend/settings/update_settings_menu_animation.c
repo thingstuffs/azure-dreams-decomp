@@ -19,8 +19,9 @@ extern u8 animation_tick_scale[];
 
 /* Updates menu animation, selection, and idle demo transitions. */
 void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *position) {
-    int frames_left;
+    s16 frames_left;
     int slot;
+    SettingsEffectObjectBody *entry;
     u16 next_state;
     ObjectNodeHeader *child;
     GameWork *input = &g_game_work;
@@ -35,7 +36,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
             obj->state = 16;
             return;
         }
-        if ((s16) render_screen_fade_decreasing_intensity(&obj->fade)) {
+        if (render_screen_fade_decreasing_intensity(&obj->fade)) {
             obj->flags &= ~1;
             obj->state = 1;
         }
@@ -60,14 +61,16 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
             obj->state = 19;
             return;
         }
-        if ((s16) frames_left > 0) {
+        if (frames_left > 0) {
             return;
         }
         for (slot = 2; slot >= 0; slot--) {
-            obj->slotsA[slot]->body.state = 1;
+            entry = NODE_BODY(obj->slotsA[slot]);
+            entry->state = 1;
         }
         for (slot = 1; slot >= 0; slot--) {
-            obj->slotsB[slot]->body.state = 1;
+            entry = NODE_BODY(obj->slotsB[slot]);
+            entry->state = 1;
         }
         obj->counter = 95;
         obj->state = 3;
@@ -111,7 +114,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         obj->state = 17;
                         /* fallthrough */
     case 17:
-        if ((s16) render_screen_fade_increasing_intensity(&obj->fade)) {
+        if (render_screen_fade_increasing_intensity(&obj->fade)) {
             position->y.v = 0;
             obj->fade.elapsed_frames = 0;
             obj->state = 18;
@@ -119,7 +122,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         return;
 
     case 18:
-        if ((s16) render_screen_fade_decreasing_intensity(&obj->fade)) {
+        if (render_screen_fade_decreasing_intensity(&obj->fade)) {
             obj->fade.elapsed_frames = 0;
             obj->state = 19;
         }
@@ -127,17 +130,19 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
 
     case 19:
         for (slot = 2; slot >= 0; slot--) {
-            obj->slotsA[slot]->body.state = 16;
+            entry = NODE_BODY(obj->slotsA[slot]);
+            entry->state = 16;
         }
         for (slot = 1; slot >= 0; slot--) {
-            obj->slotsB[slot]->body.state = 2;
+            entry = NODE_BODY(obj->slotsB[slot]);
+            entry->state = 2;
         }
         obj->counter = 1800;
         obj->state = 4;
         return;
 
     case 32:
-        if ((s16) frames_left > 0) {
+        if (frames_left > 0) {
             return;
         }
         flags_2 = obj->flags;

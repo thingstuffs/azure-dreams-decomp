@@ -20,6 +20,8 @@ typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/actor_action_flags.h"
+#include "shared/game_state.h"
+#include "shared/action_log_codes.h"
 
 /* Advances the actor sequence, then resets its state and updates world objects. */
 void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -30,7 +32,6 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
     ActorRecord *object;
     void *setup_data;
     s32 object_index;
-    u16 global_flags;
 
     switch (body->action_phase) {
     case 0:
@@ -68,7 +69,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
 
     case 2:
         body->action_timer++;
-        if ((s16)body->action_timer == 0x11) {
+        if (body->action_timer == 0x11) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             body->action_timer = 0;
             body->action_phase++;
@@ -99,7 +100,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
 
     case 4:
         body->action_timer++;
-        if ((s16)body->action_timer < 0x28) {
+        if (body->action_timer < 0x28) {
             return;
         }
         body->action_phase++;
@@ -113,8 +114,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
                 body->action_callback.handler = beldo_large_action_resume_address;
                 g_dungeon_status.active_actor = 0; g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-                global_flags = ((SystemFlagWord *)&system_update_flags)->flags;
-                ((SystemFlagWord *)&system_update_flags)->flags = global_flags | 8;
+                GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
                 queue_pool_service_script(setup_data);
                 actor->pending_turn_updates = 0;
                 body->action_phase = 0;

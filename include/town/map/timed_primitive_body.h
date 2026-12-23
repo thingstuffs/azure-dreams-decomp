@@ -6,7 +6,7 @@
 /* Body initialized by create_randomized_position_effect and counted down by its callback. */
 typedef struct TimedPrimitiveBody {
     u8 pad_00[2];
-    u16 ticks_left;
+    s16 ticks_left;
 } TimedPrimitiveBody;
 
 #endif

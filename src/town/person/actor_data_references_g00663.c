@@ -4,13 +4,13 @@
 
 /* Set both linked pointers to owner_followed_heading_entries. */
 void set_linked_data_pointers_variant_1(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    *object->animation_tables.as_pps32 = owner_followed_heading_entries;
+    *object->animation_tables.lists = owner_followed_heading_entries;
     object->descriptor->entries[1] = owner_followed_heading_entries;
 }
 
 /* Set both object references to D_800D58F4. */
 void set_linked_data_pointers_variant_2(TownObjectRecord *object) {
-    *object->animation_tables.as_pps32 = person_linked_variant_animation_entries;
+    *object->animation_tables.lists = person_linked_variant_animation_entries;
     object->descriptor->entries[1] = person_linked_variant_animation_entries;
 }
 
@@ -21,9 +21,9 @@ void set_linked_data_field_pointer(TownObjectRecord *object) {
 
 /* Check whether both actor data references match owner_followed_heading_entries. */
 s32 check_actor_data_references_match(TownObjectRecord *actor) {
-    s32 *data_addr;
+    void **data_addr;
 
-    data_addr = *actor->animation_tables.as_pps32;
+    data_addr = *actor->animation_tables.lists;
     if ((data_addr == owner_followed_heading_entries) &&
         (actor->descriptor->entries[1] == data_addr)) {
         return 1;

@@ -8,11 +8,8 @@
 
 /* Dispatch the selected state callback with the current context value. */
 void dispatch_flag_test_state(void) {
-    u8 state_index;
-    TownObjectSet *state;
+    s32 set_id = town_scene_root->extra_id;
+    u8 state_index = installed_object_sets[set_id].flags;
 
-    /* BYTES: Indexing the table directly changes the address calculation. */
-    state = (TownObjectSet *)((town_scene_root->extra_id * 0x1C) + (unsigned long)installed_object_sets);
-    state_index = state->flags;
-    state->choices[state_index].text(state, state_index, town_scene_root->slot);
+    installed_object_sets[set_id].choices[state_index].text(&installed_object_sets[set_id], state_index, town_scene_root->slot);
 }

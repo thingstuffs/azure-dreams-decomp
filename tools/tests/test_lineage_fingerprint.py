@@ -1,4 +1,5 @@
 """Focused regression coverage for compiler-lineage fingerprinting."""
+import importlib.util
 from pathlib import Path
 import struct
 import sys
@@ -20,6 +21,7 @@ SW_A0_20_V1 = 0xAC640020
 
 
 class LineageFingerprintTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("capstone"), "the capstone module is not installed")
     def test_object_local_store_in_call_slot_is_family_neutral(self):
         _ins, evidence, _held, _gp = fingerprint.scan(
             words(JAL_ZERO, SW_V0_0_S0))
@@ -31,6 +33,7 @@ class LineageFingerprintTests(unittest.TestCase):
         self.assertIn("insufficient", decision.verdict)
         self.assertIn("family-neutral", " ".join(decision.notes))
 
+    @unittest.skipUnless(importlib.util.find_spec("capstone"), "the capstone module is not installed")
     def test_compiler_split_global_store_retains_family_evidence(self):
         _ins, evidence, _held, _gp = fingerprint.scan(
             words(LUI_V1_8001, SW_A0_20_V1))
@@ -39,6 +42,7 @@ class LineageFingerprintTests(unittest.TestCase):
         decision = fingerprint.classify(evidence)
         self.assertEqual(decision.family, fingerprint.FAMILY_B)
 
+    @unittest.skipUnless(importlib.util.find_spec("capstone"), "the capstone module is not installed")
     def test_body_slice_excludes_data_prefix_from_classification(self):
         raw = words(LUI_V1_8001, SW_A0_20_V1, JAL_ZERO, SW_V0_0_S0)
         _ins, whole_evidence, _held, _gp = fingerprint.scan(raw)

@@ -22,9 +22,9 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
     void *image_resource;
 
     setup_words = minigame_banner_entry_positions;
-    create_positioned_callback_object(&setup_words.text, D_800223D8,
+    create_positioned_callback_object(&setup_words.text, noop_minigame_display_callback,
                   decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0));
-    create_positioned_callback_object(&setup_words.sprite, D_800223D8, banner_sprite_commands);
+    create_positioned_callback_object(&setup_words.sprite, noop_minigame_display_callback, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(1);
     if (rect_obj != NULL) {
@@ -42,7 +42,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
     image_obj = allocate_flagged_object_node(1);
     if (image_obj != NULL) {
         image_data = NODE_BODY(image_obj);
-        image_obj->update_callback = D_800223E8;
+        image_obj->update_callback = update_minigame_text_value;
         register_node(image_obj, text_sprite_builder_address);
         image_data->x = 0xF0;
         image_data->y = 0x20;

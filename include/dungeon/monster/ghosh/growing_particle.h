@@ -6,8 +6,8 @@
 /* Body initialized by create_random_velocity_particle and advanced by its callback. */
 typedef struct GhoshGrowingParticleBody {
     u8 pad_00[0x16];
-    u16 remaining_ticks;
-    u16 animation_ticks;
+    s16 remaining_ticks;
+    s16 animation_ticks;
     u8 pad_1A[0x3E];
     s32 velocity_x;
     s32 velocity_y;

@@ -10,12 +10,12 @@ extern u8 dreamin_direction_frames[];
 
 
 
-s32 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value_25, s16 value_0a);
-void *move_and_fade_effect_sprite(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 type_id);
-void *spawn_dreamin_slot_b(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
+void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void *move_and_fade_effect_sprite(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 extern u8 dungeon_dreamin_used_hypnosis_tail_message[];
 extern s32 dreamin_slot_f_spawn_frames;
@@ -29,7 +29,7 @@ void dreamin_object_callback(void *body, struct ObjectPosition *position, struct
 void dreamin_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
                                     struct SpriteFrameState *sprite, ActorRecord *actor);
 
-void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value);
+void *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void *move_expand_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
@@ -39,7 +39,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* Linked copy of dispatch_dreamin_actions. */
-void func_80152E68(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 void begin_dreamin_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 

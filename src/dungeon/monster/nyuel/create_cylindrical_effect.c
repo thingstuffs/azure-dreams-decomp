@@ -90,7 +90,7 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin)
         prim = entity->sprite;
         prim->color.c.r = base_color;
         color_copy = base_color;
-        prim->scale_x = prim->scale_y = 4096;
+        prim->scale_x = prim->scale_y = ONE;
         prim->color.c.g = 128;
         prim->color.c.b = base_color;
         sub->red = prim->color.c.r;

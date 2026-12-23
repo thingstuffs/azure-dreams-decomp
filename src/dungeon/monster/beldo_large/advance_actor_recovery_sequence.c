@@ -16,6 +16,7 @@
 #include "dungeon/monster/beldo_large_frames.h"
 
 #include "dungeon/monster/beldo_large_data.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Move the actor back to its tile, update its animation, and advance its recovery state. */
 void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
@@ -48,18 +49,18 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         frame_count = --body->action_timer;
         if (frame_count > 0) {
             motion->velocity_x.v =
-                dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
+                dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 18;
             motion->velocity_y.v =
-                dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
+                dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 18;
             return;
         }
         if (frame_count != 0) {
             return;
         }
         motion->velocity_x.v =
-            dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
+            dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 18;
         motion->velocity_y.v =
-            dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
+            dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 18;
         body->action_timer = 8;
         body->action_phase++;
         return;
@@ -69,12 +70,12 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         if (frame_count != 0) {
             tile_pos = sprite->tile_x << 6;
             offset_pos = motion->x.w.i;
-            offset_pos -= 0x20;
+            offset_pos -= TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((tile_pos - offset_pos) << 16) / frame_count;
             tile_pos = sprite->tile_y << 6;
             offset_pos = motion->y.w.i;
-            offset_pos -= 0x20;
+            offset_pos -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((tile_pos - offset_pos) << 16) / body->action_timer;
         }
@@ -186,7 +187,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         world_state = &g_dungeon_status;
         if (world_state->pending_display_owner == NODE_HEADER(actor)) {
-            (*(u32 *)&world_state->pending_display_owner) &= 0x7FFFFFFF;
+            (*(u32 *)&world_state->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = beldo_large_action_resume_address;
         return;

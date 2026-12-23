@@ -45,11 +45,11 @@ void func_80042640(void *obj, s16 monsterId);
 void init_monster_from_stats(struct ActorRecord *actor, s16 monsterId);
 
 /* is_frame_packet_arena_overflowed.c */
-short enqueue_audio_command(int command);
+short enqueue_audio_command(u16 command);
 s32 clamp_sound_value_to_seven_bits(s16 value);
 s32 lookup_level_experience_threshold(struct ActorRecord *actor, s16 index_offset);
-s32 lookup_patterned_display_icon(s32 index);
-s32 lookup_unpatterned_display_icon(s32 index);
+struct SpritePartCommand *lookup_patterned_display_icon(s32 index);
+struct SpritePartCommand *lookup_unpatterned_display_icon(s32 index);
 void load_primary_optional_resource_descriptor(void);
 s32 is_frame_packet_arena_overflowed(const u8 *cursor);
 void set_audio_channel_program(unsigned char entry_index, unsigned char program);
@@ -83,9 +83,11 @@ void update_owner_class_bits(struct ActorRecord *entity);
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
-s32 func_80042900(ActorRecord *entry, s32 effect_id);
+s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 
 void map_familiar_spawn_variant_code(DungeonItemEntry *input);
 
 s32 get_entity_class(ActorRecord *actor);
+void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record);
+
 #endif

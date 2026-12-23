@@ -7,16 +7,13 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 
 typedef struct Ent Ent;
 
 extern s16 get_actor_height_difference(ActorRecord *, ActorRecord *);
 extern u8 golem_frame_set[];
 
-typedef struct S_80047784 S_80047784;
 struct SpriteFrameState;
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /* Functions defined in this file. */
 #include "dungeon/monster/golem.h"

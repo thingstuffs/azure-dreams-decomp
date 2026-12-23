@@ -2,7 +2,6 @@
 #include "common.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"

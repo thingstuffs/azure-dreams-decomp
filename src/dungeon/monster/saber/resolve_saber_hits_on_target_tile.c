@@ -5,6 +5,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/item/effect.h"
 #include "dungeon/system.h"
+#include "shared/direction.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -23,7 +25,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
     SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
     ObjectNodeHeader *next_link = head->next_actor_header;
     ObjectPosition *position = NODE_HEADER(head)->position;
-    u16 height_arg = target_height;
+    s16 height_arg = target_height;
     s32 center_height;
     s32 low_height;
 
@@ -31,7 +33,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
     match_y = target_y;
 
     if (actor != head) {
-        center_height = (s16)height_arg;
+        center_height = height_arg;
         low_height = center_height - 0x40;
         do {
             SpriteFrameState *node_data = NODE_HEADER(actor)->sprite;
@@ -43,31 +45,31 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
                 height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
                     ActorRecord *current = actor;
-                    if ((u32)(current->species - 0x33) < 4U) {
-                        u16 angle;
+                    if (current->species >= 0x33 && current->species <= 0x36) {
+                        s16 angle;
                         SignedPair16 *offset;
 
                         current->hp = 0;
                         current->hp_delta = -1;
                         initialize_timed_motion_step(6, 0xC);
                         target_y = 0x601;
-                        if (current->species == 0x34) {
+                        if (current->species == MONSTER_WALL_OF_ICE) {
                             target_y = 0x80B;
                         }
                         play_sound_if_enabled(target_y);
 
                         angle = owner->facing;
-                        offset = &offsets.entries[((s16)angle >> 9) & 7];
+                        offset = &offsets.entries[FACING_DIRECTION(angle)];
                         spawn_radial_particle_burst(
-                            (s16)(position->x.w.i + (offset->x * 32)),
-                            (s16)(position->y.w.i +
-                                  ((s32)(offset->y << 16) >> 11)),
-                            (s16)(position->z.w.i - 0x20),
-                            (s16)owner->flags14,
-                            (s32)(s16)angle);
+                            position->x.w.i + (offset->x * 32),
+                            position->y.w.i +
+                                  ((offset->y << 16) >> 11),
+                            position->z.w.i - 0x20,
+                            owner->flags14,
+                            angle);
                     } else {
                         resolve_attack_damage_and_effects(owner, owner_data,
-                            (s16)owner->facing, 1);
+                            owner->facing, 1);
                     }
                 }
             }

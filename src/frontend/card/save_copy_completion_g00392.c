@@ -1,5 +1,6 @@
 /* Save copy completion. */
 #include "frontend/card/save_copy_completion_g00392.h"
+#include "frontend/card/save_image.h"
 #include "frontend/libcard_callbacks_api.h"
 #include "shared/object_node.h"
 #include "main.h"
@@ -20,10 +21,10 @@ void write_save_and_refresh_slot_windows(CardSlotMenuState *menu) {
     ObjectNodeHeader *window;
     s32 entry_count;
 
-    if (card_boot_load_save_and_clear_marker(menu->copy_source_slot, 0x80010000, 0) != 0) {
-        initialize_save_description((struct CardSaveImage *)0x80010000, menu->selected_slot);
-        if (card_boot_write_save_via_temporary_path(menu->selected_slot, 0x80010000) != 0) {
-            no_op_card_hook(0x80010000);
+    if (card_boot_load_save_and_clear_marker(menu->copy_source_slot, CARD_SAVE_IMAGE, 0) != 0) {
+        initialize_save_description(CARD_SAVE_IMAGE, menu->selected_slot);
+        if (card_boot_write_save_via_temporary_path(menu->selected_slot, CARD_SAVE_IMAGE) != 0) {
+            no_op_card_hook(CARD_SAVE_IMAGE);
             card_boot_refresh_directory_summary();
             for (entry_count = 0; entry_count < 5; entry_count++) {
                 window = menu->slots[entry_count];

@@ -5,7 +5,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon.h"
@@ -53,7 +52,7 @@ void update_actor_directional_animation(ActorRecord *body, ObjectPosition *posit
         return;
     } else {
         shared_state = &g_dungeon_status;
-        if (shared_state->flags & 0x1000) {
+        if (shared_state->flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (entity->hp_delta != 0) {

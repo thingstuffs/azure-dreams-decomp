@@ -4,7 +4,7 @@
 #include "main/data.h"
 
 
-/* Forward the context to func_80047358 with card_dev_slot_rows_template and a fixed argument of 4. */
+/* Forward the context to build_reverse_indexed_chain_80047358 with card_dev_slot_rows_template and a fixed argument of 4. */
 MenuDisplayNode *card_dev_bind_slot_rows_template(struct CardDevMenuEntry **entries) {
-    return func_80047358(entries, &card_dev_slot_rows_template, 4);
+    return build_reverse_indexed_chain_80047358(entries, &card_dev_slot_rows_template, 4);
 }

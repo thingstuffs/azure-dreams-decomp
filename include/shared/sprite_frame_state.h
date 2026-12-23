@@ -16,15 +16,22 @@
 
 /* GPU color/command word embedded in SpriteFrameState; sprite constructors initialize it. */
 /* UNION: update_following_color_blend_effect compares and stores the red byte of its tint colour (c.r) and
- * adds one step to all three colour bytes through the whole word (word) of the same sprite colour. The
- * unsigned_word member is a sign view of word. */
+ * adds one step to all three colour bytes through the whole word (word) of the same sprite colour. */
 typedef union SpriteColor {
-    int word; /* packed little-endian R/G/B/command word copied into the primitive */
-    unsigned int unsigned_word; /* follow_brighten copies the same packed color through an unsigned word view */
+    unsigned int word; /* packed little-endian R/G/B/command word copied into the primitive */
     struct { unsigned char r /* red modulation byte; 0x80 is neutral */, g /* green modulation byte; 0x80 is neutral */, b /* blue modulation byte; 0x80 is neutral */, code; /* GPU primitive command byte */ } c;
 } SpriteColor;
 
 struct SpriteBundle;
+
+/* SpriteFrameState.tpage_abr: semi-transparency bits of the texture page. */
+#define BLEND_ADD 0x20 /* background + sprite */
+#define BLEND_SUBTRACT 0x40 /* background - sprite */
+#define BLEND_ADD_QUARTER 0x60 /* background + sprite / 4 */
+
+/* SpriteColor: a texture is drawn unchanged when every channel is 0x80. */
+#define COLOR_NEUTRAL 0x808080
+#define COLOR_NEUTRAL_LEVEL 0x80
 
 /* SpriteFrameState.flags. */
 #define SPRITE_FLIP_X 0x1 /* mirrored left to right; combined with the same bit of each sprite part */
@@ -43,19 +50,19 @@ struct SpriteBundle;
 #define SPRITE_UPDATED_THIS_FRAME 0x40 /* the update of this frame is done: animation, bob and boss script steps wait until the next frame or until a frame is selected again */
 #define SPRITE_HIDDEN 0x80 /* the draw chains skip the sprite */
 #define SPRITE_UPLOAD_ALWAYS 0x200 /* the texture is uploaded at every animation step */
-#define SPRITE_DOUBLE_OFFSETS 0x400 /* the part offsets are doubled */
+#define SPRITE_DOUBLE_OFFSETS 0x400 /* the part offsets are doubled, and upload_eligible_entries_by_mode uploads the textures */
 
 /* Sprite selection, transform and map-location state referenced by an object header.
  * allocate_list_node reserves it; sprite constructors and set_sprite_animation_frame initialize its contents. */
 typedef struct SpriteFrameState {
     /* 0x00 */ void *frame_entry; /* selected frame/source entry; set_sprite_animation_frame reads its leading halfword for the rate */
     /* 0x04 */ signed char frame_index; /* current source/frame entry index, stored by the selection helpers */
-    /* 0x05 */ unsigned char frame_ticks; /* animation rate byte; frame selection divides by animation_tick_scale, source selection copies the table-base byte */
+    /* 0x05 */ signed char frame_ticks; /* animation rate byte; frame selection divides by animation_tick_scale, source selection copies the table-base byte */
     /* 0x06 */ short depth_bias; /* signed depth-sort bias subtracted from projected depth before ordering-table selection */
     /* 0x08 */ void *source; /* sprite command/attachment source referenced by the renderer */
     /* 0x0C */ SpriteColor color; /* packed red, green, blue and GPU command byte; 0x80 is neutral per color channel */
     /* 0x10 */ unsigned short tpage_abr; /* texture-page blend override; nonzero values replace tpage bits 5..6 */
-    /* 0x12 */ unsigned short clut; /* GPU CLUT identifier copied into textured primitive packets */
+    /* 0x12 */ unsigned short clut; /* GPU CLUT identifier copied into textured primitive packets: x / 16 of the palette in bits 0-5, y above, as getClut(x, y) */
     /* 0x14 */ unsigned short flags; /* sprite status/render bits; frame selection clears 0x6000, projection sets 0x8000 */
     /* 0x16 */ unsigned short angle_x; /* X rotation supplied to RotMatrix; 0x1000 units per turn */
     /* 0x18 */ unsigned short angle_y; /* Y rotation supplied to RotMatrix; 0x1000 units per turn */
@@ -72,10 +79,8 @@ typedef struct SpriteFrameState {
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
 } SpriteFrameState;
 
-/* The record declares the tile pair (tile_x, tile_y) and the frame pair (frame_index, frame_ticks) as two bytes each.
- * These accessors read a pair as one halfword, for a typed sprite pointer. */
+/* The tile pair (tile_x, tile_y) read as one halfword, for a comparison with a halfword of an earlier image. */
 #define SPRITE_TILE_PAIR(sprite) (*(u16 *)&(sprite)->tile_x)
-#define SPRITE_FRAME_PAIR(sprite) (*(u16 *)&(sprite)->frame_index)
 
 /* The sprite part of a node drawn by draw_linked_lit_meshes, which indexes the map face table with mesh_index.
  * A creator that registers that routine casts the node's sprite slot to this record; all other nodes hold a

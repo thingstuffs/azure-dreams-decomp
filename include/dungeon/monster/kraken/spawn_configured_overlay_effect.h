@@ -16,5 +16,5 @@ extern s32 generate_random_value(void);
 #include "engine/texture.h"
 
 
-void * spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
+void * spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

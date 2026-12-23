@@ -12,21 +12,20 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
 
 void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-extern u8 D_800223D8[8];
+void noop_minigame_display_callback(void);
 void D_800223E0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern void *minigame_reward_total_text;
 extern void *minigame_display_banner_message_address;
 extern CollisionBounds slot_machine_lit_mesh_bounds[];
 extern SpritePartTexture slot_machine_banner_glyph_buffer[];
 extern CollisionBounds cursor_animation_object_bounds[];
-extern s32 cursor_animation_interaction_script_pointer[3];
+extern const u8 *cursor_animation_interaction_script_pointer[3];
 extern CollisionBounds proximity_triggered_object_bounds[];
-extern s32 proximity_triggered_interaction_script_pointer;
+extern const u8 *proximity_triggered_interaction_script_pointer;
 extern CollisionBounds nearby_activation_actor_bounds[];
 extern s32 nearby_activation_interaction_script_pointer[];
 extern s32 snowball_target_sprite_sources[3];
 extern u8 nearby_activation_actor_sprite_sources[];
-extern u32 D_800246C0[];
 extern SpritePartCommand minigame_paired_indicator_sprite_source[1];
 extern u16 indicator_blink_flag_masks[8];
 #endif

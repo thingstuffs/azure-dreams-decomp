@@ -53,8 +53,8 @@ void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_G
     packet->u0 = command->u0;
     packet->clut = command->clut;
     packet->v0 = command->v0;
-    if (((s16)packet->x1 < (s16)packet->x0) ||
-        ((s16)packet->x0 != (s16)packet->x2)) {
+    if ((packet->x1 < packet->x0) ||
+        (packet->x0 != packet->x2)) {
         command->width--;
     }
     u_end = command->u0 + command->width;
@@ -62,8 +62,8 @@ void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_G
     packet->v1 = command->v0;
     packet->tpage = command->tpage;
     packet->u2 = command->u0;
-    if (((s16)packet->y2 < (s16)packet->y0) ||
-        ((s16)packet->y0 != (s16)packet->y1)) {
+    if ((packet->y2 < packet->y0) ||
+        (packet->y0 != packet->y1)) {
         command->height--;
     }
     v_end = command->v0 + command->height;

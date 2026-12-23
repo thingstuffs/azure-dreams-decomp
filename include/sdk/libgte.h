@@ -16,7 +16,7 @@ void InitGeom(void);
 s32 NormalClip(s32, s32, s32);
 #include "sdk/libgte_matrix.h"
 void PushMatrix(void);
-struct MATRIX * ReadRotMatrix(struct MATRIX *);
+void ReadRotMatrix(struct MATRIX *);
 s32 RotAverage4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 struct MATRIX * RotMatrix(struct SVECTOR *, struct MATRIX *);
 void RotTrans(struct SVECTOR *, struct VECTOR *, s32 *);

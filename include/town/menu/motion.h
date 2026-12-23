@@ -29,7 +29,7 @@ typedef struct DoorTransitionEffect {
     s16 extent, finished;
     s32 timer;
     s16 intensity;
-    u16 brightness;
+    s16 brightness;
     MATRIX matrices[2];
     struct ObjectNodeHeader *children[6];
     s16 texture_x, texture_y;

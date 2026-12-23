@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
+#include "shared/direction.h"
 
 
 
@@ -39,24 +40,24 @@ void spawn_ghosh_item(void)
         spawn_pos->y.w.i = source_pos->y.w.i;
         spawn_pos->z.w.i = source_pos->z.w.i - 0x20;
         direction_table = ghosh_effect_direction_offsets;
-        x = direction_table[(owner_state->facing >> 9) & 7].x;
+        x = direction_table[FACING_DIRECTION(owner_state->facing)].x;
         object_state->velocity_x = x << 18;
-        direction_y = direction_table[(owner_state->facing >> 9) & 7].y;
+        direction_y = direction_table[FACING_DIRECTION(owner_state->facing)].y;
         object_state->velocity_z = -0x80000;
         object_state->acceleration_z = 0x14900;
         object_state->velocity_y = direction_y << 18;
 
-        object_state->direction = (owner_state->facing >> 9) & 7;
+        object_state->direction = FACING_DIRECTION(owner_state->facing);
         render_part = spawned_object->sprite;
-        render_part->scale_x = render_part->scale_y = 0x1000;
-        direction_entry = &direction_table[(owner_state->facing >> 9) & 7];
+        render_part->scale_x = render_part->scale_y = ONE;
+        direction_entry = &direction_table[FACING_DIRECTION(owner_state->facing)];
         render_part->depth_bias = direction_entry->y * 6;
         owner_state->tail.scratch.ghosh.unk_AA = 0x4D;
 
         x = source_pos->x.w.i;
         object_state->tile_x = x / 64;
         object_state->tile_y = source_pos->y.w.i / 64;
-        render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0x80;
+        render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_part->source = &ghosh_dropped_item_sprite_source;
         object_state->item_subtype = 0xF;
         object_state->item_kind = 1;

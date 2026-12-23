@@ -6,12 +6,13 @@
 #include "dungeon/effect.h"
 #include "dungeon/monster/weadog.h"
 #include "dungeon/player/object.h"
+#include "dungeon/effect/camera_follow.h"
 
-/* Clears an entity flag and resets its action state after processing completes. */
-void finish_actor_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity) {
-    entity->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(entity) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(entity), position, 8, 0x300);
+/* Starts Weadog's throw once the action slot is free: selects a target and counts one turn down. */
+void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity) {
+    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(entity) == 0) {
             body->action_callback.handler = 0;
             body->action_id = WEADOG_STATE_THROW_MEAT;

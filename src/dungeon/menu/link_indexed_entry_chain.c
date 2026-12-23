@@ -24,7 +24,7 @@ MenuDisplayNode *link_indexed_entry_chain(MenuDisplayNode *nodes, s32 use_alt_or
             entry_index = *index_ptr;
             index_ptr += 1;
             prev_entry = &nodes[entry_index];
-        } while ((u8) *index_ptr < 9U);
+        } while (*index_ptr < 9);
     }
     return prev_entry;
 }

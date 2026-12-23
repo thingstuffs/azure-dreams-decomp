@@ -34,10 +34,10 @@ extern s32 D_800814A0;
  * movement. */
 void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     GteOffset offset;
-    s32 is_special;
+    s16 is_special;
     u8 *effect_id;
     u8 state;
-    u16 timer;
+    s16 timer;
     SpriteFrameState *target_sprite;
     ActorRecord *main_actor;
     void *child;
@@ -98,8 +98,8 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         if (*effect_id != 0) {
             ActorRecord *effect;
 
-            body->action_state_flags &= 0xFF7F;
-            if ((s16)is_special != 0) {
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
+            if (is_special != 0) {
                 effect = primary_actor_record;
                 actor->target = effect;
                 target_sprite = NODE_HEADER(effect)->sprite;
@@ -157,7 +157,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     /* fallthrough */
     case 2:
         body->tail.scratch.cyclone.timer--;
-        if ((s16)body->tail.scratch.cyclone.timer > 0) {
+        if (body->tail.scratch.cyclone.timer > 0) {
             u16 scale;
 
             scale = sprite->scale_y - 0x100;
@@ -178,7 +178,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         offset.distance[0] = offset.distance[1] = offset.distance[2] = 0;
         if (resolve_record_orientation_or_fallback(
                 sprite->source, sprite, &offset.orientation, 0) != 0) {
-            u16 height_offset;
+            s16 height_offset;
 
             motion->x.w.i += offset.distance[0];
             motion->y.w.i += offset.distance[1];
@@ -186,13 +186,13 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             body->tail.scratch.cyclone.offset = height_offset;
             body->height_offset.parts.high =
                 motion->z.w.i - actor->ground_height +
-                (s16)height_offset / 2;
+                height_offset / 2;
         }
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_REFRESH_GROUND;
         sprite->frameTable = cyclone_fade_direction_frames;
         select_sprite_entry(sprite, cyclone_fade_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-        sprite->scale_x = sprite->scale_y = 0x800;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
 
         timer = 8;
         body->tail.scratch.cyclone.timer = timer; body->action_phase++;
@@ -200,7 +200,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
 
     case 3:
         body->tail.scratch.cyclone.timer--;
-        if ((s16)body->tail.scratch.cyclone.timer >= 0) {
+        if (body->tail.scratch.cyclone.timer >= 0) {
             u16 scale;
 
             scale = sprite->scale_y + 0x100;
@@ -209,13 +209,13 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             return;
         }
         body->tail.scratch.cyclone.timer = 4;
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_phase++;
         return;
 
     case 4:
         body->tail.scratch.cyclone.timer--;
-        if ((s16)body->tail.scratch.cyclone.timer >= 0) {
+        if (body->tail.scratch.cyclone.timer >= 0) {
             return;
         }
         timer = 9;
@@ -229,12 +229,12 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
 
     case 5:
         timer = --body->tail.scratch.cyclone.timer;
-        if ((s16)timer <= 0) {
+        if (timer <= 0) {
             return;
         }
         actor->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr |= 0x20;
+        sprite->tpage_abr |= BLEND_ADD;
         sprite->color.c.r -= sprite->color.c.r / body->tail.scratch.cyclone.timer;
         sprite->color.c.g -= sprite->color.c.g / body->tail.scratch.cyclone.timer;
         sprite->color.c.b -= sprite->color.c.b / body->tail.scratch.cyclone.timer;
@@ -248,7 +248,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
 
     case 6:
         body->tail.scratch.cyclone.timer--;
-        if ((s16)body->tail.scratch.cyclone.timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->tail.scratch.cyclone.timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         child = body->action_work.effect_node;
@@ -275,7 +275,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         sprite->tpage_abr = body->tail.scratch.cyclone.saved_tpage;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_REFRESH_GROUND;
         if (sprite->frameTable != cyclone_move_direction_frames) {
             sprite->frameTable = cyclone_move_direction_frames;
@@ -287,7 +287,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = dispatch_cyclone_actions;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

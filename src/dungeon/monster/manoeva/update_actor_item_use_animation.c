@@ -90,7 +90,7 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
             return;
         }
 
-        body->action_state_flags &= 0xFF7F;
+        body->action_state_flags &= ~ACTION_SPELL_RELEASED;
         global_source_test = use_global_source;
         if (global_source_test) {
             source_entity = primary_actor_record;
@@ -147,11 +147,11 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
 
     case 3:
         if (sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         } else if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
-        if (!(body->action_state_flags & 0x80)) {
+        if (!(body->action_state_flags & ACTION_SPELL_RELEASED)) {
             return;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

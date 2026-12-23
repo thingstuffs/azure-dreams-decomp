@@ -5,10 +5,10 @@
  * bytes, entry, block, vector); that name binds to the copy at its home, so the
  * call keeps the address.  func_80024ACC is an unregistered code region. */
 
-/* Store the selection, link the panel's heading templates, and lay out its display. */
-void init_card_file_list_panel(CardFileListPanel *panel, ObjectNodeHeader *parent)
+/* Store the owner, link the panel's heading templates, and lay out its display. */
+void card_boot_init_slot_details(CardBootSlotDetails *panel, ObjectNodeHeader *parent)
 {
-    set_file_list_selection(&panel->parent, parent);
-    func_80024BB4(&panel->list_heading, &panel->heading_block, &panel->heading_vector);
-    configure_card_file_list_windows(panel);
+    card_boot_set_slot_details_owner(&panel->parent, parent);
+    func_80024BB4(&panel->heading, &panel->heading_block, &panel->heading_vector);
+    card_boot_configure_slot_details_pieces(panel);
 }

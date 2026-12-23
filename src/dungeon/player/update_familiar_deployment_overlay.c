@@ -29,13 +29,13 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
     } else {
         sprite_data->flags &= ~SPRITE_FLIP_X;
     }
-    switch ((s16)body->mode) {
+    switch (body->mode) {
     case DEPLOY_OVERLAY_GROW:
         grow_scale = sprite_data->scale_x;
-        sprite_data->scale_x = grow_scale + ((s32)(0x1000 - grow_scale) / 4);
+        sprite_data->scale_x = grow_scale + ((ONE - grow_scale) / 4);
         body->ticks_left--;
-        if ((s16)body->ticks_left <= 0) {
-            sprite_data->scale_x = 0x1000;
+        if (body->ticks_left <= 0) {
+            sprite_data->scale_x = ONE;
             body->mode++;
         }
         return;
@@ -49,7 +49,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
                 sprite_data->color.c.g = dimmed_brightness;
             }
         }
-        if ((s32)body->owner_sprite->frameTable != (s32)&familiar_save_frames) {
+        if (body->owner_sprite->frameTable != familiar_save_frames) {
             return;
         }
         if (body->animation_index == 0) {
@@ -62,9 +62,9 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         return;
     case DEPLOY_OVERLAY_SHRINK:
         scale_or_ticks = sprite_data->scale_x;
-        sprite_data->scale_x = scale_or_ticks + ((s32)(0 - scale_or_ticks) / 4);
+        sprite_data->scale_x = scale_or_ticks + ((0 - scale_or_ticks) / 4);
         body->ticks_left--;
-        if ((s16)body->ticks_left <= 0) {
+        if (body->ticks_left <= 0) {
             sprite_data->scale_x = 0;
             body->mode++;
         }

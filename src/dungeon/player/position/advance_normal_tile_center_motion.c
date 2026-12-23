@@ -6,13 +6,14 @@
 #include "shared/sys_flags.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
 #include "dungeon/player/object.h"
 #include "engine/graphics.h"
 #include "dungeon/globals.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/action_log_codes.h"
 
 /* Move toward the target tile, update the animation, and finish when the timer expires. */
 void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
@@ -24,29 +25,29 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
     s16 timer;
     u16 flags;
 
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         g_dungeon_status.movement_frames_left = 0;
     }
 
     timer = g_dungeon_status.movement_frames_left;
     if (timer != 0) {
         x_velocity =
-            ((((sprite->tile_x << 6) + 0x20) << 16) -
+            ((((sprite->tile_x << 6) + TILE_SIZE / 2) << 16) -
              motion->x.v) /
             timer;
         y_position = motion->y.v;
         motion->velocity_x.v = x_velocity;
         move_frames = g_dungeon_status.movement_frames_left;
         motion->velocity_y.v =
-            ((((sprite->tile_y << 6) + 0x20) << 16) -
+            ((((sprite->tile_y << 6) + TILE_SIZE / 2) << 16) -
              y_position) /
             move_frames;
     }
 
-    if (entity->actor.action_work.player.input_flags & 0x100) {
+    if (entity->actor.action_work.player.input_flags & PLAYER_WAKE_DUE) {
         frames_left = g_dungeon_status.movement_frames_left;
-        if (((GAME_STATE->log.head.flags & 8) && frames_left == 3) ||
-            (!(GAME_STATE->log.head.flags & 8) && frames_left == 6)) {
+        if (((GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) && frames_left == 3) ||
+            (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) && frames_left == 6)) {
             begin_wake_nearby_monsters(&entity->actor, motion, sprite, stats_actor);
             return;
         }
@@ -54,7 +55,7 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
 
 continue_update:
     flags = entity->actor.action_work.player.input_flags;
-    if (!(flags & 0x10)) {
+    if (!(flags & PLAYER_ON_GROUND)) {
         if (sprite->frameTable != player_tile_motion_frames) {
             entity->actor.action_work.player.input_flags = flags | 1;
             sprite->frameTable = player_tile_motion_frames;
@@ -68,7 +69,7 @@ continue_update:
 
     late_status = &g_dungeon_status;
     late_status->movement_frames_left--;
-    if ((s16)late_status->movement_frames_left > 0) {
+    if (late_status->movement_frames_left > 0) {
         return;
     }
 
@@ -79,7 +80,7 @@ continue_update:
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
     sprite->flags |= SPRITE_ANIM_ENDED;
-    if ((s16)collect_ground_item(entity, motion, sprite, stats_actor) > 0) {
+    if (collect_ground_item(entity, motion, sprite, stats_actor) > 0) {
         entity->actor.action_callback.player_handler = handle_player_input;
     }
 }

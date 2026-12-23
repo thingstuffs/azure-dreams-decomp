@@ -19,8 +19,6 @@
   ],
   "view_bytes_method": {
     "D_800834B8": "sizeof",
-    "D_80091F64": "retail_string",
-    "D_800924EC": "retail_string",
     "D_8009B454": "retail_string",
     "D_8009B594": "retail_string",
     "D_8009BDC0": "retail_string",

@@ -63,7 +63,7 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
             register_node(object, D_80166914);
 
             sprite = object->sprite;
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             object_position = object->position;
@@ -73,8 +73,8 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
             object_position->z.v = position->z.v;
 
             sprite = object->sprite;
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             for (step = 0; step < 4; step++) {
                 vertex_color[step].c.r = source_sprite->color.c.r;
@@ -97,9 +97,9 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
             for (vertex_index = 0; vertex_index < 2; vertex_index++) {
                 axis = 0;
                 do {
-                    payload->start[vertex_index][axis] =
+                    payload->vertices[vertex_index][axis] =
                         ribbon_vertices[state->ribbon_index][segment_index][vertex_index][axis];
-                    payload->end[vertex_index][axis] =
+                    payload->vertices[vertex_index + 2][axis] =
                         ribbon_vertices[state->ribbon_index][segment_index + 1][vertex_index][axis];
                     axis++;
                 } while (axis < 3);
@@ -108,7 +108,7 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
     }
 
     state->ticks_left--;
-    if ((s16)state->ticks_left <= 0) {
+    if (state->ticks_left <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }

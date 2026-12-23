@@ -13,7 +13,6 @@ s32 func_800173CC(struct TownObjectSet *record, s32 entry_index);
 s32 func_8001991C(struct TownObjectSet *record, s32 entry_index);
 s32 func_80017D80(struct TownObjectSet *record, s32 entry_index);
 
-s32 func_800176B8(struct TownObjectSet *record, s32 entry_index);
 s32 func_80018504(struct TownObjectSet *record, s32 entry_index);
 
 s32 apply_entry_values_and_set_nico_love(struct TownObjectSet *set, s32 entry_index);

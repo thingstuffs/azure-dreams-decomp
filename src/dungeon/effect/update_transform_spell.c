@@ -6,6 +6,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/system/random.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/item.h"
 #include "engine/scene.h"
@@ -15,10 +16,12 @@
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 #include "shared/dir_step.h"
+#include "shared/object_flags.h"
 #include "shared/object_node_flags.h"
+#include "shared/audio_commands.h"
+#include "shared/direction.h"
 
 extern u32 D_800814A0;
-s16 get_surface_height_at_record(ObjectPosition *);
 void *create_actor_graphics_at_tile(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -58,13 +61,13 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 0:
         source_sprite = NODE_HEADER(source_actor)->sprite;
         direction_byte_offset = (primary_actor_record->facing >> 8) & 0xE;
-        source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, D_80082E80.tile_x + dir_step_x[direction_byte_offset / 2], D_80082E80.tile_y + dir_step_y[direction_byte_offset / 2], &result_flags[0]);
+        source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, reference_tile_object.tile_x + dir_step_x[direction_byte_offset / 2], reference_tile_object.tile_y + dir_step_y[direction_byte_offset / 2], &result_flags[0]);
         spell->ticks = 0;
         spell->spell.phase++;
-        spell->direction = (source_actor->facing >> 9) & 7;
+        spell->direction = FACING_DIRECTION(source_actor->facing);
         spell->kind = 0;
         spell->visual = 0;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         /* fallthrough */
     case 1:
         source_node = NODE_HEADER(source_actor);
@@ -87,11 +90,11 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
                 if ((source_node->flags | 0x2000) != 0) {
-                    spell->tile_x = D_80082E80.tile_x + dir_step_x[(primary_actor_record->facing >> 9) & 7];
-                    spell->tile_y = D_80082E80.tile_y + dir_step_y[(primary_actor_record->facing >> 9) & 7];
+                    spell->tile_x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(primary_actor_record->facing)];
+                    spell->tile_y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(primary_actor_record->facing)];
                 } else {
-                    spell->tile_x = D_80082E80.tile_x + dir_step_x[spell->direction];
-                    spell->tile_y = D_80082E80.tile_y + dir_step_y[spell->direction];
+                    spell->tile_x = reference_tile_object.tile_x + dir_step_x[spell->direction];
+                    spell->tile_y = reference_tile_object.tile_y + dir_step_y[spell->direction];
                 }
                 tile_center_x = spell->tile_x;
                 tile_center_x = (tile_center_x << 6) + 0x20;
@@ -130,9 +133,9 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                     }
                 }
                 axis_count = 1;
-                x_distance = abs((s16)(u16)target->x.w.i - motion->x.w.i);
+                x_distance = abs(target->x.w.i - motion->x.w.i);
                 travel.offset.distance[0] = x_distance;
-                y_distance = (s16)(u16)target->y.w.i - motion->y.w.i;
+                y_distance = target->y.w.i - motion->y.w.i;
                 y_distance = abs(y_distance);
                 travel.offset.distance[1] = y_distance;
                 z_distance = target->z.w.i - motion->z.w.i;
@@ -166,7 +169,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (spell->ticks >= spell->duration) {
-            play_sound_if_enabled(0x300);
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             spell->visual = create_randomized_transform_effect(spell, motion);
             spell->ticks = 0;
             spell->spell.phase++;
@@ -199,9 +202,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 4:
         if (spell->active == 0) {
             g_dungeon_status.active_actor = 0;
-            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-            *((u16 *)spell - 1) |= 0x8000;
-            D_800814A0 |= 0x8000;
+            NODE_MARK_REMOVE(spell);
         }
         break;
     case 5:

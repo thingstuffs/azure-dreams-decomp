@@ -21,7 +21,7 @@
 /* Spell state for the falling particle field and its timed attack. */
 typedef struct FallingParticleFieldSpellBody {
     SpellEffectHeader spell;
-    u16 unk_0C;
+    s16 unk_0C;
     u16 particle_flags;
     s16 unk_10;
     s16 unk_12;
@@ -29,7 +29,8 @@ typedef struct FallingParticleFieldSpellBody {
 } FallingParticleFieldSpellBody;
 
 void random_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 D_80024740(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+struct FallingParticleEffectBody;
+s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body);
 
 /* Spawns a timed particle effect, processes its midpoint target, and marks completion. */
 
@@ -37,10 +38,8 @@ s32 D_80024740(void *body, struct ObjectPosition *position, struct SpriteFrameSt
 typedef struct FallingParticleEffectBody {
     FallingParticleFieldSpellBody *owner;
     u8 pad_04[0x8];
-    u16 tail_x;
-    s16 unk_0E; /* initialized by the falling-particle creator */
-    u16 tail_z;
-    u8 pad_12[0xA];
+    SVECTOR tail; /* far end of the streak draw_gradient_line_chain projects */
+    u8 pad_14[0x8];
     UFixed1616 pos_x;
     UFixed1616 pos_y;
     Fixed1616 pos_z;
@@ -48,7 +47,7 @@ typedef struct FallingParticleEffectBody {
     u8 pad_2C[0x4];
     Fixed1616 unk_30;
     u8 pad_34[0x14];
-    u16 unk_48;
+    s16 unk_48;
     u8 pad_4A[0x2];
     s16 unk_4C;
 } FallingParticleEffectBody;   /* particle node body passed to drop_particle_to_terrain_and_spawn_impact */
@@ -60,7 +59,6 @@ typedef struct FallingParticleImpactBody {
 
 
 
-void D_80024928(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rising_entries.h"
 

@@ -7,10 +7,11 @@
 #include "shared/monster_ids.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/monster/clown.h"
 
 /* Creates a Clown actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
+void *spawn_clown_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 init_mode;
     s32 state_flags;
@@ -20,12 +21,12 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
     ObjectNodeHeader *object;
     ActorRecord *extended_state;
     ActorRecord *state;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     state = 0;
-    saved_x = pos_x;
-    saved_y = pos_y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         state = 
@@ -34,13 +35,13 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
         state->species = MONSTER_CLOWN;
         register_node(object, project_sprite_chain);
         config_data = object->position;
-        config_data->z.w.i = init_value;
+        config_data->z.w.i = spawn_height;
         placement_data = object->sprite;
         init_mode = init_flags & 3;
-        placement_data->tile_y = saved_y;
+        placement_data->tile_y = saved_tile_y;
         extended_state = state;
         placement_data->frameTable = clown_slot_c_direction_frames;
-        placement_data->tile_x = saved_x;
+        placement_data->tile_x = saved_tile_x;
         if (init_mode == 1) {
             state_flags = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             update_flags = state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -49,7 +50,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
         } else if (init_mode >= 2) {
             state->flags14 |= ACTOR_CLASS_ENABLED;
             state->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(init_flags & ~3) == 0) {
+        } else if ((init_flags & ~3) == 0) {
             if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
@@ -60,7 +61,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
         initialize_actor_sprite_and_animation(object, config_data, placement_data, init_flags);
         extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->action_callback.handler = D_80159014;
+        extended_state->action_callback.handler = dispatch_clown_actions;
         state->flags1C |= ACTOR_HOVERING;
         extended_state->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(extended_state, config_data, placement_data, state);

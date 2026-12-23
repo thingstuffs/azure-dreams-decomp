@@ -9,7 +9,7 @@
 /* Decrement the object countdown and call apply_object_setup_and_update when it expires. */
 void decrement_reaction_timer_and_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         apply_object_setup_and_update(object, position, sprite);
     }
 }

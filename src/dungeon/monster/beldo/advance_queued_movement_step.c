@@ -12,6 +12,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
 
 /* Advances a queued movement step and updates position, direction, and timing. */
 void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -20,7 +21,7 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
     s32 old_x;
     s32 old_y;
 
-    if (((s8)actor->movement_queue_state) <= 0) {
+    if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
     if (actor->movement_queue_state <= actor->action_param) {
@@ -47,9 +48,9 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
     } else {
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
-        tile_mask = 0x3000;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            tile_mask = 0x300;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
@@ -60,7 +61,7 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
         actor->action_param++;
 
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                      (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                      (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
         actor->facing =
             get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
@@ -70,7 +71,7 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
     body->action_callback.handler = 0;
     actor->flags1C |= ACTOR_REFRESH_GROUND;
 
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }

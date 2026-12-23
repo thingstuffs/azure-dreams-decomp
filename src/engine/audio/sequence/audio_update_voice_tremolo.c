@@ -39,7 +39,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 if ((phase_mag << 25) < 0) {
                     wave = -double_phase;
                 }
-                scaled_offset = voice->tremolo_depth * (s8) wave;
+                scaled_offset = voice->tremolo_depth * wave;
                 if (scaled_offset > 0) {
                     scaled_offset = -scaled_offset;
                 }
@@ -53,7 +53,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 if ((phase_mag << 25) < 0) {
                     wave = -double_phase;
                 }
-                scaled_offset = voice->tremolo_depth * (s8) wave;
+                scaled_offset = voice->tremolo_depth * wave;
                 if (scaled_offset < 0) {
                     scaled_offset = -scaled_offset;
                 }

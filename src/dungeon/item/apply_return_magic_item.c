@@ -38,7 +38,7 @@ s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 ta
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
-    if ((u32)entity <= 0x9FFFFFFF) {
+    if ((u32)entity < KSEG1_BASE) {
         display_actor_item_status_message(entity, event);
         if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & 3, event) == 0) {
             place_actor_item(entity, event);

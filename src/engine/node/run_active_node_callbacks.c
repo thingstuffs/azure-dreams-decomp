@@ -11,19 +11,11 @@ void run_active_node_callbacks(void)
 {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next_node;
-    s32 callback_address;
 
-    node = active_node_list_head;
-    if (node != 0) {
-        do {
-            callback_address = *(s32 *)&node->update_callback;
-            next_node = node->next;
-            if (callback_address >= 0 || (node->flags & NODE_SKIP_CALLBACK)) {
-                ;
-            } else {
-                node->update_callback(NODE_BODY(node), node->position, node->sprite);
-            }
-            node = next_node;
-        } while (node != 0);
+    for (node = active_node_list_head; node != 0; node = next_node) {
+        next_node = node->next;
+        if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK)) {
+            node->update_callback(NODE_BODY(node), node->position, node->sprite);
+        }
     }
 }

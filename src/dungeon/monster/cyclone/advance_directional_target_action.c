@@ -31,7 +31,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
         create_directional_target_object(body, position, sprite);
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             show_entity_message(1, actor);
-        } else if (actor->target->flags14 & 0x4000) {
+        } else if (actor->target->flags14 & ACTOR_PARTY_MEMBER) {
             show_entity_message(0, actor);
         }
         play_sound_if_enabled(0x80D);
@@ -41,7 +41,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
 
     case 1:
         body->action_timer--;
-        if ((s16)body->action_timer != 0) {
+        if (body->action_timer != 0) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -52,12 +52,12 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
 
     case 2:
         body->action_timer--;
-        if ((s16)body->action_timer != 0) {
+        if (body->action_timer != 0) {
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
-        spend_actor_mp(actor, 0x400);
+        spend_actor_mp(actor, MP_POINTS(4));
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_callback.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
@@ -68,7 +68,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         sprite->frameTable = cyclone_move_direction_frames;
         select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 
 }

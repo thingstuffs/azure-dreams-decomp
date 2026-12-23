@@ -14,22 +14,16 @@ extern u8 scene_event_data[];
 void toggle_active_scene_event(void) {
     u8 *toggle;
     TownResourceContext *state;
-    s32 event;
-    TownPositionState *dispatch_base;
-    TownPositionState *dispatch_base_2;
 
     state = town_scene_root;
     scene_toggle_active_object_sets = scene_toggle_event_data;
-    toggle = ((s32)state->event_data) + (state->entry_index * 8);
+    toggle = &state->event_data[state->entry_index].toggle;
     if (*toggle != 0) {
-        dispatch_base_2 = state->position;
-        dispatch_base_2->default_script = home_bath_alt_default_script;
+        state->position->default_script = home_bath_alt_default_script;
     } else {
-        dispatch_base = state->position;
-        dispatch_base->default_script = scene_event_data;
+        state->position->default_script = scene_event_data;
     }
-    event = 0x7E;
     *toggle = (*toggle + 1) & 1;
-    clear_script_flag_bit(event);
+    clear_script_flag_bit(0x7E);
     clear_script_flag_bit(F_act_sun);
 }

@@ -6,8 +6,8 @@
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
 
-extern u8 D_8040086C[];
-extern u8 D_80400894[];
+extern const char card_memory_assert_format[];
+extern const char card_memory_assert_filename[];
 
 /* Processes the object's two handles and sets the object and global high-bit flags. */
 void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
@@ -16,7 +16,7 @@ void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
     s32 global_flags;
 
     if (node == 0) {
-        printf_8007C040(D_8040086C, D_80400894, 0x183);
+        printf_8007C040(card_memory_assert_format, card_memory_assert_filename, 0x183);
         exit_8007BEF0(1);
     }
 
@@ -29,5 +29,5 @@ void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
     object_flags |= NODE_REMOVE;
     global_flags |= 0x8000;
     node->flags = object_flags;
-    D_8008DAB0[1] = global_flags;
+    card_ui_dirty_flags = global_flags;
 }

@@ -2,6 +2,7 @@
 #define DUNGEON_ACTOR_MOTION_H
 struct ActorRecord;
 struct ActorRecord;
+struct GrowingTargetSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 
@@ -14,9 +15,13 @@ struct SpriteFrameState;
 #include "dungeon/actor/callback.h"
 
 typedef struct RisingLandingEffectBody {
-    /* PAD: Bytes 0x04-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
-    void *owner;
-    u8 pad_04[0x44];
+    /* PAD: Bytes 0x04-0x3F, 0x44-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the
+     * node is cleared. */
+    struct GrowingTargetSpellBody *owner;
+    u8 pad_04[0x3C];
+    s16 cell_u; /* corner of a 32-pixel texture cell, stepped with the timer by the homing trail; never read */
+    s16 cell_v;
+    u8 pad_44[4];
     u16 timer;
     u8 pad_4A[2];
     u16 state;
@@ -42,13 +47,11 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion,
 void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct CallbackOwner;
-struct Rec_D_80082E80;
 s32 update_actor_transform_from_parent(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
-struct S_800D9884_0;
 void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 

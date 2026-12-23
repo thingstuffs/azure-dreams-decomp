@@ -21,16 +21,16 @@ void script_load_table_word_a(MessageWindow *window) {
     src_index = operand_ptr[0];
     address_bytes = operand_ptr + 1;
     window->cursor = address_bytes;
-    src_offset = (u32)src_index << 2;
+    src_offset = src_index << 2;
 
-    base_address = (u32)operand_ptr[1] + ((u32)address_bytes[1] << 8)
-    + ((u32)address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
+    base_address = operand_ptr[1] + (address_bytes[1] << 8)
+    + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
     window->cursor = operand_ptr + 5;
     controller = window->controller;
 
     controller->variables[dst_index] = *(u8 *)(base_address + src_offset);
     src_bytes = (u8 *)(base_address + src_offset);
-    controller->variables[dst_index] += (u32)src_bytes[1] << 8;
-    controller->variables[dst_index] += (u32)src_bytes[2] << 16;
+    controller->variables[dst_index] += src_bytes[1] << 8;
+    controller->variables[dst_index] += src_bytes[2] << 16;
     controller->variables[dst_index] += (u32)src_bytes[3] << 24;
 }

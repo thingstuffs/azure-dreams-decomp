@@ -24,8 +24,6 @@ struct ObjectPosition;
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
-#include "records/Rec_func_800A9E70_arg0.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "dungeon/system.h"
 #include "engine/texture.h"
@@ -279,22 +277,18 @@ extern void *block_transition_sprite_source;
 #include "engine/cd.h"
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "engine/graphics.h"
-extern s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
+extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern void unlink_node(ObjectNodeHeader *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-extern s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-extern s16 check_movement_clearance_and_height(s16,void *,void *,s32);
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+extern s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
+extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/item.h"
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
@@ -302,10 +296,7 @@ extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 struct ObjectNodeHeader;
-extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
-extern void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
-extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 #include "dungeon/actor/motion.h"
 
 extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
@@ -316,15 +307,15 @@ extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, Sp
  * is the existing certified fa7000 contract, not a per-function flag. */
 
 void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
+void *create_linked_object_position(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_and_step_actor_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 void begin_directional_actor_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
-s32 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s32 resolve_actor_action_readiness(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_actor_action_readiness(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_actor_step_and_status(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 
 void finish_linked_motion_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
@@ -341,7 +332,7 @@ void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, Spri
 void update_transformed_actor_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_actor_throw_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void finish_block_terrain_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-void resume_actor_after_spinning_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
+void update_block_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void resume_actor_after_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 struct RadialBandSegment;

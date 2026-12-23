@@ -14,6 +14,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 
 /* Fades and reshapes the sprite, then removes the entity when the effect ends. */
@@ -29,12 +30,12 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         }
 
         body->action_phase = 1;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(0x805);
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0xC;
     /* fallthrough */
     case 1:
@@ -53,7 +54,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     sprite->scale_y *= 3;
 
     body->action_timer--;
-    if ((s16)((s32)(s16)body->action_timer) > 0) {
+    if (body->action_timer > 0) {
         if ((sprite->flags & SPRITE_OFFSCREEN) == 0) {
             return;
         }
@@ -62,7 +63,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     if ((entity->flags14 & ACTOR_STAND_IN) == 0) {
         DungeonGlobalStatus *entity_tracker = &g_dungeon_status;
         if (entity_tracker->pending_display_owner == NODE_HEADER(entity)) {
-            (*(u32 *)&entity_tracker->pending_display_owner) &= 0x7FFFFFFF;
+            (*(u32 *)&entity_tracker->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
         }
     }
 
@@ -78,9 +79,9 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
             s32 entity_flags = entity->flags1C;
             s32 effect_color_0 = sprite->tile_x;
             s32 effect_color_1 = sprite->tile_y;
-            s32 effect_mask = 0x3000;
-            if (entity_flags & 0x2000) {
-                effect_mask = 0x300;
+            s32 effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
+            if (entity_flags & ACTOR_PLAYER_SIDE) {
+                effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
         }
@@ -98,9 +99,9 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         s32 entity_flags = entity->flags1C;
         s32 effect_color_0 = sprite->tile_x;
         s32 effect_color_1 = sprite->tile_y;
-        s32 effect_mask = 0x3000;
-        if (entity_flags & 0x2000) {
-            effect_mask = 0x300;
+        s32 effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
+        if (entity_flags & ACTOR_PLAYER_SIDE) {
+            effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
     }

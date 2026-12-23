@@ -1,67 +1,53 @@
 #include "common.h"
 #include "engine/menu.h"
 
+/* The next lower value; 0 stays 0. */
+static __inline__ s32 step_down(s32 value)
+{
+    if (value != 0) {
+        value--;
+    }
+    return value;
+}
+
 /* Animate the selection cursor and the positions and brightness of six entries. */
 void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelectionBody *anim) {
-    s32 entry_index;
-    u8 *highlight_ptr;
-    s32 start_index;
-    s32 target_index;
-    s32 frame;
-    u8 old_highlight;
-    u8 highlight;
-    u8 next_highlight;
-    MenuDisplayNode *cursor_widget;
-    u8 *highlight_base;
-    s32 cursor_offset;
+    s32 i;
+    s32 step;
+    s32 start;
+    s32 target;
+    s32 old_highlight;
+    s32 highlight;
 
-    start_index = anim->previous_selection;
-    cursor_offset = (s32) ((anim->selected_entry - start_index) * (anim->animation_tick << 4)) / anim->animation_frames;
-    cursor_offset -= 0x28;
-    widgets->rows[SELECTION_CURSOR]->block->fields.y =
-        ((start_index << 4) + cursor_offset);
+    start = anim->previous_selection;
+    step = ((anim->selected_entry - start) * (anim->animation_tick << 4)) / anim->animation_frames;
+    step -= 0x28;
+    widgets->rows[SELECTION_CURSOR]->block->fields.y = start * 16 + step;
     widgets->rows[SELECTION_SECONDARY_CURSOR]->block->unsigned_position.y =
         widgets->rows[SELECTION_CURSOR]->block->unsigned_position.y;
-    cursor_widget = widgets->rows[SELECTION_CURSOR];
-    cursor_widget->vector->position.offset_y = cursor_widget->block->unsigned_position.y - 2;
-    target_index = anim->selected_entry;
-    /* Keep the body base here. Addressing highlight directly changes the loop registers. */
-    highlight_base = (u8 *)anim;
+    widgets->rows[SELECTION_CURSOR]->vector->position.offset_y =
+        widgets->rows[SELECTION_CURSOR]->block->unsigned_position.y - 2;
+    target = anim->selected_entry;
     widgets->rows[SELECTION_CURSOR]->vector->position.rotation_z =
-        (s16) (-(target_index << 9) - ((s32) ((target_index - anim->previous_selection) * -(anim->animation_tick
-        << 9)) / anim->animation_frames));
-    for (entry_index = 0; entry_index < 6; entry_index++) {
-        highlight_ptr = highlight_base + entry_index + 0xA4;
-        old_highlight = *highlight_ptr;
-        if (entry_index == anim->selected_entry) {
-            next_highlight = old_highlight + ((s32) (8 - old_highlight) / (s32) ((anim->animation_frames - anim->animation_tick) + 1));
-        } else {
-            next_highlight = old_highlight;
-            if (next_highlight != 0) {
-                next_highlight -= 1;
-            }
-        }
-        *highlight_ptr = next_highlight;
-        highlight = highlight_base[entry_index + 0xA4];
-        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->fields.x =
-            highlight;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->fields.x =
-            (highlight + 0x1E);
-        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->color.r =
-            (highlight_base[entry_index + 0xA4] * 5) + 0x58;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->color.g =
-            ((highlight_base[entry_index + 0xA4] * 5) + 0x58);
-        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->color.b =
-            ((highlight_base[entry_index + 0xA4] * 5) + 0x58);
-        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->color.r =
-            (highlight_base[entry_index + 0xA4] * 5) + 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->color.g =
-            ((highlight_base[entry_index + 0xA4] * 5) + 0x58);
-        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->color.b = ((highlight_base[entry_index + 0xA4] * 5)
-            + 0x58);
+        -(target << 9) - (target - anim->previous_selection) * -(anim->animation_tick << 9) / anim->animation_frames;
+
+    for (i = 0; i < 6; i++) {
+        old_highlight = anim->highlight[i];
+        anim->highlight[i] = i == anim->selected_entry
+            ? old_highlight + (8 - old_highlight) / (anim->animation_frames - anim->animation_tick + 1)
+            : step_down(old_highlight);
+        highlight = anim->highlight[i];
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->fields.x = highlight;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.x = highlight + 0x1E;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.r = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.g = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.b = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.r = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.g = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.b = anim->highlight[i] * 5 + 0x58;
     }
-    frame = anim->animation_tick;
-    if (frame < anim->animation_frames) {
-        anim->animation_tick = (s32) (frame + 1);
+
+    if (anim->animation_tick < anim->animation_frames) {
+        anim->animation_tick++;
     }
 }

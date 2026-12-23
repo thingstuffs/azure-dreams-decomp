@@ -25,7 +25,9 @@
 #include "dungeon/player/button_latch_data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
-extern M2C_UNK D_80021268;
+#include "dungeon/menu_cache_actor_choice.h"
+#include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */
 void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position,
@@ -52,7 +54,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         do {
             slot_object = player->actor.tail.player.familiars[slot_index];
             if (slot_object != 0) {
-                create_orbiting_teleport_effect(slot_object, type_values[get_entity_class(slot_object)], (s16)slot_index, 0);
+                create_orbiting_teleport_effect(slot_object, type_values[get_entity_class(slot_object)], slot_index, 0);
             }
             slot_index -= 1;
         } while (slot_index >= 0);
@@ -60,10 +62,10 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     /* fallthrough */
     case FLOOR_EXIT_NEXT_FLOOR:
         player->actor.action_timer++;
-        if ((s16) player->actor.action_timer < 0x3D) {
+        if (player->actor.action_timer < 0x3D) {
             break;
         }
-        if (GAME_STATE->log.head.flags & 4) {
+        if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
             if (dungeon_button_latch != 0) {
                 break;
             }
@@ -91,9 +93,9 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         } else {
             GAME_STATE->dungeon_floor++;
         }
-        play_sound_if_enabled(0x514);
+        play_sound_if_enabled(AUDIO_ACCEPT);
         menu_action = &dungeon_menu_action_state;
-        menu_action->open = (void *)&D_80021268;
+        menu_action->open = create_cached_actor_message;
         selected_item_record_alias.request = 0;
         dungeon_floor_flags |= 0x2000;
         player->actor.action_phase++;
@@ -121,12 +123,12 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
             break;
         }
         request_scene_dispatch_state(scene_mode_code);
-        current_dungeon_floor = (u16)GAME_STATE->dungeon_floor;
+        current_dungeon_floor = GAME_STATE->dungeon_floor;
         mark_sprite_resources_for_purge();
         player->actor.action_phase++;
         break;
     case FLOOR_EXIT_LEAVE_TOWER:
-        if (GAME_STATE->log.head.flags & 4) {
+        if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
             if (dungeon_button_latch != 0) {
                 break;
             }

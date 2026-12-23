@@ -13,7 +13,7 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
     s16 ticks_left;
 
     effect->ticks_left--;
-    if ((s16)effect->ticks_left < 8) {
+    if (effect->ticks_left < 8) {
         effect->width--;
     }
 
@@ -21,7 +21,7 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
         effect->width = 2;
     }
 
-    if ((s16)effect->ticks_left < 10) {
+    if (effect->ticks_left < 10) {
         next_value = effect->late_step + 1;
         next_total = effect->height + next_value;
         effect->late_step = next_value;
@@ -30,20 +30,20 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
         effect->height++;
     }
 
-    if ((s16)effect->ticks_left < 11) {
+    if (effect->ticks_left < 11) {
         next_value = effect->vertical_drop_step + 2;
         effect->vertical_drop_step = next_value;
         transform->z.w.i -= next_value;
     }
 
-    ticks_left = ((s16)effect->ticks_left);
+    ticks_left = effect->ticks_left;
     if (ticks_left < 5) {
         sprite->color.c.r = (effect->initial_red * ticks_left) / 5;
-        sprite->color.c.g = (effect->initial_green * ((s16)effect->ticks_left)) / 5;
-        sprite->color.c.b = (effect->initial_blue * ((s16)effect->ticks_left)) / 5;
+        sprite->color.c.g = (effect->initial_green * effect->ticks_left) / 5;
+        sprite->color.c.b = (effect->initial_blue * effect->ticks_left) / 5;
     }
 
-    if (((s16)effect->ticks_left) <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

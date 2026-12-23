@@ -20,9 +20,9 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
         s32 x;
         s32 y;
 
-        x = func_8006A3A4(sequence->timer_or_angle + angle_offset);
+        x = rsin_8006A3A4(sequence->timer_or_angle + angle_offset);
         corner[index].x = (x = (x >> 6) + origin[0]);
-        y = func_8006A470(sequence->timer_or_angle + angle_offset);
+        y = rcos_8006A470(sequence->timer_or_angle + angle_offset);
         corner[index].y = (y = (y >> 6) + origin[2]);
         corner[index].z = origin[4] - 0xA0;
     }
@@ -41,7 +41,7 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
         for (index = 3; index >= 0; index--) {
             edge[0] = corner[index];
             edge[1] = corner[(index + 1) & 3];
-            create_object_pair_word(D_80528910, edge, color, sequence);
+            create_object_pair_word(raise_object_flag_when_zero, edge, color, sequence);
         }
         for (index = 3; index >= 0; index--)
             corner[index].z += 0x20;

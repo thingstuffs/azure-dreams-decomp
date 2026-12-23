@@ -14,15 +14,10 @@
 void init_frame_buffers(void)
 {
     GpuContext *frame_data;
-    u8 *buffer_base;
 
     runtime_dispatch_state.status_flags |= 1;
-    buffer_base = gpu_scratch_buffer_base;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        gpu_scratch_write_pointer = buffer_base;
-    } while (0);
-    reset_node_pool(buffer_base);
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
+    reset_node_pool();
     reset_scene_frame_callback_list();
     g_game_work.draw_buffer = upper_draw_context;
     ClearOTagR(upper_draw_context->orderTag, 0x218);

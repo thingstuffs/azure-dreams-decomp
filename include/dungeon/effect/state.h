@@ -11,7 +11,7 @@ typedef struct {
     s32 acceleration_y;
     s32 acceleration_z;
     u8 pad_0C[2];
-    u16 lifetime;
+    s16 lifetime;
     s16 acceleration_step;
     u8 pad_12[2];
     s16 red_step;

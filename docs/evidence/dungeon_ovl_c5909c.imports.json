@@ -64,6 +64,15 @@
     }
   },
   "runtime_views": {
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 512,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_ovl_c5909c.imports.json",
+      "declaration": "include/shared/game_work.h"
+    },
     "D_80083498": {
       "symbol": "D_80083498",
       "kind": "runtime_data",
@@ -72,15 +81,6 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_c5909c.imports.json",
       "declaration": "include/shared/object_node.h"
-    },
-    "D_80083228": {
-      "symbol": "D_80083228",
-      "kind": "runtime_data",
-      "vma": 2148020776,
-      "view_bytes": 2,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_ovl_c5909c.imports.json",
-      "declaration": "include/dungeon/monster/univern/create_actor_child_display.h"
     }
   },
   "functions": {

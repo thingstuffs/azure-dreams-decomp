@@ -28,7 +28,7 @@ void update_spawn_controller(MoleGameController *controller)
     s16 spawn_interval;
     s16 spawn_rate;
     s32 score_threshold;
-    u16 best_score;
+    s16 best_score;
     s32 dialog_zero;
 
     callback = mole_game_finish_label;
@@ -45,7 +45,7 @@ void update_spawn_controller(MoleGameController *controller)
     switch (controller->state) {
     case 0:
     case 1:
-        if (((s16)controller->timer % spawn_interval) == 0) {
+        if ((controller->timer % spawn_interval) == 0) {
             if (controller->countdown > 0 || (controller->state == 1 && (controller->flags & 4))) {
             controller->timer = 0;
             controller->phase = (controller->phase + 1) & 3;
@@ -57,7 +57,7 @@ void update_spawn_controller(MoleGameController *controller)
             if (object != 0) {
                 u16 object_phase;
                 MoleActorBody *object_tail = NODE_BODY(object);
-                object->update_callback = D_80024B48;
+                object->update_callback = update_actor_movement_animation_collision;
                 register_node(object, project_sprite_chain);
                 inner_data = object->sprite;
                 object->position->x.v = 0x03200000;
@@ -66,10 +66,10 @@ void update_spawn_controller(MoleGameController *controller)
                 object_phase = controller->phase;
                 object_tail->controller = controller;
                 object_tail->hole = object_phase;
-                inner_data->scale_x = inner_data->scale_y = 0x1000;
+                inner_data->scale_x = inner_data->scale_y = ONE;
                 inner_data->depth_bias = -0x100;
                 select_record_entry_and_value(inner_data, spawn_controller_actor_frames, 0);
-                inner_data->color.word = 0x00808080;
+                inner_data->color.word = COLOR_NEUTRAL;
             }
             controller->flags |= 1;
             }
@@ -86,7 +86,7 @@ void update_spawn_controller(MoleGameController *controller)
             break;
         }
 
-        object = allocate_list_node(((s32)(1)), &scene_object_list_anchor.next);
+        object = allocate_list_node(1, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_a;
@@ -99,7 +99,7 @@ void update_spawn_controller(MoleGameController *controller)
             object_data->timer = 0x96;
         }
 
-        object = allocate_list_node(((s32)(1)), &scene_object_list_anchor.next);
+        object = allocate_list_node(1, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_b;
@@ -117,7 +117,7 @@ void update_spawn_controller(MoleGameController *controller)
         break;
 
     case 2:
-        object = allocate_list_node(((s32)(1)), &scene_object_list_anchor.next);
+        object = allocate_list_node(1, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_a;
@@ -130,7 +130,7 @@ void update_spawn_controller(MoleGameController *controller)
             object_data->timer = 0x96;
         }
 
-        object = allocate_list_node(((s32)(1)), &scene_object_list_anchor.next);
+        object = allocate_list_node(1, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_b;
@@ -149,7 +149,7 @@ void update_spawn_controller(MoleGameController *controller)
 
     case 4:
         controller->timer--;
-        if ((s16)controller->timer >= 0) {
+        if (controller->timer >= 0) {
             break;
         }
         controller->timer = 0;
@@ -158,10 +158,10 @@ void update_spawn_controller(MoleGameController *controller)
 
     case 3:
         controller->timer--;
-        if ((s16)controller->timer == 0x50) {
+        if (controller->timer == 0x50) {
             SD_Call(0xB1);
         }
-        if ((s16)controller->timer >= 0) {
+        if (controller->timer >= 0) {
             break;
         }
 
@@ -171,7 +171,7 @@ void update_spawn_controller(MoleGameController *controller)
         GAME_STATE->high_display_best_score = best_score;
         score_threshold = controller->score;
         dialog_zero = 0;
-        if ((s16)best_score < score_threshold) {
+        if (best_score < score_threshold) {
             s32 dialog_id;
             dialog_id = 0x2C3D;
             sound_set_cd_cue_parameters(dialog_zero, dialog_id, 0x01000001, 0x01000271);

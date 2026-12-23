@@ -40,7 +40,7 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
         return 0;
     }
 
-    if ((u32)target <= 0x9FFFFFFFU) {
+    if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action);
         if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action) == 0) {
             place_actor_item(target, action);
@@ -57,7 +57,7 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
             for (slot = 0; slot < 2; slot++) {
                 slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot];
                 if (slot_entry != 0) {
-                    teleport_familiar_near_player(slot_entry, (s16)slot);
+                    teleport_familiar_near_player(slot_entry, slot);
                 }
             }
             message_end = expand_text_control_codes(familiar_call_text, message_end);

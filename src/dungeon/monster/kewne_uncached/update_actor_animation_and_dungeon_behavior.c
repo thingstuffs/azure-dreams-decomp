@@ -26,6 +26,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 /* Updates an actor's animation and dispatches its dungeon behavior. */
@@ -34,7 +35,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
     s8 room_id;
     u16 behavior;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_actor_path_and_facing(actor, position, sprite, entity);
         return;
@@ -67,7 +68,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         void *current_anim;
 
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
@@ -104,7 +105,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
         }
 
         entity->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= 0xFFF7;
+        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (entity->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, position, sprite, kewne_uncached_slot_c_hurt_direction_frames) != 0) {
@@ -139,7 +140,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
         }
         if ( (sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
             if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-                if (g_dungeon_status.flags & 0x2000) {
+                if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                     if (check_entity_relation(entity,
                             NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -178,7 +179,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
                     player = primary_actor_record;
                     entity->facing = facing_angle;
                     if (player->action_id == ACTOR_STATE_ATTACK) {
-                        begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_c_spell_direction_frames, D_80159FA4);
+                        begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_c_spell_direction_frames, update_actor_animation_and_dungeon_behavior);
                         return;
                     }
                 }
@@ -191,7 +192,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
                 case TURN_ACTION_ABILITY_1:
                 case TURN_ACTION_ABILITY_2:
                 case TURN_ACTION_ABILITY_3:
-                    begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_c_spell_direction_frames, D_80159FA4);
+                    begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_c_spell_direction_frames, update_actor_animation_and_dungeon_behavior);
                     return;
 
                 case TURN_ACTION_MOVE:
@@ -209,7 +210,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(

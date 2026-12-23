@@ -4,6 +4,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "slus/data.h"
 #include "shared/object_node.h"
@@ -39,7 +40,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     SpriteFrameState *context;
     WindowModel *object;
     SpritePartCommand *part;
-    POLY_FT4 *primitive;
+    SpriteQuadPacket *primitive;
     GpuContext *render_state;
     GameWork *work;
     ObjectNodeHeader *next_node;
@@ -214,15 +215,15 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             }
 
             if ((visible_corners | corner_visible) != 0) {
-                /* BYTES: projected XY pair 0 as one packet word. */
+                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
                 *(s32 *)&primitive->x0 = *(s32 *)&scratch->projected_vertices[0];
-                /* BYTES: projected XY pair 1 as one packet word. */
+                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
                 *(s32 *)&primitive->x1 = *(s32 *)&scratch->projected_vertices[1];
-                /* BYTES: projected XY pair 2 as one packet word. */
+                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
                 *(s32 *)&primitive->x2 = *(s32 *)&scratch->projected_vertices[2];
-                /* BYTES: projected XY pair 3 as one packet word. */
+                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
                 *(s32 *)&primitive->x3 = *(s32 *)&scratch->projected_vertices[3];
-                setlen(primitive, 9);
+                primitive->tag.len = 9;
                 context->flags &= ~SPRITE_OFFSCREEN;
 
                 sum_u = scratch->uv_u_extent + scratch->uv_u_start;
@@ -238,36 +239,32 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
 
                 scratch->uv_v_extent <<= 8;
                 scratch->uv_v_start <<= 8;
-                /* BYTES: packed UV+CLUT word store into POLY_FT4. */
-                *(s32 *)&primitive->u0 = scratch->uv_v_start + scratch->uv_u_start + ((context->clut != 0 ? context->clut : part->clut) << 16);
+                primitive->tex0.word = scratch->uv_v_start + scratch->uv_u_start + ((context->clut != 0 ? context->clut : part->clut) << 16);
 
-                /* BYTES: packed UV halfword store into POLY_FT4. */
-                *(u16 *)&primitive->u1 = scratch->uv_v_start + scratch->uv_u_extent;
+                primitive->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                 if (context->tpage_abr != 0) {
-                    primitive->tpage = context->tpage_abr + (part->tpage & 0xFF9F);
+                    primitive->tex1.halves.attr = context->tpage_abr + (part->tpage & 0xFF9F);
                 } else {
-                    primitive->tpage = part->tpage;
+                    primitive->tex1.halves.attr = part->tpage;
                 }
-                /* BYTES: packed UV halfword store into POLY_FT4. */
-                *(u16 *)&primitive->u2 = scratch->uv_v_extent + scratch->uv_u_start;
-                /* BYTES: packed UV halfword store into POLY_FT4. */
-                *(u16 *)&primitive->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
+                primitive->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
+                primitive->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
                 if (primitive->x0 > primitive->x3) {
-                    primitive->u1--;
-                    primitive->u3--;
+                    primitive->tex1.bytes.u--;
+                    primitive->tex3.bytes.u--;
                 }
                 if (primitive->y0 > primitive->y3) {
-                    primitive->v2--;
-                    primitive->v3--;
+                    primitive->tex2.bytes.v--;
+                    primitive->tex3.bytes.v--;
                 }
                 if (scratch->input.vx >= 0x1800) {
-                    primitive->u1--;
-                    primitive->u3--;
+                    primitive->tex1.bytes.u--;
+                    primitive->tex3.bytes.u--;
                 }
                 if (scratch->input.vy >= 0x1800) {
-                    primitive->v2--;
-                    primitive->v3--;
+                    primitive->tex2.bytes.v--;
+                    primitive->tex3.bytes.v--;
                 }
 
                 context->color.c.code = part->code;
@@ -284,8 +281,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
                     context->color.c.code |= 1;
                 }
 
-                /* BYTES: packed RGB+code word store into POLY_FT4. */
-                *(s32 *)&primitive->r0 = context->color.word;
+                primitive->color.word = context->color.word;
                 AddPrim(&scratch->ordering_table[scratch->ordering_depth], primitive);
             } else {
                 context->flags |= SPRITE_OFFSCREEN;

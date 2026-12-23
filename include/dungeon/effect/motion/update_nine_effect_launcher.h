@@ -86,7 +86,7 @@ typedef struct LinkedHomingEffectBody {
     u16 tiles_left;
     LinkedHomingPosition history[8];
     s16 part_index;
-    u16 phase_counter;
+    s16 phase_counter;
     u8 pad_8C[0x8];
     u16 update_count;
     s16 turn_direction;
@@ -112,10 +112,7 @@ extern SpritePartCommand positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
 /* The first sample saves only the integer halves of the three coordinates. */
 extern FixedPosition3D curved_trail_position;
-void apply_attack_power_and_element_effects(ActorRecord *, s16, s16, s16, s16, void *, u16);
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
-void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode); /* kept here: dungeon/effect/screen.h also prototypes the next routine */
-void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
 extern u8 linked_homing_part_animated_flags[];
 extern u8 homing_effect_frame_particle_counts[];
 #include "dungeon/player/actor_sprite_sources.h"
@@ -142,7 +139,7 @@ void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 m
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
 void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor);
 ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite);
-struct TrackedCameraWork;
-void ease_launcher_camera(struct TrackedCameraWork *tracker);
+struct ViewSlotWork;
+void ease_launcher_camera(struct ViewSlotWork *tracker);
 s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 transition_frames_left, s16 secondary_value);
 #endif

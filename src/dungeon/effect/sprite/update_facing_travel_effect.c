@@ -16,8 +16,9 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/travel.h"
 #include "dungeon/effect/travel/cycle_seven_color_fade.h"
+#include "dungeon/level/movement_limits.h"
 
-extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
+extern ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
 
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */
@@ -37,7 +38,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     u32 color;
     s32 x_distance;
     s16 source_z;
-    u16 ground_z;
+    s16 ground_z;
     u16 tile_x;
     u16 tile_y;
     s16 grid_x;
@@ -53,10 +54,10 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
 
     switch (state_index) {
     case 0:
-    color = 0x00808080;
+    color = COLOR_NEUTRAL;
     state->timer = 0;
     state->spell.phase++;
-    state->direction = (owner->facing >> 9) & 7;
+    state->direction = FACING_DIRECTION(owner->facing);
     part->color.word = color;
 
     /* fallthrough */
@@ -137,8 +138,8 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         end_tile_y = tile_y;
 
         while (index < 8) {
-            grid_x = (s16)tile_x;
-            grid_y = (s16)tile_y;
+            grid_x = tile_x;
+            grid_y = tile_y;
             if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y),
                                    owner->ground_height,
                                    state->direction << 9) != 0) {
@@ -148,13 +149,13 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
             table_x_entry = position_or_step;
             probe_z = (u16)owner->ground_height;
             probe_z -= 0x20;
-            probe_z = (u32)probe_z << 16;
+            probe_z <<= 16;
             probe_z >>= 16;
             table_y_entry = &dir_step_y[state->direction];
             ground_z = sample_terrain_surface_height(tile_center(grid_x + *table_x_entry),
                 tile_center(grid_y + *table_y_entry),
                 probe_z);
-            if ((s16)ground_z >= 0x201 || (s16)(ground_z - owner->ground_height) < -0x3F) {
+            if (ground_z > TERRAIN_NO_FLOOR || (s16)(ground_z - owner->ground_height) < -0x3F) {
                 break;
             }
             index++;

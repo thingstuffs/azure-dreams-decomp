@@ -19,7 +19,7 @@ void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, Object
     advance_sprite_animation_and_textures(sprite);
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;
-    if ((s16)body->ticks_remaining <= 0) {
+    if (body->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }

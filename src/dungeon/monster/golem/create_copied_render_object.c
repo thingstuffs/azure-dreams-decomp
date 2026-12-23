@@ -10,7 +10,7 @@
 
 #include "engine/scene.h"
 /* Create a render object, copy its source state, and apply queried position offsets. */
-s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
     GteOffset offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;
@@ -30,10 +30,10 @@ s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, Spri
 
         primitive = object->sprite;
         primitive->animation_resource = source_sprite->animation_resource;
-        primitive->color.c.r = primitive->color.c.g = primitive->color.c.b = 0x80;
-        primitive->scale_x = primitive->scale_y = 0x1000;
+        primitive->color.c.r = primitive->color.c.g = primitive->color.c.b = COLOR_NEUTRAL_LEVEL;
+        primitive->scale_x = primitive->scale_y = ONE;
         primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        primitive->tpage_abr |= 0x20;
+        primitive->tpage_abr |= BLEND_ADD;
         select_sprite_entry(primitive, 0x38, 0);
 
         state = object->position;
@@ -45,7 +45,7 @@ s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, Spri
             state->y.w.i += offsets.distance[1];
             state->z.w.i += offsets.distance[2];
         }
-        return (s32)object;
+        return object;
     }
     return 0;
 }

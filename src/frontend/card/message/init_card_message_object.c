@@ -14,15 +14,15 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
     ObjectNodeHeader *root = card_message_object;
     CardDevDialogDisplay *child = NODE_BODY(card_message_object);
 
-    if (func_80047FD8(root) == 0) {
-        root = func_8003C714(0, root, 0x1E1);
+    if (find_active_list_node_80047FD8(root) == 0) {
+        root = initialize_scene_object_in_buffer_8003C714(0, root, 0x1E1);
         if (root == 0) {
             printf_8007C040(card_message_assert_format, card_message_assert_filename, 0x299);
             exit_8007BEF0(1);
         }
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
-        process_global(*(s32 *)0x80409534 != 2, root);
+        process_global(card_message_object_mode != 2, root);
         card_message_object_flags &= 0x7FFF;
         bzero_8007BFE0(child, 0x764);
     }

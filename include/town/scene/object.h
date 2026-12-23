@@ -93,7 +93,6 @@ struct SceneCollider;
 s32 append_scene_list_node(struct SceneCollider *node);
 
 extern u8 collection_actor_collision_bounds[];
-extern s16 D_80530000[];
 extern char *collection_header_label_ptrs_tail[];
 extern u8 collection_center_collision_bounds[];
 extern u8 town_hud_gauge_collision_bounds[];
@@ -126,7 +125,6 @@ extern u8 object_select_count_expression_label[];
 extern u8 object_set_count_expression_label[];
 extern s16 repeat_entry_source_flag_id;
 extern PackedResourceEntry rev_b_keyed_entry_table[];
-extern s32 *D_80016FCC; /* first header address in rev_b_keyed_entry_table */
 extern TownSpawnEntry *scene_object_select_list[];
 extern TownSpawnEntry rev_b_object_set_records[];
 
@@ -138,28 +136,23 @@ typedef struct TownSelectionBuffer {
 } TownSelectionBuffer;
 
 extern u8 town_map_cache_buffer;
-void D_80527250(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80527D5C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 D_805286B8[];
-void D_80528B94(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80529080(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8052A0A4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8052AE20(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+struct TownCollectionActor;
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_collection_actor(struct TownCollectionActor *in0, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+struct BettingGame;
+void update_betting_game(struct BettingGame *game);
+struct BettingPanel;
+struct LitMeshSprite;
+void update_item_panel_selection(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
 struct FallingSceneController;
-void D_8052B5A4(struct FallingSceneController *);
-void D_8052BAAC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8052BB00(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct FallingScenePanel;
-void D_8052BB98(struct FallingScenePanel *);
-void D_8052D4B8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+struct SlotReelBody;
+void step_tile_column_animation(struct SlotReelBody *reel);
 struct SlotGaugeBody;
-void D_8052DE94(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
+void animate_hud_gauge(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
 struct PairedIndicators;
-void D_8052DF68(struct PairedIndicators *);
-extern u8 D_8052E1E0[];
-void D_8052F210(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-struct TimedSoundObject;
-void D_8052FEDC(struct TimedSoundObject *);
+void animate_paired_threshold_indicators(struct PairedIndicators *hud, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 extern TownSpawnEntry scene_object_set_work_buffer[];
 extern u8 cdhd_count_second_label[0x10];

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern u8 score_bounce_motion_data[16];
-extern u8 falling_object_update_address[16];
+extern u8 devkit_view_reference_bounds[24];
+extern u8 falling_object_bounds[24];
 
 #endif

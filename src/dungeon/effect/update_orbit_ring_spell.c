@@ -15,6 +15,9 @@
 #include "shared/object_node.h"
 #include "shared/object_node_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
+#include "shared/direction.h"
 
 /* The object completion word, declared as a plain word: the removal stores below are scheduled as retail has
  * them only against a scalar. */
@@ -33,7 +36,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
     u16 tile_x, tile_y;
     u16 end_tile_x, end_tile_y;
     s16 grid_x, grid_y;
-    u16 height;
+    s16 height;
     int end_x, end_y;
 
     spell->timer++;
@@ -43,12 +46,12 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
     case 0:
         spell->timer = 0;
         spell->effect.phase++;
-        spell->direction = ((u16)caster->facing >> 9) & 7;
+        spell->direction = FACING_DIRECTION(caster->facing);
         spell->ring = 0;
         for (i = 0; i < 10; i++) {
             spell->orbs[i] = 0;
         }
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         /* fall through */
     case 1:
         caster_node = NODE_HEADER(caster);
@@ -106,8 +109,8 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
                 }
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
                     tile_center(grid_y + dir_step_y[spell->direction]),
-                                                       caster->ground_height - 32);
-                if ((s16)height > 512 || (s16)(height - caster->ground_height) < -63) {
+                                                       caster->ground_height - HEIGHT_STEP);
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->ground_height) < -63) {
                     break;
                 }
                 i++;
@@ -163,7 +166,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             for (i = 9; i >= 0; i--) {
                 spell->orbs[i] = create_random_radial_effect(spell, motion, i * -25, i);
             }
-            play_sound_if_enabled(0x300);
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
         break;
     case 3:
@@ -206,9 +209,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
     case 6:
         if (!spell->busy) {
             g_dungeon_status.active_actor = 0;
-            /* BYTES: The direct halfword access keeps the two flag stores in retail order. */
-            *((u16 *)spell - 1) |= NODE_REMOVE;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(spell);
         }
         break;
     case 7:

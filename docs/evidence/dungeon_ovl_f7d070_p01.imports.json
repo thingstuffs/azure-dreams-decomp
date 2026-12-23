@@ -29,17 +29,6 @@
     }
   },
   "views": {
-    "D_80170A3C": {
-      "symbol": "D_80170A3C",
-      "kind": "data",
-      "vma": 2148993596,
-      "foff": 16241212,
-      "view_bytes": 24004,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank",
-      "evidence": "docs/evidence/dungeon_ovl_f7d070_p01.imports.json"
-    },
     "D_80170E68": {
       "symbol": "D_80170E68",
       "kind": "data",
@@ -214,15 +203,6 @@
     }
   },
   "source_access_bounds": {
-    "D_80170A3C": {
-      "view_bytes": 24004,
-      "sha256": "29bc96ba994d891a5fcf9568d9891020244546661bd5847752a112fc8ebeb334",
-      "bytes_hex": null,
-      "sources": [
-        "src/dungeon/func_80F5D070.c"
-      ],
-      "basis": "Scalar/explicit-array declaration view when known. An unsized imported table uses the remaining authenticated byte interval as an opaque external asset view, not one claimed allocation. No filler or initialization object is introduced; typed clients and resolved relocations remain in the proof."
-    },
     "D_80170E68": {
       "view_bytes": 4,
       "sha256": "2ed3561c68bb654f8e2ad2ad487bde2c12f773777e92956e1ff0e7f27ad6b1d9",

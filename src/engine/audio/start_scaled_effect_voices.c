@@ -19,7 +19,7 @@ void start_scaled_effect_voices(s32 target_id, s32 note_pitch)
     audio_stop_matching_effect_voices(target_id, note_pitch);
 
     scale_value = primary_voice_volume_scale_alias[0] * g_volume_scale[0];
-    primary_amount = clamp_sound_value_to_seven_bits((s16)(scale_value / 32767));
+    primary_amount = clamp_sound_value_to_seven_bits(scale_value / 32767);
 
     scale_value = read_capped_audio_meter();
     secondary_amount = (scale_value * (g_volume_scale[0] + g_volume_scale[0])) / 32767;

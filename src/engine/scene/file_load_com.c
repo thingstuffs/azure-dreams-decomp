@@ -5,6 +5,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/gp_af3_pair.h"
+#include "engine/cd_commands.h"
 
 
 /* Decode a packed ID or relative offset, synchronize, and dispatch the resolved values. */
@@ -29,7 +30,7 @@ void file_load_com(void *packed_data_arg)
         gpu_scratch_write_pointer = id_base;
         scratch = id_base;
     }
-    Control_CD(6, packed_data, 0);
+    Control_CD(CdlReadN, packed_data, 0);
     drain_cd_command_queue();
     run_image_load_commands(id_or_base, scratch);
 }

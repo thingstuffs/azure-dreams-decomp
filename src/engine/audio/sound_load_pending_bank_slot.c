@@ -13,7 +13,7 @@ void sound_load_pending_bank_slot(s16 entry_id) {
     s32 entry_index = entry_id;
     s32 index_or_error;
     index_or_error = entry_index;
-    if ((s16)init_sound_slot_from_header(audio_staging_destinations[index_or_error], index_or_error, audio_staging_spu_offsets[index_or_error]) == -1) {
+    if (init_sound_slot_from_header(audio_staging_destinations[index_or_error], index_or_error, audio_staging_spu_offsets[index_or_error]) == -1) {
         index_or_error = 0x01010000;
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else if (transfer_sound_slot_body_to_spu(audio_bank_owner_payloads[index_or_error], entry_id) == -1) {

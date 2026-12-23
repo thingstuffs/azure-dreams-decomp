@@ -5,6 +5,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Update movement toward the target tile and finalize position and height when the timer expires. */
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -18,24 +19,24 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion,
     if (ticks_left != 0) {
         delta = sprite->tile_x << 6;
         coord = motion->x.w.i;
-        coord -= 0x20;
+        coord -= TILE_SIZE / 2;
         delta -= coord;
         x_step = (delta << 0x10) / ticks_left;
         coord = motion->y.w.i;
         motion->velocity_x.v = x_step;
         delta = sprite->tile_y << 6;
-        coord -= 0x20;
+        coord -= TILE_SIZE / 2;
         delta -= coord;
-        motion->velocity_y.v = (delta << 0x10) / (s16) body->action_timer;
+        motion->velocity_y.v = (delta << 0x10) / body->action_timer;
     }
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         target_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
             tile_center(sprite->tile_y),
-            actor->ground_height - 0x20);
-        if (target_height < 0x200) {
+            actor->ground_height - HEIGHT_STEP);
+        if (target_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high = body->height_offset.parts.high + (actor->ground_height - target_height);
             actor->ground_height = target_height;
         }

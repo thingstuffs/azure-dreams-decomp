@@ -11,7 +11,7 @@
 
 /* Advances motion and changes the object handler when the motion step is nonnegative. */
 void advance_motion_and_switch_handler(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
         initialize_object_entries((object), sprite, object->descriptor->entries[8]);

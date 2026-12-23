@@ -36,6 +36,7 @@ class FastFrontTests(unittest.TestCase):
         self.put('tools/row_db.py','')
         self.put('tools/gen_src_index.py','')
         self.put('tools/lanes/land_packages.py','')
+        self.put('tools/lanes/proof_scope.py','')
         self.put('tools/levels.py',"import json\nfrom pathlib import Path\np=Path('ledger/levels.jsonl');r=json.loads(p.read_text());r['level']="+('2' if bad else '3')+";p.write_text(json.dumps(r)+'\\n')\n")
         self.put('tools/gate/overlay_module_gate.py',"import json\nfrom pathlib import Path\nr=json.loads(Path('ledger/levels.jsonl').read_text())\nraise SystemExit(1 if r['level']<3 else 0)\n")
         self.put('tools/status.py',"from pathlib import Path\nPath('STATUS.md').write_text("+repr(status)+")\n")
@@ -63,7 +64,7 @@ class FastFrontTests(unittest.TestCase):
         self.screen(bad=True)
         self.assertEqual(self.invoke(),1)
         events=[json.loads(s) for s in self.log.read_text().splitlines()]
-        self.assertEqual([e['step'] for e in events if 'command' in e],['unit-dotted','unit-discover-test_fixture.py','registry','index','graph','row-db-check','fast-levels','fast-graph'])
+        self.assertEqual([e['step'] for e in events if 'command' in e],['unit-dotted','unit-discover-test_fixture.py','registry','index','graph','row-db-check','proof-recipe-scope','fast-levels','fast-graph'])
         self.assertIn('fixture_module member=dungeon/member L3/placement screen failed',events[-1]['error'])
         self.assertIsInstance(events[-1]['rollback'],dict)
         self.assertEqual(json.loads((self.root/'ledger/levels.jsonl').read_text())['level'],3)

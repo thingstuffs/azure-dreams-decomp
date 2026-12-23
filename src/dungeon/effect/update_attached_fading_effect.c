@@ -19,8 +19,8 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     s32 rebound_velocity;
     s32 damped_speed;
     s32 update_value;
-    u16 fade_frames;
-    u16 shrink_frames;
+    s16 fade_frames;
+    s16 shrink_frames;
     u16 scale;
     u8 brightness;
     ObjectNodeHeader *parent;
@@ -39,13 +39,11 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     }
     parent_pos = effect->anchor_position;
     if (parent_pos != NULL) {
-        motion->x.w.i = ((u16)motion->x.w.i - (effect->anchor_x - parent_pos->x.w.i));
+        motion->x.w.i -= effect->anchor_x - parent_pos->x.w.i;
         effect->anchor_x = effect->anchor_position->x.w.i;
-        motion->y.w.i = ((u16)motion->y.w.i - (effect->anchor_y
-            - effect->anchor_position->y.w.i));
+        motion->y.w.i -= effect->anchor_y - effect->anchor_position->y.w.i;
         effect->anchor_y = effect->anchor_position->y.w.i;
-        motion->z.w.i = ((u16)motion->z.w.i - (effect->anchor_z
-            - effect->anchor_position->z.w.i));
+        motion->z.w.i -= effect->anchor_z - effect->anchor_position->z.w.i;
         effect->anchor_z = effect->anchor_position->z.w.i;
     }
     switch (effect->phase) {
@@ -53,23 +51,23 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         motion->velocity_z.v = 0x200000;
         motion->z.w.i -= 0x80;
         effect->bounce_velocity.at00.v = 0x200000;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         register_node(NODE_HEADER(effect), attached_fade_draw_address);
         effect->phase_ticks = 0x10;
         effect->phase++;
     /* fallthrough */
     case 1:
         fade_frames = --effect->phase_ticks;
-        if ((s16) fade_frames > 0) {
+        if (fade_frames > 0) {
             brightness = sprite->color.c.b;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = (brightness + ((s32) (0x80 - brightness) / (s16) fade_frames));
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((0x80 - brightness) / fade_frames);
         } else {
             effect->phase++;
         }
         break;
     case 3:
         effect->phase_ticks--;
-        if ((s16)effect->phase_ticks <= 0) {
+        if (effect->phase_ticks <= 0) {
             update_value = 8;
             effect->phase_ticks = update_value;
             effect->phase++;
@@ -77,9 +75,9 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         break;
     case 4:
         shrink_frames = --effect->phase_ticks;
-        if ((s16) shrink_frames > 0) {
+        if (shrink_frames > 0) {
             scale = sprite->scale_y;
-            sprite->scale_x = sprite->scale_y = (scale + ((s32) (0 - scale) / (s16) shrink_frames));
+            sprite->scale_x = sprite->scale_y = scale + ((0 - scale) / shrink_frames);
             motion->z.w.i += 6;
         } else {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -90,9 +88,9 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     default:
         break;
     }
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     effect->frame_count++;
-    if ((s16)effect->frame_count & 1) {
+    if (effect->frame_count & 1) {
         velocity = motion->velocity_z.v;
         update_value = velocity >> 1;
         damped_speed = velocity >> 0x11;
@@ -101,7 +99,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         }
         motion->velocity_z.v = update_value;
         if (damped_speed < 2) {
-            rebound_velocity = 0 - ((s32) effect->bounce_velocity.at00.v >> 1);
+            rebound_velocity = 0 - (effect->bounce_velocity.at00.v >> 1);
             effect->bounce_velocity.at00.v = rebound_velocity;
             motion->velocity_z.v = rebound_velocity;
             rebound_speed = effect->bounce_velocity.at02.v;

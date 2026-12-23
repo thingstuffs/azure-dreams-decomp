@@ -19,11 +19,11 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
     phase_value = effect->phase;
     switch (phase_value) {
     case 0:
-        motion_data->x.v += motion_data->velocity_x.v / (s16) effect->remaining_ticks;
-        motion_data->y.v += motion_data->velocity_y.v / (s16) effect->remaining_ticks;
+        motion_data->x.v += motion_data->velocity_x.v / effect->remaining_ticks;
+        motion_data->y.v += motion_data->velocity_y.v / effect->remaining_ticks;
         ticks_left = --effect->remaining_ticks;
-        phase_value = 0x60;
-        if ((s16)ticks_left <= 0) {
+        phase_value = BLEND_ADD_QUARTER;
+        if (ticks_left <= 0) {
             display_data->tpage_abr = phase_value;
             display_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->phase += 1;

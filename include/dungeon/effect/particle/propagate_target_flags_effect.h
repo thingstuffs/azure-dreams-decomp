@@ -14,7 +14,7 @@ struct ObjectPosition;
 typedef struct LingeringBallisticSpriteBody {
     /* PAD: Bytes 0x00-0x2B, 0x2E-0x8B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2C];
-    u16 ticks_left;
+    s16 ticks_left;
     u8 pad_2E[0x5E];
     s32 velocity_x;
     s32 velocity_y;
@@ -27,7 +27,7 @@ typedef struct LingeringBallisticSpriteBody {
 /* Timed rectangle body: slot state, packed sprite seed, and source pointer. */
 typedef struct StagedRectangleSpriteBody {
     u8 pad_00[0x2C];
-    u16 ticks_left;
+    s16 ticks_left;
     u8 pad_2E[0x0A];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
     u8 pad_44[0x20];
@@ -39,14 +39,14 @@ typedef struct StagedRectangleSpriteBody {
 /* Shared motion, lifetime, and packed sprite data for the staged projectiles. */
 typedef struct StagedParticleEffectBody {
     u8 pad_00[0x2C];
-    u16 ticks_left;
+    s16 ticks_left;
     u16 initial_ticks;
     u8 pad_30[4];
-    u16 frame_ticks;
+    s16 frame_ticks;
     u8 pad_36[2];
     SpritePartTexture part;
     u8 pad_44[0xC];
-    u16 elapsed_ticks; /* frame index in the expanding sprite animation */
+    s16 elapsed_ticks; /* frame index in the expanding sprite animation */
     u8 pad_52[0x3A];
     s32 velocity_x;
     s32 velocity_y;
@@ -59,7 +59,6 @@ typedef struct StagedParticleEffectBody {
 /* Promoted Layer-2 record names and layouts are shared without changing the bodies. */
 
 #include "shared/tile_object.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/rand.h"
 #include "dungeon/effect/particle/display_copy_records.h"
@@ -125,7 +124,7 @@ typedef struct RandomizedPalettedSpriteBody {
     s16 remaining_ticks;
     s16 initial_ticks;
     u8 pad_30[0x4];
-    u16 animation_ticks;
+    s16 animation_ticks;
     u8 pad_36[0x56];
     s32 velocity_x;
     s32 velocity_y;

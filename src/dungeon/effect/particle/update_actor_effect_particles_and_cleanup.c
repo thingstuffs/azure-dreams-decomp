@@ -1,4 +1,5 @@
 #include "dungeon/effect.h"
+#include "dungeon/effect/linked_point_packet.h"
 #include "shared/dungeon_effect_views.h"
 #include "slus/imports.h"
 /* Shaded particle drawing, accelerating return particles, and staged actor effect cleanup. */
@@ -15,6 +16,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
+#include "shared/audio_commands.h"
 #include "shared/slus_callbacks.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
@@ -42,11 +44,11 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
     GpuContext *state =
         g_game_work.draw_buffer;
     LinkedPointScratch *scratch = (LinkedPointScratch *)0x1F800000;
-    PointPacket *prim;
-    PointPacket *tile_prim;
+    LinkedPointPacket *prim;
+    LinkedPointPacket *tile_prim;
     u32 draw_mode;
     ObjectNodeHeader *next_object;
-    PointPacket *packet_start;
+    LinkedPointPacket *packet_start;
     GpuContext *final_state;
 
     packet_start = state->packetCursor;
@@ -59,27 +61,27 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
         scratch->z = position->z.w.i;
         tile_prim = scratch->cursor++;
 
-        scratch->index = RotTransPers(scratch, &tile_prim->data,
+        scratch->index = RotTransPers(scratch, &tile_prim->point.data,
             &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile_prim->r = particle->color; /* BYTES: Channel stores change brightness scaling. */
+            *(u32 *)&tile_prim->point.r = particle->color; /* BYTES: Channel stores change brightness scaling. */
 
-            tile_prim->r = (tile_prim->r * particle->intensity) / 0x100;
-            tile_prim->g = (tile_prim->g * particle->intensity) / 0x100;
-            tile_prim->b = (tile_prim->b * particle->intensity) / 0x100;
+            tile_prim->point.r = (tile_prim->point.r * particle->intensity) / 0x100;
+            tile_prim->point.g = (tile_prim->point.g * particle->intensity) / 0x100;
+            tile_prim->point.b = (tile_prim->point.b * particle->intensity) / 0x100;
 
-            setlen(tile_prim, 2);
-            tile_prim->code = 0x6A;
+            setlen(&tile_prim->point, 2);
+            tile_prim->point.code = 0x6A;
 
-            addPrim(&scratch->ot[scratch->index], tile_prim);
+            addPrim(&scratch->ot[scratch->index], &tile_prim->point);
 
             prim = scratch->cursor;
             scratch->cursor = prim + 1;
             draw_mode = GetTPage(0, 1, 0, 0);
-            SetDrawMode(prim, 0, 0, draw_mode & 0xFFFF, 0);
+            SetDrawMode(&prim->mode, 0, 0, draw_mode & 0xFFFF, 0);
 
-            addPrim(&scratch->ot[scratch->index], prim);
+            addPrim(&scratch->ot[scratch->index], &prim->mode);
         }
         next_object = NODE_HEADER(particle)->chain_next;
         if (next_object == 0) {
@@ -185,7 +187,7 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused_
     next_angle = old_angle + 0x300;
     sprite->angle_z = next_angle;
 
-    if ((u32)(next_angle & 0xFFFF) >= 0x1001U) {
+    if (next_angle >= 0x1001) {
         sprite->angle_z = old_angle - 0xD00;
     }
 
@@ -217,7 +219,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
     s32 aux_coord;
     SpriteFrameState *aux;
     s32 distance;
-    u16 angle;
+    s16 angle;
     ObjectNodeHeader *task;
     TimedEffectBody *task_body;
     u32 color_2;
@@ -237,13 +239,13 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
     actor->timer82 = timer;
     switch (state) {
     case 0:
-        sprite->color.word = 0x00808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         actor->image_data = actor_particle_images;
         sprite->source = &actor->image_data;
         direction_bits = (u16)entity->facing;
         actor_effect_particle_update_flag[0] = 1;
-        actor->direction = (direction_bits >> 9) & 7;
+        actor->direction = FACING_DIRECTION(direction_bits);
         actor->spell.phase++;
     /* fallthrough */
     case 1:
@@ -255,9 +257,9 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         motion->y.w.i = owner_motion->y.w.i;
         motion->z.w.i = owner_motion->z.w.i;
         if (!(owner->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += (u16)position_delta.vx;
-            motion->y.w.i += (u16)position_delta.vy;
-            motion->z.w.i += (u16)position_delta.vz;
+            motion->x.w.i += position_delta.vx;
+            motion->y.w.i += position_delta.vy;
+            motion->z.w.i += position_delta.vz;
         } else {
             motion->z.w.i -= 0x40;
         }
@@ -267,9 +269,9 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         callback_owner = NODE_HEADER(actor);
         if (!(actor->flags7A & 4)) {
             register_node(callback_owner, project_sprite_chain);
-            sprite->tpage_abr = 0x40;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-            sprite->scale_x = sprite->scale_y = 0x800;
+            sprite->tpage_abr = BLEND_SUBTRACT;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            sprite->scale_x = sprite->scale_y = ONE / 2;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             actor->flags7A |= 4;
         }
@@ -277,7 +279,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             linked_pos = NODE_HEADER(entity->target)->position;
             actor->target_y = linked_pos->z.w.i - 0x40;
         } else {
-            actor->target_y = (u16)entity->ground_height - 0x50;
+            actor->target_y = entity->ground_height - 0x50;
         }
 
         aux = NODE_HEADER(entity)->sprite;
@@ -316,7 +318,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             goto state1_cleanup;
         }
         angle = sprite->angle_z; sprite->angle_z += 0x300;
-        if ((u16)(angle + 0x300) >= 0x1001) {
+        if (angle < -0x300 || angle > 0xD00) {
             sprite->angle_z = angle - 0xD00;
         }
         task = allocate_flagged_object_node(0x212);
@@ -328,14 +330,14 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             task->update_callback = fade_and_rotate_timed_effect;
             register_node(task, project_sprite_chain);
             task_render = task->sprite;
-            task_render->tpage_abr = 0x40;
+            task_render->tpage_abr = BLEND_SUBTRACT;
             task_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             task_motion = task->position;
             task_motion->x.w.i = motion->x.w.i;
             task_motion->y.w.i = motion->y.w.i;
             task_motion->z.w.i = motion->z.w.i;
             task_render = task->sprite;
-            task_render->scale_x = task_render->scale_y = 0x800;
+            task_render->scale_x = task_render->scale_y = ONE / 2;
             task_render->color.c.r = task_render->color.c.g = task_render->color.c.b = 0x78;
             task_body->image_data = actor_particle_images;
             task_render->source = &task_body->image_data;
@@ -344,14 +346,14 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         if (actor->countdown <= 0) {
             if (entity->target != 0) {
                 s32 sound_id;
-                sound_id = 0x300;
+                sound_id = AUDIO_PLAY_CD_CUE;
                 linked_pos = NODE_HEADER(entity->target)->position;
                 motion->x.w.i = linked_pos->x.w.i;
                 motion->y.w.i = linked_pos->y.w.i;
                 motion->z.w.i = actor->target_y;
                 sprite->source = actor_effect_impact_sprite_commands;
                 sprite->scale_x = sprite->scale_y = 0x400;
-                sprite->tpage_abr = 0x40;
+                sprite->tpage_abr = BLEND_SUBTRACT;
                 motion->z.v += 0x80000;
                 sprite->color.c.r = 0x20;
                 sprite->color.c.g = 0x20;
@@ -409,9 +411,9 @@ state1_cleanup:
             } else {
                 actor->color_step = 1;
             }
-            sprite->color.c.r += (u8)actor->color_step;
-            sprite->color.c.g += (u8)actor->color_step;
-            sprite->color.c.b += (u8)actor->color_step;
+            sprite->color.c.r += actor->color_step;
+            sprite->color.c.g += actor->color_step;
+            sprite->color.c.b += actor->color_step;
         }
         particle_count = 0;
         if (actor->timer84 >= 81) {

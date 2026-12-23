@@ -14,7 +14,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
     s32 texture_phase;
 
     body->animation_tick++;
-    if ((s16)body->animation_tick >= 24) {
+    if (body->animation_tick >= 24) {
         body->animation_tick = 0;
     }
 

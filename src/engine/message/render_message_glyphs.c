@@ -19,7 +19,7 @@ void render_message_glyphs(MessageWindow *window)
         if ((s8)*fast_cursor <= 0) {
             do {
                 if ((*fast_cursor == 0) ||
-                    (window->column < (s32)window->column_count)) {
+                    (window->column < window->column_count)) {
                     process_message_control_bytes(window);
                     if ((s8)*window->cursor <= 0) {
                         move_glyph_to_grid_position(
@@ -27,8 +27,8 @@ void render_message_glyphs(MessageWindow *window)
                             window->column,
                             window->row,
                             window->spacing,
-                            (s32)window->texture_rect.x,
-                            (s32)(s16)(window->texture_rect.y + 2),
+                            window->texture_rect.x,
+                            window->texture_rect.y + 2,
                             1);
                         glyph = window->cursor;
                         window->column++;
@@ -52,7 +52,7 @@ void render_message_glyphs(MessageWindow *window)
             neg_glyph_count = 0;
             do {
                 if ((*batch_cursor != 0) &&
-                    (window->column >= (s32)window->column_count)) {
+                    (window->column >= window->column_count)) {
                     script_new_line(window);
                     return;
                 }
@@ -66,10 +66,10 @@ void render_message_glyphs(MessageWindow *window)
                     window->column,
                     window->row,
                     window->spacing,
-                    (s32)window->texture_rect.x,
-                    (s32)(s16)(window->texture_rect.y + 2),
+                    window->texture_rect.x,
+                    window->texture_rect.y + 2,
                     1);
-                column_or_rate = ((u16)window->column);
+                column_or_rate = (u16)window->column;
                 batch_glyph = window->cursor;
                 column_or_rate += 1;
                 window->column = column_or_rate;
@@ -90,8 +90,8 @@ void render_message_glyphs(MessageWindow *window)
                 window->column,
                 window->row,
                 window->spacing,
-                (s32)window->texture_rect.x,
-                (s32)(s16)(window->texture_rect.y + 2),
+                window->texture_rect.x,
+                window->texture_rect.y + 2,
                 1);
             window->column++;
             glyph_delay = window->text_speed;

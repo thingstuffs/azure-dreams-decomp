@@ -7,6 +7,6 @@
 
 s32 update_object_entry_flag(TownObjectSet *set, s32 entry_index) {
     set_script_flag_bit(set->entry_flag);
-    town_scene_root->event_data[town_scene_root->entry_index].state = 0;
+    town_scene_root->event_data[town_scene_root->entry_index].progress.state = 0;
     return apply_selected_entry_values(set, entry_index);
 }

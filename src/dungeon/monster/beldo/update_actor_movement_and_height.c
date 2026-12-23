@@ -22,6 +22,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -35,7 +36,6 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     void *call_monster;
     s32 saved_state;
     s32 current_state;
-    s32 view_angle;
     ActorActionHandler callback;
     ActorActionHandler active_callback;
     s16 floor_height;
@@ -67,13 +67,13 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = body->action_callback.handler;
         if (callback == update_beldo_turn_action) {
             callback(body, position, sprite, actor);
             return;
         }
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -91,7 +91,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     }
     beldo_callbacks[body->action_id](body, position, sprite, actor);
 
-    saved_state = (s32)state_direction << 16;
+    saved_state = state_direction << 16;
     current_state = actor->pending_turn_updates;
     saved_state >>= 16;
     if (saved_state != current_state) {
@@ -101,8 +101,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
 
-    view_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
-    state_direction = (view_angle >> 9) & 7;
+    state_direction = VIEW_DIRECTION(actor->facing);
     if (body->sprite_direction != state_direction) {
         u8 *facing_frames = sprite->frameTable;
         select_indirect_table_entry(sprite,
@@ -112,7 +111,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     }
 
     sprite->flags &= ~SPRITE_FLIP_X;
-    apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
+    apply_monster_koyaw_data(actor->flags1C, &sprite->color);
 
     if (!(actor->flags1C & ACTOR_PARALYZED)) {
         if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
@@ -149,10 +148,10 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     }
 
     if (actor->flags1C & ACTOR_REFRESH_GROUND) {
-        actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_REFRESH_GROUND;
         floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                              actor->ground_height - 0x20);
-        if (floor_height < 0x200) {
+                              actor->ground_height - HEIGHT_STEP);
+        if (floor_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += actor->ground_height - floor_height;
             actor->ground_height = floor_height;
         }

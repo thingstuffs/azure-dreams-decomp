@@ -28,6 +28,7 @@ extern s32 return_magic_begin_address(void);
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/level/map_cell_flags.h"
 
 
 enum ReturnSacrificeState {
@@ -76,7 +77,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
 
     switch (effect->phase) {
     case RETURN_SACRIFICE_INIT:
-        if (!(effect->actor->flags14 & 0x4000)) {
+        if (!(effect->actor->flags14 & ACTOR_PARTY_MEMBER)) {
             effect->phase = RETURN_SACRIFICE_ACTOR_EFFECT;
             return;
         }
@@ -89,20 +90,20 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         unlink_node(object_base);
         retire_tracked_effect_by_id(object_base);
         object_vertices = object_base->position;
-        vertex_x = (u16)object_vertices->x.w.i;
+        vertex_x = object_vertices->x.w.i;
         motion->x.w.i = vertex_x;
         motion->velocity_x.w.i = vertex_x;
-        vertex_y = (u16)object_vertices->y.w.i;
+        vertex_y = object_vertices->y.w.i;
         motion->y.w.i = vertex_y;
         motion->velocity_y.w.i = vertex_y;
-        vertex_z = (u16)object_vertices->z.w.i;
+        vertex_z = object_vertices->z.w.i;
         motion->z.w.i = vertex_z;
         motion->velocity_z.w.i = vertex_z;
         register_node(NODE_HEADER(effect), draw_linked_oriented_mesh_quads);
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->source = return_magic_sprite_data;
-        sprite->color.word = 0x808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect->ticks_left = 0x10;
         play_sound_if_enabled(1);
@@ -110,12 +111,12 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
     /* fallthrough */
     case RETURN_SACRIFICE_FADE_OUT:
         shade = (u8) sprite->color.word;
-        faded_shade = shade - ((s32) shade / (s16) effect->ticks_left);
+        faded_shade = shade - (shade / effect->ticks_left);
         sprite->color.c.r = faded_shade;
         sprite->color.c.b = faded_shade;
         sprite->color.c.g = faded_shade;
         effect->ticks_left--;
-        if ((s16)effect->ticks_left > 0) {
+        if (effect->ticks_left > 0) {
             return;
         }
         effect->phase++;
@@ -137,9 +138,9 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             release_status &= ACTOR_PLAYER_SIDE;
             release_x = object_coords->tile_x;
             release_y = object_coords->tile_y;
-            release_flags = 0x3000;
+            release_flags = TILE_OTHER_SIDE_COUNT_MASK;
             if (release_status) {
-                release_flags = 0x300;
+                release_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(release_x, release_y, release_flags);
         }
@@ -160,8 +161,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         /* BYTES: Naming the shared flags changes the removal code. */
         flags_page = (DungeonObjectFlagPage *)0x80080000;
         marked_object = effect->actor;
-        NODE_HEADER(marked_object)->flags = (u16) (NODE_HEADER(marked_object)->flags
-            | NODE_REMOVE);
+        NODE_HEADER(marked_object)->flags |= NODE_REMOVE;
         effect_flags = flags_page->objects.flags;
         effect_flags |= 0x8000;
         flags_page->objects.flags = effect_flags;
@@ -184,7 +184,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         return;
     case RETURN_SACRIFICE_WAIT_EFFECT:
         effect->ticks_left--;
-        if ((s16)effect->ticks_left > 0) {
+        if (effect->ticks_left > 0) {
             return;
         }
         detach_record_and_update_slot_state(effect->actor);
@@ -192,7 +192,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             unlink_entity_node(effect->actor);
             finished_object = effect->actor;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-            (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
+            (*(u16 *)((u8 *)finished_object + -2)) = NODE_HEADER(finished_object)->flags | NODE_REMOVE;
             final_object = return_magic_fade_object;
             /* BYTES: Naming the shared flags changes the removal code. */
             flags_page = (DungeonObjectFlagPage *)0x80080000;
@@ -204,15 +204,15 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             expired_status &= ACTOR_PLAYER_SIDE;
             expired_x = object_coords->tile_x;
             expired_y = object_coords->tile_y;
-            tile_flags = 0x3000;
+            tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
             if (expired_status) {
-                tile_flags = 0x300;
+                tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(expired_x, expired_y, tile_flags);
             unlink_entity_node(effect->actor);
             finished_object = effect->actor;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-            (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
+            (*(u16 *)((u8 *)finished_object + -2)) = NODE_HEADER(finished_object)->flags | NODE_REMOVE;
             final_object = return_magic_fade_object;
             /* BYTES: Naming the shared flags changes the removal code. */
             flags_page = (DungeonObjectFlagPage *)0x80080000;

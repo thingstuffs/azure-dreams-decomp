@@ -11,7 +11,7 @@ typedef struct TakoChildBody {
     /* 0x00 */ struct TakoMinigameState *parent; /* the minigame state */
     /* 0x04 */ SceneCollider scene;
     /* 0x1C */ u8 pad_1C[0x30];
-    /* 0x4C */ void *resource;
+    /* 0x4C */ const u8 *interaction_script;
     /* 0x50 */ s16 state;
     /* 0x52 */ u16 timer;
     /* 0x54 */ s16 deflect_count; /* deflections of this target's projectiles; while it reads 9 the projectile in

@@ -13,7 +13,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 
@@ -28,6 +27,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/state.h"
 
 
 /* Process item use, spawn its visual effect, and finish the action when ready. */
@@ -89,7 +89,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             SpriteFrameState *target_sprite;
             s32 target_player;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             target_player = use_player;
             if (target_player != 0) {
@@ -170,22 +170,22 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 effect_data->ticks_left = 0x13;
                 effect_data->unk_00 = 0;
                 effect_node->update_callback = update_fading_motion_effect;
-                register_node(effect_node, D_80170FD8);
+                register_node(effect_node, render_actor_part_chain);
 
                 sprite = effect_node->sprite;
                 sprite->tpage_abr = dim_channel;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_pos = effect_node->position;
-                effect_pos->x.w.i = ((u16)motion->x.w.i);
-                effect_pos->y.w.i = ((u16)motion->y.w.i);
-                effect_pos->z.w.i = ((u16)motion->z.w.i);
+                effect_pos->x.w.i = motion->x.w.i;
+                effect_pos->y.w.i = motion->y.w.i;
+                effect_pos->z.w.i = motion->z.w.i;
 
                 dx = (rand() & 0x3F) - 0x20;
                 dy = (rand() & 0x3F) - 0x20;
                 effect_pos->x.w.i += dx;
                 effect_pos->y.w.i += dy;
-                sprite->scale_x = 0x1000;
-                sprite->scale_y = 0x1000;
+                sprite->scale_x = ONE;
+                sprite->scale_y = ONE;
 
                 color_bits = rand() & 7;
                 if (color_bits & 1) {
@@ -218,7 +218,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         if ((action_sprite->frame_index == 6 &&
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         if ((action_sprite->frame_index == 9 &&
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
@@ -235,7 +235,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_timer = 0;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

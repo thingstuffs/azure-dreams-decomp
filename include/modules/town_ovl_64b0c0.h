@@ -7,5 +7,5 @@ struct TownObjectSet;
 extern u8 aunt_house_response_entries[];
 extern u8 aunt_house_flag_conditions[];
 
-void *apply_selected_scene_entry(struct TownObjectSet *, s32, s32);
+void *apply_aunt_house_entry(struct TownObjectSet *, s32, s32);
 #endif

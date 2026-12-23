@@ -1,6 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/monster/unicorn/advance_unicorn_attack.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
@@ -46,8 +47,8 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         motion->velocity_x.v = (direction_x << 17) - shifted_x;
         shifted_y = direction_y << 19;
         motion->velocity_y.v = (direction_y << 17) - shifted_y;
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_timer = 4;
         motion->velocity_z.v = -0x40000;
         body->action_phase++;
@@ -116,24 +117,24 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             0);
         motion->velocity_z.v = 0;
         body->height_offset.value = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         body->action_phase = 0xFF;
         return;
 
     case 0xFF:
         tile_x_2 = sprite->tile_x << 6;
-        position_x = motion->x.w.i - 0x20;
+        position_x = motion->x.w.i - TILE_SIZE / 2;
         motion->velocity_x.v = ((tile_x_2 - position_x) << 15) >> 1;
         tile_y_2 = sprite->tile_y << 6;
-        position_y = motion->y.w.i - 0x20;
+        position_y = motion->y.w.i - TILE_SIZE / 2;
         motion->velocity_y.v = ((tile_y_2 - position_y) << 15) >> 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.address = &unicorn_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

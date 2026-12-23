@@ -26,22 +26,19 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
 /* Path advance and action installation. */
 void advance_actor_path(struct ActorRecord *body, struct ObjectPosition *position,
                         struct SpriteFrameState *sprite, struct ActorRecord *actor);
-s32 begin_ghosh_front_attack(struct ActorRecord *body, struct ObjectPosition *position,
+s16 begin_ghosh_front_attack(struct ActorRecord *body, struct ObjectPosition *position,
                              struct SpriteFrameState *sprite, struct ActorRecord *actor);
 void func_8016FA84(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_8017092C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 void func_8016E264(void);
-void D_80170D60(void *, struct ObjectPosition *, struct SpriteFrameState *);
 extern SpritePartCommand ghosh_conditional_item_sprite_source[];
 
 extern struct CameraRotationTarget ghosh_camera_rotation_target;
 extern u8 ghosh_frame_set[];
 
 /* The companion creator installs the facing update in the node. */
-void update_facing_sprite_actor(struct ActorRecord *actor, struct ObjectPosition *unused_position,
-                                struct SpriteFrameState *sprite);
-void D_801714B0(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_facing_sprite_actor(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 struct GhoshTrailFade;
 void tick_scaled_rgb_fade(struct GhoshTrailFade *fade, struct ObjectPosition *position);

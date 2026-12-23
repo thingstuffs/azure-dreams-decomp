@@ -4,6 +4,7 @@
 #include "engine/runtime.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/level/generation_cell.h"
+#include "dungeon/level/map_cell_flags.h"
 
 
 /* Clear bit 15 in the 3x3 grid region when flag 0xA2 is set; otherwise reset the state bytes. */
@@ -17,15 +18,15 @@ s32 clear_center_tile_flags_when_enabled(void) {
     grid_state = &g_game_work.map;
     cells = grid_state->cells;
     if (test_resident_bit(0xA2) != 0) {
-        cells[(row_before << grid_state->shiftX) + 0x1F].flags &= 0x7FFF;
-        cells[(row_before << grid_state->shiftX) + 0x20].flags &= 0x7FFF;
-        cells[(row_before << grid_state->shiftX) + 0x21].flags &= 0x7FFF;
-        cells[(row_center << grid_state->shiftX) + 0x1F].flags &= 0x7FFF;
-        cells[(row_center << grid_state->shiftX) + 0x20].flags &= 0x7FFF;
-        cells[(row_center << grid_state->shiftX) + 0x21].flags &= 0x7FFF;
-        cells[(row_after << grid_state->shiftX) + 0x1F].flags &= 0x7FFF;
-        cells[(row_after << grid_state->shiftX) + 0x20].flags &= 0x7FFF;
-        cells[(row_after << grid_state->shiftX) + 0x21].flags &= 0x7FFF;
+        cells[(row_before << grid_state->shiftX) + 0x1F].flags &= ~TILE_BLOCKED;
+        cells[(row_before << grid_state->shiftX) + 0x20].flags &= ~TILE_BLOCKED;
+        cells[(row_before << grid_state->shiftX) + 0x21].flags &= ~TILE_BLOCKED;
+        cells[(row_center << grid_state->shiftX) + 0x1F].flags &= ~TILE_BLOCKED;
+        cells[(row_center << grid_state->shiftX) + 0x20].flags &= ~TILE_BLOCKED;
+        cells[(row_center << grid_state->shiftX) + 0x21].flags &= ~TILE_BLOCKED;
+        cells[(row_after << grid_state->shiftX) + 0x1F].flags &= ~TILE_BLOCKED;
+        cells[(row_after << grid_state->shiftX) + 0x20].flags &= ~TILE_BLOCKED;
+        cells[(row_after << grid_state->shiftX) + 0x21].flags &= ~TILE_BLOCKED;
         return 1;
     }
     dungeon_ground_items->kind = 0;

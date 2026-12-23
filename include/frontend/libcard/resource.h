@@ -2,7 +2,6 @@
 #define FRONTEND_LIBCARD_RESOURCE_H
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard/slot_menu.h"
-struct Object_800128C8;
 /* Prototypes of the functions defined in src/frontend/libcard/resource/. */
 
 #include "common.h"

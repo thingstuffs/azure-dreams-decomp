@@ -6,7 +6,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/texture.h"
 #include "slus.h"
@@ -38,12 +37,12 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
     }
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;
-    if ((s16)body->ticks_remaining <= 0) {
+    if (body->ticks_remaining <= 0) {
         effect = allocate_flagged_object_node(0x12);
         if (effect != NULL) {
             register_node(effect, project_sprite_chain);
             effect_render = effect->sprite;
-            effect_render->tpage_abr = 0x20;
+            effect_render->tpage_abr = BLEND_ADD;
             effect_render->flags = effect_render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             effect_pos = effect->position;
             effect_pos->x.w.i = position->x.w.i;
@@ -51,7 +50,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
             effect_pos->z.w.i = position->z.w.i;
             effect_render = effect->sprite;
             effect_render->scale_x = effect_render->scale_y = 0x1800;
-            effect_render->color.c.r = effect_render->color.c.g = effect_render->color.c.b = 0x80;
+            effect_render->color.c.r = effect_render->color.c.g = effect_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect_render->depth_bias = sprite->depth_bias;
             effect->update_callback = update_effect_until_animation_ends;
             owner = NODE_HEADER(body)->sprite;

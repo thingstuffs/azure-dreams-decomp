@@ -7,7 +7,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -17,6 +16,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Updates actor movement and animation states and completes the timed action. */
@@ -46,9 +46,9 @@ void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
         select_sprite_entry(sprite,
             phase_anims[VIEW_DIRECTION(actor->facing)],
             0);
-        sprite->scale_y = 0x1000;
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        sprite->scale_y = ONE;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_data.height = 0;
         body->action_phase++;
@@ -61,11 +61,11 @@ void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
             target_x <<= 6;
-            pos_x -= 0x20;
+            pos_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
             pos_y = motion->y.w.i;
-            pos_y -= 0x20;
+            pos_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
                 body->action_count;
@@ -79,9 +79,9 @@ void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
         height_offset += arc_offset;
         next_move_ticks = --body->action_count;
         body->height_offset.value = height_offset;
-        if ((s16)next_move_ticks < 0) {
+        if (next_move_ticks < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -91,7 +91,7 @@ void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
         u8 *phase_anims;
 
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             phase_anims = barong_slot_b_jump_landing_frames;
@@ -111,18 +111,18 @@ void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
             select_sprite_entry(sprite,
                 idle_anims[VIEW_DIRECTION(actor->facing)],
                 0);
-            sprite->scale_y = 0x1000;
+            sprite->scale_y = ONE;
         }
         break;
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    sprite->scale_y = 0x1000;
+    sprite->scale_y = ONE;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 3);
     advance_status_timers(actor);
@@ -151,7 +151,7 @@ void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = D_801536F4;
+        body->action_callback.handler = update_barong_turn_action;
         on_actor_status_updated(actor);
     }
 }

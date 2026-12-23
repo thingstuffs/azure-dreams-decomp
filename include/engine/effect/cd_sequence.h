@@ -28,7 +28,7 @@ typedef struct ShadedLineEffectBody {
 typedef struct CdCueSequenceBody {
     struct Controller *owner; /* the cd cue controller that created the sequence (create_cd_cue_effect) */
     s16 state;
-    u16 timer;
+    s16 timer;
     s16 slot_index;
     s16 trigger;
     CdCueSequenceFrame *frame;

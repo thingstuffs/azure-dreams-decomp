@@ -19,7 +19,7 @@ ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 sto
     data = NODE_BODY(object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0x45);
-        register_node(object, (s32 (*)())card_boot_render_panel_hierarchy);
+        register_node(object, card_boot_render_panel_hierarchy);
     } else {
         card_boot_mark_object_complete(object);
         object->flags &= ~NODE_REMOVE;

@@ -7,8 +7,8 @@
     "-0"
   ],
   "recipe": {
-    "cfg": "2.7.2-G0",
+    "cfg": "2.7.2-cdk-G0",
     "row_asflags": ""
   },
-  "basis": "Stock gcc-2.7.2 -O2 -G0, with the supported whole-TU genuine-ASPSX recipe; no per-member flags."
+  "basis": "gcc-2.7.2-cdk -O2 -G0, with the supported whole-TU genuine-ASPSX recipe; no per-member flags."
 }

@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -18,6 +17,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -30,15 +30,15 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->tail.scratch.baloon.timer++;
-        if ((s16)body->tail.scratch.baloon.timer < 2) {
+        if (body->tail.scratch.baloon.timer < 2) {
             break;
         }
         sprite->frameTable = baloon_hop_frames;
         select_sprite_entry(sprite,
             baloon_hop_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.baloon.timer = 5;
         body->action_data.height = 0;
         body->action_phase++;
@@ -48,9 +48,9 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if (body->tail.scratch.baloon.timer != 0) {
             position->velocity_x.v =
                 (((sprite->tile_x << 6) -
-                  ({ position->x.w.i - 0x20; })) << 16) /
+                  ({ position->x.w.i - TILE_SIZE / 2; })) << 16) /
                 body->tail.scratch.baloon.timer;
-            y_offset = position->y.w.i - 0x20;
+            y_offset = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v =
                 (((sprite->tile_y << 6) - y_offset) << 16) /
                 body->tail.scratch.baloon.timer;
@@ -59,16 +59,16 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         }
         body->height_offset.value += body->action_data.height;
         body->tail.scratch.baloon.timer--;
-        if ((s16)body->tail.scratch.baloon.timer < 0) {
+        if (body->tail.scratch.baloon.timer < 0) {
             body->height_offset.parts.high = -0x10;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = baloon_landing_direction_frames;
@@ -91,7 +91,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
     }
 
     body->action_timer--;
-    if ((s16)((s32)(s16)body->action_timer) <= 0) {
+    if (body->action_timer <= 0) {
         s32 actor_flags;
 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;

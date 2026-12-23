@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -39,7 +38,7 @@ void advance_troll_attack_animation(ActorRecord *body, ObjectPosition *motion, S
     /* fallthrough */
     case 1:
         body->action_timer++;
-        if (((s16)body->action_timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         body->action_timer = 0;
@@ -71,7 +70,7 @@ void advance_troll_attack_animation(ActorRecord *body, ObjectPosition *motion, S
 
     case 2:
         body->action_timer++;
-        if (((s16)body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing, 1);
             body->action_timer = 0;
             body->action_phase++;
@@ -84,7 +83,7 @@ void advance_troll_attack_animation(ActorRecord *body, ObjectPosition *motion, S
 
     case 3:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            spend_actor_mp(entity, 0x100);
+            spend_actor_mp(entity, MP_POINTS(1));
             body->action_callback.handler = update_troll_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(entity);
@@ -94,7 +93,7 @@ void advance_troll_attack_animation(ActorRecord *body, ObjectPosition *motion, S
 
     case 5:
         body->action_timer++;
-        if (((s16)body->action_timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x804);
             create_targeted_motion_effect(body, motion, sprite, entity);

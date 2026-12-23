@@ -25,7 +25,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
     case 0:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = &player_sleep_frames;
-            set_sprite_animation_frame(animation, (&player_sleep_frames)[((s32)(scene->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, (&player_sleep_frames)[((scene->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             body->action_callback.player_handler = handle_sleeping_player_input;
             body->action_phase++;
@@ -40,9 +40,9 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
             }
             play_sound_if_enabled(event_code);
         }
-        if (!(g_dungeon_status.flags & 4) && (body->action_work.player.input_flags & 0x10)) {
+        if (!(g_dungeon_status.flags & TURN_INPUT_HELD) && (body->action_work.player.input_flags & PLAYER_ON_GROUND)) {
             if ((scene->buttons & PAD_CIRCLE) && (check_action_available_without_nearby_actor() != 0)) {
-                g_dungeon_status.flags |= 0x80;
+                g_dungeon_status.flags |= TURN_FAST;
             }
             if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
                 animation->frameTable = return_magic_frames;
@@ -54,7 +54,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
             } else {
                 process_unflagged_linked_entries_alt(actor->next_actor_header);
                 process_unflagged_linked_entries(actor->next_actor_header);
-                g_dungeon_status.flags |= 0x812;
+                g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             }
         }
         break;
@@ -64,7 +64,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
             actor->flags1C &= ~ACTOR_ASLEEP;
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
-            g_dungeon_status.flags |= 0x812;
+            g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             body->action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
         }

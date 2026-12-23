@@ -18,20 +18,20 @@ void update_settings_color_cycle(ColorEffect *effect)
 {
     s16 state;
     s32 initial_state;
-    s32 timer;
+    s16 timer;
     u16 old_timer;
     SettingsScreenBody *owner;
 
     old_timer = effect->timer;
     owner = effect->owner;
     state = load_signed_state(effect);
-    initial_state = (u16)effect->state;
+    initial_state = effect->state;
     timer = old_timer - 1;
     effect->timer = timer;
 
     switch (state) {
     case 0:
-        if ((s16)timer <= 0) {
+        if (timer <= 0) {
             effect->color = 0xC0C0C0;
             effect->flags |= 1;
             effect->state++;
@@ -45,7 +45,7 @@ void update_settings_color_cycle(ColorEffect *effect)
         }
         break;
     case 2:
-        if ((s16)timer <= 0) {
+        if (timer <= 0) {
             effect->state = initial_state + 1;
         }
         break;

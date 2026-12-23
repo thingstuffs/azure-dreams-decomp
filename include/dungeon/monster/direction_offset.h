@@ -5,7 +5,7 @@
 #include "shared/vector.h"
 
 /* One facing's offset pair: signed x, unsigned y.  Monster tables hold eight, selected by facing. */
-typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
+typedef struct { s16 x; s16 y; } Resource10DirectionOffset;
 
 /* Each update copies eight facing offsets together. Tile steps use two
  * signed components, while sprite offsets retain an unsigned Y. */

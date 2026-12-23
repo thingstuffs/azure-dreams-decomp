@@ -18,7 +18,7 @@ typedef struct TimedModelTintSpellBody {
     s16 countdown;
 } TimedModelTintSpellBody;
 
-void update_spiral_darkening_spell(TimedModelTintSpellBody *, void *);
+void update_spiral_darkening_spell(TimedModelTintSpellBody *, struct ObjectPosition *);
 void update_spiraling_effect_growth_and_fade(SpiralingBody *, ObjectPosition *, struct SpriteFrameState *);
 void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored);
 void create_spiral_spawner(ObjectNodeHeader *, s16, s16, ActorRecord *);

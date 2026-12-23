@@ -7,8 +7,7 @@
 #include "engine/entity.h"
 #include "engine/graphics.h"
 
-/* D_80083160[0] points at a large shared-state struct; only the pointer field
- * at offset 0x8D0 is read here. */
+/* Of g_game_work only the packet cursor of its draw buffer is read here. */
 
 /* Processes unflagged list entries until the list ends or a stop is requested; returns zero. */
 s32 draw_linked_sprites_clipped(u8 *first_data, struct ObjectPosition *position, SpriteFrameState *sprite)

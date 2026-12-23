@@ -24,7 +24,7 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
     s16 entry_code;
     s16 *output;
     MapSoundSetting *copy_entries;
-    u16 *copy_dest;
+    s16 *copy_dest;
 
     town_sound_selection_scratch[0] = -1;
     output = town_sound_selection_scratch;
@@ -58,8 +58,8 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
             {
                 MapSoundSetting *found_entry;
 
-                copy_dest = (u16 *)&D_80110004[0x31FC];
-                copy_entries = (MapSoundSetting *)&D_800D0004[0x4090];
+                copy_dest = town_sound_selection_scratch;
+                copy_entries = map_sound_settings;
                 found_entry = &copy_entries[entry_index];
                 copy_dest[2] = found_entry->stream_index;
                 copy_dest[3] = found_entry->sequence_command;
@@ -99,8 +99,8 @@ void load_town_sound_selection(void) {
     if (town_pending_sound.sound_effect_bank != -1) {
         town_sound_selection[0] = town_pending_sound.sound_effect_bank;
     }
-    if ((s16) town_sound_selection[0] != -1) {
-        audio_load_sound_effect_bank((s16) town_sound_selection[0]);
+    if (town_sound_selection[0] != -1) {
+        audio_load_sound_effect_bank(town_sound_selection[0]);
     }
 }
 
@@ -133,11 +133,11 @@ void apply_town_sound_selection(void)
     }
     unset = -1;
     if (pending->sound_command != unset)
-        town_sound_command[0] = (u16)pending->sound_command;
+        town_sound_command[0] = pending->sound_command;
     if (pending->stream_index != unset)
-        town_stream_index[0] = (u16)pending->stream_index;
+        town_stream_index[0] = pending->stream_index;
     if (pending->sequence_command != unset)
-        town_sequence_command[0] = (u16)pending->sequence_command;
+        town_sequence_command[0] = pending->sequence_command;
 
     active = town_sound_selection;
     selection = active[2];

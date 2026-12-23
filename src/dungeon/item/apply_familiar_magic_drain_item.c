@@ -22,18 +22,15 @@
 
 /* Processes an entity action, preserves its state flag, and updates the shared counter. */
 s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *action, s16 action_param) {
-    DungeonGlobalStatus *counter_page;
-    DungeonGlobalStatus *counter_base;
     s32 saved_flag;
     s32 flag_test;
-    u32 flags;
 
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action;
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if (((u32) (entity->species - 1) < 0x2EU) && ((u32) entity <= 0x9FFFFFFFU)) {
+    if (entity->species >= 1 && entity->species <= 0x2E && (u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, action, action_param);
         saved_flag = (entity->flags1C >> 3) & 1;
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
@@ -44,15 +41,13 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         if (flag_test != 0) {
             entity->flags1C |= ACTOR_MP_EMPTY;
         }
-        flags = entity->flags1C;
         *(u16 *)&entity->mp_fraction = 0;
-        if (!(flags & ACTOR_MP_EMPTY)) {
-            flag_test = flags & ACTOR_LIFTED;
+        if (!(entity->flags1C & ACTOR_MP_EMPTY)) {
+            flag_test = entity->flags1C & ACTOR_LIFTED;
             if (flag_test != 0) {
                 clear_player_linked_action_flags();
             }
-            counter_page = &g_dungeon_status.turn_scale;
-            counter_page->activity_counts.parts.pending_action_count++;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
         play_sound_if_enabled(0x51E);
         if (entity->flags14 & ACTOR_PARTY_MEMBER) {
@@ -66,7 +61,6 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         clear_item_slot(action);
         display_formatted_context_message(familiar_magic_drain_fallback_message);
     }
-    counter_base = &g_dungeon_status;
-    counter_base->activity_counts.parts.pending_action_count--;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

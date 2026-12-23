@@ -35,7 +35,7 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
         return;
     }
 
-    raw_speed = ((u16)object->unk_66);
+    raw_speed = (u16)object->unk_66;
     position_y = object->unk_66;
     if (position_y >= 0x100) {
         object->unk_66 = raw_speed - 0x20;
@@ -61,16 +61,14 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     if (near_x && ((s16)dy < 0x81)) {
         speed_sq = (town_state->velocity_x.w.i * town_state->velocity_x.w.i) +
               (town_state->velocity_y.w.i * town_state->velocity_y.w.i);
-        object->unk_66 =
-            ((u16)object->unk_66) +
-            ((s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1);
+        object->unk_66 += (s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1;
     }
 
     if (object->unk_66 >= 0x601) {
         object->unk_66 = 0x600;
     }
 
-    angle_step = ((u16)object->unk_66) + 0x80;
+    angle_step = (u16)object->unk_66 + 0x80;
     mesh->rotation[2] += angle_step;
     t = (u16)mesh->rotation[2];
     mesh->rotation[2] = t & 0xFFF;

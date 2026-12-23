@@ -24,11 +24,11 @@ void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *
 
         prim = obj->sprite;
         prim->animation_resource = source_sprite->animation_resource;
-        prim->color.c.r = prim->color.c.g = prim->color.c.b = 0x80;
-        prim->scale_x = prim->scale_y = 0x2000;
+        prim->color.c.r = prim->color.c.g = prim->color.c.b = COLOR_NEUTRAL_LEVEL;
+        prim->scale_x = prim->scale_y = ONE * 2;
         prim->depth_bias = 1;
         prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        prim->tpage_abr |= 0x20;
+        prim->tpage_abr |= BLEND_ADD;
         select_sprite_entry(prim, 0x39, 0);
 
         dst_state = obj->position;

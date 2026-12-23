@@ -21,7 +21,7 @@ char *select_scene_event_text(struct TownObjectSet *set, s32 index, s32 text_sel
     case 7:
     {
         char *text;
-        /* BYTES: The loop that runs once matches the original; a plain call does not. */
+        /* BYTES: without the loop that runs once, set and text_selector are copied to other registers at the entry. */
         do {
             text = select_address_based_input(set, index);
         } while (0);

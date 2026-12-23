@@ -17,7 +17,7 @@ struct TownPlayerRecord;
 /* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */
 void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 sampled_value;
-    u16 countdown;
+    s16 countdown;
     GameWork *state = &g_game_work;
     struct TownVec **samples;
 
@@ -33,9 +33,9 @@ void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPos
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(position, sampled_value, samples);
     }
-    countdown = ((u16)controller->timer) - 1;
+    countdown = controller->timer - 1;
     controller->timer = countdown;
-    if ((s16)countdown < 0) {
+    if (countdown < 0) {
         if (town_actor_control.collider.head.selected != NULL) {
             if (town_actor_control.collider.head.selected->mode == 2) {
                 initialize_scene_action_record(controller, position, sprite);

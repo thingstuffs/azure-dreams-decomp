@@ -8,7 +8,7 @@
 /* Clears panel flag 2 after a delay, then marks the panel for removal when the linked flag is set. */
 void advance_delayed_panel_line(SceneTileObject *panel) {
     s16 state;
-    u16 remaining;
+    s16 remaining;
     u16 next_state;
     u16 flags;
     TownCollectionSequence *sequence;
@@ -18,7 +18,7 @@ void advance_delayed_panel_line(SceneTileObject *panel) {
     switch (state) {
     case 0:
         remaining = --panel->delay;
-        if ((remaining << 0x10) <= 0) {
+        if (remaining <= 0) {
             next_state = panel->state;
             flags = panel->panel.flags;
             next_state++;

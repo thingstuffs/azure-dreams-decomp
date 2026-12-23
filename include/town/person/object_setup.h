@@ -27,7 +27,7 @@ void initialize_person_resources(TownObjectRecord *object, ObjectPosition *posit
 
 void D_800C9AD4(struct TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern TownStateHandler person_resource_state_handlers[];
-extern s32 person_resource_heading_entries[];
-extern s32 reaction_movement_heading_entries[];
-extern s32 input_flag_object_heading_entries[];
+extern void *person_resource_heading_entries[];
+extern void *reaction_movement_heading_entries[];
+extern void *input_flag_object_heading_entries[];
 #endif

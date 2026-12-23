@@ -26,8 +26,7 @@ void create_settings_controller(void) {
     SettingsSyncObjectBody *effect_state;
     SettingsMenuBody *parent_state;
     u32 source_offset;
-    SettingsControllerChildNode **child_slot;
-    SettingsControllerChildNode *child;
+    ObjectNodeHeader **child_slot;
 
     parent_state = NULL;
     __builtin_memcpy(sources.ids, settings_controller_child_sprite_sources, sizeof(sources.ids));
@@ -45,17 +44,16 @@ void create_settings_controller(void) {
     child_index = 2;
     start_delay = 0x3C;
     sprite_y = 0xC8;
-    unit_scale = 0x1000;
+    unit_scale = ONE;
     child_slot = &parent_state->slotsA[1];
     do {
         object = allocate_flagged_object_node(0x111);
-        child = (SettingsControllerChildNode *)object;
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        child_slot[1] = child;
+        child_slot[1] = object;
         source_offset = child_index * sizeof(*sources.ids);
         if (object != NULL) {
-            child_state = &child->body;
+            child_state = NODE_BODY(object);
             sprite = object->sprite;
             object->update_callback = update_settings_effect_object;
             register_node(object, &draw_linked_sprites);
@@ -66,7 +64,7 @@ void create_settings_controller(void) {
             sprite_source = sources.ids[source_offset / sizeof(*sources.ids)];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->color.word = 0x808080;
+            sprite->color.word = COLOR_NEUTRAL;
             sprite->source = sprite_source;
             child_state->owner = parent_state;
             child_state->index = child_index;
@@ -94,10 +92,9 @@ void create_settings_controller(void) {
     }
     for (child_index = 1; child_index >= 0; child_index--) {
         object = allocate_flagged_object_node(0x111);
-        child = (SettingsControllerChildNode *)object;
-        parent_state->slotsB[child_index] = child;
+        parent_state->slotsB[child_index] = object;
         if (object != NULL) {
-            child_state = &child->body;
+            child_state = NODE_BODY(object);
             sprite = object->sprite;
             object->update_callback = update_settings_phase_motion;
             register_node(object, &draw_linked_sprites);
@@ -112,8 +109,8 @@ void create_settings_controller(void) {
                 select_record_entry_and_value(sprite, settings_phase_right_child_frames, 0);
             }
             object->position->velocity_y.v = -0x80000;
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            sprite->color.word = 0x808080;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->color.word = COLOR_NEUTRAL;
             child_state->owner = parent_state;
             child_state->index = child_index;
         }

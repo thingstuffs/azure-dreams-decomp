@@ -21,7 +21,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         u16 sprite_field_1e;
 
         object_data->unk_96 = 0x78;
-        object->update_callback = D_800D5594;
+        object->update_callback = update_owner_sprite_facing;
         object_data->owner = NODE_HEADER(owner_data);
         object_data->view_sector = owner_data->facing;
         object_data->facing = owner_data->facing;
@@ -43,7 +43,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         sprite_field_1c = source_sprite->scale_x;
         sprite->scale_x = sprite_field_1c;
         sprite_field_1e = source_sprite->scale_y;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_y = sprite_field_1e;
         sprite->depth_bias =
             view_direction_depth_biases[VIEW_DIRECTION(owner_data->facing)] * 4;

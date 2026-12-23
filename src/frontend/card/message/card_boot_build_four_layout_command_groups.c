@@ -28,7 +28,7 @@ ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, C
     u8 *stack_end;
 
     command = buffer;
-    memcpy(command_ids, D_80400000 + 0x544, 4);
+    memcpy(command_ids, card_frame_pair_record_values, 4);
     do {
         opcode = 0x48;
         shade = 0x101010;
@@ -47,7 +47,7 @@ ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, C
     height = height_extent + 8;
     half_height = height >> 1;
     width_extent += 0xA;
-    outer_half_width = (s32)width_extent >> 1;
+    outer_half_width = width_extent >> 1;
     do {
         do {
             outer_height = height_extent + 0xA;

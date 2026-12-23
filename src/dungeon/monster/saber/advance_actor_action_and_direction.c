@@ -50,7 +50,7 @@ void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *posit
     case ACTOR_REST_WAIT:
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             status = &g_dungeon_status;
-            if (status->flags & 0x1000) {
+            if (status->flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->hp_delta != 0) {
@@ -59,7 +59,7 @@ void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *posit
                 }
             }
             if (actor->mp == 0) {
-                if (status->flags & 0x2008) {
+                if (status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, position, sprite, actor);

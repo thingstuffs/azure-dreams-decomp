@@ -1,0 +1,13 @@
+id	recipe	reason
+town/func_804F0198	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_804F0274	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: gives the retail bytes at both levels, recorded like the -O2 function before it
+town/func_804F027C	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_805590C0	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_805590F8	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: gives the retail bytes at both levels, recorded like the -O2 function before it
+town/func_80559100	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_806A90C0	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_806A90F8	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: gives the retail bytes at both levels, recorded like the -O2 function before it
+town/func_806A9100	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_806D10C0	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: this source gives the retail bytes at -O2 and not at -O1
+town/func_806D10F8	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: gives the retail bytes at both levels, recorded like the -O2 function before it
+town/func_806D1100	2.7.2-cdk-G0	first three functions of the image, ahead of the -O1 file: gives the retail bytes at both levels, recorded like the -O2 function before it

@@ -97,8 +97,8 @@ static __inline__ u32 calculate_x(
 {
     u32 x;
 
-    x = (u32)column * 4U;
-    x -= (u32)(dialog->width / 2);
+    x = column * 4U;
+    x -= dialog->width / 2;
     return x + 0xA2;
 }
 

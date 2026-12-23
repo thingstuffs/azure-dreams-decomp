@@ -36,7 +36,7 @@ void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
     render_state = object->sprite;
     render_state->color.word = 0;
     kind_value = fade_effect_visual_table[sub_state->index];
-    render_state->scale_x = render_state->scale_y = 0x1000;
+    render_state->scale_x = render_state->scale_y = ONE;
     render_state->source = kind_value;
 
     register_node(object, draw_linked_sprites);

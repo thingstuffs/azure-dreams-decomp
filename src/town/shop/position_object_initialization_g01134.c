@@ -7,6 +7,8 @@
 #include "town/event/state.h"
 #include "town/player/position.h"
 #include "engine/menu.h"
+#include "shared/item_ids.h"
+#include "dungeon/actor_callbacks_api.h"
 
 /* Initialize the record and active flag, then install the object handler. */
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
@@ -15,7 +17,7 @@ void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state,
     position->velocity_y.v = 0;
     position->velocity_z.v = -0xE0000;
     add_motion_deltas_to_position(position);
-    object->state_callback = &D_8009BC44;
+    object->state_callback = update_falling_motion;
 }
 
 /* Creates an object at the supplied position and initializes its graphics and state. */
@@ -36,8 +38,8 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     coords->y.w.i = position->y.w.i;
     state = NODE_BODY(object);
     coords->z.w.i = position->z.w.i;
-    render->scale_x = render->scale_y = 0x1000;
-    render->color.word = 0x808080;
+    render->scale_x = render->scale_y = ONE;
+    render->color.word = COLOR_NEUTRAL;
     state->creation_argument = 0;
     state->spawn_entry = 0;
     state->shared_animation = 0;
@@ -48,10 +50,10 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     init_scene_node_mode_4(&state->collider.head, coords, &item_object_bounds);
     initialize_optional_object_state(state, coords, render, item_object_state_handlers);
     type = state->item.kind;
-    if (type == 0x12) {
+    if (type == ITEM_KIND_EGG) {
         state->collider.head.bounds = &tall_item_object_bounds;
     }
-    if (type == 0x12 && type == state->item.kind) {
+    if (type == ITEM_KIND_EGG && type == state->item.kind) {
         render->source = item_effect_descriptor;
     } else {
         render->source = lookup_item_category_mapped_value(state->item.kind, state->item.subtype);
@@ -67,7 +69,7 @@ void clear_shop_record_queue(void) {
     s32 index;
 
     for (index = 19; index >= 0; index--) {
-        ((s32 *)shop_record_queue)[index] = 0;
+        shop_record_queue[index].word = 0;
     }
 }
 
@@ -125,7 +127,7 @@ void dequeue_shop_record(void) {
         entry_index++;
         write_entry++;
     }
-    *(s32 *)&entries[entry_index] = 0;
+    entries[entry_index].word = 0;
 }
 
 /* Run the follow-up action when the current record has an eligible type and passes the check. */
@@ -135,7 +137,7 @@ void spawn_queued_item_object(ObjectPosition *position) {
 
     record = get_shop_record_queue();
     record_type = record->kind;
-    if ((record_type != 0) && (record_type != 0x13) && (create_item_object_at(record, position) != 0)) {
+    if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) && (create_item_object_at(record, position) != 0)) {
         dequeue_shop_record();
     }
 }
@@ -143,23 +145,18 @@ void spawn_queued_item_object(ObjectPosition *position) {
 /* Process active type-4 town links that have no associated object. */
 void enqueue_unlinked_item_entries(void)
 {
-    SceneCollider *sentinel = &town_actor_control.collider.head;
-    SceneCollider *link = sentinel->next;
+    SceneCollider *link = town_actor_control.collider.head.next;
+    TownObjectRecord *object;
 
     if (is_map_state_in_special_range() != 0) {
         return;
     }
 
-    if (link == sentinel) {
-        return;
-    }
-
-    do {
-        TownObjectRecord *object = (TownObjectRecord *)link;
-
+    for (; link != &town_actor_control.collider.head; link = link->next) {
+        /* A ring member's body continues as its town object. */
+        object = (TownObjectRecord *)link;
         if (link->mode == 4 && object->state_index != -1 && object->spawn_entry == 0) {
             enqueue_shop_record(&object->item);
         }
-        link = link->next;
-    } while (link != sentinel);
+    }
 }

@@ -42,7 +42,7 @@
     },
     {
       "row": "town/func_807619A4",
-      "tu": "src/town/system/apply_bound_adjustments.c",
+      "tu": "src/town/system/context_boundary_adjustment.c",
       "home": "town/func_80091B34",
       "foff": "0x6E19A4",
       "vma": "0x800161A4",

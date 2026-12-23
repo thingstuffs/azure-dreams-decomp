@@ -8,7 +8,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/scene.h"
 #include "engine/node.h"
@@ -38,7 +37,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
     SVECTOR map_offset;
     SignedPair16 velocity_table[8];
     s16 frame;
-    u16 timer;
+    s16 timer;
 
     __builtin_memcpy(velocity_table, blume_slot_g_direction_steps, sizeof(velocity_table));
 
@@ -111,13 +110,13 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                 motion->velocity_x = offset_x * 0x1000;
                 motion->velocity_y = offset_y * 0x1000;
 
-                motion->velocity_x += velocity_table[(actor->facing >> 9) & 7].x << 19;
-                motion->velocity_y += velocity_table[(actor->facing >> 9) & 7].y << 19;
+                motion->velocity_x += velocity_table[FACING_DIRECTION(actor->facing)].x << 19;
+                motion->velocity_y += velocity_table[FACING_DIRECTION(actor->facing)].y << 19;
                 motion->velocity_z = -((rand() & 0x7FFF) * 2);
                 motion->acceleration_z = 0x1000;
-                render->scale_y = 0x1000;
-                render->scale_x = 0x1000;
-                render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+                render->scale_y = ONE;
+                render->scale_x = ONE;
+                render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
             }
 
             particle_index = 0;
@@ -143,7 +142,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
 
                     render = particle->sprite;
                     render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    render->tpage_abr = 0x60;
+                    render->tpage_abr = BLEND_ADD_QUARTER;
                     render->flags |= SPRITE_FLIP_Y;
 
                     position = particle->position;
@@ -166,12 +165,12 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                     motion->velocity_x = offset_x * 0x1000;
                     motion->velocity_y = offset_y * 0x1000;
 
-                    motion->velocity_x += velocity_table[(actor->facing >> 9) & 7].x << 19;
-                    motion->velocity_y += velocity_table[(actor->facing >> 9) & 7].y << 19;
+                    motion->velocity_x += velocity_table[FACING_DIRECTION(actor->facing)].x << 19;
+                    motion->velocity_y += velocity_table[FACING_DIRECTION(actor->facing)].y << 19;
                     motion->velocity_z = -((rand() & 0x7FFF) * 2);
                     motion->acceleration_z = 0x400;
-                    render->scale_x = 0x800;
-                    render->scale_y = 0x800;
+                    render->scale_x = ONE / 2;
+                    render->scale_y = ONE / 2;
                     render->color.c.r = render->color.c.g = 0x80;
                     render->color.c.b = 0;
                     render->clut = 0x7DCF;
@@ -215,8 +214,8 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
 
     case 3:
         timer = body->action_timer--;
-        if ((s16)timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            spend_actor_mp(actor, 0x1000);
+        if (timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            spend_actor_mp(actor, MP_POINTS(16));
             body->action_callback.handler = dispatch_blume_actions;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

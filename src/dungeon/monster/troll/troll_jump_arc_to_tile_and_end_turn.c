@@ -3,6 +3,7 @@
 #include "dungeon/monster/troll/troll_jump_arc_to_tile_and_end_turn.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 #include "shared/sprite_frame_state.h"
 
 /* Animate movement to the target tile and finalize the actor when the timer expires. */
@@ -20,8 +21,8 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -33,13 +34,13 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
             target_x = sprite->tile_x;
             world_x = motion->x.w.i;
             target_x <<= 6;
-            world_x -= 0x20;
+            world_x -= TILE_SIZE / 2;
 
             motion->velocity_x.v =
                 ((target_x - world_x) << 16) / arc_ticks;
 
             world_y = motion->y.w.i;
-            world_y -= 0x20;
+            world_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - world_y) << 16) /
                 body->action_count;
@@ -53,16 +54,16 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
         height += arc_offset;
         next_arc_ticks = --body->action_count;
         body->height_offset.value = height;
-        if ((s16)next_arc_ticks < 0) {
+        if (next_arc_ticks < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fall through */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
@@ -73,7 +74,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 

@@ -1,3 +1,5 @@
+#include "dungeon/level/tile.h"
+#include "dungeon/effect/screen.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/monster/troll.h"
@@ -8,9 +10,11 @@
 #include "shared/tile_object.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/awareness.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/screen.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/actor/state.h"
 
@@ -19,7 +23,6 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     s32 next_x;
     s32 next_y;
     s32 cell_flags;
-    s32 move_result;
     s16 heading;
     s32 x;
     s32 y;
@@ -29,7 +32,6 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     u8 *frame;
     u8 *direction_table;
     u8 *current_table;
-    s32 path_index;
 
     if ((s8)actor->movement_queue_state <= 0) {
         return;
@@ -78,38 +80,27 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         break;
     }
 
-    cell_flags = 0x3000;
     x = sprite->tile_x;
     y = sprite->tile_y;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        cell_flags = 0x300;
-    }
+    cell_flags = (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
     update_map_cell_flags_with_item_limit(x, y, cell_flags);
-
     heading = get_rounded_facing_and_rounding_flag(x, y,
         actor->path_x[actor->action_param],
         actor->path_y[actor->action_param],
         &body->action_state_flags);
-    move_result = (s16)check_movement_clearance_and_height(heading, sprite, actor, 0x20);
-
+    x = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
     sprite->tile_x = actor->path_x[actor->action_param];
-    cell_flags = 0x3000;
-    path_index = actor->action_param;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-    } while (0);
-    sprite->tile_y = actor->path_y[path_index];
+    cell_flags = TILE_OTHER_SIDE_COUNT_MASK;
+    sprite->tile_y = actor->path_y[actor->action_param];
     actor->action_param++;
     next_x = sprite->tile_x;
     next_y = sprite->tile_y;
-
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        cell_flags = 0x300;
+        cell_flags = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     cycle_map_cell_flags(next_x, next_y, cell_flags);
-
     actor->facing = heading;
-    if (move_result == 3 && !(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+    if (x == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
         reset_troll_facing_animation(body, position, sprite, actor);
         body->action_callback.handler = 0;
     } else {
@@ -117,7 +108,7 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         body->action_callback.handler = 0;
     }
     actor->flags1C |= ACTOR_REFRESH_GROUND;
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }
@@ -148,9 +139,9 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     state_flags = g_dungeon_status.flags;
     near_target = 0;
 
-    if ((state_flags & 0x4000) || ((s8)actor->movement_queue_state >= 0)) {
+    if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->movement_queue_state >= 0)) {
         if ((actor->ai_mode >= 2) ||
-            ((s16)try_begin_troll_attack(body, position, sprite, actor) == 0)) {
+            (try_begin_troll_attack(body, position, sprite, actor) == 0)) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -160,11 +151,11 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor->action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
         return;
     }
-    if (!(state_flags & 0x2000)) {
+    if (!(state_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
-    update_actor_proximity_flag(sprite, actor, 3, 6, &body->route_room);
+    update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
     actor_flags = actor->flags1C;
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
@@ -175,7 +166,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     object->tile_x, object->tile_y, &body->action_state_flags);
-                actor->movement_queue_state &= 0x7F;
+                actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
 
@@ -185,7 +176,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             }
         } else {
             if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing) != NULL) {
-                actor->movement_queue_state &= 0x7F;
+                actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
@@ -207,14 +198,14 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                            dir_step_y[direction];
                 if ((sprite->tile_x == target_x) &&
                     (sprite->tile_y == target_y)) {
-                    actor->movement_queue_state &= 0x7F;
+                    actor->movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
                 new_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                     sprite->tile_y,
                                           target_x, target_y, &body->action_state_flags);
                 actor->facing = new_angle;
-                if ((s16)check_movement_clearance_and_height(new_angle, sprite, actor, 0x20) <= 0) {
+                if (check_movement_clearance_and_height(new_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
@@ -239,8 +230,8 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             if ((found_target != NULL) && (found_target->flags1C & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(found_target, actor) < 0x81) &&
                 (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                    actor->ground_height - 0x20) != 0)) {
-                actor->movement_queue_state &= 0x7F;
+                    actor->ground_height - HEIGHT_STEP) != 0)) {
+                actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
             if (actor->flags1C & ACTOR_PLAYER_AWARE) {
@@ -253,8 +244,8 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                         if (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, sprite->tile_x,
                             sprite->tile_y,
-                                actor->ground_height - 0x20) != 0) {
-                            actor->movement_queue_state &= 0x7F;
+                                actor->ground_height - HEIGHT_STEP) != 0) {
+                            actor->movement_queue_state &= PATH_LENGTH_MASK;
                             return;
                         }
                     }
@@ -267,7 +258,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     for (attempt = 0; attempt < 8; attempt++) {
         base_angle = actor->facing;
-        if (body->action_state_flags & 2) {
+        if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
             s32 angle_delta = actor_turn_angle_offsets[attempt];
 
             move_angle = base_angle - angle_delta;
@@ -276,28 +267,28 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
             move_angle = base_angle + angle_delta;
         }
-        if ((s16)check_movement_clearance_and_height(move_angle, sprite, actor, 0x20) > 0) {
+        if (check_movement_clearance_and_height(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             if (attempt >= 3) {
                 target_nearby = near_target;
 
                 if (target_nearby) {
-                    actor->movement_queue_state &= 0x7F;
+                    actor->movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
             }
             actor->facing = move_angle;
-            actor->path_x[actor->movement_queue_state & 0x7F] =
+            actor->path_x[actor->movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_x;
-            actor->path_y[actor->movement_queue_state & 0x7F] =
+            actor->path_y[actor->movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_y;
             actor->movement_queue_state++;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                          (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-            direction_offset = (actor->facing >> 9) & 7;
+                          (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            direction_offset = FACING_DIRECTION(actor->facing);
             sprite->tile_x += dir_step_x[direction_offset];
             sprite->tile_y += dir_step_y[direction_offset];
             cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
         if (attempt == 0) {
@@ -309,7 +300,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         }
     }
     if (attempt >= 8) {
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
         return;
@@ -319,12 +310,12 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     actor->pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor->pending_turn_updates == 0) {
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
     attempt = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                      actor->ground_height - 0x20);
-    if (attempt < 0x200) {
+                      actor->ground_height - HEIGHT_STEP);
+    if (attempt < TERRAIN_NO_FLOOR) {
         actor->ground_height = attempt;
     }
 }
@@ -375,7 +366,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
 }
 
 /* Initializes an actor action and resolves its target and chained effects. */
-s32 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *initial_target;
     s32 result = 0;
     s32 range_left;
@@ -384,8 +375,8 @@ s32 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     u8 origin_x;
     u8 origin_y;
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -395,11 +386,11 @@ s32 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     if (check_entity_interaction_compatibility(actor, initial_target) == 0) {
         return 0;
     }
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) &&
-        (g_dungeon_status.flags & 8)) {
+        (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if ((u16)(-get_actor_height_difference(initial_target, actor) + 0x40) >= 0x81) {
@@ -410,7 +401,7 @@ s32 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
@@ -467,7 +458,7 @@ loop:
                     actor->target =
                         scan_actor_along_heading(actor, sprite->tile_x,
                                       sprite->tile_y,
-                                      actor->facing, (s16)range_left);
+                                      actor->facing, range_left);
                     if (actor->target != 0) {
                         s16 retry_target_distance;
 
@@ -494,7 +485,7 @@ loop:
             body->tail.scratch.troll.travel_steps = 1;
         }
 
-        direction = (actor->movement_facing >> 9) & 7;
+        direction = FACING_DIRECTION(actor->movement_facing);
         setup_object_within_planar_range(
             NODE_HEADER(actor),
             (sprite->tile_x << 6) +
@@ -520,8 +511,8 @@ void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
     s32 action_state;
     u8 state_param;
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
 
@@ -529,7 +520,7 @@ void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
         return;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return;
     }
@@ -570,7 +561,7 @@ loop:
                     actor->target =
                         scan_actor_along_heading(actor, sprite->tile_x,
                                       sprite->tile_y,
-                                      actor->facing, (s16)remaining_steps);
+                                      actor->facing, remaining_steps);
                     if (actor->target != 0) {
                         s16 retry_travel_steps;
 
@@ -598,7 +589,7 @@ loop:
             body->tail.scratch.troll.travel_steps = 1;
         }
 
-        direction = ((u16)actor->movement_facing >> 9) & 7;
+        direction = FACING_DIRECTION(actor->movement_facing);
         setup_object_within_planar_range(
             NODE_HEADER(actor),
             (sprite->tile_x << 6) +

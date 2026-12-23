@@ -41,7 +41,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
 
     overlay->handler = scroll_window_y;
     message = &owner->window;
-    render_data->color.word = 0x808080;
+    render_data->color.word = COLOR_NEUTRAL;
     render_data->source = window_overlay_default_render_data;
     render_data->frame_entry = 0;
     render_data->frame_index = 0;

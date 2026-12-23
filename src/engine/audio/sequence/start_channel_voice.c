@@ -9,13 +9,13 @@
 #include "engine/audio/bank_table.h"
 
 /* Starts a channel voice with sample, pitch, envelope, and panned volume settings. */
-s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 tone_arg, s16 note_arg, s16 fine_note_arg,
+s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 tone_arg, s16 note_arg, s16 fine_note_arg,
                            s16 left_gain_arg, s16 right_gain_arg)
 {
     SpuVoiceAttr_ voice_request;
     u16 program;
-    u16 left_gain;
-    u16 right_gain;
+    s16 left_gain;
+    s16 right_gain;
     s32 channel;
     s16 bank;
     s16 tone;
@@ -55,7 +55,7 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
         program_data = &bank_data->programs[program_arg];
         note_pitch = (note_arg << 8) + fine_note_arg;
         tone_data = &bank_data->tones[program_arg * 16 + tone_arg];
-        if ((note_arg >= ((s32) tone_data->min)) && (((s32) tone_data->max) >= note_arg)) {
+        if ((note_arg >= tone_data->min) && (tone_data->max >= note_arg)) {
             s32 * voice_ids;
 
             sound_reset_indexed_voice_envelope(channel);
@@ -72,7 +72,7 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             sample = 0;
             left_volume = sample;
             sample_index = tone_data->vag;
-            bank_bytes = audio_bank_slots[(s16) bank].source;
+            bank_bytes = audio_bank_slots[bank].source;
             sample_sizes = (u16 *)((bank_bytes + (bank_data->header.ps << 9))
                 + sizeof(SoundBankData));
             if (sample_index > 0) {
@@ -88,7 +88,7 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             voice_request.volmode.right = 0;
             voice_request.voice = audio_voice_masks[channel];
             left_volume <<= 3;
-            voice_request.addr = audio_bank_slots[(s16) bank].transfer.spu_address + left_volume;
+            voice_request.addr = audio_bank_slots[bank].transfer.spu_address + left_volume;
             adsr1 = tone_data->adsr1;
             voice_request.adsr1 = adsr1;
             audio_voice_records[channel].adsr1 = adsr1;
@@ -118,7 +118,7 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             audio_voice_records[channel].tone_volume = tone_data->vol;
             audio_voice_records[channel].tone_pan = tone_data->pan;
             audio_voice_records[channel].bank_id = bank;
-            pan_total = (audio_bank_slots[(s16) bank].transfer.pan + audio_voice_records[channel].program_pan) + audio_voice_records[channel].tone_pan;
+            pan_total = (audio_bank_slots[bank].transfer.pan + audio_voice_records[channel].program_pan) + audio_voice_records[channel].tone_pan;
             pan = pan_total - 0x80;
             if (pan < 0) {
                 pan = 0;
@@ -127,21 +127,21 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
                 pan = 0x7F;
             }
             audio_voice_records[channel].unk_18 = pan;
-            volume = audio_bank_slots[(s16) bank].transfer.volume;
-            volume = ((s32) ((volume * audio_voice_records[channel].program_volume) * audio_voice_records[channel].tone_volume)) >> 7;
+            volume = audio_bank_slots[bank].transfer.volume;
+            volume = ((volume * audio_voice_records[channel].program_volume) * audio_voice_records[channel].tone_volume) >> 7;
             if (pan >= 0x40) {
                 right_volume = volume;
-                left_volume = ((s32) ((0x40 - (pan & 0x3F)) * (right_volume << 1))) >> 7;
+                left_volume = ((0x40 - (pan & 0x3F)) * (right_volume << 1)) >> 7;
             }
             else {
                 left_volume = volume;
-                right_volume = ((s32) (pan * (left_volume << 1))) >> 7;
+                right_volume = (pan * (left_volume << 1)) >> 7;
             }
-            bank_volume = audio_bank_slots[(s16) bank].transfer.volume;
-            left_volume = ((s32) (left_volume * bank_volume)) >> 7;
-            right_volume = ((s32) (right_volume * bank_volume)) >> 7;
-            left_scaled = left_volume * ((s16) left_gain);
-            right_scaled = right_volume * ((s16) right_gain);
+            bank_volume = audio_bank_slots[bank].transfer.volume;
+            left_volume = (left_volume * bank_volume) >> 7;
+            right_volume = (right_volume * bank_volume) >> 7;
+            left_scaled = left_volume * left_gain;
+            right_scaled = right_volume * right_gain;
             audio_voice_records[channel].left_volume = left_scaled >> 7;
             audio_voice_records[channel].right_volume = right_scaled >> 7;
             voice_request.volume.left = audio_voice_records[channel].left_volume;

@@ -108,7 +108,7 @@ void shift_scene_position_left_down(void);
 
 extern s32 birth_rescan_requested;
 extern s32 cherrl_house_player_position[3];
-extern s32 *town_scene_slot_45_animation_tables[];
+extern void **town_scene_slot_45_animation_tables[];
 extern PersonDescriptor town_scene_slot_45_descriptor[];
 extern TownStateHandler town_scene_slot_45_state_handlers[];
 extern TownIndexedHandler town_scene_slot_45_indexed_handlers[];

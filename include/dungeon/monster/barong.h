@@ -17,7 +17,7 @@ extern SignedPair16 barong_direction_vectors[8];
  * sprite. */
 typedef struct BarongScaleRampBody {
     u8 pad_00[0x2];
-    u16 count;
+    s16 count;
     u8 pad_04[0x1C];
     SpritePartTexture sprite_source;
 } BarongScaleRampBody;
@@ -67,8 +67,8 @@ typedef struct BarongGrowingSpriteBody {
     u8 pad_00[0x1A];
     s16 landed;
     u8 pad_1C[0xA];
-    u16 life_ticks;
-    u16 frame_count;
+    s16 life_ticks;
+    s16 frame_count;
     u8 pad_2A[0x2A];
     s32 velocity_x;
     s32 velocity_y;
@@ -93,7 +93,6 @@ void hop_actor_and_restore_scale(ActorRecord *body, ObjectPosition *motion, Spri
 void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-struct S_801747F0_1;
 void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
@@ -102,13 +101,11 @@ void update_barong_recoil(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
 
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 
-void D_801536F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void D_801596F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_8016B6F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 /* Particle updater and its entry in the spawning image. */
-void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void D_80171030(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 void barong_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -120,7 +117,7 @@ void start_barong_facing_pose(ActorRecord *body, ObjectPosition *unused_position
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum BarongState {
-    BARONG_STATE_REPLACE_ITEM = 0x17, /* replace a floor item */
+    BARONG_STATE_REPLACE_ITEM = 0x17, /* toss out a random item in place of the carried one */
 };
 
 #endif

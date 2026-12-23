@@ -29,6 +29,7 @@
 #include "engine/audio.h"
 #include "engine/audio/data.h"
 #include "engine/menu.h"
+#include "dungeon/menu_cache.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "engine/sprite.h"
@@ -50,6 +51,7 @@
 #include "engine/texture/sprite_resource_buffers_data.h"
 #include "slus/animation_tick_data.h"
 #include "engine/audio/spu/sound_register_helpers.h"
+#include "engine/cd_commands.h"
 
 /* Initialize memory card services and disable automatic pad interrupt clearing. */
 void initialize_memory_card_services(s32 enable_pad) {
@@ -71,12 +73,15 @@ void zero_words(void *dst, s32 count) {
 }
 
 /* Copy count words from src to dst. */
-void copy_words_forward(int *dst, int *src, int count) {
+void copy_words_forward(void *dst, const void *src, int count) {
+    s32 *to = dst;
+    const s32 *from = src;
+
     while (count != 0) {
-        *dst = *src;
-        src++;
+        *to = *from;
+        from++;
         count--;
-        dst++;
+        to++;
     }
 }
 
@@ -223,16 +228,14 @@ short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned s
     if (index >= limit) {
         return -1;
     }
-    return (short)index;
+    return index;
 }
 
-struct S_800423C0_Obj;
-struct S_800423C0_Src;
 
 /* Configure an entity with a signed halfword value and update its status. */
 void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item)
 {
-    apply_actor_template_and_direction(entity, (short)species, item);
+    apply_actor_template_and_direction(entity, species, item);
     update_owner_class_bits(entity);
 }
 
@@ -284,7 +287,7 @@ struct SpriteFrameState;
 /* Return the query result as a signed halfword. */
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *sprite)
 {
-    return (short)draw_linked_sprites(payload, coords, sprite);
+    return draw_linked_sprites(payload, coords, sprite);
 }
 
 /* Run both update steps on an entity. */
@@ -565,9 +568,10 @@ ObjectNodeHeader *find_active_list_node(ObjectNodeHeader *target)
 int count_tagged_records(SpritePartTexture *commands) {
     int count = 0;
 
+    /* BYTES: The end mark is read as an unsigned byte here; a signed test changes the load. */
     do {
         count++;
-    } while ((commands++->flags & 0x80) == 0);
+    } while (((u8)commands++->flags & 0x80) == 0);
 
     return count;
 }
@@ -575,7 +579,7 @@ int count_tagged_records(SpritePartTexture *commands) {
 /* Process the fixed global record with command six. */
 void submit_global_cd_command_six(void)
 {
-    Control_CD(6, &global_cd_command_six_payload, 0);
+    Control_CD(CdlReadN, &global_cd_command_six_payload, 0);
 }
 
 /* Submits CD command six using the global command state. */
@@ -584,10 +588,10 @@ void load_bin_nametwin(void)
     submit_global_cd_command_six();
 }
 
-/* Forward an object and value with a zero event parameter; returns the item view. */
-void *create_item_view_without_event(int object, int value)
+/* Opens the item view of entry zero with the given text; returns the view. */
+void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text)
 {
-    return create_item_view_for_entry(object, value, 0);
+    return create_item_view_for_entry(owner, item_text, 0);
 }
 
 /* Start a timed stream at node: scale its duration by the animation tick rate and, when there is an
@@ -724,7 +728,7 @@ void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *backdrop)
     build_ellipse_glow_commands(&backdrop->ellipse_glow.commands);
     build_menu_backdrop_corner_glow(&backdrop->upper_glow.commands);
     build_menu_backdrop_corner_glow_mirrored(&backdrop->lower_glow.commands);
-    init_tpage_prims((struct Prim12 *)backdrop->tile_page_commands);
+    init_tpage_prims(backdrop->tile_page_commands);
     layout_menu_backdrop_display_entries(backdrop);
 }
 
@@ -758,27 +762,23 @@ s32 compare_selection_menu_entry_order(u8 *left, u8 *right)
          - (*right_entry)->display->block->fields.depth;
 }
 
-extern s32 func_80021448(void *embedded_record);
-
-/* Store the query result for the object's embedded record. */
+/* Lists the primary actor and its familiars in the menu and keeps their count. */
 void initialize_menu_record_value(AnimatedSelectionMenuBody *menu) {
-    menu->count = func_80021448(menu->entry_ids);
+    menu->count = list_menu_actor_records_with_primary(menu->actors);
 }
 
-/* Return the selected word from the embedded record's value array. */
-int read_selected_menu_entry_word(ObjectNodeHeader *object)
+/* Return the actor of the selected menu entry. */
+ActorRecord *read_selected_menu_entry_word(ObjectNodeHeader *object)
 {
     AnimatedSelectionMenuBody *menu = NODE_BODY(object);
     int index = menu->selected_index;
-    return menu->entry_ids[index];
+    return menu->actors[index];
 }
 
-extern s32 func_80021300(int a0);
-
-/* Resolve and return the object's selected entry value. */
+/* Return the familiar slot of the selected actor, or two for the primary actor. */
 s32 resolve_selected_menu_entry(ObjectNodeHeader *object)
 {
-    return func_80021300(read_selected_menu_entry_word(object));
+    return get_menu_actor_index(read_selected_menu_entry_word(object));
 }
 
 /* Calls handle_selection_menu_input with object. */
@@ -807,12 +807,12 @@ void *link_selection_menu_entries(struct MenuSelectionWidgets *entries)
 }
 
 /* Pass the saved value when enabled, or zero otherwise. */
-void submit_enabled_saved_display_value(void) {
+struct ObjectNodeHeader *submit_enabled_saved_display_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument) {
     int value = 0;
     if (saved_value_output_enabled != 0) {
         value = selection_menu_saved_value;
     }
-    create_gauge_with_selection_menu(value);
+    return create_gauge_with_selection_menu(value);
 }
 
 
@@ -883,9 +883,9 @@ void mark_timed_animation_sequence_complete(ObjectNodeHeader *node)
 }
 
 /* Process a record with command six and finish the update. */
-void submit_cd_command_six_and_drain(void *descriptor)
+void submit_cd_command_six_and_drain(CdReadCommand *descriptor)
 {
-    Control_CD(6, descriptor, 0);
+    Control_CD(CdlReadN, descriptor, 0);
     drain_cd_command_queue();
 }
 
@@ -893,18 +893,18 @@ void submit_cd_command_six_and_drain(void *descriptor)
 /* Pass the low 16 flag bits to the event handler and return its signed halfword result. */
 short SD_Call(int flags)
 {
-    return enqueue_audio_command((unsigned short)flags);
+    return enqueue_audio_command(flags);
 }
 
 /* Stores the CD playback scale in g_volume_scale[2] and reapplies the scaled stream volume. */
-void sound_set_cd_playback_volume_scale(short value)
+void sound_set_cd_playback_volume_scale(s16 value)
 {
     g_volume_scale[2] = value;
     apply_scaled_cd_stream_volume();
 }
 
 /* Stores the signed 16-bit value in g_volume_scale[0] for primary voice gain scaling. */
-void sound_set_voice_gain_scale(short value)
+void sound_set_voice_gain_scale(s16 value)
 {
     g_volume_scale[0] = value;
 }
@@ -1049,7 +1049,7 @@ void audio_disable_mono_mix(void) {
 }
 
 /* Return without performing any work. */
-void noop_audio_init_hook(void *unused_data, s32 unused_arg1, s32 unused_arg2) {
+void noop_audio_init_hook(u8 *unused_data, s32 unused_arg1, s32 unused_arg2) {
 }
 
 /* Run the three initialization routines in order. */
@@ -1160,7 +1160,7 @@ void submit_audio_driver_scaled_pair(unsigned char code, short first, short seco
 /* Forward the value as a signed halfword to key_off_active_voices. */
 void dispatch_audio_driver_halfword_flags(s32 value)
 {
-    key_off_active_voices((s16)value);
+    key_off_active_voices(value);
 }
 
 

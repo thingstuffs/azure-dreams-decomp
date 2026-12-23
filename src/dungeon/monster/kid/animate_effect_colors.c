@@ -41,7 +41,7 @@ void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, Object
     }
 
     effect_state->lifetime--;
-    if ((s16)effect_state->lifetime <= 0) {
+    if (effect_state->lifetime <= 0) {
         NODE_MARK_REMOVE(effect_state);
     }
 }

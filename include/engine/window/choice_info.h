@@ -29,7 +29,7 @@ typedef struct WindowOverlayBody {
     u8 pad_52[2];
     RuntimeLinkedNode owner_link;
     u8 pad_60[4];
-    u16 countdown;
+    s16 countdown;
     u8 pad_66[2];
     void (*handler)();
     u8 pad_6C[8];

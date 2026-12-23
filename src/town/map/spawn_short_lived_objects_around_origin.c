@@ -38,7 +38,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                 object->position->y.v +=
                     ((rand() % 255) - 0x80) * 0x40000;
 
-                primitive->scale_x = primitive->scale_y = 0x1000;
+                primitive->scale_x = primitive->scale_y = ONE;
                 allocation = NODE_BODY(object);
                 if (origin->velocity_x.v < 0) {
                     primitive->flags |= SPRITE_FLIP_X;
@@ -48,7 +48,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                 primitive->source = resource->source;
                 primitive->frame_index = 0;
                 primitive->frame_ticks = 0;
-                primitive->color.word = 0x808080;
+                primitive->color.word = COLOR_NEUTRAL;
                 particle = allocation;
                 particle->remaining_ticks = 10;
             }
@@ -57,7 +57,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
     }
 
     self->timer--;
-    if ((s16)self->timer <= 0) {
+    if (self->timer <= 0) {
         NODE_MARK_REMOVE(self);
     }
 }

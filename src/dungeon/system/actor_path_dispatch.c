@@ -17,26 +17,27 @@ static void advance_actor_along_path_points(ActorRecord *body, s32 unused, Sprit
 #include "dungeon.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/action_log_codes.h"
 /* Routes actor updates through path movement, defeat or level checks, and pending action selection. */
 void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity) {
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor_state->action_id = ACTOR_STATE_NO_OP;
         advance_actor_along_path_points(actor_state, context, sprite, entity);
         return;
     }
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         actor_state->action_id = ACTOR_STATE_NO_OP;
         entity->flags1C |= ACTOR_HOVERING;
-        actor_state->action_state_flags &= 0xFFF7;
-        if (entity->hp == 0 || (GAME_STATE->log.head.flags & 8) != 0) {
+        actor_state->action_state_flags &= ~ACTION_NO_GRAVITY;
+        if (entity->hp == 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) != 0) {
             set_actor_action_state_eight(actor_state, context, sprite);
             return;
         }
         if (can_entity_gain_level(entity) != 0) {
             if ((g_dungeon_status.active_actor == entity) &&
                 ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
-                !(g_dungeon_status.flags & 8)) {
+                !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
                 entity->experience = 0;
                 g_dungeon_status.active_actor = 0;
             }
@@ -46,7 +47,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, Sprite
     sprite->room_index = find_active_rect_containing_point(
         sprite->tile_x, sprite->tile_y);
     if ((entity->pending_turn_updates > 0) &&
-        (!(g_dungeon_status.flags & 0x2000) ||
+        (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
          (check_entity_relation(entity,
             NODE_BODY(primary_actor_record->previous_actor_header)) == 0))) {
         choose_best_eligible_entry_for_actor(actor_state, context, sprite);
@@ -60,7 +61,7 @@ static void advance_actor_along_path_points(ActorRecord *body, s32 unused, Sprit
     s32 old_x;
     s32 old_y;
 
-    if (((s8)actor->movement_queue_state) <= 0) {
+    if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
     if (actor->movement_queue_state <= actor->action_param) {
@@ -82,7 +83,7 @@ static void advance_actor_along_path_points(ActorRecord *body, s32 unused, Sprit
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = 0;
 
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }

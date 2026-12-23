@@ -52,6 +52,15 @@ class AllocationLayout(unittest.TestCase):
  def test_device_pointer_outside_hardware_refused(self):
   p=self.root/'storage.c';p.write_text(p.read_text().replace('0x1F801080','0x80176800'))
   with self.assertRaisesRegex(ValueError,'hardware registers'):Z.validate(self.m,self.root)
+ def test_volatile_device_pointer_is_accepted_in_the_register_range(self):
+  p=self.root/'storage.c';plain=p.read_text();Z.validate(self.m,self.root)
+  for declaration in ('static volatile u32 *port = (u32 *)0x1F801080;','static volatile s32 *port = (volatile s32 *)0x1F801080;'):
+   p.write_text(plain.replace('static s32 *port = (s32 *)0x1F801080;',declaration));Z.validate(self.m,self.root)
+   self.assertEqual(Z.slot_literal(self.m['allocations'][2]['slots'][1],self.root),struct.pack('<I',0x1f801080))
+ def test_volatile_device_pointer_to_memory_refused(self):
+  p=self.root/'storage.c'
+  p.write_text(p.read_text().replace('static s32 *port = (s32 *)0x1F801080;','static volatile u32 *port = (u32 *)0x80176800;'))
+  with self.assertRaisesRegex(ValueError,'hardware registers'):Z.validate(self.m,self.root)
  def test_allocator_must_have_complete_natural_text(self):
   m=copy.deepcopy(self.m);m['allocations'][1]['size']=8
   with self.assertRaisesRegex(ValueError,'complete cohort'):Z.validate(m,self.root)

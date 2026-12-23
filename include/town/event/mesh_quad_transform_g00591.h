@@ -14,17 +14,12 @@
 typedef struct MeshQuadRecord {
     /* 0x00 */ SVECTOR *vertices;
     /* 0x04 */ s16 *quad_indices;
-    /* 0x08 */ s16 field8;
-    /* 0x0A */ s16 fieldA;
-    /* 0x0C */ u8 padC[4];
-    /* 0x10 */ s32 field10;
-    /* 0x14 */ s32 field14;
-    /* 0x18 */ s32 field18;
-    /* 0x1C */ u8 pad_1C[4];
+    /* 0x08 */ SVECTOR rotation;
+    /* 0x10 */ VECTOR scale;
     /* 0x20 */ u32 *color_masks;
 } MeshQuadRecord;
 
-extern s32 mesh_transform_translation[4];
+extern VECTOR mesh_transform_translation;
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 
 /* Functions defined in this file. */

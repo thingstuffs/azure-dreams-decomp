@@ -4,7 +4,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -17,6 +16,8 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/blume.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates an actor's hop to its tile and finishes the timed action. */
 void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -32,7 +33,7 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_count--;
-        if ((s16)body->action_count != 0) {
+        if (body->action_count != 0) {
             break;
         }
 
@@ -41,8 +42,8 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
             sprite,
             weadog_slot_f_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -55,11 +56,11 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
             target_x <<= 6;
-            pos_x -= 0x20;
+            pos_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
             pos_y = motion->y.w.i;
-            pos_y -= 0x20;
+            pos_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
                 body->action_count;
@@ -69,9 +70,9 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
 
         body->height_offset.value += body->action_work.height;
         body->action_count--;
-        if ((s16)body->action_count < 0) {
+        if (body->action_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -79,7 +80,7 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
     /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
@@ -108,7 +109,7 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 
@@ -135,7 +136,7 @@ void update_hop_to_tile_and_complete(ActorRecord *body, ObjectPosition *motion, 
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = D_8016BCE8;
+        body->action_callback.handler = dispatch_blume_actions;
         on_actor_status_updated(actor);
     }
 }

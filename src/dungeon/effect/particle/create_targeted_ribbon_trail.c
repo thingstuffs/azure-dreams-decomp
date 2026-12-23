@@ -10,6 +10,7 @@
 
 
 #include "dungeon/effect/sprite/ribbon_entries.h"
+#include "shared/direction.h"
 
 /* Create a direction- and color-selected effect and initialize its vertices. */
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
@@ -27,9 +28,9 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
     s32 pair_index;
     s32 vertex_index;
     s32 axis;
-    u16 color_mode;
+    s16 color_mode;
 
-    color_mode = (u16)input_color_mode;
+    color_mode = input_color_mode;
     held_source = actor;
     positions = ribbon_trail_start_offsets;
     object = allocate_flagged_object_node(0x212);
@@ -39,7 +40,7 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         payload->unk_1A = 0x50;
         payload->ribbon_index = color_mode;
         payload->target = target_position;
-        object->update_callback = D_80167C74;
+        object->update_callback = update_targeted_ribbon_trail;
         register_node(object, project_sprite_chain);
 
         render = object->sprite;
@@ -63,10 +64,10 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         payload->vertices[3][2] = -0x14;
 
         render = object->sprite;
-        render->scale_x = render->scale_y = 0x1000;
+        render->scale_x = render->scale_y = ONE;
         render->color.c.r = render->color.c.g = render->color.c.b = intensity;
 
-        mode = (s16)color_mode;
+        mode = color_mode;
         if (mode == 0) {
             render->color.c.r = 0xC0;
         }
@@ -78,11 +79,11 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         }
 
         payload->velocity_x =
-            positions.values[((u16)held_source->facing >> 9) & 7][mode][0] * 0x50000;
+            positions.values[FACING_DIRECTION(held_source->facing)][mode][0] * 0x50000;
         payload->velocity_y =
-            positions.values[((u16)held_source->facing >> 9) & 7][mode][1] * 0x50000;
+            positions.values[FACING_DIRECTION(held_source->facing)][mode][1] * 0x50000;
         payload->velocity_z =
-            positions.values[((u16)held_source->facing >> 9) & 7][mode][2] << 19;
+            positions.values[FACING_DIRECTION(held_source->facing)][mode][2] << 19;
         select_record_entry_and_value(render, ribbon_sprite_entries, 0);
 
         for (pair_index = 0; pair_index < 8; pair_index++) {

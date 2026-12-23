@@ -16,7 +16,8 @@
       "size": 408,
       "bindings": {
         "0x80170cec": "0x80158cec",
-        "0x80170e2c": "0x80158e2c"
+        "0x80170e2c": "0x80158e2c",
+        "0x80171320": "0x801720B4"
       },
       "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_80CFFF90"
     }

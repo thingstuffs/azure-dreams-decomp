@@ -31,15 +31,15 @@ void emit_scattered_effects_unless_blocked(ObjectPosition *origin)
     effect_count = (rand() & 7) | 4;
     angle_step = 0x1000 / effect_count;
     angle = rand();
-    source_field_a = (u16)origin->z.w.i;
+    source_field_a = origin->z.w.i;
     effect.field_16 = -4;
     effect.z = source_field_a;
     for (emitted = 0; emitted < effect_count; emitted++) {
         s16 effect_angle;
 
-        effect.x = (u16)origin->x.w.i +
+        effect.x = origin->x.w.i +
                    (rand() & 0x1F) - 0x10;
-        effect.y = (u16)origin->y.w.i +
+        effect.y = origin->y.w.i +
                    (rand() & 0x1F) - 0x10;
         effect.velocity_x = rcos(angle) << 5;
         effect.velocity_y = rsin(angle) << 5;
@@ -76,9 +76,9 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 particle->update_callback = advance_effect_fade_and_flag;
                 register_node(particle, project_sprite_chain);
                 motion->x.w.i =
-                    (u16)origin->x.w.i + (rcos(angle) >> 11);
+                    origin->x.w.i + (rcos(angle) >> 11);
                 motion->y.w.i =
-                    (u16)origin->y.w.i + (rsin(angle) >> 11);
+                    origin->y.w.i + (rsin(angle) >> 11);
                 motion->z.w.i = origin->z.w.i;
                 motion->velocity_x.v = rcos(angle) << 6;
                 motion->velocity_y.v = rsin(angle) << 6;
@@ -89,9 +89,9 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 effect_state->acceleration_z = 0x2000;
                 effect_state->acceleration_y = -velocity_y >> 6;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
-                sprite->color.word = 0x808080;
+                sprite->color.word = COLOR_NEUTRAL;
                 sprite->scale_x = sprite->scale_y = 0x400;
-                sprite->tpage_abr = 0x60;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->clut = 0x7E80;
                 sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                 effect_state->lifetime = (rand() & 3) | 0x10;

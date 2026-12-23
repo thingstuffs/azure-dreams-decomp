@@ -4,6 +4,7 @@
 #include "town/shop.h"
 #include "town/shop/item/update_item_menu_record_g01150.h"
 #include "town/shop/shop_window_layout_g00610.h"
+#include "engine/effect.h"
 
 /* Advances the cursor stream and fades the window's two page indicators according to the page edge flags. */
 void fade_shop_change_indicators(ShopWindow *window) {

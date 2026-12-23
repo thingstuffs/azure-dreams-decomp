@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -18,6 +17,7 @@
 
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advance movement toward the target tile and finish the action when its timer expires. */
 void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -32,7 +32,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_count--;
-        if ((s16)body->action_count > 0) {
+        if (body->action_count > 0) {
             break;
         }
 
@@ -41,8 +41,8 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             sprite,
             manoeva_hop_launch_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -54,13 +54,13 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (move_ticks != 0) {
             tile_delta = sprite->tile_x << 6;
             axis_pos = motion->x.w.i;
-            axis_pos -= 0x20;
+            axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
             motion->velocity_x.v = (tile_delta << 16) / move_ticks;
 
             axis_pos = motion->y.w.i;
             tile_delta = sprite->tile_y << 6;
-            axis_pos -= 0x20;
+            axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
             motion->velocity_y.v =
                 (tile_delta << 16) / body->action_count;
@@ -70,9 +70,9 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         body->height_offset.value += body->action_work.height;
         body->action_count--;
-        if ((s16)body->action_count < 0) {
+        if (body->action_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -80,7 +80,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
@@ -96,7 +96,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);

@@ -11,7 +11,7 @@ s32 advance_to_next_enabled_entry(void) {
     s32 next_index;
     u8 *entry_id;
 
-    start_index = ((s8)town_event_state->entry_index);
+    start_index = (s8)town_event_state->entry_index;
     next_index = start_index + 1;
     if (next_index != start_index) {
         TownIndexedValueRecord *entries = town_selection_records;

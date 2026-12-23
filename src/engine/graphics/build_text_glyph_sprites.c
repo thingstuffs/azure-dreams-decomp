@@ -27,15 +27,15 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *u
             do {
                 u8 glyph_rect[4];
                 TexturedSpritePacket *sprite;
-                func_8004E21C(glyph_rect, text->text[char_index]);
+                decode_glyph_rectangle(glyph_rect, text->text[char_index]);
                 sprite = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = sprite + 1;
                 sprite->x = cursor_x;
                 sprite->y = text->y;
-                sprite->clut = text->clut;
+                sprite->tex.halves.attr = text->clut;
                 sprite->color_code = text->color;
-                sprite->texture.u = glyph_rect[0];
-                sprite->texture.v = glyph_rect[1];
+                sprite->tex.bytes.u = glyph_rect[0];
+                sprite->tex.bytes.v = glyph_rect[1];
                 sprite->width = glyph_rect[2];
                 sprite->height = glyph_rect[3];
                 cursor_x += glyph_rect[2];

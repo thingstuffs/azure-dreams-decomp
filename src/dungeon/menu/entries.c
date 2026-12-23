@@ -51,11 +51,11 @@ void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
     position = decoration->position;
     x_offset = (u32)x_offset >> 1;
     x_offset -= 0x29;
-    position->x = (s16)(column_x + x_offset);
-    /* BYTES: Reload the decoration into a separate local for the vertical position. */
+    position->x = column_x + x_offset;
+    /* BYTES: the part is read from the table again for y; with the first local reused, that second read disappears. */
     decoration_row = parts[MENU_PART_TOP_ROW];
     commands = (ColorCommand *)decoration_row->handler;
-    decoration_row->position->y = (s16)(row_y + ((commands->height >> 1) + 0xF));
+    decoration_row->position->y = row_y + ((commands->height >> 1) + 0xF);
 }
 
 /*
@@ -240,7 +240,7 @@ s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_ty
             } while (slot < 5);
             scroll_y = find_menu_entry_pair_occurrence(context, entry_type, 0);
             if (slot < entry_count) {
-                text_table = (s32)0x800157C0;
+                text_table = 0x800157C0;
                 dest = (slot * 0x12) + buffer;
                 do {
                     func_80069E88(dest, (scroll_y * 0x13) + text_table, 0x12);
@@ -254,7 +254,7 @@ s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_ty
             scroll_y = find_menu_entry_pair_occurrence(context, entry_type, (scroll_y * 8) - 5);
             slot = 0;
             if (entry_count > 0) {
-                text_table = (s32)0x800157C0;
+                text_table = 0x800157C0;
                 dest = buffer;
                 do {
                     func_80069E88(dest, (scroll_y * 0x13) + text_table, 0x12);
@@ -555,7 +555,7 @@ void draw_menu_progress_bar(MenuProgressState *progress, s32 current, s32 maximu
     RECT rect;
 
     rect = menu_progress_bar_rect[0];
-    rect.h = ((s32) (current * 0x90) / maximum) + 4;
+    rect.h = (current * 0x90 / maximum) + 4;
     build_tinted_gradient_rect(&progress->commands->bar.top.command,
                                &rect, &shared_primitive_color);
 }
@@ -566,7 +566,7 @@ void draw_menu_progress_bar(MenuProgressState *progress, s32 current, s32 maximu
  */
 void store_scaled_menu_ratio(ItemMenuPart **parts, s32 numerator, s32 denominator) {
     parts[MENU_PART_RATIO_LABEL]->position->y =
-        ((s32) (numerator * 0x90) / denominator);
+        numerator * 0x90 / denominator;
 }
 
 /* Positions eight menu row objects using a shared scaled vertical offset and 16-pixel spacing. */
@@ -960,34 +960,33 @@ void mark_menu_object_ready(ObjectNodeHeader *node) {
 }
 
 /* Writes four 12-byte packets from two templates and the supplied coordinates, including offset copies. */
-ColorCommand *build_menu_draw_packets(ColorCommand *packet, void *coords) {
+ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
     u32 packet_type;
-    u8 *coord_bytes = coords;
 
     packet->color = menu_line_dark_color;
     packet->code = 0x48;
-    packet->x = coord_bytes[0];
-    packet->y = coord_bytes[2];
-    packet->width = coord_bytes[4];
-    packet->height = coord_bytes[6];
+    packet->x = bounds->x;
+    packet->y = bounds->y;
+    packet->width = bounds->w;
+    packet->height = bounds->h;
 
     packet++;
 
     packet->color = menu_line_dark_color;
     packet->code = 0x48;
-    packet->x = coord_bytes[0];
-    packet->y = coord_bytes[2];
-    packet->width = coord_bytes[4] + 1;
-    packet->height = coord_bytes[6] + 1;
+    packet->x = bounds->x;
+    packet->y = bounds->y;
+    packet->width = bounds->w + 1;
+    packet->height = bounds->h + 1;
 
     packet++;
 
     packet->color = menu_line_light_color;
     packet->code = 0x48;
-    packet->x = coord_bytes[0];
-    packet->y = coord_bytes[2];
-    packet->width = coord_bytes[4];
-    packet->height = coord_bytes[6];
+    packet->x = bounds->x;
+    packet->y = bounds->y;
+    packet->width = bounds->w;
+    packet->height = bounds->h;
     packet_type = 3;
     packet->flags = packet_type;
 
@@ -995,10 +994,10 @@ ColorCommand *build_menu_draw_packets(ColorCommand *packet, void *coords) {
 
     packet->color = menu_line_light_color;
     packet->code = 0x48;
-    packet->x = coord_bytes[0];
-    packet->y = coord_bytes[2];
-    packet->width = coord_bytes[4] + 1;
-    packet->height = coord_bytes[6] + 1;
+    packet->x = bounds->x;
+    packet->y = bounds->y;
+    packet->width = bounds->w + 1;
+    packet->height = bounds->h + 1;
     packet->flags = packet_type;
     return packet;
 }

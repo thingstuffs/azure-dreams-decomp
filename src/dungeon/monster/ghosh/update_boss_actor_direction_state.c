@@ -47,7 +47,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
         return;
     }
 
-    apply_monster_koyaw_data(base->flags1C, &sprite->color.c.r);
+    apply_monster_koyaw_data(base->flags1C, &sprite->color);
     if ((base->flags1C & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
@@ -59,7 +59,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
 
     old_angle = actor->facing;
     new_angle = base->facing;
-    new_angle_bits = ((u16)base->facing);
+    new_angle_bits = base->facing;
     if (old_angle != new_angle) {
         u8 *facing_frames;
 

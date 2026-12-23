@@ -7,8 +7,8 @@
 typedef struct {
     u16 x;
     u16 y;
-    u16 w;
-    u16 h;
+    s16 w;
+    s16 h;
 } Rect16;
 
 typedef struct {

@@ -43,12 +43,12 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
             if (offset == 0) {
                 break;
             }
-            copy_count = (s32)(offset & 0xF);
+            copy_count = offset & 0xF;
             src += 2;
             if (copy_count != 0) {
                 copy_count += 2;
             } else {
-                copy_count = (s32)(*src) + 1;
+                copy_count = *src + 1;
                 src++;
             }
             offset = offset >> 4;
@@ -60,9 +60,9 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
                 flags = *src;
                 src++;
                 bits_left = 8;
-                copy_count = (s32)((flags & 1) << 1);
+                copy_count = (flags & 1) << 1;
             } else {
-                copy_count = (s32)((flags & 1) << 1);
+                copy_count = (flags & 1) << 1;
             }
             bits_left--;
             flags = flags >> 1;
@@ -72,7 +72,7 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
                 bits_left = 8;
             }
             copy_count += 2;
-            copy_count = copy_count + (s32)(flags & 1);
+            copy_count += flags & 1;
             flags = flags >> 1;
             offset = *src;
             src++;

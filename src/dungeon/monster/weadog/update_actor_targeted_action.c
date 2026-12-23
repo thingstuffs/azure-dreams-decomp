@@ -9,7 +9,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/cd.h"
@@ -92,7 +91,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         if (*action_data != 0) {
 
             direction = body->action_state_flags;
-            direction &= 0xFF7F;
+            direction &= ~ACTION_SPELL_RELEASED;
             body->action_state_flags = direction;
             direction = use_player_target;
             if (direction != 0) {
@@ -163,7 +162,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         if (sprite_flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase++;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             return;
         }
 
@@ -176,12 +175,12 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             body->action_phase++;
         }
         if (body->action_timer == 2) {
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         if (body->action_timer < 0xA) {
             return;
@@ -196,7 +195,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
             particle_origin = NODE_HEADER(body);
             particle_zero = 0;
             particle_color = 0xC0C0C0;
-            offset_z = (s16)((offset_z & 0x3F) - 0x20);
+            offset_z = (offset_z & 0x3F) - 0x20;
             create_random_color_offset_effect(
                 particle_origin,
                 particle_zero,
@@ -220,7 +219,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_timer = 0;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

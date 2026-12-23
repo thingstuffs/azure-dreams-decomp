@@ -61,7 +61,7 @@ char *format_fullwidth_decimal(u32 value, char *out);
 /* setup_town_scene.c */
 void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
-extern u32 D_800D1E7C[2];
+extern u32 town_map_shared_second_resource[2];
 
 /* First pointer of the town item list. */
 extern struct DungeonItemEntry *town_item_list;

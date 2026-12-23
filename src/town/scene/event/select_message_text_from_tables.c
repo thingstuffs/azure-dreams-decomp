@@ -15,7 +15,7 @@ char *select_message_text_from_tables(struct TownObjectSet *set, s32 index, s32 
 
     switch (event_id - 12) {
     case 7:
-        /* BYTES: The loop that runs once matches the original; a plain call does not. */
+        /* BYTES: without the loop that runs once, set and event_id are copied to other registers at the entry. */
         do {
             result_addr = select_address_based_input(set, index);
         } while (0);

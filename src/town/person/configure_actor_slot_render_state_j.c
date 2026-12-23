@@ -6,12 +6,12 @@
 #include "town/person/object_slots.h"
 
 /*
- * Configures scene slot 64 with the shared tables, stores 0x280 in render halfword 9, and
- * clears flag 0x100 in halfword 10.
+ * Registers the object in scene slot 64 with shared tables, sets the sprite palette to 0x280 and
+ * clears SPRITE_OWN_CLUT.
  */
 void configure_actor_slot_64_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x40, town_slot_50_shared_state_handlers, town_slot_50_shared_indexed_handlers, town_slot_50_shared_animation_tables,
                   town_slot_50_shared_descriptor);
     sprite->clut = 0x280;
-    sprite->flags &= ~0x100;
+    sprite->flags &= ~SPRITE_OWN_CLUT;
 }

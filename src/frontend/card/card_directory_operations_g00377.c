@@ -79,7 +79,7 @@ s32 card_boot_has_directory_name_prefix(s32 count, const char *text)
             do {
                 u8 character;
 
-                character = (u8)text[char_index];
+                character = text[char_index];
                 if (character == 0) {
                     break;
                 }

@@ -11,41 +11,25 @@
 /* Process active records matching both key bytes and combine their masks. */
 /* MIDI callers also pass a release velocity; this driver ignores it. */
 void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity) {
-    SoundVoiceRecord *record;
-    s32 *mask_entry;
-    s32 record_mask;
     s32 record_index;
-    s32 second_byte;
     s32 combined_mask;
-    s32 first_byte;
+    SoundVoiceRecord *record;
 
-    record_index = 0;
     combined_mask = 0;
-    if (audio_voice_count > 0) {
-        first_byte = first_key & 0xFF;
-        second_byte = second_key & 0xFF;
-        mask_entry = audio_voice_masks;
-        do {
-            record = &audio_voice_records[record_index];
-            if ((first_byte == record->channel) &&
-                (second_byte == record->note)) {
-                if (record->sustain_hold == 0) {
-                    sound_apply_indexed_voice_envelope(record_index, record);
-                    record_mask = *mask_entry;
-                    combined_mask |= record_mask;
-                    SpuSetKey(0, record_mask);
-                    record->active = 0;
-                } else {
-                    record->velocity_flags |= 0x80;
-                }
+    for (record_index = 0; record_index < audio_voice_count; record_index++) {
+        record = &audio_voice_records[record_index];
+        if ((first_key & 0xFF) == record->channel && (second_key & 0xFF) == record->note) {
+            if (record->sustain_hold == 0) {
+                sound_apply_indexed_voice_envelope(record_index, record);
+                combined_mask |= audio_voice_masks[record_index];
+                SpuSetKey(0, audio_voice_masks[record_index]);
+                record->active = 0;
+            } else {
+                record->velocity_flags |= 0x80;
             }
-            mask_entry++;
-        } while (++record_index < audio_voice_count);
+        }
     }
     if (combined_mask != 0) {
-        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
-        do {
-            SpuSetKey(0, combined_mask);
-        } while (0);
+        SpuSetKey(0, combined_mask);
     }
 }

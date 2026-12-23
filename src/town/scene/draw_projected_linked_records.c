@@ -33,14 +33,14 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
     u32 buffer_limit_2;
 
     record = first_record;
-    render_root = &D_8012F130.draw_buffer;
+    render_root = &devkit_game_work.draw_buffer;
     screen_coords = POINT_LIST_SCRATCH->screen_xy;
     depths = POINT_LIST_SCRATCH->depths;
     transform_scratch = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
         func_8006BFA0(record->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = 0;
-        primitive = (TownGradientLinePacket *)(unsigned long)(u32)(*render_root)->packet_cursor;
+        primitive = (TownGradientLinePacket *)(unsigned long)(*render_root)->packet_cursor;
         primitive_base = *render_root;
         if (primitive != 0) {
             primitive_end = (unsigned long)(primitive + 1);
@@ -55,7 +55,7 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
         if (draw_mode != 0) {
             mode_end = (u8 *)draw_mode + 0xC;
             buffer_limit = 0x108D4;
-            mode_cursor = mode_end & (0 - ((u32)(depth1_shifted + buffer_limit) >= mode_end));
+            mode_cursor = mode_end & (0 - (depth1_shifted + buffer_limit >= mode_end));
         }
         (*render_root)->packet_cursor = mode_cursor;
         /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
@@ -75,9 +75,9 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
             depth1_shifted = depth1_raw << 0x10;
         } while (0);
         depth1 = (s32)depth1_shifted >> 0x10;
-        depth0_shifted = (u32)((s32)depth0_shifted >> 0x13);
+        depth0_shifted = (s32)depth0_shifted >> 0x13;
         if (depth0 >= depth1) {
-            depth0_shifted = (u32)((s32)depth1_shifted >> 0x13);
+            depth0_shifted = (s32)depth1_shifted >> 0x13;
         }
         ot_slot = (s32)(depth0_shifted << 0x10) >> 0xE;
         addPrim((u8 *)*render_root + 0xB0 + ot_slot, primitive);

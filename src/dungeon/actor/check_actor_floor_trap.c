@@ -5,7 +5,6 @@
 #include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 
 
@@ -47,7 +46,7 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
         }
 
         dungeon_state = &g_dungeon_status;
-        if (dungeon_state->flags & 0x1000) {
+        if (dungeon_state->flags & TURN_ACTORS_MOVE) {
             adjustment = target->movement_queue_state;
             if (adjustment > 0) {
                 cost = adjustment - (u16)target->action_param;

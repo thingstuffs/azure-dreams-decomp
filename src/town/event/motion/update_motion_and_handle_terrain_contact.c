@@ -44,7 +44,7 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
         update_actor_surface_motion == object->state_callback) {
         s32 tile_type;
 
-        tile_type = check_masked_value_in_current_range((u16)read_map_cell_at_world_position(
+        tile_type = check_masked_value_in_current_range(read_map_cell_at_world_position(
             motion->x.w.i, motion->y.w.i));
         if (tile_type != 0) {
             s16 *thresholds = terrain_height_limits;

@@ -9,6 +9,7 @@
 
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/actor/position.h"
 
 
 
@@ -37,7 +38,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
         if (object == NULL) {
             break;
         }
-        object->update_callback = D_800260DC;
+        object->update_callback = update_position_history_and_shading;
         register_node(object, linked_object_draw_address);
         position = object->position;
         pos_x = source_pos->x.w.i;
@@ -52,10 +53,10 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
         sprite = object->sprite;
         sprite_flags = sprite->flags;
         sprite->source = ((s16)sprite_id * 0xC) + &linked_graphic_sprite_entries;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->tpage_abr = 0x60;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         new_flags = sprite_flags;
-        new_flags |= 0xC;
+        new_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->flags = new_flags;
         effect_state = NODE_BODY(object);
         effect_state->trail.owner = owner;

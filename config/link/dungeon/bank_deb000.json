@@ -74,7 +74,8 @@
       "vma": "0x8015F850",
       "size": 456,
       "bindings": {
-        "0x800D36D0": "0x800D36D0"
+        "0x800D36D0": "0x800D36D0",
+        "0x80171320": "0x8015FA18"
       },
       "evidence": "; LL3a preserves prior rule-3 binding"
     },

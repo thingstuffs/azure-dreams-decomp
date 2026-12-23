@@ -90,8 +90,9 @@ Text is read with the `#ifdef NON_MATCHING` / `#if 0` arms blanked, the arms no 
 import argparse, bisect, json, re, struct, sys, time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# tools/ before tools/gate/: levels.py needs this directory's source_layout, which extends the gate's.
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gate"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, LEDGER, rows, raw_path
 from source_layout import row_path as layout_row_path
 from pin_census import arm_labels, HAS_PP_RE, asm_blocker

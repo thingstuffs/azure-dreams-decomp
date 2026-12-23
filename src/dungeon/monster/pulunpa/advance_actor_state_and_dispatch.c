@@ -59,7 +59,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 sprite->frameTable = pulunpa_default_active_frames;
             }
         } else {
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
@@ -68,7 +68,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 return;
             }
 
-            if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
 
@@ -87,7 +87,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 return;
             }
 
-            if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 ObjectNodeHeader *previous_node;
                 ActorRecord *previous_actor;
                 ActorRecord *owner;
@@ -96,7 +96,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
 
                 previous_node = owner->previous_actor_header;
                 previous_actor = NODE_BODY(previous_node);
-                if ((s16)check_entity_relation(
+                if (check_entity_relation(
                         actor, previous_actor) != 0) {
                     return;
                 }

@@ -20,7 +20,7 @@ void set_flagged_record_values(AnimationFrameEntry *records, SpritePartCallback 
     for (i = 0; records[i].value != 0; i++) {
         entryIndex = 0;
         do {
-            /* BYTES: the callback flag is tested in the whole first word. */
+            /* BYTES: the callback flag is tested in the whole first word; tested as the member it is loaded as a byte. */
             if (*(u32 *)&records[i].source[entryIndex].flags & 0x20) {
                 records[i].source[entryIndex].data.callback = callback;
             }
@@ -32,7 +32,7 @@ void set_flagged_record_values(AnimationFrameEntry *records, SpritePartCallback 
 
 /* Resolve the low-byte index, apply its value, and clear the pending state. */
 void apply_pending_indexed_value(s32 index, SpritePartCallback callback) {
-    s32 *pending_state;
+    SpritePartCommand **pending_state;
     set_flagged_record_values(get_town_record_by_index(index & 0xFF), callback);
     pending_state = pending_record_value;
     *pending_state = 0;

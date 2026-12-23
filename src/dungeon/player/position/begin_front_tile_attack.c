@@ -14,31 +14,34 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/action_log_codes.h"
+#include "shared/direction.h"
 typedef struct Ent Ent;
 
 typedef long long s64;
 
-void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 /* Selects a target in the facing direction and initializes the entity action state. */
-s32 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
     ActorRecord *target;
 
-    direction = ((u16) actor->facing >> 9) & 7;
+    direction = FACING_DIRECTION(actor->facing);
     if (check_diagonal_side_height(direction, sprite->tile_x, sprite->tile_y,
-        actor->ground_height - 0x20) != 0) {
+        actor->ground_height - HEIGHT_STEP) != 0) {
         target = find_eligible_actor_at_tile_and_height(actor, (sprite->tile_x
             + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y
-            + (u16)dir_step_y[direction]) & 0xFFFF, (s16) actor->ground_height);
+            + (u16)dir_step_y[direction]) & 0xFFFF, actor->ground_height);
         actor->target = target;
-        if (!(GAME_STATE->log.head.flags & 1) && (target != 0)
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != 0)
             && (target->flags14 & ACTOR_PARTY_MEMBER)
             && (GAME_STATE->options.toggle_flags & 1) && !(actor->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             actor->target = NULL;
             return 0;
         }
-        prepare_directional_attack(actor, sprite, (s16) actor->facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     } else {
         actor->target = NULL;
     }
@@ -48,11 +51,11 @@ s32 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
     g_dungeon_status.active_actor = actor;
     player->actor.action_data.halves.high = 0;
     player->actor.action_state_flags = (player->actor.action_state_flags | 0x2000) & 0xEFFF;
-    g_dungeon_status.flags |= 0x400;
+    g_dungeon_status.flags |= TURN_PLAYER_ATTACK;
     process_unflagged_linked_entries_alt(actor->next_actor_header);
-    append_packed_action_record(actor, 0x18, 0, 0);
+    append_packed_action_record(actor, LOG_ACTION_ATTACK, 0, 0);
     if (check_action_available_without_nearby_actor() != 0) {
-        g_dungeon_status.flags |= 0x80;
+        g_dungeon_status.flags |= TURN_FAST;
     }
     player->actor.action_timer = 6;
     player->special_attack = 0;

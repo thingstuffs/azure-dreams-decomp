@@ -10,6 +10,8 @@
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 /*
  * Tests the entry halfword against the direction selector: below two for 0, equal to two for 1, or
@@ -39,7 +41,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
     s16 count;
     s16 entry_count;
     s16 mod;
-    u8 type;
+    s8 type;
     s32 b72, b73;
     s32 match;
     u8 bitmap[8];
@@ -70,10 +72,10 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 s0 = generate_random_value();
                 if (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, entry_count > 0) {
                     do {
-                        mod = s0 % dungeon_rooms[(s8)type].entry_count;
+                        mod = s0 % dungeon_rooms[type].entry_count;
                         s0 = mod;
                         if (s1[mod].x != 0) {
-                            if (sprite->movement_index != (s16)mod) {
+                            if (sprite->movement_index != mod) {
                                 match = direction_matches(&s1[mod], actor->unk_67);
                                 if (match) {
                                     goto L_BCB8;
@@ -96,10 +98,10 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 if (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, entry_count > 0) {
                     i = 0;
                     do {
-                        mod = s0 % dungeon_rooms[(s8)type].entry_count;
+                        mod = s0 % dungeon_rooms[type].entry_count;
                         s0 = mod;
                         if (s1[mod].x != 0) {
-                            if (sprite->movement_index != (s16)mod) {
+                            if (sprite->movement_index != mod) {
                                 match = direction_matches(&s1[mod], actor->unk_67);
                                 if (match) {
                                     goto L_BCB8;
@@ -136,7 +138,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             }
             if (bitmap[n] == 0) {
                 if (sample_terrain_surface_height(direction_x_offsets[n] + tile_origin(sprite->tile_x),
-                    direction_y_offsets[n] + tile_origin(sprite->tile_y), (u16)actor->ground_height - 0x20) < 0x200) {
+                    direction_y_offsets[n] + tile_origin(sprite->tile_y), actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
                     actor->facing = d << 9;
                     return 0;
                 }
@@ -154,10 +156,10 @@ L_BCB8:
         s32 dir;
 
         sprite->movement_index = 0xFF;
-        dir = ((actor->facing - actor_turn_angle_offsets[1]) >> 9) & 7;
+        dir = FACING_DIRECTION(actor->facing - actor_turn_angle_offsets[1]);
         if (sample_terrain_surface_height(direction_x_offsets[dir] + tile_origin(sprite->tile_x),
             direction_y_offsets[dir] + tile_origin(sprite->tile_y),
-                (u16)actor->ground_height - 0x20) < 0x200) {
+                actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
             actor->facing = dir << 9;
         }
     }

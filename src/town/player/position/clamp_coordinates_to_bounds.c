@@ -18,8 +18,8 @@ s32 clamp_coordinates_to_bounds(s32 *x_ptr, s32 *y_ptr)
         *x_ptr = x_bound;
         clamp_flags = 0x10;
     } else {
-        if (((s32)(player_motion_bounds[1])) < x) {
-            *x_ptr = ((s32)(player_motion_bounds[1]));
+        if (player_motion_bounds[1] < x) {
+            *x_ptr = player_motion_bounds[1];
             clamp_flags = 1;
         }
     }

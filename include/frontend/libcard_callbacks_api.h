@@ -5,6 +5,6 @@
 
 struct CardDisplayNode;
 struct CardSlotMenuState;
-s16 card_boot_render_panel_hierarchy(void *body, s32 unused_arg, struct CardDisplayNode *node);
+s32 card_boot_render_panel_hierarchy(void *body, s32 unused_arg, struct CardDisplayNode *node);
 
 #endif

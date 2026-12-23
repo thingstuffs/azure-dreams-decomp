@@ -14,7 +14,7 @@
 
 
 /* Spawn an effect with randomized position and velocity based on the source direction. */
-void spawn_brief_directional_particle(GlacierPushEffectBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite)
+void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;
@@ -30,7 +30,7 @@ void spawn_brief_directional_particle(GlacierPushEffectBody *push, ObjectPositio
         register_node(effect, project_sprite_chain);
 
         sprite = effect->sprite;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->angle_z = (rand() & 7) << 9;
         sprite->depth_bias = 0;
@@ -54,8 +54,8 @@ void spawn_brief_directional_particle(GlacierPushEffectBody *push, ObjectPositio
         motion->velocity_z = (motion->velocity_z + velocity_bias) + ((rand() & 0x3FFF) << 6);
 
         sprite = effect->sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_OWN_CLUT;
         sprite->clut = 0x7DCE;
         select_record_entry_and_value(sprite, fading_sprite_entries, 0);

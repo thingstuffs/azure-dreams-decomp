@@ -40,7 +40,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             u8 *direction_anims;
 
             world_state = &g_dungeon_status;
-            if (world_state->flags & 0x1000) {
+            if (world_state->flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
@@ -51,7 +51,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             }
 
             if (actor->mp == 0) {
-                if (world_state->flags & 0x2008) {
+                if (world_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, position, sprite, actor);
@@ -200,7 +200,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
 

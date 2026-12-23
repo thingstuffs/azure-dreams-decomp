@@ -40,20 +40,12 @@ void animate_selection_rows(CachedSelectionPanel *panel)
     previous_row = panel->previous_row;
     cursor_offset = (panel->selected_row - previous_row) * (panel->progress << 4) / panel->duration + 10;
     panel->parts[1]->position->y = previous_row * 16 + cursor_offset;
-    index = 0;
-    do {
-        /* BYTES: shade slot row_highlight[index] as byte address + row + member offset 0x28; indexing the member grows the function by a word. */
-        u8 *level = (u8 *)panel + index + 0x28;
-        s32 highlight = panel->row_highlight[index];
-        s32 next;
+    for (index = 0; index < 2; index++) {
+        s32 level = panel->row_highlight[index];
 
-        if (index == panel->selected_row) {
-            next = highlight + (6 - highlight) / (panel->duration - panel->progress + 1);
-        } else {
-            next = fade_cached_menu_highlight(highlight);
-        }
-        *level = next;
-
+        panel->row_highlight[index] = index == panel->selected_row
+            ? level + (6 - level) / (panel->duration - panel->progress + 1)
+            : fade_cached_menu_highlight(level);
         slide_offset = (panel->row_highlight[index] * 8) / 6;
         panel->parts[index + 2]->position->x = slide_offset + 65;
         panel->parts[index + 8]->position->x = slide_offset + 143;
@@ -62,8 +54,7 @@ void animate_selection_rows(CachedSelectionPanel *panel)
         panel->parts[index + 2]->position->color.c.r = panel->row_highlight[index] * 4 + 0x68;
         panel->parts[index + 2]->position->color.c.g = panel->row_highlight[index] * 4 + 0x68;
         panel->parts[index + 2]->position->color.c.b = panel->row_highlight[index] * 32 / 6 + 0x60;
-        index++;
-    } while (index < 2);
+    }
     if (panel->progress < panel->duration) {
         panel->progress++;
     }

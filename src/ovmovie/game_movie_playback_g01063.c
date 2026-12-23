@@ -2,6 +2,7 @@
 #include "engine/cd.h"
 #include "engine/audio/data.h"
 /* Plays the selected movie and restores the display. */
+#include "engine/cd_commands.h"
 #include "ovmovie/game_movie_playback_g01063.h"
 
 /* Plays the selected movie and resets both frame buffers afterward. */
@@ -10,9 +11,7 @@ void play_selected_movie_and_restore_display(void) {
     GpuContext *next_buffer;
     GpuContext *next_buffer_2;
     GpuContext *frame_buffers;
-    s32 movie_flag;
-    u8 *resident_globals_hi = (u8 *) 0x80080000;
-    u8 *movie_globals_hi;
+    GameWork *work = &g_game_work;
 
     runtime_dispatch_state.status_flags &= ~1;
     if (scene_music_hold == 0) {
@@ -22,55 +21,53 @@ void play_selected_movie_and_restore_display(void) {
 
     set_cd_ext_reverb_or_mix(0, 0, 1);
     movie_volume = 0x7F;
-    set_spu_cd_or_ext_volume(0, (s16)movie_volume, (s16)movie_volume);
+    set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
 
-    movie_flag = (u32)movie_frame_control >> 31;
-    movie_globals_hi = (u8 *) 0x80180000;
-    *(s32 *) (movie_globals_hi - 0x7E1C) = movie_flag;
-    clear_movie_display_area(movie_flag);
+    D_801781E4 = (u32)movie_frame_control >> 31;
+    clear_movie_display_area(D_801781E4);
     SetDispMask(0);
 
     frame_buffers = upper_draw_context;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 1;
-    clear_movie_display_area(*(s32 *) (movie_globals_hi - 0x7E1C));
+    clear_movie_display_area(D_801781E4);
 
     movie_rgb24_mode = 1;
     set_movie_strip_offsets(0, ((movie_frame_control & 0x40000000) == 0) * 0x10);
-    play_movie_frames_with_skip_fade(0, movie_frame_control & 0x3FFFFFFF, movie_start_sector, *(s32 *) (movie_globals_hi - 0x7E1C));
+    play_movie_frames_with_skip_fade(0, movie_frame_control & 0x3FFFFFFF, movie_start_sector, D_801781E4);
     SetDispMask(0);
 
-    context = *(GpuContext **) (resident_globals_hi + 0x3160);
+    context = work->draw_buffer;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
     func_800678E0(&context->disp);
     DrawSync(0);
     VSync(2);
     func_80060DE8(0);
-    Control_CD(9, 0, 0);
+    Control_CD(CdlPause, 0, 0);
     drain_cd_command_queue();
     register_mode_one_callback(0);
     func_80061208(0);
     DrawSync(0);
-    clear_movie_display_area(*(s32 *) (movie_globals_hi - 0x7E1C));
+    clear_movie_display_area(D_801781E4);
 
     next_buffer = frame_buffers;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
-    if (*(GpuContext **) (resident_globals_hi + 0x3160) == frame_buffers) {
+    if (work->draw_buffer == frame_buffers) {
         next_buffer = frame_buffers + 1;
     }
-    *(GpuContext **) (resident_globals_hi + 0x3160) = next_buffer;
+    work->draw_buffer = next_buffer;
     func_8006751C(next_buffer->orderTag, 0x218);
-    func_80067688(*(void **) (resident_globals_hi + 0x3160));
+    func_80067688(work->draw_buffer);
     VSync(0);
 
     next_buffer_2 = frame_buffers;
-    if (*(GpuContext **) (resident_globals_hi + 0x3160) == frame_buffers) {
+    if (work->draw_buffer == frame_buffers) {
         next_buffer_2 = frame_buffers + 1;
     }
-    *(GpuContext **) (resident_globals_hi + 0x3160) = next_buffer_2;
+    work->draw_buffer = next_buffer_2;
     func_8006751C(next_buffer_2->orderTag, 0x218);
-    func_80067688(*(void **) (resident_globals_hi + 0x3160));
+    func_80067688(work->draw_buffer);
     VSync(0);
-    clear_movie_display_area(*(s32 *) (movie_globals_hi - 0x7E1C));
+    clear_movie_display_area(D_801781E4);
 }
 
 /* Clears a 480-pixel-wide movie display area to black, using a height of 480 or 448. */
@@ -95,8 +92,8 @@ void clear_movie_display_area(s32 useFullHeight) {
 
 /* Stores two signed values in the movie state globals. */
 void set_movie_strip_offsets(s16 value_d8, s16 value_dc) {
-    movie_strip_x_offset = (s32) value_d8;
-    movie_strip_y_offset = (s32) value_dc;
+    movie_strip_x_offset = value_d8;
+    movie_strip_y_offset = value_dc;
 }
 
 /* Reset movie state and apply the requested playback settings. */
@@ -269,7 +266,7 @@ void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
 
 /* Start operation 0x15 and wait for the 0x1C0 completion check. */
 void start_movie_cd_stream_and_wait_ready(MovieState *movie) {
-    Control_CD(0x15, func_80061350(&movie->cd_position), 0);
+    Control_CD(CdlSeekL, func_80061350(&movie->cd_position), 0);
     drain_cd_command_queue();
     do {
 
@@ -293,14 +290,14 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
     DISPENV display;
     DRAWENV draw;
     s32 fade_started = 0;
-    s32 fade_step = 1;
+    s16 fade_step = 1;
     s32 frames = 0;
     s32 previous_buttons;
     GpuContext **screen_slot = &g_game_work.draw_buffer;
 
     movie_stop_frame = frame_limit - 8;
     movie_frame_number = 0;
-    active_movie = (MovieState *)movie_work_buffer;
+    active_movie = movie_work_buffer;
     func_8006124C(stream,movie_work_buffer);
     if (mode) initialize_movie_frame_buffers(&active_movie->buffers,0,0,0,240);
     else initialize_movie_frame_buffers(&active_movie->buffers,0,0,0,224);
@@ -373,9 +370,9 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
                 }
                 if (!fade_started) continue;
             }
-            movie_volume -= (s16)fade_step;
+            movie_volume -= fade_step;
             if (movie_volume < 0) movie_volume = 0;
-            set_spu_cd_or_ext_volume(0,(s16)movie_volume,(s16)movie_volume);
+            set_spu_cd_or_ext_volume(0,movie_volume,movie_volume);
             if (!movie_volume) {
                 set_cd_ext_reverb_or_mix(0,0,0);
                 break;

@@ -3,7 +3,6 @@
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 
 #include "dungeon/actor/motion.h"
 
@@ -35,15 +34,15 @@ void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, S
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        sprite->frameTable = D_801762C8;
-        select_sprite_entry(sprite, D_801762C8[VIEW_DIRECTION(actor->facing)],
+        sprite->frameTable = pulunpa_move_direction_frames;
+        select_sprite_entry(sprite, pulunpa_move_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     } else if (state_table == pulunpa_frame_set_3) {
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        sprite->frameTable = D_80176328;
-        select_sprite_entry(sprite, D_80176328[VIEW_DIRECTION(actor->facing)],
+        sprite->frameTable = pulunpa_alternate_move_direction_frames;
+        select_sprite_entry(sprite, pulunpa_alternate_move_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     } else {
         return;

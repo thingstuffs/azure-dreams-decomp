@@ -19,14 +19,14 @@
       "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
       "declaration": "include/dungeon/effect/mesh.h"
     },
-    "D_80080B00": {
-      "symbol": "D_80080B00",
+    "D_80080B04": {
+      "symbol": "D_80080B04",
       "kind": "runtime_data",
-      "vma": 2148010752,
-      "view_bytes": 4,
+      "vma": 2148010756,
+      "view_bytes": 10,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
-      "declaration": "include/dungeon/effect/mesh.h"
+      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
     },
     "D_80081508": {
       "symbol": "D_80081508",

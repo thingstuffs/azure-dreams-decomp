@@ -2,6 +2,7 @@
 
     python3 -m unittest tools/typing/test_sig_solver.py
 """
+import importlib.util
 import json
 from pathlib import Path
 import struct
@@ -85,6 +86,7 @@ def code(*words):
     return b''.join(struct.pack('<I', w) for w in words)
 
 
+@unittest.skipUnless(importlib.util.find_spec('capstone'), 'the capstone module is not installed')
 class AbiFunctionTests(unittest.TestCase):
     def test_arity_from_argument_reads_before_write(self):
         f = A.analyze(code(addu('v0', 'a0', 'a1'), move('a2', 'zero'), addu('v0', 'v0', 'a2'), jr('ra'), NOP))
@@ -180,6 +182,7 @@ class ObjectDifferenceTests(unittest.TestCase):
         d = elf(code(jal(), NOP), [('f', 0, 8, 1), ('h', 0, 0, 1)], relocs=[(0, 4, 3)])
         self.assertEqual(A.object_difference(c, d)['kind'], 'relocation')
 
+    @unittest.skipUnless(importlib.util.find_spec('capstone'), 'the capstone module is not installed')
     def test_object_facts_reads_functions_and_calls(self):
         o = elf(code(jal(), NOP, jr('ra'), NOP), [('f', 0, 16, 1), ('g', 0, 0, 1)], relocs=[(0, 4, 3)])
         facts = A.object_facts(o)

@@ -20,13 +20,14 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/spell_effect_cache_data.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
 
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
 void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags)
 {
     u8 *frame_table;
-    s32 extra_flags;
+    s16 extra_flags;
     s32 mode;
     s32 entity_kind;
     ActorRecord *entity_data;
@@ -36,7 +37,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     mode = init_flags & 3;
 
     if (mode == 2) {
-        if ((s16)extra_flags == 0) {
+        if (extra_flags == 0) {
             sprite->animation_resource = load_and_publish_texture_resource_pair(entity_data->species);
         } else {
             sprite->animation_resource = loaded_entity_sprite_resource;
@@ -59,9 +60,9 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
 
     entity_data->ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      (u16)position->z.w.i - 0x20);
+                      position->z.w.i - 0x20);
 
-    sprite->scale_x = sprite->scale_y = 0x1000;
+    sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = 0x2C808080;
     sprite->flags |= SPRITE_OFFSCREEN;
 
@@ -78,7 +79,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
 
     cycle_map_cell_flags(sprite->tile_x,
                   sprite->tile_y,
-                  (entity_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                  (entity_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
     entity_data->movement_queue_state = 0;
     entity_data->flags1C |= ACTOR_REFRESH_GROUND;

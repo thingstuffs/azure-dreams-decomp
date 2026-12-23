@@ -21,6 +21,7 @@ typedef struct {
 
 extern PlayerRecord *primary_actor_record;
 extern Text5 stat_gauge_text_prefix;
+extern u8 stat_gauge_full_unit_marker[];
 extern u8 stat_gauge_half_unit_marker[];
 extern u8 stat_gauge_text_suffix[];
 
@@ -34,8 +35,8 @@ extern char attack_defense_value_separator[];
 
 /* Unified declarations, checked against definitions and every merged caller. */
 extern char *strcat(char *dst, const char *src);
-extern char *func_8004E5A0(s32 value, u16 width, char *dst);
-extern char *func_8004E634(u32 value, char *dst);
+extern char *format_int_space_padded(s32 value, u16 width, char *dst);
+extern char *uint_to_dec_str(u32 value, char *dst);
 extern u8 stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);

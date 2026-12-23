@@ -2,13 +2,14 @@
 #include "town/minigame.h"
 #include "common.h"
 #include "engine/object.h"
+#include "engine/cd_commands.h"
 #include "town/map/door.h"
 /* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 
 
 /* Initialize minigame_module_read_descriptor with selector 6 and run the follow-up setup. */
 void load_minigame_module(void) {
-    Control_CD(6, &minigame_module_read_descriptor, 0);
+    Control_CD(CdlReadN, &minigame_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
@@ -41,7 +42,7 @@ void start_gym_func(void) {
 
 /* Pass the keima resource to handler 6 and finalize the operation. */
 void load_race_track_resource(void) {
-    Control_CD(6, &race_track_module_read_descriptor, 0);
+    Control_CD(CdlReadN, &race_track_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
@@ -61,7 +62,7 @@ void start_keima2_func(void) {
 
 /* Pass the town resource to handler 6 and finalize the operation. */
 void load_town_resource(void) {
-    Control_CD(6, &casino_module_read_descriptor, 0);
+    Control_CD(CdlReadN, &casino_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 

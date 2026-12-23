@@ -13,7 +13,7 @@ void init_menu_object(CardDevDialogDisplay *dialog, struct ObjectPosition *unuse
     card_boot_build_four_layout_command_groups(dialog->command_buffer, dialog);
     card_boot_position_four_display_items(dialog);
     table_offset = dialog->layout_index * 4;
-    dialog->selection = D_80408ADF[table_offset];
+    dialog->selection = card_dev_dialog_layouts[table_offset + 3];
     resolve_apply(dialog);
     callback = card_boot_handle_menu_actions_and_repeat;
     if (dialog->mode == 2) {

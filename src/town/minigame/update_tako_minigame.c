@@ -17,8 +17,6 @@
 #include "town/data.h"
 #include "shared/pad_state.h"
 
-extern s16 D_800834C8[1];
-
 /* Advances a three-object shuffle sequence and handles its effects and completion. */
 void update_tako_minigame(TakoMinigameState *minigame)
 {
@@ -31,7 +29,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
     s32 object_state;
 
     scene_data = &g_game_work;
-    if (((u32)scene_data->pressed_buttons) & PAD_CROSS) {
+    if (scene_data->pressed_buttons & PAD_CROSS) {
         minigame->counter = 0;
     }
     minigame->counter++;
@@ -66,7 +64,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
         }
 
     case 2:
-        D_800834C8[0] = 0x400;
+        scene_object_payload_alias.facing = 0x400;
         flags = minigame->flags;
 
         if (flags & 1) {
@@ -160,13 +158,13 @@ case 4:
 
 case 5:
     {
-        u16 progress;
+        s16 progress;
 
         tw_sd_sq_ld_call(0x20, 0x200);
         initialize_player_object_data();
         progress = GAME_STATE->tako_best_score;
         GAME_STATE->tako_best_score = progress;
-        if ((s16)progress < minigame->threshold) {
+        if (progress < minigame->threshold) {
             sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
             SD_Call(0x300);
             GAME_STATE->tako_best_score = minigame->threshold;
@@ -177,7 +175,7 @@ case 5:
             clear_resident_bit(0xAE4);
         }
         clear_alternate_texture_regions(2);
-        reference_tile_object.color.unsigned_word = 0x00808080;
+        reference_tile_object.color.word = 0x00808080;
         (NODE_HEADER(minigame))->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;

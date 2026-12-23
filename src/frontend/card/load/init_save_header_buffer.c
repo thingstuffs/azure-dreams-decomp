@@ -5,7 +5,7 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-extern int D_80010208;
+extern int dungeon_save_marker_word;
 
 /* Initialize the destination from templates, apply index data, and set the mode flag. */
 void init_save_header_buffer(CardDevSaveWork *save, int index, int mode)
@@ -17,6 +17,6 @@ void init_save_header_buffer(CardDevSaveWork *save, int index, int mode)
     memcpy(dest_start, card_dev_save_header_template, 0x200);
     memcpy(dest_start->header.title_and_reserved, card_dev_save_title_template, 39);
     func_8003830C(index + 1, index_data);
-    func_8007BF50(dest_start->header.title_and_reserved, index_data);
-    D_80010208 = (mode == 2);
+    strcat_8007BF50(dest_start->header.title_and_reserved, index_data);
+    dungeon_save_marker_word = (mode == 2);
 }

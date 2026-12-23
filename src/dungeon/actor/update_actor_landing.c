@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/item.h"
@@ -15,6 +14,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Update airborne movement toward a map tile and finish the landing transition. */
 void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -30,41 +30,38 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         transform->velocity_z.v = -0x100000;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value = (s32) (body->height_offset.value
-            - body->action_data.height);
+        body->height_offset.value -= body->action_data.height;
         if (frames_left != 0) {
             target_x = sprite->tile_x << 6;
-            current_x = transform->x.w.i - 0x20;
-            velocity_x = (s32) ((target_x - current_x) << 0x10) / frames_left;
-            current_y = transform->y.w.i - 0x20;
+            current_x = transform->x.w.i - TILE_SIZE / 2;
+            velocity_x = ((target_x - current_x) << 0x10) / frames_left;
+            current_y = transform->y.w.i - TILE_SIZE / 2;
             transform->velocity_x.v = velocity_x;
             target_y = sprite->tile_y << 6;
-            transform->velocity_y.v = ((s32) ((target_y - current_y)
-                << 0x10) / body->action_timer);
-            body->action_data.height = (s32) (body->action_data.height
-                + transform->velocity_z.v);
+            transform->velocity_y.v = ((target_y - current_y)
+                << 0x10) / body->action_timer;
+            body->action_data.height += transform->velocity_z.v;
             transform->velocity_z.v += 0x48000;
         }
-        body->height_offset.value = (s32) (body->height_offset.value
-            + body->action_data.height);
+        body->height_offset.value += body->action_data.height;
         if (body->action_timer < 2) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
             set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
             animation_table = actor_action_frames;
@@ -75,7 +72,7 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
     /* fallthrough */
     default:
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
             set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, 4);

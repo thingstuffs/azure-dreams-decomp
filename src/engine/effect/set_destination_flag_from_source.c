@@ -14,7 +14,7 @@ void initialize_shared_sprite_fade_display(void) {
     ObjectPosition *vec = root->position;
 
     dst->scale_x = dst->scale_y = 0x200;
-    dst->color.word = 0x808080;
+    dst->color.word = COLOR_NEUTRAL;
     dst->source = shared_fade_initial_sprite_commands;
     dst->frame_entry = 0;
     dst->frame_index = 0;

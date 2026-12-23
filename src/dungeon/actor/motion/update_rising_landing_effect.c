@@ -102,15 +102,15 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
         particle->position->x.v = position->x.v = owner->position->x.v + (offsets.vx << 16);
         particle->position->y.v = position->y.v = owner->position->y.v + (offsets.vy << 16);
         particle->position->z.v = position->z.v = owner->position->z.v + (offsets.vz << 16);
-        sprite->scale_x = sprite->scale_y = 0x800;
-        sprite->tpage_abr = 0x20;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->frame_entry = rising_sprite_entries;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->source = rising_sprite_entries->source;
         random_value |= 0x8080u;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         particle_data->owner = body;
         particle_data->state = 0;
     }
@@ -150,17 +150,17 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
                 particle_data = NODE_BODY(particle);
                 random_value = rand();
                 position_x = particle->position;
-                position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[(s16)primary_actor_record->facing >> 9], random_value);
+                position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
                 random_value = rand();
                 position_y = particle->position;
-                position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[(s16)primary_actor_record->facing >> 9], random_value);
+                position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
                 sprite_template = 0;
                 color = 0x00600000;
                 sprite_template = countdown_sprite_entries;
                 particle->position->z.w.i = height;
                 sprite->scale_x = 0x1800;
-                sprite->scale_y = 0x2000;
-                sprite->tpage_abr = 0x60;
+                sprite->scale_y = ONE * 2;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->frame_entry = countdown_sprite_entries;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->source = countdown_sprite_entries->source;
@@ -188,17 +188,17 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
                 particle_data = NODE_BODY(particle);
                 random_value = rand();
                 position_x = particle->position;
-                position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[(s16)primary_actor_record->facing >> 9], random_value);
+                position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
                 random_value = rand();
                 position_y = particle->position;
-                position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[(s16)primary_actor_record->facing >> 9], random_value);
+                position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
                 particle->position->z.w.i = height - (rand() & 0x1F);
                 sprite_template = 0;
                 color = 0x00100000;
                 particle->position->velocity_z.v =
                     -0x1A0000 - (rand() << 2);
-                sprite->scale_x = sprite->scale_y = 0x800;
-                sprite->tpage_abr = 0x20;
+                sprite->scale_x = sprite->scale_y = ONE / 2;
+                sprite->tpage_abr = BLEND_ADD;
                 flags = sprite->flags;
                 sprite_template = directional_sprite_entries;
                 sprite->frame_entry = sprite_template;
@@ -224,7 +224,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
     if (!(reference_tile_object.flags & SPRITE_OFFSCREEN) && body->ticks_left >= 0) {
         return;
     }
-    if (((s16)body->child_flags) & 0x8000) {
+    if ((s16)body->child_flags & 0x8000) {
         body->child_flags &= 0x7FFF;
         return;
     }
@@ -238,86 +238,72 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
 }
 
 
-typedef struct Actor {
-    GrowingTargetSpellBody *owner;
-    u8 pad4[0x3C];
-    s16 field40;
-    s16 field42;
-    u8 pad44[4];
-    u16 counter;
-    u8 pad4A[2];
-    u16 state;
-} Actor;
-
 /* Advance the actor animation, move toward the entry position, and spawn trailing particles. */
-void update_homing_trail_particle(Actor *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 remaining;
-    s32 early_frames;
-    u16 frame;
+    s32 amount; /* particles to create, then the distance covered on one axis */
     SVECTOR entry_pos;
     u16 start_pos[3];
 
-    actor->counter++;
-    actor->owner->child_flags |= 0x8000;
+    effect->timer++;
+    effect->owner->child_flags |= 0x8000;
     advance_sprite_animation_and_textures(sprite);
     start_pos[0] = position->x.w.i;
     start_pos[1] = position->y.w.i;
     start_pos[2] = position->z.w.i;
 
-    switch ((s16)actor->state) {
+    switch ((s16)effect->state) {
     default:
         break;
     case 0:
-        if ((s16)actor->counter < 8) {
+        if ((s16)effect->timer < 8) {
             sprite->scale_y += 0x78;
             sprite->scale_x = sprite->scale_y;
         }
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &entry_pos, 0) != 0) {
-            position->x.v += (((entry_pos.vx + view_reference_entity.x.w.i) - (s16)position->x.w.i) << 14);
-            position->y.v += (((entry_pos.vy + view_reference_entity.y.w.i) - (s16)position->y.w.i) << 14);
-            position->z.v += (((entry_pos.vz + view_reference_entity.z.w.i) - (s16)position->z.w.i) << 14);
-            position->z.v -= (rsin(((s16)actor->counter << 11) / 10) << 9);
+            position->x.v += ((entry_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 14;
+            position->y.v += ((entry_pos.vy + view_reference_entity.y.w.i) - position->y.w.i) << 14;
+            position->z.v += ((entry_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 14;
+            position->z.v -= (rsin(((s16)effect->timer << 11) / 10) << 9);
         }
-        if ((s16)actor->counter >= 10) {
+        if ((s16)effect->timer >= 10) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            actor->state++;
+            effect->state++;
         }
         break;
     case 1:
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &entry_pos, 0) != 0) {
-            position->x.v += (((entry_pos.vx + view_reference_entity.x.w.i) - (s16)position->x.w.i) << 15);
-            position->y.v += (((entry_pos.vy + view_reference_entity.y.w.i) - (s16)position->y.w.i) << 15);
-            position->z.v += (((entry_pos.vz + view_reference_entity.z.w.i) - (s16)position->z.w.i) << 15);
+            position->x.v += ((entry_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 15;
+            position->y.v += ((entry_pos.vy + view_reference_entity.y.w.i) - position->y.w.i) << 15;
+            position->z.v += ((entry_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 15;
         }
-        if ((s16)actor->counter >= 0x12) {
+        if ((s16)effect->timer >= 0x12) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             sprite->scale_y += 0x50;
             sprite->scale_x = sprite->scale_y;
         }
-        if ((s16)actor->counter >= 0x1C) {
+        if ((s16)effect->timer >= 0x1C) {
             s32 global_flags;
-            NODE_HEADER(actor)->flags |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             global_flags = object_flag_block.flags;
-            global_flags |= OBJECT_REMOVE_PENDING; actor->state++;
+            global_flags |= OBJECT_REMOVE_PENDING; effect->state++;
             object_flag_block.flags = global_flags;
         }
         break;
     }
 
-    actor->field40 = ((actor->counter & 3) << 5) + 0x80;
-    actor->field42 = (((s16)actor->counter >> 2) << 5) + 0x80;
+    effect->cell_u = ((effect->timer & 3) << 5) + 0x80;
+    effect->cell_v = (((s16)effect->timer >> 2) << 5) + 0x80;
 
-    early_frames = (s16)actor->counter < 8;
-    frame = actor->counter;
-    if (early_frames) {
-        sprite = (SpriteFrameState *)4;
-    } else if ((u32)(frame - 8) < 5U) {
-        sprite = (SpriteFrameState *)0xC;
+    if ((s16)effect->timer < 8) {
+        amount = 4;
+    } else if (effect->timer >= 8 && effect->timer <= 12) {
+        amount = 0xC;
     } else {
-        sprite = (SpriteFrameState *)3;
+        amount = 3;
     }
 
-    remaining = (s32)sprite;
+    remaining = amount;
     if (remaining >= 0) {
         void (*particle_callback)() = move_sprite_until_animation_ends;
         SpriteSourceEntry *particle_data = &secondary_sprite;
@@ -325,7 +311,6 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *position, Sprite
             ObjectNodeHeader *spawn;
             spawn = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (spawn != 0) {
-                s32 coord_magnitude;
                 s32 x_offset;
                 s32 z_jitter;
                 void *data_word;
@@ -339,30 +324,30 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *position, Sprite
                 spawn->update_callback = particle_callback;
                 register_node(spawn, project_sprite_chain);
                 state = spawn->sprite;
-                coord_magnitude = abs((s16)position->x.w.i - (s16)start_pos[0]);
+                amount = abs((s16)position->x.w.i - (s16)start_pos[0]);
                 child = NODE_BODY(spawn);
-                if (coord_magnitude == 0) {
-                    coord_magnitude = 1;
+                if (amount == 0) {
+                    amount = 1;
                 }
-                x_offset = rand() % coord_magnitude;
+                x_offset = rand() % amount;
                 spawn->position->x.w.i = ((((s16)position->x.w.i + (s16)start_pos[0]) >> 1)
-                    + x_offset - (coord_magnitude >> 1));
-                target_y = (s16)position->y.w.i;
+                    + x_offset - (amount >> 1));
+                target_y = position->y.w.i;
                 start_y = (s16)start_pos[1];
                 start_y_bits = start_pos[1];
-                coord_magnitude = abs(target_y + start_y);
-                if (coord_magnitude == 0) {
+                amount = abs(target_y + start_y);
+                if (amount == 0) {
                     spawn->position->y.v = position->y.v;
                 } else {
                     spawn->position->y.w.i =
-                        (start_y_bits + ((target_y - start_y) * x_offset) / coord_magnitude);
+                        (start_y_bits + ((target_y - start_y) * x_offset) / amount);
                 }
                 spawn->position->x.v += (((rand() & 0x3FF) - 0x1FF) << 10);
                 spawn->position->y.v += (((rand() & 0x3FF) - 0x1FF) << 10);
                 z_jitter = rand();
                 spawn->position->z.v = position->z.v + (((z_jitter & 0x3FF) - 0x1FF) << 10);
                 state->scale_x = state->scale_y = 0x1800;
-                state->tpage_abr = 0x60;
+                state->tpage_abr = BLEND_ADD_QUARTER;
                 state->frame_entry = particle_data;
                 state->flags = state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 data_word = particle_data->source;
@@ -370,7 +355,7 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *position, Sprite
                 state->frame_ticks = 0;
                 state->color.word = (0xC00000 | 0x6060);
                 state->source = data_word;
-                parent = actor->owner;
+                parent = effect->owner;
                 child->state = 0;
                 child->owner = parent;
             }
@@ -435,13 +420,12 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     advance_sprite_animation_and_textures(sprite);
     switch ((s16)effect->state) {
     case 0:
-        motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z.v);
+        motion->z.v += motion->velocity_z.v;
         rise_random = rand();
         rise_velocity = motion->velocity_z.v + 0x1A000;
         rise_velocity += rise_random >> 1;
         motion->velocity_z.v = rise_velocity;
-        if ((u8) sprite->color.c.r < 0x40) {
+        if (sprite->color.c.r < 0x40) {
             sprite->color.word += 0x40404;
         }
         if (motion->velocity_z.v > 0) {
@@ -477,17 +461,16 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite->frame_ticks = 0;
             sprite->source = effect_data;
         }
-        motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z.v);
+        motion->z.v += motion->velocity_z.v;
         fall_random = rand();
         fall_velocity = motion->velocity_z.v + 0x1C000;
         fall_velocity += fall_random >> 1;
         motion->velocity_z.v = fall_velocity;
-        if ((u8) sprite->color.c.r < 0x80) {
+        if (sprite->color.c.r < 0x80) {
             sprite->color.word += 0x40404;
         }
         ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            ((u16)view_reference_entity.z.w.i) - 0x80);
+            view_reference_entity.z.w.i - 0x80);
         if (motion->z.w.i >= (ground_height - 0x20)) {
             for (particle_index = 4; particle_index >= 0; particle_index--) {
                 particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
@@ -496,11 +479,11 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     register_node(particle, project_sprite_chain);
                     particle_sprite = particle->sprite;
                     particle->position->x.v =
-                        (s32) (motion->x.v + (((rand() & 0x3FF) - 0x1FF) << 0xA));
+                        motion->x.v + (((rand() & 0x3FF) - 0x1FF) << 0xA);
                     particle->position->y.v =
-                        (s32) (motion->y.v + (((rand() & 0x3FF) - 0x1FF) << 0xA));
+                        motion->y.v + (((rand() & 0x3FF) - 0x1FF) << 0xA);
                     particle->position->z.v =
-                        (s32) (motion->z.v + (((rand() & 0x3FF) - 0x1FF) << 0xA));
+                        motion->z.v + (((rand() & 0x3FF) - 0x1FF) << 0xA);
                     particle->position->velocity_x.v =
                         (((rand() & 0x3FF) - 0x1FF) << 0xA);
                     particle->position->velocity_y.v =
@@ -509,7 +492,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle->position->velocity_z.v =
                         (0 - ((rand() & 0x3FF) << 8));
                     particle_sprite->scale_x = particle_sprite->scale_y = 0xC00;
-                    particle_sprite->tpage_abr = 0x20;
+                    particle_sprite->tpage_abr = BLEND_ADD;
                     particle_sprite->frame_entry = homing_particle_sprite_entries;
                     particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     particle_frames = homing_particle_sprite_entries[0].source;

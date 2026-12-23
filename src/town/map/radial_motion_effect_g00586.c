@@ -29,8 +29,8 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
         effect->update_callback = update_fading_effect_motion;
         register_node(effect, project_sprite_chain);
         direction_index = direction;
-        motion->x.w.i = (u16)source_motion->x - (dir_step_x[direction_index] * 0x10);
-        motion->y.w.i = (u16)source_motion->z - (*(&dir_step_y[direction_index]) * 0x10);
+        motion->x.w.i = source_motion->x - (dir_step_x[direction_index] * 0x10);
+        motion->y.w.i = source_motion->z - (*(&dir_step_y[direction_index]) * 0x10);
         motion->z.w.i = source_motion->y;
         velocity_x = 0 - (source_motion->velocity_x * ((rand() & 1) + 2));
         launch = NODE_BODY(effect);
@@ -39,15 +39,15 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
         motion->velocity_z.v = ((~rand() & 1) << 0xF);
         select_record_entry_and_value(sprite, &map_animation_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->tpage_abr = 0x60;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
         launch->timer = launch_speed;
         motion->velocity_z.v = (0 - (launch_speed << 0x10));
         stored_speed = launch->timer;
-        launch->velocity_z_acceleration = (s32) ((s32) (stored_speed * stored_speed) / 2);
+        launch->velocity_z_acceleration = stored_speed * stored_speed / 2;
     }
     return effect;
 }
@@ -75,13 +75,13 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
             ReverseMotionSource *record_ptr;
 
             record.x = (center->x.w.i +
-                        scale_random_by_limit((u16)spread->x)) -
+                        scale_random_by_limit(spread->x)) -
                        (spread->x / 2);
             record.z = (center->y.w.i +
-                        scale_random_by_limit((u16)spread->y)) -
+                        scale_random_by_limit(spread->y)) -
                        (spread->y / 2);
             y = ((u16)center->z.w.i +
-                 scale_random_by_limit((u16)spread->z)) -
+                 scale_random_by_limit(spread->z)) -
                 (spread->z / 2);
             record.y = y;
             record.velocity_x = rcos(angle) << 5;

@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -52,7 +51,7 @@ void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosit
     case ACTOR_LONG_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);
-            spend_actor_mp(actor, 0x100);
+            spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = update_mandara_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);

@@ -141,7 +141,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case 4:
         if (motion->z.v <= -0x580000 && !(actor->flags & 2)) {
             anim->depth_bias = 0;
-            actor->surfaced_data = mogura_surfaced_collision_data;
+            actor->interaction_script = mogura_empty_interaction_script;
             actor->flags |= 2;
             init_scene_node_mode_1(&actor->scene, motion, minigame_actor_bounds);
             owner->rate++;

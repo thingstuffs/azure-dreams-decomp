@@ -17,6 +17,7 @@ struct ObjectPosition;
 #include "dungeon/player/object.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 struct ActorRecord;
@@ -25,7 +26,6 @@ struct ActorRecord;
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state) {
     ActorRecord *object;
     s32 special_action;
-    u8 *slot_data;
     DefEntry *type_data;
     DefEntry *type_table;
     u16 *slot_flags;
@@ -34,13 +34,13 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
     s32 type_index;
 
     object = actor;
-    object->movement_queue_state &= 0x7F;
+    object->movement_queue_state &= PATH_LENGTH_MASK;
     input_flags = g_dungeon_status.flags;
     special_action = 0;
 
-    if (!(input_flags & 0x2008)) {
+    if (!(input_flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))) {
         if ((object->flags1C & ACTOR_PLAYER_SIDE) &&
-            ((((s16)object->action_flags) & ACTOR_ACTION_CODE_MASK) >= 5)) {
+            (((s16)object->action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
             special_action = 1;
             if (((*(s32 *)&dungeon_actor_ring_anchor->action_state_flags & 0x3000) == 0x2000) &&
                 ((unsigned short)dungeon_actor_ring_anchor->action_data.halves.high == 0)) {
@@ -55,10 +55,10 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 return;
             }
         } else {
-            if ((input_flags & 8) || ((try_claim_dungeon_action_slot(object) << 16) != 0)) {
+            if ((input_flags & TURN_PLAYER_STEP) || ((try_claim_dungeon_action_slot(object) << 16) != 0)) {
                 return;
             }
-            select_nearby_target_and_initialize_slot(NODE_HEADER(object), position, 8, 0x300);
+            select_nearby_target_and_initialize_slot(NODE_HEADER(object), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             if ((try_claim_dungeon_action_slot(object) << 16) != 0) {
                 return;
             }
@@ -81,10 +81,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 type_index = slot_offset;
                 type_index--;
                 type_table = item_action_definitions;
-                slot_offset = type_index * 3;
-                slot_data = (u8 *)object;
-                slot_data += slot_offset;
-                type_index = slot_data[8];
+                type_index = object->abilities[type_index].id;
                 type_data = type_table + type_index;
                 if ((type_data->kind == SPELL_AIM_TARGET) && (object->target == 0)) {
                     object->target = scan_actor_along_heading(

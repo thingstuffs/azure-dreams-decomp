@@ -26,6 +26,7 @@
 #include "dungeon/effect/spell_effect.h"
 #include "shared/entity_objects.h"
 #include "shared/dungeon_moving_views.h"
+#include "shared/audio_commands.h"
 #include "shared/game_work.h"
 /* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 
@@ -56,9 +57,6 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
     SVECTOR position_offset;
     JitteredPointSequenceBody *effect_data;
     SpriteFrameState *sprite;
-    PlayerRecord **global_slot;
-    PlayerRecord *global_object;
-    PlayerRecord *reloaded_object;
     s32 mode;
     u16 ticks;
     s16 timer_left;
@@ -69,20 +67,17 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
     state = sequence->spell.phase; sequence->phase_timer--;
     switch (state) {
     case 0:
-        global_slot = (PlayerRecord **)&D_800814A0[2];
-        global_object = *global_slot;
-        global_object->special_attack = 1;
-        reloaded_object = *global_slot;
-        reloaded_object->trail_sprite_source = 0;
+        ((PlayerRecord *)primary_actor_record)->special_attack = 1;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
 
         out_position->x.v = owner_object->position->x.v;
         out_position->y.v = owner_object->position->y.v;
         out_position->z.v = owner_object->position->z.v;
 
-        target_body = scan_actor_along_heading(&reloaded_object->actor,
+        target_body = scan_actor_along_heading(primary_actor_record,
                                    reference_tile_object.tile_x,
                                    reference_tile_object.tile_y,
-                                   reloaded_object->actor.facing,
+                                   primary_actor_record->facing,
                                    7);
         owner->target = target_body;
         if (target_body == 0) {
@@ -116,19 +111,19 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
             sprite = record->sprite;
 
             record->position->x.v =
-                owner_object->position->x.v + ((s32)position_offset.vx << 16);
+                owner_object->position->x.v + (position_offset.vx << 16);
             record->position->y.v =
-                owner_object->position->y.v + ((s32)position_offset.vy << 16);
+                owner_object->position->y.v + (position_offset.vy << 16);
             record->position->z.v =
-                owner_object->position->z.v + ((s32)position_offset.vz << 16);
+                owner_object->position->z.v + (position_offset.vz << 16);
 
             effect_data = NODE_BODY(record);
             effect_data->origin.vx = record->position->x.w.i;
             effect_data->origin.vy = record->position->y.w.i;
             effect_data->origin.vz = record->position->z.w.i;
 
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            sprite->tpage_abr = 0x20;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->frame_entry = moving_sprite_entries;
             sprite->source = moving_sprite_entries[0].source;
@@ -147,9 +142,9 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         }
         mode = read_sound_mode_blocking_status(4);
         if (mode != 2) {
-            mode = 0x300;
+            mode = AUDIO_PLAY_CD_CUE;
         } else {
-            mode = 0x4300;
+            mode = AUDIO_RESUME_CD;
         }
         play_sound_if_enabled(mode);
         ticks = 10;
@@ -250,15 +245,14 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
     case 1:
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(sprite);
-            position->x.v = (s32) (position->x.v + (((target_pos.vx + view_reference_entity.x.w.i)
-                - position->x.w.i) << 0xE));
-            position->y.v = (s32) (position->y.v + (((target_pos.vy + view_reference_entity.y.w.i)
-                - position->y.w.i) << 0xE));
-            position->z.v = (s32) (position->z.v + (((target_pos.vz + view_reference_entity.z.w.i)
-                - position->z.w.i) << 0xE));
+            position->x.v +=
+                ((target_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xE;
+            position->y.v +=
+                ((target_pos.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xE;
+            position->z.v +=
+                ((target_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xE;
             effects_left = 0;
-            position->z.v = (s32) (position->z.v
-                - (rsin(((s16) body->stage_ticks << 0xB) / 10) << 9));
+            position->z.v -= rsin((body->stage_ticks << 0xB) / 10) << 9;
             do {
                 effect = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
@@ -267,7 +261,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
 
                     effect->update_callback = update_randomized_intermediate_points;
                     effect_data->phase = 0;
-                    effect_data->anim_frame = (u16)(s16) ((rand() & 3) + 2);
+                    effect_data->anim_frame = (rand() & 3) + 2;
                     effect_data->tex_width = effect_data->tex_height = 0x1F;
                     effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     effect_data->color = 0x404040;
@@ -282,7 +276,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
                 effects_left -= 1;
             } while (effects_left >= 0);
         }
-        if ((s16) body->stage_ticks <= 0) {
+        if (body->stage_ticks <= 0) {
             body->stage_ticks = 8;
             body->stage++;
         }
@@ -290,14 +284,14 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
     case 2:
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(sprite);
-            position->x.v = (s32) (position->x.v + (((target_pos.vx + view_reference_entity.x.w.i)
-                - position->x.w.i) << 0xF));
-            position->y.v = (s32) (position->y.v + (((target_pos.vy + view_reference_entity.y.w.i)
-                - position->y.w.i) << 0xF));
-            position->z.v = (s32) (position->z.v + (((target_pos.vz + view_reference_entity.z.w.i)
-                - position->z.w.i) << 0xF));
+            position->x.v +=
+                ((target_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xF;
+            position->y.v +=
+                ((target_pos.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xF;
+            position->z.v +=
+                ((target_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xF;
         }
-        if ((s16) body->stage_ticks <= 0) {
+        if (body->stage_ticks <= 0) {
             NODE_HEADER(body)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -332,11 +326,11 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
         effect->points[0].vy += coord_delta.vy;
         effect->points[0].vz += coord_delta.vz;
     }
-    coord_delta.vx = ((s32) (effect->points[4].vx - effect->points[0].vx)
-        >> 2);
-    coord_delta.vy = ((s32) (effect->points[4].vy - effect->points[0].vy)
-        >> 2);
-    coord_delta.vz = (s32) (effect->points[4].vz - effect->points[0].vz) >> 2;
+    coord_delta.vx = (effect->points[4].vx - effect->points[0].vx)
+        >> 2;
+    coord_delta.vy = (effect->points[4].vy - effect->points[0].vy)
+        >> 2;
+    coord_delta.vz = (effect->points[4].vz - effect->points[0].vz) >> 2;
     for (point_index = 1; point_index < 4; point_index++) {
         effect->points[point_index].vx = ((effect->points[0].vx
             + (coord_delta.vx * point_index) + (rand() & 0x3F)) - 0x20);
@@ -346,25 +340,25 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
             + (coord_delta.vz * point_index)) - (rand() & 0x3F));
     }
     effect->tex_u = ((effect->anim_frame & 3) << 5) + 0x80;
-    effect->tex_v = ((s16)effect->anim_frame >> 2) << 5;
+    effect->tex_v = (effect->anim_frame >> 2) << 5;
     switch (effect->phase) {
     case 0:
-        effect->points[4].vx = (effect->points[0].vx
-            + ((s32) (effect->points[4].vx - effect->points[0].vx) >> 1));
-        effect->points[4].vy = (effect->points[0].vy
-            + ((s32) (effect->points[4].vy - effect->points[0].vy) >> 1));
-        effect->points[4].vz = (effect->points[0].vz
-            + ((s32) (effect->points[4].vz - effect->points[0].vz) >> 1));
+        effect->points[4].vx = effect->points[0].vx
+            + ((effect->points[4].vx - effect->points[0].vx) >> 1);
+        effect->points[4].vy = effect->points[0].vy
+            + ((effect->points[4].vy - effect->points[0].vy) >> 1);
+        effect->points[4].vz = effect->points[0].vz
+            + ((effect->points[4].vz - effect->points[0].vz) >> 1);
         effect->phase++;
                         /* fallthrough */
     case 1:
-        if ((s16) effect->anim_frame >= 6) {
+        if (effect->anim_frame >= 6) {
             effect->anim_frame = 2;
             effect->phase++;
         }
         break;
     case 2:
-        if ((s16) effect->anim_frame >= 8) {
+        if (effect->anim_frame >= 8) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -397,7 +391,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body)
     do {
         obj = body;
         for (i = 4; i >= 0; i--) {
-            otz[i] = (s32) (RotTransPers(&obj->points[i], (s32 *)&sxy[i], &p, &p) - 8);
+            otz[i] = RotTransPers(&obj->points[i], (s32 *)&sxy[i], &p, &p) - 8;
         }
         scratch.vx = obj->points[0].vx;
         scratch.vy = obj->points[0].vy;
@@ -434,17 +428,17 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body)
             poly->y2 = sxy[i].vy + scratch.vy;
             poly->y1 = sxy[i + 1].vy - scratch.vy;
             poly->y3 = sxy[i + 1].vy + scratch.vy;
-            colour_a = (u8)obj->tex_u;
+            colour_a = obj->tex_u;
             poly->u0 = poly->u2 = colour_a;
-            colour_b = (u8)(colour_a + (u8)obj->tex_width);
+            colour_b = colour_a + obj->tex_width;
             poly->u1 = poly->u3 = colour_b;
-            colour_c = (u8)obj->tex_v;
+            colour_c = obj->tex_v;
             poly->v2 = poly->v3 = colour_c;
-            colour_d = (u8)(colour_c + (u8)obj->tex_height);
+            colour_d = colour_c + obj->tex_height;
             poly->v0 = poly->v1 = colour_d;
-            mid_otz = (s32) ((otz[i] + otz[i + 1]) >> 1);
+            mid_otz = (otz[i] + otz[i + 1]) >> 1;
             p = mid_otz;
-            if (((u32) mid_otz) < 0x1E0U) {
+            if ((u32) mid_otz < 0x1E0U) {
                 addPrim(&(base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz], poly);
             }
         }
@@ -486,17 +480,17 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
     point_step[2] = (self->points[4].vz - self->points[0].vz) >> 2;
 
     for (point_index = 1; point_index < 4; point_index++) {
-        self->points[point_index].vx = (u16)self->points[0].vx + point_step[0] * point_index
+        self->points[point_index].vx = self->points[0].vx + point_step[0] * point_index
         + (rand() & 0x3F) - 0x20;
-        self->points[point_index].vy = (u16)self->points[0].vy + point_step[1] * point_index
+        self->points[point_index].vy = self->points[0].vy + point_step[1] * point_index
         + (rand() & 0x3F) - 0x20;
-        self->points[point_index].vz = (u16)self->points[0].vz + point_step[2] * point_index
+        self->points[point_index].vz = self->points[0].vz + point_step[2] * point_index
         - (rand() & 0x3F);
     }
 
     self->tex_u = ((self->anim_frame & 3) << 5) + 0x80;
     state = self->phase;
-    self->tex_v = ((s16)self->anim_frame >> 2) << 5;
+    self->tex_v = (self->anim_frame >> 2) << 5;
 
     switch (state) {
     case 0:

@@ -40,7 +40,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         x_range_check = 0x3FFFFF;
         current_x = view_reference_entity.x.v;
         target_x = position->x.v;
-        x_distance = abs((s32)((u32)current_x - (u32)target_x));
+        x_distance = abs(current_x - target_x);
         x_range_check = x_range_check < x_distance;
         if (x_range_check != 0) {
             return;
@@ -65,7 +65,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
             cursor -= 0x20;
             cursor_data->rotation[2] = cursor;
         }
-        if ((s16)self->counter > 0) {
+        if (self->counter > 0) {
             return;
         }
         self->state++;
@@ -79,12 +79,12 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         next_state = self->state;
         next_state += 1;
         next_state %= 6;
-        self->state = (s16)next_state;
+        self->state = next_state;
         return;
 
     case 4:
         cursor_data->rotation[2] += 0x20;
-        if ((s16)self->counter > 0) {
+        if (self->counter > 0) {
             return;
         }
         self->state++;

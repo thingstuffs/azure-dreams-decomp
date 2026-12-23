@@ -12,8 +12,13 @@ enum DungeonFloorFlags {
     FLOOR_ITEMS_VISIBLE = 0x2,
     FLOOR_MONSTERS_VISIBLE = 0x4,
     FLOOR_TRAPS_VISIBLE = 0x8,
+    FLOOR_CAMERA_REFRESH = 0x40, /* the turn controller sets the camera anew */
+    FLOOR_NO_LANDING_SOUND = 0x80000, /* a trap is moving the terrain: the player's landings make no sound */
+    FLOOR_LEVEL_UP_PENDING = 0x100000, /* an actor's level-up waits for the end of the turn */
+    FLOOR_MENU_BLOCKED = 0x200000, /* a script keeps the player from opening the menu */
+    FLOOR_NO_SPAWNS = 0x10000000, /* scripted and boss floors: no monsters appear, no actions are recorded, rooms get no trap record */
+    FLOOR_CAN_FLATTEN = 0x20000000, /* set for generated floors, clear for prepared ones: an item may flatten the terrain */
     FLOOR_MAP_VIEW_HOLD = 0x800000,
-    FLOOR_MAP_VIEW_HOLD_CLEAR_MASK = 0xFF7FFFFF,
 };
 
 /* Four floor features populated by layout generation and read by map markers.

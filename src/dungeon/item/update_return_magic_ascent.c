@@ -22,6 +22,7 @@
 
 
 #include "engine/graphics/line_packet.h"
+#include "dungeon/effect/screen.h"
 
 
 void AddPrim(void *, void *);
@@ -91,15 +92,15 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip_origin_xy, &draw_data.screen_x, 1, 0);
 
     obj->counter++;
-    index_or_phase = (s16)obj->phase;
+    index_or_phase = obj->phase;
     if (index_or_phase == 0) {
-        if ((s16)obj->counter >= 0x21) {
+        if (obj->counter >= 0x21) {
             if (obj->owner->species == 0) {
                 begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
                 dungeon_actor_ring_anchor->action_phase = 0x11;
                 reference_tile_object.frameTable = return_magic_frames;
                 set_sprite_animation_frame(
-                    ((u8 *)(&reference_tile_object)),
+                    &reference_tile_object,
                     return_magic_frames[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)],
                     1,
                     1);

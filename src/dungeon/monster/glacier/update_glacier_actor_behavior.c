@@ -39,6 +39,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 
@@ -52,7 +53,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
     ObjectPosition *context;
     SpriteFrameState *sprite;
     ActorRecord *stats;
-    s32 room_id;
+    s8 room_id;
     u16 distance;
     GteOffset spawn_offset;
     u32 initial_flags = g_dungeon_status.flags;
@@ -62,7 +63,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
     sprite = sprite_arg;
     stats = stats_arg;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_grineut_stored_path(actor, context, sprite, stats);
         return;
@@ -87,7 +88,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
             actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = ACTOR_REST_WAIT;
             actor->action_callback.handler = 0;
-            stats->flags1C &= ~0x40000;
+            stats->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(actor, context, sprite, glacier_zero_mp_direction_frames)) {
@@ -95,7 +96,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (stats->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, stats);
             return;
@@ -115,7 +116,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
             actor->action_id = ACTOR_STATE_NO_OP;
         }
 
-        actor->action_state_flags &= 0xFFF3;
+        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (stats->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, context, sprite, glacier_ready_action_frames)) {
                 return;
@@ -128,7 +129,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
             return;
         }
 
-        if ((s16)can_entity_gain_level(stats) != 0) {
+        if (can_entity_gain_level(stats) != 0) {
             process_selected_actor_record(actor, context, sprite, stats);
         }
     }
@@ -143,14 +144,14 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
                 return;
             }
             if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
-                if (g_dungeon_status.flags & 0x2000) {
+                if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                    if ((s16)check_entity_relation(stats,
+                    if (check_entity_relation(stats,
                             NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                         return;
                     }
                 }
-                if ((s16)relink_hikewne_path(actor, context, sprite, 0) == 0) {
+                if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
                     return;
                 }
                 stats->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -162,14 +163,14 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
 
             switch (stats->action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ATTACK:
-                if ((s16)try_dragon_attack(actor, context, sprite, stats) == 0) {
+                if (try_dragon_attack(actor, context, sprite, stats) == 0) {
                     begin_dragon_attack(actor, context, sprite, stats);
                     return;
                 }
                 return;
 
             case TURN_ACTION_SPECIAL:
-                begin_saber_action_and_spend_turn(actor, context, sprite, stats);
+                begin_saber_break_obstacles(actor, context, sprite, stats);
                 return;
 
             case TURN_ACTION_COMBINED_1:
@@ -213,12 +214,12 @@ ordinary_cleanup:
         choose_block_move_slot_a(actor, context, sprite, stats);
         return;
     } else if (!(stats->flags1C & ACTOR_PLAYER_SIDE)) {
-        s32 room_index = (s8)room_id;
+        s32 room_index = room_id;
 
-        if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
+        if ((room_index < 0) || !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(stats->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((s16)test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     stats->facing = get_rounded_facing_and_rounding_flag(
@@ -230,7 +231,7 @@ ordinary_cleanup:
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
@@ -276,7 +277,7 @@ ordinary_cleanup:
                 SpriteFrameState *object_sprite;
 
                 initialize_depth_sprite_object(object, actor, context);
-                object->update_callback = D_80170A0C;
+                object->update_callback = apply_relative_projected_depth;
                 object_data = NODE_BODY(object);
                 object_data->reference_position = context;
                 object_data->facing = stats->facing;

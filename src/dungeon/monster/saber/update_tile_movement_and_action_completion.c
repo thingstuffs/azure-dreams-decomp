@@ -8,7 +8,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -18,6 +17,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Updates movement toward a tile, its animation, and action completion. */
@@ -43,8 +43,8 @@ void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPositio
             sprite,
             saber_slot_f_hop_launch_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_data.height = 0;
         body->action_phase++;
@@ -57,12 +57,12 @@ void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPositio
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
             target_x <<= 6;
-            pos_x -= 0x20;
+            pos_x -= TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
             pos_y = motion->y.w.i;
-            pos_y -= 0x20;
+            pos_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
                 body->action_count;
@@ -76,9 +76,9 @@ void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPositio
         height += arc_offset;
         next_move_ticks = --body->action_count;
         body->height_offset.value = height;
-        if ((s16)next_move_ticks < 0) {
+        if (next_move_ticks < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -86,7 +86,7 @@ void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPositio
     /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = saber_slot_f_hop_landing_frames;
@@ -110,7 +110,7 @@ void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPositio
         break;
     }
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 
@@ -140,7 +140,7 @@ void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPositio
         }
     }
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = D_8016B728;
+        body->action_callback.handler = update_saber_behavior;
         on_actor_status_updated(actor);
     }
 }

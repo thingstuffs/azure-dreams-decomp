@@ -11,7 +11,6 @@ struct ObjectPosition;
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
@@ -19,6 +18,7 @@ struct ObjectPosition;
 #include "dungeon/player/object.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Prepares an entity action, updates its directional animation, and advances the counter. */
 void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
@@ -36,7 +36,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
 
     special_action = 0;
     self = entity;
-    self->movement_queue_state &= 0x7F;
+    self->movement_queue_state &= PATH_LENGTH_MASK;
 
     if ((self->flags1C & ACTOR_PLAYER_SIDE) && (((s16)self->action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
         special_action = 1;
@@ -45,10 +45,10 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
         }
 
         player = dungeon_actor_ring_anchor;
+        /* BYTES: read as the halfword member, the flags load differently. */
         if ((*(s32 *)&player->action_state_flags & 0x3000) == 0x2000 &&
             (u16)player->action_data.halves.high != special_action) {
             player->action_data.halves.high = special_action;
-            /* BYTES: The actor and halfword views both change the flags update. */
             player->action_state_flags |= 0x1000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {
@@ -58,14 +58,14 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
             return;
         }
     } else {
-        if (g_dungeon_status.flags & 8) {
+        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return;
         }
         if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
             return;
         }
 
-        select_nearby_target_and_initialize_slot(NODE_HEADER(self), position, 8, 0x300);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(self), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
             return;
         }
@@ -76,7 +76,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
             if (!(state_flags & ACTOR_CONFUSION_ROLLED)) {
                 state_flags |= ACTOR_CONFUSION_ROLLED;
                 self->flags14 = state_flags;
-                self->facing = (u16)self->facing + ((generate_random_value() & 7) << 9);
+                self->facing += (generate_random_value() & 7) << 9;
             }
         }
 

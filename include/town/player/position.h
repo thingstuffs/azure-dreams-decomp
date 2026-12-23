@@ -15,7 +15,6 @@ struct SpriteFrameState;
 #include "shared/vector.h"
 
 struct TownRectangle;
-struct S_800935BC_0;
 struct TownObject;
 
 /* Current collision-probe position and its displacement from the preceding position. */

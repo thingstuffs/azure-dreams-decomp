@@ -10,7 +10,7 @@
 /* Decrement the countdown and call apply_object_setup_and_update when it reaches zero. */
 void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         apply_object_setup_and_update(object, position, sprite);
     }
 }

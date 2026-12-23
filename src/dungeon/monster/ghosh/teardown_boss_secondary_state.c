@@ -8,6 +8,8 @@ struct ObjectNodeHeader;
 #include "shared/record_ptrs.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
+#include "shared/game_state.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -16,7 +18,7 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
     s32 i;
     ActorRecord *object;
     ActorRecord *actor;
-    u16 *flags = &system_update_flags;
+    GameState *state = GAME_STATE;
 
     actor = NODE_BODY(ghosh_boss_node);
     /*
@@ -24,10 +26,9 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
      * this teardown, so the node is null and the AND below reaches the halfword at 0x00000066. Harmless
      * on PS1: the low 64 KB is mapped kernel RAM, so the store does not fault and only clears bit 15.
      */
-    /* BYTES: The halfword cast keeps the body address separate from the field displacement. */
-    *(u16 *)&actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= 0xF7FFFFFF;
-    flags[0] &= 0xFFF6;
+    state->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     func_80173ED0();
 

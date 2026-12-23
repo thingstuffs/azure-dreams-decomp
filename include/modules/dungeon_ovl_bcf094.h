@@ -13,7 +13,6 @@ extern s32 generate_random_value(void);
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;
-extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
 void nyuel_slot_c_action_callback(ActorRecord *body, ObjectPosition *position,
                                   struct SpriteFrameState *sprite, ActorRecord *actor);

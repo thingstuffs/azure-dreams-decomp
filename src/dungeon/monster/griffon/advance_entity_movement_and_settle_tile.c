@@ -6,7 +6,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/griffon_frames.h"
 #include "dungeon/monster/griffon/action_callback_addresses.h"
@@ -15,6 +14,7 @@
 
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advances entity movement through its phases and settles it at the tile center. */
 void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -25,9 +25,9 @@ void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *
     case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
-            -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
+            -dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
+            -dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 15;
         body->action_phase++;
 
         if (entity->hp == 0) {
@@ -54,9 +54,9 @@ void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *
     /* fallthrough */
     case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v +=
-            dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 14;
         motion->velocity_y.v +=
-            dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer--;
@@ -81,9 +81,9 @@ void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *
         return;
     case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v +=
-            dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 14;
         motion->velocity_y.v +=
-            dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 14;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
@@ -105,27 +105,27 @@ void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *
             s32 offset_y;
 
             tile_x = sprite->tile_x << 6;
-            offset_x = motion->x.w.i - 0x20;
+            offset_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
             tile_y = sprite->tile_y << 6;
-            offset_y = motion->y.w.i - 0x20;
+            offset_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((tile_y - offset_y) << 15) / body->action_timer;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
-        motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
+        motion->x.v = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
+        motion->y.v = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
+        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = griffon_slot_d_action_callback;
 

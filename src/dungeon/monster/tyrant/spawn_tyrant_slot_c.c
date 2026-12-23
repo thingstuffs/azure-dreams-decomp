@@ -9,7 +9,6 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
@@ -27,7 +26,7 @@ typedef struct ActorSpriteView ActorSpriteView;
 /* Allocate a dungeon object and initialize its placement, flags, and behavior. */
 /* Creates Tyrant with default frames at tyrant_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *update_variant_part_brightness(s16 spawn_flags, s16 x, s16 y, s16 config_value) {
+void *update_variant_part_brightness(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *object_state;
     ActorRecord *behavior;
     s32 mode_or_roll;
@@ -35,30 +34,30 @@ void *update_variant_part_brightness(s16 spawn_flags, s16 x, s16 y, s16 config_v
     SpriteFrameState *placement;
     ObjectPosition *config;
     ObjectNodeHeader *object;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *init_config;
 
     object_state = NULL;
-    saved_x = x;
-    saved_y = y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         behavior = NODE_BODY(object);
         object_state = behavior;
-        object->update_callback = &func_80158AA4;
+        object->update_callback = &update_tyrant_actor;
         object_state->species = MONSTER_TYRANT;
         register_node(object, project_sprite_chain);
         config = object->position;
-        config->z.w.i = config_value;
+        config->z.w.i = spawn_height;
         placement = object->sprite;
         mode_or_roll = spawn_flags & 3;
-        placement->tile_y = saved_y;
+        placement->tile_y = saved_tile_y;
         placement->frameTable = tyrant_slot_c_direction_frames;
-        placement->tile_x = saved_x;
+        placement->tile_x = saved_tile_x;
         if (mode_or_roll == 1) {
             state_flags = object_state->action_state_flags;
-            object_state->flags14 = (s32) (object_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
+            object_state->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             object_state->action_state_flags = state_flags | 0x4000;
             object_state->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         } else if (mode_or_roll >= 2) {
@@ -66,7 +65,7 @@ void *update_variant_part_brightness(s16 spawn_flags, s16 x, s16 y, s16 config_v
             object_state->flags14 |= ACTOR_CLASS_ENABLED;
             object_state->action_state_flags = state_flags | 0x4000;
             object_state->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(spawn_flags & ~3) == 0) {
+        } else if ((spawn_flags & ~3) == 0) {
             if (!(object_state->flags14 & ACTOR_RESIST_SLEEP)) {
                 init_config = config;
                 mode_or_roll = generate_random_value();
@@ -82,7 +81,7 @@ void *update_variant_part_brightness(s16 spawn_flags, s16 x, s16 y, s16 config_v
         behavior->route_room = -1;
         behavior->action_callback.handler = &update_a_dungeon_actor_s_behavior_facing_animation_state;
         placement->flags = placement->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        behavior->tail.scratch.tyrant.element = (u16) object_state->flags14 & ACTOR_ELEMENT_MASK;
+        behavior->tail.scratch.tyrant.element = object_state->flags14 & ACTOR_ELEMENT_MASK;
         try_move_actor_to_valid_position(behavior, config, placement, object_state);
     }
     return object_state;

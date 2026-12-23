@@ -54,8 +54,8 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
                 particle->position->x.v = motion->x.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
                 particle->position->y.v = motion->y.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
                 particle->position->z.v = motion->z.v;
-                sprite->tpage_abr = 0x60;
-                sprite->scale_x = sprite->scale_y = 0x1000;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
+                sprite->scale_x = sprite->scale_y = ONE;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 select_record_entry_and_value(sprite, map_animation_sprite_entries, 0);
                 sprite->color.word = 0x606060;

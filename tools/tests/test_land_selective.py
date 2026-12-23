@@ -168,13 +168,20 @@ class IncludeDependenciesTests(unittest.TestCase):
         self.put('ledger/splits/demo.jsonl', json.dumps(self.row)+'\n')
         self.put('config/overlays/demo.overlay.yaml', 'standalone_build:\n  window: {file_start: 0, file_end: 4}\n  matched_sources:\n  - results: overlays/demo/overlay_first_pass_results.json\n    source_dir: overlays/demo/first_pass_matched\n')
 
-    def reasons(self, before=(), baseline=None):
-        return G.full_gate_reasons({'include/modules/new.h'}, {}, self.root, set(before), baseline or self.baseline)
+    def reaches(self, baseline=None, header='include/modules/new.h'):
+        """Whether a compile that existed before the package reads the header; an uncertain answer raises."""
+        return header in W.dependency_closure(self.root, baseline or self.baseline)
 
-    def test_new_module_private_header_does_not_force_all(self):
+    def test_header_changes_never_force_the_full_gate(self):
+        # A window's input hash binds its headers, so a header selects its windows without a full gate.
+        self.put('include/modules/new.h', '')
+        for before in (set(), {'include/modules/new.h'}):
+            self.assertEqual(G.full_gate_reasons({'include/modules/new.h'}, {}, self.root, before, self.baseline), [])
+
+    def test_new_module_private_header_is_not_reached(self):
         self.put('include/modules/new.h', '#define NEW 2\n')
         self.put('src/demo/modules/new.c', '#include "modules/new.h"\nint added(void) { return NEW; }\n')
-        self.assertEqual(self.reasons(), [])
+        self.assertFalse(self.reaches())
 
     def test_old_row_folded_into_new_tu_is_not_an_existing_compile(self):
         self.put('include/modules/new.h', '#define NEW 2\n')
@@ -183,44 +190,38 @@ class IncludeDependenciesTests(unittest.TestCase):
         self.put('config/overlays/modules.json', json.dumps({'modules':[{
           'source':'src/demo/modules/new.c','headers':['include/modules/new.h'],
           'recipe':{'cfg':'2.7.2-cdk-G0'},'members':[{'source':'src/demo/old.c'}]}]}))
-        self.assertEqual(self.reasons(), [])
+        self.assertFalse(self.reaches())
 
-    def test_existing_include_always_forces_all_even_when_unused(self):
-        self.put('include/modules/new.h', '')
-        self.assertEqual(self.reasons(['include/modules/new.h']), ['include/modules/new.h'])
-
-    def test_macro_expanded_transitive_include_forces_all(self):
+    def test_macro_expanded_transitive_include_is_reached(self):
         self.put('include/modules/new.h', '#define V 1\n')
         self.put('include/wrapper.h', '#define HEADER "modules/new.h"\n#include HEADER\n')
         self.put('src/demo/old.c', '#include "wrapper.h"\nint old(void) { return V; }\n')
-        self.assertEqual(self.reasons(), ['include/modules/new.h'])
+        self.assertTrue(self.reaches())
 
     def test_changed_recipe_conditional_include_is_observed(self):
         self.put('include/modules/new.h', '#define V 1\n')
         self.put('src/demo/old.c', '#if TAKE\n#include "modules/new.h"\n#endif\nint old(void) {return 1;}\n')
         self.row['config'] = '2.7.2 -ffreestanding -DTAKE=1'; self.write_window()
-        self.assertEqual(self.reasons(), ['include/modules/new.h'])
+        self.assertTrue(self.reaches())
 
-    def test_missing_include_forces_all_for_preprocessor_failure(self):
+    def test_missing_include_is_refused(self):
         self.put('include/modules/new.h', '')
         self.put('src/demo/old.c', '#include "absent.h"\n')
-        self.assertIn('closure unavailable: CalledProcessError:', self.reasons()[0])
+        with self.assertRaises(subprocess.CalledProcessError): self.reaches()
 
-    def test_missing_compiler_forces_all_for_its_own_reason(self):
+    def test_missing_compiler_is_refused(self):
         self.put('include/modules/new.h', '')
         (self.root/'toolchain/compilers/gcc-2.7.2/gcc').unlink()
-        reason = self.reasons()[0]
-        self.assertIn('closure unavailable: FileNotFoundError:', reason)
-        self.assertIn('toolchain/compilers/gcc-2.7.2/gcc', reason)
+        with self.assertRaisesRegex(FileNotFoundError, 'toolchain/compilers/gcc-2.7.2/gcc'): self.reaches()
 
-    def test_missing_source_forces_all_for_its_own_reason(self):
+    def test_missing_source_is_refused(self):
         self.put('include/modules/new.h', '')
         (self.root/'src/demo/old.c').unlink()
-        self.assertIn('closure unavailable: ValueError: existing window source missing: src/demo/old.c', self.reasons()[0])
+        with self.assertRaisesRegex(ValueError, 'existing window source missing: src/demo/old.c'): self.reaches()
 
-    def test_missing_baseline_forces_all_for_its_own_reason(self):
+    def test_missing_baseline_is_refused(self):
         self.put('include/modules/new.h', '')
-        self.assertIn('baseline window recipes unavailable: fixture failure', self.reasons(baseline={'error':'fixture failure'})[0])
+        with self.assertRaisesRegex(ValueError, 'baseline window recipes unavailable: fixture failure'): self.reaches({'error':'fixture failure'})
 
     def test_new_c_header_shadow_is_in_existing_preprocessor_closure(self):
         self.put('include/x.h', '#define V 1\n')
@@ -232,17 +233,15 @@ class IncludeDependenciesTests(unittest.TestCase):
         closure = W.dependency_closure(self.root, baseline)
         self.assertIn('include/modules/x.h', closure)
         self.assertNotIn('include/x.h', closure)
-        self.assertEqual(G.full_gate_reasons({'include/modules/x.h'}, {}, self.root,
-                         {'include/x.h','include/modules/wrapper.h'}, baseline), ['include/modules/x.h'])
 
     def test_tool_reason_skips_closure_even_with_new_include(self):
         with patch.object(G, 'dependency_closure', side_effect=AssertionError('closure must be skipped')):
             self.assertEqual(G.full_gate_reasons({'tools/build/mk_ovl_root.sh','include/modules/new.h'}, {},
                              self.root, set(), self.baseline), ['tools/build/mk_ovl_root.sh'])
 
-    def test_gate_tools_plan_and_missing_context_keep_full_trigger(self):
+    def test_gate_tools_plan_and_missing_context_keep_their_trigger(self):
         self.assertIn('tools/gate/change.py', G.full_gate_reasons({'tools/gate/change.py'}, {}))
-        self.assertEqual(G.full_gate_reasons({'include/modules/new.h'}, {}), ['include/modules/new.h'])
+        self.assertEqual(G.full_gate_reasons({'include/modules/new.h'}, {}), [])
         self.assertIn('plan gate_all=full', G.full_gate_reasons(set(), {'gate_all':'full'}))
 
     def test_generated_assembly_include_search_does_not_miss_shadow(self):
@@ -253,7 +252,7 @@ class IncludeDependenciesTests(unittest.TestCase):
         self.row.update(source_kind='platform_asm',asm_path='asm/psyq/old.s')
         self.write_window()
         baseline = W.window_recipes(self.root)
-        self.assertEqual(self.reasons(baseline=baseline), ['include/modules/new.h'])
+        self.assertTrue(self.reaches(baseline))
 
     def sdk_recipe(self, name='asm/psyq/libcard/A75.s', kind='platform_asm'):
         self.row.update(source_kind=kind, asm_path=name)
@@ -262,10 +261,10 @@ class IncludeDependenciesTests(unittest.TestCase):
         self.put('include/macro.inc', '.macro glabel name\n.endm\n')
         return W.window_recipes(self.root)
 
-    def test_known_missing_split_sdk_asm_does_not_force_all(self):
+    def test_known_missing_split_sdk_asm_is_not_reached(self):
         baseline = self.sdk_recipe()
         self.put('include/modules/new.h', '')
-        self.assertEqual(self.reasons(baseline=baseline), [])
+        self.assertFalse(self.reaches(baseline))
         self.assertIn('include/macro.inc', W.dependency_closure(self.root, baseline))
         self.assertFalse((self.root/'build_slus').exists(), 'closure wrote generated inputs')
 
@@ -273,43 +272,43 @@ class IncludeDependenciesTests(unittest.TestCase):
         baseline = self.sdk_recipe()
         self.put('include/modules/new.h', '.set V, 1\n')
         self.put('include/macro.inc', '.include "modules/new.h"\n')
-        self.assertEqual(self.reasons(baseline=baseline), ['include/modules/new.h'])
+        self.assertTrue(self.reaches(baseline))
 
     def test_existing_sdk_asm_is_scanned_in_full(self):
         baseline = self.sdk_recipe()
         self.put('include/modules/new.h', '.set V, 1\n')
         self.put('build_slus/asm/psyq/libcard/A75.s', '.include "modules/new.h"\n')
-        self.assertEqual(self.reasons(baseline=baseline), ['include/modules/new.h'])
+        self.assertTrue(self.reaches(baseline))
 
     def test_main_only_generated_twin_uses_real_generator_without_writes(self):
         baseline = self.sdk_recipe('asm/psyq/libcard/main_patch_delay.s')
         self.put('tools/build/main_sdk_asm.py', (HERE.parent/'build/main_sdk_asm.py').read_text())
         self.put('include/modules/new.h', '')
-        self.assertEqual(self.reasons(baseline=baseline), [])
+        self.assertFalse(self.reaches(baseline))
         self.assertIn('include/macro.inc', W.dependency_closure(self.root, baseline))
         self.assertFalse((self.root/'build_slus').exists())
 
-    def test_unknown_missing_sdk_source_still_forces_all(self):
+    def test_unknown_missing_sdk_source_is_refused(self):
         baseline = self.sdk_recipe('asm/psyq/libcard/unknown.s')
         self.put('include/modules/new.h', '')
-        self.assertIn('existing window source missing: asm/psyq/libcard/unknown.s', self.reasons(baseline=baseline)[0])
+        with self.assertRaisesRegex(ValueError, 'existing window source missing: asm/psyq/libcard/unknown.s'): self.reaches(baseline)
 
     def test_missing_handwritten_asm_is_not_classified_as_generated(self):
         baseline = self.sdk_recipe(kind='game_asm')
         self.put('include/modules/new.h', '')
-        self.assertIn('existing window source missing: asm/psyq/libcard/A75.s', self.reasons(baseline=baseline)[0])
+        with self.assertRaisesRegex(ValueError, 'existing window source missing: asm/psyq/libcard/A75.s'): self.reaches(baseline)
 
-    def test_missing_generated_macro_include_still_forces_all(self):
+    def test_missing_generated_macro_include_is_refused(self):
         baseline = self.sdk_recipe()
         self.put('include/modules/new.h', '')
         (self.root/'include/macro.inc').unlink()
-        self.assertIn('missing assembly include:', self.reasons(baseline=baseline)[0])
+        with self.assertRaisesRegex(ValueError, 'missing assembly include:'): self.reaches(baseline)
 
     def test_unknown_split_preamble_is_not_silently_ignored(self):
         baseline = self.sdk_recipe()
         self.put('include/modules/new.h', '')
         self.put('config/slus_006.14.yaml', 'options: {asm_inc_header: custom}\nsegments: []\n')
-        self.assertIn('unmodelled generated SDK assembly preamble', self.reasons(baseline=baseline)[0])
+        with self.assertRaisesRegex(ValueError, 'unmodelled generated SDK assembly preamble'): self.reaches(baseline)
 
 
 class LanderValidationTests(unittest.TestCase):

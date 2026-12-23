@@ -12,7 +12,7 @@ typedef struct NaplassHomingParticleBody {
     s16 target_y;
     s16 target_z;
     u8 pad_12[0x36];
-    u16 frames_left;
+    s16 frames_left;
     u8 pad_4A[2];
     s16 phase;
 } NaplassHomingParticleBody;
@@ -31,9 +31,8 @@ void naplass_object_callback(void *body, struct ObjectPosition *position, struct
 void naplass_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
                                     SpriteFrameState *sprite, ActorRecord *actor);
 
-void D_80173EC0(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state);
-void start_naplass_status_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state);
+void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

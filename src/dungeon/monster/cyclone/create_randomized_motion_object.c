@@ -41,12 +41,12 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origi
         object->sprite->color.word = color;
         sprite = part;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr |= 0x20;
+        sprite->tpage_abr |= BLEND_ADD;
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
         advance_sprite_animation_and_textures(sprite);
         biased_rotation = rand();
         sprite->angle_z = biased_rotation % 4096;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         register_node(object, project_sprite_chain);
 
         state = object->position;

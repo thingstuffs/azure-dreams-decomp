@@ -10,6 +10,7 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Removes the active Beldo entity: detaches its record, updates the map cell flags at its tile,
  * unlinks its node and marks it for removal, then clears the slot. */
@@ -29,9 +30,9 @@ void remove_beldo_active_entity(void) {
         detach_record_and_update_slot_state(obj_state);
         sound_x = obj_data->tile_x;
         sound_y = obj_data->tile_y;
-        effect_id = 0x3000;
+        effect_id = TILE_OTHER_SIDE_COUNT_MASK;
         if (obj_state->flags1C & ACTOR_PLAYER_SIDE) {
-            effect_id = 0x300;
+            effect_id = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, effect_id);
         unlink_entity_node(obj_state);

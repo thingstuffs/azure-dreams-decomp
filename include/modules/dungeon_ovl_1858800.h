@@ -13,7 +13,6 @@
 #include "sdk/rand.h"
 extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
-extern s32 get_spell_range(s16 entry_index);
 extern void unlink_node(void *);
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/sprite/shared_entries.h"

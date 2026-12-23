@@ -4,8 +4,6 @@
 #include "dungeon/effect/travel/cycle_seven_color_fade.h"
 #include "dungeon/effect/mesh.h"
 
-extern void fade_scene_tile_after_completion_flag(s32, s32, s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */
-
 /* Builds scaled vertices and submits a shaded strip using scratchpad storage. */
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
     RadialBandQuadScratch *scratch = RADIAL_BAND_SCRATCH;
@@ -50,7 +48,7 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
     scratch->positions[0].vz = strip->height[5] << 16;
     scratch->positions[1].vz = strip->height[6] << 16;
     scratch->positions[2].vz = strip->height[0] << 16;
-    func_80024770((((shade.v * 24) >> 16) & 0xFF) * 0x10101, lower_color, prev_upper_color);
+    queue_gouraud_triangle((((shade.v * 24) >> 16) & 0xFF) * 0x10101, lower_color, prev_upper_color);
     upper_color = prev_upper_color;
     scratch->positions[3].vx = scratch->positions[2].vx;
     scratch->positions[3].vy = scratch->positions[2].vy;
@@ -88,7 +86,7 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
         scratch->positions[1].vz = strip->height[segment + 7] << 16;
         scratch->positions[2].vz = prev_z;
         scratch->positions[3].vz = strip->height[segment + 1] << 16;
-        fade_scene_tile_after_completion_flag(prev_lower_color, lower_color, saved_upper_color, upper_color);
+        queue_gouraud_textured_quad(prev_lower_color, lower_color, saved_upper_color, upper_color);
     }
 
     scratch->positions[0].vx = scratch->positions[1].vx;
@@ -97,6 +95,6 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
     scratch->positions[1].vy = scratch->positions[3].vy;
     scratch->positions[0].vz = scratch->positions[1].vz;
     scratch->positions[1].vz = scratch->positions[3].vz;
-    func_80024770(lower_color, upper_color, prev_upper_color);
+    queue_gouraud_triangle(lower_color, upper_color, prev_upper_color);
     return 0;
 }

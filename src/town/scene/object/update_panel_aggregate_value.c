@@ -6,19 +6,19 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-/* Waits for a delay, passes the eight-entry sum to func_80058588, and handles a linked cleanup flag. */
+/* Waits for a delay, passes the eight-entry sum to format_decimal_field_space_padded_80058588, and handles a linked cleanup flag. */
 void update_panel_aggregate_value(TownCollectionText *text) {
     s16 *value_ptr;
     s32 remaining;
     s32 total;
-    u16 countdown;
+    s16 countdown;
     u16 next_state;
     u16 flags;
     TownCollectionSequence *sequence;
 
     total = 0;
     remaining = 7;
-    value_ptr = &D_80530000[0x333];
+    value_ptr = collection_round_item_counts_tail;
     sequence = text->sequence;
     do {
         total += *value_ptr;
@@ -28,7 +28,7 @@ void update_panel_aggregate_value(TownCollectionText *text) {
     switch (text->state) {
     case 0:
         countdown = --text->timer;
-        if ((countdown << 0x10) > 0) {
+        if (countdown > 0) {
             return;
         }
         next_state = text->state;
@@ -39,7 +39,7 @@ void update_panel_aggregate_value(TownCollectionText *text) {
         text->state = next_state;
         return;
     case 1:
-        func_80058588(total, func_80071424(text->text), text->text);
+        format_decimal_field_space_padded_80058588(total, strlen_80071424(text->text), text->text);
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             u16 *node_flags = &NODE_HEADER(text)->flags;
             *node_flags |= 0x8000;

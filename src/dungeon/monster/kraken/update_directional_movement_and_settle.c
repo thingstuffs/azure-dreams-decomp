@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -17,6 +16,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/kraken_frames.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -25,7 +25,7 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
     s32 dir_x;
     s32 dir_y;
     s32 dir_offset;
-    s32 ticks_left;
+    s16 ticks_left;
     s32 state;
     s32 target_x;
     s32 current_x;
@@ -67,23 +67,23 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
         }
         return;
     case 2:
-        if ((s16)ticks_left <= 0) {
+        if (ticks_left <= 0) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             body->action_phase = 0xFF;
         }
         return;
     case 0xFF:
         target_x = sprite->tile_x << 6;
-        current_x = motion->x.w.i - 0x20;
+        current_x = motion->x.w.i - TILE_SIZE / 2;
         motion->velocity_x.v = ((target_x - current_x) << 0xF) >> 1;
         target_y = sprite->tile_y << 6;
-        current_y = motion->y.w.i - 0x20;
+        current_y = motion->y.w.i - TILE_SIZE / 2;
         motion->velocity_y.v = ((target_y - current_y) << 0xF) >> 1;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             actor->flags1C |= ACTOR_HOVERING;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            spend_actor_mp(actor, 0x100);
+            spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.address = kraken_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);

@@ -10,6 +10,6 @@ s32 scale_scene_position_x(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_
     TownPositionState *record;
 
     record = town_scene_root->position;
-    record->x = (s32) ((record->x << 6) + 0x220);
+    record->x = (record->x << 6) + 0x220;
     return record->x;
 }

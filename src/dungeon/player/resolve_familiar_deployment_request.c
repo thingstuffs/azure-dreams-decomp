@@ -30,43 +30,29 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
 
     ActorRecord *object;
     s32 index;
-    void *tail_result;
     s16 result;
-    s32 value;
 
-    object = (ActorRecord *)familiar_record_slots[selection->flags & 0x1F];
+    object = familiar_record_slots[selection->flags & 0x1F];
     if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
-        u8 *msg3;
         u8 *message;
+        u8 *text;
 
         result = find_linked_object_slot_index(object);
         message = get_unused_text_buffer();
         if (result >= 0) {
-            u8 *msg;
-            value = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, (s32)(unsigned long)message);
-            if (result != 0) {
-
-                msg = dungeon_familiar_blue_collar_label_message;
-            } else {
-
-                msg = dungeon_familiar_red_collar_label_message;
-            }
-            tail_result = expand_text_control_codes(msg, value);
-            msg3 = dungeon_familiar_lost_resolve_tail_message;
-            value = tail_result - 3;
-            value = expand_text_control_codes(msg3, value);
+            text = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, message);
+            text = expand_text_control_codes(result != 0 ? dungeon_familiar_blue_collar_label_message
+                                                            : dungeon_familiar_red_collar_label_message, text);
+            text = expand_text_control_codes(dungeon_familiar_lost_resolve_tail_message, text - 3);
         } else {
-            msg3 = dungeon_familiar_collar_lost_resolve_message;
-
-            value = (s32)(unsigned long)message;
-            value = expand_text_control_codes(msg3, value);
+            text = expand_text_control_codes(dungeon_familiar_collar_lost_resolve_message, message);
         }
-        clear_byte_and_advance(value);
-        display_text_with_fullwidth_adjustment((s32)(unsigned long)message);
+        clear_byte_and_advance(text);
+        display_text_with_fullwidth_adjustment(message);
         return;
     }
 
-    index = (s16)find_actor_ring_slot_by_value(object);
+    index = find_actor_ring_slot_by_value(object);
     if (index >= 0) {
         object = player->actor.tail.player.familiars[index];
         if (object->flags14 & ACTOR_STAND_IN) {
@@ -80,9 +66,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     index = (s16)find_linked_object_slot_index(object);
 
     if (index >= 0) {
-        void *tail_selected;
-        tail_selected = player->actor.tail.player.familiars[index];
-        st = tail_selected;
+        st = player->actor.tail.player.familiars[index];
         st->action_id = ACTOR_STATE_REMOVAL;
     } else {
         st = player->actor.target;

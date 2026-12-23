@@ -11,24 +11,33 @@
 #include "sdk/libgte.h"
 
 
+/* Packets that follow the first sprite quad: its second copy, the shade over it, and the draw mode and clip area. */
+typedef struct ViewportCopyPackets {
+    POLY_FT4 sprite;
+    POLY_F4 shade;
+    DR_MODE mode;
+    DR_AREA clip;
+} ViewportCopyPackets;
+
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
 s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GameWork *state_ptr = &g_game_work;
     GpuContext *state = state_ptr->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
-    u8 *packet = state->packetCursor;
+    POLY_FT4 *packet = state->packetCursor;
     POLY_FT4 *packet_view;
     SpritePartCommand *frame;
-    u8 *copy;
-    u8 *prim;
+    POLY_FT4 *copy;
+    void *prim;
+    ViewportCopyPackets *packets;
     POLY_F4 *quad;
     POLY_FT4 *quad_source;
     POLY_FT4 *copied_quad;
     s16 lower_buffer = state != upper_draw_context;
     s16 vertex_y;
     s16 vertex_x;
-    u16 rect[4];
+    RECT rect;
 
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->scale.z = 0x1000;
@@ -48,13 +57,13 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
 
     scratch->rotation.vx = 0;
     scratch->rotation.vy = 0;
-    scratch->rotation.vz = ((u16)(g_game_work.view.camera_rotation.parts.viewAngle));
+    scratch->rotation.vz = g_game_work.view.camera_rotation.parts.viewAngle;
     RotMatrix(&scratch->rotation, &scratch->transform);
     ScaleMatrix(&scratch->transform, &scratch->scale);
 
     scratch->transform.t[2] = 0;
-    scratch->transform.t[0] = ((s16)scratch->origin_x);
-    scratch->transform.t[1] = (s16)scratch->origin_y;
+    scratch->transform.t[0] = scratch->origin_x;
+    scratch->transform.t[1] = scratch->origin_y;
     SetRotMatrix(&scratch->transform);
     SetTransMatrix(&scratch->transform);
 
@@ -63,8 +72,8 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->center_offset.vz = 0;
     RotTransSV(&scratch->center_offset, &scratch->center, &scratch->gte_flags);
 
-    packet += 0xC;
-    packet_view = (POLY_FT4 *)packet;
+    packet = (POLY_FT4 *)((DR_AREA *)packet + 1);
+    packet_view = packet;
     scratch->center.vx -= scratch->origin_x;
     scratch->center.vy -= scratch->origin_y;
 
@@ -121,12 +130,13 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     (*(s32 *)&packet_view->r0) = sprite->color.word;
     SetPolyFT4(packet);
 
-    copy = packet + 0x28;
-    copy_words_forward(copy, packet, 0xA);
+    copy = packet + 1;
+    copy_words_forward((s32 *)copy, (s32 *)packet, 0xA);
     packet_view->code |= 2;
     packet = copy;
-    prim = packet + 0x28;
-    copied_quad = (POLY_FT4 *)packet;
+    packets = (ViewportCopyPackets *)packet;
+    prim = &packets->shade;
+    copied_quad = packet;
     copied_quad->v0 = (copied_quad->v1 += 0x40);
     copied_quad->v2 = (copied_quad->v3 += 0x40);
     copied_quad->tpage |= 0x100;
@@ -134,9 +144,9 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     AddPrim(scratch->ordering_table + position->z.w.i,
                   packet);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet - 0x28);
+                  packet - 1);
 
-    quad = (POLY_F4 *)prim;
+    quad = &packets->shade;
     quad_source = copied_quad + 1;
     /* BYTES: Keep the fill and the four packed corner copies in their original order. */
     *(u32 *)&quad->red = 0x00606060;
@@ -156,24 +166,24 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
 
     AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
-    prim = packet + 0x40;
+    prim = &packets->mode;
     SetDrawMode(prim, 0, 0, 0x40, 0);
     AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
 
-    rect[0] = draw_area->view_x;
-    rect[1] = draw_area->view_y;
-    rect[2] = draw_area->view_width;
-    rect[3] = draw_area->view_height;
-    prim = packet + 0x4C;
+    rect.x = draw_area->view_x;
+    rect.y = draw_area->view_y;
+    rect.w = draw_area->view_width;
+    rect.h = draw_area->view_height;
+    prim = &packets->clip;
     if (lower_buffer) {
-        rect[1] += 0xE0;
+        rect.y += 0xE0;
     }
 
-    SetDrawArea(prim, rect);
+    SetDrawArea(prim, &rect);
     AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
-    prim = packet + 0x58;
+    prim = packets + 1;
     PopMatrix();
     state_ptr->draw_buffer->packetCursor = prim;
     return 0;

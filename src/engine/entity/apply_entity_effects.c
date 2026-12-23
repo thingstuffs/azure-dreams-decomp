@@ -39,7 +39,7 @@ void apply_entity_effects(void *entity)
             actor->turn_speed = (u16)actor->turn_speed * 2;
             actor->unk_87 = actor->unk_87 * 2;
         } else if (boosted_stat < 0) {
-            actor->turn_speed = (s16)((u16)actor->turn_speed) >> 1;
+            actor->turn_speed >>= 1;
             actor->unk_87 = actor->unk_87 >> 1;
         }
     }
@@ -148,7 +148,8 @@ void apply_entity_effects(void *entity)
     }
 
     effect_flags = actor->status_flags;
-    if ((effect_flags & 0x800000) && ((u32)(actor->species - 3) < 0x2B) && (actor->carried_item.subtype != 4)) {
+    if ((effect_flags & 0x800000) && (actor->species >= 3 && actor->species <= 0x2D) &&
+        (actor->carried_item.subtype != 4)) {
         actor->status_flags = effect_flags & 0xFF7FFFFF;
     }
 }

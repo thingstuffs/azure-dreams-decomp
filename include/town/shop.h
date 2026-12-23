@@ -131,12 +131,12 @@ void *format_compared_stat_pairs(void *text, ActorRecord *actor);
 
 DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries);
 
-struct TownShopHandle;
-extern struct TownShopHandle *shop_scene_registration_handle;
+struct ObjectNodeHeader;
+extern struct ObjectNodeHeader *shop_scene_registration_handle;
 
 extern DungeonItemEntry shop_scene_entry_bytes[];
 
-struct TownShopHandle *open_shop_with_goods_entries(void);
+struct ObjectNodeHeader *open_shop_with_goods_entries(void);
 
 extern u16 shop_entry_107_guard_flag[];
 extern u16 shop_entry_278_guard_flag[];
@@ -181,5 +181,7 @@ s32 normalize_monster_status_species_code(s32 species);
 void del_t_item_w_ptr(DungeonItemEntry *item_ptr);
 
 #include "shared/game_state.h"
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *snapshot, s8 record_byte);
+void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 record_byte);
+s32 find_first_vacant_record(const TownSlotSnapshot *records, s32 count);
+
 #endif

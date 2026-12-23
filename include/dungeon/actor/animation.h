@@ -14,7 +14,6 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
 /* dungeon/actor/animation/initialize_actor_sprite_and_animation.c */
 void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags);
 
-void D_800D8728(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 extern u8 spawn_animation_vram_rows[];
 extern SpritePartTexture linked_effect_direction_entries[];
 extern SpritePartTexture trailing_effect_frame_limit[];

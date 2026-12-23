@@ -7,8 +7,8 @@
 /* Body initialized by the owner-state creator and advanced by the shared familiar callback. */
 typedef struct FamiliarDeploymentOverlayBody {
     SpriteFrameState *owner_sprite;
-    u16 mode;
-    u16 ticks_left;
+    s16 mode;
+    s16 ticks_left;
     s16 animation_index;
 } FamiliarDeploymentOverlayBody;
 

@@ -10,6 +10,7 @@ REPO=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(REPO/'tools'))
 from fidelity import certify_overlay_module as C
 from build import gate_all as A
+from lanes import proof_receipts as P
 
 class FreshReceiptTests(unittest.TestCase):
     def setUp(self):
@@ -81,7 +82,8 @@ class FreshReceiptTests(unittest.TestCase):
 
     def test_gate_does_not_publish_when_inputs_changed_while_compiling(self):
         with patch.object(A,'_RECEIPTS',self.directory),patch.object(A,'_TRANSACTION',self.token),patch.object(A,'B',self.view),\
-             patch.object(A,'inputs_sha',side_effect=['before','after']),patch.object(A,'window_lock'),\
+             patch.object(P,'validate_view'),patch.object(P,'window_inputs',return_value={}),patch.object(P,'hashed',return_value='before'),\
+             patch.object(A,'inputs_sha',return_value='after'),patch.object(A,'window_lock'),\
              patch.object(A,'window_modules',return_value={'demo.overlay.yaml':[{'key':'native'}]}),\
              patch.object(A,'worker_output',return_value=['MATCH demo (4 bytes)']),\
              patch('fidelity.certify_overlay_module.snapshot_gate_window') as publish:
@@ -89,7 +91,8 @@ class FreshReceiptTests(unittest.TestCase):
         self.assertEqual(rec['result'],'ERROR');publish.assert_not_called()
 
     def test_nonmodule_windows_keep_the_original_single_hash_cost(self):
-        with patch.object(A,'_RECEIPTS',self.directory),patch.object(A,'window_modules',return_value={}),\
+        with patch.object(A,'_RECEIPTS',self.directory),patch.object(A,'B',self.view),patch.object(A,'window_modules',return_value={}),\
+             patch.object(P,'validate_view'),patch.object(P,'window_inputs',return_value={}),patch.object(P,'hashed',return_value='current'),\
              patch.object(A,'inputs_sha',return_value='current') as inputs,patch.object(A,'window_lock'),\
              patch.object(A,'worker_output',return_value=['MATCH demo (4 bytes)']),\
              patch('fidelity.certify_overlay_module.snapshot_gate_window') as publish:

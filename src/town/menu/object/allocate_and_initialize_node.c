@@ -26,7 +26,7 @@ static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
             node->sprite = &payload->links;
             initialize_catalog_state(payload);
             register_node(node, draw_tinted_node_sprites_scratch);
-            node->update_callback = &D_80126704;
+            node->update_callback = &update_catalog;
             SD_Call(0x701);
         } else {
             release_null_terminated_entries(payload->allocations);

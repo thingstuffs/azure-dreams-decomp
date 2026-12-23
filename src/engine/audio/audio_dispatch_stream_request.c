@@ -50,7 +50,7 @@ void audio_dispatch_stream_request(s32 message)
             break;
         }
         sound_stream_task.fade_mode = 0;
-        signed_value = (s16)record_value;
+        signed_value = record_value;
         initial_value = select_audio_mode_attenuation(signed_value);
         sound_stream_task.fade_level = initial_value;
         sound_stream_task.fade_target = initial_value;

@@ -15,28 +15,28 @@ void spawn_scattered_seed_effect(ObjectPosition *source_motion) {
     ObjectNodeHeader *slot;
     ScatteredSeedEffectBody *effect;
 
-    slot = func_800373DC(0x136);
+    slot = allocate_flagged_object_node_800373DC(0x136);
     if (slot != 0) {
         slot->update_callback = advance_three_component_motion;
-        func_8003BC18(slot, score_sprite_draw_callback_address);
+        register_node_8003BC18(slot, score_sprite_draw_callback_address);
         motion = slot->position;
         sprite = slot->sprite;
         motion->x.w.i =
-            (source_motion->x.w.i + (func_80071494() % 40)) - 0x14;
+            (source_motion->x.w.i + (rand_80071494() % 40)) - 0x14;
         motion->y.w.i =
-            (source_motion->y.w.i + (func_80071494() % 40)) - 0x14;
+            (source_motion->y.w.i + (rand_80071494() % 40)) - 0x14;
         motion->z.w.i =
-            (source_motion->z.w.i + (func_80071494() % 40)) - 0x14;
+            (source_motion->z.w.i + (rand_80071494() % 40)) - 0x14;
         motion->velocity_x.v = source_motion->velocity_x.v;
         motion->velocity_z.v =
-            ((func_80071494() & 0x1FF) - 0x100) * 0x400;
+            ((rand_80071494() & 0x1FF) - 0x100) * 0x400;
         effect = NODE_BODY(slot);
         effect->ticks = 3;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->source = func_8028E170;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

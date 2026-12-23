@@ -24,24 +24,24 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offse
         obj->update_callback = &D_80165580;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->depth_bias = 6;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = obj->position;
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
-        x = ((u16)(position->x.w.i));
+        x = position->x.w.i;
         z_fixed = source_position->z.v;
         position->x.w.i = x + x_offset;
-        y = ((u16)(position->y.w.i));
+        y = position->y.w.i;
         position->z.v = z_fixed;
         z_fixed = ((u16)(position->z.w.i)) + z_offset;
         position->y.w.i = y + y_offset;
         position->z.w.i = z_fixed;
         sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = 0x800;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }

@@ -22,6 +22,7 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 /* Updates the actor animation and dispatches dungeon actions based on its state. */
@@ -30,7 +31,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
     s8 room_id;
     u16 behavior;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         func_80154510(actor, position, sprite, entity);
         return;
@@ -63,7 +64,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         void *current_anim;
 
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
@@ -100,7 +101,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         }
 
         entity->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= 0xFFF7;
+        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (entity->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, position, sprite, kewne_uncached_slot_b_hurt_direction_frames) != 0) {
@@ -135,7 +136,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         }
         if ( (sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
             if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-                if (g_dungeon_status.flags & 0x2000) {
+                if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                     if (check_entity_relation(entity,
                             NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -205,7 +206,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(

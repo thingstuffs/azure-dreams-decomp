@@ -15,6 +15,7 @@
 #include "dungeon/monster/griffon.h"
 #include "dungeon/monster/griffon/action_callback_addresses.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 
 
@@ -23,7 +24,7 @@
 /* Creates an actor and initializes its parts and flags for the selected kind. */
 /* Creates Griffon with default frames at griffon_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value)
+void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -33,28 +34,28 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
     ActorRecord *actor;
     s32 flags_or_roll;
     s32 state_flags;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *init_part;
 
     work = 0;
-    saved_x = tile_x;
-    saved_y = tile_y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_8014CA50;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_GRIFFON;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = part_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = saved_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = griffon_slot_a_direction_frames;
-        part_b->tile_x = saved_x;
+        part_b->tile_x = saved_tile_x;
         do {
 
             if (kind == 1) {
@@ -69,7 +70,7 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
                 work->flags1C = state_flags;
             } else {
                 init_part = obj;
-                if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+                if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     init_part = part_a;
                     flags_or_roll = generate_random_value();
                     init_part = obj;

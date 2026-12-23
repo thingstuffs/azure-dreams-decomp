@@ -3,7 +3,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/item.h"
 #include "slus.h"
 #include "dungeon/item_callbacks_api.h"
@@ -23,17 +22,14 @@ void advance_or_block_fading_record(RadialParticleBurstBody *body, ObjectPositio
         return;
     }
     body->tick_count++;
-    if ((s16)body->tick_count > 0) {
+    if (body->tick_count > 0) {
         sprite->flags &= ~SPRITE_HIDDEN;
         advance_sprite_animation_and_textures(sprite);
     }
     if (body->radial_mode != 0) {
-        motion->x.v =
-            (s32)(motion->x.v + motion->velocity_x.v);
-        motion->y.v =
-            (s32)(motion->y.v + motion->velocity_y.v);
-        motion->z.v =
-            (s32)(motion->z.v + motion->velocity_z.v);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         motion->velocity_x.v =
             (motion->velocity_x.v - (motion->velocity_x.v >> 2));
         motion->velocity_y.v =

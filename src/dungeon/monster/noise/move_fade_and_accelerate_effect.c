@@ -36,7 +36,7 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
     effect->current_color.c.b = blue;
     effect->output_color = effect->current_color.word;
 
-    if ((s16)life_left <= 0) {
+    if (life_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -66,13 +66,13 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     effect->position->z.w.i =
         (parent->position->z.w.i + z_offset);
     effect_state = NODE_BODY(effect);
-    effect_state->velocity_x = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
-    effect_state->velocity_y = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
-    effect_state->velocity_z = (s32) (((rand() & 0x3FFF) - 0x6000) * 0x10);
+    effect_state->velocity_x = ((rand() & 0x7FFF) - 0x4000) * 0x10;
+    effect_state->velocity_y = ((rand() & 0x7FFF) - 0x4000) * 0x10;
+    effect_state->velocity_z = ((rand() & 0x3FFF) - 0x6000) * 0x10;
     position_x = effect->position;
-    position_x->x.v = (s32) (position_x->x.v + (effect_state->velocity_x * 2));
+    position_x->x.v += effect_state->velocity_x * 2;
     position_y = effect->position;
-    position_y->y.v = (s32) (position_y->y.v + (effect_state->velocity_y * 2));
+    position_y->y.v += effect_state->velocity_y * 2;
     effect_state->acceleration_z = 0x8000;
     effect_state->effect_id = effect_id;
     effect_state->remaining = 0x14;
@@ -84,7 +84,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
 
 /* Spawn the overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Noise with default frames at noise_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
+void *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work;
@@ -96,30 +96,30 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     void *resource;
     s32 left;
     s32 right;
-    s8 saved_kind_id;
-    s8 saved_variant;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     work = 0;
-    saved_kind_id = kind_id;
-    saved_variant = variant;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         actor = NODE_BODY(obj);
         work = actor;
-        obj->update_callback = D_80171358;
+        obj->update_callback = update_entity_callbacks_and_floor_motion;
         work->species = MONSTER_NOISE;
         register_node(obj, project_sprite_chain);
 
         resource = noise_direction_frames;
         part_storage = obj->position;
         part_a = part_storage;
-        part_a->z.w.i = spawn_value;
+        part_a->z.w.i = spawn_height;
         part_storage = obj->sprite;
         part_b = part_storage;
         kind = flags & 3;
-        part_b->tile_y = saved_variant;
+        part_b->tile_y = saved_tile_y;
         part_b->frameTable = resource;
-        part_b->tile_x = saved_kind_id;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -132,7 +132,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(flags & ~3) == 0) {
+            if ((flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {

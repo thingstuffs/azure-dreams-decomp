@@ -31,7 +31,7 @@ void _SpuInit(s32 channel)
     spu_reverb_depth_right = 0;
     spu_reverb_delay = 0;
     spu_reverb_feedback = 0;
-    spu_reverb_start_address = (u32)channel_value;
+    spu_reverb_start_address = channel_value;
 
     _spu_FsetRXX(0xD1, channel_value, 0);
 

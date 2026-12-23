@@ -25,7 +25,7 @@ void select_camera_target(TownCameraState *camera) {
             return;
         }
         state_index = controller->camera_target_slot;
-        if ((u32)(state_index - 2) < 0x53U) {
+        if (state_index >= 2 && state_index <= 0x54) {
             selected = object_index_slots[controller->camera_target_slot].object;
             if (selected != 0) {
                 camera->target = selected->position;

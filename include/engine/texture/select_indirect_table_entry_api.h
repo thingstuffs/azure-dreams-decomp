@@ -3,6 +3,5 @@
 
 #include "common.h"
 
-struct S_80047738;
 
 #endif

@@ -8,7 +8,7 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
     RECT *rect;
 
     body->animation_tick++;
-    if ((s16)body->animation_tick >= 24) {
+    if (body->animation_tick >= 24) {
         body->animation_tick = 0;
     }
 

@@ -25,10 +25,10 @@ void restore_pending_town_event(void) {
     reset_town_event_state();
     state = D_80010000.scene_root;
     state->position->default_script = &D_80010000.save_image[0xD07C];
-    pending = *(s32 **)((s8 *)state->event_data + (state->entry_index * 8));
+    pending = *(void **)&state->event_data[state->entry_index];
     if (pending != NULL) {
         state->position->default_script = pending;
-        *(s32 **)((s8 *)state->event_data + (state->entry_index * 8)) = 0;
+        *(void **)&state->event_data[state->entry_index] = NULL;
     }
-    *(s32 **)&pending_event_active_sets[0] = &scene_pending_event_reset_data;
+    pending_event_active_sets = scene_pending_event_reset_data;
 }

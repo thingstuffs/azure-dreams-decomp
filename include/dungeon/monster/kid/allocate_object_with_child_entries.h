@@ -22,8 +22,6 @@ struct SpriteFrameState;
 
 #include "dungeon/data.h"
 void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8015EBF8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8015F400(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kid_slot_d_direction_frames[];
 extern u8 kid_slot_d_sleep_direction_frames[];
 

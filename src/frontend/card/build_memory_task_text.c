@@ -28,8 +28,8 @@ void build_memory_task_text(CardDevSlotDetails *panel) {
         number_text_ptr = number_text;
         func_8003830C(count / 3, number_text_ptr);
         count_text_ptr = count_text;
-        func_8007BF50(count_text_ptr, number_text_ptr);
-        func_8007BF50(count_text_ptr, card_dev_remaining_saves_suffix_text);
+        strcat_8007BF50(count_text_ptr, number_text_ptr);
+        strcat_8007BF50(count_text_ptr, card_dev_remaining_saves_suffix_text);
         join_dst = panel->text_buffers[0];
         join_src = count_text_ptr;
     }

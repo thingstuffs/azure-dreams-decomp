@@ -61,7 +61,7 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
         sprite->color.c.r = ((0x64 - effect->ticks) << 7) / 20;
     }
     effect->ticks++;
-    if ((s16)effect->ticks >= 0x65) {
+    if (effect->ticks >= 0x65) {
         effect->ticks = 0;
         effect->state++;
         effect->spell->flash_done = one;

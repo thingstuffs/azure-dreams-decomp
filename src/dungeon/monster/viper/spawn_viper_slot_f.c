@@ -12,6 +12,7 @@
 #include "dungeon/monster/viper/spawn_factory_default.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/monster/viper.h"
+#include "dungeon/monster/dragon.h"
 
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Viper with default frames at viper_slot_f_idle_direction_frames, applies spawn flags, and attempts valid tile placement. */
@@ -34,7 +35,7 @@ void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_80170A68;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_VIPER;
         register_node(obj, project_sprite_chain);
 
@@ -58,7 +59,7 @@ void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;

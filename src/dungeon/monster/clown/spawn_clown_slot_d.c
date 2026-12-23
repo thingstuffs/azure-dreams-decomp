@@ -19,22 +19,22 @@
 
 /* Create a dungeon actor and initialize its placement, flags, and behavior. */
 /* Creates Clown with default frames at clown_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_value) {
+void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind_or_bits;
     ActorRecord *actor_state = NULL;
     ActorRecord *actor;
     ObjectNodeHeader *object;
     SpriteFrameState *placement;
     ObjectPosition *attributes;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     s32 flags_14;
     s32 flags_1c;
     void *query_object;
     void *query_attributes;
 
-    saved_x = tile_x;
-    saved_y = tile_y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         actor = NODE_BODY(object);
@@ -43,12 +43,12 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
         actor_state->species = MONSTER_CLOWN;
         register_node(object, project_sprite_chain);
         attributes = object->position;
-        attributes->z.w.i = spawn_value;
+        attributes->z.w.i = spawn_height;
         placement = object->sprite;
         kind_or_bits = spawn_flags & 3;
-        placement->tile_y = saved_y;
+        placement->tile_y = saved_tile_y;
         placement->frameTable = clown_slot_d_direction_frames;
-        placement->tile_x = saved_x;
+        placement->tile_x = saved_tile_x;
         if (kind_or_bits == 1) {
             flags_14 = actor_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             flags_1c = actor_state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -58,7 +58,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
             actor_state->flags14 |= ACTOR_CLASS_ENABLED;
             actor_state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0) {
+            if ((spawn_flags & ~3) == 0) {
                 query_object = object;
                 if (!(actor_state->flags14 & ACTOR_RESIST_SLEEP)) {
                     query_attributes = attributes;
@@ -73,7 +73,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
         initialize_actor_sprite_and_animation(object, attributes, placement, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = D_8015F014;
+        actor->action_callback.handler = dispatch_clown_actions;
         actor_state->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, attributes, placement, actor_state);

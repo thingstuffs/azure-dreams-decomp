@@ -51,7 +51,7 @@ void change_monster_status_display_target(s32 objectAddress, struct ActorRecord 
     ShopFirstCallbackObject *objectState;
 
     if (objectAddress != 0) {
-        objectState = NODE_BODY((unsigned long)(u32)objectAddress);
+        objectState = NODE_BODY((unsigned long)objectAddress);
         release_monster_status_entries(objectState->parts);
         objectState->slot_index = field08Value;
         objectState->actor = actor;

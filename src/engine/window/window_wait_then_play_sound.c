@@ -11,7 +11,7 @@ void activate_delayed_window_resource(AttachedMessageWindowBody *window) {
     u16 counter;
 
     window->counter--;
-    if ((s16)window->counter < 0) {
+    if (window->counter < 0) {
         activate_resource_and_upload(window->speaker_id, window->speaker_resource_index);
         initialize_shared_sprite_fade_display();
         window->handler = grow_window_extent_to_limit;

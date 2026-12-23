@@ -11,6 +11,7 @@ if sys.path[:1] != [_TOOLS_DIR]:
 from common import LEDGER, ROOT, rows, read_jsonl, PARKED_CONTAINERS
 from source_layout import row_path as layout_row_path, own_source as layout_own_source
 from pin_census import sites_of, hidden_asm, strip_composite_asm, composite_asm_spans
+from recipe_neighbours import slus_region
 import levels as _levels   # the live L5 predicates: the clean column reuses them, never a second copy
 from census import _fakedep, _real_tail_count
 from row_cache import RowCache, FactInputs, text_key
@@ -271,13 +272,12 @@ def not_yet_c_section(root):
     return "\n".join(out)
 
 
-# SLUS regions (a round-82 lane): game image 0x80033AA8-0x8005CA70 = one 2.7.2-cdk build, sound TU 0x8005CA90-0x8005FA34 = stock 2.7.2
 def _slus_want(r):
-    """Region build of a SLUS row: its w_<addr> id address, else the majority region of its function definitions."""
+    """Region build of a SLUS row (recipe_neighbours.SLUS_REGIONS, -G included): the region of its w_<addr> id address,
+    else the majority region of the functions it names."""
     m = re.search(r"w_([0-9A-F]{8})", r["id"])
     addrs = [int(m.group(1), 16)] if m else [int(x, 16) for x in re.findall(r"func_([0-9A-F]{8})", " ".join(r.get("defs") or []))]
-    votes = collections.Counter("2.7.2-cdk" if 0x80033AA8 <= a < 0x8005CA70 else "2.7.2" if 0x8005CA90 <= a <= 0x8005FA34 else None
-                                for a in addrs)
+    votes = collections.Counter(slus_region(a) for a in addrs)
     votes.pop(None, None)
     return votes.most_common(1)[0][0] if votes else None
 
@@ -406,15 +406,15 @@ def at_a_glance(denom, containers, slus_groups, ov_groups, cov, pins_now, pins_n
            "| | |", "|---|---|",
            f"| **Matched** | {denom['rows']:,} functions and data rows, {denom['bytes']:,} bytes, in {len(containers)} containers "
            f"({container_legend(containers)}) |",
-           f"| **Byte-identical to retail** | {denom['exact']:,} of {denom['rows']:,} rows ({100*denom['exact']/denom['rows']:.1f}%), "
-           f"{denom['exact_bytes']:,} bytes; {denom['unverified']:,} unverified |"]
+           f"| **Compared with retail** | every row: `make check` compares each one inside its image and stops when a row lies outside "
+           f"the images. {denom['exact']:,} rows also have a first score of their own; {denom['unverified']:,} were registered later without one |"]
     if cov:
         out.append(f"| **Code that is C** | {cov['c_pct']:.1f}% as C; {cov['copy_pct']:.1f}% counting byte-identical copies of C functions proven elsewhere "
                    f"(of {cov['code_bytes']:,} bytes of classified or estimated code in {', '.join('`%s`' % c for c in cov['containers'])}; "
                    f"`slus` is accounted by its own rows; breakdown under Not yet C) |")
     out.append(f"| **Assembler scaffolding left** | {pins_now:,} pin sites in {pins_now_rows:,} rows (from {pins_pin:,} at the first pass) |")
     if levels_pct:
-        out.append("| **Readability** | " + ", ".join(f"L{l} {levels_pct[l]:.1f}%" for l in (3, 4, 5)) + " of bytes (levels below) |")
+        out.append(f"| **Readability** | L3 {levels_pct[3]:.1f}% of bytes (levels below) |")
     if n_cert:
         out.append(f"| **Module certificates** | {total['current']} of {n_cert} current"
                    + "".join(f", {total[k]} {CERT_STATES[k][0].split(':')[0]}" for k in ("stale", "missing", "unchecked", "attention") if total[k]) + " |")
@@ -476,7 +476,7 @@ def main():
                f"This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.\n\n"
                f"Generated {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}. Baseline: first-pass text frozen {str(pin['extracted_at'])[:10]}.\n")
     out = sec["progress"]
-    out.append("## Progress by container\n\n| container | rows | bytes | verified byte-identical | verified bytes | unverified |\n|---|---:|---:|---:|---:|---:|")
+    out.append("## Progress by container\n\n| container | rows | bytes | first score exact | their bytes | registered later |\n|---|---:|---:|---:|---:|---:|")
     T = collections.Counter(); nonstock = 0
     for c in ("slus", "main", "town", "dungeon", "ovmovie", "ALL"):
         sel = [r for r in rs if (c == "ALL" and r["container"] not in PARKED_CONTAINERS) or r["container"] == c]
@@ -487,6 +487,8 @@ def main():
         out.append(f"| {c} | {len(sel):,} | {sum(r['size'] for r in sel):,} | {len(ex):,} | {sum(r['size'] for r in ex):,} | {len(nb):,} |")
         if c == "ALL":
             denom = dict(rows=len(sel), bytes=sum(r['size'] for r in sel), exact=len(ex), exact_bytes=sum(r['size'] for r in ex), unverified=len(nb))
+    out.append("\nThe last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. "
+               "A row registered later has none; that says nothing about its bytes. `make check` compares every registered row inside its image.\n")
     out.append(placement_unproven_status(rs))
     bad = [r for r in rs if r["stock"] and r["id"] in base and base[r["id"]].get("exact") is False]
     parked = (", ".join(sorted(PARKED_CONTAINERS)) + " parked (listed, excluded from ALL).") if PARKED_CONTAINERS else "No container is parked (ovmovie unparked 2026-10-14)."
@@ -804,7 +806,7 @@ def main():
         out.append("| level | bytes | % |\n|---|---:|---:|")
         for l in range(6): out.append(f"| L{l} | {L[l]:,} | {100*L[l]/tot:.1f}% |")
         out.append("\nL0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a "
-                   "module with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.")
+                   "registered module (a modern grouping, so L4 and L5 do not measure readability) with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.")
         recs = [x for x in level_rows if x.get("records")]
         rb = sum(by[x["id"]]["size"] for x in recs)
         out.append(f"\nOn shared record headers (T7, `include/records/`): {len(recs)} rows, {rb:,} bytes ({100*rb/tot:.1f}%); "

@@ -7,7 +7,7 @@
 /* Decrement the countdown, invoking its handler when exhausted or advancing the cursor by four. */
 void tick_countdown_or_advance_cursor(TownPlayerRecord *countdown_state, ObjectPosition *position, SpriteFrameState *sprite) {
     countdown_state->timer--;
-    if ((s16)countdown_state->timer < 0) {
+    if (countdown_state->timer < 0) {
         init_approach_record(countdown_state, position, sprite);
         return;
     }

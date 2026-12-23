@@ -33,7 +33,6 @@ typedef struct FamiliarRestorationBody {
     s16 angle_delta;
 } FamiliarRestorationBody;
 
-s32 D_800C152C(void);
 extern u8 full_recovery_circle_sprite_sources[];
 extern u8 full_recovery_circle_message[];
 struct DungeonItemEntry;
@@ -41,7 +40,6 @@ struct DroppedObjectMotionBody;
 
 
 #include "engine/graphics/lit_mesh_callback_data.h"
-void D_800C1718(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Shared import declarations; data casts preserve each measured view. */
 

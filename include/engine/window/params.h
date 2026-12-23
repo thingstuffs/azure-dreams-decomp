@@ -11,7 +11,7 @@ struct ScriptController;
 typedef SignedPair16 WindowPoint __attribute__((aligned(4)));
 
 typedef struct WindowSize {
-    u16 width;
+    s16 width;
     u16 height;
 } __attribute__((aligned(4))) WindowSize;
 

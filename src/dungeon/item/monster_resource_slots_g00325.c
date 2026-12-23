@@ -5,14 +5,13 @@
 extern void mark_sprite_resource_for_purge(s32 lookup_key); /* Unprototyped: param_width */
 
 /* Return whether one of six entries matches the ID, treating 0x39 as 2. */
-s32 has_matching_six_slot_entry(entry_id)
-s16 entry_id;
+s32 has_matching_six_slot_entry(s32 entry_id)
 {
     s16 match_id = entry_id;
     u8 *entry = monster_resource_cache_slots;
     s16 index;
 
-    if (entry_id == 0x39)
+    if (match_id == 0x39)
         match_id = 2;
     for (index = 0; index < 6; index++, entry += 8) {
         if (entry[1] != match_id) {
@@ -31,7 +30,7 @@ u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
     s32 match_id;
     s32 short_id;
     s16 slot_id;
-    s32 saved_type;
+    s16 saved_type;
     s32 slot_index;
     u8 *entry_id;
     u8 *candidate;
@@ -97,10 +96,10 @@ scan:
         s32 type_two;
         s8 *slot_ids;
         u8 entry_value;
-        slot_type = (s16)saved_type;
+        slot_type = saved_type;
         type_one = 1;
         type_three = 3;
-        match_id = (s16)slot_id;
+        match_id = slot_id;
         type_two = 2;
         slot_ids = monster_resource_cache_ids;
         entry_id = entry + 1;
@@ -112,7 +111,7 @@ scan:
                         goto return_type_two;
                     }
                     candidate = entry;
-                    if ((*entry_id == match_id) || (*(s8 *)((unsigned long)slot_index + (unsigned long)slot_ids)
+                    if ((*entry_id == match_id) || (*(s8 *)(slot_index + (unsigned long)slot_ids)
                         == match_id))
                         break;
                 }
@@ -124,7 +123,7 @@ scan:
         } while (slot_index < 6);
     }
     if (candidate)
-        retain_sprite_resource_in_cache((s16)slot_id);
+        retain_sprite_resource_in_cache(slot_id);
     return candidate;
 }
 

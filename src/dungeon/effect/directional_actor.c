@@ -7,7 +7,10 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/directional_actor.h"
 #include "shared/object_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/ability_eligibility.h"
 #include "shared/sprite_source.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
@@ -80,8 +83,8 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
                 particle_z += 0x10;
                 particle->origin.vz = particle_z;
                 particle->angles.vz = rand();
-                render_state->scale_x = render_state->scale_y = 0x1000;
-                render_state->tpage_abr = 0x60;
+                render_state->scale_x = render_state->scale_y = ONE;
+                render_state->tpage_abr = BLEND_ADD_QUARTER;
                 render_state->frame_entry = sprite_set;
                 render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 render_state->source = sprite_set->source;
@@ -103,7 +106,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         found_target = scan_actor_along_heading(
             actor, actor_data->tile_x, actor_data->tile_y,
             actor->facing,
-            (s16)get_spell_range(0x23));
+            get_spell_range(0x23));
         actor->target = found_target;
         if (found_target == 0) {
             actor->target_tile_x = actor_data->tile_x;
@@ -130,20 +133,20 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         delta_x = actor->target_tile_x;
         origin_x = (u16)motion->x.w.i;
         delta_x <<= 6;
-        origin_x -= 0x20;
+        origin_x -= TILE_SIZE / 2;
         delta_x -= origin_x;
         motion->velocity_x.w.i = delta_x;
-        motion->velocity_x.v /= ((s16)effect_arg->ticks_left);
+        motion->velocity_x.v /= effect_arg->ticks_left;
         delta_y = actor->target_tile_y;
-        origin_y = (u16)motion->y.w.i - 0x20;
+        origin_y = (u16)motion->y.w.i - TILE_SIZE / 2;
         delta_y <<= 6;
         delta_y -= origin_y;
         motion->velocity_y.w.i = delta_y;
-        motion->velocity_y.v /= ((s16)effect_arg->ticks_left);
-        ground_z = (s16)(actor_base->position->z.w.i - 0x30);
+        motion->velocity_y.v /= effect_arg->ticks_left;
+        ground_z = actor_base->position->z.w.i - 0x30;
         ground_z = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, ground_z);
         motion->velocity_z.w.i = ground_z - motion->z.w.i;
-        motion->velocity_z.v /= ((s16)effect_arg->ticks_left);
+        motion->velocity_z.v /= effect_arg->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_arg->effect.phase += 1;
         return;
@@ -153,7 +156,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (((s16)effect_arg->ticks_left) > 0) {
+        if (effect_arg->ticks_left > 0) {
             return;
         }
         if (actor->target != 0) {
@@ -169,7 +172,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
     {
         s32 sound_id;
         void *active_target;
-        if (((s16)effect_arg->ticks_left) > 0) {
+        if (effect_arg->ticks_left > 0) {
             return;
         }
         active_target = actor->target;
@@ -185,27 +188,27 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         return;
     }
     case 0xF0:
-        select_target_sprite_scale(actor->target, (s16)effect_arg->ticks_left);
-        if (((s16)effect_arg->ticks_left) == 2 &&
+        select_target_sprite_scale(actor->target, effect_arg->ticks_left);
+        if (effect_arg->ticks_left == 2 &&
             !try_trigger_target_record_effect(actor->target, 2, actor)) {
-            if (actor->target->flags14 & 1) {
+            if (actor->target->flags14 & ACTOR_ELEMENT_FIRE) {
                 if (actor->target != 0) {
                     hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
                     try_apply_paralysis_effect(actor->target, hit_effect, 2);
                 }
             }
         }
-        if (((s16)effect_arg->ticks_left) > 0) {
+        if (effect_arg->ticks_left > 0) {
             return;
         }
         effect_arg->effect.phase = 0xFF;
         return;
     case 0xFF:
-        if (((s16)effect_arg->particle_flags) & 0x8000) {
+        if ((s16)effect_arg->particle_flags & 0x8000) {
             effect_arg->particle_flags &= 0x7FFF;
             return;
         }
-        if (((s16)effect_arg->ticks_left) > 0) {
+        if (effect_arg->ticks_left > 0) {
             return;
         }
         g_dungeon_status.active_actor = 0;

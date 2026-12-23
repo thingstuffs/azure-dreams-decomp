@@ -5,6 +5,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/actor.h"
+#include "dungeon/level/tile.h"
 
 /* Try to move the entity, update positional sounds, and select the next action state. */
 s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -24,15 +25,15 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
         (check_entity_eligibility(entity) != 0)) {
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
-        move_result = (s16)update_object_coordinates_if_valid(sprite, entity);
+        move_result = update_object_coordinates_if_valid(sprite, entity);
         if (move_result != 0) {
             entity_flags = entity->flags1C | ACTOR_REFRESH_GROUND;
             entity->flags1C = entity_flags;
-            update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+            update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             post_flags = entity->flags1C;
             cycle_map_cell_flags(sprite->tile_x,
                           sprite->tile_y,
-                          (post_flags & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                          (post_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
             if (move_result == 1) {
                 begin_actor_overlap_wait(actor, position, sprite, entity);

@@ -15,7 +15,7 @@ void randomize_person_color(TownObjectRecord *object, struct MovingCollider *col
     previous_state = object->state_callback;
     update_actor_surface_motion(object, collider, position, sprite);
     object->timer--;
-    if (((s16)object->timer < 0) || (object->state_callback != previous_state)) {
+    if ((object->timer < 0) || (object->state_callback != previous_state)) {
         select_object_value_by_height_band(object, collider, position, sprite);
         sprite->color.c.r = 0x80;
         sprite->color.c.g = 0x80;

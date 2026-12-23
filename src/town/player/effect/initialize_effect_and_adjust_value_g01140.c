@@ -139,7 +139,7 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
     if (motion->z.w.i >= threshold) {
         set_height_and_slope_velocity(motion, threshold, &position_query_scratch);
     } else {
-        if (D_800D0000[-0x311] != 0) {
+        if (town_actor_control.collider.pending_flags[1] != 0) {
             motion->velocity_z.v = 0;
             copy_z_to_collision_motion(motion);
         } else {
@@ -161,7 +161,7 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
         town->view.camera_rotation.parts.viewAngle = target_yaw;
     }
     ticks = --state_arg->timer;
-    shifted_ticks = (s32) ticks << 16;
+    shifted_ticks = ticks << 16;
     ticks_left = shifted_ticks >> 16;
     pitch_step = -0x2B0;
     if (ticks_left <= 0) {
@@ -169,7 +169,7 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
     }
     pitch = ticks_left > 0
         ? (pitch_step -= town->view.camera_rotation.parts.camera_rotation_x, pitch_step /= ticks_left,
-           ((u16)town->view.camera_rotation.parts.camera_rotation_x) + pitch_step)
+           (u16)town->view.camera_rotation.parts.camera_rotation_x + pitch_step)
     : -0x2B0;
     town->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((state_arg->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
@@ -197,17 +197,17 @@ void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition 
         spawn_directional_effects(motion, (u16)scale_random_by_limit(2) + 2);
     }
 
-    direction = (((u16)input->view.camera_rotation.parts.viewAngle) + 0x800) & 0xFFF;
+    direction = ((u16)input->view.camera_rotation.parts.viewAngle + ANGLE_HALF_TURN) & 0xFFF;
     player->facing = direction;
 
-    if (((u32)input->buttons) & PAD_CIRCLE) {
+    if (input->buttons & PAD_CIRCLE) {
         accelerate_toward_angle_capped(direction, town_movement_speed, motion);
         spawn_directional_effects(motion, (u16)scale_random_by_limit(1));
     }
 
-    if (((u32)input->buttons) & PAD_TRIANGLE) {
+    if (input->buttons & PAD_TRIANGLE) {
         apply_velocity_friction((motion));
-        if ((((u32)input->buttons) & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x20) {
+        if ((input->buttons & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x20) {
             apply_velocity_friction((motion));
         }
     } else {
@@ -223,7 +223,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition 
         add_vertical_gravity(motion);
     }
     world_value = read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i);
-    if (check_masked_value_in_current_range((u16)world_value) != 0) {
+    if (check_masked_value_in_current_range(world_value) != 0) {
         motion->velocity_z.v -= compute_height_based_offset((motion));
     }
 
@@ -238,9 +238,9 @@ void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition 
     }
 
     if (speed == 0) {
-        input->view.camera_rotation.parts.viewAngle = (((u16)input->view.camera_rotation.parts.viewAngle) + 8) & 0xFFF0;
+        input->view.camera_rotation.parts.viewAngle = (input->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
     } else {
-        if ((((u32)input->buttons) & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x10) {
+        if ((input->buttons & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x10) {
             speed = (town_movement_speed * 3) / 2;
         }
     }
@@ -254,7 +254,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition 
 
     if (input->buttons & PAD_RIGHT) {
         s32 angle;
-        angle = ((u16)input->view.camera_rotation.parts.viewAngle);
+        angle = (u16)input->view.camera_rotation.parts.viewAngle;
         angle -= 0x10;
         angle -= speed;
         input->view.camera_rotation.parts.viewAngle = angle;
@@ -263,22 +263,22 @@ void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition 
 
     if (input->buttons & PAD_LEFT) {
         s32 angle;
-        angle = ((u16)input->view.camera_rotation.parts.viewAngle);
+        angle = (u16)input->view.camera_rotation.parts.viewAngle;
         angle += 0x10;
         angle += speed;
         input->view.camera_rotation.parts.viewAngle = angle;
         spawn_directional_effects(motion, (u16)scale_random_by_limit(1));
     }
 
-    if ((((u32)input->pressed_buttons) & PAD_TRIANGLE) && (town_actor_control.collider.pending_flags[0] == 0)) {
-        player->action_callback = D_800A5DF8;
+    if ((input->pressed_buttons & PAD_TRIANGLE) && (town_actor_control.collider.pending_flags[0] == 0)) {
+        player->action_callback = update_actor_effect_transition;
         player->timer = 8;
         player->state = 1;
         return;
     }
 
-    if (((u32)input->pressed_buttons) & PAD_SELECT) {
-        player->action_callback = D_800A5DF8;
+    if (input->pressed_buttons & PAD_SELECT) {
+        player->action_callback = update_actor_effect_transition;
         player->timer = 8;
         player->state = 0;
     }
@@ -321,7 +321,7 @@ void update_actor_effect_transition(TownPlayerRecord *player, ObjectPosition *mo
         scene_state->view.camera_rotation.parts.viewAngle = 0;
     }
     ticks_left = --player->timer;
-    shifted_ticks = (s32) ticks_left << 16;
+    shifted_ticks = ticks_left << 16;
     ticks = shifted_ticks >> 16;
     offset_step = -0x280;
     if (ticks <= 0) {
@@ -329,7 +329,7 @@ void update_actor_effect_transition(TownPlayerRecord *player, ObjectPosition *mo
     }
     next_offset = ticks > 0
         ? (offset_step -= scene_state->view.camera_rotation.parts.camera_rotation_x, offset_step /= ticks,
-           ((u16)scene_state->view.camera_rotation.parts.camera_rotation_x) + offset_step)
+           (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + offset_step)
     : -0x280;
     scene_state->view.camera_rotation.parts.camera_rotation_x = next_offset;
     if ((player->timer == 0) &&
@@ -348,7 +348,7 @@ void update_actor_effect_transition(TownPlayerRecord *player, ObjectPosition *mo
 void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     GameWork *globals;
-    s32 random_choice;
+    u16 random_choice;
     s32 tile_id;
     s32 speed;
     s32 speed_delta;
@@ -365,7 +365,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
     if (player->timer <= 0) {
         player->timer = scale_random_by_limit(3) + 5;
         random_choice = scale_random_by_limit(2);
-        spawn_directional_effects(motion, (u16)random_choice + 2);
+        spawn_directional_effects(motion, random_choice + 2);
     }
 
     input_flags = globals->buttons;
@@ -377,7 +377,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
             accelerate_toward_angle_capped(direction, town_movement_speed, motion);
         }
         random_choice = scale_random_by_limit(1);
-        spawn_directional_effects(motion, (u16)random_choice);
+        spawn_directional_effects(motion, random_choice);
     } else {
         if (input_flags & PAD_TRIANGLE) {
             apply_velocity_friction(motion);
@@ -396,7 +396,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
     }
     tile_id = read_map_cell_at_world_position(view_reference_entity.x.w.i,
                             view_reference_entity.y.w.i);
-    if (check_masked_value_in_current_range((u16)tile_id) != 0) {
+    if (check_masked_value_in_current_range(tile_id) != 0) {
         motion->velocity_z.v -= compute_height_based_offset(motion);
     }
 
@@ -404,7 +404,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
                           motion->velocity_y.v);
     if (town_movement_speed != 0) {
         speed_delta = abs(town_movement_speed - speed);
-        sound_interval = (s32)((u32)speed_delta * 7U) / town_movement_speed;
+        sound_interval = (s32)(speed_delta * 7U) / town_movement_speed;
         if ((globals->frame_counter % (sound_interval + 2)) == 0) {
             SD_Call(0x60A);
         }
@@ -412,16 +412,16 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
 
     if (speed == 0) {
         globals->view.camera_rotation.parts.viewAngle =
-            (((u16)globals->view.camera_rotation.parts.viewAngle) + 8) & 0xFFF0;
+            (globals->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
     }
 
     speed /= 0x10000;
     if (globals->buttons & PAD_L1) {
-        turn_angle = ((u16)globals->view.camera_rotation.parts.viewAngle) + 0x10;
+        turn_angle = (u16)globals->view.camera_rotation.parts.viewAngle + 0x10;
         globals->view.camera_rotation.parts.viewAngle = turn_angle + speed;
     }
     if (globals->buttons & PAD_R1) {
-        turn_angle = ((u16)globals->view.camera_rotation.parts.viewAngle) - 0x10;
+        turn_angle = (u16)globals->view.camera_rotation.parts.viewAngle - 0x10;
         globals->view.camera_rotation.parts.viewAngle = turn_angle - speed;
     }
 

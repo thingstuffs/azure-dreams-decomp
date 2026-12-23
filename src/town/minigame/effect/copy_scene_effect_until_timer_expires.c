@@ -14,7 +14,7 @@ void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *effect, Object
     *position = *source_record;
 
     effect->timer--;
-    if ((s16)effect->timer <= 0) {
+    if (effect->timer <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

@@ -39,7 +39,7 @@ typedef struct ShopWindow {
     /* 0x24 */ DungeonItemEntry *items; /* five four-byte entries per displayed page */
     /* 0x28 */ FrameState cursor_record; /* cursor stream initialize_shop_window_layout starts on the cursor widget */
     /* 0x34 */ u8 header_record[0x60]; /* the header panel's command list (ShopPanelCommands, build_shop_panel_records) */
-    /* 0x94 */ ItemMenuDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
+    /* 0x94 */ StorageDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
     /* 0xA4 */ ItemMenuDisplayPosition position;
     /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (load_menu_display_resource) */
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
@@ -52,7 +52,7 @@ extern SpritePartTexture shop_window_sprite_commands[];
 extern FrameNode shop_cursor_template;
 extern SpritePartTexture shop_row_highlight_commands[];
 extern char shop_price_suffix_text[];
-void initialize_shop_parts(ItemMenuDisplayLinks *owner, ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+void initialize_shop_parts(ItemMenuDisplayLinks *owner, StorageDisplayBlock *display, ItemMenuDisplayPosition *position);
 
 /* Functions defined in this file. */
 void initialize_shop_window_layout(ShopWindow *ui);

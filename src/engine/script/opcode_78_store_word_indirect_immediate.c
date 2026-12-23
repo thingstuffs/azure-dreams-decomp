@@ -1,5 +1,6 @@
 #include "common.h"
 #include "engine/script.h"
+#include "engine/script/vm.h"
 
 
 /* Opcode 0x4E: Store variable v[source] through entry [index] of the pointer table at the inline address.
@@ -15,6 +16,7 @@ void script_store_indirect(MessageWindow *window) {
     u32 addr_byte2;
     u32 addr_byte3;
     ScriptController *table;
+    s32 *destination;
 
     cursor = window->cursor;
     source_entry = cursor[0];
@@ -40,6 +42,6 @@ void script_store_indirect(MessageWindow *window) {
     addr_byte3 <<= 24;
     dest_lookup += addr_byte3;
     dest_lookup += dest_offset;
-    *(s32 *)(u32)*(u8 *)dest_lookup =
-        table->variables[source_entry];
+    destination = (s32 *)script_address_from_word(*script_address_from_word(dest_lookup));
+    *destination = table->variables[source_entry];
 }

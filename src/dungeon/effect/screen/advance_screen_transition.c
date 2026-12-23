@@ -17,6 +17,7 @@
 #include "dungeon/data.h"
 
 #include "dungeon/effect/sprite_effect_count_data.h"
+#include "shared/audio_commands.h"
 
 /* Advances the screen transition, updates fade timers, and releases completed state. */
 void advance_screen_transition(ScreenTransitionSpellBody *body)
@@ -85,7 +86,7 @@ case 1:
             break;
         }
         primary_actor_record->action_data.halves.high--;
-        play_sound_if_enabled(read_sound_mode_blocking_status(4) != 2 ? 0x300 : 0x4300);
+        play_sound_if_enabled(read_sound_mode_blocking_status(4) != 2 ? AUDIO_PLAY_CD_CUE : AUDIO_RESUME_CD);
         body->spell.phase++;
         break;
 

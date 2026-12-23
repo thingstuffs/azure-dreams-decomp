@@ -76,7 +76,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         } else {
             obj->timer = 4;
         }
-        apply_global_scene_value(countdown_action_handler_table);
+        apply_global_scene_value(throw_direction_frames);
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
         motion->velocity_x.v = 0;
@@ -85,17 +85,17 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     }
 
     case 1:
-        if ((s16)ticks_left > 0) {
+        if (ticks_left > 0) {
             break;
         }
         obj->timer = 8;
-        motion->velocity_x.v = ((s32)0x02A00000 - motion->x.v) / obj->timer;
+        motion->velocity_x.v = (0x02A00000 - motion->x.v) / obj->timer;
         motion->velocity_z.v = ((s32)0xFFC00000 - motion->z.v) / obj->timer;
         obj->state++;
         return;
 
     case 2:
-        if ((s16)ticks_left >= 0) {
+        if (ticks_left >= 0) {
             break;
         }
         SD_Call(0x525);
@@ -105,7 +105,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         return;
 
     case 0x20:
-        if ((s16)ticks_left > 0) {
+        if (ticks_left > 0) {
             break;
         }
         obj->timer = 10;
@@ -121,7 +121,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         s32 offset_y = y + 0x600000;
         motion->y.v = z + ((target_z - z) >> 1);
         motion->z.v = y + ((target->z.v - offset_y) >> 1);
-        if ((s16)obj->timer <= 0) {
+        if (obj->timer <= 0) {
             obj->state = 1;
         }
         break;
@@ -130,7 +130,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     case 0x41:
     {
 
-        if ((s16)ticks_left > 0) {
+        if (ticks_left > 0) {
             break;
         }
 
@@ -157,10 +157,10 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         z = motion->y.v;
         y = motion->z.v;
 
-        motion->x.v = x + (((s32)0x03800000 - x) >> 1);
-        motion->y.v = z + (((s32)0x03C00000 - z) >> 1);
+        motion->x.v = x + ((0x03800000 - x) >> 1);
+        motion->y.v = z + ((0x03C00000 - z) >> 1);
         motion->z.v = y + ((-y) >> 1);
-        if ((s16)obj->timer > 0) {
+        if (obj->timer > 0) {
             break;
         }
         obj->timer = 4;
@@ -177,7 +177,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         *object_flags |= 0x8000;
         updated_flags = global_flags_ptr[0] | 0x8000;
         global_flags_ptr[0] = updated_flags;
-        if ((s16)obj->timer <= 0) {
+        if (obj->timer <= 0) {
             *object_flags |= 0x8000;
             global_flags_ptr[0] = updated_flags;
         }

@@ -52,7 +52,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     s32 view_error;
     s32 turn_size;
     s32 motion_flags;
-    u16 elapsed_time;
+    s16 elapsed_time;
     GameWork *controls;
     MinigameProgressPair16 *progress;
     KeimaState *course;
@@ -63,17 +63,17 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     apply_actor_control_offsets(motion);
     update_record_overlap_node(&town_motion_list);
     add_motion_deltas_to_position(motion);
-    motion->x.v = (s32) (motion->x.v + actor->impulse_x);
-    motion->y.v = (s32) (motion->y.v + actor->impulse_y);
-    actor->impulse_x = (s32) (actor->impulse_x >> 1);
-    actor->impulse_y = (s32) (actor->impulse_y >> 1);
+    motion->x.v += actor->impulse_x;
+    motion->y.v += actor->impulse_y;
+    actor->impulse_x >>= 1;
+    actor->impulse_y >>= 1;
     ground_probe = *motion;
     course_type = course->runner_zone[0];
     if ((course_type == 2) || (course_type == 6)) {
         ground_probe.z.v = 0xFE000000;
     }
     ground_height = query_lowered_transform_position(&ground_probe);
-    if ((s16)ground_height > 0) {
+    if (ground_height > 0) {
         ground_height = 0;
     }
     if ((controls->pressed_buttons & PAD_CIRCLE) && (actor->speed <= 0x200000)) {
@@ -83,30 +83,30 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     if (controls->pressed_buttons & PAD_CROSS) {
         motion_adjustment = actor->speed;
         if (motion_adjustment >= (s32) 0xFFE00000) {
-            actor->speed = (s32) (motion_adjustment + (-0x80000));
+            actor->speed = motion_adjustment + (-0x80000);
         }
     }
     held_buttons = controls->buttons;
     if (held_buttons & PAD_CIRCLE) {
         speed = actor->speed;
         if (speed < 0) {
-            actor->speed = (s32) (speed + 0x20000);
+            actor->speed = speed + 0x20000;
         } else if (speed <= 0xFFFFF) {
-            actor->speed = (s32) (speed + 0x18000);
+            actor->speed = speed + 0x18000;
         }
     } else if (held_buttons & PAD_CROSS) {
         speed = actor->speed;
         if (speed > 0) {
-            actor->speed = (s32) (speed + (-0x20000));
+            actor->speed = speed + (-0x20000);
         } else if (speed > (s32) 0xFFF00000) {
-            actor->speed = (s32) (speed + (-0x18000));
+            actor->speed = speed + (-0x18000);
         }
     }
     speed = actor->speed;
     if (speed < (s32) 0xFFFF0000) {
-        actor->speed = (s32) (speed + 0x10000);
+        actor->speed = speed + 0x10000;
     } else if (speed > 0x10000) {
-        actor->speed = (s32) (speed - 0x10000);
+        actor->speed = speed - 0x10000;
     } else {
         actor->speed = 0;
     }
@@ -119,10 +119,10 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         actor->facing = heading_or_speed & 0xFFF;
     }
     motion->velocity_x.v =
-        (rsin(actor->facing) * ((s32) actor->speed >> 0xC));
+        rsin(actor->facing) * (actor->speed >> 0xC);
     motion->velocity_y.v =
-        (rcos(actor->facing) * ((s32) actor->speed >> 0xC));
-    angle_base = controls->view.camera_rotation.parts.viewAngle - 0x800;
+        rcos(actor->facing) * (actor->speed >> 0xC);
+    angle_base = controls->view.camera_rotation.parts.viewAngle - ANGLE_HALF_TURN;
     angle_value = actor->facing;
     angle_delta = angle_value - angle_base;
     for (;;) {
@@ -146,9 +146,9 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         } else if (angle_delta >= 0x181) {
             view_angle = actor->facing + 0x680;
         } else if (angle_delta < 0) {
-            view_angle = (u16) controls->view.camera_rotation.parts.viewAngle - 0x10;
+            view_angle = controls->view.camera_rotation.parts.viewAngle - 0x10;
         } else if (angle_delta > 0) {
-            view_angle = (u16) controls->view.camera_rotation.parts.viewAngle + 0x10;
+            view_angle = controls->view.camera_rotation.parts.viewAngle + 0x10;
         } else {
             view_angle = actor->facing + 0x800;
         }
@@ -156,14 +156,14 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         view_error = abs(angle_delta);
         if (view_error >= 8) {
             motion_adjustment = angle_delta >> 3;
-            view_angle = (u16) controls->view.camera_rotation.parts.viewAngle + motion_adjustment;
+            view_angle = controls->view.camera_rotation.parts.viewAngle + motion_adjustment;
         } else {
             view_angle = actor->facing + 0x800;
         }
     }
     controls->view.camera_rotation.parts.viewAngle = view_angle;
     view_mask = (u16)controls->view.camera_rotation.parts.viewAngle;
-    controls->view.camera_rotation.parts.viewAngle = (view_mask + 0x1000) & 0xFFF;
+    controls->view.camera_rotation.parts.viewAngle = (view_mask + ANGLE_FULL_TURN) & 0xFFF;
     turn_size = abs(angle_delta);
     if (turn_size >= 0xA0) {
         if (ground_height <= (motion->z.w.i + 2)) {
@@ -226,7 +226,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
             best_time = &GAME_STATE->keima_best_time;
             stage_time = course->times[prev_stage];
             if (stage_time < *best_time) {
-                *best_time = (s32) stage_time;
+                *best_time = stage_time;
                 course->times[4] = stage_time;
                 set_resident_bit(0x596);
             }
@@ -234,7 +234,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         active_stage = progress->lap_count;
         if (active_stage < 4) {
             elapsed_time = course->times[active_stage]++;
-            if ((s16) elapsed_time >= 0x7530) {
+            if (elapsed_time >= 0x7530) {
                 course->times[progress->lap_count] = 0x7530;
             }
         }
@@ -245,7 +245,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         change_map(&event_params);
         actor->state++;
     }
-    angle_base = (s32) actor->facing - 0x1500;
+    angle_base = actor->facing - 0x1500;
     angle_value = controls->view.camera_rotation.parts.viewAngle;
     sprite_angle = angle_value - angle_base;
     angle_delta = (sprite_angle & 0xFFF) >> 9;

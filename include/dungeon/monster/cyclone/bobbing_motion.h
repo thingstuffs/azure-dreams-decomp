@@ -8,7 +8,7 @@
 /* Three Cyclone creators copy a path into this body and install the bobbing updater. */
 typedef struct CycloneBobbingMotionBody {
     s16 state;
-    u16 count;
+    s16 count;
     ObjectPosition path;
 } CycloneBobbingMotionBody;
 

@@ -12,7 +12,6 @@
 #include "town/scene/active_object_overlap_g00529.h"
 #include "town/player.h"
 
-struct S_8003FE78;
 
 #include "slus/map_state.h"
 #include "town/data.h"

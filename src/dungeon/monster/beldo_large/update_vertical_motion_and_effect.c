@@ -4,6 +4,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/actor/effect.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -13,16 +14,16 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
     s16 world_z;
     s16 world_x;
     s32 phase;
-    s32 tile_z;
+    s8 tile_z;
     s32 height_offset;
     s32 centered_z;
     u16 frame;
-    u16 elapsed;
+    s16 elapsed;
 
     switch (motion->phase) {
     case 0:
         frame = motion->elapsed_frames++;
-        phase = (s32)((u32)frame << 0x10);
+        phase = (u32)frame << 0x10;
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
@@ -31,14 +32,14 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         return;
     case 1:
         frame = motion->elapsed_frames++;
-        phase = (s32)((u32)frame << 0x10);
+        phase = (u32)frame << 0x10;
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
         position->z.v = position->velocity_z.v + height_offset;
 
         elapsed = motion->elapsed_frames++;
-        if ((s16)elapsed < 0x14) {
+        if (elapsed < 0x14) {
             return;
         }
 
@@ -57,20 +58,20 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         effect_args.flags = 0;
 
         world_x = position->x.w.i;
-        if (world_x - 0x20 >= 0) {
-            motion->tile_x = (world_x - 0x20) >> 6;
+        if (world_x - TILE_SIZE / 2 >= 0) {
+            motion->tile_x = (world_x - TILE_SIZE / 2) >> 6;
         } else {
             motion->tile_x = (world_x + 0x1F) >> 6;
         }
 
         world_z = position->y.w.i;
-        centered_z = world_z - 0x20;
+        centered_z = world_z - TILE_SIZE / 2;
         if (centered_z < 0) {
             centered_z = world_z + 0x1F;
         }
         tile_z = centered_z >> 6;
         motion->tile_y = tile_z;
-        place_item_at_valid_floor_position(motion->tile_x, (s8)tile_z,
+        place_item_at_valid_floor_position(motion->tile_x, tile_z,
             position->z.w.i, sprite->source, &effect_args);
 
         NODE_MARK_REMOVE(motion);

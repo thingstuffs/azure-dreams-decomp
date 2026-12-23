@@ -9,7 +9,6 @@
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity_height_offsets.h"
@@ -29,11 +28,11 @@
 typedef struct TargetLiftSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x2];
-    u16 direction;
+    s16 direction;
     s16 timer;
     s16 unk_12;
     s16 child_updates;
-    u16 target_ground_height;
+    s16 target_ground_height;
     u16 saved_facing;
     s16 added_property_flag;
     ActorRecord *target;
@@ -56,8 +55,8 @@ typedef struct RandomizedSourceEffectBody {
 typedef struct ScaledRotatingEffectBody {
     TargetLiftSpellBody *parent;
     u8 pad_04[0xA];
-    u16 phase;
-    u16 timer;
+    s16 phase;
+    s16 timer;
     s16 unk_12;
     s16 move_frames;
     s16 wait_frames;
@@ -75,7 +74,6 @@ void drain_audio_commands_and_service_channels(void);
 void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
-void D_80024288(ScaledRotatingEffectBody *, ObjectPosition *, SpriteFrameState *);
 extern SpritePartCommand scaled_rotating_effect_commands;
 #include "engine/graphics/lit_mesh_callback_data.h"
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);

@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"
 #include "dungeon/level/tile_flags.h"
@@ -15,6 +14,9 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/actor/awareness.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */
 s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -39,24 +41,24 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
         target_x = sprite->tile_x;
         axis_pos = motion->x.w.i;
         target_x <<= 6;
-        axis_pos -= 0x20;
-        motion->velocity_x.v = ((s32) ((target_x - axis_pos) << 0x10) / move_ticks);
-        axis_pos = motion->y.w.i - 0x20;
-        motion->velocity_y.v = ((s32) (((sprite->tile_y << 6) - axis_pos)
-            << 0x10) / body->action_timer);
+        axis_pos -= TILE_SIZE / 2;
+        motion->velocity_x.v = ((target_x - axis_pos) << 0x10) / move_ticks;
+        axis_pos = motion->y.w.i - TILE_SIZE / 2;
+        motion->velocity_y.v = (((sprite->tile_y << 6) - axis_pos)
+            << 0x10) / body->action_timer;
     }
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         hit_object = prepare_directional_attack(actor, sprite, actor->movement_facing, 0, 0);
         if (hit_object != NULL) {
-            apply_attack_power_and_element_effects(actor, 4, 1, 8, (s32) (s16) (actor->movement_facing + 0x800), 0, 1);
-            apply_attack_power_and_element_effects(hit_object, 8, 1, 8, (s32) actor->movement_facing, 0, 1);
-            body->action_state_flags &= 0xFFF7;
+            apply_attack_power_and_element_effects(actor, 4, 1, 8, actor->movement_facing + ANGLE_HALF_TURN, 0, 1);
+            apply_attack_power_and_element_effects(hit_object, 8, 1, 8, actor->movement_facing, 0, 1);
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             actor->flags1C |= ACTOR_REFRESH_GROUND;
             body->route_room = sprite->room_index;
             sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-            update_actor_proximity_flag(sprite, actor, 3, 6, &body->route_room);
+            update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 begin_actor_random_warp(body, motion, sprite, actor);
@@ -68,9 +70,9 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
                 contact_flags = actor->flags1C;
                 contact_x = sprite->tile_x;
                 contact_y = sprite->tile_y;
-                contact_tile_mask = 0x3000;
+                contact_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (contact_flags & ACTOR_PLAYER_SIDE) {
-                    contact_tile_mask = 0x300;
+                    contact_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 cycle_map_cell_flags(contact_x, contact_y, contact_tile_mask);
                 actor->flags1C &= ~ACTOR_THROW_ACTIVE;
@@ -86,14 +88,14 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_timer = 2;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->route_room = sprite->room_index;
             sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-            update_actor_proximity_flag(sprite, actor, 3, 6, &body->route_room);
+            update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
-                ((u16)motion->z.w.i) - 0x20);
-            if (ground_height < 0x200) {
+                motion->z.w.i - 0x20);
+            if (ground_height < TERRAIN_NO_FLOOR) {
                 body->height_offset.parts.high = 0;
                 actor->ground_height = ground_height;
             }
@@ -111,9 +113,9 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
                 stop_flags = actor->flags1C;
                 stop_x = sprite->tile_x;
                 stop_y = sprite->tile_y;
-                stop_tile_mask = 0x3000;
+                stop_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (stop_flags & ACTOR_PLAYER_SIDE) {
-                    stop_tile_mask = 0x300;
+                    stop_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 cycle_map_cell_flags(stop_x, stop_y, stop_tile_mask);
                 actor->movement_queue_state = 0;

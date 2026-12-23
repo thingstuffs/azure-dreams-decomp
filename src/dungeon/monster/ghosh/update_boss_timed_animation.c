@@ -28,8 +28,8 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_data.height = 0;
         body->action_phase++;
@@ -43,9 +43,9 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
 
         body->height_offset.value += body->action_data.height;
         body->action_count--;
-        if ((s16)body->action_count < 0) {
+        if (body->action_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -54,7 +54,7 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
         if (!(actor->flags1C & ACTOR_GROUNDED)) {
             return;
         }
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
         set_record_integer_tile_center(transform, animation->tile_x, animation->tile_y);
         body->action_phase++;

@@ -5,7 +5,7 @@
 
 
 /* Sets the actor's action to ACTOR_STATE_DEFEAT with a timer of 0x40, clears its phase and action handler, and updates its flags. */
-void set_actor_action_state_eight(ActorRecord *body, void *unused_position, void *unused_context) {
+void set_actor_action_state_eight(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     body->action_id = ACTOR_STATE_DEFEAT;
     body->action_timer = 0x40;
     body->action_phase = 0;

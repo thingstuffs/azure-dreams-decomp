@@ -8,7 +8,7 @@
 #include "engine/movie.h"
 
 /* Read the low 14 bits of the map entry at masked tile coordinates. */
-s32 read_map_cell_at_tile(s32 tile_x, s32 tile_y) {
+s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y) {
     GameWork *map_state;
     MapGrid *map_layout;
     u16 *cells;
@@ -16,14 +16,14 @@ s32 read_map_cell_at_tile(s32 tile_x, s32 tile_y) {
 
     map_state = &g_game_work;
     map_layout = &map_state->map;
-    cell_index = (s16)(((u16)map_layout->maskX & tile_x)
-        + ((s16)((u16)map_layout->maskY & tile_y) << map_layout->shiftX));
+    cell_index = (map_layout->maskX & tile_x)
+        + ((map_layout->maskY & tile_y) << map_layout->shiftX);
     cells = map_state->map.cells;
     return cells[cell_index] & 0x3FFF;
 }
 
 /* Read the map entry value at world coordinates converted to tiles. */
-s32 read_map_cell_at_world_position(s16 world_x, s16 world_y) {
+u16 read_map_cell_at_world_position(s16 world_x, s16 world_y) {
     return read_map_cell_at_tile(world_x / 0x40, world_y / 0x40) & 0xFFFF;
 }
 
@@ -51,7 +51,7 @@ void pack_map_row_nibbles(s32 lookup_key, void *context) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < 0x80; entry_index++) {
-        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile((s16)entry_index, (s16)lookup_key) & 0xFFFF), entry_index, 0x80, context);
+        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, lookup_key) & 0xFFFF), entry_index, 0x80, context);
     }
 }
 
@@ -82,17 +82,15 @@ void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
 }
 
 /*
- * Allocates an object node, selects D_8008C304 as its handler, and saves its cleared data area in
+ * Allocates an object node, selects advance_index_and_mark_completion as its handler, and saves its cleared data area in
  * town_map_processor.
  */
-void create_town_map_entry_processor(void)
-{
+void create_town_map_entry_processor(void) {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
-
-    if (node != 0) {
+    if (node != NULL) {
         TownMapEntryProcessorBody *processor = NODE_BODY(node);
 
-        node->update_callback = D_8008C304;
+        node->update_callback = advance_index_and_mark_completion;
         processor->current_index = 0;
         town_map_processor = processor;
     }

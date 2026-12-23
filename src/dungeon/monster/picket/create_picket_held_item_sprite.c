@@ -25,8 +25,8 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
     void *init_object;
     void *active_object;
     SpriteFrameState *sprite;
-    PicketItemDropBody *data_base;
-    PicketItemDropBody *object_data;
+    ActorRecord *data_base;
+    ActorRecord *object_data;
     void *texture;
     ObjectNodeHeader *object;
     ObjectPosition *transform;
@@ -44,7 +44,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         transform->velocity_z.v = -0x120000;
         transform->z.v = coord_z;
         register_node(init_object, project_sprite_chain);
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         object_data = NODE_BODY(object);
         sprite->scale_x = sprite->scale_y = 0xC90;
         data_base = NODE_BODY(object);
@@ -59,10 +59,10 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
             record_byte = holder_sprite->tile_x;
         }
         active_object = object;
-        data_base->tile_x = record_byte;
+        data_base->tail.scratch.picket_drop.tile_x = record_byte;
         record_byte = holder_sprite->tile_y;
-        data_base->tile_y = record_byte;
-        object_data->drop_item_descriptor = actor->carried_item;
+        data_base->tail.scratch.picket_drop.tile_y = record_byte;
+        object_data->carried_item = actor->carried_item;
         create_tracked_effect(active_object, 0, NULL, NULL);
         object->update_callback = update_picket_item_drop_effect;
     }

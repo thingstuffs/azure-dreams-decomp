@@ -12,8 +12,6 @@ void card_dev_release_load_screen_parts(ObjectNodeHeader *screen)
 {
     CardDevLoadSlotScreen *body;
     s32 i;
-    u16 flags;
-    s32 dirty;
 
     body = NODE_BODY(screen);
     if (screen != 0) {
@@ -23,11 +21,7 @@ void card_dev_release_load_screen_parts(ObjectNodeHeader *screen)
         for (i = 0; i < 5; i++) {
             card_dev_refresh_slot_window(body->windows[i]);
         }
-        flags = screen->flags;
-        dirty = card_ui_dirty_flags;
-        flags |= NODE_REMOVE;
-        dirty |= 0x8000;
-        screen->flags = flags;
-        card_ui_dirty_flags = dirty;
+        screen->flags |= NODE_REMOVE;
+        card_ui_dirty_flags |= 0x8000;
     }
 }

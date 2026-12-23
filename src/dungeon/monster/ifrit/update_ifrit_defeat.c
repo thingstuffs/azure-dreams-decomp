@@ -8,7 +8,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
@@ -25,6 +24,8 @@ extern Rect ifrit_texture_rects;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/level/map_cell_flags.h"
 
 
 /* Updates an entity's particles, projectile, and fade-out sequence before removing it. */
@@ -93,10 +94,10 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
                 owner = sprite->animation_resource;
                 draw_command = 0x2E;
                 particle_render->animation_resource = owner;
-                particle_render->scale_x = particle_render->scale_y = 0x1000;
+                particle_render->scale_x = particle_render->scale_y = ONE;
                 particle_render->flags = sprite->flags;
                 draw_param = sprite->clut;
-                particle_render->tpage_abr = 0x20;
+                particle_render->tpage_abr = BLEND_ADD;
                 particle_render->color.word = 0x00505050;
                 particle_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_render->clut = draw_param;
@@ -127,13 +128,13 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         center_object = body;
         rect_ptr = &rect;
         center_ptr = &center;
-        center.x = rect.x + ((s16)rect.w >> 1);
-        center_y = rect.y + ((s16)rect.h >> 1);
+        center.x = rect.x + (rect.w >> 1);
+        center_y = rect.y + (rect.h >> 1);
         center.y = center_y;
         draw_transformed_sprite_with_clip_rect(center_object, rect_ptr, center_ptr, 1, 0);
 
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
-        sprite->tpage_abr = 0x60;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->color.word = 0x00C0C0C0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->clut -= 0x80;
@@ -145,7 +146,8 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
             break;
         }
         register_node(spawned_object, render_linked_textured_strips);
-        frames_left = (u32)D_801741A4;
+        /* BYTES: the callback passes through the tick local; storing it directly changes the code. */
+        frames_left = (u32)advance_effect_with_gravity;
         spawned_object->update_callback = (void *)frames_left;
         projectile_state = NODE_BODY(spawned_object);
         projectile_state->origin.vx = position->x.w.i;
@@ -177,12 +179,12 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         effect_list = &g_dungeon_status;
         if (effect_list->pending_display_owner == NODE_HEADER(entity)) {
-            (*(u32 *)&effect_list->pending_display_owner) &= 0x7FFFFFFF;
+            (*(u32 *)&effect_list->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (entity->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+            (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
         break;

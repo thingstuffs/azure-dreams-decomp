@@ -51,17 +51,6 @@
       "map": "dungeon_resident",
       "evidence": "docs/evidence/dungeon_ovl_7f469800_p01.imports.json"
     },
-    "D_801720B4": {
-      "symbol": "D_801720B4",
-      "kind": "data",
-      "vma": 2148999348,
-      "foff": 13666484,
-      "view_bytes": 18252,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank",
-      "evidence": "docs/evidence/dungeon_ovl_7f469800_p01.imports.json"
-    },
     "D_80175E24": {
       "symbol": "D_80175E24",
       "kind": "data",
@@ -761,26 +750,6 @@
         },
         "format": "hex"
       },
-      "sources": [
-        "src/dungeon/func_80CE7540.c",
-        "src/dungeon/func_80CE75C4.c",
-        "src/dungeon/func_80CE762C.c",
-        "src/dungeon/func_80CE76F4.c",
-        "src/dungeon/func_80CE7794.c",
-        "src/dungeon/func_80CE7A1C.c",
-        "src/dungeon/func_80CE7CFC.c",
-        "src/dungeon/func_80CE7F90.c",
-        "src/dungeon/func_80CE8128.c",
-        "src/dungeon/func_80CE8238.c",
-        "src/dungeon/func_80CE83EC.c",
-        "src/dungeon/func_80CE8564.c"
-      ],
-      "basis": "Scalar/explicit-array declaration view when known. An unsized imported table uses the remaining authenticated byte interval as an opaque external asset view, not one claimed allocation. No filler or initialization object is introduced; typed clients and resolved relocations remain in the proof."
-    },
-    "D_801720B4": {
-      "view_bytes": 18252,
-      "sha256": "567e6abe2336d4b587a3c135983439519bf0b9094d9a2fae5c21a5a9082c3099",
-      "bytes_hex": null,
       "sources": [
         "src/dungeon/func_80CE7540.c",
         "src/dungeon/func_80CE75C4.c",

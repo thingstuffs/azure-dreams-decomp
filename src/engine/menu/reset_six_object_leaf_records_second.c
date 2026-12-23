@@ -8,14 +8,7 @@
 /* Initialize entry data, enable context flags, and set subobject offsets. */
 void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection)
 {
-    s16 fixed_offset;
-    s16 layout_offset;
-    s16 shared_offset;
-    s32 shared_index;
-    s32 fixed_index;
-    MenuDisplayNode **shared_entry;
-    MenuDisplayNode **fixed_entry;
-    MenuDisplayNode *entry;
+    s32 i;
     MenuDisplayNode *variant_entry;
     u8 *variant_data;
 
@@ -39,35 +32,14 @@ void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelec
     body->animation_tick = 1;
     reset_menu_slot_leaf_records(widgets);
 
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        shared_index = 0xA;
-    } while (0);
-    shared_offset = 0;
-    shared_entry = &widgets->rows[SELECTION_SECONDARY_ENTRY];
-    layout_offset = -0x28;
     widgets->rows[SELECTION_COUNT_ROW]->block->fields.y = 0;
-    do {
-        (*shared_entry)->draw_commands = body->secondary_draw_commands;
-        shared_index++;
-        (*shared_entry)->block->fields.y = layout_offset;
-        entry = *shared_entry;
-        shared_entry++;
-        layout_offset += 0x10;
-        entry->vector->position.rotation_y = shared_offset;
-        shared_offset += 0xC4;
-    } while (shared_index < 0x10);
-
-    fixed_index = 1;
-    fixed_offset = 0;
-    fixed_entry = &widgets->rows[SELECTION_FIRST_ENTRY];
-    while (fixed_index < 6) {
-        entry = *fixed_entry;
-        fixed_entry++;
-        fixed_index++;
-        entry->vector->position.rotation_y = fixed_offset;
-        fixed_offset += 0xC4;
+    for (i = SELECTION_SECONDARY_ENTRY; i < SELECTION_SECONDARY_ENTRY + 6; i++) {
+        widgets->rows[i]->draw_commands = body->secondary_draw_commands;
+        widgets->rows[i]->block->fields.y = (i - SELECTION_SECONDARY_ENTRY) * 0x10 - 0x28;
+        widgets->rows[i]->vector->position.rotation_y = (i - SELECTION_SECONDARY_ENTRY) * 0xC4;
     }
-
+    for (i = SELECTION_FIRST_ENTRY; i < SELECTION_FIRST_ENTRY + 5; i++) {
+        widgets->rows[i]->vector->position.rotation_y = (i - SELECTION_FIRST_ENTRY) * 0xC4;
+    }
     widgets->rows[SELECTION_CURSOR]->vector->position.offset_x = -4;
 }

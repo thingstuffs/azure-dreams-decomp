@@ -25,7 +25,7 @@ void move_picket_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *posit
         body->action_callback.handler = &update_picket_behavior;
         body->height_offset.value = 0;
     }
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->height_offset.parts.high = 0;
     }
 }

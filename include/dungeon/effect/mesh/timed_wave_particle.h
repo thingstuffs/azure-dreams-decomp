@@ -8,7 +8,7 @@
 /* The effect's record; its ObjectNodeHeader sits right before it. */
 typedef struct CountdownRecord {
     u16 pad_00;
-    u16 counter;
+    s16 counter;
 } CountdownRecord;
 
 #endif

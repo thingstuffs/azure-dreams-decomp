@@ -17,7 +17,7 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
     s16 pos_x;
     s32 ring_index;
     s32 y_scale_product;
-    s32 y_component;
+    s16 y_component;
     s32 x_component;
     s32 x_offset;
     s32 angle;
@@ -40,9 +40,9 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
             angle = ring_index << 8;
             position = object->position;
             x_component = rcos(angle) >> 7;
-            x_offset = x_component + ((s32) ((s16) x_component * radius_scale) >> 2);
+            x_offset = x_component + (((s16) x_component * radius_scale) >> 2);
             y_component = rsin(angle) >> 7;
-            y_scale_product = (s16) y_component * radius_scale;
+            y_scale_product = y_component * radius_scale;
             state = NODE_BODY(object);
             pos_x = center_x + x_offset;
             position->x.w.i = pos_x;
@@ -54,7 +54,7 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
             state->spawn_z = center_z;
             transform = object->sprite;
             transform->source = &ring_effect_work;
-            transform->scale_x = 0x1000;
+            transform->scale_x = ONE;
             transform->angle_z = angle + 0x400;
             neg_y_fixed = 0 - (rsin(angle) << 0xC);
             transform->angle_x = (neg_y_fixed / 6) >> 0xC;

@@ -1,5 +1,7 @@
 #include "dungeon/monster/troll/advance_actor_timed_tile_motion.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/troll.h"
@@ -9,7 +11,7 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
 {
     s32 actor_kind;
     s16 timer;
-    u16 old_timer;
+    s16 old_timer;
     s32 axis_pos;
     s32 axis_step;
 
@@ -44,14 +46,14 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
         timer = --body->action_timer;
         if (timer > 0) {
             transform->velocity_x.v =
-                dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
+                dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 18;
             transform->velocity_y.v =
-                dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
+                dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 18;
         } else if (timer == 0) {
             transform->velocity_x.v =
-                dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
+                dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 18;
             transform->velocity_y.v =
-                dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
+                dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 18;
             body->action_timer = 12;
             body->action_phase++;
         }
@@ -77,19 +79,19 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
                 axis_step = sprite->tile_x;
                 axis_pos = transform->x.w.i;
                 axis_step <<= 6;
-                axis_pos -= 0x20;
+                axis_pos -= TILE_SIZE / 2;
                 axis_step -= axis_pos;
                 axis_step = (axis_step << 16) / timer;
                 axis_pos = transform->y.w.i;
                 transform->velocity_x.v = axis_step;
-                axis_pos -= 0x20;
+                axis_pos -= TILE_SIZE / 2;
                 axis_step = (sprite->tile_y << 6) - axis_pos;
                 axis_step = (axis_step << 16) / body->action_timer;
                 transform->velocity_y.v = axis_step;
             }
 
             old_timer = body->action_timer--;
-            if ((s16)old_timer <= 0) {
+            if (old_timer <= 0) {
                 transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
                 body->action_phase++;
             }
@@ -99,7 +101,7 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
         transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = update_troll_behavior;
         break;

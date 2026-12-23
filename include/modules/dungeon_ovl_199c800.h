@@ -5,8 +5,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
-struct Actor;
-void update_homing_trail_particle(struct Actor *, ObjectPosition *, SpriteFrameState *);
+struct RisingLandingEffectBody;
+void update_homing_trail_particle(struct RisingLandingEffectBody *, ObjectPosition *, SpriteFrameState *);
 void move_sprite_until_animation_ends(void *, ObjectPosition *, SpriteFrameState *);
 
 #endif

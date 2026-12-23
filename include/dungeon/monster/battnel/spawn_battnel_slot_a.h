@@ -12,13 +12,8 @@ struct ObjectNodeHeader;
 
 
 extern s32 generate_random_value(void);
-struct ActorRecord;
-struct ObjectPosition;
-struct SpriteFrameState;
-void D_8014CA30(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8014CE5C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 extern u8 battnel_slot_a_direction_frames[];
 extern u8 battnel_slot_a_sleep_direction_frames[];
 
-void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A);
+void *spawn_battnel_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

@@ -461,13 +461,16 @@ Unit tests: `python3 -m unittest tools/lint/test_readcounts.py`.
 
 ### Bridge-cast ledger (decision 75)
 
-`ledger/bridge_casts.jsonl` preserves 264 rows from the four legacy TSV
+`ledger/bridge_casts.jsonl` began with 264 rows from four older TSV
 layouts. Each row has a stable `site_id`, physical `file`, `function`,
 `cast_text`, same-text `ordinal` in that function, `reason`, `evidence`,
 `status` (`open` or `retired`), and `retired_by`. Run
 `python3 tools/lint/debt_check.py --bridges` to verify that every open literal
 still occurs in the named function at least as many times as its ordinal.
 This check is independent of the full debt census.
+
+All 293 rows are retired: no bridge cast is open, and decision 75 excuses no cast
+any more. The file is kept as history and so that a returning cast is recognised.
 
 Decision 75 retires a *cast site* when the spelling is absent from its current
 function; the row stays in the ledger with a reason. A missing spelling does
@@ -654,10 +657,18 @@ with GCC O0, GCC O2 and Clang O2 to guard the resident-bit query return contract
 each function whose declaration or definition changed (file-scope prototypes, block-scope
 `extern` lines, other headers) with the HEAD definition, after normalising whitespace,
 parameter names, `struct` tags, scalar typedefs and array parameters. A disagreement that
-did not exist on BASE fails. The warning census cannot catch this case: a stale local
+did not exist on BASE fails; a return type of another width passes when a row of
+`ledger/prototype_floors.jsonl` records that name, file and type with the reason `return_width`. The warning census cannot catch this case: a stale local
 prototype leaves the same GCC diagnostic at the same site. `lint_closure.py` runs the check
 after its warning gate (`--no-decl-check` skips it). Tests: `python3 -m unittest
 tools.lint.test_decl_agreement`.
+
+`decl_agreement.py --headers` checks the headers of the whole tree. Two headers that declare one
+routine differently produce no message when no unit includes both. It compares each prototype under
+`include/` with the definition in the header's own image. A routine without a C definition is
+compared with its SDK header, or with its most frequent prototype. It exits 1 for a difference
+that is not in `config/lint/header_declarations.tsv`, or that has grown since its row was written.
+That list only gets shorter: include the owning header, then remove the row.
 
 Data objects get the same pass. Every `extern` object declaration (file scope and block
 scope) and every non-static file-scope definition of a name under `src/` and `include/` is
@@ -755,3 +766,11 @@ read elsewhere spelled through a scalar alias of a member: in update_keima_view_
 camera angle read as the GameWork member let the plain frame-table stores match. That was not the cause for the
 object flag word (`D_800814A0` is a small-data scalar in those units) nor for set_scene_position_triple (an int
 array view of the position record matches); check each case.
+
+## Source readers
+
+`python3 tools/lint/source_readers.py` reads the plan that `make configure` wrote and fails on a `.c` or `.inc` file under
+`src/` that no unit compiles or includes, on a module member with its own file that its unit does not include, and on a
+routine that has a body in both. `make check` runs it. `unread_sources.tsv` holds the accepted files with a reason each; a
+line that no longer hits is an error, and the list may only get shorter (`ALLOWED` in the tool goes down with it). `--list`
+prints the accepted hits too. Tests: `python3 -m unittest tools.lint.test_source_readers`.

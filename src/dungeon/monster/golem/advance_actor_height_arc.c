@@ -7,7 +7,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
@@ -18,6 +17,8 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 /* Advances the actor's movement state, height arc, and return to its tile. */
@@ -40,13 +41,13 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
 
         body->tail.scratch.golem.action.parts.motion_flag = 0;
         if (actor->target == 0) {
-            direction = (actor->facing >> 9) & 7;
+            direction = FACING_DIRECTION(actor->facing);
             if (check_layer_offset_height(tile_origin(sprite->tile_x), tile_origin(sprite->tile_y),
                                    actor->ground_height,
                                    direction << 9) == 0) {
                 if ((u16)((sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
                     tile_center(sprite->tile_y + dir_step_y[direction]),
-                    actor->ground_height - 0x20)) - actor->ground_height + 0x3F) >= 0x7F) {
+                    actor->ground_height - HEIGHT_STEP)) - actor->ground_height + 0x3F) >= 0x7F) {
                     body->tail.scratch.golem.action.parts.motion_flag = 1;
                 }
             } else {
@@ -70,14 +71,14 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         if (body->tail.scratch.golem.action.parts.motion_flag == 0) {
-            direction = (actor->facing >> 9) & 7;
+            direction = FACING_DIRECTION(actor->facing);
             motion->velocity_x.v =
                 (dir_step_x[direction] << 22) / 8;
             motion->velocity_y.v =
                 (dir_step_y[direction] << 22) / 8;
         }
-        body->action_state_flags |= 0xC;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_timer = 0x10;
         body->action_phase++;
@@ -108,10 +109,10 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
                 s32 arc_sample;
                 s32 height_delta;
 
-                direction = (actor->facing >> 9) & 7;
+                direction = FACING_DIRECTION(actor->facing);
                 terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
                     tile_center(sprite->tile_y + dir_step_y[direction]),
-                    actor->ground_height - 0x20);
+                    actor->ground_height - HEIGHT_STEP);
                 arc_sample = rsin(body->action_timer << 7);
                 height_offset = ((terrain_height - actor->ground_height) << 13) * (0x11 - body->action_timer);
                 body->action_work.height = height_offset - (((arc_sample >> 4) * 3) << 13);
@@ -148,7 +149,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             if (body->tail.scratch.golem.action.parts.motion_flag == 0) {
-                direction = (actor->facing >> 9) & 7;
+                direction = FACING_DIRECTION(actor->facing);
                 motion->velocity_x.v =
                     -((dir_step_x[direction] << 22) / 8);
                 motion->velocity_y.v =
@@ -189,10 +190,10 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
                 s32 height_offset;
                 s32 base_height;
 
-                direction = (actor->facing >> 9) & 7;
+                direction = FACING_DIRECTION(actor->facing);
                 terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
                     tile_center(sprite->tile_y + dir_step_y[direction]),
-                    actor->ground_height - 0x20);
+                    actor->ground_height - HEIGHT_STEP);
                 arc_sample = rsin(body->action_timer << 8);
                 base_height = actor->ground_height + 0x40;
                 body->action_work.height = ((terrain_height - base_height) << 13) * body->action_timer
@@ -208,11 +209,11 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
-            spend_actor_mp(actor, 0x200);
+            spend_actor_mp(actor, MP_POINTS(2));
             body->action_callback.handler = golem_action_continuation_address;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            body->action_state_flags &= 0xFFF3;
+            body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
             actor->flags1C |= ACTOR_GROUNDED;
             advance_status_timers(actor);
         }

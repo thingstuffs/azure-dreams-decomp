@@ -11,6 +11,7 @@
 #include "dungeon/player.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
+#include "shared/action_log_codes.h"
 
 /* Advance the actor's directional animation state and delayed transition. */
 void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -19,20 +20,20 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
 
     switch (controller->actor.action_phase) {
     case 0:
-        if (((((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
+        if ((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
             u8 *animation_table;
 
             animation_table = controller->action_frames;
             sprite->frameTable = animation_table;
-            direction = (((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             set_sprite_animation_frame(sprite, animation_table[direction], controller->action_frame_index, 1);
             controller->actor.action_phase++;
         } else {
-            actor->facing += 0x200;
+            actor->facing += ANGLE_STEP;
         }
         break;
     case 1:
-        if (GAME_STATE->log.head.flags & 8) {
+        if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
             if (sprite->flags & SPRITE_ANIM_DONE) {
                 if (sprite->frameTable == player_facing_camera_direction_frames) {
                     controller->actor.action_phase = 0x10;
@@ -52,14 +53,14 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
                 return;
             }
             sprite->frameTable = player_facing_camera_end_direction_frames;
-            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 2, 1);
+            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 2, 1);
             controller->actor.action_callback.player_handler = handle_player_input;
         }
         break;
     case 0x10:
     {
         controller->actor.action_timer--;
-        if ((s16)controller->actor.action_timer <= 0) {
+        if (controller->actor.action_timer <= 0) {
             begin_parameterized_actor_action(controller, position, sprite, player_facing_camera_end_direction_frames, 0);
         }
         break;

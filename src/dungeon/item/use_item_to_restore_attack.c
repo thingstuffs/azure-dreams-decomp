@@ -28,7 +28,7 @@ s32 use_item_to_restore_attack(ActorRecord *target, DungeonItemEntry *item, s16 
         begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32) target <= 0x9FFFFFFFU) {
+    if ((u32)target < KSEG1_BASE) {
         display_item_status_message(target, item, use_type);
         if (feed_actor_restore_mp(target, (entity_action_selectors[target->species] >> 6) & 3, 0) == 0) {
             place_actor_item(target, item);

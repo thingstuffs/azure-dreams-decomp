@@ -7,11 +7,15 @@
 
 /* Select and store an address based on the global byte value. */
 void restore_town_map_input_state(TownMapBody *body) {
-    u8 value = town_map_status;
+    TownMapUpdate handler;
+    u32 status = town_map_status;
 
-    if (value == 0xFF) {
-        body->update = advance_town_map_countdown_callback;
-    } else if (value == 0) {
-        body->update = handle_town_map_input;
+    if (status == 0xFF) {
+        handler = advance_town_map_countdown_callback;
+    } else if (status == 0) {
+        handler = handle_town_map_input;
+    } else {
+        return;
     }
+    body->update = handler;
 }

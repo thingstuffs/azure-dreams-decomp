@@ -7,7 +7,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -37,14 +36,14 @@ typedef struct TimedActorVisualEffectBody {
 
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
-extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+extern ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 
 u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target);
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/monster/noise_frames.h"
 extern u8 noise_frame_set_2[];
-void start_directional_action_and_record_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

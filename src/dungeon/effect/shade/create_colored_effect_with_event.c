@@ -35,14 +35,14 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
         effect->update_callback = &emit_randomized_relative_particles;
         effect_data->lifetime = 0x32;
         render_setup = effect->sprite;
-        render_setup->tpage_abr = 0x20;
+        render_setup->tpage_abr = BLEND_ADD;
         render_setup->flags = render_setup->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         position = effect->position;
         position->x.w.i = anchor->position->x.w.i;
         position->y.w.i = anchor->position->y.w.i;
         position->z.w.i = anchor->position->z.w.i;
         render_data = effect->sprite;
-        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         effect_color = *color_ptr;
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = effect_color;

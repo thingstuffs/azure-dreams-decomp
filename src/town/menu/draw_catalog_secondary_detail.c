@@ -44,14 +44,14 @@ void draw_catalog_secondary_detail(CatalogDisplay *display)
 
     entry_index = display->previous_entry;
     draw_vram_glyph_text(*catalog_glyphs[entry_index].image_ref,
-                  (s16)(0x1CF - catalog_glyphs[entry_index].label_width), 0xD0);
+                  0x1CF - catalog_glyphs[entry_index].label_width, 0xD0);
 
     entry_index = display->previous_entry;
     pos = 0;
     if (catalog_detail_images[entry_index].count != 0) {
         image_lists = catalog_detail_images;
         do {
-            draw_vram_glyph_text(image_lists[entry_index].images[pos], 0x2C0, (s16)(pos * 0x10));
+            draw_vram_glyph_text(image_lists[entry_index].images[pos], 0x2C0, pos * 0x10);
             if ((pos & 1) || (pos < (image_lists[display->previous_entry].count - 1))) {
                 DrawSync(0);
             }

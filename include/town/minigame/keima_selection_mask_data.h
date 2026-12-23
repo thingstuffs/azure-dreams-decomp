@@ -14,6 +14,5 @@ typedef struct {
 } __attribute__((packed)) KeimaPairBetMasks;
 
 extern KeimaPairBetMasks race_track_pair_bet_masks;
-extern u8 race_selection_second_panel_data[];
 
 #endif

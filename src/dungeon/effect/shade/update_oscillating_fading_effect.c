@@ -1,4 +1,3 @@
-#include "engine/camera/position_work.h"
 #include "dungeon/effect/shade/update_oscillating_fading_effect.h"
 #include "dungeon/level.h"
 #include "sdk/libgte.h"
@@ -29,13 +28,11 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     u16 initial_value;
     GameView *global_state;
     ObjectPosition *transform;
-    void *slot_work;
-    CameraPositionWork *view_state;
+    ViewSlotWork *view_state;
 
     pulsing_bolt_effect_updated = 1;
     global_state = &g_game_work.view;
-    slot_work = &global_state->slot[0].unk_04;
-    view_state = slot_work;
+    view_state = &global_state->slot[0].work;
     initialized = effect->initialized;
     initial_value = effect->initialized;
     if (initialized == 0) {
@@ -55,7 +52,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
         effect->amplitude += 4;
     } else if (ticks_left < 0x32) {
         effect->amplitude -= 5;
-        if ((s16) effect->amplitude < 0) {
+        if (effect->amplitude < 0) {
             effect->amplitude = 0;
         }
     }
@@ -83,7 +80,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     wave_height = rsin(angle) * effect->amplitude;
     height_offset = wave_height * 2;
     transform->z.v = height_offset;
-    transform->z.v = (s32) (height_offset + effect->base_height);
+    transform->z.v = height_offset + effect->base_height;
     height_limit = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
     if (height_limit < transform->z.w.i) {
         transform->z.w.i = height_limit;

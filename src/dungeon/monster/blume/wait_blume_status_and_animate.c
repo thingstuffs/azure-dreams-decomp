@@ -11,7 +11,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "engine/entity.h"
@@ -62,7 +61,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
     case ACTOR_REST_WAIT:
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
         global_state = &g_dungeon_status;
-        if (global_state->flags & 0x1000) {
+        if (global_state->flags & TURN_ACTORS_MOVE) {
             break;
         }
 
@@ -73,14 +72,14 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         }
 
         if (actor->mp == 0) {
-            if (global_state->flags & 0x2008) {
+            if (global_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 break;
             }
             advance_actor_pending_action(body, position, sprite, actor);
             break;
         }
 
-        if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             break;
         }
 
@@ -89,7 +88,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             break;
         }
 
-        if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             break;
         }
 
@@ -103,8 +102,8 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             break;
         }
 
-        if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
-            if ((s16)check_entity_relation(
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (check_entity_relation(
                     actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 break;
             }

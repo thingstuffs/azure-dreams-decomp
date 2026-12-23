@@ -20,6 +20,24 @@
       }
     },
     {
+      "row": "town/func_8047AD30",
+      "tu": "src/town/scene/get_data_pointer_16400.c",
+      "home": "town/func_80476530",
+      "foff": "0x3FAD30",
+      "vma": "0x80017530",
+      "size": 12,
+      "evidence": "placement: the same 12 bytes at the same run address with the same target; the retail bytes at both offsets are equal"
+    },
+    {
+      "row": "town/func_8047ADA4",
+      "tu": "src/town/scene/get_data_pointer_c_b.c",
+      "home": "town/func_804765A4",
+      "foff": "0x3FADA4",
+      "vma": "0x800175A4",
+      "size": 12,
+      "evidence": "placement: the same 12 bytes at the same run address with the same target; the retail bytes at both offsets are equal"
+    },
+    {
       "row": "town/func_8047CEE8",
       "tu": "src/town/shop/clear_bytes.c",
       "home": "town/func_8032EBF4",

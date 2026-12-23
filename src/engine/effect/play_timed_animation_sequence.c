@@ -10,7 +10,7 @@
 void play_timed_animation_sequence(CdCueSequenceBody *sequence)
 {
     s16 *state_ptr;
-    u16 elapsed_ticks;
+    s16 elapsed_ticks;
     s16 entity_slot;
     ObjectNodeHeader *entity;
     ObjectNodeHeader *anim_entity;
@@ -31,7 +31,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
         break;
 
     case 1:
-        if (sequence->frame->tick == ((s16) elapsed_ticks)) {
+        if (sequence->frame->tick == elapsed_ticks) {
             do {
                 entity_slot = (sequence->slot_index + 1) % 16;
                 sequence->slot_index = entity_slot;
@@ -54,12 +54,12 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                     return;
                 }
             }
-            while (next_tick == ((s16) sequence->timer));
+            while (next_tick == sequence->timer);
         }
         break;
 
     case 2:
-        if (((s16) elapsed_ticks) >= 0x190) {
+        if (elapsed_ticks >= 0x190) {
             sequence->owner->group = 0;
             sequence->owner->finished++;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {

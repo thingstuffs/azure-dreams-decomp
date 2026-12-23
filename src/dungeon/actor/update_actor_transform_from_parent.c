@@ -14,6 +14,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -71,14 +73,14 @@ s32 update_actor_transform_from_parent(ActorRecord *body, ObjectPosition *positi
     sprite->tile_y = parent_data->tile_y;
     if (!(actor_body->flags1C & ACTOR_LIFTED)) {
         position->velocity_x.v = position->velocity_y.v = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         facing = actor_body->target->facing;
         actor_body->movement_facing = facing;
-        sprite->tile_x = parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7];
-        sprite->tile_y = parent_data->tile_y + (u8)dir_step_y[(actor_body->movement_facing >> 9) & 7];
+        sprite->tile_x = parent_data->tile_x + dir_step_x[FACING_DIRECTION(facing)];
+        sprite->tile_y = parent_data->tile_y + dir_step_y[FACING_DIRECTION(actor_body->movement_facing)];
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor_body->ground_height - 0x20);
-        if (ground_height < 0x200) {
+        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor_body->ground_height - HEIGHT_STEP);
+        if (ground_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high = 0;
             actor_body->ground_height = ground_height;
         }
@@ -90,9 +92,9 @@ s32 update_actor_transform_from_parent(ActorRecord *body, ObjectPosition *positi
             actor_body->flags1C = flags;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
-            tile_mask = 0x3000;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (flags & ACTOR_PLAYER_SIDE) {
-                tile_mask = 0x300;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             cycle_map_cell_flags(tile_x, tile_y, tile_mask);
             actor_body->movement_queue_state = 0;
@@ -103,16 +105,16 @@ s32 update_actor_transform_from_parent(ActorRecord *body, ObjectPosition *positi
         return 0;
     }
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {
-        position->x.w.i = (u16) *lift_jitter_offsets + (parent_position->x.w.i + ((u16)offset.vx));
-        position->y.w.i = (u16) lift_jitter_offsets[1] + (parent_position->y.w.i + ((u16)offset.vy));
+        position->x.w.i = *lift_jitter_offsets + (parent_position->x.w.i + offset.vx);
+        position->y.w.i = lift_jitter_offsets[1] + (parent_position->y.w.i + offset.vy);
         parent_height = actor_body->target->ground_height;
         actor_body->ground_height = parent_height;
-        body->height_offset.parts.high = ((parent_position->z.w.i + ((u16)offset.vz)) - parent_height) + 8;
+        body->height_offset.parts.high = ((parent_position->z.w.i + offset.vz) - parent_height) + 8;
         sprite->depth_bias = 0x10;
         actor_body->flags1C |= ACTOR_REFRESH_GROUND;
         parent_rotation = actor_body->target;
         prev_parent_angle = actor_body->movement_facing;
-        parent_angle_raw = ((u16)parent_rotation->facing);
+        parent_angle_raw = parent_rotation->facing;
         parent_angle = parent_rotation->facing;
         angle = (u16)actor_body->facing - (prev_parent_angle - parent_angle);
         actor_body->movement_facing = parent_angle_raw;

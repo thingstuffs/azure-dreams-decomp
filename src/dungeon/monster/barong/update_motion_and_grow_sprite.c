@@ -5,7 +5,7 @@
 #include "dungeon/monster/barong.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Update motion with collision checks, grow the sprite, and flag expired objects. */
 void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
@@ -19,7 +19,7 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;
     if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       position->z.w.i) < 0x200) &&
+                       position->z.w.i) < TERRAIN_NO_FLOOR) &&
         (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                             position->z.w.i) != 0)) {
         position->x.v -= motion->velocity_x;
@@ -30,7 +30,7 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->acceleration_y;
     if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       position->z.w.i) < 0x200) &&
+                       position->z.w.i) < TERRAIN_NO_FLOOR) &&
         (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                             position->z.w.i) != 0)) {
         position->y.v -= motion->velocity_y;
@@ -42,11 +42,11 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     motion->velocity_z += motion->acceleration_z;
     height = position->z.w.i;
     if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      (u16)position->z.w.i - 4) - 0x10 < height) {
+                      position->z.w.i - 4) - 0x10 < height) {
         motion->velocity_z = 0;
         position->z.w.i =
             sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          (u16)position->z.w.i - 4) - 0x11;
+                          position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         if (motion->landed == 0) {
             motion->landed = 1;
@@ -55,22 +55,22 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     }
 
     motion->frame_count++;
-    if (((s16)motion->frame_count & 3) == 0) {
+    if ((motion->frame_count & 3) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
     sprite->scale_x += 0x64;
-    if (sprite->scale_x > 0x1000) {
-        sprite->scale_x = 0x1000;
+    if (sprite->scale_x > ONE) {
+        sprite->scale_x = ONE;
     }
 
     sprite->scale_y += 0x64;
-    if (sprite->scale_y > 0x1000) {
-        sprite->scale_y = 0x1000;
+    if (sprite->scale_y > ONE) {
+        sprite->scale_y = ONE;
     }
 
     motion->life_ticks--;
-    if ((s16)motion->life_ticks <= 0) {
+    if (motion->life_ticks <= 0) {
         NODE_MARK_REMOVE(motion);
     }
 

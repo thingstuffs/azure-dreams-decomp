@@ -12,7 +12,7 @@ void sound_step_bipolar_oscillation(AudioChannelControl *channel) {
     if (channel->vibrato_rate != 0) {
         if (channel->vibrato_rising != 0) {
             if ((channel->vibrato_offset + channel->vibrato_step) < channel->vibrato_limit) {
-                channel->vibrato_offset = (u16)channel->vibrato_offset + (u16)channel->vibrato_step;
+                channel->vibrato_offset += channel->vibrato_step;
                 return;
             }
             channel->vibrato_rising = 0;
@@ -23,11 +23,11 @@ void sound_step_bipolar_oscillation(AudioChannelControl *channel) {
         next_value = channel->vibrato_offset - channel->vibrato_step;
         lower_limit = -channel->vibrato_limit;
         if (lower_limit < next_value) {
-            channel->vibrato_offset = (u16)channel->vibrato_offset - (u16)channel->vibrato_step;
+            channel->vibrato_offset -= channel->vibrato_step;
             return;
         }
         channel->vibrato_rising = 1;
-        channel->vibrato_offset = -((s16)(u16)channel->vibrato_limit);
+        channel->vibrato_offset = -channel->vibrato_limit;
         return;
     }
     channel->vibrato_offset = 0;

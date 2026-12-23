@@ -69,7 +69,7 @@ void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition 
 
         phase = (state_data->phase + 1) & 0x7F;
         state_data->phase = phase;
-        motion_data->z.v = (func_8006A3A4(phase << 6) << 7) + (s32)0xFF900000;
+        motion_data->z.v = (rsin_8006A3A4(phase << 6) << 7) + 0xFF900000;
         return;
     }
 

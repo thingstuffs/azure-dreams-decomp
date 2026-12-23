@@ -47,10 +47,10 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     scroll_y = position->y.w.i;
                     sprite->width = 0x100;
                     sprite->height = 0x100;
-                    *(s16 *)&sprite->texture = 0;
+                    sprite->tex.halves.uv = 0;
                     screen_y = (tile_y - scroll_y) + layer_offset;
                     sprite->y = screen_y;
-                    sprite->clut = GetClut(0, 0x1F0);
+                    sprite->tex.halves.attr = GetClut(0, 0x1F0);
                     addPrim(&draw_work->draw_buffer->orderTag[495], sprite);
 
                     ctx = draw_work->draw_buffer;

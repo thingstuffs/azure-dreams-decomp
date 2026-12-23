@@ -18,12 +18,12 @@ void update_color_cycling_pulse(ColorCyclingPulseBody *body, ObjectPosition *unu
     sprite->flags &= ~SPRITE_HIDDEN;
     body->ticks_remaining--;
     body->phase_index++;
-    if ((s16) body->phase_index == 3) {
+    if (body->phase_index == 3) {
         body->phase_index = 0;
     }
     blue = 0x30;
     green = blue;
-    phase = (s16) body->phase_index;
+    phase = body->phase_index;
     red = 0x30;
     if (phase == 0) {
         red = 0x54;
@@ -34,17 +34,17 @@ void update_color_cycling_pulse(ColorCyclingPulseBody *body, ObjectPosition *unu
     if (phase == 2) {
         blue = 0x54;
     }
-    remaining = (s16) body->ticks_remaining;
+    remaining = body->ticks_remaining;
     if (remaining < 0x14) {
         sprite->color.c.r = (red * remaining) / 20;
-        sprite->color.c.g = (green * (s16) body->ticks_remaining) / 20;
-        sprite->color.c.b = (blue * (s16) body->ticks_remaining) / 20;
+        sprite->color.c.g = (green * body->ticks_remaining) / 20;
+        sprite->color.c.b = (blue * body->ticks_remaining) / 20;
     } else {
         sprite->color.c.r = (red * (0x1E - remaining)) / 10;
-        sprite->color.c.g = (green * (0x1E - (s16) body->ticks_remaining)) / 10;
-        sprite->color.c.b = (blue * (0x1E - (s16) body->ticks_remaining)) / 10;
+        sprite->color.c.g = (green * (0x1E - body->ticks_remaining)) / 10;
+        sprite->color.c.b = (blue * (0x1E - body->ticks_remaining)) / 10;
     }
-    if ((s16) body->ticks_remaining <= 0) {
+    if (body->ticks_remaining <= 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

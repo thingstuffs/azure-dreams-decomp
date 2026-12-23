@@ -19,12 +19,12 @@ void clear_player_linked_action_flags(void) {
     if (root->flags1C & ACTOR_CARRYING) {
         linkedObject = ((PlayerRecord *)root)->unk_124;
         if (linkedObject != 0) {
-            linkedObject->flags1C &= ACTOR_LIFTED_CLEAR_MASK;
+            linkedObject->flags1C &= ~ACTOR_LIFTED;
         }
         rootFlags = root->flags1C;
         savedGlobalValue = *(s32 *)&held_item_record;
         *(s32 *)&held_item_record = 0;
-        root->flags1C = rootFlags & ACTOR_CARRYING_CLEAR_MASK;
+        root->flags1C = rootFlags & ~ACTOR_CARRYING;
         saved_held_item_word = savedGlobalValue;
     }
 }

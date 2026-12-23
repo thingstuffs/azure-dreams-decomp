@@ -19,15 +19,16 @@ extern u8 unicorn_sleep_direction_frames[];
 void unicorn_action_continuation_address(ActorRecord *body, ObjectPosition *position,
                                          SpriteFrameState *sprite, ActorRecord *actor);
 
-void D_80170A50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-struct MonsterTintTransition;
-s32 D_80173F68(struct MonsterTintTransition *effect, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
-void D_801745D8(struct MonsterTintTransition *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 unicorn_spell_recovery_direction_frames[];
 extern u8 unicorn_spell_cast_direction_frames[];
 extern u32 unicorn_image_commands[];
 extern s32 unicorn_effect_sprite_record_offsets[];
 extern s16 unicorn_sprite_vertex_y_offset;
 extern void *unicorn_transition_sprite_source[];
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum UnicornState {
+    UNICORN_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
+};
 
 #endif

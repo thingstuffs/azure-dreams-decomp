@@ -5,7 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -39,7 +38,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
     s32 velocity_y;
 
     state = body->action_phase;
-    if ((u32)state >= 5) {
+    if (state >= 5) {
         return;
     }
     switch (state) {
@@ -52,9 +51,9 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         }
 
         motion->velocity_x.v -=
-            dir_step_x[(actor->facing >> 9) & 7] << 14;
+            dir_step_x[FACING_DIRECTION(actor->facing)] << 14;
         motion->velocity_y.v -=
-            dir_step_y[(actor->facing >> 9) & 7] << 14;
+            dir_step_y[FACING_DIRECTION(actor->facing)] << 14;
         body->action_work.height += 0x60000;
         if (body->action_work.parts.high >= 0x31) {
             body->action_work.parts.high = 0x30;
@@ -83,7 +82,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         x_step_or_arc = -rsin(body->action_timer * 170);
         body->action_work.height = ((x_step_or_arc * 5) << 8) + 0x300000;
         body->action_timer++;
-        if ((s16)body->action_timer < 9) {
+        if (body->action_timer < 9) {
             return;
         }
         sprite->frameTable = kewne_uncached_trail_attack_strike_direction_frames;
@@ -99,7 +98,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
         x_table_2 = dir_step_x;
-        dir_offset = (actor->facing >> 9) & 7;
+        dir_offset = FACING_DIRECTION(actor->facing);
         x_entry_2 = &x_table_2[dir_offset];
         y_table_2 = dir_step_y;
         y_entry_2 = &y_table_2[dir_offset];
@@ -112,7 +111,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         y_step_or_arc = -rsin(body->action_timer * 170);
         body->action_work.height = ((y_step_or_arc * 5) << 8) + 0x300000;
         body->action_timer++;
-        if ((s16)body->action_timer < 13) {
+        if (body->action_timer < 13) {
             return;
         }
         sprite->frameTable = kewne_uncached_trail_attack_recover_direction_frames;
@@ -120,11 +119,11 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
             kewne_uncached_trail_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
-        velocity_x = -x_table_2[(actor->facing >> 9) & 7] << 18;
+        velocity_x = -x_table_2[FACING_DIRECTION(actor->facing)] << 18;
         velocity_x += velocity_x >> 2;
         motion->velocity_x.v = velocity_x;
 
-        velocity_y = -y_table_2[(actor->facing >> 9) & 7] << 18;
+        velocity_y = -y_table_2[FACING_DIRECTION(actor->facing)] << 18;
         velocity_y += velocity_y >> 2;
         motion->velocity_y.v = velocity_y;
         body->tail.scratch.kewne_uncached.velocity_step_x = motion->velocity_x.v / 24;
@@ -148,7 +147,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

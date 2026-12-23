@@ -11,7 +11,7 @@
 void update_sprite_angle_and_drop(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *sprite)
 {
     sprite->angle_z =
-        ((s32)(-((rcos(angle_source->angle - g_game_work.view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8);
+        -((rcos(angle_source->angle - g_game_work.view.camera_rotation.parts.viewAngle) >> 4) << 8) >> 8;
     position->z.w.i -= 8;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {

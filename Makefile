@@ -20,6 +20,12 @@ asm-check: build/build.mk
 all: asm-check
 check: asm-check
 
+# Every .c and .inc file under src/ has a reader in the plan, and no routine of a module stands in two files.
+.PHONY: source-readers
+source-readers: build/build.mk
+	@$(NICE) python3 tools/lint/source_readers.py
+check: source-readers
+
 all: images
 check: images
 	@$(NICE) python3 tools/build/mkbuild.py check

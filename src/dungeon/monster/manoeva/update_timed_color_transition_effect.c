@@ -24,7 +24,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         if (sprite->color.c.code < 8) {
             break;
         }
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
         state->phase++;
         break;
 

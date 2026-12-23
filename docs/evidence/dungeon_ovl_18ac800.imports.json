@@ -100,12 +100,12 @@
       "map": "bank21_assets_18aec70",
       "evidence": "docs/evidence/dungeon_ovl_18ac800.imports.json"
     },
-    "D_80026484": {
-      "symbol": "D_80026484",
+    "D_80026478": {
+      "symbol": "D_80026478",
       "kind": "data",
-      "vma": 2147640452,
-      "foff": 25881732,
-      "view_bytes": 12,
+      "vma": 2147640440,
+      "foff": 25881720,
+      "view_bytes": 24,
       "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
       "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
       "map": "bank21_assets_18aec70",
@@ -453,18 +453,18 @@
       "sha256": "e54a05bf723d5b511b130758e09e4fa88e746b779f3205f959f2a2c8e7f2300c",
       "basis": "Observed view width only, not the allocation extent. Pointer-only imports are conservatively bounded external address views."
     },
-    "D_80026484": {
+    "D_80026478": {
       "bytes": {
         "$retail": {
           "file": "DUNGEON/DUNGEON.BIN",
-          "offset": 25881732,
-          "length": 12,
-          "sha256": "8f6d2865ea67e0168aa2f9a0ed6d6796da30f2c4d444caaee59dd05b02c2ddcd"
+          "offset": 25881720,
+          "length": 24,
+          "sha256": "6dcaa01984daf4cc096a6a7a9777efae785c12cc92dacdb6b903cda8f1633f9e"
         },
         "format": "hex"
       },
-      "sha256": "bd7e8bc65e7a0ec2ce9c1fd04d3eed1bfafcd50ae3024001584d6707f6edbec7",
-      "basis": "Observed view width only, not the allocation extent. Pointer-only imports are conservatively bounded external address views."
+      "sha256": "6dcaa01984daf4cc096a6a7a9777efae785c12cc92dacdb6b903cda8f1633f9e",
+      "basis": "Two ellipse parameter records of 12 bytes each, up to the sprite commands at 0x80026490. No allocation claim."
     },
     "D_80026490": {
       "bytes": {

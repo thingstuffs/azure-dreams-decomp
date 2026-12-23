@@ -11,9 +11,11 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/player/object/action_state.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/effect/screen.h"
 
 /* Attempts an actor action and initializes its output and directional display on success. */
-s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor) {
+s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *target_actor;
@@ -21,8 +23,8 @@ s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
     s32 action_code;
     u16 state_flags;
 
-    acting_actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    acting_actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         result = -1;
         return result;
     }
@@ -35,12 +37,12 @@ s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
     }
 
     state_flags = g_dungeon_status.flags;
-    if (state_flags & 0x2000) {
+    if (state_flags & TURN_ACTORS_CHOOSE) {
         result = -1;
         return result;
     }
     if (!(acting_actor->action_flags & ACTOR_ACTION_PENDING)) {
-        if (state_flags & 8) {
+        if (state_flags & TURN_PLAYER_STEP) {
             result = -1;
             return result;
         }
@@ -55,7 +57,7 @@ s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
         return result;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(acting_actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(acting_actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(acting_actor) != 0) {
         result = -1;
     } else {
@@ -79,9 +81,9 @@ s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
 
 /* Update actor action state and directional animation when eligible. */
 void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_phase = 0;

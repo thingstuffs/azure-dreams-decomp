@@ -41,7 +41,7 @@ s32 use_item_to_draw_flame_circle(ActorRecord *actor, DungeonItemEntry *item, s1
         begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
-    if ((u32) actor <= 0x9FFFFFFFU) {
+    if ((u32)actor < KSEG1_BASE) {
         display_actor_item_status_message(actor, item);
         if (feed_actor_restore_mp(actor, entity_action_selectors[actor->species] & 3, item) == 0) {
             place_actor_item(actor, item);

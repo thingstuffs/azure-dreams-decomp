@@ -18,7 +18,7 @@ void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords) {
     z_offset = get_map_cell_step_size(coords);
     sampled_coords[2].w.i -= z_offset + advance_person_sine_offset(object);
     object->timer--;
-    if ((s16)object->timer < 0) {
+    if (object->timer < 0) {
         coords->velocity_x.w.i = coords->x.w.i = sampled_coords[0].w.i;
         coords->velocity_y.w.i = coords->y.w.i = sampled_coords[1].w.i;
         coords->velocity_z.w.i = coords->z.w.i = sampled_coords[2].w.i;

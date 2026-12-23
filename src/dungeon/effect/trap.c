@@ -54,6 +54,9 @@
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
+#include "dungeon/level/floor_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/monster_ids.h"
 #include "engine/node.h"
 
 struct Dst;
@@ -77,14 +80,14 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct
         effect->update_callback = advance_go_up_trap_sequence;
         register_node(effect, project_sprite_chain);
         position = effect->position;
-        tile_x_low = (u32)saved_tile_x & 0xFFFFU;
+        tile_x_low = saved_tile_x;
         position->x.w.i = tile_x_low * 64 + 0x20;
-        tile_y_low = (u32)tile_y & 0xFFFFU;
+        tile_y_low = tile_y & 0xFFFFU;
         position->y.w.i = tile_y_low * 64 + 0x20;
         position->z.w.i = height;
         sprite = effect->sprite;
-        sprite->color.word = 0x808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, owned_tile_center_sprite_sources, 0);
         body = NODE_BODY(effect);
         body->owner = owner;
@@ -155,12 +158,12 @@ void advance_timed_z_transition(s16 *transition) {
     case 0:
         state->view_rotation_offset.view_rotation_offset_z = state->view_rotation_offset.view_rotation_offset_z + (0x800 - state->view_rotation_offset.view_rotation_offset_z) / transition[2];
         {
-            u16 frames_left = (u16)transition[2] - 1;
+            u16 frames_left = transition[2] - 1;
             transition[2] = frames_left;
             if ((s16)frames_left > 0) {
                 return;
             }
-            transition[1] = (u16)transition[1] + 1;
+            transition[1]++;
             state->view_rotation_offset.view_rotation_offset_z = -0x800;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             display_formatted_context_message(z_transition_flip_text);
@@ -168,10 +171,10 @@ void advance_timed_z_transition(s16 *transition) {
         return;
 
     case 1:
-    if ((g_dungeon_status.flags & 0x10) &&
+    if ((g_dungeon_status.flags & TURN_PLAYER_ACTED) &&
         ((s16)get_entity_effect_value(dungeon_actor_ring_anchor, 0x1C) == 0)) {
         transition[2] = 0x10;
-        transition[1] = (u16)transition[1] + 1;
+        transition[1]++;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         initialize_timed_motion_step(0x10, 8);
         play_sound_if_enabled(0x818);
@@ -181,7 +184,7 @@ void advance_timed_z_transition(s16 *transition) {
     case 2:
         state->view_rotation_offset.view_rotation_offset_z = state->view_rotation_offset.view_rotation_offset_z + (0 - state->view_rotation_offset.view_rotation_offset_z) / transition[2];
         {
-            u16 frames_left = (u16)transition[2] - 1;
+            u16 frames_left = transition[2] - 1;
             transition[2] = frames_left;
             if ((s16)frames_left <= 0) {
                 DungeonGlobalStatus *settings = &g_dungeon_status;
@@ -190,7 +193,7 @@ void advance_timed_z_transition(s16 *transition) {
                 state->view_rotation_offset.view_rotation_offset_z = 0;
                 display_formatted_context_message(message);
                 NODE_HEADER(transition)->flags |= NODE_REMOVE;
-                object_flag_block.flags = ((u32)object_flag_block.flags) | OBJECT_REMOVE_PENDING;
+                object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             }
         }
 
@@ -203,7 +206,7 @@ void advance_timed_z_transition(s16 *transition) {
 s32 create_active_entity_effect_or_message(ActorRecord *entity)
 {
     ObjectNodeHeader *effect;
-    s32 status;
+    s16 status;
     s32 effect_id;
 
     if (entity == dungeon_actor_ring_anchor) {
@@ -211,7 +214,7 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
             return 0;
         }
         status = get_entity_effect_value(entity, 0x1C);
-        if ((s16)status == 0) {
+        if (status == 0) {
             if (set_or_clear_actor_status_slot(entity, 0x1C, 0x10) >= 0) {
                 s16 *transition;
 
@@ -288,8 +291,8 @@ s32 resolve_random_trap_outcome(ActorRecord *entity) {
     outcome = 0;
     if (trap_request_blocked == 0) {
         random_value = generate_random_value() & 0xFFFF;
-        if (((s32)entity->luck) != 0) {
-            roll = ((s32)entity->luck);
+        if (entity->luck != 0) {
+            roll = entity->luck;
             remainder = random_value % roll;
             roll = remainder;
         } else {
@@ -318,10 +321,10 @@ s32 resolve_random_trap_outcome(ActorRecord *entity) {
             display_fixed_item_action_message();
         }
     }
-    if (((s16)(outcome)) < 0) {
+    if (outcome < 0) {
         return 0;
     }
-    if (((s16)(outcome)) != 0) {
+    if (outcome != 0) {
         feedback_or_result = 1;
     } else {
         feedback_or_result = -1;
@@ -365,7 +368,7 @@ void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect
     target = find_object_near_tile_height(effect->x, effect->y, effect->z);
     if (target) {
         apply_attack_power_and_element_effects(target, 6, dungeon_actor_ring_anchor->level, 9,
-                      (s16)(effect->direction << 9), 0, 3);
+                      effect->direction << 9, 0, 3);
     }
     entry_index = find_entry_at_tile_coordinates(effect->x, effect->y, effect->z);
     if (entry_index >= 0) {
@@ -375,7 +378,7 @@ void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect
             ((u32 *)floor_objects)[entry_index] = 0;
         }
     }
-    entry_index = find_floor_item_at_world_position((s16)effect->x, (s16)effect->y, effect->z);
+    entry_index = find_floor_item_at_world_position(effect->x, effect->y, effect->z);
     if (entry_index >= 0) {
         ((u32 *)dungeon_ground_items)[entry_index] = 0;
     }
@@ -400,7 +403,7 @@ void update_directional_trap_effect(DirectionalTrapBody *effect, ObjectPosition 
             effect->direction, 1, 1);
     }
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -418,7 +421,7 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
     s16 world_y;
     s16 saved_render_mode;
     obj = allocate_flagged_object_node(0x202);
-    saved_render_mode = (s16) render_mode;
+    saved_render_mode = render_mode;
     if (obj != 0) {
         obj->update_callback = update_directional_trap_effect;
         register_node(obj, draw_linked_segment_aligned_quads);
@@ -432,21 +435,21 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
         vertex->z.w.i = z;
         vertex->velocity_z.w.i = z;
         packet = obj->sprite;
-        packet->color.word = 0x00808080;
+        packet->color.word = COLOR_NEUTRAL;
         packet->source = tile_effect_quad_source;
         packet->flags = packet->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        if ((s16)render_mode != 0) {
-            packet->scale_y = 0x1000;
+        if (render_mode != 0) {
+            packet->scale_y = ONE;
         }
         else {
             packet->scale_y = 0x400;
         }
         packet->scale_x = packet->scale_y;
-        if ((s16)saved_render_mode == 0) {
-            packet->tpage_abr = 0x20;
+        if (saved_render_mode == 0) {
+            packet->tpage_abr = BLEND_ADD;
         }
         else {
-            packet->tpage_abr = 0x60;
+            packet->tpage_abr = BLEND_ADD_QUARTER;
         }
         packet->depth_bias = 0x20;
         effect = NODE_BODY(obj);
@@ -475,7 +478,7 @@ void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused_positio
         blue_step = (0xE0 - blue) / fade->frames_left;
         sprite->color.c.b = blue + blue_step;
         fade->frames_left--;
-        if ((s16)fade->frames_left <= 0) {
+        if (fade->frames_left <= 0) {
             fade->frames_left = 0x10;
             fade->phase++;
             return;
@@ -485,7 +488,7 @@ void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused_positio
         sprite->color.c.g = sprite->color.c.g - (sprite->color.c.g / fade->frames_left);
         sprite->color.c.b = sprite->color.c.b - (sprite->color.c.b / fade->frames_left);
         fade->frames_left--;
-        if ((s16)fade->frames_left <= 0) {
+        if (fade->frames_left <= 0) {
             NODE_MARK_REMOVE(fade);
         }
     }
@@ -509,9 +512,9 @@ ObjectNodeHeader *create_grid_effect_object(s16 grid_x, s16 grid_y, s16 z, s16 a
         desc = obj->sprite;
         desc->source = tile_effect_quad_source;
         desc->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        desc->scale_y = (s16)size_mode != 0 ? 0x6000 : 0x3000;
+        desc->scale_y = size_mode != 0 ? 0x6000 : 0x3000;
         desc->scale_x = desc->scale_y;
-        desc->tpage_abr = (s16)size_mode != 0 ? 0x60 : 0x20;
+        desc->tpage_abr = size_mode != 0 ? BLEND_ADD_QUARTER : BLEND_ADD;
         desc->depth_bias = 0x20;
         tail = NODE_BODY(obj);
         tail->value = angle;
@@ -671,7 +674,7 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
         motion->velocity_z.v += 0x20000;
 
         effect->ticks_left--;
-        if ((s16)effect->ticks_left == 0) {
+        if (effect->ticks_left == 0) {
             play_sound_if_enabled(0x701);
         }
 
@@ -695,7 +698,7 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 
         motion->velocity_z.v += 0x80000;
         angle = sprite->angle_z;
-        angle += (0x400 - angle) / ((s16)effect->ticks_left);
+        angle += (0x400 - angle) / effect->ticks_left;
         sprite->angle_z = angle;
 
         {
@@ -712,14 +715,14 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
         }
 
         sprite->color.c.r -=
-            sprite->color.c.r / (s16)effect->ticks_left;
+            sprite->color.c.r / effect->ticks_left;
         sprite->color.c.g -=
-            sprite->color.c.g / (s16)effect->ticks_left;
+            sprite->color.c.g / effect->ticks_left;
         sprite->color.c.b -=
-            sprite->color.c.b / (s16)effect->ticks_left;
+            sprite->color.c.b / effect->ticks_left;
 
         effect->ticks_left--;
-        if ((s16)effect->ticks_left == 0) {
+        if (effect->ticks_left == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             NODE_MARK_REMOVE(effect);
         }
@@ -775,13 +778,13 @@ s32 spawn_source_sprite_effect(ActorRecord *actor)
             map = NODE_HEADER(actor)->sprite;
             tile_x = map->tile_x;
             quad = effect->position;
-            quad->x.w.i = (tile_x << 6) + 0x20;
-            quad->y.w.i = (map->tile_y << 6) + 0x20;
-            quad->z.w.i = (u16)actor->ground_height - 0x200;
+            quad->x.w.i = (tile_x << 6) + TILE_SIZE / 2;
+            quad->y.w.i = (map->tile_y << 6) + TILE_SIZE / 2;
+            quad->z.w.i = actor->ground_height - 0x200;
 
             sprite = effect->sprite;
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            color = 0x808080;
+            sprite->scale_x = sprite->scale_y = ONE;
+            color = COLOR_NEUTRAL;
             sprite->color.word = color;
 
             variant = rand();
@@ -791,7 +794,7 @@ s32 spawn_source_sprite_effect(ActorRecord *actor)
                 texture = bouncing_effect_rare_source;
             }
             sprite->source = texture;
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
 
             height_offset = entity_height_offsets[actor->species];
             effect_state = NODE_BODY(effect);
@@ -918,7 +921,7 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
     if (state == 0) {
         motion->velocity_z.v += 0x20000;
         effect->timer--;
-        if ((s16)effect->timer == 0) {
+        if (effect->timer == 0) {
             play_sound_if_enabled(0x701);
         }
         if ((motion->z.w.i + 0x10) >= effect->threshold) {
@@ -932,7 +935,7 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
         }
         color = 0x404040;
         if (effect->frame_count & 1) {
-            color = 0x808080;
+            color = COLOR_NEUTRAL;
         }
         sprite->color.word = color;
     } else if (state == 1) {
@@ -942,9 +945,9 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
         }
         sprite->color.word = color;
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             effect->timer = 0x10;
-            sprite->color.word = 0x808080;
+            sprite->color.word = COLOR_NEUTRAL;
             effect->state++;
             if (effect->mode == 0) {
                 apply_mode_selected_trap_mask(effect->target, 0x10);
@@ -952,13 +955,13 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
         }
     } else {
         sprite->color.c.r = sprite->color.c.r -
-                               (sprite->color.c.r / (s16)effect->timer);
+                               (sprite->color.c.r / effect->timer);
         sprite->color.c.g = sprite->color.c.g -
-                               (sprite->color.c.g / (s16)effect->timer);
+                               (sprite->color.c.g / effect->timer);
         sprite->color.c.b = sprite->color.c.b -
-                               (sprite->color.c.b / (s16)effect->timer);
+                               (sprite->color.c.b / effect->timer);
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             NODE_MARK_REMOVE(effect);
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
         }
@@ -984,26 +987,21 @@ extern s32 generate_random_value(void);
 
 typedef void (*FallingTrapCallback)(FourOwnerSpriteEffectsBody *, ObjectPosition *, SpriteFrameState *);
 
+/* Tile center moved half a tile in the direction of a signed step. */
+static inline s32 sub_tile_offset(s32 step) {
+    return (step << 5) + 0x20;
+}
+
 /* Conditionally creates four sprites around the source owner. */
 s32 create_four_owner_sprite_effects(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
     ObjectNodeHeader *effect;
     SpriteFrameState *owner;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    FourOwnerSpriteEffectsBody *effect_link;
-    s32 color;
-    s16 *x_offsets;
-    DungeonGlobalStatus *effect_counts;
-    s32 effect_index;
-    s32 random;
+    FourOwnerSpriteEffectsBody *body;
+    s32 i;
     s16 roll;
-    s32 spawn_roll;
-    s32 y_coordinate;
-    s32 x_coordinate;
-    s32 y_offset;
-    s32 y_table;
-    s32 y_entry;
-    FallingTrapCallback update_callback;
+    s32 random;
 
     if (trap_request_blocked != 0) {
         roll = 0;
@@ -1026,54 +1024,33 @@ s32 create_four_owner_sprite_effects(ActorRecord *actor, s16 slot_index, s32 slo
             return 0;
         }
 
-        effect_index = 0;
-        update_callback = advance_falling_trap_effect;
-        effect_counts = &g_dungeon_status;
-        x_offsets = dir_step_x;
-        for (; effect_index < 4; x_offsets += 2) {
-            (effect = allocate_flagged_object_node(2))->update_callback = update_callback;
+        for (i = 0; i < 4; i++) {
+            effect = allocate_flagged_object_node(2);
+            effect->update_callback = advance_falling_trap_effect;
             register_node(effect, draw_linked_sprites_clipped);
-            color = 0x808080;
-            y_offset = effect_index << 2;
 
-            x_coordinate = owner->tile_x << 6;
-            spawn_roll = *x_offsets;
             position = effect->position;
-            spawn_roll = (spawn_roll << 5) + 0x20;
-            x_coordinate += spawn_roll;
-            y_table = (u32)dir_step_y;
-            y_entry = y_offset + y_table;
-            y_table = x_coordinate;
-            position->x.w.i = y_table;
-            y_coordinate = owner->tile_y << 6;
-            spawn_roll = *(s16 *)y_entry;
-            spawn_roll = (spawn_roll << 5) + 0x20;
-            y_coordinate += spawn_roll;
-            position->y.w.i = y_coordinate;
-            position->z.w.i = (u16)actor->ground_height - 0x200;
+            position->x.w.i = tile_origin(owner->tile_x) + sub_tile_offset(dir_step_x[i * 2]);
+            position->y.w.i = tile_origin(owner->tile_y) + sub_tile_offset(dir_step_y[i * 2]);
+            position->z.w.i = actor->ground_height - 0x200;
 
             sprite = effect->sprite;
-            spawn_roll = 0x1000;
-            sprite->scale_x = spawn_roll;
-            spawn_roll = 0x2000;
-            sprite->scale_y = spawn_roll;
-            spawn_roll = (s32)four_owner_sprite_source;
-            sprite->source = (void *)spawn_roll;
-            sprite->tpage_abr = 0x20;
+            sprite->scale_x = ONE;
+            sprite->scale_y = ONE * 2;
+            sprite->source = four_owner_sprite_source;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->angle_x = 0x400;
-            sprite->color.word = color;
-            sprite->angle_y = (effect_index << 10) + 0x400;
+            sprite->color.word = COLOR_NEUTRAL;
+            sprite->angle_y = (i << 10) + 0x400;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
-            effect_link = NODE_BODY(effect);
-            effect_link->threshold = actor->ground_height;
-            effect_link->target = actor;
-            effect_link->timer = 0xC;
-            color = effect_index;
-            effect_link->mode = color;
-            effect_link->target = actor;
-            effect_index++;
-            effect_counts->activity_counts.parts.pending_action_count++;
+            body = NODE_BODY(effect);
+            body->threshold = actor->ground_height;
+            body->target = actor;
+            body->timer = 0xC;
+            body->mode = i;
+            body->target = actor;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             play_sound_if_enabled(0x50D);
         }
 
@@ -1106,11 +1083,11 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
     u8 initial_state;
 
     initial_state = entity->species;
-    if (initial_state != 0x2E) {
-        if (((initial_state != 0x1E) || ((entity->action_data.address == 0) && (entity->tail.scratch.common.unk_AA == 0)))
+    if (initial_state != MONSTER_FROG) {
+        if (((initial_state != MONSTER_MANOEVA) || ((entity->action_data.address == 0) && (entity->tail.scratch.common.unk_AA == 0)))
             && ((s16)get_entity_effect_value(entity, STATUS_FROG) == 0)) {
             prior_state = entity->species;
-            if ((s16)set_or_clear_actor_status_slot(entity, STATUS_FROG, action_arg) >= 0) {
+            if (set_or_clear_actor_status_slot(entity, STATUS_FROG, action_arg) >= 0) {
                 if (entity->flags14 & ACTOR_PARTY_MEMBER) {
                     updated_state = entity->species;
                     entity->species = prior_state;
@@ -1213,7 +1190,7 @@ s32 roll_trap_trigger_chance(ActorRecord *actor)
         }
 
         if (value < 0x30) {
-            dungeon_actor_ring_anchor->action_work.player.input_flags |= 0x100;
+            dungeon_actor_ring_anchor->action_work.player.input_flags |= PLAYER_WAKE_DUE;
             g_dungeon_status.activity_counts.parts.pending_action_count += 1;
         } else if (actor->species == 0) {
             display_fixed_item_action_message();
@@ -1283,7 +1260,7 @@ void mark_all_actors_with_high_flag(void) {
 }
 
 /* Add amount to active entries at the given coordinates in both arrays. */
-void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount)
+void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount)
 {
     s32 entry_index;
     s32 first_x;
@@ -1362,181 +1339,82 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 ground_height) {
 }
 
 
-/* The row cursors start at the body and keep both grid offsets on the loads. */
-enum {
-    TRAP_INITIAL_OFFSET = 2 * sizeof(s16),
-    TRAP_TARGET_OFFSET = TRAP_INITIAL_OFFSET + 25 * sizeof(s16)
-};
-
 /* Animate a 5x5 tile patch to target heights, wait, then restore its initial heights. */
 void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect) {
-    s16 *target_ptr;
-    s16 *initial_ptr;
-    s16 target_ticks;
-    s16 state;
-    s32 target_step;
-    s32 restore_step;
     MapGrid *grid;
     DungeonGenerationCell *tiles;
-    s32 x_or_mask;
-    s32 target_col;
-    s32 snap_target_col;
-    s32 restore_col;
-    s32 snap_initial_col;
-    s32 target_row;
-    s32 restore_row;
-    s32 origin_y;
-    s32 row_shift;
-    s32 origin_x;
-    s16 *snap_target_ptr;
-    s16 *snap_initial_ptr;
-    u16 target_height;
-    u16 initial_height;
-    s16 *row_cursor;
+    s32 row;
+    s32 column;
+    s16 step;
 
-    state = effect->state;
-    if (state == 0) {
+    if (effect->state == 0) {
         grid = &g_game_work.map;
         tiles = grid->cells;
-        target_row = 0;
-        row_cursor = (s16 *)effect;
-        while (target_row < 5) {
-            target_col = 0;
-            target_ptr = row_cursor + TRAP_TARGET_OFFSET / sizeof(s16);
-            do {
-                origin_y = effect->y;
-                row_shift = grid->shiftX;
-                origin_x = effect->x;
-                target_step = (s32)(*target_ptr - tiles[((target_row + origin_y) << row_shift) + origin_x
-                    + target_col].value) / effect->timer;
-                target_ptr++;
-                tiles[((target_row + origin_y) << row_shift) + origin_x + target_col].value +=
-                    target_step;
-                add_ground_item_value_at_tile((s16)((u16)effect->x + target_col),
-                              (s16)((u16)effect->y + target_row),
-                              (s16)-target_step);
-                target_col++;
-            } while (target_col < 5);
-            target_row++;
-            row_cursor += 5;
+        for (row = 0; row < 5; row++) {
+            for (column = 0; column < 5; column++) {
+                step = (effect->target[row][column]
+                        - tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value) / effect->timer;
+                tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value += step;
+                add_ground_item_value_at_tile(effect->x + column, effect->y + row, -step);
+            }
         }
 
         mark_all_actors_with_high_flag();
-        if (!((u16)effect->timer & 7)) {
+        if (!(effect->timer & 7)) {
             play_sound_if_enabled(0x818);
         }
-        target_ticks = --effect->timer;
-        target_row = 0;
-        if ((s16)target_ticks <= 0) {
-            row_cursor = (s16 *)effect;
-            do {
-                snap_target_col = 0;
-                snap_target_ptr = row_cursor + TRAP_TARGET_OFFSET / sizeof(s16);
-snap_target_tile:
-                origin_y = effect->y;
-                row_shift = grid->shiftX;
-                origin_x = effect->x;
-                tiles[((target_row + origin_y) << row_shift) + origin_x + snap_target_col].value = *snap_target_ptr;
-                target_height = *snap_target_ptr;
-                snap_target_ptr++;
-                set_ground_item_value_at_tile((s16)((u16)effect->x + snap_target_col),
-                              (s16)((u16)effect->y + target_row),
-                              (s16)-target_height);
-                snap_target_col++;
-                if (snap_target_col < 5) {
-                    goto snap_target_tile;
+        if (--effect->timer <= 0) {
+            for (row = 0; row < 5; row++) {
+                for (column = 0; column < 5; column++) {
+                    tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value = effect->target[row][column];
+                    set_ground_item_value_at_tile(effect->x + column, effect->y + row, -effect->target[row][column]);
                 }
-                target_row++;
-                row_cursor += 5;
-            } while (target_row < 5);
+            }
             refresh_packed_grid_nibbles();
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            dungeon_floor_flags &= 0xFFF7FFFF;
+            dungeon_floor_flags &= ~FLOOR_NO_LANDING_SOUND;
             effect->state++;
-            return;
         }
-    } else if (state == 1) {
-        if (g_dungeon_status.flags & 0x10) {
-            effect->delay--;
-            if ((s16)effect->delay <= 0) {
+    } else if (effect->state == 1) {
+        if (g_dungeon_status.flags & TURN_PLAYER_ACTED) {
+            if (--effect->delay <= 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 effect->timer = 0x20;
                 initialize_timed_motion_step(0x20, 8);
                 effect->state++;
-                dungeon_floor_flags |= 0x80000;
+                dungeon_floor_flags |= FLOOR_NO_LANDING_SOUND;
             }
         }
     } else {
         grid = &g_game_work.map;
         tiles = grid->cells;
-        restore_row = 0;
-        row_cursor = (s16 *)effect;
-        while (restore_row < 5) {
-            restore_col = 0;
-            initial_ptr = row_cursor + TRAP_INITIAL_OFFSET / sizeof(s16);
-            do {
-                origin_y = effect->y;
-                row_shift = grid->shiftX;
-                origin_x = effect->x;
-                restore_step = (s32)(*initial_ptr - tiles[((restore_row + origin_y) << row_shift) + origin_x
-                    + restore_col].value) / effect->timer;
-                initial_ptr++;
-                tiles[((restore_row + origin_y) << row_shift) + origin_x + restore_col].value +=
-                    restore_step;
-                add_ground_item_value_at_tile((s16)((u16)effect->x + restore_col),
-                              (s16)((u16)effect->y + restore_row),
-                              (s16)-restore_step);
-                restore_col++;
-            } while (restore_col < 5);
-            restore_row++;
-            row_cursor += 5;
+        for (row = 0; row < 5; row++) {
+            for (column = 0; column < 5; column++) {
+                step = (effect->initial[row][column]
+                        - tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value) / effect->timer;
+                tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value += step;
+                add_ground_item_value_at_tile(effect->x + column, effect->y + row, -step);
+            }
         }
 
-        if (!((u16)effect->timer & 7)) {
+        if (!(effect->timer & 7)) {
             play_sound_if_enabled(0x818);
         }
-        effect->timer--;
-        if ((s16)effect->timer <= 0) {
-            restore_row = 0;
-            row_cursor = (s16 *)effect;
-            do {
-                snap_initial_col = 0;
-                snap_initial_ptr = row_cursor + TRAP_INITIAL_OFFSET / sizeof(s16);
-                for (;;) {
-                    origin_y = effect->y;
-                    row_shift = grid->shiftX;
-                    origin_x = effect->x;
-                    tiles[((restore_row + origin_y) << row_shift) + origin_x + snap_initial_col].value = *snap_initial_ptr;
-                    initial_height = *snap_initial_ptr;
-                    snap_initial_ptr++;
-                    x_or_mask = (s16)((u16)effect->x + snap_initial_col);
-                    set_ground_item_value_at_tile(x_or_mask,
-                                  (s16)((u16)effect->y + restore_row),
-                                  (s16)-initial_height);
-                    snap_initial_col++;
-                    if (snap_initial_col < 5) {
-                        continue;
-                    }
-                    restore_row++;
-                    row_cursor += 5;
-
-                    break;
+        if (--effect->timer <= 0) {
+            for (row = 0; row < 5; row++) {
+                for (column = 0; column < 5; column++) {
+                    tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value = effect->initial[row][column];
+                    set_ground_item_value_at_tile(effect->x + column, effect->y + row, -effect->initial[row][column]);
                 }
-            } while (restore_row < 5);
+            }
             refresh_packed_grid_nibbles();
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            x_or_mask = 0xBFF70000;
             if (effect->flag == 0) {
-                x_or_mask = 0x7FF70000;
+                dungeon_floor_flags &= 0x7FF7FFFF;
+            } else {
+                dungeon_floor_flags &= 0xBFF7FFFF;
             }
-            x_or_mask |= 0xFFFF;
-            dungeon_floor_flags &= x_or_mask;
-            {
-                u16 *node_flags = &NODE_HEADER(effect)->flags;
-
-                *node_flags |= NODE_REMOVE;
-            }
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         mark_all_actors_with_high_flag();
     }
@@ -1564,7 +1442,7 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
             for (col = 0; col < 5; col++) {
                 trap->initial[row][col] = -get_surface_height_at_coordinates(tile_origin(col + trap->x),
                     tile_origin(row + trap->y));
-                offset = (u16)random_dungeon_range_16(1, 3) << 5;
+                offset = random_dungeon_range_16(1, 3) << 5;
                 trap->target[row][col] = offset;
                 if (mode != 0) {
                     trap->target[row][col] = -offset;
@@ -1630,7 +1508,7 @@ s32 update_trap_effect_grid(ActorRecord *actor) {
     s32 entryCode;
     void *currentValue;
     s16 entryFlags;
-    s32 triggerFlags;
+    s16 triggerFlags;
     s32 entryValue;
     DungeonItemEntry *firstEntry;
     DungeonItemEntry *secondEntry;
@@ -1676,7 +1554,7 @@ s32 update_trap_effect_grid(ActorRecord *actor) {
 
             entryValue = secondEntry->subtype;
             entryCode = entryValue & 0xFF;
-            if ((entryCode == 1) || (entryCode == 7) || (((u32) (entryValue - 2) < 2U) != 0)) {
+            if ((entryCode == 1) || (entryCode == 7) || (entryValue >= 2 && entryValue <= 3)) {
                 entryFlags |= 2;
             }
             if (trap_request_blocked == 0) {
@@ -1701,7 +1579,7 @@ s32 update_trap_effect_grid(ActorRecord *actor) {
         }
     }
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-        if ((s16)triggerFlags == 0) {
+        if (triggerFlags == 0) {
             display_fixed_item_action_message();
         } else {
             initialValue = get_unused_text_buffer();
@@ -1735,7 +1613,7 @@ s32 update_trap_effect_grid(ActorRecord *actor) {
             display_text_with_fullwidth_adjustment(initialValue);
         }
     }
-    if ((s16)triggerFlags != 0) {
+    if (triggerFlags != 0) {
         objectData = NODE_HEADER(actor)->sprite;
         if (!(objectData->flags & SPRITE_OFFSCREEN)) {
             spawn_randomized_particle_burst((objectData->tile_x << 6) | 0x20, (objectData->tile_y << 6) | 0x20,
@@ -1759,9 +1637,8 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
     s16 state;
     u16 next_state;
     s32 tail_value;
-    s32 y;
-    s32 spawn_x;
-    s32 area_x;
+    u8 y;
+    u8 spawn_x;
     s32 entry_y;
     s32 count;
     s16 retries_left;
@@ -1777,11 +1654,11 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
 
     state = den_event->state;
     if (state == 0) {
-        u32 area_byte;
+        s8 area_byte;
 
-        area_byte = ((u8)reference_tile_object.room_index);
-        area_index = (s8)area_byte;
-        if ((s32)(s8)area_byte >= 0) {
+        area_byte = reference_tile_object.room_index;
+        area_index = area_byte;
+        if (area_byte >= 0) {
             count = floor_objects[den_event->entry_index].amount;
             if (count >= 0) {
                 do {
@@ -1802,17 +1679,9 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                         for (retries_left = 0xF; retries_left >= 0; retries_left--) {
                             spawn_x = random_dungeon_range_16(0, (u16)(area->w - 1));
                             y = random_dungeon_range_16(0, (u16)(area->h - 1));
-                            area_x = (u8)area->x;
-                            entry_y = (u8)area->y;
-                            spawn_x += area_x;
-                            entry_y += y;
-                            y = entry_y;
-                            entry_y = spawn_x;
-                            entry_y &= 0xFF;
-                            entry_y--;
-                            if (!(((s16)get_offset_map_cell_value_and_flags(entry_y, (u8)y, 0,
-                                                      &flags) == 0) ||
-                                  ((flags & 0xB700) != 0))) {
+                            spawn_x += area->x;
+                            y += area->y;
+                            if (get_offset_map_cell_value_and_flags(spawn_x - 1, y, 0, &flags) != 0 && (flags & (TILE_OCCUPANT_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY)) == 0) {
                                 break;
                             }
                         }
@@ -1823,7 +1692,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                             entity_spawn_variant_code = 1;
                             spawn_type = monster_type;
                             monster = load_monster_code_module(spawn_type, spawn_availability, 1)
-                            (0, (u8)spawn_x, (u8)y, -0x400);
+                            (0, spawn_x, y, -0x400);
                             if (monster != 0) {
                                 retain_spawn_resource(spawn_type, 1);
                                 init_monster_from_stats(monster, spawn_type);
@@ -1865,7 +1734,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
         den_event->state = next_state + 1;
     } else if (state == 1) {
         den_event->delay_timer--;
-        if ((s16)den_event->delay_timer >= 0) {
+        if (den_event->delay_timer >= 0) {
             return;
         }
         display_formatted_context_message(&monster_den_spawn_text);
@@ -1878,7 +1747,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
         den_event->state = next_state + 1;
     } else {
         den_event->delay_timer--;
-        if ((s16)den_event->delay_timer < 0) {
+        if (den_event->delay_timer < 0) {
             select_sound_stream(0, 1);
             SD_Call(0x200);
             *(s32 *)&floor_objects[den_event->entry_index] = 0;
@@ -1911,8 +1780,8 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *actor, s16 entry_in
         state = &g_dungeon_status;
         entries = floor_objects;
         entry = entries + entry_index;
-        if ((s16)(((u16)state->monster_count) + entry->amount) >= 0x21) {
-            entry->amount = 0x20 - (u8)state->monster_count;
+        if ((s16)(state->monster_count + entry->amount) >= 0x21) {
+            entry->amount = 0x20 - state->monster_count;
         }
 
         result = has_enough_available_nodes(entry->amount + 1);

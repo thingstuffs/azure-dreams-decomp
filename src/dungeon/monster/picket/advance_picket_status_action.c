@@ -82,7 +82,7 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         }
 
         input_state = &g_dungeon_status;
-        if (input_state->flags & 0x1000) {
+        if (input_state->flags & TURN_ACTORS_MOVE) {
             return;
         }
 
@@ -93,7 +93,7 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         }
 
         if (actor->mp == 0) {
-            if (input_state->flags & 0x2008) {
+            if (input_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             advance_actor_pending_action(body, position, in_sprite, actor);
@@ -185,6 +185,6 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         return;
     }
 
-    actor->flags1C &= ~0x200;
+    actor->flags1C &= ~ACTOR_ASLEEP;
     body->action_callback.handler = update_picket_behavior;
 }

@@ -19,7 +19,7 @@ class InputTests(unittest.TestCase):
         self.refused('probe_headers.py', ['--scope', 'include/town', '--plan', 'missing.tsv'], '--plan')
 
     def test_empty_transaction_cannot_issue_a_proof(self):
-        with tempfile.TemporaryDirectory(dir=ROOT / 'build_ovl') as tmp:
+        with tempfile.TemporaryDirectory(prefix='proto-inputs-') as tmp:
             manual = Path(tmp) / 'empty.tsv'
             manual.write_text('file\tfunction\tbefore\tafter\tevidence\n')
             output = Path(tmp) / 'proof'
@@ -30,7 +30,7 @@ class InputTests(unittest.TestCase):
             self.assertFalse((output / 'proof.jsonl').exists())
 
     def refused(self, script, flags, option):
-        with tempfile.TemporaryDirectory(dir=ROOT / 'build_ovl') as tmp:
+        with tempfile.TemporaryDirectory(prefix='proto-inputs-') as tmp:
             output = Path(tmp) / 'proof'
             result = subprocess.run([sys.executable, str(ROOT / 'tools/proto' / script),
                 *flags, '--out', str(output)], cwd=tmp, text=True, capture_output=True)

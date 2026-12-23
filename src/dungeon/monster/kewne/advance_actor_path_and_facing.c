@@ -11,6 +11,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
 
 
    /* The movement queue index selects the next stored X and Y path entries. */
@@ -26,7 +27,7 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_pos
     s32 new_y;
     s32 tile_mask;
 
-    if (((s8)actor->movement_queue_state) <= 0) {
+    if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
     if (actor->movement_queue_state <= actor->action_param) {
@@ -44,9 +45,9 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_pos
 
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
-    tile_mask = 0x3000;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        tile_mask = 0x300;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
@@ -58,9 +59,9 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_pos
 
     new_x = sprite->tile_x;
     new_y = sprite->tile_y;
-    tile_mask = 0x3000;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        tile_mask = 0x300;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     cycle_map_cell_flags(new_x, new_y, tile_mask);
 
@@ -71,7 +72,7 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_pos
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = 0;
 
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }

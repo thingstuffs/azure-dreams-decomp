@@ -22,7 +22,7 @@ s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_ty
         begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((s32)target <= 0x9FFFFFFFU) {
+    if ((u32)target < KSEG1_BASE) {
         display_item_status_message(target, item, use_type);
         if (feed_actor_restore_mp(target,
                           (entity_action_selectors[target->species] >> 6) & 3,

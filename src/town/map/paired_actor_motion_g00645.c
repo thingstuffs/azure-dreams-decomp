@@ -18,12 +18,12 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 
     sequence = 0;
     if ((service_script_controller() != 0) && (check_town_target_and_callback(actor) != 0)) {
-        if (!(actor->unk_AC & 1)) {
+        if (!(actor->tail.bird.sound_played & 1)) {
             SD_Call(0x60B);
-            actor->unk_AC |= 1;
+            actor->tail.bird.sound_played |= 1;
         }
     } else {
-        actor->unk_AC &= ~1;
+        actor->tail.bird.sound_played &= ~1;
     }
 
     switch (actor->phase) {
@@ -46,7 +46,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             sprite->flags |= SPRITE_ANIM_PAUSED;
             actor->timer = (rand() & 1) + 2;
             motion->velocity_z.v = -0x30000;
-            home_dx = motion->x.v - actor->unk_A0;
+            home_dx = motion->x.v - actor->tail.bird.home_x;
             if (__builtin_abs(home_dx) < 0x200000) {
                 motion->velocity_x.v = 0x10000;
                 if (rand() & 1) {
@@ -68,7 +68,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             sequence = tori_takeoff_sprite_entries;
             actor->phase = 0x30;
             motion->velocity_x.v = (rand() & 0x1FF) << 8;
-            home_dx = motion->x.v - actor->unk_A0;
+            home_dx = motion->x.v - actor->tail.bird.home_x;
             if (__builtin_abs(home_dx) < 0x100000) {
                 motion->velocity_x.v = (rand() & 1) ? motion->velocity_x.v : -motion->velocity_x.v;
             } else if (home_dx > 0) {
@@ -174,7 +174,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
                     sprite->flags &= ~SPRITE_FLIP_X;
                 }
                 floor = query_lowered_transform_position(motion);
-                floor_fixed = (s32)floor << 16;
+                floor_fixed = floor << 16;
                 height = motion->z.v + 0x100000;
                 motion->velocity_z.v =
                     (floor_fixed - height) /
@@ -245,8 +245,8 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *position
     object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
 
-    object->unk_A0 = position->x.v;
-    object->unk_A4 = position->y.v;
+    object->tail.bird.home_x = position->x.v;
+    object->tail.bird.home_y = position->y.v;
 
     switch (object->item_slot) {
     default:
@@ -421,20 +421,20 @@ s32 event_tori_in(MotionSource *source) {
              * here; the low 64 KB is mapped on the console, so the store does not fault. */
             *child_slot = transform;
             render_state = object->sprite;
-            source_x_hi = (u16)source_data->position.x.w.i;
+            source_x_hi = source_data->position.x.w.i;
             origin = NODE_BODY(object);
             origin->origin_x = source_x_hi;
-            source_y_hi = (u16)source_data->position.y.w.i;
+            source_y_hi = source_data->position.y.w.i;
             origin->origin_y = source_y_hi;
-            origin->origin_z = (u16)source_data->position.z.w.i;
+            origin->origin_z = source_data->position.z.w.i;
             x_offset = x_step + 0x01400000;
-            transform->x.v = (s32) (source_data->position.x.v + x_offset);
+            transform->x.v = source_data->position.x.v + x_offset;
             y_offset = child_index << 0x15;
-            transform->y.v = (s32) (source_data->position.y.v + y_offset);
+            transform->y.v = source_data->position.y.v + y_offset;
             z_offset = (child_index << 0x13) + (-0x800000);
-            transform->z.v = (s32) (source_data->position.z.v + z_offset);
+            transform->z.v = source_data->position.z.v + z_offset;
             transform->velocity_x.v = (motion_base - (child_index << 0x10));
-            render_state->scale_x = render_state->scale_y = 0x1000;
+            render_state->scale_x = render_state->scale_y = ONE;
             render_state->color.word = color;
             select_record_entry_and_value(render_state, tori_ascend_sprite_entries, 0);
         }

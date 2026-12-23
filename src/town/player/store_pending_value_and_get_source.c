@@ -10,6 +10,6 @@
  */
 void *store_pending_value_and_get_source(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, SpritePartCommand *part,
                                          void *unused_4) {
-    pending_record_value[0] = (s32)part;
-    return (void *)(((s32)reference_tile_object.source - 0xC) & 0x7FFFFFFF);
+    pending_record_value[0] = part;
+    return (void *)(((u32)reference_tile_object.source - sizeof(SpritePartCommand)) & 0x7FFFFFFF);
 }

@@ -11,11 +11,10 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
 
-extern s32 get_tile_chebyshev_distance(void *, void *);
+extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
@@ -48,7 +47,7 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
     case ACTOR_REST_WAIT:
         global_base = &g_dungeon_status;
-        if (global_base->flags & 0x1000) {
+        if (global_base->flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (entity->hp_delta != 0) {
@@ -57,7 +56,7 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
         }
         if (entity->mp == 0) {
-            if (global_base->flags & 0x2008) {
+            if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             advance_actor_pending_action(body, position, sprite, entity);
@@ -99,7 +98,7 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
             s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
-                ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
+                (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
                     clear_slots_of_type(entity, STATUS_SLEEP);
                 }

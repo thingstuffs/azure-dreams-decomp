@@ -4,6 +4,7 @@
 #include "engine/scene.h"
 #include "slus.h"
 #include "slus/data.h"
+#include "engine/cd_commands.h"
 
 
 /*
@@ -17,5 +18,5 @@ void queue_mode_selected_resource_table(void)
     if (runtime_dispatch_mode_alias[0] == 2) {
         table = &secondary_mode_resource_table;
     }
-    Control_CD(6, table, 0);
+    Control_CD(CdlReadN, table, 0);
 }

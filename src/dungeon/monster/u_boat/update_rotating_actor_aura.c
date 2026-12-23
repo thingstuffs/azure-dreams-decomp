@@ -1,3 +1,4 @@
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/u_boat_frames.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -10,8 +11,9 @@
 #include "shared/actor_property_flags.h"
 
 
-/* Update the effect rotation, position, and fade, marking it finished when needed. */
-void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual) {
+/* Turns the dark spot under the submerged U-Boat and keeps it below the actor. It fades out when the actor
+ * surfaces, is hit or is removed. */
+void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *visual) {
     ActorRecord *entity;
     ActorRecord *entity_saved;
     ObjectPosition *source_position;
@@ -29,7 +31,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
     old_angle = visual->angle_z;
     owner_header = NODE_HEADER(entity);
     record = owner_header->sprite;
-    record_angle = (u16)record->depth_bias;
+    record_angle = record->depth_bias;
     new_angle = old_angle + 0x190;
     entity_saved = entity;
     visual->angle_z = new_angle;
@@ -47,7 +49,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         s32 intensity;
 
         fade_step = effect->ticks + 1;
-        intensity = ((s32)(s16)fade_step << 7) / effect->duration;
+        intensity = ((s16)fade_step << 7) / effect->duration;
         effect->ticks = fade_step;
         visual->color.c.r = intensity;
         visual->color.c.g = intensity;
@@ -58,13 +60,13 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
     }
         break;
     case 1:
-        if ((entity_saved->action_id == 0x19) ||
-            (entity_saved->tail.scratch.u_boat.aura_active == 0)) {
+        if ((entity_saved->action_id == U_BOAT_STATE_SURFACE) ||
+            (entity_saved->tail.scratch.u_boat.submerged == 0)) {
             effect->phase = state_bits + 1;
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
-        if (entity->action_id == 1) {
+        if (entity->action_id == ACTOR_STATE_RECALL) {
             effect->phase = 3;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -81,7 +83,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
             effect->ticks = 0x14;
         }
         kind = record->frameTable;
-        if ((kind == uboat_ready_frames) || (kind == uboat_aura_cancel_frames)) {
+        if ((kind == uboat_ready_frames) || (kind == uboat_effect_end_frames)) {
             effect->phase = 3;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -103,7 +105,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         s32 intensity;
 
         fade_step = effect->ticks - 1;
-        intensity = ((s32)(s16)fade_step << 7) / effect->duration;
+        intensity = ((s16)fade_step << 7) / effect->duration;
         effect->ticks = fade_step;
         visual->color.c.r = intensity;
         visual->color.c.g = intensity;

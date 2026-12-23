@@ -11,6 +11,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
 
 /* Advance the entity along its path and update its movement state. */
 void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -21,10 +22,10 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
     s32 step_count;
     u16 energy;
 
-    if (((s8)actor->movement_queue_state) <= 0) {
+    if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
-    if ((s32)actor->movement_queue_state <= actor->action_param) {
+    if (actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
@@ -43,9 +44,9 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
         flags = actor->flags1C;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
-        distance = 0x3000;
+        distance = TILE_OTHER_SIDE_COUNT_MASK;
         if (flags & ACTOR_PLAYER_SIDE) {
-            distance = 0x300;
+            distance = TILE_PLAYER_SIDE_COUNT_MASK;
         }
 
         update_map_cell_flags_with_item_limit(old_x, old_y, distance);
@@ -55,7 +56,7 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
         actor->action_param += 1;
 
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                      (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                      (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
         actor->facing =
             get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
@@ -66,7 +67,7 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
     body->action_callback.handler = 0;
     actor->flags1C |= ACTOR_REFRESH_GROUND;
 
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }

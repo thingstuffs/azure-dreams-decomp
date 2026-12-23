@@ -18,7 +18,6 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
     POLY_FT4 *packet;
     SpriteFrameState *part;
     SpritePartCommand *quad;
-    s32 bottom_y;
 
     sprite = 0;
     index = 0;
@@ -45,11 +44,6 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                     s16 x_2;
                     s16 y_3;
                     s16 y_2;
-                    s32 pair_visible;
-                    s32 clip_test;
-                    s32 corner_visible;
-                    s32 third_visible;
-                    s32 any_visible;
 
                     scratch->uv_u_start = quad->data.texture.u0;
                     scratch->uv_v_start = quad->data.texture.v0;
@@ -122,31 +116,11 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                     packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
                     packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
                     packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-                    bottom_y = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-                    packet->y3 = bottom_y;
-                    pair_visible = 0;
-                    if ((u16)(packet->x0 + 0x20) < 0x181U) {
-                        clip_test = (u16)(packet->y0 + 0x20);
-                        pair_visible = clip_test < 0x121U;
-                    }
-                    corner_visible = 0;
-                    if ((u16)(packet->x1 + 0x20) < 0x181U) {
-                        corner_visible = (u16)(packet->y1 + 0x20) < 0x121U;
-                    }
-                    third_visible = 0;
-                    clip_test = (u16)(packet->x2 + 0x20);
-                    pair_visible |= corner_visible;
-                    if (clip_test < 0x181U) {
-                        clip_test = (u16)(packet->y2 + 0x20);
-                        third_visible = clip_test < 0x121U;
-                    }
-                    corner_visible = 0;
-                    any_visible = pair_visible | third_visible;
-                    if ((u16)(packet->x3 + 0x20) < 0x181U) {
-                        corner_visible = ((u16) (bottom_y + 0x20)) < 0x121U;
-                    }
-                    clip_test = any_visible | corner_visible;
-                    if (clip_test != 0) {
+                    packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
+                    if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                        SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                        SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                        SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                         u16 blend_mode;
                         u16 tpage;
                         s32 bottom_right_uv;
@@ -173,7 +147,7 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                             + quad->clut) << 16);
                         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                         *(s16 *)&packet->u1 =
-                            ((u16)scratch->uv_v_start) + ((u16)scratch->uv_u_extent);
+                            scratch->uv_v_start + scratch->uv_u_extent;
                         blend_mode = render_state_addr->tpage_abr;
                         if (blend_mode != 0) {
                             tpage = blend_mode + (quad->tpage & 0xFF9F);
@@ -184,7 +158,7 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                         packet->tpage = tpage;
                         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                         *(s16 *)&packet->u2 =
-                            ((u16)scratch->uv_v_extent) + ((u16)scratch->uv_u_start);
+                            scratch->uv_v_extent + scratch->uv_u_start;
                         bottom_right_uv = (u16)scratch->uv_v_extent;
                         bottom_right_uv += (u16)scratch->uv_u_extent;
                         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -212,7 +186,7 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                             }
                             part->color.c.code = draw_flags;
                         }
-                        if (part->flags & 0x10) {
+                        if (part->flags & SPRITE_SHADE_TEXTURE) {
                             new_code = part->color.c.code | 1;
                         }
                         else {
@@ -227,7 +201,7 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                         packet++;
                     }
                 }
-                if (((s8) quad->flags) < 0) {
+                if ((s8) quad->flags < 0) {
                     break;
                 }
                 quad++;

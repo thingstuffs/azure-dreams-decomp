@@ -5,62 +5,29 @@
 
 
 /* Writes a selected pair of 16-bit values to adjacent positions in the wrapped buffer. */
-void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index) {
-    u16 value_pairs[8];
-    s32 selected_pair;
-    s32 saved_pair;
-    s32 first_x;
+void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index) {
+    u16 tile_pairs[4][2];
     s32 height;
-    s32 y;
+    GameWork *work;
+    MapGrid *map;
+    u16 *cells;
     s32 x;
-    s32 x_limit;
-    s32 pair_test;
-    s32 shifted_y;
-    s32 x_end;
-    s32 y_limit;
-    s32 wrapped_y;
-    s32 pair_offset;
-    GameWork *state;
-    s8 *pair_src;
-    MapGrid *buffer_info;
-    u16 *buffer;
+    s32 y;
 
-    saved_pair = pair_index;
-    selected_pair = saved_pair;
-    memcpy(value_pairs, wrapped_map_tile_pairs, 0x10);
-    state = &g_game_work;
-    buffer_info = &state->map;
-    buffer = state->map.cells;
+    memcpy(tile_pairs, wrapped_map_tile_pairs, sizeof(tile_pairs));
+    work = &g_game_work;
+    map = &work->map;
+    cells = work->map.cells;
     height = 1;
-    if ((mode == 2) || (selected_pair = 3, pair_test = saved_pair << 0x10, (pair_test == 0))) {
-        x = start_x;
-        x_limit = x;
-        x_limit += 2;
-        if (x < x_limit) {
-            shifted_y = start_y << 0x10;
-            saved_pair = selected_pair << 0x10;
-            pair_test = saved_pair;
-            pair_offset = ((s32)pair_test >> 0xE);
-            pair_src = (s8 *)((long)pair_offset + (unsigned long)value_pairs);
-            first_x = x;
-            x_end = x_limit;
-            while (x < x_end) {
-                y = shifted_y >> 0x10;
-                y_limit = y + height;
-                if (y < y_limit) {
-                    u16 *value_src;
-                    s32 y_end;
-                    value_src = (u16 *)((long)((x - first_x) * 2) + (unsigned long)pair_src);
-                    y_end = y_limit;
-                    do {
-                        wrapped_y = y & buffer_info->maskY;
-                        y += 1;
-                        buffer[(s16)(((u16)buffer_info->maskX & x)
-                            + (wrapped_y << buffer_info->shiftX))] = *value_src;
-                    } while (y < y_end);
-                }
-                x += 1;
-            }
+    if (mode != 2) {
+        if (pair_index != 0) {
+            return;
+        }
+        pair_index = 3;
+    }
+    for (x = start_x; x < start_x + 2; x++) {
+        for (y = start_y; y < start_y + height; y++) {
+            cells[(s16)((x & map->maskX) + ((y & map->maskY) << map->shiftX))] = tile_pairs[pair_index][x - start_x];
         }
     }
 }

@@ -11,8 +11,9 @@
 #include "dungeon/monster/stealth.h"
 #include "shared/actor_action_flags.h"
 
-/* Dims the effect and clears its object and owner state when flagged. */
-void fade_out_stealth(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Darkens Stealth until its animation ends, then takes its node off the draw list and spends 0x800 MP. It stays unseen
+ * until the floor shows its monsters; no other actor becomes visible here. */
+void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 intensity;
     void *effect_object;
 
@@ -25,7 +26,7 @@ void fade_out_stealth(ActorRecord *body, ObjectPosition *unused_position, Sprite
             effect_object = NODE_HEADER(body);
             unlink_node(effect_object);
             retire_tracked_effect_by_id(effect_object);
-            spend_actor_mp(actor, 0x800);
+            spend_actor_mp(actor, MP_POINTS(8));
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             sprite->color.word = 0;
             actor->pending_turn_updates = 0;

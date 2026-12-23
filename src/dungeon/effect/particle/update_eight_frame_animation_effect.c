@@ -11,12 +11,12 @@
 void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *render_state) {
     s32 frame;
     particle_update_flag = 1; anim_state->timer--;
-    render_state->scale_x = 0x2000;
-    render_state->scale_y = 0x2000;
+    render_state->scale_x = ONE * 2;
+    render_state->scale_y = ONE * 2;
     if (anim_state->frame_delay == 0) {
         frame = anim_state->frame;
         anim_state->frame_delay = 0;
-        switch ((u32)frame) {
+        switch (frame) {
         case 0:
         case 1:
         case 2:
@@ -48,7 +48,7 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
     } else {
         anim_state->frame_delay++;
     }
-    if ((s16) anim_state->timer > 0) {
+    if (anim_state->timer > 0) {
         return;
     }
     NODE_HEADER(anim_state)->flags |= NODE_REMOVE;

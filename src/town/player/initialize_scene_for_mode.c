@@ -92,12 +92,12 @@ void initialize_scene_for_mode(void)
         object->update_callback = rebuild_menu_node_list;
         register_node(object, draw_entry_overlays);
         neutral_color = 0x808080;
-        render->scale_x = render->scale_y = 0x1000;
+        render->scale_x = render->scale_y = ONE;
 
         position_entry = state->position;
         x_offset = state->x_offset;
         x_coord = position_entry->origin_x;
-        render->color.unsigned_word = neutral_color;
+        render->color.word = neutral_color;
         scene->x.w.i = x_offset + x_coord;
         y_offset = state->y_offset;
         y_coord = position_entry->origin_y;
@@ -161,7 +161,7 @@ void synchronize_mode_and_pending_callback(void) {
         } else {
             clear_resident_bitmap_bit(F_player_mizugi_old);
         }
-        dispatch_selected_entry_if_nonzero(town_scene_record_handlers, handler_state, update_state);
+        dispatch_selected_entry_if_nonzero(standing_direction_frames, handler_state, update_state);
         initialize_player_object(handler_state);
         initialize_record_and_select_active_data(handler_state, work_state, update_state);
         initialize_record_with_handler_table(handler_state, work_state, update_state);
@@ -216,7 +216,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *position, S
     }
 
     if (position->z.v > 0 && map_runtime_state.scene_selector != 12 && position->y.v > 0x03FFFFFF) {
-        if (check_masked_value_in_current_range((u16)read_map_cell_at_world_position(position->x.w.i,
+        if (check_masked_value_in_current_range(read_map_cell_at_world_position(position->x.w.i,
                                                   position->y.w.i)) == 0) {
             position->z.v = 0;
         }
@@ -256,7 +256,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *position, S
     resolve_collider_overlaps(&town_actor_control.collider, position);
     owner->action_callback(owner, position, sprite);
 
-    if (NODE_HEADER(owner)->update_callback == D_800A5638) {
+    if (NODE_HEADER(owner)->update_callback == update_effect_record_and_dispatch) {
         turn_entity_toward_target(owner, position, sprite);
         return;
     }
@@ -278,7 +278,7 @@ void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motio
     clear_blocked_motion(motion);
 
     if (camera_turn_lock[0] == 0) {
-        if (((u16)work->view.camera_rotation.parts.viewAngle) >= 0x800) {
+        if ((u16)work->view.camera_rotation.parts.viewAngle >= 0x800) {
             work->view.camera_rotation.parts.viewAngle |= 0xF000;
         }
 
@@ -312,7 +312,7 @@ void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motio
                                      motion->velocity_y.v);
             if (movement == 0) {
                 work->view.camera_rotation.parts.viewAngle =
-                    (((u16)work->view.camera_rotation.parts.viewAngle) + 8) & 0xFFF0;
+                    (work->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
             }
             movement /= 0x10000;
             flags = work->buttons;
@@ -373,19 +373,19 @@ void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motio
 s32 to_camera_zero_00(void) {
     GameWork *camera_state = &g_game_work;
     s16 camera_offset = camera_state->view.camera_rotation.parts.viewAngle;
-    u16 next_offset = ((u16)camera_state->view.camera_rotation.parts.viewAngle);
+    s16 next_offset = camera_state->view.camera_rotation.parts.viewAngle;
 
     if (camera_offset != 0) {
         if (camera_offset > 0) {
             next_offset -= 0x10;
             camera_state->view.camera_rotation.parts.viewAngle = next_offset;
-            if ((s16)next_offset < 0) {
+            if (next_offset < 0) {
                 camera_state->view.camera_rotation.parts.viewAngle = 0;
             }
         } else if (camera_offset < 0) {
             next_offset += 0x10;
             camera_state->view.camera_rotation.parts.viewAngle = next_offset;
-            if ((s16)next_offset > 0) {
+            if (next_offset > 0) {
                 camera_state->view.camera_rotation.parts.viewAngle = 0;
             }
         }

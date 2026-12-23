@@ -68,7 +68,7 @@ build build/src/b1b_b1c_table_owned.data-pieces.ok: data_piece_verify build/src/
   module_name = table_counters_b1b_b1c
 
 build build/src/c8_accessors_owned.o: cc src/c8_accessors_owned.c | tools/cc.sh tools/ccproc.py  include/common.h config/slus_modules.json build/partition_sources/code__accessors_814c8.c
-  ccver = 2.7.2
+  ccver = 2.7.2-cdk
   ccflags = 
   asflags = 
 

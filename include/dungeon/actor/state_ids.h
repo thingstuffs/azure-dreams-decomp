@@ -1,12 +1,16 @@
 #ifndef DUNGEON_ACTOR_STATE_IDS_H
 #define DUNGEON_ACTOR_STATE_IDS_H
 
-/* ActorRecord.action_id selects an entry of the actor's callback table. These entries do the same in the table
- * of every monster and, up to 21, in the player's table where that has an entry; from 23 up each table has its own. */
+/* ActorRecord.action_id selects an entry of the actor's callback table. These entries do the same in the tables of
+ * the monsters and, up to 21, in the player's table where that has an entry; from 23 up each table has its own.
+ * Exceptions: 8 of the large Beldo queues a transition script and removes nothing, 0xD of Dreamin does nothing, 0xE of
+ * the small Beldo queues a script on a button press and its 0x11 is empty. */
 enum ActorState {
+    ACTOR_STATE_ARRIVE = 0, /* a called party member hops to its tile and grows to full size */
+    ACTOR_STATE_RECALL = 1, /* a leaving party member hops to the player and shrinks away */
     ACTOR_STATE_REMOVAL = 2, /* wait for its turn, then leave the floor */
     ACTOR_STATE_OVERLAP_WAIT = 3, /* wait on an occupied tile, then settle on the tile */
-    ACTOR_STATE_RANDOM_WARP = 4, /* spin and warp to another tile */
+    ACTOR_STATE_RANDOM_WARP = 4, /* spin and warp to another tile; a monster outside the party is removed */
     ACTOR_STATE_OUT_OF_MP = 5, /* out of MP: wait until MP returns */
     ACTOR_STATE_RECOIL = 7, /* recoil from a hit */
     ACTOR_STATE_DEFEAT = 8, /* defeated: play the defeat and remove */

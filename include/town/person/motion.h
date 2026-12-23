@@ -13,7 +13,6 @@ struct TownObjectRecord;
 
 
 /* advance_bounded_motion.c */
-void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *sprite, s32 check_param);
 
 /* advance_mother_event_bounded_motion.c */
 void advance_mother_event_bounded_motion(struct TownObjectRecord *entity, ObjectPosition *motion_state, struct SpriteFrameState *sprite);
@@ -68,14 +67,13 @@ void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPos
 void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 check_param);
 
 
-extern s32 halfway_motion_heading_entries[];
+extern void *halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];
-extern ObjectPosition *D_800834A0;
 
 /* update_jump_motion at 0x800CD158. */
 void func_800CD158(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 
 /* Linked copy of advance_bounded_motion. */
-void D_800C355C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
+void advance_bounded_motion(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
 #endif

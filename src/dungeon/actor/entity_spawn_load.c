@@ -12,6 +12,7 @@
 #include "dungeon/level.h"
 #include "engine/texture.h"
 #include "engine/util.h"
+#include "engine/cd_commands.h"
 #include "dungeon/player/familiar_record.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */
@@ -23,23 +24,18 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     s16 y;
     s32 attempts;
     s32 result;
-    DungeonRoom *area;
     DungeonFloorGenerationState *limits;
-    DungeonRoom *areas;
 
     attempts = 0x100;
     limits = &floor_generation_state;
-    areas = dungeon_rooms;
     do {
         areaIndex = (u16)generate_random_value() % limits->room_count;
-        /* BYTES: Keep the stride product separate from the room table address. */
-        area = (DungeonRoom *)((areaIndex * (s32)sizeof(*area)) + (unsigned long)areas);
-        if (area->active != 0) {
-            x = (u32)(generate_random_value() & 0xFFFF) % area->w;
-            y = (u32)(generate_random_value() & 0xFFFF) % area->h;
-            x += area->x;
-            y += area->y;
-            if ((s16)get_offset_map_cell_value_and_flags((s16)(x - 1), y, 0, &tile) != 0) {
+        if (dungeon_rooms[areaIndex].active != 0) {
+            x = (u32)(generate_random_value() & 0xFFFF) % dungeon_rooms[areaIndex].w;
+            y = (u32)(generate_random_value() & 0xFFFF) % dungeon_rooms[areaIndex].h;
+            x += dungeon_rooms[areaIndex].x;
+            y += dungeon_rooms[areaIndex].y;
+            if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile) != 0) {
                 if ((tile & 0xF720) == 0) {
                     result = areaIndex;
                     *x_out = x;
@@ -53,7 +49,7 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 
     for (y = 1; y < 0x3F; y++) {
         for (x = 1; x < 0x3F; x++) {
-            if ((s16)get_offset_map_cell_value_and_flags((s16)(x - 1), y, 0, &tile) != 0) {
+            if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile) != 0) {
                 if ((tile & 0xF720) == 0) {
                     result = 0;
                     *x_out = x;
@@ -64,8 +60,8 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
         }
     }
 
-    if ((u32)(*x_out - 1) < 0x3E) {
-        if ((u32)(*y_out - 1) < 0x3E) {
+    if (*x_out >= 1 && *x_out <= 0x3E) {
+        if (*y_out >= 1 && *y_out <= 0x3E) {
             result = 0;
             return result;
         }
@@ -76,16 +72,13 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     return result;
 }
 
-/* actor_action_reset_value at 0x800DCF5E is addressed relative to 0x800E0000. */
-enum { LOAD_PHASE_OFFSET = -0x30A2, LOAD_PHASE_INDEX = LOAD_PHASE_OFFSET / 2 };
-
 /* Advances staged entity loading and replaces the entity while transferring its state. */
 ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
     s32 count = (s16)status->activity_counts.parts.pending_action_count;
     ActorRecord *base;
-    s32 offset;
+    s16 offset;
     void *load_result;
     u8 *resource_slot;
     ObjectNodeHeader *saved_next_header;
@@ -97,14 +90,11 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
     ActorRecord *replacement;
     ObjectNodeHeader *shifted;
     SpriteFrameState *entity_data;
-    s16 *mode_page;
     ActorRecord *player;
     DungeonItemEntry *record_data;
     ActorRecord *tail_dst;
-    EntityCopyBlock *copy_src;
-    EntityCopyBlock *copy_dst;
-    EntityCopyBlock *copy_end;
     SpawnFunc spawn;
+    u8 *frames;
 
     if (count != 1) {
         return 0;
@@ -113,9 +103,8 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
         return 0;
     }
 
-    mode_page = (s16 *)0x800E0000;
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-        switch (mode_page[LOAD_PHASE_INDEX]) {
+        switch (actor_action_reset_value) {
         case 0:
 
         if (read_sound_mode_blocking_status(4) != 0) {
@@ -129,14 +118,14 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
         loaded_entity_sprite_resource = load_result;
         load_monster_code_module(entity->species, resource_slot, 0);
         entity_resource_read_complete = 0;
-        Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
-        mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
+        actor_action_reset_value++;
         break;
 
 case 1:
         if (entity_resource_read_complete != 0) {
-            func_80047E30();
-            mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
+            prepare_resource_queue_sprites();
+            actor_action_reset_value++;
             break;
         }
         return 0;
@@ -148,8 +137,8 @@ case 2:
         }
         entity_data = NODE_HEADER(entity)->sprite;
         spawn = load_monster_code_module(entity->species, resource_slot, 1);
-        spawned = (ActorRecord *)spawn(6, entity_data->tile_x, entity_data->tile_y,
-                        (s16)(entity->ground_height - 0x20));
+        spawned = spawn(6, entity_data->tile_x, entity_data->tile_y,
+                        entity->ground_height - 0x20);
         if (spawned == NULL) {
             return 0;
         }
@@ -157,15 +146,7 @@ case 2:
         tail_dst = spawned;
         saved_next_header = tail_dst->next_actor_header;
         saved_previous_header = tail_dst->previous_actor_header;
-        copy_dst = (EntityCopyBlock *)tail_dst;
-        copy_src = (EntityCopyBlock *)entity;
-        copy_end = copy_src + 8;
-        do {
-            *copy_dst = *copy_src;
-            copy_src++;
-            copy_dst++;
-        } while (copy_src != copy_end);
-        *(EntityCopyTail *)copy_dst = *(EntityCopyTail *)copy_src;
+        *(EntityCopy *)tail_dst = *(EntityCopy *)entity;
         spawned->weapon = 0;
         spawned->shield = 0;
         spawned->next_actor_header = saved_next_header;
@@ -174,14 +155,14 @@ case 2:
 
         copy_call_entity = spawned;
         entity_data = NODE_HEADER(spawned)->sprite;
-        entity_data->scale_x = entity_data->scale_y = 0x1000;
+        entity_data->scale_x = entity_data->scale_y = ONE;
         spawned->flags14 &= ~ACTOR_ELEMENT_MASK;
         spawned->flags1C &= ~ACTOR_ELEMENT_MASK;
         spawned->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
         spawned->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
         apply_actor_template_and_class(copy_call_entity, spawned->species, 0);
         copy_entity_record(spawned, entity);
-        spawned->flags14 &= ~0x4000;
+        spawned->flags14 &= ~ACTOR_PARTY_MEMBER;
 
         tail_dst->action_callback.handler = base->action_callback.handler;
         tail_dst->height_offset.value = base->height_offset.value;
@@ -192,8 +173,8 @@ case 2:
 
         offset = find_linked_object_slot_index(entity);
         player = primary_actor_record;
-        player->tail.player.familiars[(s16)offset] = spawned;
-        update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, 0x300);
+        player->tail.player.familiars[offset] = spawned;
+        update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(spawned);
         shifted = NODE_HEADER(spawned);
         unlink_node(shifted);
@@ -206,7 +187,7 @@ case 2:
             return 0;
         }
     } else {
-        switch (mode_page[LOAD_PHASE_INDEX]) {
+        switch (actor_action_reset_value) {
         case 0:
 
         load_kind = 3;
@@ -214,16 +195,16 @@ case 2:
                                       load_kind);
         if (resource_slot != NULL) {
             entity->species--;
-            func_8003E188(entity->species, 0);
+            set_packed_2bit_flag(entity->species, 0);
             sprite_resource_base = resource_queue_image_buffer;
             load_result = begin_sprite_resource_load(entity->species, &sprite_resource_completion_flag);
 
             loaded_entity_sprite_resource = load_result;
             load_monster_code_module(entity->species, resource_slot, 0);
             entity_resource_read_complete = 0;
-            Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
+            Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
         }
-        mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
+        actor_action_reset_value++;
         break;
 
 case 1:
@@ -234,7 +215,7 @@ case 1:
             register_and_upload_sprite_resource(entity->species, loaded_entity_sprite_resource);
         }
 
-        mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
+        actor_action_reset_value++;
         break;
 
 case 2:
@@ -244,19 +225,19 @@ case 2:
         }
         entity_data = NODE_HEADER(entity)->sprite;
         spawn = load_monster_code_module(entity->species, resource_slot, 1);
-        replacement = (ActorRecord *)spawn(1, entity_data->tile_x, entity_data->tile_y,
-                        (s16)(entity->ground_height - 0x20));
+        replacement = spawn(1, entity_data->tile_x, entity_data->tile_y,
+                        entity->ground_height - 0x20);
         if (replacement != NULL) {
             replacement->flags14 |= ACTOR_PARTY_MEMBER;
             offset = find_linked_object_slot_index(entity);
             player = primary_actor_record;
-            record_data = ((PlayerRecord *)player)->familiar_items[(s16)offset];
-            player->tail.player.familiars[(s16)offset] = replacement;
+            record_data = ((PlayerRecord *)player)->familiar_items[offset];
+            player->tail.player.familiars[offset] = replacement;
             record_data->subtype = entity->species;
             familiar_record_slots[record_data->flags & 0x1F] = replacement;
 
             entity_data = NODE_HEADER(replacement)->sprite;
-            entity_data->scale_x = entity_data->scale_y = 0x1000;
+            entity_data->scale_x = entity_data->scale_y = ONE;
             func_80042640(replacement, replacement->species);
             copy_call_entity = replacement;
             replacement->flags14 &= ~ACTOR_ELEMENT_MASK;
@@ -276,10 +257,11 @@ case 2:
             replay_actor_status_slots(replacement);
             replacement->facing = entity->facing;
             offset = VIEW_DIRECTION(replacement->facing);
-            select_indirect_table_entry(entity_data, ((u8 *)entity_data->frameTable)[offset],
+            frames = entity_data->frameTable;
+            select_indirect_table_entry(entity_data, frames[offset],
                           entity_data->frame_index);
             sprite_resource_base = dungeon_resource_buffer;
-            entity_data->flags &= ~1;
+            entity_data->flags &= ~SPRITE_FLIP_X;
             staged_spawn_count = count;
             status->activity_counts.parts.pending_action_count--;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */

@@ -18,6 +18,8 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -52,35 +54,35 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         body->action_phase = 1;
     /* fallthrough */
     case 1:
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C = entity->flags1C | ACTOR_NO_STATUS_TINT;
         entity_type = entity->species;
-        if ((entity_type == 5) || (sound_id = 0x805, (entity_type == 0x1E))) {
+        if ((entity_type == MONSTER_IFRIT) || (sound_id = 0x805, (entity_type == MONSTER_MANOEVA))) {
             sound_id = 0x806;
         }
         play_sound_if_enabled(sound_id);
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
     case 2:
         red = (u8) sprite->color.word;
-        sprite->color.c.r = (red + ((s32) (0x20
-            - red) / body->action_timer));
+        sprite->color.c.r = red + ((0x20
+            - red) / body->action_timer);
         green = sprite->color.c.g;
         blue = sprite->color.c.b;
-        sprite->color.c.g = (green + ((s32) (0x20
-            - green) / body->action_timer));
-        sprite->color.c.b = (blue + ((s32) (0x20
-            - blue) / body->action_timer));
+        sprite->color.c.g = green + ((0x20
+            - green) / body->action_timer);
+        sprite->color.c.b = blue + ((0x20
+            - blue) / body->action_timer);
         body->action_timer--;
-        if (((s16)body->action_timer <= 0) || (finished = 0, (sprite->flags & SPRITE_OFFSCREEN) != 0)) {
+        if ((body->action_timer <= 0) || (finished = 0, (sprite->flags & SPRITE_OFFSCREEN) != 0)) {
             if (!(entity->flags14 & ACTOR_STAND_IN)) {
                 DungeonGlobalStatus *shared_state = &g_dungeon_status;
                 if (shared_state->pending_display_owner == NODE_HEADER(entity)) {
-                    shared_state->pending_display_owner = (s32) (((s32)shared_state->pending_display_owner) & 0x7FFFFFFF);
+                    shared_state->pending_display_owner = (s32)shared_state->pending_display_owner & ~DISPLAY_OWNER_BUSY;
                 }
             }
             entity_flags = entity->flags14;
@@ -102,9 +104,9 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
                 effect_flags = entity->flags1C;
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
-                special_tile_mask = 0x3000;
+                special_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (effect_flags & ACTOR_PLAYER_SIDE) {
-                    special_tile_mask = 0x300;
+                    special_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, special_tile_mask);
             }
@@ -117,11 +119,11 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
 
     case 3:
         orbit_offset = (body->action_timer * rcos(sprite->movement_index << 7)) << 5;
-        position->x.v += (s32) ((view_reference_entity.x.v + orbit_offset
-            - position->x.v) >> 2);
+        position->x.v += (view_reference_entity.x.v + orbit_offset
+            - position->x.v) >> 2;
         orbit_offset = (body->action_timer * rsin(sprite->movement_index << 7)) << 5;
-        position->y.v += (s32) ((view_reference_entity.y.v + orbit_offset
-            - position->y.v) >> 2);
+        position->y.v += (view_reference_entity.y.v + orbit_offset
+            - position->y.v) >> 2;
 
         vertical_step = rsin(body->action_timer * 8) >> 6;
         entity->ground_height = entity->ground_height +
@@ -129,14 +131,14 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
                 >> 4);
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
-        sprite->scale_x = (scale_x
-            - ((s32) scale_x / body->action_timer));
-        sprite->scale_y = (scale_y
-            - ((s32) scale_y / body->action_timer));
+        sprite->scale_x = scale_x
+            - (scale_x / body->action_timer);
+        sprite->scale_y = scale_y
+            - (scale_y / body->action_timer);
         sprite->movement_index++;
         spiral_ticks = --body->action_timer;
         finished = 0;
-        if ((s16)spiral_ticks <= 0) {
+        if (spiral_ticks <= 0) {
             DungeonGlobalStatus *shared_state = &g_dungeon_status;
 
             active_count = shared_state->activity_counts.parts.pending_action_count;
@@ -155,9 +157,9 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         effect_flags = entity->flags1C;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
-        tile_mask = 0x3000;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (effect_flags & ACTOR_PLAYER_SIDE) {
-            tile_mask = 0x300;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     }

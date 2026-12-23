@@ -7,7 +7,7 @@
 
 /* Queue a script address in variables 10 through 14, starting the service if needed. */
 s32 queue_pool_service_script(void *script) {
-    s32 address = (s32)(unsigned long)script;
+    s32 address = (s32)script;
     s32 entry_index;
 
     if (service_script_controller() == 0 || runtime_script_state.script_start != runtime_pool_service_script) {

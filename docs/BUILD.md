@@ -93,7 +93,8 @@ nice -n 10 bash tools/setup.sh --psyq "$PSYQ_DIR"
 nice -n 10 bash tools/setup.sh --check --psyq "$PSYQ_DIR"
 ```
 
-The pinned assembler is from SDK 4.4 (4.5 has the same file). SDK headers,
+The pinned assembler is from SDK 4.4 (4.5 has the same file). The original was
+probably the earlier 2.67 (inferred); both give the same result here. SDK headers,
 libraries, compilers and linker are not used. See the exact filenames, hashes
 and local-loader option in [Psy-Q setup](TOOLCHAIN_PSYQ.md).
 

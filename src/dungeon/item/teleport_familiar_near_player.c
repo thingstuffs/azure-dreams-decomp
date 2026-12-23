@@ -14,13 +14,15 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Creates a relocation task and updates the object's tile and height. */
 void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
     s16 tile_x;
     s16 tile_y;
     s32 tile_mask;
-    u16 target_height;
+    s16 target_height;
     u16 source_height;
     u8 source_y;
     ActorRecord *task_object;
@@ -33,14 +35,14 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
     task = allocate_flagged_object_node(2);
     if (task != NULL) {
         create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)], action_arg, 3);
-        tile_mask = 0x3000;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         position = NODE_HEADER(actor)->sprite;
         task_data = NODE_BODY(task);
         old_x = position->tile_x;
         old_y = position->tile_y;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            tile_mask = 0x300;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
         if (find_valid_nearby_position(0, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
@@ -51,11 +53,11 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
             task_data->height = source_height;
         } else {
             target_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                          actor->ground_height - 0x20);
+                                          actor->ground_height - HEIGHT_STEP);
             task_data->height = target_height;
-            if ((s16)target_height >= 0x201) {
+            if (target_height > TERRAIN_NO_FLOOR) {
                 task_data->height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                                        -0x400);
+                                                        TERRAIN_FROM_TOP);
             }
         }
         position->tile_x = tile_x;
@@ -68,7 +70,7 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
         task_object = task_data->target;
         task_data->tile_y = position->tile_y;
         cycle_map_cell_flags(position->tile_x, position->tile_y,
-                      (task_object->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                      (task_object->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     }
     return task;
 }

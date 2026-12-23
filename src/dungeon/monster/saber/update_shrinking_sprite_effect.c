@@ -12,7 +12,7 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
 {
     s32 distance_x;
     s32 distance_y;
-    u16 reduced_size;
+    s16 reduced_size;
     u16 sprite_size;
 
     position->x.v += effect->step[0];
@@ -36,7 +36,7 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
     reduced_size = sprite_size - 0xC8;
     sprite_size = reduced_size;
     sprite->color.c.b = effect->color.c.b * effect->fade / effect->fade_duration;
-    if ((s16)reduced_size < 0) {
+    if (reduced_size < 0) {
         sprite_size = 0;
     }
     sprite->scale_x = sprite_size;

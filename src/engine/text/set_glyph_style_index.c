@@ -13,7 +13,8 @@ void set_style_for_tagged_glyph_entries(SpritePartTexture *entries, s32 process_
     if (entry != 0) {
         do {
             set_glyph_style_index(entry, entry_process_arg);
-            if (entry->flags & 0x80) {
+            /* BYTES: The end mark is read as an unsigned byte here; a signed test changes the load. */
+            if ((u8)entry->flags & 0x80) {
                 break;
             }
             entry++;

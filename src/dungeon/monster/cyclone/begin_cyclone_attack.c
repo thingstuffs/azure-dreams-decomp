@@ -14,15 +14,16 @@ typedef struct Ent Ent;
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /*
  * Starts Cyclone's directional attack when an action slot is free, consumes a pending turn, and
  * prepares damage.
  */
 void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
@@ -30,7 +31,7 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             sprite->frameTable = cyclone_attack_start_direction_frames;
             select_sprite_entry(sprite, cyclone_attack_start_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             actor->pending_turn_updates--;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

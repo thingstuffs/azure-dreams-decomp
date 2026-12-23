@@ -9,7 +9,6 @@ struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/orbit_ring_spell.h"

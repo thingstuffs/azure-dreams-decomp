@@ -1,15 +1,16 @@
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/devkit/flag_test_imports.h"
+#include "town/devkit/runtime_callback_owner_data.h"
 
-extern u8 D_00000000[];
+extern TownFlagTable D_00000000;
 
-/* Pass a pair of 16-bit table values to func_80000C18. */
+/* Pass a pair of 16-bit table values to clear_indexed_flag_80000C18. */
 void pass_pair_16_bit_table(void) {
-    s32 pair_offset;
+    s32 pair;
 
-    for (pair_offset = 4; pair_offset < 8; pair_offset += 4) {
-        func_80000C18(*(u16 *)(D_00000000 + pair_offset + 0xF10));
-        func_80000C18(*(u16 *)(D_00000000 + pair_offset + 0xF12));
+    for (pair = 1; pair < 2; pair++) {
+        clear_indexed_flag_80000C18(D_00000000.flag_pairs[pair][0]);
+        clear_indexed_flag_80000C18(D_00000000.flag_pairs[pair][1]);
     }
 }

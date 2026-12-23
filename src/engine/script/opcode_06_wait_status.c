@@ -9,7 +9,7 @@
 
 
 
-/* Opcode 0x06: Voice wait: when gated, rewind while the sound status is nonzero; otherwise hand over to advance_message_when_voice_idle once the status is 0x100, else send SD_Call(AUDIO_MESSAGE_ADVANCE). */
+/* Opcode 0x06: Voice wait: when gated, rewind while the sound status is nonzero; otherwise hand over to advance_message_when_voice_idle once the status is 0x100, else send SD_Call(AUDIO_FADE_CD_FAST). */
 void script_wait_voice_then_advance(MessageWindow *window) {
     s32 status;
 
@@ -24,6 +24,6 @@ void script_wait_voice_then_advance(MessageWindow *window) {
             window->message_handler = &advance_message_when_voice_idle;
             return;
         }
-        SD_Call(AUDIO_MESSAGE_ADVANCE);
+        SD_Call(AUDIO_FADE_CD_FAST);
     }
 }

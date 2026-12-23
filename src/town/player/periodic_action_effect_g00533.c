@@ -13,7 +13,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     s16 action_timer;
     ObjectPosition *effect_pos;
     s32 state_flags;
-    u16 effect_timer;
+    s16 effect_timer;
 
     resolve_collision_axis_order(position);
     step_perpendicular_to_input(position);
@@ -26,9 +26,9 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
-    effect_timer = ((u16)actor->timer) - 1;
+    effect_timer = actor->timer - 1;
     actor->timer = effect_timer;
-    if ((s16)effect_timer <= 0) {
+    if (effect_timer <= 0) {
         actor->timer = scale_random_by_limit(4) + 3;
         periodic_effect_position.x.v = position->x.v;
         effect_pos = &periodic_effect_position;

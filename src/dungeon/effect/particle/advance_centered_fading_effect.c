@@ -9,20 +9,20 @@
 void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 arithmetic;
     s32 product;
-    u16 next_angle;
+    s16 next_angle;
     u16 angle;
 
-    angle = (u16)effect->angle;
+    angle = effect->angle;
     next_angle = angle + 0xC8;
     effect->angle = next_angle;
-    if ((s16) next_angle >= 0x1001) {
+    if (next_angle >= 0x1001) {
         effect->angle = angle - 0xF38;
     }
-    product = effect->radius * func_7006DD28((s16)effect->angle);
+    product = effect->radius * func_7006DD28(effect->angle);
     arithmetic = effect->origin_x;
     arithmetic += product >> 12;
     position->x.w.i = arithmetic;
-    product = effect->radius * func_7006DC5C((s16)effect->angle);
+    product = effect->radius * func_7006DC5C(effect->angle);
     arithmetic = effect->origin_y;
     arithmetic += product >> 12;
     position->y.w.i = arithmetic;
@@ -36,7 +36,7 @@ void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosi
     arithmetic = effect->initial_ticks;
     sprite->color.c.b = product / arithmetic;
     effect->remaining_ticks--;
-    if ((s16)effect->remaining_ticks <= 0) {
+    if (effect->remaining_ticks <= 0) {
         u16 *flag_word = &NODE_HEADER(effect)->flags;
 
         *flag_word |= 0x8000;

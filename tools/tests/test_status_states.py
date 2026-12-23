@@ -60,6 +60,14 @@ class Rendering(unittest.TestCase):
         self.assertNotIn('Current proof state', text)   # shown only when something is not current
         self.assertNotIn('not current', text)
 
+    def test_the_summary_says_what_a_missing_first_score_means_and_shows_no_module_level(self):
+        text = S.at_a_glance(dict(DENOM, exact=7, unverified=3), ['slus'], {}, {}, COV, 0, 0, 25918, LEVELS)
+        self.assertIn('every row: `make check` compares each one', text)
+        self.assertIn('7 rows also have a first score of their own; 3 were registered later without one', text)
+        self.assertNotIn('unverified', text)
+        self.assertIn('| L3 99.1% of bytes', text)
+        self.assertNotIn('L4', text)
+
     def test_nothing_leaks_exception_text_or_paths(self):
         text = self.render({'attention': [('a', 1)]}, {})
         table = '\n'.join(S._state_table({'stale': [('a', 1)], 'attention': [('b', 1)]}))

@@ -34,7 +34,7 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     SVECTOR *point_a_copy;
     SVECTOR *point_b_copy;
     u16 render_flags;
-    s32 saved_depth_bias;
+    s16 saved_depth_bias;
     MATRIX matrix;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -65,26 +65,26 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         work->draw_buffer->packetCursor = packet + 1;
 
         point_a = &scratch->vertices[0];
-        mid_a_x = (geometry->start[0][0] + geometry->start[1][0]) / 2;
+        mid_a_x = (geometry->vertices[0][0] + geometry->vertices[1][0]) / 2;
         scratch->vertices[0].vx = scratch->vertices[2].vx = mid_a_x;
         point_b = &scratch->vertices[1];
-        mid_b_x = (geometry->end[0][0] + geometry->end[1][0]) / 2;
+        mid_b_x = (geometry->vertices[2][0] + geometry->vertices[3][0]) / 2;
         scratch->vertices[1].vx = scratch->vertices[3].vx = mid_b_x;
         point_a_copy = &scratch->vertices[2];
-        mid_a_y = (geometry->start[0][1] + geometry->start[1][1]) / 2;
+        mid_a_y = (geometry->vertices[0][1] + geometry->vertices[1][1]) / 2;
         scratch->vertices[0].vy = scratch->vertices[2].vy = mid_a_y;
         point_b_copy = &scratch->vertices[3];
-        mid_b_y = (geometry->end[0][1] + geometry->end[1][1]) / 2;
+        mid_b_y = (geometry->vertices[2][1] + geometry->vertices[3][1]) / 2;
         scratch->vertices[1].vy = scratch->vertices[3].vy = mid_b_y;
-        mid_a_z = (geometry->start[0][2] + geometry->start[1][2]) / 2;
+        mid_a_z = (geometry->vertices[0][2] + geometry->vertices[1][2]) / 2;
         scratch->vertices[0].vz = scratch->vertices[2].vz = mid_a_z;
-        mid_b_z = (geometry->end[0][2] + geometry->end[1][2]) / 2;
+        mid_b_z = (geometry->vertices[2][2] + geometry->vertices[3][2]) / 2;
         scratch->vertices[1].vz = scratch->vertices[3].vz = mid_b_z;
 
         ot_index = RotAverage4(point_a, point_b, point_a_copy, point_b_copy,
                                  (s32 *)&packet->x0, (s32 *)&packet->x1,
                                  (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                 &scratch->depth_cue, &scratch->gte_flag) - (s16)saved_depth_bias - 6;
+                                 &scratch->depth_cue, &scratch->gte_flag) - saved_depth_bias - 6;
         scratch->ot_index = ot_index;
 
         render_flags = scratch->render_flags;
@@ -97,7 +97,7 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
             sprite->color.c.code = draw_flags;
         }
 
-        color = geometry->colors[0].unsigned_word;
+        color = geometry->colors[0].word;
         packet->tag.bytes.len = 3;
         /* BYTES: Copy the color word before setting the line command. */
         *(u32 *)&packet->r0 = color;

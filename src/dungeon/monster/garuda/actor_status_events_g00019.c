@@ -49,11 +49,11 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
                 body->action_phase++;
                 return;
             }
-            actor->flags1C &= ~0x200;
+            actor->flags1C &= ~ACTOR_ASLEEP;
             body->action_callback.address = garuda_action_resume_address;
             return;
         }
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (actor->hp_delta != 0) {
@@ -62,7 +62,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             }
         }
         if (actor->mp == 0) {
-            if (g_dungeon_status.flags & 0x2008) {
+            if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             advance_actor_pending_action(body, context, sprite, actor);
@@ -105,7 +105,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
-                ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
+                (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
                     clear_slots_of_type(actor, STATUS_SLEEP);
                 }
@@ -123,7 +123,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         updated_flags |= ACTOR_HOVERING;
         actor->flags1C = updated_flags;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->flags1C &= ~0x200;
+            actor->flags1C &= ~ACTOR_ASLEEP;
             body->action_callback.address = garuda_action_resume_address;
             return;
         }
@@ -139,7 +139,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->flags1C &= ~0x200;
+        actor->flags1C &= ~ACTOR_ASLEEP;
 
         body->action_callback.address = garuda_action_resume_address;
 
@@ -186,7 +186,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
 

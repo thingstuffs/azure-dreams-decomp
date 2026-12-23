@@ -1,5 +1,6 @@
 #include "engine/scene/command_words.h"
 
+#include "engine/cd_commands.h"
 #include "common.h"
 
 /* Inferred present ownership; canonical row body is included unchanged. */
@@ -20,6 +21,6 @@ void start_cd_read(u32 *source, u8 *buffer)
     low_bits = (unsigned long)buffer & 0x7FFFFF;
     command = &cd_read_command_words;
     *command = ((((u32)*command + 0x7FF) >> 11) << 23) | low_bits;
-    Control_CD(6, command, buffer);
+    Control_CD(CdlReadN, command, buffer);
     drain_cd_command_queue();
 }

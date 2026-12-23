@@ -6,6 +6,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/position.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Decelerate motion, then align to the target tile and advance the state. */
@@ -62,12 +63,12 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
             s32 origin_x;
             s32 origin_y;
 
-            motion->velocity_x.v = (((((s32)sprite->tile_x << 6) - (origin_x = motion->x.w.i - 0x20)) << 15) / frames_left);
-            origin_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = (((((s32)sprite->tile_y << 6) - origin_y) << 15) / body->action_timer);
+            motion->velocity_x.v = (((sprite->tile_x << 6) - (origin_x = motion->x.w.i - TILE_SIZE / 2)) << 15) / frames_left;
+            origin_y = motion->y.w.i - TILE_SIZE / 2;
+            motion->velocity_y.v = (((sprite->tile_y << 6) - origin_y) << 15) / body->action_timer;
         }
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;

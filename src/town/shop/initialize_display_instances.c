@@ -3,23 +3,22 @@
 #include "shared/item_menu.h"
 
 /* Initialize and attach the display block and display position from the defaults, then apply their placement values. */
-void initialize_display_instances(ItemMenuDisplayLinks *owner, ItemMenuDisplayBlock *block, ItemMenuDisplayPosition *position) {
-    MenuDisplayBlock *template16 = &display_block_defaults;
-    DisplayPositionWords *template12 = &display_vector_defaults;
-    s32 *header_word;
-    s32 *block_words = (s32 *)block;
+void initialize_display_instances(ItemMenuDisplayLinks *owner, StorageDisplayBlock *block, ItemMenuDisplayPosition *position) {
+    MenuDisplayBlock *display_defaults = &display_block_defaults;
+    DisplayPositionWords *vector_defaults = &display_vector_defaults;
+    s32 first_word;
 
-    block_words[0] = template16->words[0];
-    header_word = &template12->unk0;
-    block_words[1] = template16->words[1];
-    block_words[2] = template16->words[2];
-    block_words[3] = template16->words[3];
+    block->words[0] = display_defaults->words[0];
+    block->words[1] = display_defaults->words[1];
+    block->words[2] = display_defaults->words[2];
+    first_word = vector_defaults->unk0;
+    block->words[3] = display_defaults->words[3];
 
-    position->words.unk0 = *header_word;
-    position->words.unk4 = template12->unk4;
-    position->words.unk8 = template12->unk8;
+    position->words.unk0 = first_word;
+    position->words.unk4 = vector_defaults->unk4;
+    position->words.unk8 = vector_defaults->unk8;
 
-    owner->display = block;
+    owner->display = &block->display;
     owner->position = position;
     owner->unk_00 = 0;
 

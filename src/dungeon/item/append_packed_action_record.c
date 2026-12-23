@@ -2,9 +2,12 @@
 #include "shared/game_state.h"
 #include "shared/dungeon_floor.h"
 #include "dungeon/item.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
+#include "shared/direction.h"
 
 /* Records an object action in the dungeon buffer, combining compatible entries. */
-void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s32 extra_byte) {
+void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte) {
     ActionLog *state = &GAME_STATE->log;
     u16 saved_action = action_code;
     s32 saved_payload = payload;
@@ -21,10 +24,10 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     s16 action_offset;
     u32 dispatch_index;
 
-    if (dungeon_floor_flags & 0x10000000) {
+    if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return;
     }
-    if (state->head.flags & 1) {
+    if (state->head.flags & LOG_PLAYBACK) {
         return;
     }
     if (state->head.length >= 0xF01U) {
@@ -32,7 +35,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     }
 
     entry = state->data + state->head.length;
-    compare_kind = ((u16)actor->facing >> 9) & 7;
+    compare_kind = FACING_DIRECTION(actor->facing);
     kind_byte = compare_kind;
     kind = kind_byte;
 
@@ -40,7 +43,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         if ((entry->action & 7) != compare_kind ||
             (shifted_action = (s16)action_code,
              entry_action = entry->action,
-             entry_action &= 0xF8,
+             entry_action &= LOG_ACTION_CODE_MASK,
              entry_action != shifted_action) ||
             entry->payload >= 0x7F) {
             state->head.length++;
@@ -50,8 +53,8 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         }
     }
 
-    action_offset = (s16)(saved_action - 8);
-    dispatch_index = (s16)action_offset;
+    action_offset = saved_action - 8;
+    dispatch_index = action_offset;
     switch (dispatch_index) {
     case 0:
     case 8:
@@ -82,7 +85,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case 136:
         old_entry = entry;
         entry_tag = saved_action | kind;
-        entry = find_matching_action_record(entry_tag & 0xFF, (saved_payload & 1) << 5);
+        entry = find_matching_action_record(entry_tag, (saved_payload & 1) << 5);
         flag_bit = (saved_payload & 1) << 5;
         if (old_entry != entry) {
             state->head.length--;

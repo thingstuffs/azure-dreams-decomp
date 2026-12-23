@@ -14,6 +14,7 @@ SDK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SDK)
 
 
+@unittest.skipUnless((ROOT / "work/disc/containers/MAIN_MAIN.BIN").is_file(), "work/disc/ (made by tools/disc.py extract) is not here")
 class MainSdkAsm(unittest.TestCase):
     def setUp(self):
         (ROOT/'tmp').mkdir(exist_ok=True)

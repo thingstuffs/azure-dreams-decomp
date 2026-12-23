@@ -39,7 +39,7 @@ typedef struct TargetParticleStatusSpellBody {
     u8 pad_86[0x2];
     s16 burst_done;
     u8 pad_8A[0x12];
-    u16 quad_marker;
+    s16 quad_marker;
     u8 pad_9E[0x2];
     s16 flicker_phase;
     SpritePartTexture sprite_part;

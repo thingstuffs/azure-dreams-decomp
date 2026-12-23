@@ -5,6 +5,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/data.h"
+#include "engine/cd_commands.h"
 
 /* Loads and initializes a resource, registers its payload in two VRAM cache slots, and returns its table slot. */
 SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
@@ -12,11 +13,9 @@ SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     IndexedSpriteBundleEntry *entry;
     SpriteBundle **resource_slot;
     SpriteBundle *resource;
-    s32 load_mode;
 
-    load_mode = 6;
     entry = &indexed_sprite_bundle_records[resource_id];
-    Control_CD(load_mode, entry->descriptor, 0);
+    Control_CD(CdlReadN, entry->descriptor, 0);
     drain_cd_command_queue();
     resource = entry->resource;
     payload = (u8 *)resource + resource->payload_offset;

@@ -19,10 +19,10 @@ struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, 
         visual = object->sprite;
         object->update_callback = update;
         visual->angle_z = angle;
-        visual->scale_x = 0x1000;
-        visual->scale_y = 0x1000;
+        visual->scale_x = ONE;
+        visual->scale_y = ONE;
         visual->offset_x = 0x1000;
-        visual->color.word = 0x808080;
+        visual->color.word = COLOR_NEUTRAL;
         visual->source = mesh_index;
         position = object->position;
         position->x.v = source_pos[0];

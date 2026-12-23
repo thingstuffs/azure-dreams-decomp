@@ -8,12 +8,12 @@
 #include "shared/sprite_frame_state.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/object/menu_visual_data.h"
-#define AZ_FOREIGN_LOCAL_FUNC_80034A1C
+#define AZ_FOREIGN_LOCAL_SELECT_RECORD_ENTRY_AND_VALUE_80034A1C
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_FUNC_80034A1C
+#undef AZ_FOREIGN_LOCAL_SELECT_RECORD_ENTRY_AND_VALUE_80034A1C
 
 
-extern s32 func_80034A1C(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
+extern s32 select_record_entry_and_value_80034A1C(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 
 
@@ -41,19 +41,19 @@ s32 create_shop_display(void)
     create_value_object(0x5A);
     func_800351A8(0x3B, 0);
 
-    obj = func_800373DC(2);
+    obj = allocate_flagged_object_node_800373DC(2);
     copy_src = shop_display_counter_text_template;
     i = 2;
     if (obj != 0) {
         base = NODE_BODY(obj);
-        obj->update_callback = D_8052EDB8;
-        base->area = func_80071494() & 1;
+        obj->update_callback = run_scheduled_three_actor_display;
+        base->area = rand_80071494() & 1;
     }
 
-    scale = 0x1000;
+    scale = ONE;
     slot = &base->panels[2];
     do {
-        obj = func_800373DC(0x136);
+        obj = allocate_flagged_object_node_800373DC(0x136);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null counter pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
         *slot = (RisingScorePanelNode *)obj;
@@ -61,8 +61,8 @@ s32 create_shop_display(void)
             SpriteFrameState *part;
             ObjectPosition *position;
 
-            obj->update_callback = D_8052EA14;
-            func_8003BC18(obj, score_sprite_draw_callback_address);
+            obj->update_callback = advance_shop_item_panel;
+            register_node_8003BC18(obj, score_sprite_draw_callback_address);
             part = obj->sprite;
             position = obj->position;
             panel = NODE_BODY(obj);
@@ -74,9 +74,9 @@ s32 create_shop_display(void)
             panel->column = i;
             part->scale_y = scale;
             part->scale_x = scale;
-            func_80034A1C(part, shop_panel_sprite_entries, 0, position);
-            part->color.word = 0x00808080;
-            panel->resource = shop_display_panel_resource;
+            select_record_entry_and_value_80034A1C(part, shop_panel_sprite_entries, 0, position);
+            part->color.word = COLOR_NEUTRAL;
+            panel->interaction_script = devkit_shop_panel_empty_interaction_script;
             func_8023FA58(panel->work, obj->position, shop_display_panel_collision_bounds);
         }
         i--;
@@ -86,11 +86,11 @@ s32 create_shop_display(void)
     i = 1;
     y = 0x2C;
     while (i >= 0) {
-        obj = func_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = D_8052FD0C;
-            func_8003BC18(obj, menu_entry_draw_callback_address);
+            obj->update_callback = set_record_flags_when_linked;
+            register_node_8003BC18(obj, menu_entry_draw_callback_address);
             label->x = 0x20;
             label->blend_mode = 3;
             label->clut = 0x7C80;
@@ -124,11 +124,11 @@ s32 create_shop_display(void)
     i = 1;
     label_y = 0x2C;
     while (i >= 0) {
-        obj = func_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = D_8052FD60;
-            func_8003BC18(obj, menu_entry_draw_callback_address);
+            obj->update_callback = update_number_display_record;
+            register_node_8003BC18(obj, menu_entry_draw_callback_address);
             label->x = 0x50;
             label->blend_mode = 3;
             label->clut = 0x7C80;
@@ -149,14 +149,14 @@ s32 create_shop_display(void)
         label_y -= 0xC;
     }
 
-    obj = func_800374FC(1, &scene_object_factory_data);
+    obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
     if (obj != 0) {
         s32 final_dim;
         u32 final_color;
 
         fade = NODE_BODY(obj);
         obj->update_callback = fade_effect_color_until_done;
-        func_8003BC18(obj, menu_cursor_object_template);
+        register_node_8003BC18(obj, menu_cursor_object_template);
         final_color = 0x00404040;
         final_dim = 0x1C;
         fade->x = final_dim;

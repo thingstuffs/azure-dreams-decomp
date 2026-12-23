@@ -18,5 +18,5 @@ void prepare_progress_choice_table(void)
     if (get_script_flag_mask(progress_choice_reset_flag) == 0) {
         clear_script_flag_bit(F_sbs22_pad39);
     }
-    selected_progress_choice_data = choices[entries[TOWN_PROGRESS_CHOICE_ENTRY].value];
+    selected_progress_choice_data = choices[entries[TOWN_PROGRESS_CHOICE_ENTRY].progress.value];
 }

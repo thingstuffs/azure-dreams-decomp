@@ -9,35 +9,20 @@ struct ActorRecord;
 
 struct ActionState;
 struct ActorMotion;
-struct S_800C9F34_3;
 
 /* func_8009A590.c */
 s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
 
-/* func_800A46D8.c */
-s32 has_direct_actor_sprite_frames(ActorRecord *actor);
-
 /* func_800A4F54.c */
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-
-/* func_800A4FF4.c */
-void apply_actor_delta_and_cap_value(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* func_800C47D4.c */
 void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity);
-
-/* func_800C497C.c */
-void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor);
-
-/* func_800D7364.c */
-struct MenuTableSetup;
-void initialize_nine_entry_links(struct MenuTableSetup *setup, s32 enable_flag);
 
 /* func_80F90A60.c */
 #include "dungeon/actor/timed_visual_slot_f.h"
 
 /* func_8100E664.c */
-void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_garuda_abduct_slot_f(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* func_8127E460.c */
 void reset_and_release_beldo_effect_slots_variant(void);

@@ -7,6 +7,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 /* Update callback, action continuation and frame tables (default, then the
  * sleeping set).  They are the shared dragon/arachne code and data at this bank's
@@ -35,7 +36,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = D_80164A44;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_ARACHNE;
         register_node(obj, project_sprite_chain);
         position = obj->position;
@@ -57,7 +58,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
@@ -68,7 +69,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = D_80164E70;
+        actor->action_callback.handler = update_arachne_turn_action;
         try_move_actor_to_valid_position(actor, position, sprite, work);
     }
     return work;

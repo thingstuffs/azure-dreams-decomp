@@ -8,7 +8,7 @@
 
 
 /* Creates an object and initializes its model scale, color, and flags. */
-void create_colored_scaled_effect(IntVector3 *position) {
+void create_colored_scaled_effect(ObjectPosition *position) {
     SpriteFrameState *model;
     ObjectNodeHeader *object;
 
@@ -20,6 +20,6 @@ void create_colored_scaled_effect(IntVector3 *position) {
         model->scale_y = 0xC00;
         model->scale_x = 0xC00;
         model->color.c.r = model->color.c.g = model->color.c.b = 0xFF;
-        model->flags |= 0x1C;
+        model->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

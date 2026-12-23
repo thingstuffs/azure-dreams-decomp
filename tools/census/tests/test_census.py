@@ -5,6 +5,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import census as C
 
+@unittest.skipUnless((Path(__file__).resolve().parents[3] / "work/disc/containers/MAIN_MAIN.BIN").is_file(), "work/disc/ (made by tools/disc.py extract) is not here")
 class Census(unittest.TestCase):
     def test_neighbour_mixed_labels_and_return_protection(self):
         b=bytes(range(64))

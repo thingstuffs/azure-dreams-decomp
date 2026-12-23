@@ -9,6 +9,8 @@
 #include "town/player.h"
 #include "town/menu.h"
 #include "town/player/item.h"
+#include "shared/item_ids.h"
+#include "town/map/town_map_calls.h"
 
 /* Returns whether the town state matches one of the accepted state pairs. */
 s32 is_town_state_pair_accepted(void) {
@@ -77,7 +79,7 @@ void create_selected_town_object(void) {
                 write_resource_command(item_suffix_strings_ball_fruit_seed, 0x11);
             } else if (count_live_item_links() >= 0x12) {
                 write_resource_command(item_suffix_strings_herb, 0x11);
-            } else if (work.item.kind == 0x13) {
+            } else if (work.item.kind == ITEM_KIND_FAMILIAR) {
                 write_resource_command(town_drop_monster_rejected_message, 0x11);
             } else {
                 break;
@@ -88,8 +90,8 @@ void create_selected_town_object(void) {
             return;
         }
         default: {
-            if (work.item.kind != 0x13) {
-                if (work.item.kind == 0x12) {
+            if (work.item.kind != ITEM_KIND_FAMILIAR) {
+                if (work.item.kind == ITEM_KIND_EGG) {
                     mode = find_target_index_in_list();
                     if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
                         write_resource_command(town_monster_entries_full_message, 0x11);

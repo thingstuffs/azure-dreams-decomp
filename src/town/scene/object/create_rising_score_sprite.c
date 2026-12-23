@@ -18,22 +18,22 @@ void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_posit
     RisingEffectObject *body;
     SpriteFrameState *sprite;
 
-    object = func_800373DC(0x136);
+    object = allocate_flagged_object_node_800373DC(0x136);
     if (object != NULL) {
         body = NODE_BODY(object);
         *body = *init_data;
         object->update_callback = animate_rising_effect_object;
-        func_8003BC18(object, score_sprite_draw_callback_address);
+        register_node_8003BC18(object, score_sprite_draw_callback_address);
         position = object->position;
         sprite = object->sprite;
         position->x.v = 0x05380000;
         position->y.v = y_position;
         position->z.v = -0x200000;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->source = (s32)rising_score_sprite_source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite->flags |= SPRITE_HIDDEN;
     }
 }

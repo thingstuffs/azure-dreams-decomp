@@ -14,7 +14,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
     s32 angle_delta;
     s32 within_half_turn;
     if (target_position != 0) {
-        initialize_three_component_interpolation(&state->slot[0].unk_04, target_position, transition_param, &state->camera_position.camera_position_x);
+        initialize_three_component_interpolation(&state->slot[0].work, target_position, transition_param, &state->camera_position.camera_position_x);
     }
     if (target_rotation != 0) {
         s32 current_angle_wide_m;
@@ -26,7 +26,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             target_angle = angle_bits & 0x7FF;
         }
         target_rotation->x = target_angle;
-        angle_bits = (u16)state->camera_rotation.parts.camera_rotation_x;
+        angle_bits = state->camera_rotation.parts.camera_rotation_x;
         if (angle_bits & 0x800) {
             current_angle = angle_bits | 0xF800;
         }
@@ -34,7 +34,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             current_angle = angle_bits & 0x7FF;
         }
         state->camera_rotation.parts.camera_rotation_x = current_angle;
-        current_angle_wide_m = (u32)current_angle << 16;
+        current_angle_wide_m = current_angle << 16;
         current_angle_wide_m >>= 16;
         angle_delta = target_rotation->x - current_angle_wide_m;
         if (angle_delta < 0) {
@@ -54,7 +54,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             target_angle = angle_bits & 0x7FF;
         }
         target_rotation->y = target_angle;
-        angle_bits = (u16)state->camera_rotation.parts.camera_rotation_y;
+        angle_bits = state->camera_rotation.parts.camera_rotation_y;
         if (angle_bits & 0x800) {
             current_angle = angle_bits | 0xF800;
         }
@@ -62,7 +62,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             current_angle = angle_bits & 0x7FF;
         }
         state->camera_rotation.parts.camera_rotation_y = current_angle;
-        current_angle_wide_m = (u32)current_angle << 16;
+        current_angle_wide_m = current_angle << 16;
         current_angle_wide_m >>= 16;
         angle_delta = target_rotation->y - current_angle_wide_m;
         if (angle_delta < 0) {
@@ -82,7 +82,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             target_angle = angle_bits & 0x7FF;
         }
         target_rotation->z = target_angle;
-        angle_bits = (u16)state->camera_rotation.parts.viewAngle;
+        angle_bits = state->camera_rotation.parts.viewAngle;
         if (angle_bits & 0x800) {
             current_angle = angle_bits | 0xF800;
         }
@@ -90,7 +90,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
             current_angle = angle_bits & 0x7FF;
         }
         state->camera_rotation.parts.viewAngle = current_angle;
-        current_angle_wide_m = (u32)current_angle << 16;
+        current_angle_wide_m = current_angle << 16;
         current_angle_wide_m >>= 16;
         angle_delta = target_rotation->z - current_angle_wide_m;
         if (angle_delta < 0) {
@@ -102,6 +102,6 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
         if (!within_half_turn) {
             target_rotation->z = (current_angle & 0xF000) | (angle_bits & 0xFFF);
         }
-        initialize_three_component_interpolation(&state->slot[2].unk_04, &target_rotation->x, transition_param, &state->camera_rotation.parts.camera_rotation_x);
+        initialize_three_component_interpolation(&state->slot[2].work, &target_rotation->x, transition_param, &state->camera_rotation.parts.camera_rotation_x);
     }
 }

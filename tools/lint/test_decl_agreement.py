@@ -287,6 +287,28 @@ class DataTests(unittest.TestCase):
             self.assertTrue(rows[1].startswith('m\t0x8006CD10\tsize mismatch\tdecl\tsrc/m/a.c:1\t'))
 
 
+    def test_a_respelled_disagreement_is_not_new(self):
+        def run(base, head, rows):
+            with tempfile.TemporaryDirectory() as td:
+                for sub, files in (('base', base), ('head', head)):
+                    for name, text in files.items():
+                        (Path(td) / sub / 'src/m').mkdir(parents=True, exist_ok=True)
+                        (Path(td) / sub / 'src/m' / name).write_text(text)
+                    (Path(td) / sub / 'config').mkdir()
+                (Path(td) / 'head/config/names.tsv').write_text(rows)
+                with redirect_stdout(io.StringIO()):
+                    return D.check_data(Path(td) / 'head', Path(td) / 'head', Path(td) / 'base')
+        row = '0x80010000\tD_80010000\trecords\tnote\n'
+        base = {'a.c': 'extern Old_Entry D_80010000[];\n', 'b.c': 'extern u8 D_80010000[];\n'}
+        head = {'a.c': 'extern Record records[];\n', 'b.c': 'extern u8 records[];\n'}
+        self.assertEqual(run(base, head, row), 0)
+        self.assertEqual(run(base, head, ''), 1)                                          # no row: not the same object
+        self.assertEqual(run(base, {**head, 'b.c': 'extern u16 records[];\n', 'c.c': 'extern u8 records[];\n'}, row), 1)
+        self.assertEqual(run(base, {**head, 'b.c': 'extern u8 records[4];\n'}, row), 1)   # another size
+        same = {'a.c': 'extern u8 D_80010000[];\n', 'b.c': 'extern u8 D_80010000[];\n'}
+        self.assertEqual(run(same, head, row), 1)                                         # agreed on BASE
+
+
 class TreeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -339,6 +361,42 @@ class TreeTests(unittest.TestCase):
         later = D.C.materialize(self.root, 'HEAD', self.root / 'out/later')
         new3, existing3 = D.new_problems(later, self.root, {'pick'})
         self.assertEqual((len(new3), len(existing3)), (0, 2))
+
+    def test_a_return_width_the_floor_ledger_records_passes(self):
+        import io
+        import json
+        for path in ('src/m/def.c', 'include/m/api.h', 'src/m/block.c'):
+            f = self.root / path
+            f.write_text('typedef int s32;\ntypedef short s16;\n' * path.startswith('include') + f.read_text().replace('s32 pick', 's16 pick'))
+        ledger = self.root / 'ledger/prototype_floors.jsonl'
+        ledger.parent.mkdir()
+
+        def run(name='pick', path='src/m/local.c', reason='return_width', spelling='extern s32 pick(struct Actor *, s32)', head=None):
+            row = {'name': name, 'blocking': [{'path': path, 'reason': reason, 'spelling': spelling}]}
+            ledger.write_text(json.dumps(row) + '\n' if name else '')
+            out = io.StringIO()
+            return D.check_change(self.root, self.base, head or self.root, {'pick'}, out=out, data=False), out.getvalue()
+        code, said = run()
+        self.assertEqual(code, 0, said)
+        self.assertIn('RECORDED RETURN WIDTH src/m/local.c:1: pick', said)
+        self.assertIn('0 new disagreeing', said)
+        for other in (dict(name=''), dict(name='other'), dict(path='src/m/block.c'), dict(reason='param_width'),
+                      dict(spelling='void *pick()')):
+            code, said = run(**other)
+            self.assertEqual(code, 1, (other, said))
+            self.assertIn('STALE DECLARATION src/m/local.c:1', said)
+        # the rows of the commit when the tree has only src/ and include/
+        run()
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'narrow')
+        self.assertEqual(run(name='', head=D.C.materialize(self.root, 'HEAD', self.root / 'out/head'))[0], 0)
+        # a parameter that disagrees too, and a sign: the row says nothing about them
+        local = self.root / 'src/m/local.c'
+        text = local.read_text()
+        for wrong, spelling in (('s32 pick(struct Actor *a, u8 *n)', 's32 pick()'), ('unsigned short pick(struct Actor *a, s32 n)', 'unsigned short pick()')):
+            local.write_text(text.replace('s32 pick(struct Actor *a, s32 n)', wrong))
+            code, said = run(spelling=spelling)
+            self.assertEqual(code, 1, said)
 
     def test_fixing_the_declaration_passes(self):
         self.retype()
@@ -440,6 +498,16 @@ class TreeTests(unittest.TestCase):
         self.assertEqual(new, [])
         new, existing = D.new_problems(base_tree, self.root, {'pick'})        # rename unknown: looks new
         self.assertEqual([p['file'] for p in new], ['src/m/local_moved.c'])
+
+    def test_first_name_of_an_address_symbol_maps_to_the_symbol(self):
+        (self.root / 'config').mkdir(exist_ok=True)
+        (self.root / 'config/names.tsv').write_text('0x80010000\tfunc_80010000\tpick\tthe function\n')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'names')
+        base = git(self.root, 'rev-parse', 'HEAD')
+        with (self.root / 'config/names.tsv').open('a') as table:
+            table.write('0x80020000\tfunc_80020000\tchoose\tno name before\n')
+        self.assertEqual(D.function_renames(self.root, base), {'choose': {'func_80020000'}})
 
     def test_per_image_function_rename_keeps_existing_disagreement_existing(self):
         self.retype()
@@ -777,6 +845,59 @@ class TreeTests(unittest.TestCase):
         table = out_tsv.read_text().splitlines()
         self.assertEqual(table[0].split('\t')[-3:], ['floor_cites_site', 'covered_by', 'status'])
         self.assertEqual(sum(1 for line in table if line.endswith('\tUNCOVERED')), 1)
+
+    def header_case(self, known=None, floor=False):
+        """range_of returns u16 and takes two u32; level.h still declares it as before and no unit includes both"""
+        (self.root / 'src/m/range.c').write_text('#include "m/range.h"\nu16 range_of(u32 a, u32 b) { return a + b; }\n')
+        (self.root / 'include/m/range.h').write_text('u16 range_of(u32 a, u32 b);\nvoid same(Rec *a);\ns16 old();\n')
+        (self.root / 'include/m/level.h').write_text('extern u16 range_of(s32 low, u16 high);\nvoid same(struct Rec *b);\n'
+                                                     's16 old(s32 a);\n')
+        if floor:
+            (self.root / 'ledger').mkdir(exist_ok=True)
+            (self.root / 'ledger/prototype_floors.jsonl').write_text('{"name": "range_of", "blocking": '
+                                                                     '[{"path": "include/m/level.h"}]}\n')
+        if known is not None:
+            (self.root / 'config/lint').mkdir(parents=True, exist_ok=True)
+            (self.root / 'config/lint/header_declarations.tsv').write_text(known)
+        with redirect_stdout(io.StringIO()) as out:
+            return D.main(['--headers', '--root', str(self.root)]), out.getvalue()
+
+    def test_two_headers_that_declare_one_routine_differently_fail(self):
+        code, out = self.header_case(floor=True)          # the floor row of the name excuses it elsewhere, not here
+        self.assertEqual(code, 1, out)
+        self.assertIn('HEADER DECLARATION include/m/level.h:1: `unsigned short range_of(int, unsigned short)`, but the '
+                      'definition at src/m/range.c:2 is `unsigned short range_of(unsigned, unsigned)` '
+                      '[kinds: parameter 1, parameter 2]', out)
+        self.assertNotIn('same', out.split('header declarations')[0])      # `struct Rec` and `Rec` are one type
+        self.assertNotIn(' old(', out)                                     # `()` is no difference by itself
+
+    def test_a_known_header_disagreement_passes_and_a_settled_row_is_named(self):
+        row = 'range_of\tinclude/m/level.h\tdefinition\tparameter 1'
+        code, out = self.header_case(f'# routine\theader\n{row}, parameter 2\ngone\tinclude/m/level.h\tdefinition\treturn\n')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('HEADER DECLARATION', out)
+        self.assertIn('SETTLED, remove from the known list: gone include/m/level.h', out)
+        self.assertEqual(self.header_case(row + '\n')[0], 1)       # it now differs in more than the row allows
+
+    def test_a_routine_without_a_definition_is_compared_between_headers_and_the_sdk_header_leads(self):
+        (self.root / 'include/sdk').mkdir(parents=True)
+        (self.root / 'include/sdk/lib.h').write_text('int Reset(void);\n')
+        for name in 'xy':
+            (self.root / f'include/m/{name}.h').write_text('void Reset(int a);\n')
+        (self.root / 'include/m/z.h').write_text('int Other(int a);\n')
+        found = D.header_conflicts(self.root)
+        self.assertEqual([(c['site']['file'], c['how'], c['against_at'], sorted(c['kinds'])) for c in found],
+                         [(f'include/m/{n}.h', 'header', 'include/sdk/lib.h:1', ['count', 'return']) for n in 'xy'])
+
+    def test_a_header_is_compared_with_the_definition_of_its_own_image(self):
+        # two overlays define one name with different parameters: neither header is wrong
+        for name, kind in (('one', 's16'), ('two', 's32')):
+            (self.root / f'src/m/{name}.c').write_text(f'void step({kind} a) {{}}\n')
+            (self.root / f'include/m/{name}.h').write_text(f'void step({kind} a);\n')
+        self.assertEqual(D.header_conflicts(self.root), [])
+        (self.root / 'include/m/two.h').write_text('void step(s16 a);\n')
+        self.assertEqual([(c['site']['file'], c['how']) for c in D.header_conflicts(self.root)],
+                         [('include/m/two.h', 'definition')])
 
     def test_edited_callback_declaration_does_not_fail(self):
         (self.root / 'include/m/api.h').write_text(

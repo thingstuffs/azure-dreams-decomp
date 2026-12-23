@@ -134,7 +134,6 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/records/Rec_func_80034F58_arg0.h",
         "include/engine/object/render_words.h"
       ],
       "recipe": {
@@ -2308,7 +2307,7 @@
       "recipe": {
         "asflags": "",
         "ccflags": "",
-        "ccver": "2.7.2"
+        "ccver": "2.7.2-cdk"
       },
       "source": "src/c8_accessors_owned.c"
     },

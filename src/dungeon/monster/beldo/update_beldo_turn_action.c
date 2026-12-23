@@ -15,6 +15,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
+#include "dungeon/level/room_flags.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/hikewne.h"
@@ -24,6 +25,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/action_log_codes.h"
 
 
 /* Updates object animation, dispatches its action, and adjusts its facing. */
@@ -36,11 +38,10 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 action_kind;
     s32 jump_index;
     s32 entry_index;
-    DungeonRoom *entry_base;
     s16 distance;
     void *callback_state;
 
-    if (entry_status & 0x1000) {
+    if (entry_status & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_queued_movement_step(body, motion, part, actor);
         return;
@@ -51,7 +52,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = 1;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~0x40000;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(body, motion, part, beldo_frame_set_2) != 0) {
@@ -59,7 +60,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
     }
 
-    if ((g_dungeon_status.flags & 0x2000) == 0) {
+    if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, motion, part, actor);
             return;
@@ -80,7 +81,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         actor->flags1C |= ACTOR_HOVERING;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, motion, part, beldo_hurt_direction_frames) != 0) {
@@ -102,7 +103,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        if ((s16)can_entity_gain_level(actor) != 0) {
+        if (can_entity_gain_level(actor) != 0) {
             process_selected_actor_record(body, motion, part, actor);
         }
     }
@@ -122,27 +123,27 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
-            if (g_dungeon_status.flags & 0x2000) {
-                if ((s16)check_entity_relation(
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+                if (check_entity_relation(
                         actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
 
-            if (GAME_STATE->log.head.flags & 8) {
+            if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
                 u8 callback_flags;
 
                 replay_actor_direction_commands(body, motion, part);
                 callback_flags = actor->movement_queue_state;
                 callback_state = actor;
-                callback_flags &= 0x7F;
+                callback_flags &= PATH_LENGTH_MASK;
                 actor->movement_queue_state = callback_flags;
                 update_actor_status_and_mp(callback_state);
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
 
-            if ((s16)relink_hikewne_path(body, motion, part, 0) == 0) {
+            if (relink_hikewne_path(body, motion, part, 0) == 0) {
                 return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -188,14 +189,11 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     state_flags = actor->flags1C;
     if ((state_flags & ACTOR_PLAYER_SIDE) == 0) {
         entry_index = (s8)query_result;
-        if (entry_index >= 0) {
-            entry_base = dungeon_rooms;
-            if ((&entry_base[entry_index])->flags & 2) {
-                return;
-            }
+        if (entry_index >= 0 && (dungeon_rooms[entry_index].flags & ROOM_HOLY_BEAM)) {
+            return;
         }
         if ((state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
-            if ((s16)test_neighbor_position_relation(
+            if (test_neighbor_position_relation(
                     part->tile_x, part->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                 query_result = get_rounded_facing_and_rounding_flag(

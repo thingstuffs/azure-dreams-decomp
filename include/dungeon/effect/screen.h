@@ -1,6 +1,7 @@
 #ifndef DUNGEON_EFFECT_SCREEN_H
 #define DUNGEON_EFFECT_SCREEN_H
 struct SpriteFrameState;
+struct StripScreenPoint;
 
 /* Prototypes of the functions defined in src/dungeon/effect/screen/. */
 #include "common.h"
@@ -20,7 +21,7 @@ typedef struct EffectObjectGroupsBody {
     u8 pad_1E[0x4];
     s16 object_index;
     s16 group_index;
-    u16 rise_step;
+    s16 rise_step;
     u8 pad_28[0x34];
     u16 center_x;
     u16 center_y;
@@ -47,14 +48,14 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16
 s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
-s32 try_trigger_target_record_effect(ActorRecord *actor, s32 flags, void *record_in);
+s32 try_trigger_target_record_effect(ActorRecord *actor, u16 flags, ActorRecord *record_in);
 
 struct RectangleCopy;
 
 /* Callback entry points. */
 s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *initial_state, ObjectPosition *input_values, struct SpriteFrameState *sprite);
 
-void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, void *attacker, u16 hit_kind);
+void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, ActorRecord *attacker, u16 hit_kind);
 
 /* Functions and data declared for other files. */
 void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
@@ -116,14 +117,11 @@ typedef struct {
 
 void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
-void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode);
+void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *context, u32 *ordering_table, s16 draw_mode);
 
 extern u8 screen_ellipse_effect_sprite_commands[9];
 extern u8 screen_transition_compressed_image[];
 
-void D_800243C4(ScreenTransitionEffectBody *, ObjectPosition *, struct SpriteFrameState *);
-struct FollowingColorEffect;
-void D_80024728(struct FollowingColorEffect *, ObjectPosition *, struct SpriteFrameState *);
 extern u8 dungeon_shield_damage_suffix_text[];
 extern u8 item_target_selector_sprite_commands[];
 extern u16 menu_effect_cached_selection;

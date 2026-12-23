@@ -18,21 +18,13 @@ struct SpriteFrameState;
 
 struct SceneCollider;
 
-typedef struct S_800423C0_Src S_800423C0_Src;
 
-typedef struct S_800423C0_Obj S_800423C0_Obj;
-
-
-void D_8009EE9C(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
-void D_8009EF88(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *origin);
 struct TownPlayerRecord;
-extern void D_800935BC(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/node.h"
-extern void D_8009F2A8(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
 
 
-void func_8003E188(s32 field_index, s32 flag);
+void set_packed_2bit_flag(s32 field_index, s32 flag);
 
 void func_80042640(void *obj, s16 monsterId);
 

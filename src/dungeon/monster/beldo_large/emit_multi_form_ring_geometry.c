@@ -29,14 +29,10 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     SpriteFrameState *effect;
     ObjectPosition *position;
     SpritePartTexture *texture;
-    u8 *src_vertices;
-    u8 *dst_vertices;
-    s16 *src_coord;
-    s16 *dst_coord;
     s32 state;
 
     state = animation->phase;
-    switch ((u32)state) {
+    switch (state) {
     case 0:
         sprite->color.c.r =
             (animation->base_r * (50 - animation->phase_timer)) / 10;
@@ -100,8 +96,8 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
 
             effect = object->sprite;
             state = effect->flags;
-            effect->tpage_abr = 0x20;
-            state |= 0xC;
+            effect->tpage_abr = BLEND_ADD;
+            state |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags = state;
 
             position = object->position;
@@ -110,8 +106,8 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             color_index = 0;
             position->z.v = origin->z.v;
             effect = object->sprite;
-            effect->scale_x = effect->scale_y = 0x1000;
-            effect->color.c.r = effect->color.c.g = effect->color.c.b = 0x80;
+            effect->scale_x = effect->scale_y = ONE;
+            effect->color.c.r = effect->color.c.g = effect->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             do {
                 part->colors[color_index].c.r = sprite->color.c.r;
@@ -128,9 +124,6 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             effect->depth_bias = 0;
             memcpy(&part->texture, ribbon_texture_command, sizeof(part->texture));
 
-            vertex_index = 0;
-            src_vertices = (u8 *)animation;
-            dst_vertices = (u8 *)part;
             texture = &part->texture;
             effect->source = texture;
             texture->u0 += animation->texture_column * 4;
@@ -138,26 +131,17 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             frame_count = animation->frame_count;
             texture->v0 += (frame_count & 3) << 3;
 
-            do {
-                axis = 0;
-                dst_coord = (s16 *)(dst_vertices + 0x74);
-                src_coord = (s16 *)(src_vertices + 0x74);
-                while (axis < 3) {
-                    *dst_coord = *src_coord;
-                    src_coord++;
-                    axis++;
-                    dst_coord++;
+            for (vertex_index = 0; vertex_index < 4; vertex_index++) {
+                for (axis = 0; axis < 3; axis++) {
+                    part->vertices[vertex_index][axis] = animation->vertices[vertex_index][axis];
                 }
-                src_vertices += 6;
-                vertex_index++;
-                dst_vertices += 6;
-            } while (vertex_index < 4);
+            }
 
-            part->start[1][2] = top_y;
-            part->start[0][2] = top_y;
+            part->vertices[1][2] = top_y;
+            part->vertices[0][2] = top_y;
             bottom_y = -(row << 5);
-            part->end[1][2] = bottom_y;
-            part->end[0][2] = bottom_y;
+            part->vertices[3][2] = bottom_y;
+            part->vertices[2][2] = bottom_y;
         }
         row++;
         top_y -= 0x20;

@@ -17,14 +17,14 @@ void create_rotating_clipped_sprite(u32 *source_pos, s16 variant) {
         state = NODE_BODY(object);
         state->ticks_remaining = 0x1E;
         state->unk_1A = 0x1E;
-        if ((s16)variant == 0) {
+        if (variant == 0) {
             object->update_callback = tick_rotating_rect_effect;
         } else {
             object->update_callback = update_reverse_rotating_clipped_sprite;
         }
         register_node(object, project_sprite_chain);
         child = object->sprite;
-        child->tpage_abr = 0x20;
+        child->tpage_abr = BLEND_ADD;
         child->depth_bias = 0;
         child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         buffer = object->position;
@@ -32,8 +32,8 @@ void create_rotating_clipped_sprite(u32 *source_pos, s16 variant) {
         buffer->y.v = source_pos[1];
         buffer->z.v = source_pos[2] + (-0x780000);
         child = object->sprite;
-        child->scale_x = child->scale_y = 0x1000;
-        child->color.c.r = child->color.c.g = child->color.c.b = 0x80;
+        child->scale_x = child->scale_y = ONE;
+        child->color.c.r = child->color.c.g = child->color.c.b = COLOR_NEUTRAL_LEVEL;
         child->flags |= SPRITE_HIDDEN;
         __builtin_memcpy(&state->part, &encounter_object_position_template, sizeof(state->part));
         child->source = &state->part;

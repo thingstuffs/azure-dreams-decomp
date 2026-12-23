@@ -10,6 +10,7 @@
 #include "slus/data.h"
 
 #include "slus/gpu_scratch_data.h"
+#include "engine/cd_commands.h"
 
 
 /* Processes the selected entry stream and updates the drawing buffer and mode mask. */
@@ -17,30 +18,22 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
 {
     ResourceChunkRequest request;
     u8 *stream_start;
-    long buffer_start;
+    u8 *buffer_start;
     s32 data_offset;
     s32 remaining;
-    ResourceTypeListLayout **table;
-    s32 index; /* BYTES: the index is widened to a full integer before the table lookup; indexing with it directly does not match. */
-    ResourceTypeListLayout **entry_slot;
-    ResourceTypeListLayout *entry;
 
     stream_start = stream;
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-    buffer_start = (long)gpu_scratch_buffer_base;
+    buffer_start = gpu_scratch_buffer_base;
     DrawSync(0);
 
-    index = entry_id;
-    table = resource_type_list_layouts;
-    entry_slot = &table[index];
-    request = *((*entry_slot)->data);
-    entry = *entry_slot;
-    remaining = entry->packed_chunk_count;
-    data_offset = entry->data->words[CD_READ_START_SECTOR];
+    request = *(resource_type_list_layouts[entry_id]->data);
+    remaining = resource_type_list_layouts[entry_id]->packed_chunk_count;
+    data_offset = resource_type_list_layouts[entry_id]->data->words[CD_READ_START_SECTOR];
 
     if (remaining > 0) {
         do {
-            Control_CD(6, request.words, 0);
+            Control_CD(CdlReadN, request.words, 0);
             data_offset += 0x10;
             drain_cd_command_queue();
             stream = decompress_lz(gpu_scratch_write_pointer, stream);
@@ -55,5 +48,5 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     } else {
         gpu_scratch_ring_size = 0x4000;
     }
-    gpu_scratch_write_pointer = (void *)((buffer_start + 3) & ~3);
+    gpu_scratch_write_pointer = (void *)(((u32)buffer_start + 3) & ~3);
 }

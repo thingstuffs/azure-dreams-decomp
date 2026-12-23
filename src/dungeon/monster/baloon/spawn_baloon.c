@@ -28,7 +28,7 @@
  * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
  * to a valid tile.
  */
-void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
+void *spawn_baloon(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -38,12 +38,12 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s8 saved_kind_id;
-    s8 saved_variant;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     work = 0;
-    saved_kind_id = kind_id;
-    saved_variant = variant;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -52,13 +52,13 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = spawn_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = flags & 3;
-        part_b->tile_y = saved_variant;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = baloon_default_frames;
-        part_b->tile_x = saved_kind_id;
+        part_b->tile_x = saved_tile_x;
         work->action_count = 0;
 
         if (kind == 1) {
@@ -72,7 +72,7 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(flags & ~3) == 0) {
+            if ((flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {

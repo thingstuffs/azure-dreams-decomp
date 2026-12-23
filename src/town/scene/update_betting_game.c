@@ -6,14 +6,14 @@
 #include "town/scene.h"
 #include "town/data.h"
 #include "town/scene/score_sprite_data.h"
-#define AZ_FOREIGN_LOCAL_FUNC_802441A4
+#include "town/scene/effect.h"
+#define AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_FUNC_802441A4
+#undef AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 
 
-void func_802441A4();                    /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
+void initialize_town_context_action_802441A4();                    /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 #include "town/scene/value_total_data.h"
-extern u8 D_80095AA0[16];
 /* Updates the betting game, its animations, and payout or refund coins. */
 void update_betting_game(BettingGame *game) {
     BettingCoinSpawnData spawn_data;
@@ -21,8 +21,6 @@ void update_betting_game(BettingGame *game) {
     s16 tens;
     s16 ones;
     s32 next_kind;
-    s16 random_kind;
-    s16 coins_left;
     s32 next_coin;
     s32 state_or_buttons;
     void **sprite_entry;
@@ -37,24 +35,24 @@ void update_betting_game(BettingGame *game) {
     u16 rotation;
     u16 initial_flags;
     s32 payout_steps;
-    u16 payout_delay;
-    u16 finish_delay;
+    s16 payout_delay;
+    s16 finish_delay;
     u16 refund_steps;
     s16 repeat_delay;
-    u16 spin_delay;
-    u16 move_delay;
+    s16 spin_delay;
+    s16 move_delay;
     u16 result_delay;
     s32 flags_or_z;
     s32 state_or_x;
-    DevkitMinigameWork *input;
+    DevkitGameWork *input;
     TownRoundAnimation *animated_sprite;
     SpriteFrameState *sprite_data;
     CollectionCenterControlBody *game_data;
     ObjectNodeHeader *sprite;
     BettingScoreSprite *score_sprite;
 
-    input = &D_8012F130;
-    animated_sprite = &collection_round_work;
+    input = &devkit_game_work;
+    animated_sprite = &devkit_player_record;
     state_or_buttons = game->state;
     game_data = NODE_BODY(game->center);
     switch (game->state) {
@@ -65,8 +63,8 @@ void update_betting_game(BettingGame *game) {
         game->bet_units = 0;
         game->bet = 0;
         game->flags = initial_flags & 0xFFFD;
-        func_802441A4(input);
-        func_80058F88(0x700);
+        initialize_town_context_action_802441A4(input);
+        SD_Call_80058F88(0x700);
         flags_or_z = game->flags;
         state_or_x = 1;
         game->state = state_or_x;
@@ -85,20 +83,20 @@ void update_betting_game(BettingGame *game) {
                 spawn_data.position.x.v = state_or_x;
                 flags_or_z = 0 - (spawn_data.body.threshold << 0x13);
                 spawn_data.position.z.v = flags_or_z;
-                func_80529438(&spawn_data.body, &spawn_data.position, column_offset);
+                create_bouncing_score_sprite(&spawn_data.body, &spawn_data.position);
                 next_coin = --spawn_data.body.threshold;
-            } while ((s16)next_coin >= 0);
+            } while (next_coin >= 0);
             next_kind = --spawn_data.body.kind;
-        } while ((s16)next_kind >= 0);
+        } while (next_kind >= 0);
         sprite_index = 2;
-        sprite_scale = 0x1000;
+        sprite_scale = ONE;
         sprite_entry = betting_game_score_sprite_sources_end;
         do {
-            sprite = func_800374FC(0x112, &scene_object_factory_data);
+            sprite = allocate_list_node_800374FC(0x112, &scene_object_factory_data);
             if (sprite != NULL) {
                 sprite_data = sprite->sprite;
-                sprite->update_callback = D_8052B054;
-                func_8003BC18(sprite, &score_sprite_draw_callback_address);
+                sprite->update_callback = animate_betting_game_sprite;
+                register_node_8003BC18(sprite, &score_sprite_draw_callback_address);
                 sprite->position->x.v = (sprite_index << 0x17) + 0x04600000;
                 sprite->position->y.v = 0x03600000;
                 sprite->position->z.v = -0x2000000;
@@ -108,7 +106,7 @@ void update_betting_game(BettingGame *game) {
                 sprite_data->source = *sprite_entry;
                 sprite_data->frame_index = 0;
                 sprite_data->frame_ticks = 0;
-                sprite_data->color.word = 0x808080;
+                sprite_data->color.word = COLOR_NEUTRAL;
                 score_sprite = NODE_BODY(sprite);
                 score_sprite->game = game;
             }
@@ -118,16 +116,16 @@ void update_betting_game(BettingGame *game) {
         break;
     case 1:
         if (game->selection != 3) {
-            round_handle = func_80232868(0, -0x50, 0x40);
+            round_handle = create_floating_number_widget_80232868(0, -0x50, 0x40);
             odds = 6 /(game->selection + 1);
             betting_round_handle[0] = round_handle;
             game->odds = odds;
-            if (func_80052374(odds) == 0) {
+            if (service_script_controller_80052374(odds) == 0) {
                 town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = town_motion_state.velocity_z.v = 0;
                 animated_sprite->angle = 0;
-                func_802445FC((s32)betting_sprite_animation);
-                animated_sprite->animation = (s32)betting_fall_sprite_animation;
-                animated_sprite->update = D_8052B1EC;
+                apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+                animated_sprite->action_callback = (s32)&invoke_object_state_callback_802483B8;
+                animated_sprite->sub_callback = fall_to_height_capped_at_zero;
             }
             game_data->phase = 1;
             game_data->phase_value = 0x10;
@@ -145,11 +143,11 @@ void update_betting_game(BettingGame *game) {
         } else {
             game->timer = 5;
         }
-        if (((input->pressed_buttons & 0x1000) || ((input->buttons & 0x1000) && ((s16)game->timer <= 0)))
+        if (((input->pressed_buttons & 0x1000) || ((input->buttons & 0x1000) && (game->timer <= 0)))
             && (game->bet <= 0x1869F) && (scene_value_total >= 0x3E8)) {
             scene_value_total_base_alias[1] = scene_value_total - 0x3E8;
             game->bet += 1000;
-        } else if (((input->pressed_buttons & 0x4000) || ((input->buttons & 0x4000) && ((s16)game->timer <= 0)))
+        } else if (((input->pressed_buttons & 0x4000) || ((input->buttons & 0x4000) && (game->timer <= 0)))
             && (game->bet >= 0x3E8)) {
             scene_value_total_base_alias[1] = scene_value_total + 0x3E8;
             game->bet -= 1000;
@@ -167,23 +165,23 @@ void update_betting_game(BettingGame *game) {
                 game_data->phase = 3;
             }
             game->state = 0xA;
-            func_80244660(animated_sprite, &town_motion_state.x.v, &D_80095AA0);
+            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state.x.v, &devkit_reference_tile_object);
         }
         break;
     case 3:
         animated_sprite->angle = (animated_sprite->angle + 0x200) & 0xFFF;
         spin_delay = --game->timer;
-        if ((spin_delay << 0x10) <= 0) {
+        if (spin_delay <= 0) {
             game->timer = 0xA;
             town_motion_state.velocity_x.v = (0x03600000 - town_motion_state.x.v) / game->timer;
-            town_motion_state.velocity_y.v = (0x02A00000 - town_motion_state.y.v) / (s16)game->timer;
+            town_motion_state.velocity_y.v = (0x02A00000 - town_motion_state.y.v) / game->timer;
             game->state = 0xB;
         }
         break;
     case 11:
         animated_sprite->angle = (animated_sprite->angle + 0x200) & 0xFFF;
         move_delay = --game->timer;
-        if ((move_delay << 0x10) <= 0) {
+        if (move_delay <= 0) {
             town_motion_state.x.v = 0x03600000;
             town_motion_state.y.v = 0x02A00000;
             town_motion_state.velocity_z.v = 0x180000;
@@ -202,14 +200,14 @@ void update_betting_game(BettingGame *game) {
         if ((*position_z >= landing_z) && (rotation == 0)) {
             *position_z = landing_z;
             game->state = 4;
-            func_80244660(animated_sprite, &town_motion_state.x.v, &D_80095AA0);
-            func_80244588();
+            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state.x.v, &devkit_reference_tile_object);
+            stop_scene_player_and_defer_action_setup_80244588();
         }
         break;
     }
     case 4:
         if ((input->pressed_buttons & 0x20) && (game_data->phase == 2)) {
-            func_802445FC((s32)betting_launch_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_expiring_movement_direction_frames);
             town_motion_state.velocity_y.v = 0x48000;
             town_motion_state.velocity_z.v = -0xC0000;
             game->frame = 0;
@@ -222,48 +220,48 @@ void update_betting_game(BettingGame *game) {
         if (town_motion_state.velocity_z.v <= 0x9FFFF) {
             town_motion_state.velocity_z.v += 0x20000;
         }
-        switch ((s16)game->frame++) {
+        switch (game->frame++) {
         case 0x0:
-            func_802445FC((s32)betting_bounce_sprite_animation_a);
+            apply_global_scene_value_802445FC(devkit_target_move_direction_frames);
             break;
         case 0x5:
-            func_802445FC((s32)betting_bounce_sprite_animation_b);
+            apply_global_scene_value_802445FC(devkit_action_object_direction_frames);
             break;
         case 0x14:
             town_motion_state.velocity_z.v = -0xC0000;
             town_motion_state.velocity_y.v = 0x18000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             break;
         case 0x19:
         case 0x29:
         case 0x35:
-            func_802445FC((s32)&betting_bounce_sprite_animation_a[0x10]);
+            apply_global_scene_value_802445FC(devkit_action_object_direction_frames);
             break;
         case 0x15:
         case 0x25:
         case 0x31:
         case 0x3E:
-            func_802445FC((s32)&betting_launch_sprite_animation[8]);
+            apply_global_scene_value_802445FC(devkit_target_move_direction_frames);
             break;
         case 0x24:
             town_motion_state.velocity_z.v = -0x80000;
             town_motion_state.velocity_y.v = 0x20000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             break;
         case 0x30:
             town_motion_state.velocity_z.v = -0x40000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             break;
         case 0x3D:
             town_motion_state.velocity_z.v = -0x38000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             break;
         }
         if (game_data->phase == 3) {
             town_motion_state.velocity_z.v = -0x50000;
             town_motion_state.velocity_y.v = 0;
             town_motion_state.z.v = -0x400000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             game->frame = 0;
             game->state = 6;
         }
@@ -271,44 +269,44 @@ void update_betting_game(BettingGame *game) {
     case 6:
         town_motion_state.z.v += town_motion_state.velocity_z.v;
         town_motion_state.velocity_z.v += 0x10000;
-        switch ((s16)game->frame++) {
+        switch (game->frame++) {
         case 0:
         case 11:
         case 19:
-            func_802445FC((s32)betting_bounce_sprite_animation_a);
+            apply_global_scene_value_802445FC(devkit_target_move_direction_frames);
             break;
         case 5:
-            func_802445FC((s32)betting_bounce_sprite_animation_b);
+            apply_global_scene_value_802445FC(devkit_action_object_direction_frames);
             break;
         case 10:
             town_motion_state.velocity_z.v = -0x40000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             break;
         case 18:
             town_motion_state.velocity_z.v = -0x30000;
         /* fallthrough */
         case 26:
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             break;
         }
-        if ((s16)game->frame == 0x1C) {
+        if (game->frame == 0x1C) {
             game_data->phase = 4;
             town_motion_state.velocity_z.v = 0;
             town_motion_state.z.v = -0x400000;
-            func_802445FC((s32)betting_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
             game->frame = 3;
             game->state = 7;
         }
         break;
     case 7:
-        town_motion_state.x.v = (func_8006A3A4(0x1000 - (s16)game->timer) * 0xA00) + 0x03600000;
-        town_motion_state.y.v = (func_8006A470(0x1000 - (s16)game->timer) * 0xA00) + 0x03600000;
+        town_motion_state.x.v = (rsin_8006A3A4(0x1000 - game->timer) * 0xA00) + 0x03600000;
+        town_motion_state.y.v = (rcos_8006A470(0x1000 - game->timer) * 0xA00) + 0x03600000;
         result_delay = --game->frame;
         if ((result_delay << 0x10) == 0) {
-            func_802445FC((s32)betting_result_sprite_animation);
+            apply_global_scene_value_802445FC(devkit_button_transition_direction_frames);
         }
         if (game_data->phase == 0) {
-            func_802441A4();
+            initialize_town_context_action_802441A4();
             if (game->selection == game->result) {
                 game_data->phase = 6;
                 game->timer = 0x1E;
@@ -328,7 +326,7 @@ void update_betting_game(BettingGame *game) {
             game->flags |= 8;
         }
         payout_delay = --game->timer;
-        if (((payout_delay << 0x10) <= 0) && (game->flags & 8)) {
+        if ((payout_delay <= 0) && (game->flags & 8)) {
             game->timer = 0xF0;
             payout_or_index = game->bet * game->odds / 1000;
             ones = payout_or_index % 10;
@@ -359,24 +357,22 @@ void update_betting_game(BettingGame *game) {
             spawn_data.body.timer = 8;
             if (coin_count > 0) {
                 do {
-                    do {
-                        random_kind = func_80071494() % 3;
-                        spawn_data.body.kind = random_kind;
-                        coins_left = spawn_data.remaining[random_kind];
-                    } while (coins_left <= 0);
-                    /* BYTES: Removing the one-trip loop reschedules the count update. */
-                    do {
-                        spawn_data.remaining[random_kind] = coins_left - 1;
-                    } while (0);
+                    for (;;) {
+                        spawn_data.body.kind = rand_80071494() % 3;
+                        if (spawn_data.remaining[spawn_data.body.kind] > 0) {
+                            spawn_data.remaining[spawn_data.body.kind]--;
+                            break;
+                        }
+                    }
                     spawn_data.position.x.v = 0x03600000;
                     coin_angle = (payout_or_index << 0xC) / coin_count;
                     payout_or_index++;
                     spawn_data.position.y.v = 0x03600000;
                     spawn_data.position.z.v = -0x800000;
-                    spawn_data.position.velocity_x.v = func_8006A3A4(coin_angle) * 0x140;
-                    spawn_data.position.velocity_y.v = func_8006A470(coin_angle) * 0x140;
+                    spawn_data.position.velocity_x.v = rsin_8006A3A4(coin_angle) * 0x140;
+                    spawn_data.position.velocity_y.v = rcos_8006A470(coin_angle) * 0x140;
                     spawn_data.position.velocity_z.v = -0x80000;
-                    func_80529438(&spawn_data.body, &spawn_data.position);
+                    create_bouncing_score_sprite(&spawn_data.body, &spawn_data.position);
                 } while (payout_or_index < coin_count);
             }
             game->state = 9;
@@ -385,8 +381,8 @@ void update_betting_game(BettingGame *game) {
     }
     case 9:
         finish_delay = --game->timer;
-        if ((finish_delay << 0x10) <= 0) {
-            func_80232A08(betting_round_handle[0]);
+        if (finish_delay <= 0) {
+            set_advance_inner_value_callback_80232A08(betting_round_handle[0]);
             game->state = 0;
             game->flags |= 2;
         }
@@ -399,7 +395,7 @@ void update_betting_game(BettingGame *game) {
         refund_steps = game->bet_units - 2;
         game->bet_units = refund_steps;
         if ((refund_steps << 0x10) <= 0) {
-            func_80232A08(betting_round_handle[0]);
+            set_advance_inner_value_callback_80232A08(betting_round_handle[0]);
             game->bet_units = 0;
             game->state = 0;
             game->flags |= 0xA;

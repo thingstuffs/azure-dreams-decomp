@@ -1,7 +1,7 @@
 #ifndef DUNGEON_EFFECT_H
 #define DUNGEON_EFFECT_H
 struct OrbitingTeleportEffectBody;
-struct TargetTrackingBody;
+struct ViewSlotWork;
 
 /* Prototypes of the functions defined in src/dungeon/effect/. */
 #include "common.h"
@@ -16,7 +16,7 @@ typedef struct LinkedPointScratch {
     u16 y;
     u16 z;
     u8 pad06[0x12];
-    struct PointPacket *cursor;
+    union LinkedPointPacket *cursor;
     u8 pad1C[4];
     u32 *ot;
     u8 pad24[0x6C];
@@ -44,7 +44,7 @@ typedef struct SourceLinkedFadeEffectBody {
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorRecord *actor);
-void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value, void *sprite_source);
+void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height, void *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
 void *create_actor_value_popup(s32 flags, struct ActorRecord *actor, s16 value, u16 callback_mode);
@@ -103,7 +103,7 @@ void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *b
 
 s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value);
 
-void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount);
+void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount);
 void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor, s32 reverse_offset);
 void create_five_part_target_effect(u16 x, u16 y, s16 z);
 void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
@@ -119,7 +119,7 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg);
 void set_ground_item_value_at_tile(s16 x, s16 y, s16 ground_height);
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_sound);
 s32 take_map_item_slot(ActorRecord *actor, s16 slot);
-void update_target_tracking_and_transition(struct TargetTrackingBody *tracker);
+void update_target_tracking_and_transition(struct ViewSlotWork *tracker);
 
 struct ActorValuePopupBody;
 void update_anchored_fading_effect(struct ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -163,7 +163,6 @@ extern u8 egg_bomb_no_room_message[];
 extern u8 egg_bomb_spawn_prefix_text[20];
 extern u8 egg_bomb_spawn_suffix_text[12];
 extern u8 *value_popup_label_texts[];
-extern SpriteFrameState D_80082E80;
 
 extern SpritePartTexture pulsing_orb_sprite_part;
 
@@ -187,7 +186,6 @@ s32 D_80166D14(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrame
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
-struct DungeonOpeningCameraWork;
-void blend_entity_toward_target_state(struct DungeonOpeningCameraWork *camera);
+void blend_entity_toward_target_state(struct ViewSlotWork *camera);
 
 #endif

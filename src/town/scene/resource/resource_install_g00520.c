@@ -1,32 +1,20 @@
 /* Resource install. */
 #include "town/scene/resource/resource_install_g00520.h"
 #include "shared/town_object.h"
+#include "shared/town_scene_image.h"
 #include "town/scene/resource.h"
 #include "engine/script.h"
 #include "dungeon/system/resource.h"
 
 /* Look up a value by three packed key fields in the zero-value-terminated table. */
 u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
-    u32 *value_ptr;
-    u32 *entry;
-    u32 packed_key;
-    u32 high_mask;
-    u32 low_mask;
+    PackedResourceEntry *entry;
 
-    entry = packed_resource_descriptor_table_pointer;
-    if (entry[1] != 0) {
-        high_mask = 0x3F000000;
-        low_mask = 0x007F0000;
-        value_ptr = entry + 1;
-        do {
-            packed_key = *entry;
-            if ((key_flag == ((packed_key >> 0x17) & 1)) && (key_high == ((packed_key & high_mask) >> 0x18))
-            && (key_low == ((packed_key & low_mask) >> 0x10))) {
-                return (u32 *)*value_ptr;
-            }
-            value_ptr += 2;
-            entry += 2;
-        } while (*value_ptr != 0);
+    for (entry = packed_resource_descriptor_table_pointer; entry->descriptor != 0; entry++) {
+        if (key_flag == ((entry->packed_key >> 23) & 1) && key_high == ((entry->packed_key & 0x3F000000) >> 24) &&
+            key_low == ((entry->packed_key & 0x007F0000) >> 16)) {
+            return entry->descriptor;
+        }
     }
     return NULL;
 }
@@ -92,34 +80,21 @@ void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resourc
 
 /* Loads town state from item flags and dispatches the selected object value. */
 void submit_object_resource_data(TownObjectRecord *object) {
-    TownSpawnEntry *item;
-    u32 type_mask;
-    u32 extra_flags;
-    s32 option_bit;
+    TownSpawnEntry *item = object->spawn_entry;
     u8 *script;
-    u32 high_code;
-    u32 low_code;
-    u8 *data_base;
-    u32 data_offset;
 
-    item = object->spawn_entry;
-    if (item != 0 && (type_mask = item->creation_argument & 0xC0000000) == 0xC0000000) {
+    if (item != 0 && (item->creation_argument & 0xC0000000) == 0xC0000000) {
         town_resource_context.slot = object->slot;
-        option_bit = (item->creation_argument >> 23) & 1;
-        town_resource_context.bank = option_bit;
-        high_code = (item->creation_argument & 0x3F000000) >> 24;
-        town_resource_context.entry_index = high_code;
-        low_code = (item->creation_argument & 0x007F0000) >> 16;
-        town_resource_context.resource_id = low_code;
-        extra_flags = item->callback_id;
-        if ((extra_flags & type_mask) == type_mask) {
-            town_resource_context.extra_group = (extra_flags & 0x3F000000) >> 24;
+        town_resource_context.bank = (item->creation_argument >> 23) & 1;
+        town_resource_context.entry_index = (item->creation_argument & 0x3F000000) >> 24;
+        town_resource_context.resource_id = (item->creation_argument & 0x007F0000) >> 16;
+        if ((item->callback_id & 0xC0000000) == 0xC0000000) {
+            town_resource_context.extra_group = (item->callback_id & 0x3F000000) >> 24;
             town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
-        ensure_resource_at_front(option_bit, high_code, low_code);
-        data_base = (u8 *)0x80016000;
-        data_offset = (u16)item->creation_argument;
-        script = data_base + data_offset;
+        ensure_resource_at_front(town_resource_context.bank, town_resource_context.entry_index, town_resource_context.resource_id);
+        /* BYTES: the scene image address is a number here; town_scene_root loads a different instruction pair. */
+        script = LOADED_IMAGE_BASE + (u16)item->creation_argument;
     } else {
         script = (u8 *)object->creation_argument;
     }
@@ -135,8 +110,8 @@ void ensure_packed_resource_list(PackedResourceEntry *entries) {
             packed_fields = entries->packed_key;
             ensure_resource_at_front(
                 (packed_fields >> 0x17) & 1,
-                (u32)(packed_fields & 0x3F000000) >> 0x18,
-                (u32)(packed_fields & 0x7F0000) >> 0x10
+                (packed_fields & 0x3F000000) >> 0x18,
+                (packed_fields & 0x7F0000) >> 0x10
                 );
             entries++;
         } while (entries->descriptor != 0);

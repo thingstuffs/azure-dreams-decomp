@@ -580,7 +580,7 @@ town	m00-event11	2963474	call_native	8001AE8C	exit-script-call,overwrite-call		s
 town	m00-event11	2963526	call_native	8001AE8C	overwrite-call		subfile-scene-image	play_town_sound_d1:void:town/func_8033068C	void	play_town_sound_d1:void:town/func_8033068C
 town	m00-event11	2963534	call_native	8001AF04	exit-end_message		subfile-scene-image	call_scene_service_30c_8000:void:town/func_80330704	void	call_scene_service_30c_8000:void:town/func_80330704
 town	m00-event11	2963540	call_native	80017458	exit-return		subfile-scene-image	invoke_system_callback_25:void:town/func_8032CC58	void	apply_entry_keyed_values:void:town/func_806D5458|clear_script_flag_bit:void:town/func_80633458|copy_words:void:town/func_80550C58|invoke_system_callback_25:void:town/func_8032CC58
-town	m00-event11	2963553	call_native	800172AC	overwrite-call		subfile-scene-image	append_town_item_from_scratch:void:town/func_8032CAAC	void	check_callback_record_bytes:s32:town/func_8065CAAC|append_town_item_from_scratch:void:town/func_8032CAAC
+town	m00-event11	2963553	call_native	800172AC	overwrite-call		subfile-scene-image	append_town_map_event_egg:void:town/func_8032CAAC	void	check_callback_record_bytes:s32:town/func_8065CAAC|append_town_map_event_egg:void:town/func_8032CAAC
 town	m00-event11	2963558	call_service	svc132	exit-choice-table		-			
 town	m00-event11	2963931	call_native	8001FB9C	overwrite-call		no-native-body			
 town	m00-event11	2963936	call_native	8001FBDC	overwrite-call		self	blend_position_trace_positive:void:town/func_80353F0C	void	blend_position_trace_positive:void:town/func_80353F0C
@@ -808,7 +808,7 @@ town	m01-event09	4294166	call_native	8001C48C	read	jump_if_zero@11803	subfile-sc
 town	m01-event09	4294180	call_native	8001C4B4	read	jump_if_zero@11817	subfile-scene-image	is_scene_event_flag_set:void:town/func_8046B4B4	void	is_scene_event_flag_set:void:town/func_8046B4B4
 town	m01-event09	4294194	call_native	8001C4DC	read	jump_if_zero@11831	subfile-scene-image	is_scene_event_flag_set:void:town/func_8046B4DC	void	is_scene_event_flag_set:void:town/func_8046B4DC
 town	m01-event09	4294208	call_native	8001C504	read	jump_if_zero@11845	subfile-scene-image	is_scene_event_flag_set:void:town/func_8046B504	void	is_scene_event_flag_set:void:town/func_8046B504
-town	m01-event09	4294272	call_native	8001C2FC	read	jump_if_zero@11909	subfile-scene-image	is_first_entry_selected:s32:town/func_8046B2FC	s32	is_first_entry_selected:s32:town/func_8046B2FC|init_card_message_object_mode_seven:void:main/func_8001C2FC
+town	m01-event09	4294272	call_native	8001C2FC	read	jump_if_zero@11909	subfile-scene-image	is_first_entry_selected:s32:town/func_8046B2FC	s32	is_first_entry_selected:s32:town/func_8046B2FC|card_dev_show_no_saved_game_notice:void:main/func_8001C2FC
 town	m01-event09	4294288	call_native	8001C31C	read	jump_if_zero@11925	subfile-scene-image	is_selected_entry_two:s32:town/func_8046B31C	s32	is_selected_entry_two:s32:town/func_8046B31C
 town	m01-event09	4294304	call_native	8001C33C	read	jump_if_zero@11941	subfile-scene-image	is_selected_entry_three:s32:town/func_8046B33C	s32	is_selected_entry_three:s32:town/func_8046B33C
 town	m01-event09	4294320	call_native	8001C35C	read	jump_if_zero@11957	subfile-scene-image	is_selected_entry_six:s32:town/func_8046B35C	s32	is_selected_entry_six:s32:town/func_8046B35C
@@ -818,7 +818,7 @@ town	m01-event09	4294368	call_native	8001C37C	read	jump_if_zero@12005	subfile-sc
 town	m01-event09	4294389	call_native	8001C3C0	read	jump_if_zero@12026	subfile-scene-image	test_event_flag_unless_entry_two:s32:town/func_8046B3C0	s32	test_event_flag_unless_entry_two:s32:town/func_8046B3C0
 town	m01-event09	4294410	call_native	8001C404	read	jump_if_zero@12047	subfile-scene-image	test_event_flag_unless_entry_three:s32:town/func_8046B404	s32	test_event_flag_unless_entry_three:s32:town/func_8046B404
 town	m01-event09	4294431	call_native	8001C448	read	jump_if_zero@12068	subfile-scene-image	test_event_flag_unless_entry_six:s32:town/func_8046B448	s32	test_event_flag_unless_entry_six:s32:town/func_8046B448
-town	m01-event09	4294452	call_native	8001C2FC	read	jump_if_zero@12089	subfile-scene-image	is_first_entry_selected:s32:town/func_8046B2FC	s32	is_first_entry_selected:s32:town/func_8046B2FC|init_card_message_object_mode_seven:void:main/func_8001C2FC
+town	m01-event09	4294452	call_native	8001C2FC	read	jump_if_zero@12089	subfile-scene-image	is_first_entry_selected:s32:town/func_8046B2FC	s32	is_first_entry_selected:s32:town/func_8046B2FC|card_dev_show_no_saved_game_notice:void:main/func_8001C2FC
 town	m01-event09	4294468	call_native	8001C31C	read	jump_if_zero@12105	subfile-scene-image	is_selected_entry_two:s32:town/func_8046B31C	s32	is_selected_entry_two:s32:town/func_8046B31C
 town	m01-event09	4294484	call_native	8001C33C	read	jump_if_zero@12121	subfile-scene-image	is_selected_entry_three:s32:town/func_8046B33C	s32	is_selected_entry_three:s32:town/func_8046B33C
 town	m01-event09	4294500	call_native	8001C35C	read	jump_if_zero@12137	subfile-scene-image	is_selected_entry_six:s32:town/func_8046B35C	s32	is_selected_entry_six:s32:town/func_8046B35C

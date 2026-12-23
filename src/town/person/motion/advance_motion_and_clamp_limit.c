@@ -11,11 +11,11 @@
 
 /* Advance motion, clamp at its limit, and handle the remaining steps. */
 void advance_motion_and_clamp_limit(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         entity->unk_90--;
-        if ((s16)entity->unk_90 <= 0) {
+        if (entity->unk_90 <= 0) {
             motion->velocity_z.v = 0;
             func_800CDF94(entity, motion, sprite);
             return;

@@ -10,14 +10,14 @@ void ease_object_value_and_advance_state(TownPlayerRecord *player, ObjectPositio
     s32 current_value;
 
     player->timer--;
-    if ((s16)player->timer > 0) {
+    if (player->timer > 0) {
         current_value = position->z.v;
         current_value += ((s32)0xFF800000 - current_value) / 2;
         position->z.v = current_value;
         return;
     }
 
-    position->z.v = (s32)0xFF800000;
+    position->z.v = 0xFF800000;
     clear_object_velocity(position);
     player->timer = 10;
     player->sub_callback = advance_coordinates_toward_target;

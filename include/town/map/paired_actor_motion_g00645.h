@@ -12,7 +12,6 @@ struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_links.h"
 #include "shared/object_node.h"

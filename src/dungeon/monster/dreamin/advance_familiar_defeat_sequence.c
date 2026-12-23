@@ -15,18 +15,17 @@
 #include "dungeon/monster/dreamin.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
-extern void try_apply_action_by_chance(void *, s32, s32);
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/effect.h"
 
 /*
- * Runs the familiar's two-step defeat: shows its defeat message and animation, then spends its MP,
- * releases the active actor, advances its status timers and gives its target a chance at a
- * follow-up action.
+ * Dreamin's hypnosis: names it in a message, looks for a target ahead and plays the frames, then spends MP,
+ * ends the turn and tries to put the target to sleep.
  */
-void advance_familiar_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor)
+void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor)
 {
     void *first;
     void *result;
@@ -55,7 +54,7 @@ void advance_familiar_defeat_sequence(ActorRecord *body, ObjectPosition *motion,
         if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        spend_actor_mp(actor, 0xC00);
+        spend_actor_mp(actor, MP_POINTS(12));
         body->action_callback.handler = dreamin_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
@@ -66,7 +65,7 @@ void advance_familiar_defeat_sequence(ActorRecord *body, ObjectPosition *motion,
         }
         object = actor->target;
         if (object != 0) {
-            try_apply_action_by_chance(object, 0x10, 0x10);
+            try_apply_sleep_effect(object, 0x10, 0x10);
         }
         break;
     }

@@ -13,9 +13,9 @@
 /* The two radial spawners fill the same coordinate and launch velocity fields. */
 typedef struct ReverseMotionSource {
     s16 unk0;
-    s16 x;
+    u16 x;
     s16 unk4;
-    s16 z;
+    u16 z;
     s16 unk8;
     u16 y;
     s32 velocity_x;

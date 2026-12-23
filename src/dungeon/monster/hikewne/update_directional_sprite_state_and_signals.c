@@ -20,7 +20,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *body, ObjectPositi
 
     direction_table = sprite->frameTable;
     if (direction_table == hikewne_direction_frames) {
-        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
+        if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
             sprite->frameTable = hikewne_alt_direction_frames;
             select_sprite_entry(
                 sprite,
@@ -29,7 +29,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *body, ObjectPositi
                 0);
         }
     } else if (direction_table == hikewne_alt_direction_frames) {
-        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
+        if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
             sprite->frameTable = hikewne_direction_frames;
             select_sprite_entry(
                 sprite,

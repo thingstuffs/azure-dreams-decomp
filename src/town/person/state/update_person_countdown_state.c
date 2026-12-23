@@ -12,7 +12,7 @@ void update_person_countdown_state(TownObjectRecord *object) {
         object->state_callback = move_person_toward_sample;
     }
     object->timer--;
-    if ((s16) object->timer < 0) {
+    if (object->timer < 0) {
         object->state_callback = update_timed_state_transition;
         object->timer = 10;
     }

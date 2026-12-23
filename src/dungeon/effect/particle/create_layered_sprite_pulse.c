@@ -5,7 +5,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/entity.h"
 
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect/particle.h"
 #include "engine/node.h"
 #include "slus.h"
@@ -17,7 +16,7 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
     s16 scale_y;
     s32 effect_index;
     s16 initial_ticks;
-    void (*update)(LayeredSpritePulseBody *, void *, SpriteFrameState *);
+    void (*update)(LayeredSpritePulseBody *, ObjectPosition *, SpriteFrameState *);
     SpriteFrameState *render_params;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -27,7 +26,7 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
     effect_index = 0;
     initial_ticks = 0xE;
     update = update_flickering_layer_sprite;
-    scale_y = 0x1000;
+    scale_y = ONE;
     scale_x = 0x1400;
     do {
         effect = allocate_flagged_object_node(0x212);
@@ -38,12 +37,12 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             effect->update_callback = update;
             register_node(effect, project_sprite_chain);
             render_params = effect->sprite;
-            render_params->tpage_abr = 0x60;
+            render_params->tpage_abr = BLEND_ADD_QUARTER;
             render_params->flags = render_params->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             position = effect->position;
-            position->x.v = (s32) origin->x.v;
-            position->y.v = (s32) origin->y.v;
-            position->z.v = (s32) (origin->z.v + (-0x400000));
+            position->x.v = origin->x.v;
+            position->y.v = origin->y.v;
+            position->z.v = origin->z.v + (-0x400000);
             sprite = effect->sprite;
             sprite->scale_x = scale_x;
             sprite->scale_y = scale_y;

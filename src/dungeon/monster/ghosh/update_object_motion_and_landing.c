@@ -6,6 +6,7 @@
 #include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
 #include "sdk/abs.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Waits before moving Ghosh's item, checks terrain, then places it using saved item bytes or shrinks its
  * falling sprite. */
@@ -18,7 +19,7 @@ void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, Objec
     SignedPair16 *direction_table;
 
     if (motion->phase == 3) {
-        if ((s16)motion->phase_timer++ >= 0x38) {
+        if (motion->phase_timer++ >= 0x38) {
             motion->phase = 0;
             sprite->flags &= ~SPRITE_HIDDEN;
             motion->phase_timer = 0;
@@ -58,18 +59,18 @@ repeat_settling:
         s32 current_y;
 
         interp_target_x = position->velocity_x.w.i << 6;
-        current_x = position->x.w.i - 0x20;
+        current_x = position->x.w.i - TILE_SIZE / 2;
         position->x.w.i = (position->x.w.i
             + (interp_target_x - current_x) / ticks_left);
         interp_target_y = position->velocity_y.w.i << 6;
-        current_y = position->y.w.i - 0x20;
+        current_y = position->y.w.i - TILE_SIZE / 2;
         position->y.w.i = (position->y.w.i
-            + (interp_target_y - current_y) / (s16)motion->phase_timer);
+            + (interp_target_y - current_y) / motion->phase_timer);
         position->z.w.i = (position->z.w.i
             + ((position->velocity_z.w.i
-            - position->z.w.i) / (s16)motion->phase_timer));
+            - position->z.w.i) / motion->phase_timer));
     }
-    if ((s16)motion->phase_timer <= 0) {
+    if (motion->phase_timer <= 0) {
         item_data.subtype = motion->item_subtype;
         item_data.kind = motion->item_kind;
         item_data.amount = motion->item_amount;
@@ -116,7 +117,7 @@ mark_removed:
             if (motion->tile_x + direction_step->x == position->x.w.i / 64) {
                 if (motion->tile_y + direction_step->y == position->y.w.i / 64) {
                     if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i, position->z.w.i) != 0) ||
-                        sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) >= 0x200) {
+                        sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) >= TERRAIN_NO_FLOOR) {
                         position->x.v -= motion->velocity_x;
                         motion->velocity_x = 0;
                         motion->acceleration_x = 0;

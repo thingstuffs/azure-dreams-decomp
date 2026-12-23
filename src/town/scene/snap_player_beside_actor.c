@@ -20,13 +20,10 @@ s32 snap_player_beside_actor(void) {
     (*object_slot)->services->callback_258(15);
 
     object = *object_slot;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        methods = object->services;
-    } while (0);
+    methods = object->services;
     initial_state = object->position;
     saved_value = initial_state->x;
-    methods->callback_248(1, initial_state);
+    methods->callback_248(1);
 
     (*object_slot)->services->callback_244(1);
 

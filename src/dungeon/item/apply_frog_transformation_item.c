@@ -15,38 +15,29 @@ struct ObjectNodeHeader;
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
-
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
-
-struct Owner_800A48F0;
-
 #include "shared/dungeon_floor.h"
-
-
+#include "shared/actor_status_flags.h"
 
 /* Applies an interaction to an entity and displays the outcome. */
 s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 mode) {
-    void *current_entity = (dungeon_actor_ring_anchor);
-    s32 special_case = 0;
-    s32 original_id;
-    void *message_handle;
-    s32 saved_species;
-    u32 entity_id;
+    s32 blocked = 0;
     s32 result;
-    void *text_cursor;
-    u32 flag_mask;
+    s32 original_species;
+    s32 frog_species;
+    u8 *message;
+    u8 *text;
 
-    if (entity == current_entity) {
+    if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action_id;
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
     } else {
-        void *message_arg_2;
+        u8 *blocked_message;
 
-        if ((u32)entity <= 0x9FFFFFFF) {
+        if ((u32)entity < KSEG1_BASE) {
             display_item_status_message(entity, action_id, mode);
             if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
                 place_actor_item(entity, action_id);
@@ -54,73 +45,65 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
             }
         }
 
-        entity_id = entity->species;
-        if (entity_id < MONSTER_FROG) {
-            u8 *message;
-
-            if (entity_id == MONSTER_MANOEVA) {
+        if (entity->species < MONSTER_FROG) {
+            if (entity->species == MONSTER_MANOEVA) {
                 if ((entity->action_data.address != 0) || (entity->tail.scratch.common.unk_AA != 0)) {
-                    special_case = 1;
+                    blocked = 1;
                 }
-                result = special_case;
+                result = blocked;
             } else {
-                result = special_case;
+                result = blocked;
             }
-            if (result != 0) {
-                void *message_arg;
+            if (result) {
+                u8 *warning;
 
-                text_cursor = get_unused_text_buffer();
-                message_arg = text_cursor;
-                text_cursor = expand_text_control_codes(frog_transformation_blocked_lead_text, message_arg);
-                text_cursor = append_entity_display_text(entity, text_cursor);
-                text_cursor = expand_text_control_codes(frog_transformation_period, text_cursor);
-                clear_byte_and_advance(text_cursor);
-                display_text_with_fullwidth_adjustment(message_arg);
+                text = get_unused_text_buffer();
+                warning = text;
+                text = expand_text_control_codes(frog_transformation_blocked_lead_text, warning);
+                text = append_entity_display_text(entity, text);
+                text = expand_text_control_codes(frog_transformation_period, text);
+                clear_byte_and_advance(text);
+                display_text_with_fullwidth_adjustment(warning);
 
                 clear_item_slot(action_id);
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 return 1;
             }
 
-            flag_mask = 0x80000;
-            original_id = entity->species;
-            if (entity->flags1C & flag_mask) {
+            original_species = entity->species;
+            if (entity->flags1C & ACTOR_LIFTED) {
                 NODE_HEADER(entity)->sprite->depth_bias = 0;
             }
-            result = set_or_clear_actor_status_slot(entity, STATUS_FROG, 0x20);
-            if ((s16)result >= 0) {
-                saved_species = entity->species;
-                message_handle = get_unused_text_buffer();
-                entity->species = original_id;
-                text_cursor = append_entity_display_text(entity, message_handle);
-                entity->species = saved_species;
-                message = frog_transformation_message;
-                text_cursor = expand_text_control_codes(message, text_cursor);
+            if (set_or_clear_actor_status_slot(entity, STATUS_FROG, 0x20) >= 0) {
+                frog_species = entity->species;
+                message = get_unused_text_buffer();
+                entity->species = original_species;
+                text = append_entity_display_text(entity, message);
+                entity->species = frog_species;
+                text = expand_text_control_codes(frog_transformation_message, text);
             } else {
-                message_handle = get_unused_text_buffer();
-                message = frog_transformation_fallback_message;
-                text_cursor = expand_text_control_codes(message, message_handle);
+                message = get_unused_text_buffer();
+                text = expand_text_control_codes(frog_transformation_fallback_message, message);
             }
-            clear_byte_and_advance(text_cursor);
-            display_text_with_fullwidth_adjustment(message_handle);
+            clear_byte_and_advance(text);
+            display_text_with_fullwidth_adjustment(message);
             create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x613);
         } else {
-            special_case = 1;
+            blocked = 1;
         }
-        result = special_case;
-        if (result == 0) {
+        result = blocked;
+        if (!result) {
             clear_item_slot(action_id);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             return 1;
         }
-        text_cursor = get_unused_text_buffer();
-        message_arg_2 = text_cursor;
-        text_cursor = expand_text_control_codes(frog_transformation_blocked_lead_text, message_arg_2);
-        text_cursor = append_entity_display_text(entity, text_cursor);
-        text_cursor = expand_text_control_codes(frog_transformation_period, text_cursor);
-        clear_byte_and_advance(text_cursor);
-        display_text_with_fullwidth_adjustment(message_arg_2);
-
+        text = get_unused_text_buffer();
+        blocked_message = text;
+        text = expand_text_control_codes(frog_transformation_blocked_lead_text, blocked_message);
+        text = append_entity_display_text(entity, text);
+        text = expand_text_control_codes(frog_transformation_period, text);
+        clear_byte_and_advance(text);
+        display_text_with_fullwidth_adjustment(blocked_message);
         clear_item_slot(action_id);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         return 1;

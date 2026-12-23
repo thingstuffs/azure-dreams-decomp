@@ -11,7 +11,7 @@
 void initialize_mother_event_countdown(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     initialize_object_entries((object), sprite, mother_event_object_entries);
     mother_event_reset_byte = 0;
-    object->handler = &D_800C7E70;
+    object->handler = &restore_heading_when_timer_ends;
     object->timer = 0xA;
     object->heading = 0xC00;
 }

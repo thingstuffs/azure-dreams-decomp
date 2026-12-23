@@ -19,12 +19,12 @@ s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, Spri
         position->velocity_y.v = linked_transform->velocity_y.v;
     }
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return 0;
     }
     position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-    body->action_state_flags &= 0xFFF7;
+    body->action_state_flags &= ~ACTION_NO_GRAVITY;
     actor->flags1C |= ACTOR_REFRESH_GROUND;
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     return 1;

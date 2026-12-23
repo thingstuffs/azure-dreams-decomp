@@ -45,7 +45,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     object = allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
-        object->update_callback = &D_800243D8;
+        object->update_callback = &update_spawn_controller;
         parent_state->countdown = 0x1E;
         random_value = rand();
         parent_state->phase = random_value & 3;
@@ -53,7 +53,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     column = 2;
-    update_callback = &D_80024954;
+    update_callback = &retire_scene_label_after_completion_flag;
     x_first = 0xD0;
     while (column >= 0) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
@@ -74,7 +74,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     column = 2;
-    update_callback = &D_800249A0;
+    update_callback = &refresh_mogura_counter_text;
     x_second = 0xD8;
     while (column >= 0) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
@@ -106,7 +106,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     column = 2;
-    update_callback = &D_80024A30;
+    update_callback = &fade_scene_tile_after_completion_flag;
     x_third = 0xCC;
     while (column >= 0) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);

@@ -6,6 +6,7 @@
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
+#include "dungeon/effect.h"
 
 
    /* ((S_80174B90_6 *)arg0)->unk_08 in create_terrain_scaled_actor_effect */
@@ -30,8 +31,8 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         effect->update_callback = &update_terrain_scaled_actor_effect;
         effect_state->owner_sprite =  source->sprite;
         effect_state->owner_position =  source->position;
-        render_data->scale_x = render_data->scale_y = 0x1000;
-        render_data->color.word = 0x808080;
+        render_data->scale_x = render_data->scale_y = ONE;
+        render_data->color.word = COLOR_NEUTRAL;
         render_data->animation_resource = effect_state->owner_sprite->animation_resource;
         render_data->clut = effect_state->owner_sprite->clut;
         effect->position->x.w.i =
@@ -41,11 +42,11 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         effect->position->z.w.i =
             source->position->z.w.i;
         select_sprite_entry(render_data, 0x46, 0);
-        register_node(effect, D_80175540);
+        register_node(effect, process_linked_states_mode_zero);
         effect_state->owner_facing = facing;
         effect_state->owner_action = action;
         effect_state->owner_action_flags = flags;
         effect_state->owner_node = source;
-        effect_state->base_scale = 0x1000;
+        effect_state->base_scale = ONE;
     }
 }

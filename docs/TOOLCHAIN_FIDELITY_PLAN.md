@@ -19,10 +19,12 @@ must be diagnosed separately when a candidate differs from retail. See
 5. Remove a compatibility pass only after all consumers are accounted for and
    the required gates pass.
 
-The [lost-compiler investigation](evidence/fidelity_lost_compiler_case.md)
-records the accepted historical-compiler model and its limits. Reopen it when
-new relevant evidence exists; an unsupported compiler download or a speculative
-flag search does not settle the source question.
+The compilers are listed with their evidence in
+[FIDELITY.md](FIDELITY.md#compiler-and-assembler-evidence). The main one and 2.7.2
+write the same text as the originals of the SDK 4.1 and 4.0; for 2.6.3 no
+original binary is held. The [case for a lost compiler](evidence/fidelity_lost_compiler_case.md)
+is closed and superseded. An unsupported compiler download or a speculative flag
+search does not settle a source question.
 
 The [small-data production transition](evidence/gp_partition_only/production_transition/README.md)
 supersedes the earlier pending transition plan. Other compiler-model rules and

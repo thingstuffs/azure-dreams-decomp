@@ -14,6 +14,9 @@ typedef struct TownSceneEntry {
     /* 0x08 */ u32 value;
 } TownSceneEntry;
 
+/* Load address of a town scene image and of the decoded dungeon menu. Object scripts are given as offsets from it. */
+#define LOADED_IMAGE_BASE ((u8 *)0x80016000)
+
 /* One word of a scene image's initialized data whose words are either plain values or link-time addresses
  * inside the same image (the image's own tables are not typed yet). */
 typedef union TownStoredWord {

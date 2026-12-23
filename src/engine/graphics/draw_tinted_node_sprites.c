@@ -43,8 +43,6 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
     MATRIX *node_matrix;
     MATRIX *sprite_matrix;
     s32 opcode;
-    u32 addr_mask;
-    u32 size_mask;
     SpritePartTexture *cmd;
     MATRIX *parent_matrix = 0;
     GpuContext *render_ctx;
@@ -52,10 +50,8 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
 
     node_matrix = &work_buf.node_matrix;
     sprite_matrix = &work_buf.sprite_matrix;
-    addr_mask = 0xFFFFFF;
     render_state = &g_game_work;
     render_ctx = g_game_work.draw_buffer;
-    size_mask = 0xFF000000;
     work = &work_buf;
     packet = render_ctx->packetCursor;
     work->ordering_table = render_ctx->orderTag;
@@ -77,9 +73,9 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
             work->translation.vx = node->block->fields.x + (work->parent_vector.unk4 >> 16);
             work->translation.vy = node->block->fields.y + (s16)work->parent_vector.unk8;
             trans_z = node->block->fields.depth + (work->parent_vector.unk8 >> 16);
-            /* BYTES: 2-word packed rotation copy into SVECTOR. */
+            /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
             *(u32 *)&work->rotation.vx = work->parent_vector.unk0;
-            /* BYTES: 2-word packed rotation copy into SVECTOR. */
+            /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
             *(u32 *)&work->rotation.vz = work->parent_vector.unk4;
             work->translation.vz = trans_z;
             RotMatrix(&work->rotation, parent_matrix);
@@ -102,9 +98,9 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 work->block.words[1] = node->block->words[1];
                 work->block.words[2] = node->block->words[2];
                 work->block.words[3] = node->block->words[3];
-                /* BYTES: 2-word packed rotation copy from DisplayPositionWords into SVECTOR. */
+                /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
                 *(u32 *)&work->rotation.vx = node->vector->words.unk0;
-                /* BYTES: 2-word packed rotation copy from DisplayPositionWords into SVECTOR. */
+                /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
                 *(u32 *)&work->rotation.vz = node->vector->words.unk4;
                 RotMatrix(&work->rotation, node_matrix);
                 work->translation.vx = (node->vector->words.unk4 >> 16);
@@ -167,7 +163,6 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                         s32 screen_x0;
                         u8 tex_v;
                         s32 screen_y0;
-                        u32 *ot;
                         if (work->command.u0 + work->command.width >= 0x100) {
                             work->command.width--;
                         }
@@ -202,39 +197,20 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                             work->command.height--;
                         }
                         packet->v2 = packet->v3 = work->command.v0 + work->command.height;
-                        ot = (u32 *)((work->block.fields.mode << 2)
-                                + ((work->parent_depth << 2) + (long)work->ordering_table));
-                        packet->tag = (packet->tag & size_mask) | (*ot & addr_mask);
-                        ot = (u32 *)((work->block.fields.mode << 2)
-                                + ((work->parent_depth << 2) + (long)work->ordering_table));
-                        *ot = (*ot & size_mask) | ((u32)packet & addr_mask);
+                        addPrim(work->ordering_table + work->parent_depth + work->block.fields.mode, packet);
                         cmd++;
                         packet = (POLY_FT4 *)((u32 *)packet + ((GpuLinkTag *)packet)->len + 1);
                     } else {
                         packet_count = 1;
                         cmd = apply_command_colors(&work->parent_tint, &work->block, packet, cmd, &work->command, &packet_count);
-                        packet_count--;
-                        if (packet_count != -1) {
-                            s32 stop_count = -1;
-                            do {
-                                u32 *ot;
-                                s32 remaining;
-
-                                ot = (u32 *)((work->block.fields.mode << 2)
-                                        + ((work->parent_depth << 2) + (long)work->ordering_table));
-                                packet->tag = (packet->tag & size_mask) | (*ot & addr_mask);
-                                ot = (u32 *)((work->block.fields.mode << 2)
-                                        + ((work->parent_depth << 2) + (long)work->ordering_table));
-                                *ot = (*ot & size_mask) | ((u32)packet & addr_mask);
-                                remaining = packet_count;
-                                remaining--;
-                                packet = (POLY_FT4 *)((u32 *)packet + ((GpuLinkTag *)packet)->len + 1);
-                                packet_count = remaining;
-                            } while (packet_count != stop_count);
+                        while (--packet_count != -1) {
+                            addPrim(work->ordering_table + work->parent_depth + work->block.fields.mode, packet);
+                            packet = (POLY_FT4 *)((u32 *)packet + ((GpuLinkTag *)packet)->len + 1);
                         }
                         cmd++;
                     }
-                } while (!(work->command.flags & 0x80));
+                    /* the end mark, read as an unsigned byte: a signed test changes the load */
+                } while (!((u8)work->command.flags & 0x80));
             }
         }
 

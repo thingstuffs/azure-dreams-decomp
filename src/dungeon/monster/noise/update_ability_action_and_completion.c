@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "engine/cd.h"
 #include "engine/graphics.h"
@@ -86,7 +85,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         if (*ability != 0) {
             s32 player_target;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             player_target = use_player;
             if (player_target) {
                 target = primary_actor_record;
@@ -144,13 +143,13 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
         body->action_timer--;
-        if ((s16)body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            body->action_state_flags |= 0x80;
+        if (body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0xF;
         }
-        if ((u32) ((u16)body->action_timer - 9) >= 6U) {
+        if (body->action_timer < 9 || body->action_timer > 14) {
             return;
         }
         effect_count = 0;
@@ -165,7 +164,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             body->action_timer = 0;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

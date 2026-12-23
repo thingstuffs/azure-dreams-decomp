@@ -15,7 +15,7 @@ void format_decimal_field_space_padded(s32 value, s32 width, char *buf)
     do {
         digit_pos = buf + column;
         if (pad_spaces == 0)
-            *digit_pos = (char)((value % 10) + '0');
+            *digit_pos = (value % 10) + '0';
         else
             *digit_pos = ' ';
         if ((value = value / 10) == 0)

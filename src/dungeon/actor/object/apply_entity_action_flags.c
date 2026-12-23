@@ -25,6 +25,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/level/tile.h"
 
 /* Applies an action to the object's flags and tile state, then updates the object. */
 void apply_entity_action_flags(ActorRecord *actor, s32 action) {
@@ -48,7 +49,7 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         actor->flags1C |= ACTOR_CONFUSED;
         break;
     case STATUS_BLIND - 1:
-        actor->flags1C = ((actor->flags1C & ACTOR_PLAYER_AWARE_CLEAR_MASK) | ACTOR_BLIND);
+        actor->flags1C = ((actor->flags1C & ~ACTOR_PLAYER_AWARE) | ACTOR_BLIND);
         break;
     case STATUS_PARALYSIS - 1:
         actor->flags1C |= ACTOR_PARALYZED;
@@ -69,9 +70,9 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
-        clear_mask = 0x3000;
+        clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            clear_mask = 0x300;
+            clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, clear_mask);
         break;
@@ -79,18 +80,18 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
-        enable_clear_mask = 0x3000;
+        enable_clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            enable_clear_mask = 0x300;
+            enable_clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, enable_clear_mask);
         updated_flags = actor->flags1C | ACTOR_PLAYER_SIDE;
         actor->flags1C = updated_flags;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
-        set_mask = 0x3000;
+        set_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (updated_flags & ACTOR_PLAYER_SIDE) {
-            set_mask = 0x300;
+            set_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(tile_x, tile_y, set_mask);
         break;
@@ -98,9 +99,9 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
-        disable_clear_mask = 0x3000;
+        disable_clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            disable_clear_mask = 0x300;
+            disable_clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, disable_clear_mask);
         actor->flags1C &= ~ACTOR_PLAYER_SIDE;
@@ -110,7 +111,7 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         cycle_map_cell_flags(tile_x, tile_y, set_mask);
         break;
     case STATUS_FROG - 1:
-        func_8003E188(0x2E, 0);
+        set_packed_2bit_flag(0x2E, 0);
         if (actor->flags14 & ACTOR_STAND_IN) {
             begin_actor_flagged_action(actor, NODE_HEADER(actor)->position, NODE_HEADER(actor)->sprite,
                 actor);

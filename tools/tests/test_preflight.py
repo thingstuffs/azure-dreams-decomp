@@ -7,6 +7,7 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -75,6 +76,14 @@ class PureTests(unittest.TestCase):
                 'diff --git a/tools/prepublish_scan.py b/tools/prepublish_scan.py\n+PATTERN = "%s"\n'
                 % (first, first, second))
         self.assertEqual(P.added_tokens(diff), [('ledger/x.jsonl', 'batchAC9')])
+
+    def test_added_tokens_over_the_parts_of_one_table(self):
+        part = 'diff --git a/config/g/entries.%s.jsonl b/config/g/entries.%s.jsonl\n'
+        one, other = part % ('001', '001'), part % ('003', '003')
+        row = '{"evidence": "batchAC9: exact"}\n'
+        self.assertEqual(P.added_tokens(one + '-' + row + other + '+' + row), [])
+        self.assertEqual(P.added_tokens(one + '-' + row + other + '+' + row + '+' + row), [('config/g/entries.jsonl', 'batchAC9')])
+        self.assertEqual(P.added_tokens(one + '-' + row + part.replace('entries', 'views') % ('003', '003') + '+' + row), [('config/g/views.jsonl', 'batchAC9')])
 
     def test_home_prefix_never_spelled_verbatim(self):
         # the landing's privacy scrub refuses a changed file holding the home prefix
@@ -228,6 +237,24 @@ class StepTests(unittest.TestCase):
         with self.assertRaises(P.StepSkip):
             pf.step_extra_gates()
 
+    def unit_step(self, files):
+        s = Scratch()
+        passes = 'import unittest\nclass T(unittest.TestCase):\n    def test_x(self):\n        pass\n'
+        s.commit({'tools/tests/test_a.py': passes, 'tools/tests/test_b.py': passes, **files})
+        with patch.object(P, 'LANDING_TESTS', ('tools.tests.test_a', 'tools.tests.test_b')):
+            return s.preflight().step_unit()
+
+    def test_a_changed_test_beside_a_module_of_its_directorys_name_runs(self):
+        good = 'import unittest\nclass T(unittest.TestCase):\n    def test_x(self):\n        self.assertTrue(%s)\n'
+        beside = {'tools/census.py': 'raise ImportError("not this one")\n'}
+        self.assertIn('1 changed-tool', self.unit_step({**beside, 'tools/census/tests/test_census.py': good % 'True'}))
+        with self.assertRaises(P.StepFailure):
+            self.unit_step({**beside, 'tools/census/tests/test_census.py': good % 'False'})
+
+    def test_a_changed_test_that_skips_itself_as_a_whole_is_no_failure(self):
+        self.assertIn('1 changed-tool', self.unit_step(
+            {'tools/tests/test_x.py': 'import unittest\nraise unittest.SkipTest("no disc here")\n'}))
+
     def test_declaration_coverage_is_a_report_only_step_after_the_agreement_gate(self):
         names = [name for name, _ in P.Preflight.STEPS]
         self.assertEqual(names.index('decl-coverage'), names.index('decl-agreement') + 1)
@@ -241,6 +268,14 @@ class StepTests(unittest.TestCase):
                                                               '--root', str(s.root)]))
         self.assertEqual(argv[-2:], ['--covered', str(Path('holds.tsv').resolve())])
         self.assertNotIn('--fail-uncovered', argv)
+
+    def test_headers_that_disagree_stop_the_preflight(self):
+        self.assertIn(('header-declarations', 'gate'), P.Preflight.STEPS)
+        pf = Scratch().preflight()
+        seen = []
+        pf.checked = lambda name, argv, **kw: seen.append((name, argv[:2], kw)) or 'line'
+        self.assertEqual(pf.step_header_declarations(), 'line')
+        self.assertEqual(seen, [('header-declarations', ['tools/lint/decl_agreement.py', '--headers'], {})])
 
     def test_a_failing_row_database_names_its_first_problem_and_the_layout_read(self):
         # a failed check's last line was only "2 problems": the step now names the first and keeps the layout state

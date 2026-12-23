@@ -29,7 +29,7 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
             } else {
                 repeat_ticks = menu->repeat_ticks;
                 if (repeat_ticks >= 9) {
-                    menu->repeat_ticks = (s32) (repeat_ticks - 2);
+                    menu->repeat_ticks = repeat_ticks - 2;
                     held_buttons = input->buttons;
                     if (held_buttons & PAD_RIGHT) {
                         index_delta = 1;
@@ -39,7 +39,7 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
                         menu->transition_frames = 3;
                     }
                 } else {
-                    menu->repeat_ticks = (s32) (repeat_ticks + 1);
+                    menu->repeat_ticks = repeat_ticks + 1;
                 }
             }
         }

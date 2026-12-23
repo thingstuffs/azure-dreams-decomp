@@ -9,6 +9,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/globals.h"
 #include "shared/actor_status_flags.h"
+#include "shared/action_log_codes.h"
 
 
 /* Move toward the target while shrinking, then mark the animation complete. */
@@ -24,8 +25,8 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
     case 0:
         body->action_timer = 0x10;
         actor->flags1C &= ~ACTOR_HOVERING;
-        body->action_state_flags |= 8;
-        if (GAME_STATE->log.head.flags & 2) {
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        if (GAME_STATE->log.head.flags & LOG_RESTORE) {
             body->action_phase = 2;
             break;
         }
@@ -46,8 +47,8 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
             ObjectPosition *target = &view_reference_entity;
 
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            motion->x.w.i = ((u16)(target->x.w.i));
-            motion->y.w.i = ((u16)(target->y.w.i));
+            motion->x.w.i = target->x.w.i;
+            motion->y.w.i = target->y.w.i;
         }
 
         frames_left = body->action_timer;
@@ -62,12 +63,12 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
             }
         }
 
-        scale_value = sprite->scale_x - (u16)actor->action_param;
+        scale_value = sprite->scale_x - actor->action_param;
         sprite->scale_x = scale_value;
         sprite->scale_y = scale_value;
 
         body->action_timer--;
-        if ((s16)body->action_timer < 0) {
+        if (body->action_timer < 0) {
             s32 *velocity = &motion->velocity_z.v;
 
             *velocity = 0;

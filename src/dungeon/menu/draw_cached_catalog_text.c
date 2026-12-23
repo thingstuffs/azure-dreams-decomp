@@ -21,7 +21,7 @@ void draw_cached_catalog_text(u8 *text, s16 start_x, s16 y) {
             cursor += 2;
             glyph = get_cached_catalog_glyph(code_lo | (code_hi << 8));
             if (glyph != 0) {
-                LoadTPage(glyph, 0, 0, x, (s32) y, 0xC, 0x10);
+                LoadTPage(glyph, 0, 0, x, y, 0xC, 0x10);
                 x += 3;
             }
         } while (*cursor != 0);

@@ -33,7 +33,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             part = spawned_effect->header.sprite;
             spawned_effect->body.command = alternating_tick_effect_sprite_command;
             part->source = &spawned_effect->body.command;
-            part->tpage_abr = 0x40;
+            part->tpage_abr = BLEND_SUBTRACT;
             part->scale_x = part->scale_y = 0x32C8;
             part->depth_bias = 0x64;
             part->color.word = 0;
@@ -41,7 +41,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
     }
 
     effect->lifetime--;
-    if ((s16)effect->lifetime <= 0) {
+    if (effect->lifetime <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 remaining_count;
 

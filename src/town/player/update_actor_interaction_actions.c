@@ -21,8 +21,8 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
     TownPlayerRecord *self;
     SpriteFrameState *context;
     s16 target_value;
-    u16 countdown;
-    u16 busy_countdown;
+    s16 countdown;
+    s16 busy_countdown;
     GameWork *state;
 
     context = sprite;
@@ -44,7 +44,7 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
         }
         countdown = self->timer - 1;
         self->timer = countdown;
-        if ((s16) countdown >= 0) {
+        if (countdown >= 0) {
             if (state->buttons & PAD_DIRECTIONS) {
                 initialize_motion_action(self, position, context);
                 return;
@@ -58,7 +58,7 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
     } else {
         busy_countdown = self->timer - 1;
         self->timer = busy_countdown;
-        if ((s16) busy_countdown >= 0) {
+        if (busy_countdown >= 0) {
             return;
         }
     }

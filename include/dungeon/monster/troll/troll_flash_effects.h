@@ -30,7 +30,6 @@ typedef struct ActorActionEffectBody {
 
 
 
-#include "records/Rec_D_80082E80.h"
 
 /* Body of the growing particle update_growing_bouncing_effect moves: it stops at walls, rests on the ground and is
  * removed when its ticks run out or its animation ends. */
@@ -39,7 +38,7 @@ typedef struct GrowingBouncingEffectBody {
     s16 landed; /* set on the first contact with the ground, which also clears ticks_left */
     u8 pad_10[0x8];
     s16 ticks_left;
-    u16 updates;
+    s16 updates;
     u8 pad_1C[0x24];
     s32 velocity_x; /* 16.16, added to the position on every update */
     s32 velocity_y;
@@ -70,7 +69,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
 
 typedef struct GrowingRotatingFlashBody {
     u8 pad_00[0x18];
-    u16 lifetime;
+    s16 lifetime;
     u16 duration;
     u8 pad_1C[8];
     SpritePartTexture source_copy;
@@ -96,7 +95,6 @@ extern SpritePartTexture troll_rotating_flash_sprite_source;
 
 
 extern SpritePartTexture troll_tracked_attachment_sprite_source;
-void D_801720B4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 
@@ -107,6 +105,7 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
 void update_growing_bouncing_effect(GrowingBouncingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *part_state);
-void * create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initial_height);
+ActorRecord *create_actor_entity(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
+#include "dungeon/monster/saber.h"
 #endif

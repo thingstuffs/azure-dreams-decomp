@@ -24,9 +24,7 @@ struct ObjectPosition;
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
@@ -58,19 +56,14 @@ typedef struct PositionedSpriteEffectBody {
 extern s32 Control_CD();
 s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
-void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 s32 resolve_record_orientation_or_fallback();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 #include "dungeon/actor/motion.h"
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 check_movement_clearance_and_height(u32, void *, void *, s16);
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
+s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -79,9 +72,8 @@ struct ObjectNodeHeader;
 #include "engine/cd.h"
 #include "dungeon/effect/particle.h"
 
-s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-s32 func_80042900(ActorRecord *entry, s32 effect_id);
-s32 get_tile_chebyshev_distance(void *, void *);
+s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void unlink_node(ObjectNodeHeader *);
@@ -112,12 +104,12 @@ extern u32 griffon_image_commands[];
 extern s32 griffon_cd_effect_resource_offsets[];
 extern u8 griffon_image_load_done[];
 extern u8 griffon_effect_load_done[];
-void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id);
+void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *object, ActorRecord *actor_data);
 void advance_griffon_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void begin_griffon_step_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
-s32 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 relink_griffon_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_griffon_tile_move(ActorRecord *body, ObjectPosition *context, SpriteFrameState *source, ActorRecord *actor);
@@ -135,7 +127,7 @@ void wait_for_griffon_mp(ActorRecord *body, ObjectPosition *position, SpriteFram
 void update_griffon_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_griffon_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void finish_griffon_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_griffon_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_griffon_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
 void spin_and_grow_sprite(u16 *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -147,7 +139,7 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
 void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void *spawn_griffon_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+void *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
@@ -159,7 +151,6 @@ void update_directional_motion_and_center_variant(ActorRecord *body, ObjectPosit
 void update_directional_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-void D_8014CA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 griffon_slot_a_defeat_direction_frames[];
 void griffon_slot_b_action_callback(ActorRecord *body, ObjectPosition *position,
@@ -171,12 +162,9 @@ extern u8 griffon_slot_a_direction_frames[];
 extern u8 griffon_slot_a_sleep_direction_frames[];
 extern u8 griffon_slot_d_direction_frames[];
 extern u8 griffon_slot_d_sleep_direction_frames[];
-extern u8 griffon_slot_f_action_callback;
 extern u8 griffon_slot_f_direction_frames[];
 extern u8 griffon_slot_f_sleep_direction_frames[];
 
-void D_8015EA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void D_8016AA50(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum GriffonState {

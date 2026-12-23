@@ -48,23 +48,23 @@ void update_sine_motion_effect(
         }
         return;
     case 1:
-        if ((s16)effect->timer >= 0x60) {
+        if (effect->timer >= 0x60) {
             effect->timer = 0;
             effect->state++;
         }
         return;
     case 2:
-        motion->x.v = 0x01A00000 - ((rsin((s16)effect->timer << 4) >> 4) << 16);
-        motion->y.v = ((rcos((s16)effect->timer << 4) >> 4) << 14) + 0x00200000;
-        if ((s16)effect->timer >= 0x40) {
+        motion->x.v = 0x01A00000 - ((rsin(effect->timer << 4) >> 4) << 16);
+        motion->y.v = ((rcos(effect->timer << 4) >> 4) << 14) + 0x00200000;
+        if (effect->timer >= 0x40) {
             effect->timer = 0;
             effect->state++;
         }
         return;
     case 3:
-        motion->x.v = 0x00C00000 - ((rcos((s16)effect->timer << 5) >> 4) << 13);
-        motion->y.v = ((rsin((s16)effect->timer << 5) >> 4) << 12) + 0x00200000;
-        if ((s16)effect->timer >= 0x20) {
+        motion->x.v = 0x00C00000 - ((rcos(effect->timer << 5) >> 4) << 13);
+        motion->y.v = ((rsin(effect->timer << 5) >> 4) << 12) + 0x00200000;
+        if (effect->timer >= 0x20) {
             motion->z.v = 0x00800000;
             effect->wait = (rand() % 64) + 0x20;
             effect->timer = 0;
@@ -72,7 +72,7 @@ void update_sine_motion_effect(
         }
         return;
     case 4:
-        if ((s16)effect->timer >= effect->wait) {
+        if (effect->timer >= effect->wait) {
             s32 next_state = (u16)effect->state + 1;
             effect->timer = 0;
             effect->state = next_state;
@@ -84,33 +84,33 @@ void update_sine_motion_effect(
         }
         return;
     case 5:
-        cos_value = rcos(((s16)effect->timer + 0x100) << 3) >> 4;
+        cos_value = rcos((effect->timer + 0x100) << 3) >> 4;
         accel = (cos_value * 3) << 11;
         displacement = motion->x.v;
-        center_offset = (s32)0xFF280000;
+        center_offset = 0xFF280000;
         displacement += center_offset;
         accel -= displacement;
-        round_bias = (s32)((u32)accel >> 31);
+        round_bias = (u32)accel >> 31;
         accel += round_bias;
         accel >>= 1;
         next_vx = motion->velocity_x.v + accel;
         motion->velocity_x.v = next_vx;
         motion->x.v += next_vx;
 
-        accel_4 = rcos((s16)effect->timer << 3) >> 4;
+        accel_4 = rcos(effect->timer << 3) >> 4;
         accel_4 <<= 10;
         displacement_4 = motion->y.v;
-        center_offset = (s32)0xFFD40000;
+        center_offset = 0xFFD40000;
         displacement_4 += center_offset;
         accel_4 -= displacement_4;
-        round_bias_4 = (s32)((u32)accel_4 >> 31);
+        round_bias_4 = (u32)accel_4 >> 31;
         accel_4 += round_bias_4;
         accel_4 >>= 1;
         next_vy = motion->velocity_y.v + accel_4;
         motion->velocity_y.v = next_vy;
         motion->y.v += next_vy;
 
-        if ((s16)effect->timer >= 0x100) {
+        if (effect->timer >= 0x100) {
             s32 next_state = (u16)effect->state + 1;
             effect->timer = 0;
             effect->state = next_state;
@@ -122,33 +122,33 @@ void update_sine_motion_effect(
         }
         return;
     case 6:
-        cos_value_2 = rcos((s16)effect->timer << 4) >> 4;
+        cos_value_2 = rcos(effect->timer << 4) >> 4;
         accel_3 = (cos_value_2 * 3) << 11;
         displacement_3 = motion->x.v;
-        center_offset_3 = (s32)0xFF280000;
+        center_offset_3 = 0xFF280000;
         displacement_3 += center_offset_3;
         accel_3 -= displacement_3;
-        round_bias = (s32)((u32)accel_3 >> 31);
+        round_bias = (u32)accel_3 >> 31;
         accel_3 += round_bias;
         accel_3 >>= 1;
         next_vx_2 = motion->velocity_x.v + accel_3;
         motion->velocity_x.v = next_vx_2;
         motion->x.v += next_vx_2;
 
-        accel_2 = rcos(((s16)effect->timer + 0x80) << 4) >> 4;
+        accel_2 = rcos((effect->timer + 0x80) << 4) >> 4;
         accel_2 <<= 10;
         displacement_2 = motion->y.v;
-        center_offset = (s32)0xFFD40000;
+        center_offset = 0xFFD40000;
         displacement_2 += center_offset;
         accel_2 -= displacement_2;
-        round_bias_2 = (s32)((u32)accel_2 >> 31);
+        round_bias_2 = (u32)accel_2 >> 31;
         accel_2 += round_bias_2;
         accel_2 >>= 1;
         next_vy_2 = motion->velocity_y.v + accel_2;
         motion->velocity_y.v = next_vy_2;
         motion->y.v += next_vy_2;
 
-        if ((s16)effect->timer >= 0x80) {
+        if (effect->timer >= 0x80) {
             effect->wait = (rand() % 64) + 0x20;
             effect->timer = 0;
             effect->state = 4;
@@ -161,9 +161,9 @@ void update_sine_motion_effect(
         }
         return;
     case 7:
-        motion->x.v += (s32)0xFFF40000;
+        motion->x.v += 0xFFF40000;
         motion->y.v += 0x00020000;
-        if ((s16)effect->timer < 0x40) {
+        if (effect->timer < 0x40) {
             return;
         }
         break;

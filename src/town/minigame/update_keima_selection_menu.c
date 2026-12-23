@@ -1,4 +1,5 @@
 #include "town/minigame/keima.h"
+#include "town/minigame/state.h"
 #include "shared/audio_commands.h"
 #include "common.h"
 
@@ -32,7 +33,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
     s32 scaled_quantity;
     s32 second_factor;
     TownTextSpriteInit *label;
-    s32 first_factor;
+    s16 first_factor;
     s16 *prices;
     GameWork *input;
 
@@ -56,7 +57,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         panel_record.panel.color = 0x606060;
         panel_record.state = 0;
         panel_record.linked = menu;
-        func_8002025C(D_800203D8, &panel_record);
+        func_8002025C(fade_linked_object_color, &panel_record);
 
         panel_record.panel.x = 0xCA;
         panel_record.panel.y = 0x1E;
@@ -67,7 +68,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         panel_record.panel.color = 0xB0B0B0;
         panel_record.state = 0;
         panel_record.linked = menu;
-        func_8002025C(race_selection_second_panel_data, &panel_record);
+        func_8002025C(update_tile_row_position, &panel_record);
 
         text_record.x = 0xCC;
         text_record.y = 0x14;
@@ -78,7 +79,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         text_record.text = race_track_ticket_label;
         text_record.state = 0;
         text_record.owner = menu;
-        func_800201C8(betting_ticket_text, &text_record);
+        func_800201C8(retire_text_when_linked_removed, &text_record);
 
         option_index = 5;
         label = &text_record;
@@ -86,7 +87,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         while (option_index >= 0) {
             text_record.y = option_index * 12 + 0x20;
             text_record.text = options.labels[option_index];
-            func_800201C8(betting_ticket_text, label);
+            func_800201C8(retire_text_when_linked_removed, label);
             option_index--;
         }
         menu->state++;
@@ -110,15 +111,10 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             return;
         }
         if (input->pressed_buttons & PAD_CROSS) {
-            s32 *money = &town_money;
-
-            s16 *quantity_field = &menu->quantity;
-            s16 *selection_field = &menu->selection;
-
             SD_Call(AUDIO_MENU_CONFIRM);
-            *quantity_field = 1;
-            *money -= 100;
-            keima_selection_mask = option_ids.value[*selection_field];
+            menu->quantity = 1;
+            GAME_STATE->town_money -= 100;
+            keima_selection_mask = option_ids.value[menu->selection];
             set_resident_bit(0x592);
             keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
             menu->timer = -1;
@@ -146,13 +142,11 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         }
         if ((input->buttons & PAD_RIGHT) &&
             (menu->quantity < 10) &&
-            ((u32)GAME_STATE->town_money >= 100U)) {
+            (GAME_STATE->town_money >= 100)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             set_resident_bit(0x592);
             set_resident_bit(0x594);
             menu->quantity++;
-            do {
-            } while (0);
             GAME_STATE->town_money -= 100;
             menu->timer = 0x10;
             menu->state--;
@@ -160,15 +154,11 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         }
         if ((input->buttons & PAD_LEFT) &&
             (menu->quantity >= 2)) {
-            s32 *money = &town_money;
-
             SD_Call(AUDIO_CURSOR_MOVE);
             set_resident_bit(0x592);
             set_resident_bit(0x595);
             menu->quantity--;
-            do {
-            } while (0);
-            *money += 100;
+            GAME_STATE->town_money += 100;
             menu->timer = 0x10;
             menu->state--;
             return;
@@ -183,7 +173,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             prices = keima_payout_factors;
             selected_pair += menu->selection;
             first_factor = prices[selected_pair->first];
-            scaled_quantity = menu->quantity * (s16)first_factor;
+            scaled_quantity = menu->quantity * first_factor;
             second_factor = prices[selected_pair->second];
             total_factor = scaled_quantity * second_factor;
             keima_payout_remaining = total_factor * 100;

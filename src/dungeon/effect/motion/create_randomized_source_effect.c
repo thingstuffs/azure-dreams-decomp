@@ -10,6 +10,8 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/motion.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 #include "dungeon/system.h"
 
 /* Moves an animated sprite outward along its saved angle with a fixed vertical step and removes it
@@ -22,8 +24,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    position->x.w.i = position->x.w.i + ((s32) ((rsin(motion->heading)
-        >> 4) * motion->radius) >> 8);
+    position->x.w.i += ((rsin(motion->heading) >> 4) * motion->radius) >> 8;
     y_step_scaled = (rcos(motion->heading) >> 4) * motion->radius;
     position->z.w.i -= 4;
     position->y.w.i = position->y.w.i + (y_step_scaled >> 8);
@@ -56,10 +57,10 @@ void *create_randomized_source_effect(TargetLiftSpellBody *parent)
         render_data->color.c.b = 0;
         render_data->clut = 0x7DCF;
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render_data->tpage_abr |= 0x20;
+        render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, homing_particle_sprite_entries, 0);
-        render_data->scale_x = render_data->scale_y = 0x1000;
+        render_data->scale_x = render_data->scale_y = ONE;
         register_node(object, project_sprite_chain);
         object_block = object->position;
         source_block = parent->target_position;
@@ -93,7 +94,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
     body->parent->child_updates++;
     phase = sprite->angle_z; sprite->angle_z += 0x300;
     old_timer = body->timer;
-    state = (s16)body->phase;
+    state = body->phase;
     state_unsigned = body->phase;
     timer = old_timer + 1;
     body->timer = timer;
@@ -107,7 +108,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
         motion->x.v = x_position + x_velocity;
         motion->y.v += y_velocity;
         motion->z.v += z_velocity;
-        move_timer = (s16)body->timer;
+        move_timer = body->timer;
         move_duration = body->move_frames;
         if (move_timer < move_duration)
             return;
@@ -128,7 +129,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
 
     case 2:
         motion->z.v -= timer << 16;
-        if ((s16)body->timer < 0x18) {
+        if (body->timer < 0x18) {
             return;
         }
         body->timer = 0; body->phase++;
@@ -161,7 +162,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         ObjectPosition *transform;
 
         state = NODE_BODY(object);
-        object->update_callback = &D_80024288;
+        object->update_callback = &advance_scaled_rotating_effect;
         state->parent = parent;
         state->phase = 0;
         state->timer = 0;
@@ -170,15 +171,15 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         state->move_frames = parent->unk_12;
         state->wait_frames = 0x1C - parent->timer;
         render = object->sprite;
-        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+        render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->source = &scaled_rotating_effect_commands;
         render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        render->tpage_abr |= 0x60;
+        render->tpage_abr |= BLEND_ADD_QUARTER;
         angle = rand();
         angle_random = angle;
         angle >>= 0xC;
         if (angle_random < 0) {
-            angle = (s32) (angle_random + 0xFFF) >> 0xC;
+            angle = (angle_random + 0xFFF) >> 0xC;
         }
         angle = angle_random - (angle << 0xC);
         render->angle_z = angle;
@@ -221,8 +222,8 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
     case 0:
         effect->timer = 0;
         effect->spell.phase++;
-        effect->direction = (actor->facing >> 9) & 7;
-        sprite->color.word = 0x808080;
+        effect->direction = FACING_DIRECTION(actor->facing);
+        sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
     case 1:
         actor_node = NODE_HEADER(actor);
@@ -280,12 +281,11 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             effect->spell.phase++;
         } else {
             s16 *delta_scan;
-            u16 tile_x;
+            s16 tile_x;
             s32 tile_y;
             u16 last_tile_x;
             s32 floor_x;
             s32 floor_y;
-            s32 signed_tile_x;
             s32 signed_tile_y;
             s32 x_adjust;
             s32 y_adjust;
@@ -298,23 +298,22 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             last_tile_y = tile_y;
             last_tile_x = tile_x;
             do {
-                signed_tile_x = (s16)tile_x;
                 signed_tile_y = (s16)tile_y;
-                if (check_layer_offset_height(tile_origin(signed_tile_x), tile_origin(signed_tile_y),
+                if (check_layer_offset_height(tile_origin(tile_x), tile_origin(signed_tile_y),
                                    actor->ground_height,
                                    effect->direction << 9) == 0) {
-                    s16 floor = sample_terrain_surface_height(tile_center(signed_tile_x
-                        + dir_step_x[(s16)effect->direction]),
-                        tile_center(signed_tile_y + dir_step_y[(s16)effect->direction]),
-                        actor->ground_height - 0x20);
-                    if ((floor < 513) && ((s16)(floor - actor->ground_height) >= -63)) {
+                    s16 floor = sample_terrain_surface_height(tile_center(tile_x
+                        + dir_step_x[effect->direction]),
+                        tile_center(signed_tile_y + dir_step_y[effect->direction]),
+                        actor->ground_height - HEIGHT_STEP);
+                    if ((floor <= TERRAIN_NO_FLOOR) && ((s16)(floor - actor->ground_height) >= -63)) {
                         u16 next_tile_x;
                         s32 next_tile_y;
 
                         index++;
-                        next_tile_x = tile_x + dir_step_x[(s16)effect->direction];
+                        next_tile_x = tile_x + dir_step_x[effect->direction];
                         tile_x = next_tile_x;
-                        next_tile_y = tile_y + (u16)dir_step_y[(s16)effect->direction];
+                        next_tile_y = tile_y + (u16)dir_step_y[effect->direction];
                         last_tile_y = next_tile_y;
                         tile_y = next_tile_y;
                         last_tile_x = next_tile_x;
@@ -334,13 +333,12 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             y_base = last_tile_y << 16;
             y_base >>= 10;
             floor_y = y_base + 0x20;
-            x_adjust = dir_step_x[(s16)effect->direction];
+            x_adjust = dir_step_x[effect->direction];
             destination->x.w.i = x_base + ((x_adjust + 1) << 5);
-            y_adjust = dir_step_y[(s16)effect->direction];
+            y_adjust = dir_step_y[effect->direction];
             floor_y &= 0xFFE0;
             destination->y.w.i = y_base + ((y_adjust + 1) << 5);
-            final_floor = sample_terrain_surface_height(floor_x, floor_y, -0x400);
-            delta_scan = (s16 *)&scratch + 1;
+            final_floor = sample_terrain_surface_height(floor_x, floor_y, TERRAIN_FROM_TOP);
 
             destination->z.w.i = final_floor;
             scratch.movement_delta.vx = abs(destination->x.w.i - position->x.w.i);
@@ -348,10 +346,9 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             scratch.movement_delta.vz = abs(final_floor - position->z.w.i);
             effect->unk_12 = scratch.movement_delta.vx;
             for (index = 1; index < 3; index++) {
-                if (delta_scan[DELTA_OFFSET] > effect->unk_12) {
-                    effect->unk_12 = delta_scan[DELTA_OFFSET];
+                if ((&scratch.movement_delta.vx)[index] > effect->unk_12) {
+                    effect->unk_12 = (&scratch.movement_delta.vx)[index];
                 }
-                delta_scan++;
             }
             effect->unk_12 >>= 4;
             if (effect->unk_12 == 0) {
@@ -401,7 +398,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
 
     case 6:
         effect->target_position->z.w.i -= effect->timer;
-        effect->target->facing += 0x200;
+        effect->target->facing += ANGLE_STEP;
         if (effect->timer >= 28) {
             effect->target_sprite->angle_z += 0x800;
             effect->spell.phase++;
@@ -412,10 +409,10 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
 
     case 7:
         effect->target_position->z.w.i += effect->timer * 4;
-        effect->target->facing += 0x200;
+        effect->target->facing += ANGLE_STEP;
 
         if (effect->target_position->z.w.i >=
-            (s16)effect->target_ground_height - entity_height_offsets[effect->target->species]) {
+            effect->target_ground_height - entity_height_offsets[effect->target->species]) {
             effect->target_position->z.w.i =
                 effect->target_ground_height - entity_height_offsets[effect->target->species];
             initialize_timed_motion_step(8, 16);
@@ -429,7 +426,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         break;
 
     case 8:
-        effect->target->facing += 0x200;
+        effect->target->facing += ANGLE_STEP;
         if (effect->timer == 2) {
             for (index = 0; index < 8; index++) {
                 create_randomized_source_effect(effect);
@@ -449,7 +446,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->target_position->z.v = effect->saved_z;
         effect->target->facing = effect->saved_facing;
         if (effect->added_property_flag != 0) {
-            effect->target->flags14 &= 0xFFEFFFFF;
+            effect->target->flags14 &= ~ACTOR_MOTION_HELD;
         }
         effect->target_sprite->angle_z -= 0x800;
         apply_attack_power_and_element_effects(actor->target, 24, effect->spell.variant, 4,

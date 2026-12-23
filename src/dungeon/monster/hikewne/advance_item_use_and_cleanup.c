@@ -95,7 +95,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         if (*effect_slot != 0) {
             s32 special_target;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             special_target = is_special;
             if (special_target != 0) {
@@ -137,7 +137,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_timer = 0;
             body->action_phase++;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            if ((u32)(*effect_slot - 0x2E) >= 3) {
+            if (*effect_slot < 0x2E || *effect_slot > 0x30) {
                 return;
             }
             if (effect_special == 1) {
@@ -169,7 +169,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
     /* fallthrough */
     case 2:
         timer_8 = body->action_timer++;
-        if ((s16)timer_8 < 8) {
+        if (timer_8 < 8) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
@@ -182,7 +182,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
             s16 timer;
 
             timer = body->action_timer++;
-            if ((s16)timer < 15) {
+            if (timer < 15) {
                 if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                     return;
                 }
@@ -201,7 +201,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         create_tracking_fade_sprite(body, motion, sprite, actor);
 
         timer_7 = body->action_timer++;
-        if ((s16)timer_7 < 3) {
+        if (timer_7 < 3) {
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
@@ -214,7 +214,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->flags |= SPRITE_ANIM_PAUSED;
 
         timer_6 = body->action_timer++;
-        if ((s16)timer_6 < 10) {
+        if (timer_6 < 10) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
@@ -226,7 +226,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
 
     case 6:
         body->action_timer = 0;
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_phase++;
         return;
 
@@ -274,7 +274,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
     /* fallthrough */
     case 17:
         timer_5 = body->action_timer++;
-        if ((s16)timer_5 < 8 &&
+        if (timer_5 < 8 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
@@ -286,7 +286,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
             s16 timer;
 
             timer = body->action_timer++;
-            if ((s16)timer < 15 &&
+            if (timer < 15 &&
                 !(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
@@ -304,7 +304,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         create_tracking_fade_sprite(body, motion, sprite, actor);
 
         timer_4 = body->action_timer++;
-        if ((s16)timer_4 < 2 &&
+        if (timer_4 < 2 &&
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -319,14 +319,14 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         }
 
         timer_3 = body->action_timer++;
-        if ((s16)timer_3 < 10 &&
+        if (timer_3 < 10 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         body->action_timer = 0;
         body->action_phase++;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         return;
 
     case 21:
@@ -345,7 +345,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
 
     case 22:
         timer_2 = body->action_timer++;
-        if ((s16)timer_2 < 5) {
+        if (timer_2 < 5) {
             return;
         }
         body->action_timer = 0; body->action_phase++;

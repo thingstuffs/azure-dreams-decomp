@@ -19,6 +19,8 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 #include "slus.h"
+#include "dungeon/actor/ability_eligibility.h"
+#include "dungeon/effect/motion/target.h"
 
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
@@ -31,6 +33,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     ObjectNodeHeader *particle;
     SpriteFrameState *render_data;
     DirectionalTrailBody *particle_data;
+    DirectionalActorEffectBody *spark;
     s32 count;
     s32 state;
     s32 tile_x;
@@ -41,7 +44,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     s32 delta_y;
     s32 frames;
     s32 velocity_y;
-    void (*spawn_callback)() = D_800249DC;
+    void (*spawn_callback)() = move_effect_toward_target;
     SpriteSourceEntry *template_data = fading_sprite_entries;
 
     actor = effect->spell.caster;
@@ -81,13 +84,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 register_node(particle, project_sprite_chain);
                 render_data = particle->sprite;
                 particle->update_callback = spawn_callback;
-                particle->position->x.w.i = ((u16)motion->x.w.i +
-                                                 (rand() & 0x1ff) - 256);
-                particle->position->y.w.i = ((u16)motion->y.w.i +
-                                                 (rand() & 0x1ff) - 256);
+                particle->position->x.w.i = motion->x.w.i +
+                                                 (rand() & 0x1ff) - 256;
+                particle->position->y.w.i = motion->y.w.i +
+                                                 (rand() & 0x1ff) - 256;
                 particle_data = NODE_BODY(particle);
-                particle->position->z.w.i = ((u16)motion->z.w.i +
-                                                  (rand() & 0xf) - 8);
+                particle->position->z.w.i = motion->z.w.i +
+                                                  (rand() & 0xf) - 8;
                 particle_data->motion.target_x = motion->x.v;
                 particle_data->motion.target_y = motion->y.v;
                 particle_data->motion.target_z = motion->z.v;
@@ -96,8 +99,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 particle_data->motion.vel_z = motion->velocity_z.v;
                 particle_data->motion.ticks_left = effect->ticks_left;
 
-                render_data->scale_x = render_data->scale_y = 4096;
-                render_data->tpage_abr = 32;
+                render_data->scale_x = render_data->scale_y = ONE;
+                render_data->tpage_abr = BLEND_ADD;
                 flags = render_data->flags;
                 render_data->color.word = 0x101010;
                 render_data->frame_entry = template_data;
@@ -128,7 +131,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 offset.vz = (actor_data->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
             target = scan_actor_along_heading(actor, actor_data->tile_x, actor_data->tile_y, actor->facing,
-                                   (s16)get_spell_range(36));
+                                   get_spell_range(36));
             actor->target = target;
             if (target == 0) {
                 actor->target_tile_x = actor_data->tile_x;
@@ -144,9 +147,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 actor->target_tile_x = render_data->tile_x;
                 actor->target_tile_y = render_data->tile_y;
             }
-            motion->x.v = actor_header->position->x.v + ((s32)offset.vx << 16);
-            motion->y.v = actor_header->position->y.v + ((s32)offset.vy << 16);
-            motion->z.v = actor_header->position->z.v + ((s32)offset.vz << 16);
+            motion->x.v = actor_header->position->x.v + (offset.vx << 16);
+            motion->y.v = actor_header->position->y.v + (offset.vy << 16);
+            motion->z.v = actor_header->position->z.v + (offset.vz << 16);
             register_node(NODE_HEADER(effect), project_linked_vertical_point_quads);
             delta_x = actor->target_tile_x;
             delta_y = actor_data->tile_x;
@@ -200,10 +203,10 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             motion->z.v += motion->velocity_z.v;
         }
         effect->frame++;
-        if ((s16)effect->frame >= 8) {
+        if (effect->frame >= 8) {
             effect->frame = 4;
         }
-        if (effect->ticks_left <= 0 && (s16)effect->frame == 7) {
+        if (effect->ticks_left <= 0 && effect->frame == 7) {
             effect->ticks_left = 8;
             effect->spell.phase++;
             return;
@@ -225,12 +228,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     particle->update_callback = directional_particle_callback;
                     coordinate = actor->target_tile_x;
                     particle_data = NODE_BODY(particle);
-                    ((DirectionalActorEffectBody *)particle_data)->x = coordinate << 6;
+                        spark = (DirectionalActorEffectBody *)particle_data;
+                    spark->x = coordinate << 6;
                     coordinate = actor->target_tile_y;
-                    ((DirectionalActorEffectBody *)particle_data)->y = coordinate << 6;
-                    ((DirectionalActorEffectBody *)particle_data)->z = motion->z.w.i;
-                    ((DirectionalActorEffectBody *)particle_data)->owner = effect;
-                    ((DirectionalActorEffectBody *)particle_data)->state = 0;
+                    spark->y = coordinate << 6;
+                    spark->z = motion->z.w.i;
+                    spark->owner = effect;
+                    spark->state = 0;
                 }
             }
         }

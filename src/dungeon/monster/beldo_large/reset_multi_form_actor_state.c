@@ -11,6 +11,7 @@ struct ObjectNodeHeader;
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/level.h"
 #include "shared/actor_action_flags.h"
+#include "shared/action_log_codes.h"
 
 
 /* Reset state flags, relink the two attached objects, and submit the global buffer. */
@@ -22,7 +23,7 @@ void reset_multi_form_actor_state(s32 reset_arg_a, s32 reset_arg_b, s32 reset_ar
     object_index = 0;
     body = NODE_BODY(beldo_actor_nodes);
     body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    GAME_STATE->log.head.flags &= 0xFFF6;
+    GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     body->tail.scratch.beldo_large.script_active = 0;
     do {

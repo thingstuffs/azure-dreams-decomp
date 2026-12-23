@@ -47,8 +47,6 @@ extern s32 effect_init_height_offset[];
 #include "sdk/abs.h"
 #include "town/map/position.h"
 
-extern u8 D_800D0000[];
-extern void D_800A5DF8(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/resource.h"
 #include "slus.h"
 

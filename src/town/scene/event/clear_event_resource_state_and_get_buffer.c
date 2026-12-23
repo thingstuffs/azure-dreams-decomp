@@ -2,11 +2,11 @@
 #include "m2c_compat.h"
 #include "town/scene/event.h"
 
-extern s32 D_8001E958;
-extern M2C_UNK D_80021CC0;
+extern s32 home_selected_event_in_ending;
+extern u8 home_selected_event_response[];
 
-/* Clear D_8001E958 and return the address of D_80021CC0. */
-s32 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry) {
-    D_8001E958 = 0;
-    return &D_80021CC0;
+/* Clear home_selected_event_in_ending and return the address of home_selected_event_response. */
+u8 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry) {
+    home_selected_event_in_ending = 0;
+    return home_selected_event_response;
 }

@@ -29,7 +29,8 @@
         "0x80172048": "0x80166048",
         "0x80175e2c": "0x80169e2c",
         "0x80175e34": "0x80169e34",
-        "0x80175e5c": "0x80169e5c"
+        "0x80175e5c": "0x80169e5c",
+        "0x80171320": "0x801660B4"
       },
       "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in work/native_lane/r121_heur/evidence/placements.json"
     }

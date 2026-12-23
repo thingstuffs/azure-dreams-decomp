@@ -88,7 +88,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             }
         }
         if (*action_slot != 0) {
-            s32 action_flags = body->action_state_flags & 0xFF7F;
+            s32 action_flags = body->action_state_flags & ~ACTION_SPELL_RELEASED;
             body->action_state_flags = action_flags;
             mode_copy = target_mode;
             if (mode_copy != 0) {
@@ -156,7 +156,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_phase++;
         return;
 
@@ -177,7 +177,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             direction_table = beldo_large_frame_set_2;
             if (current_table != direction_table) {
                 sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[(unsigned long)VIEW_DIRECTION(actor->facing)], 0);
+                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         case BELDO_FORM_UNUSED:
@@ -185,7 +185,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             direction_table = beldo_large_frame_set_5;
             if (current_table != direction_table) {
                 sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[(unsigned long)VIEW_DIRECTION(actor->facing)], 0);
+                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         case BELDO_FORM_SECOND:
@@ -193,7 +193,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             direction_table = beldo_large_frame_set_1;
             if (current_table != direction_table) {
                 sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[(unsigned long)VIEW_DIRECTION(actor->facing)], 0);
+                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         case BELDO_FORM_THIRD:
@@ -201,7 +201,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             direction_table = beldo_large_frame_set_3;
             if (current_table != direction_table) {
                 sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[(unsigned long)VIEW_DIRECTION(actor->facing)], 0);
+                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         default:

@@ -20,8 +20,6 @@
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 
-#include "records/Rec_func_8008ACDC_arg0.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect.h"
 #include "dungeon/menu.h"
 #include "dungeon/player/item.h"
@@ -34,19 +32,8 @@
 #include "engine/util.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    s32 words[35];
-} CreatureSave;
 
 
-typedef struct S_func_800B1364_7 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-} S_func_800B1364_7;
 #include "engine/graphics.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -64,6 +51,9 @@ typedef struct S_func_800B1364_7 {
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 
 
 extern s32 D_800814A0;
@@ -112,29 +102,30 @@ void advance_item_interaction_and_save_creature(
     ActorRecord *linked_creature;
     u32 *level_thresholds;
     u32 *level_table;
-    void *save_data;
+    FamiliarRecord *save_data;
     ActorRecord *hidden_creature;
     ActorRecord *release_value;
-    S_func_800B1364_7 *global_state = (S_func_800B1364_7 *)((s32 *)&g_game_work.draw_buffer);
+    GameWork *work = &g_game_work;
     PlayerActionHandler dispatch_callback;
     s32 cancel_test;
     PlayerActionHandler input_callback;
 
-    switch ((u32)(action->actor.action_phase)) {
+    switch (action->actor.action_phase) {
     case 0:
         view_base = &g_game_work;
-        if ((((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
+        if ((((view_base->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
             sprite->frameTable = item_interaction_start_direction_frames;
-            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->facing
+            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[((view_base->view.camera_rotation.parts.viewAngle + actor->facing
                 + 0x100) >> 9) & 7], 0, 1);
-            action->actor.action_timer = 0x12; action->actor.action_phase++;
+            action->actor.action_timer = 0x12;
+            action->actor.action_phase++;
             return;
         }
-        actor->facing += 0x200;
+        actor->facing += ANGLE_STEP;
         return;
     case 1:
         action->actor.action_timer--;
-        if ((s16)action->actor.action_timer == 0) {
+        if (action->actor.action_timer == 0) {
             play_sound_if_enabled(0x701);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -143,7 +134,7 @@ void advance_item_interaction_and_save_creature(
         sprite->frameTable = item_interaction_followup_direction_frames;
         set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         action->actor.action_phase++;
-        if (!(GAME_STATE->log.head.flags & 1)) {
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             build_floating_number_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
             build_floating_number_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
         }
@@ -159,24 +150,24 @@ void advance_item_interaction_and_save_creature(
         sprite_flags = sprite->flags;
         if (!(sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             DungeonGlobalStatus *control_state = &g_dungeon_status;
-            control_state->flags |= 4;
+            control_state->flags |= TURN_INPUT_HELD;
         } else {
             sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED);
         }
-        if (g_dungeon_status.flags & 4) {
+        if (g_dungeon_status.flags & TURN_INPUT_HELD) {
             return;
         }
         use_item = 0;
-        if (GAME_STATE->log.head.flags & 1) {
+        if (GAME_STATE->log.head.flags & LOG_PLAYBACK) {
             input_command = advance_monster_timed_sequence();
             if (input_command == NULL) {
                 build_floating_number_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
                 build_floating_number_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
                 return;
             }
-            command = input_command->action & 0xF8;
+            command = input_command->action & LOG_ACTION_CODE_MASK;
             active_actor_command_code = command;
-            if (command != 0x60) {
+            if (command != LOG_ACTION_HATCH_TURN) {
                 read_monster_script_entry();
                 sprite->frameTable = familiar_save_alt_frames;
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->facing)],
@@ -187,12 +178,12 @@ void advance_item_interaction_and_save_creature(
                 return;
             }
             use_item = 1;
-        } else if (global_state->unk_08 & 0x40) {
+        } else if (work->buttons & 0x40) {
             use_item = 1;
         }
         use_item_test = use_item;
         if (use_item_test != 0) {
-            append_packed_action_record(actor, 0x60, 0, 0);
+            append_packed_action_record(actor, LOG_ACTION_HATCH_TURN, 0, 0);
             play_sound_if_enabled(0x500);
             sprite->flags = sprite->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
             action->actor.action_phase = 3;
@@ -209,22 +200,22 @@ void advance_item_interaction_and_save_creature(
                 action->actor.action_phase = 5;
                 actor->action_param = find_table_value_index(action->held_item);
             }
-            create_actor_value_popup(0xA4, actor, (s16) (0x64 - action->held_item->amount), 0);
+            create_actor_value_popup(0xA4, actor, 0x64 - action->held_item->amount, 0);
             return;
         }
-        cancel_test = GAME_STATE->log.head.flags & 1;
+        cancel_test = GAME_STATE->log.head.flags & LOG_PLAYBACK;
         if (cancel_test) {
             return;
         }
-        cancel_test = global_state->unk_10 & 0x20;
+        cancel_test = work->pressed_buttons & 0x20;
         if (cancel_test == 0) {
             return;
         }
-        append_packed_action_record(actor, 0xA8, 0, 0);
+        append_packed_action_record(actor, LOG_ACTION_HATCH_STOP, 0, 0);
         sprite->frameTable = familiar_save_alt_frames;
         set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        play_sound_if_enabled(0x515);
+        play_sound_if_enabled(AUDIO_CANCEL);
         action->actor.action_callback.handler = NULL;
         action->actor.action_phase = 4;
         return;
@@ -232,11 +223,10 @@ void advance_item_interaction_and_save_creature(
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        global_state = (S_func_800B1364_7 *)&g_dungeon_status.turn_scale;
-        if (!(global_state->unk_02 & 2)) {
+        if (!(g_dungeon_status.flags & TURN_COUNT_DUE)) {
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
-            global_state->unk_02 |= 0x812;
+            g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         }
         action->actor.action_phase = 2;
         return;
@@ -246,7 +236,7 @@ void advance_item_interaction_and_save_creature(
         }
         clear_item_slot(&held_item_record);
         input_callback = handle_player_input;
-        event_flags = dungeon_floor_flags & 0xFFDFFFFF;
+        event_flags = dungeon_floor_flags & ~FLOOR_MENU_BLOCKED;
         action->actor.action_callback.player_handler = input_callback;
         dungeon_floor_flags = event_flags;
         return;
@@ -277,22 +267,22 @@ void advance_item_interaction_and_save_creature(
         entity_spawn_variant_code = 1;
         creature_variant = find_or_retain_sprite_resource_slot(spawn_item->subtype, 2);
         creature = load_monster_code_module(action->saved_summoning_item->subtype, creature_variant, 1)(2, sprite->tile_x, sprite->tile_y,
-            (s16) (actor->ground_height - 0x20));
+            actor->ground_height - 0x20);
         if (creature == NULL) {
             return;
         }
         set_packed_2bit_flag(creature->species, 0);
         unmark_selected_item(action->saved_summoning_item);
         creature_sprite = NODE_HEADER(creature)->sprite;
-        update_map_cell_flags_with_item_limit(creature_sprite->tile_x, creature_sprite->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(creature_sprite->tile_x, creature_sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset, 0) == 0) {
             spawn_offset.vx = spawn_offset.vy = 0;
             spawn_offset.vz = 0 - (*entity_height_offsets);
         }
         creature_pos = NODE_HEADER(creature)->position;
-        creature_pos->x.w.i = (u16) position->x.w.i + (u16) spawn_offset.vx;
-        creature_pos->y.w.i = (u16) position->y.w.i + (u16) spawn_offset.vy;
-        spawn_height = (u16) position->z.w.i + (u16) spawn_offset.vz;
+        creature_pos->x.w.i = position->x.w.i + spawn_offset.vx;
+        creature_pos->y.w.i = position->y.w.i + spawn_offset.vy;
+        spawn_height = position->z.w.i + spawn_offset.vz;
         creature_pos->z.w.i = spawn_height;
         creature->ground_height = spawn_height;
         actor->target = creature;
@@ -303,7 +293,7 @@ void advance_item_interaction_and_save_creature(
         creature->flags1C |= ACTOR_LIFTED;
         creature->flags14 |= ACTOR_MOTION_HELD | ACTOR_PARTY_MEMBER;
         linked_creature = actor->target;
-        linked_creature->action_state_flags |= 0xC;
+        linked_creature->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
         strcpy(creature->name, get_mode_table_entry(creature->species));
         experience = level_experience_table[dungeon_actor_ring_anchor->level];
         level_thresholds = level_experience_table + 1;
@@ -317,7 +307,7 @@ void advance_item_interaction_and_save_creature(
         creature->hp = creature->max_hp;
         creature->current_attack = creature->base_attack;
         creature->current_defense = creature->base_defense;
-        if (!(GAME_STATE->log.head.flags & 1)) {
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             DungeonGlobalStatus *summon_control;
             dungeon_event_pending_flag = 1;
             summon_control = &g_dungeon_status;
@@ -327,14 +317,14 @@ void advance_item_interaction_and_save_creature(
         message_end = expand_text_control_codes(creature_summon_suffix_text, append_entity_display_text(creature, expand_text_control_codes(creature_summon_infix_text,
             expand_text_control_codes(monster_species_table[0][creature->species].text_04,
             write_text_byte_and_advance(8, message_start)))));
-        if (!(GAME_STATE->log.head.flags & 1)) {
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             message_end = copy_four_text_bytes(familiar_defeat_text, write_text_byte_and_advance(0x4C, write_text_byte_and_advance(0x11, message_end)));
         }
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);
         action->actor.action_timer = 0x20;
         action->actor.action_phase++;
-        if (!(GAME_STATE->log.head.flags & 1)) {
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             summon_state = &g_dungeon_status;
             if ((s16) summon_state->activity_counts.parts.pending_action_count < 2) {
                 return;
@@ -353,9 +343,9 @@ void advance_item_interaction_and_save_creature(
             return;
         }
         action->actor.action_timer--;
-        if ((s16)action->actor.action_timer > 0) {
+        if (action->actor.action_timer > 0) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                if (global_state->unk_10 == 0) {
+                if (work->pressed_buttons == 0) {
                     return;
                 }
             }
@@ -377,12 +367,12 @@ void advance_item_interaction_and_save_creature(
         save_slot = find_free_familiar_record_slot();
         item_entry = GAME_STATE->item_list[actor->action_param];
         item_entry->kind = ITEM_KIND_FAMILIAR;
-        species = (u8) action->saved_summoning_item->subtype;
+        species = action->saved_summoning_item->subtype;
         item_entry->flags = save_slot;
         item_entry->amount = 0;
         item_entry->subtype = species;
         familiar_record_slots[save_slot] = save_data = &familiar_record_storage[save_slot];
-        *(CreatureSave *)save_data = *(CreatureSave *)actor->target;
+        *save_data = *(FamiliarRecord *)actor->target;
         stored_creature = actor->target;
         stored_creature->flags1C |= ACTOR_LEAVE_PENDING;
         hidden_creature = actor->target;
@@ -399,7 +389,7 @@ void advance_item_interaction_and_save_creature(
         unlink_entity_node(finished_creature);
         item_entry = GAME_STATE->item_list[actor->action_param];
         saved_creature = familiar_record_slots[item_entry->flags & 0x1F];
-        saved_creature->flags14 &= ~0x4000;
+        saved_creature->flags14 &= ~ACTOR_PARTY_MEMBER;
         release_value = actor->target;
         NODE_HEADER(release_value)->flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;

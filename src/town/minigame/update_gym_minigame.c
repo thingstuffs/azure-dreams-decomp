@@ -34,7 +34,7 @@ void update_gym_minigame(GymState *state_obj) {
     s32 count;
     TownPlayerRecord *main_state = &scene_object_payload_alias;
     s32 state;
-    u16 timer;
+    s16 timer;
     ObjectNodeHeader *obj;
     GymSpriteObject *sprite;
     GymScoreObject *score;
@@ -187,11 +187,11 @@ loop_0:
                     obj->update_callback = gym_score_update_address;
                     register_node(obj, project_sprite_chain);
                     image = obj->sprite;
-                    image->scale_x = image->scale_y = 0x1000;
+                    image->scale_x = image->scale_y = ONE;
                     image->source = &gym_sprite_source;
                     image->frame_index = 0;
                     image->frame_ticks = 0;
-                    image->color.word = 0x808080;
+                    image->color.word = COLOR_NEUTRAL;
                     position = obj->position;
                     position->x.v = 0x03800000;
                     position->y.v = 0x03C00000;
@@ -200,7 +200,7 @@ loop_0:
                     score->state = 0x20;
                     score->timer = 4;
                 }
-                apply_global_scene_value(counted_action_handler_table);
+                apply_global_scene_value(pick_up_direction_frames);
                 state_obj->state++;
             }
         }
@@ -209,7 +209,7 @@ loop_0:
 
     case 4:
         if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
-            apply_global_scene_value(movement_action_handler_table);
+            apply_global_scene_value(movement_interaction_direction_frames);
             state_obj->state++;
         }
         break;
@@ -221,7 +221,7 @@ loop_0:
         angle = (main_state->facing + 0xE00) & 0xFFF;
         main_state->facing = angle;
         if (angle == 0xC00) {
-            apply_global_scene_value(countdown_action_handler_table);
+            apply_global_scene_value(throw_direction_frames);
             state_obj->state++;
         }
     }
@@ -230,7 +230,7 @@ loop_0:
     case 6:
         if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
             state_obj->timer = 1;
-            apply_global_scene_value(counted_action_handler_table);
+            apply_global_scene_value(pick_up_direction_frames);
             main_state->sub_callback = update_gym_lane_selection;
             state_obj->state = 0x20;
         }
@@ -242,7 +242,7 @@ loop_0:
         if (count <= 0) {
             count = 1;
         }
-        if (((s16)timer % count) == 0) {
+        if ((timer % count) == 0) {
             obj = allocate_flagged_object_node(0x136);
 
             if (obj != NULL) {
@@ -252,11 +252,11 @@ loop_0:
                 obj->update_callback = gym_score_update_address;
                 register_node(obj, project_sprite_chain);
                 image = obj->sprite;
-                image->scale_x = image->scale_y = 0x1000;
+                image->scale_x = image->scale_y = ONE;
                 image->source = &gym_sprite_source;
                 image->frame_index = 0;
                 image->frame_ticks = 0;
-                image->color.word = 0x808080;
+                image->color.word = COLOR_NEUTRAL;
                 random = rand();
                 score->target = random % 3;
                 score->timer = (rand() & 0x1F) + 0x20;
@@ -275,7 +275,7 @@ loop_0:
         }
         if (state_obj->flags & 1) {
             main_state->sub_callback = gym_object_state_address;
-            apply_global_scene_value(countdown_action_handler_table);
+            apply_global_scene_value(throw_direction_frames);
             gym_lane_delay = 0;
             gym_lane = 1;
             view_reference_entity.velocity_x.v = 0;
@@ -301,11 +301,11 @@ loop_0:
                 obj->update_callback = gym_score_update_address;
                 register_node(obj, project_sprite_chain);
                 image = obj->sprite;
-                image->scale_x = image->scale_y = 0x1000;
+                image->scale_x = image->scale_y = ONE;
                 image->source = &gym_sprite_source;
                 image->frame_index = 0;
                 image->frame_ticks = 0;
-                image->color.word = 0x808080;
+                image->color.word = COLOR_NEUTRAL;
                 score->target = 1;
                 score->timer = 0x20;
                 position = obj->position;
@@ -346,7 +346,7 @@ loop_0:
 
                 sprite = NODE_BODY(obj);
 
-                obj->update_callback = D_80024070;
+                obj->update_callback = retire_node_when_value_clears;
                 register_node(obj, text_sprite_builder_address);
                 /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null tile pointer
                  * here; the low 64 KB is mapped on the console, so the load does not fault. */
@@ -379,7 +379,7 @@ loop_0:
         break;
 
     case 0x23:
-        if ((s16)timer <= 0) {
+        if (timer <= 0) {
             SD_Call(0xB1);
             state_obj->timer = 0x3C;
             state_obj->state = 0xFF;
@@ -387,7 +387,7 @@ loop_0:
         break;
 
     case 0xFF:
-        if ((s16)timer <= 0) {
+        if (timer <= 0) {
             SD_Call(0x200);
             initialize_scene_action_record(main_state, &view_reference_entity, &reference_tile_object);
             state_obj->state = 0;

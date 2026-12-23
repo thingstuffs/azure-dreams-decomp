@@ -7,7 +7,7 @@
  * advance_entity_countdown. */
 void advance_counter_and_start_entity_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         initialize_object_entries(object, sprite, entity_countdown_entries);
         object->handler = advance_entity_countdown;
         object->timer = 6;

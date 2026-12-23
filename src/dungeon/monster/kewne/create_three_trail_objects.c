@@ -49,7 +49,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
             object_data->z_history[0] = object_data->z_history[1] = object_data->z_history[2] =
                 third_component;
             scale_state = object->sprite;
-            scale_state->scale_x = scale_state->scale_y = 0x1000;
+            scale_state->scale_x = scale_state->scale_y = ONE;
             register_node(object, project_sprite_chain);
             if (object_index == 0) {
                 texture_entry = parent->sprite->source;
@@ -65,7 +65,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
                 palette_rect[3] = 1;
                 palette_rect[2] = 0x10;
                 palette_rect[0] = 0;
-                palette_rect[1] = (s16) ((u32) (((clut_id & 0xFFC0) - 0x40) & 0xFFFF) >> 6);
+                palette_rect[1] = (u32) (((clut_id & 0xFFC0) - 0x40) & 0xFFFF) >> 6;
                 do {
                     LoadImage(palette_rect, kewne_palette_colors);
                     next_palette_x = palette_rect[0] + 0x10;
@@ -74,7 +74,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
             }
             render_state = object->sprite;
             render_state->clut -= 0x40;
-            object->sprite->tpage_abr = 0x20;
+            object->sprite->tpage_abr = BLEND_ADD;
         }
         object_index += 1;
     }

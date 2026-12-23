@@ -10,7 +10,7 @@
  * glyph entry it is filling (a textured part command). */
 SpritePartTexture *decode_glyph_fields(SpritePartTexture *glyph, s32 code)
 {
-    u8 code_index = (u8)code;
+    u8 code_index = code;
     u8 *flags_entry = glyph_code_flags + code_index;
     u8 flags = *flags_entry;
     s32 field_value;
@@ -30,6 +30,7 @@ SpritePartTexture *decode_glyph_fields(SpritePartTexture *glyph, s32 code)
         glyph->width = 8;
         glyph->height = 8;
     } else if (flags & 0x80) {
+        /* BYTES: the four texture bytes are stored as one word; separate members give four stores. */
         *(s32 *)&glyph->u0 = glyph_code_values[code_index];
     }
 

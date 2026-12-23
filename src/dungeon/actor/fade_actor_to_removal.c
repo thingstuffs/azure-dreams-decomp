@@ -16,6 +16,7 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Fade the entity to dark gray, then remove it and update its tile flags. */
 s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual, ActorRecord *entity) {
@@ -34,12 +35,12 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return 0;
         }
-        visual->tpage_abr = 0x20;
+        visual->tpage_abr = BLEND_ADD;
         visual->clut -= 0x80;
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(0x805);
-        visual->color.word = 0x808080;
+        visual->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
@@ -50,25 +51,25 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
     }
     red = visual->color.c.r;
     fade_frames = body->action_timer;
-    visual->color.c.r = red + ((s32) (0x20 - red) / fade_frames);
+    visual->color.c.r = red + ((0x20 - red) / fade_frames);
     green = visual->color.c.g;
     blue = visual->color.c.b;
     fade_frames = body->action_timer;
-    visual->color.c.g = green + ((s32) (0x20 - green) / fade_frames);
-    visual->color.c.b = blue + ((s32) (0x20 - blue) / body->action_timer);
+    visual->color.c.g = green + ((0x20 - green) / fade_frames);
+    visual->color.c.b = blue + ((0x20 - blue) / body->action_timer);
     body->action_timer--;
-    if (!(((s16)body->action_timer > 0) && ((visual->flags & SPRITE_OFFSCREEN) == 0))) {
-        entity_ref = ((s32)g_dungeon_status.pending_display_owner);
+    if (!((body->action_timer > 0) && ((visual->flags & SPRITE_OFFSCREEN) == 0))) {
+        entity_ref = (s32)g_dungeon_status.pending_display_owner;
         if (entity_ref == NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = (s32) (entity_ref & 0x7FFFFFFF);
+            g_dungeon_status.pending_display_owner = entity_ref & ~DISPLAY_OWNER_BUSY;
         }
         detach_record_and_update_slot_state(entity);
         if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
             tile_x = visual->tile_x;
             tile_y = visual->tile_y;
-            tile_flags = 0x3000;
+            tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
             if (entity->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_flags = 0x300;
+                tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
         }

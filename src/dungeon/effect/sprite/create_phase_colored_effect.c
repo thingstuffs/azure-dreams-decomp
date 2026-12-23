@@ -16,7 +16,7 @@
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an effect node with phase-based color, random rotation, and offset coordinates. */
-void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param)
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 effect_param)
 {
     s32 color_level;
     s32 phase_half;
@@ -32,7 +32,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
 
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
-        node->update_callback = D_80024BB0;
+        node->update_callback = update_orbital_motion_effect;
         base = NODE_BODY(node);
         base->owner = owner->owner;
         base->elapsed_ticks = 0;
@@ -54,7 +54,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         part->color.c.b = phase_bit * 0x80;
         part->clut = 0x7DCF;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part->tpage_abr |= 0x20;
+        part->tpage_abr |= BLEND_ADD;
         part->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(part, shared_sprite_entries, 0);
 
@@ -68,7 +68,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         coords->velocity_x.v = coords->x.v;
         coords->velocity_y.v = coords->y.v;
         coords->velocity_z.v = coords->z.v;
-        end_z = coords->velocity_z.v + ((u32)base->orbit_scale << 16);
+        end_z = coords->velocity_z.v + (base->orbit_scale << 16);
         coords->velocity_z.v = end_z;
         return node;
     }

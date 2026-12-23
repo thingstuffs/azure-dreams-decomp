@@ -1,6 +1,5 @@
 #ifndef SLUS_OWNED_80035484_H
 #define SLUS_OWNED_80035484_H
-struct S_800355EC_0;
 struct ScriptController;
 
 #include "common.h"

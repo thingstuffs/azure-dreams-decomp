@@ -8,6 +8,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Returns the first valid candidate found while checking eight neighboring positions. */
@@ -34,7 +35,7 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
             (u16)(origin_y + y_offsets[direction]), entity_ptr->ground_height);
         if (candidate != 0 && (check_entity_interaction_compatibility(entity_ptr, candidate) != 0)) {
             if ((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
-                (u16)entity_ptr->ground_height - 0x20) == 0)) {
+                entity_ptr->ground_height - HEIGHT_STEP) == 0)) {
                 continue;
             }
             entity_ptr = entity;

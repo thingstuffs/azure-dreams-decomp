@@ -19,7 +19,7 @@
 /* Create a dungeon entity and initialize its state and placement. */
 /* Creates Beldo and two attached sprites above the player's height, restores sprite scale, and starts its
  * effect. */
-void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height) {
+void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 spawn_height) {
     ActorRecord *entity_state = NULL;
     s16 saved_tile_x;
     s16 saved_height;
@@ -30,7 +30,7 @@ void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_hei
     ObjectNodeHeader *entity;
 
     saved_tile_x = tile_x;
-    saved_height = initial_height;
+    saved_height = spawn_height;
     entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (entity != NULL) {
         entity_state = NODE_BODY(entity);
@@ -50,7 +50,7 @@ void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_hei
         entity_state->route_room = -1;
         entity_state->action_callback.handler = &update_beldo_turn_action;
         entity_state->flags1C |= ACTOR_HOVERING;
-        tile_state->tpage_abr = 0x20;
+        tile_state->tpage_abr = BLEND_ADD;
         tile_state->flags = tile_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         try_move_actor_to_valid_position(entity_state, position, tile_state, entity_state);
         position->z.w.i = view_reference_entity.z.w.i;

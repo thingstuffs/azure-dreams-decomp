@@ -7,7 +7,7 @@ void skip_sequence_vlq_payload(SequenceTrack *stream)
     u32 bytes_read = 0;
     u32 byte_count;
 
-    byte_count = (u32)read_base_128_vlq(stream);
+    byte_count = read_base_128_vlq(stream);
     while (1) {
         bytes_read++;
         if ((read_sequence_byte(stream) & 0xFF) == 0xF7)

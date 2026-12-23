@@ -33,20 +33,20 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
     effect->color_step = color_ticks + 1;
     effect->orbit_angle += 0x140;
     if (effect->phase != 0) {
-        color_step = (s16)effect->color_step;
-        color_step = (s16)(color_step % 7);
+        color_step = effect->color_step;
+        color_step = color_step % 7;
         color_step += 1;
-        color_shifted = (u32)(color_step << 0x10);
-        color_bits = (s16)(color_shifted >> 0x10);
+        color_shifted = color_step << 0x10;
+        color_bits = color_shifted >> 0x10;
         color_quarter_bias = color_bits;
         if (color_bits < 0) {
             color_quarter_bias += 3;
         }
         color_half = (s32)(color_bits + (color_shifted >> 0x1F)) >> 1;
         sprite->color.c.r = ((color_quarter_bias >> 2) << 7) + 0x40;
-        sprite->color.c.g = (s8)(((s32)(((s16)color_half - (((s32)((s16)color_half
-            + ((u32)(color_half << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) + 0x40);
-        sprite->color.c.b = ((s32)((color_bits - (color_half * 2)) << 0x10) >> 9) + 0x40;
+        sprite->color.c.g = ((((s16)color_half - (((s32)((s16)color_half
+            + ((u32)(color_half << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) + 0x40;
+        sprite->color.c.b = (((color_bits - (color_half * 2)) << 0x10) >> 9) + 0x40;
     }
     sprite->angle_z += 0x300;
     switch (effect->phase) {
@@ -75,20 +75,20 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         if (effect->elapsed_ticks < 0x10) {
             return;
         }
-        random_value = (s16)rand();
+        random_value = rand();
         magnitude_table = entity_height_offsets;
         scaled_magnitude = magnitude_table[effect->target->species] * 3;
-        create_channel_tinted_effect(effect, motion, (s16)random_value, 0 - (scaled_magnitude / 4));
+        create_channel_tinted_effect(effect, motion, random_value, 0 - (scaled_magnitude / 4));
         create_offset_color_effect(effect, motion, magnitude_table[effect->target->species]);
         effect->elapsed_ticks = 0;
         effect->phase++;
         return;
 
     case 2:
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)effect->orbit_angle);
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0x400));
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0x800));
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0xC00));
+        create_phase_colored_effect(effect, motion, rand() % 7, effect->orbit_angle);
+        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0x400));
+        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0x800));
+        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0xC00));
         if (effect->elapsed_ticks < 0x30) {
             return;
         }

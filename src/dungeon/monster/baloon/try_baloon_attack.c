@@ -6,8 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
@@ -20,18 +18,19 @@ typedef struct Ent Ent;
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Checks action readiness and initializes the actor state and directional animation. */
-s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 result;
     s32 action_ready;
     ActorRecord *neighbor;
     s32 action_flags;
     u8 *anim_table;
 
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
     action_ready = 0;
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -45,11 +44,11 @@ s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 
     result = -1;
     action_flags = g_dungeon_status.flags;
-    if (action_flags & 0x2000) {
+    if (action_flags & TURN_ACTORS_CHOOSE) {
         return result;
     }
     if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-        if (action_flags & 8) {
+        if (action_flags & TURN_PLAYER_STEP) {
             return result;
         }
     }
@@ -60,7 +59,7 @@ s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 
     action_ready = 1;
     if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-        if (g_dungeon_status.flags & 8) {
+        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return -1;
         }
     }
@@ -68,7 +67,7 @@ s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
@@ -80,7 +79,7 @@ s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         body->action_callback.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;
         anim_table = baloon_attack_frames;
         sprite->frameTable = anim_table;

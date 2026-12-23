@@ -1,0 +1,50 @@
+# Prototypes in headers that differ from the definition in their own image, or, without a C definition, from the main header
+# (tools/lint/decl_agreement.py --headers), known when the check was added.  This list only gets shorter: include the owning
+# header, then remove the row.
+# random_dungeon_range_16 stays: its calls in the floor generator narrow the upper bound to 16 bits, and the routine reads 32.
+# routine	header	compared with	kinds of difference
+LoadImage	include/modules/dungeon_engine_transition_effects_fragment_b7c20.h	header	return, parameter 2
+LoadImage	include/town/shop/stat_panel.h	header	return, parameter 2
+PushMatrix	include/dungeon/effect/oriented_mesh_quads_g00367.h	header	return
+ResetCallback	include/engine/audio/spu/sound_reset_state.h	header	return, count
+RotMatrix	include/dungeon/effect/mesh/build_textured_sprite_strips.h	header	return
+RotMatrix	include/dungeon/effect/oriented_mesh_quads_g00367.h	header	return
+RotMatrix	include/dungeon/monster/blume/project_sprite_entries_to_quads.h	header	return
+RotMatrix	include/modules/dungeon_ovl_197e800.h	header	return
+RotTransPers4	include/dungeon/effect/mesh/build_textured_sprite_strips.h	header	return
+advance_sprite_animation_and_textures	include/dungeon/menu/select.h	definition	count
+calculate_planar_heading	include/modules/dungeon_ovl_197e800.h	definition	return, parameter 1, parameter 2, parameter 3, parameter 4
+create_actor_at_tile	include/dungeon/effect/particle/create_randomly_rotated_sprite_object.h	definition	parameter 1, parameter 2, parameter 3
+create_actor_sprite_at_tile	include/dungeon/effect/travel/random_rotation_sprite_effects.h	definition	parameter 1, parameter 2, parameter 3
+create_actor_with_tile_flags	include/dungeon/monster/volcano.h	definition	parameter 1, parameter 2, parameter 3
+drain_audio_commands_and_service_channels	include/engine/effect/cache_afe.h	definition	return
+find_active_rect_containing_point	include/modules/dungeon_dungeon_setup.h	definition	return, count
+find_monster_entry_by_type_and_id	include/dungeon/monster/manoeva/linked_entity_state_g00259.h	definition	parameter 1
+find_or_retain_sprite_resource_slot	include/slus/jtbl_80042BDC.h	definition	parameter 2
+func_80042640	include/dungeon/menu/select.h	header	parameter 2
+func_80042640	include/engine/entity.h	header	parameter 2
+func_80042640	include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h	header	parameter 2
+func_80048EE4	include/engine/util.h	header	return
+func_800B3924	include/town/shop/twin_storage_initialization_g00618.h	header	return
+get_sprite_attachment_vector	include/modules/dungeon_ovl_18a0800.h	definition	return, parameter 3, parameter 4
+init_display_blocks_at_position	include/town/shop/floating_number_widget_g00612.h	definition	parameter 5
+initialize_positioned_display_templates	include/town/shop/monster_status_initialization_g00634.h	definition	parameter 5, parameter 6
+pack_tagged_resource_descriptor	include/dungeon/actor/spell_resource_ids_g01008.h	definition	parameter 2
+pack_tagged_resource_descriptor	include/dungeon/level/generate.h	definition	parameter 2
+pack_tagged_resource_descriptor	include/modules/dungeon_dungeon_setup.h	definition	parameter 2
+queue_entity_resource_descriptor_pair	include/engine/scene/address_slot.h	definition	parameter 1, parameter 2, parameter 3
+queue_entity_resource_descriptor_pair	include/slus/gp_shared_8152c.h	definition	parameter 1, parameter 2, parameter 3
+random_dungeon_range_16	include/dungeon/level/generate.h	definition	parameter 1, parameter 2
+register_node	include/modules/dungeon_native_abi.h	definition	count
+resolve_record_orientation_or_fallback	include/dungeon/effect/motion/interpolate_view_parameters.h	definition	return, parameter 4
+resolve_record_orientation_or_fallback	include/dungeon/effect/particle/create_randomly_rotated_sprite_object.h	definition	return, parameter 4
+resolve_record_orientation_or_fallback	include/dungeon/effect/sprite/offset_parent.h	definition	return, parameter 4
+resolve_record_orientation_or_fallback	include/dungeon/monster/arachne.h	definition	return
+resolve_record_orientation_or_fallback	include/dungeon/monster/griffon.h	definition	return
+resolve_record_orientation_or_fallback	include/dungeon/monster/grineut.h	definition	return
+resolve_record_orientation_or_fallback	include/modules/dungeon_ovl_185e800.h	definition	return, parameter 4
+resolve_record_orientation_or_fallback	include/modules/dungeon_ovl_190681c.h	definition	return, parameter 4
+resolve_record_orientation_or_fallback	include/modules/dungeon_ovl_1918800.h	definition	return, parameter 4
+retain_spawn_resource	include/dungeon/level/spawn.h	definition	return, parameter 1, parameter 2
+select_sprite_entry	include/dungeon/monster/flame.h	definition	return
+strncpy	include/dungeon/menu/entries.h	header	return

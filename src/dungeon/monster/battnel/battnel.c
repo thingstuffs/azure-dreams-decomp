@@ -16,11 +16,12 @@
 #include "engine/node.h"
 #include "dungeon/monster/battnel.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 /* Allocates a dungeon object and initializes its flags, parts, and actor state. */
 /* Creates Battnel with default frames at battnel_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, s16 part_value)
+void *create_battnel_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work = 0;
@@ -31,28 +32,28 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
     ActorRecord *actor;
     s32 flags_or_roll;
     s32 secondary_flags;
-    s8 tile_x;
-    s8 tile_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *part_arg;
 
-    tile_x = part_byte_24;
-    tile_y = part_byte_25;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = D_80158A30;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_BATTNEL;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = part_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = tile_y;
+        part_b->tile_y = saved_tile_y;
         actor = body;
         part_b->frameTable = battnel_slot_c_direction_frames;
-        part_b->tile_x = tile_x;
+        part_b->tile_x = saved_tile_x;
         do {
 
             if (kind == 1) {
@@ -67,7 +68,7 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
                 work->flags1C = secondary_flags;
             } else {
                 part_arg = obj;
-                if ((s16)(spawn_flags & ~3) == 0) {
+                if ((spawn_flags & ~3) == 0) {
                     if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                         part_arg = part_a;
                         flags_or_roll = generate_random_value();
@@ -88,7 +89,7 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
         initialize_actor_sprite_and_animation(part_arg, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = D_80158E5C;
+        actor->action_callback.handler = update_battnel_turn_action;
         actor->action_data.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

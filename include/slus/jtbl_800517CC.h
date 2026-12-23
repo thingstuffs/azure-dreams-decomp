@@ -9,7 +9,7 @@ struct Controller;
 typedef struct SineMotionBody {
     struct Controller *parent;
     s16 state;
-    u16 timer;
+    s16 timer;
     s16 wait;
     s16 unkA;
     s16 trigger;

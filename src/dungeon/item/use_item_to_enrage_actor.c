@@ -32,7 +32,7 @@ s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *action, s16 a
         begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
-    if ((u32) actor <= 0x9FFFFFFFU) {
+    if ((u32)actor < KSEG1_BASE) {
         display_item_status_message(actor, action, action_type);
         if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 6) & 3, 0) == 0) {
             place_actor_item(actor, action);

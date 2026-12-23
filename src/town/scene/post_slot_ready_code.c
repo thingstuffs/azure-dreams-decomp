@@ -7,6 +7,6 @@
 /* If the slot's ready bit is set, post code 0x107. */
 void post_slot_ready_code(s32 group, s32 slot) {
     if (devkit_group_slot_ready_table[group][slot].flags & 1) {
-        func_80700BD8(0x107);
+        set_indexed_flag(0x107);
     }
 }

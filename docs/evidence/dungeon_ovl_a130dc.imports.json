@@ -29,17 +29,6 @@
     }
   },
   "views": {
-    "D_800D71A8": {
-      "symbol": "D_800D71A8",
-      "kind": "data",
-      "vma": 2148364712,
-      "foff": 989768,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "xfer_dungeon_A3000",
-      "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
-    },
     "D_800D78C0": {
       "symbol": "D_800D78C0",
       "kind": "data",
@@ -49,17 +38,6 @@
       "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
       "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
       "map": "xfer_dungeon_A3000",
-      "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
-    },
-    "D_80170BF8": {
-      "symbol": "D_80170BF8",
-      "kind": "data",
-      "vma": 2148994040,
-      "foff": 10564600,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_resource_04_slot_0",
       "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
     },
     "D_80175140": {
@@ -86,11 +64,11 @@
     }
   },
   "runtime_views": {
-    "D_80083228": {
-      "symbol": "D_80083228",
+    "D_80083160": {
+      "symbol": "D_80083160",
       "kind": "runtime_data",
-      "vma": 2148020776,
-      "view_bytes": 2,
+      "vma": 2148020576,
+      "view_bytes": 512,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json",
       "declaration": "include/shared/game_work.h"

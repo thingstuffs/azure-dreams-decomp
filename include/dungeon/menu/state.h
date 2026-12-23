@@ -37,7 +37,7 @@ typedef enum ItemViewChild {
 
 /* The item view keeps the three child nodes and their auxiliary panels. */
 typedef struct ItemViewBody {
-    s32 view_context;
+    struct ObjectNodeHeader *owner; /* node the view was opened for, or null */
     char *item_text;
     char *fallback_text;
     s32 child_index;

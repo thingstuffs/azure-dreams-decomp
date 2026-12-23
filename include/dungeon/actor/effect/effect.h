@@ -17,22 +17,8 @@
 #include "modules/dungeon_engine_entity_effects_abi_views.h"
 #include "modules/dungeon_engine_entity_effects_storage.h"
 
-/* Twelve-byte command-source entries advanced by the floor-item renderer. */
-typedef struct FloorItemSprite {
-    s8 flags;
-    u8 pad_01;
-    u8 offset_x, offset_y;
-    s16 tpage;
-    u16 clut;
-    u8 u, v, width, height;
-} FloorItemSprite;
-typedef struct FloorItemPosition {
-    u8 tile_x, tile_y;
-    u16 height, ground_height;
-    u8 pad_06[2];
-    FloorItemSprite *sprite;
-} FloorItemPosition;
 extern u8 random_pickup_enabled;
 extern s16 pickup_event_latch;
-s32 D_800A7CC4(s32 unused0, s32 unused1, SpriteFrameState *render_params);
+s32 find_first_empty_floor_item_slot(void);
+
 #endif

@@ -31,7 +31,7 @@ extern s32 movie_frame_number, movie_stop_frame, movie_strip_x_offset, movie_str
 extern u8 movie_cd_status[8];
 extern MovieState *active_movie;
 #include "slus/data.h"
-extern u8 movie_work_buffer[];
+extern MovieState movie_work_buffer[];
 extern s32 movie_volume;
 
 extern s32 Control_CD(s32, s32, s32);

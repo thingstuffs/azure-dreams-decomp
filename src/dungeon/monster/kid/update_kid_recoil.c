@@ -6,7 +6,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/kid.h"
@@ -15,6 +14,7 @@
 
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates directional hop motion and returns the actor to its tile on landing. */
 void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -24,7 +24,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
     s32 velocity_x;
     s32 velocity_y;
 
-    direction = (actor->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(actor->movement_facing);
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
@@ -44,8 +44,8 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
         motion->velocity_z.v = 0x40000;
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         actor->flags1C &= ~ACTOR_HOVERING;
         body->action_phase++;
 
@@ -91,13 +91,13 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
 
             tile_delta = sprite->tile_x << 6;
             position = motion->x.w.i;
-            position -= 0x20;
+            position -= TILE_SIZE / 2;
             tile_delta -= position;
             tile_delta <<= 15;
             motion->velocity_x.v = tile_delta >> 1;
             tile_delta = sprite->tile_y << 6;
             position = motion->y.w.i;
-            position -= 0x20;
+            position -= TILE_SIZE / 2;
             tile_delta -= position;
             tile_delta <<= 15;
             motion->velocity_y.v = tile_delta >> 1;
@@ -106,23 +106,23 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
+        set_record_integer_tile_center(motion,sprite->tile_x,sprite->tile_y);
 
         body->height_offset.value = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         actor->flags1C |= ACTOR_HOVERING;
         sprite->frameTable = kid_alt_direction_frames;
-        select_sprite_entry(sprite,(u8)(kid_alt_direction_frames[VIEW_DIRECTION(actor->facing)]),
+        select_sprite_entry(sprite,kid_alt_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            (*(u32 *)&g_dungeon_status.pending_display_owner) &= 0x7FFFFFFF;
+            (*(u32 *)&g_dungeon_status.pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = update_kid_behavior;
         return;

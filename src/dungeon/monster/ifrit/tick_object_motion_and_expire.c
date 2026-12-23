@@ -15,7 +15,7 @@ void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, ObjectPos
     motion->z.v += motion->velocity_z.v;
 
     object_data->lifetime--;
-    if ((s16)object_data->lifetime <= 0) {
+    if (object_data->lifetime <= 0) {
         NODE_MARK_REMOVE(object_data);
     }
 

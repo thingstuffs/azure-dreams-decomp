@@ -58,7 +58,6 @@ void update_block_attack_slot_d(ActorRecord *body, ObjectPosition *motion, Sprit
 void update_block_attack_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/tile_object.h"
 void choose_block_move_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 

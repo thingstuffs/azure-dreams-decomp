@@ -14,7 +14,7 @@ void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spa
     s32 dest_x;
 
     dest_x = base_x + grid_x * glyph_vram_column_steps[spacing & 0xFF];
-    if ((u32)(dest_x - 0x140) < 0x2C0) {
+    if (dest_x >= 0x140 && dest_x <= 0x3FF) {
         get_glyph_vram_rectangle(map_fullwidth_character_to_glyph_byte(image_code[1] | (image_code[0] << 8)) & 0xFF, &rect);
         MoveImage(&rect, dest_x, base_y + grid_y * glyph_vram_row_steps[spacing & 0xFF]);
     }

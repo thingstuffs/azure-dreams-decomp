@@ -5,7 +5,6 @@
 #include "shared/tile_object.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/player/state.h"
 #include "engine/graphics.h"
@@ -30,7 +29,7 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
         position->z.w.i = source_pos->z.w.i;
         sprite = effect->sprite;
         sprite->animation_resource = source_sprite->animation_resource;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->flags |= SPRITE_UPLOAD_ALWAYS;
         sprite->depth_bias = 4;
         if (reference_tile_object.flags & SPRITE_FLIP_X) {

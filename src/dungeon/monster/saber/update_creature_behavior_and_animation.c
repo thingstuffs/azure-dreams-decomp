@@ -12,7 +12,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/player/object.h"
@@ -28,6 +27,7 @@
 #include "dungeon/level.h"
 #include "dungeon/monster/saber_frames.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Updates creature behavior, facing, and animation from dungeon and action state. */
 void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -37,7 +37,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     u16 action_flags;
     u32 initial_flags = g_dungeon_status.flags;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_entity_along_stored_path(body, position, sprite, actor);
         return;
@@ -68,7 +68,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
 
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
@@ -88,7 +88,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, saber_frame_set_10) != 0) {
                 return;
@@ -124,7 +124,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                 if (check_entity_relation(actor,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -152,7 +152,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
 
         case TURN_ACTION_SPECIAL:
-            begin_saber_action_and_spend_turn(body, position, sprite, actor);
+            begin_saber_break_obstacles(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1:
@@ -196,7 +196,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(
@@ -211,7 +211,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

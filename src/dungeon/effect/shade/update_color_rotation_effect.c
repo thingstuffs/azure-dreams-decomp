@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/shade/color_cycling_sprite_burst.h"
@@ -29,13 +28,13 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     u16 wait_phase;
 
     effect->owner->active_child_count++;
-    next_tick = (s16) (effect->color_step + 1);
+    next_tick = effect->color_step + 1;
     color_cycle = next_tick;
     effect->elapsed_ticks++;
     effect->color_step = next_tick;
     color_cycle = (color_cycle % 7) + 1;
     advance_sprite_animation_and_textures(visual);
-    color_bits = (s16) color_cycle;
+    color_bits = color_cycle;
     color_bias = color_bits;
     visual->angle_z += 0x300;
     if (color_bits < 0) {
@@ -43,8 +42,8 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     }
     half_color = color_bits / 2;
     visual->color.c.r = (color_bias >> 2) << 7;
-    visual->color.c.g = (s32) (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9;
-    visual->color.c.b = (s32) ((color_bits - (half_color * 2)) << 0x10) >> 9;
+    visual->color.c.g = (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9;
+    visual->color.c.b = ((color_bits - (half_color * 2)) << 0x10) >> 9;
     phase = effect->phase;
     wait_phase = effect->phase;
     switch (phase) {
@@ -80,7 +79,7 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         if (opposite_angle < 0) {
             opposite_bias = angle + 0x17FF;
         }
-        create_random_rotation_effect(effect, motion, (s16) (opposite_angle - ((opposite_bias >> 0xC) << 0xC)));
+        create_random_rotation_effect(effect, motion, opposite_angle - ((opposite_bias >> 0xC) << 0xC));
         if (effect->elapsed_ticks < 0x21) {
             return;
         }

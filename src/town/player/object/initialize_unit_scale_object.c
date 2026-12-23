@@ -15,7 +15,7 @@ void initialize_unit_scale_object(TownObjectRecord *object, ObjectPosition *posi
     initialize_sprite_defaults(object, sprite, 0xA);
     init_scene_node_mode_3(&object->collider.head, position, &bookshelf_effect_object_bounds);
     sprite->offset_x = 0x1000;
-    sprite->scale_y = 0x1000;
-    sprite->scale_x = 0x1000;
+    sprite->scale_y = ONE;
+    sprite->scale_x = ONE;
     sprite->angle_x = 0;
 }

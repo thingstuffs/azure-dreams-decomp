@@ -36,7 +36,7 @@ s16 *get_cached_catalog_glyph(s16 char_code)
     if (entry != 0) {
         do {
             if ((u16)entry->state == glyph_id) {
-                glyph_data = &catalog_glyph_pixels[(u16)entry->value];
+                glyph_data = &catalog_glyph_pixels[entry->value];
                 cache_head = catalog_cache_head;
                 if (entry == cache_head) {
                     catalog_lookup_count++;
@@ -56,8 +56,8 @@ s16 *get_cached_catalog_glyph(s16 char_code)
     }
 
     glyph_data = build_filtered_catalog_glyph((u16)char_code,
-                               &catalog_glyph_pixels[(u16)last_entry->value]);
-    if (glyph_data != &catalog_glyph_pixels[(u16)last_entry->value]) {
+                               &catalog_glyph_pixels[last_entry->value]);
+    if (glyph_data != &catalog_glyph_pixels[last_entry->value]) {
         return 0;
     }
 

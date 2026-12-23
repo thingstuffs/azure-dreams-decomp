@@ -11,7 +11,7 @@ typedef struct GroundTrailSpell {
     /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
-    u16 phase_ticks; /* phase/travel countdown in update ticks; travel lasts 12 ticks per tile */
+    s16 phase_ticks; /* phase/travel countdown in update ticks; travel lasts 12 ticks per tile */
     s16 child_flags; /* child-activity flags; bit 0x8000 postpones controller cleanup for this update */
 } GroundTrailSpell;
 
@@ -46,9 +46,9 @@ struct GroundTrailParticle {
      * draw_jittered_triangle_trails copies the same child's packed color word. */
     SpriteColor color;
     u16 angle; /* vertex rotation angle, masked to 0..0xFFF each update */
-    u16 angle2; /* orbit angle for the sine/cosine position offset; advanced by 0x100 per rising update */
+    s16 angle2; /* orbit angle for the sine/cosine position offset; advanced by 0x100 per rising update */
     u16 height; /* terrain height reference resampled beneath the child, in integer world units */
-    u16 timer; /* phase countdown in updates; a negative prior value advances the phase */
+    s16 timer; /* phase countdown in updates; a negative prior value advances the phase */
     s16 aux; /* target/blend control: negative skips the hit pause; positive selects render blend mode 1 */
     s16 state; /* child phase; 0 drifts, phases below 2 rise/transform, 2 fades, 3 retires */
 };

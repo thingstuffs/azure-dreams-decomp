@@ -23,6 +23,6 @@ void create_paired_vector_color_effect(TownCollectionLineUpdate update, const Co
             line->colors[pair_index].c = colors[pair_index].c;
         }
         effect->update_callback = update;
-        register_node(effect, D_8002222C);
+        register_node(effect, draw_translucent_gradient_line_list);
     }
 }

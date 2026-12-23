@@ -19,7 +19,7 @@ void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition
     MessageWindow *wrap_message;
 
     runtime = &g_game_work;
-    flags = ((u32)runtime->pressed_buttons);
+    flags = runtime->pressed_buttons;
     if (flags & PAD_DOWN) {
         SD_Call(AUDIO_CURSOR_MOVE);
         message = window->message; window->cursor_state[WINDOW_CHOICE_CURSOR]++;
@@ -37,7 +37,7 @@ void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition
         selection = cursor % (u32)wrap_message->choice_count;
         window->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
     }
-    if (((u32)runtime->pressed_buttons) & PAD_CROSS) {
+    if (runtime->pressed_buttons & PAD_CROSS) {
         confirm_menu_choice(window, position, sprite);
     }
 }

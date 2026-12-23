@@ -63,13 +63,11 @@ typedef struct FloorLayoutHeader {
 extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
 #include "modules/control_cd.h"
-extern u8 *decompress_lz(u8 *src, u8 *dst);
 extern void *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
 extern void bind_view_triplet_source(void *source);
-extern void file_load_com(void *packed_data);
 extern FloorTrackConfiguration floor_track_configuration_records[];
 extern void *floor_track_resource_descriptors[];
 extern u8 floor_generation_track_variant;
@@ -77,7 +75,7 @@ extern void *floor_variant_resource_descriptors[];
 extern u8 floor_resource_buffer[];
 #include "shared/audio_commands.h"
 extern void drain_audio_commands_and_service_channels(void);
-extern s32 random_dungeon_range_16(s32 lower, u16 upper);
+extern u16 random_dungeon_range_16(s32 lower, u16 upper); /* the calls here narrow the upper bound to 16 bits; the routine itself takes 32 */
 extern void pack_tagged_resource_descriptor(s32, void *, s32 *, s32);
 extern s8 D_80012D52;
 extern s16 sound_stream_buffer_index;
@@ -87,7 +85,6 @@ extern s32 generation_room_rows;
 extern u16 generation_unflagged_room_count;
 extern u8 generation_search_forward_limit;
 extern s8 generation_search_turn_offsets[];
-extern u8 D_800E3549[];
 extern s32 generation_special_feature_placed;
 extern DungeonGenerationCell generation_border_cell_base_alias[];
 void clear_generation_cell_grid(void);
@@ -104,13 +101,13 @@ s32 mark_path_through_neighboring_tiles(s16 region_id);
 s16 count_unblocked_cells_in_generation_region(s16 entry_index);
 s16 find_highest_eligible_sample(s16 rect_index, s16 *out_x, s16 *out_y, s16 check_flags);
 s16 find_first_qualifying_cell(s16 record_id, s16 *out_x, s16 *out_y, s32 search_mode);
-s32 classify_directional_movement(s16 input_x, s16 input_y, s32 current_height, s16 direction);
+s16 classify_directional_movement(s16 input_x, s16 input_y, s32 current_height, s16 direction);
 void load_dungeon_layout(s16 layout_number);
 s32 setup_dungeon_floor_encounters(void);
 void load_floor_spawn_tables(s16 resource_index);
 void advance_current_entry_code(void);
 s32 load_object_into_alternate_buffer(s16 object_index, s16 mode, s16 activate);
-s32 load_dungeon_sound_effect_bank(s16 resource_index);
+s16 load_dungeon_sound_effect_bank(s16 resource_index);
 s32 try_add_second_tower_entry(s16 entry_index);
 void set_first_table_entry_active(void);
 void fill_inactive_interior_cells(s16 value);
@@ -132,10 +129,10 @@ void initialize_random_room_slot(DungeonRoom *room, s32 unused);
 void place_room_trap_records(DungeonRoom *rect, s32 update_id);
 void mark_random_eligible_region_tiles(DungeonRoom *region, s32 unused);
 void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id);
-void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s32 tile_value_base);
+void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s16 tile_value_base);
 void clear_region_grid_rectangle(DungeonRoom *region);
 void advance_generation_step_pair(DungeonGenerationCell *step_state, s32 update_id);
-void retreat_generation_step_pair(DungeonGenerationCell *step_state, s32 update_id);
+void retreat_generation_step_pair(DungeonGenerationCell *step_state, s16 update_id);
 s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_step);
 void update_active_area_tiles(void);
 extern s16 generation_room_link_count[];

@@ -33,7 +33,6 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
 
 /* Selects state data, invokes the object callback, and updates motion data and flags. */
 void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *position, SpriteFrameState *sprite) {
-    TargetObj *movement;
     s32 table_index;
     u8 state;
 
@@ -51,10 +50,9 @@ void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *posit
     obj->state_callback(obj, position, sprite);
     if (!(NODE_HEADER(obj)->flags & NODE_REMOVE)) {
         table_index = quantize_heading_to_sector(obj->heading, obj->direction_count);
-        movement = (TargetObj *)obj;
-        if (movement->facing_sector != table_index) {
+        if (obj->direction_index != table_index) {
             clear_object_status_and_dispatch_target(obj, sprite, obj->direction_animations[table_index], sprite->frame_index);
-            movement->facing_sector = table_index;
+            obj->direction_index = table_index;
         }
         if (!(obj->flip_inverted & 1)) {
             if (check_heading_past_half_sector(obj->heading, obj->direction_count) == 0) {
@@ -80,7 +78,7 @@ void dispatch_object_state(TownObjectRecord *object, ObjectPosition *position, S
     if (is_node_registered(object) != 0) {
         object->collider.head.active = 1;
     }
-    state = (u8)object->state_index;
+    state = object->state_index;
     if (state == 0) {
         object->heading = object->origin_heading;
         install_stored_value_handler(object, position, sprite);
@@ -98,7 +96,7 @@ void initialize_person_object(TownObjectRecord *object, ObjectPosition *position
     register_node_if_unregistered(object, project_sprite_chain);
     object->roam_range_x = 0x40;
     object->roam_range_y = 0x40;
-    clear_object_status_and_dispatch_target(object, animation, **object->animation_tables.as_pps32, 0);
+    clear_object_status_and_dispatch_target(object, animation, **object->animation_tables.lists, 0);
     init_scene_node_mode_1(&object->collider.head, position, &person_default_collision_bounds);
     dispatch_object_state(object, position, animation);
 }

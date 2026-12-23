@@ -52,25 +52,14 @@ struct StorageMenuObject;
 void update_entry_resources_and_brightness(struct StorageMenuObject *menu);
 
 void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
-void clear_indexed_table_flag(struct DungeonItemEntry *item);
-s32 directional_buttons_to_angle(s32 buttons);
-struct ItemMenuInput;
-void dispatch_item_menu_request_result(struct ItemMenuInput *request);
 #include "town/scene/grid_queries.h"
 s32 load_actor_display_resource(ItemMenuObject *object, s32 entry_count);
 void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
-struct ItemMenuTransition;
-s32 load_item_menu_display_resource(struct ItemMenuTransition *transition, s32 resource_id);
-s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y);
 struct ItemMenuPart;
 void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount);
-void set_paired_entry_brightness(struct StorageMenuObject *menu);
 void set_ultima_egg_pickup_flag(u16 *record);
-struct ItemMenuInputObject;
-void sort_selected_record_entries(struct ItemMenuInputObject *menu);
 s16 *town_map_mod_read_p(s16 world_x, s16 world_y);
 struct TownObjectRecord;
-void remove_object_with_item_data(struct TownObjectRecord *object, s32 item_index);
 
 struct TownFlaggedSceneEntryTable;
 struct TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(struct TownFlaggedSceneEntryTable *table);
@@ -90,11 +79,9 @@ extern u8 *short_record_action_direction_frames[2];
 extern u8 *extended_record_action_direction_frames[2];
 extern s16 devkit_slot_reset_flag_id[];
 
-void create_shrinking_white_fade_effect(struct IntVector3 *position);
+void create_shrinking_white_fade_effect(struct ObjectPosition *position);
 
 struct DungeonItemEntry;
-struct SpritePartTexture;
-void *format_item_value_and_flag_marker(struct SpritePartTexture *output, struct DungeonItemEntry *item);
 
 /* init_flagged_entity_action at 0x800AAA58. */
 void initialize_record_with_pointer_and_code(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);

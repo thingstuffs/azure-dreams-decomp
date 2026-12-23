@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/fidelity"))
+sys.path.append(str(ROOT / "tools/gate"))  # row_db adds the gate folder of its (here patched) root
 
 import aspsx_diff as A
 import registry
@@ -80,6 +81,7 @@ class RowDatabaseMemberScope(unittest.TestCase):
                 self.assertIn("module member definitions differ", output)
 
 
+@unittest.skipUnless((ROOT / "bin/Azure Dreams.bin").is_file(), "bin/Azure Dreams.bin (the original disc image) is not here")
 class DifferentialMemberScope(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

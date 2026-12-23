@@ -27,11 +27,9 @@ typedef struct Row_818E6F98_WorkOutput {
 /* Queues a textured quad at the supplied world position. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-s32 get_spell_range(s16 entry_index);
 void unlink_node(void *);
 s32 directional_particle_node_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void directional_particle_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_800249DC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct DirectionalEffectWork;
 s32 project_linked_vertical_point_quads(struct DirectionalEffectWork *sprite_data,
                                         struct ObjectPosition *position);

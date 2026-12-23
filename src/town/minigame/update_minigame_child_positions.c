@@ -10,7 +10,7 @@
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
 void update_minigame_child_positions(PairedIndicators *indicators, struct ObjectPosition *unused_position,
                                      struct SpriteFrameState *unused_sprite) {
-    s32 second_pos;
+    s16 second_pos;
     s32 abs_rest_distance;
     ObjectNodeHeader *child_obj;
     IndicatorChild *child_state;
@@ -57,13 +57,13 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
             child_obj = allocate_flagged_object_node(0x136);
             if (child_obj != 0) {
                 child_state = NODE_BODY(child_obj);
-                child_obj->update_callback = D_80024334;
+                child_obj->update_callback = apply_minigame_object_tint;
                 register_node(child_obj, project_sprite_chain);
                 kind = (s32)child_obj->sprite;
                 sprite = (SpriteFrameState *)kind;
-                sprite->flags = 0xC;
+                sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 color = 0x00808080;
-                sprite->scale_x = sprite->scale_y = 0x800;
+                sprite->scale_x = sprite->scale_y = ONE / 2;
                 sprite->source = minigame_paired_indicator_sprite_source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
@@ -83,7 +83,7 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
     }
 
     indicators->blink_ticks++;
-    if ((((s16)indicators->blink_ticks >> 2) & 1) != 0) {
+    if (((indicators->blink_ticks >> 2) & 1) != 0) {
         mask_index = indicators->kind;
         color = (s32)indicators->owner;
         if ((((SlotMachineBody *)color)->win_flags & indicator_blink_flag_masks[mask_index]) != 0) {
@@ -104,10 +104,10 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
         return;
     }
 
-    indicators->first_z = (u16)indicators->first_z + ((-0x60 - indicators->first_z) >> 1);
+    indicators->first_z += (-0x60 - indicators->first_z) >> 1;
     second_pos = (u16)indicators->second_z + ((-0x60 - indicators->second_z) >> 1);
     indicators->second_z = second_pos;
-    abs_rest_distance = abs((s16)second_pos + 0x60);
+    abs_rest_distance = abs(second_pos + 0x60);
     if (abs_rest_distance < 2) {
         indicators->flags |= 1;
     }

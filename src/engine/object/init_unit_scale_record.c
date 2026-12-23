@@ -14,9 +14,9 @@ void init_unit_scale_record(WindowModel *model, WindowModel *parent) {
     model->offset_x = 0;
     model->offset_y = 0;
     model->offset_z = 0;
-    model->scale_x = 0x1000;
-    model->scale_y = 0x1000;
-    model->scale_z = 0x1000;
+    model->scale_x = ONE;
+    model->scale_y = ONE;
+    model->scale_z = ONE;
     model->translation_x = 0;
     model->translation_y = 0;
     model->translation_z = 0;

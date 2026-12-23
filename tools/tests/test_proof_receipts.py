@@ -85,6 +85,7 @@ class ReceiptFixture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'identity'):P.verify(self.root,self.evidence,expected_kind='overlay-window')
 
 
+@unittest.skipUnless((TOOLS.parent/"toolchain/compilers/gcc-2.7.2/gcc").is_file(), "toolchain/ (made by tools/setup.sh) is not here")
 class WindowProjection(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR'));self.addCleanup(self.temp.cleanup)

@@ -1,5 +1,6 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/linked_point_packet.h"
 #include "shared/audio_commands.h"
 /* Particle rendering, timed display slots, and an actor tint and particle sequence. */
 #include "dungeon/effect/particle/advance_object_spawning_displays_high.h"
@@ -25,6 +26,7 @@
 #include "slus.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/system.h"
+#include "dungeon/effect/screen.h"
 
 TintParticleSequenceCallback const dungeon_1960800_entry = advance_actor_tint_particle_sequence;
 const RectTable high_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
@@ -38,7 +40,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     u16 frames_left;
 
     frames_left = effect->remaining - 1;
-    shade = (s32)((s32)(frames_left << 0x10) >> 9) / effect->fade_step;
+    shade = ((frames_left << 0x10) >> 9) / effect->fade_step;
     tint_particle_effect_updated = 1;
     effect->remaining = frames_left;
     sprite->color.c.g = sprite->color.c.b = shade;
@@ -46,7 +48,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     if (sprite->depth_bias >= -6) {
         sprite->depth_bias -= 2;
     }
-    if ((s16)((u16)effect->remaining) <= 0) {
+    if ((s16)effect->remaining <= 0) {
         effect->owner->slot_flags[effect->slot_index] = 0;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -58,8 +60,6 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     s16 center[2];
     RectTable rect_table = high_particle_texture_rects;
     s16 slot;
-    s32 rect_offset;
-    Rect16 *rect;
     ObjectNodeHeader *effect;
     FreeSlotDisplayEffectBody *effect_work;
     SpriteFrameState *display;
@@ -75,11 +75,9 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 
     if (slot != 8) {
         owner->slot_flags[slot] = 1;
-        rect_offset = (s32)slot << 3;
-        rect = (Rect16 *)((u8 *)&rect_table + rect_offset);
-        center[0] = rect->x + ((s16)rect->w >> 1);
-        center[1] = rect->y + 0x30;
-        draw_transformed_sprite_with_clip_rect(primary_actor_record, rect, center, 1, 1);
+        center[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
+        center[1] = rect_table.rect[slot].y + 0x30;
+        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center, 1, 1);
 
         effect = allocate_flagged_object_node(0x212);
         if (effect != 0) {
@@ -102,13 +100,13 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             vector_dst->z.v = vector_src->z.v;
 
             display = effect->sprite;
-            display->scale_x = display->scale_y = 0x1000;
-            display->color.c.r = display->color.c.g = display->color.c.b = 0x80;
+            display->scale_x = display->scale_y = ONE;
+            display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             effect_work->part = tint_particle_sprite_data;
             display->source = &effect_work->part;
-            effect_work->part.u0 = (u8)rect->x - 0x40;
-            effect_work->part.v0 = rect->y;
+            effect_work->part.u0 = rect_table.rect[slot].x - 0x40;
+            effect_work->part.v0 = rect_table.rect[slot].y;
         }
     }
 
@@ -135,14 +133,14 @@ void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *
         object->update_callback = &spawn_free_slot_display_effect;
         register_node(object, project_sprite_chain);
         part = object->sprite;
-        part->tpage_abr = 0x20;
+        part->tpage_abr = BLEND_ADD;
         part->depth_bias = 0;
         part->flags = part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         source_position = NODE_HEADER(owner)->position;
         position = object->position;
-        position->x.v = (s32) source_position->x.v;
-        position->y.v = (s32) source_position->y.v;
-        position->z.v = (s32) source_position->z.v;
+        position->x.v = source_position->x.v;
+        position->y.v = source_position->y.v;
+        position->z.v = source_position->z.v;
         part = object->sprite;
         part->scale_y = 0;
         part->scale_x = 0;
@@ -165,11 +163,11 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     GpuContext *render_ctx = render_state->draw_buffer;
-    PointPacket *packet_start;
+    LinkedPointPacket *packet_start;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
-    PointPacket *tile;
-    PointPacket *draw_mode;
+    LinkedPointPacket *tile;
+    LinkedPointPacket *draw_mode;
     s32 color_value;
     s32 draw_page;
     ObjectNodeHeader *next_node;
@@ -184,29 +182,29 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
         scratch->y = position->y.w.i;
         scratch->z = position->z.w.i;
         scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->data,
+        scratch->index = RotTransPers(scratch, &tile->point.data,
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color;
+            *(u32 *)&tile->point.r = point->color;
 
-            tile->r = tile->r * point->brightness / 128;
+            tile->point.r = tile->point.r * point->brightness / 128;
 
-            tile->g = tile->g * point->brightness / 128;
+            tile->point.g = tile->point.g * point->brightness / 128;
 
-            color_value = (s32)tile->b * point->brightness;
-            tile->b = (color_value / 128);
+            color_value = tile->point.b * point->brightness;
+            tile->point.b = (color_value / 128);
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], tile);
+            setlen(&tile->point, 2);
+            tile->point.code = 0x6A;
+            addPrim(&scratch->ot[scratch->index], &tile->point);
 
             draw_mode = scratch->cursor;
             scratch->cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, (u16)draw_page, 0);
+            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], draw_mode);
+            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
         }
 
         /* the preceding header's +0x18 holds the next node */
@@ -232,7 +230,7 @@ void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
     position->z.v -= 0x18000;
     tint_particle_effect_updated = 1;
     point->brightness -= 8;
-    if ((s16)point->brightness <= 0) {
+    if (point->brightness <= 0) {
         NODE_MARK_REMOVE(point);
     }
 }
@@ -300,7 +298,7 @@ void tick_packed_sprite_countdown(PackedSpriteEffectBody *body)
 {
     tint_particle_effect_updated = 1;
     body->remaining--;
-    if ((s16)body->remaining <= 0) {
+    if (body->remaining <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -329,9 +327,9 @@ void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unu
         render_state->flags |= SPRITE_HIDDEN;
         source_position = NODE_HEADER(source)->position;
         position = object->position;
-        position->x.v = (s32) source_position->x.v;
-        position->y.v = (s32) source_position->y.v;
-        position->z.v = (s32) source_position->z.v;
+        position->x.v = source_position->x.v;
+        position->y.v = source_position->y.v;
+        position->z.v = source_position->z.v;
         render_state = object->sprite;
         render_state->scale_x = render_x;
         render_state->scale_y = render_y;
@@ -398,7 +396,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                                                      1, 0x1000, 0x1000, initial_color);
         effect->display_b = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_b_source,
                                                      2, 0xE00, 0xE00, 0x00E0E0E0);
-        tint_particle_effect_updated = (u16)1; effect->spell.phase++;
+        tint_particle_effect_updated = 1; effect->spell.phase++;
 
     /* fallthrough */
     case 1:
@@ -407,7 +405,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         }
         init_object = &effect->spell;
         actor = primary_actor_record;
-        effect->timer = (u32)(0x14);
+        effect->timer = 0x14;
         actor->action_data.halves.high--;
         actor->tail.player.attack_spell_id = effect->spell.spell_id;
         component = (u16)primary_actor_record->facing;
@@ -437,7 +435,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
 
     case 2:
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             effect->timer = 0x10;
             effect->spell.phase++;
         }
@@ -453,7 +451,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             if (get_sprite_attachment_vector(reference_sprite->source, reference_sprite,
                               (SVECTOR *)&effect->attachment_x, 0) != 0) {
                 for (particle_index = 0; particle_index < 4; particle_index++) {
-                    sprite_rgb = (u32)rand();
+                    sprite_rgb = rand();
                     sprite_rgb = particle_alpha_from_random(sprite_rgb);
                     particle_level = effect->facing;
                     particle_value = effect->attachment_x;
@@ -483,21 +481,21 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                         position->x.w.i = effect->attachment_x;
                         position->y.w.i = effect->attachment_y;
                         position->z.w.i = effect->attachment_z;
-                        position->x.w.i = ((u16)(position->x.w.i)) + ((u16)(world_offset->x.w.i));
-                        position->y.w.i = ((u16)(position->y.w.i)) + ((u16)(world_offset->y.w.i));
-                        position->z.w.i = ((u16)(position->z.w.i)) + ((u16)(world_offset->z.w.i));
+                        position->x.w.i += world_offset->x.w.i;
+                        position->y.w.i += world_offset->y.w.i;
+                        position->z.w.i += world_offset->z.w.i;
                         if (particle_index != 0) {
-                            bits = (u32)rand() & 0x1F;
+                            bits = rand() & 0x1F;
                             component = ((u16)(position->x.w.i));
                             component -= 0x10;
                             component += bits;
                             position->x.w.i = component;
-                            bits = (u32)rand() & 0x1F;
+                            bits = rand() & 0x1F;
                             component = ((u16)(position->y.w.i));
                             component -= 0x10;
                             component += bits;
                             position->y.w.i = component;
-                            bits = (u32)rand() & 0x1F;
+                            bits = rand() & 0x1F;
                             component = ((u16)(position->z.w.i));
                             component -= 0x10;
                             component += bits;
@@ -507,15 +505,15 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                         if (particle_index != 0) {
                             void *animation = &timed_projectile_sprite_entries;
                             s16 anim_context = 0;
-                            mode_c = 0x20;
+                            mode_c = BLEND_ADD;
                             sprite->tpage_abr = mode_c;
-                            sprite->scale_x = sprite->scale_y = 0x1000;
+                            sprite->scale_x = sprite->scale_y = ONE;
                             select_record_entry_and_value(sprite, animation, anim_context);
                         } else {
                             void *animation = high_particle_sprite_entries;
                             s16 anim_context = 0;
-                            sprite->scale_x = sprite->scale_y = 0x2000;
-                            sprite->tpage_abr = 0x20;
+                            sprite->scale_x = sprite->scale_y = ONE * 2;
+                            sprite->tpage_abr = BLEND_ADD;
                             select_record_entry_and_value(sprite, animation, anim_context);
                         }
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = sprite_rgb;
@@ -530,7 +528,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                     effect->midpoint_z =
                         ((s16)effect->attachment_z + effect->previous_z) / 2;
                     for (particle_index = 0; particle_index < 4; particle_index++) {
-                        sprite_rgb = (u32)rand();
+                        sprite_rgb = rand();
                         sprite_rgb = particle_alpha_from_random(sprite_rgb);
                         particle_level = effect->facing;
                         particle_value = effect->midpoint_x;
@@ -561,21 +559,21 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                             position->x.w.i = effect->midpoint_x;
                             position->y.w.i = effect->midpoint_y;
                             position->z.w.i = effect->midpoint_z;
-                            position->x.w.i = ((u16)(position->x.w.i)) + ((u16)(world_offset->x.w.i));
-                            position->y.w.i = ((u16)(position->y.w.i)) + ((u16)(world_offset->y.w.i));
-                            position->z.w.i = ((u16)(position->z.w.i)) + ((u16)(world_offset->z.w.i));
+                            position->x.w.i += world_offset->x.w.i;
+                            position->y.w.i += world_offset->y.w.i;
+                            position->z.w.i += world_offset->z.w.i;
                             if (particle_index != 0) {
-                                bits = (u32)rand() & 0xF;
+                                bits = rand() & 0xF;
                                 component = ((u16)(position->x.w.i));
                                 component -= 8;
                                 component += bits;
                                 position->x.w.i = component;
-                                bits = (u32)rand() & 0xF;
+                                bits = rand() & 0xF;
                                 component = ((u16)(position->y.w.i));
                                 component -= 8;
                                 component += bits;
                                 position->y.w.i = component;
-                                bits = (u32)rand() & 0x1F;
+                                bits = rand() & 0x1F;
                                 component = ((u16)(position->z.w.i));
                                 component -= 0x10;
                                 component += bits;
@@ -587,17 +585,17 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                             if (particle_index != 0) {
                                 void *animation = &timed_projectile_sprite_entries;
                                 s16 anim_context = 0;
-                                mode_a = 0x20;
+                                mode_a = BLEND_ADD;
                                 sprite->tpage_abr = mode_a;
-                                sprite->scale_x = sprite->scale_y = 0x1000;
+                                sprite->scale_x = sprite->scale_y = ONE;
                                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                                     sprite_rgb;
                                 select_record_entry_and_value(sprite, animation, anim_context);
                             } else {
                                 void *animation = high_particle_sprite_entries;
                                 s16 anim_context = 0;
-                                sprite->scale_x = sprite->scale_y = 0x2000;
-                                mode_b = 0x20;
+                                sprite->scale_x = sprite->scale_y = ONE * 2;
+                                mode_b = BLEND_ADD;
                                 sprite->tpage_abr = mode_b;
                                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                                     sprite_rgb;
@@ -631,7 +629,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         bits = 0x20;
         sprite = particle->sprite;
         /* BYTES: the halfword is stored through a cast; a plain member store moves relative to the primary_actor_record read. */
-        *(u16 *)&sprite->tpage_abr = (u16)bits;
+        *(u16 *)&sprite->tpage_abr = bits;
         {
             s16 *depth_bias = &sprite->depth_bias;
 
@@ -648,9 +646,9 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         dungeon_2 = &reference_tile_object;
         if (get_sprite_attachment_vector(dungeon_2->source, dungeon_2,
                           (SVECTOR *)&effect->attachment_x, 0) != 0) {
-            position->x.v = (u32)((u32)(position->x.v) + ((u32)((s16)effect->attachment_x << 16)));
-            position->y.v = (u32)((u32)(position->y.v) + ((u32)((s16)effect->attachment_y << 16)));
-            position->z.v = (u32)((u32)(position->z.v) + ((u32)((s16)effect->attachment_z << 16)));
+            position->x.v += (s16)effect->attachment_x << 16;
+            position->y.v += (s16)effect->attachment_y << 16;
+            position->z.v += (s16)effect->attachment_z << 16;
         }
         sprite = particle->sprite;
         sprite->scale_y = 0x80;
@@ -677,44 +675,44 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                     register_node(particle, project_sprite_chain);
                     sprite = particle->sprite;
                     sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                    sprite->tpage_abr = 0x60;
+                    sprite->tpage_abr = BLEND_ADD_QUARTER;
                     if ((rand() & 1) == 0) {
                         sprite->flags |= SPRITE_FLIP_X;
                     }
                     position = particle->position;
                     if (get_sprite_attachment_vector(spawn_tile->source, spawn_tile, (SVECTOR *)&effect->attachment_x, 0) != 0) {
-                        effect->attachment_x = effect->attachment_x + ((u16)(world_offset->x.w.i));
-                        effect->attachment_y = effect->attachment_y + ((u16)(world_offset->y.w.i));
-                        effect->attachment_z = effect->attachment_z + ((u16)(world_offset->z.w.i));
+                        effect->attachment_x += world_offset->x.w.i;
+                        effect->attachment_y += world_offset->y.w.i;
+                        effect->attachment_z += world_offset->z.w.i;
                         if (particle_index != 0) {
                             burst_tail->timer = 8;
-                            sprite->tpage_abr = 0x20;
-                            sprite_rgb = (u32)rand();
+                            sprite->tpage_abr = BLEND_ADD;
+                            sprite_rgb = rand();
                             bits = sprite_rgb & 0x3F;
                             component = effect->attachment_x;
                             component -= 0x20;
                             component += bits;
-                            effect->attachment_x = (u16)component;
-                            sprite_rgb = (u32)rand();
+                            effect->attachment_x = component;
+                            sprite_rgb = rand();
                             bits = sprite_rgb & 0x3F;
                             component = effect->attachment_y;
                             component -= 0x20;
                             component += bits;
-                            effect->attachment_y = (u16)component;
-                            sprite_rgb = (u32)rand();
+                            effect->attachment_y = component;
+                            sprite_rgb = rand();
                             bits = sprite_rgb & 0x3F;
                             component = effect->attachment_z;
                             component -= 0x20;
                             component += bits;
-                            effect->attachment_z = (u16)component;
+                            effect->attachment_z = component;
                         }
                     }
                     position->x.w.i = effect->attachment_x;
                     position->y.w.i = effect->attachment_y;
                     position->z.w.i = effect->attachment_z;
                     sprite = particle->sprite;
-                    sprite->scale_x = sprite->scale_y = 0x1000;
-                    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                    sprite->scale_x = sprite->scale_y = ONE;
+                    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                     if (particle_index != 0) {
                         select_record_entry_and_value(sprite, high_particle_sprite_entries, 0);
                     } else {
@@ -742,16 +740,16 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         return;
 
     case 4:
-        if ((s16)tint_particle_effect_updated == 0) {
+        if (tint_particle_effect_updated == 0) {
             target_actor = primary_actor_record->target;
             if (target_actor != 0) {
-                bits = (u32)0xEFFFFFFF;
+                bits = 0xEFFFFFFF;
                 particle_value = 0x00808080;
                 component = target_actor->flags1C;
                 model_color = NODE_HEADER(target_actor)->sprite;
-                component &= (s32)bits;
-                target_actor->flags1C = (u32)component;
-                model_color->color.unsigned_word = particle_value;
+                component &= bits;
+                target_actor->flags1C = component;
+                model_color->color.word = particle_value;
             }
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0; g_dungeon_status.activity_counts.parts.pending_action_count--;

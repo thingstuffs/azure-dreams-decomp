@@ -24,7 +24,7 @@ typedef struct AttachedProjectileSpellBody {
     s16 direction;
     u8 pad_80[2];
     u16 frame_count;
-    u16 timer;
+    s16 timer;
     s16 end_time;
     s16 tracking_state;
     u8 pad_8A[0x16];
@@ -56,8 +56,8 @@ typedef struct ParticleSpawningEffectBody {
 typedef struct AcceleratingParticleBody {
     /* PAD: Bytes 0x00-0x01, 0x06-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad0[2];
-    u16 life;
-    u16 timer;
+    s16 life;
+    s16 timer;
     u8 pad6[0x58 - 6];
     s32 x;
     s32 y;
@@ -71,7 +71,7 @@ typedef struct AcceleratingParticleBody {
 typedef struct ExpandingParticleBody {
     /* PAD: Bytes 0x00-0x01, 0x04-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad0[2];
-    u16 life;
+    s16 life;
     u8 pad4[0x58 - 4];
     s32 x;
     s32 y;

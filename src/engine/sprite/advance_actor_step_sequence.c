@@ -8,38 +8,31 @@
 /* Advances the sprite's timed frame sequence and updates its state flags. */
 void advance_actor_step_sequence(SpriteFrameState *sprite)
 {
-    u16 old_flags;
-    s32 flags;
-    AnimationFrameEntry *node;
-    AnimationFrameEntry *step;
+    u16 old_flags = sprite->flags;
+    s32 flags = old_flags & ~(SPRITE_ANIM_STEPPED | SPRITE_ANIM_LOOPED);
 
-    old_flags = sprite->flags;
-    flags = old_flags & (~(SPRITE_ANIM_STEPPED | SPRITE_ANIM_LOOPED));
-    if (!(old_flags & SPRITE_ANIM_PAUSED)) {
-        u8 ticks_left = --sprite->frame_ticks;
-        if ((s8)ticks_left <= 0) {
-            node = sprite->frame_entry;
-            if (node->kind != 0) {
-                s16 step_type;
-                step = node + 1;
-                step_type = step->kind;
-                if (step_type == 0) {
-                    flags |= 0x5000;
+    if (!(old_flags & SPRITE_ANIM_PAUSED) && --sprite->frame_ticks <= 0) {
+        AnimationFrameEntry *entry = sprite->frame_entry;
+        AnimationFrameEntry *next;
+
+        if (entry->kind != 0) {
+            next = entry + 1;
+            if (next->kind == 0) {
+                flags |= SPRITE_ANIM_ENDED | SPRITE_ANIM_STEPPED;
+            } else {
+                if (next->kind == 1) {
+                    /* A kind 1 entry points at the entry to continue with. */
+                    next = (AnimationFrameEntry *)next->source;
+                    flags |= SPRITE_ANIM_LOOPED;
+                    sprite->frame_index = 0;
                 } else {
-                    if (step_type == 1) {
-                        /* A kind 1 entry points at the entry to continue with. */
-                        step = (AnimationFrameEntry *)step->source;
-                        flags |= 0x2000;
-                        sprite->frame_index = 0;
-                    } else {
-                        sprite->frame_index++;
-                    }
-                    sprite->frame_ticks = step->value / animation_tick_scale;
-                    flags |= 0x1000;
-                    sprite->source = step->source;
+                    sprite->frame_index++;
                 }
-                sprite->frame_entry = step;
+                sprite->frame_ticks = next->value / animation_tick_scale;
+                flags |= SPRITE_ANIM_STEPPED;
+                sprite->source = next->source;
             }
+            sprite->frame_entry = next;
         }
     }
     sprite->flags = flags;

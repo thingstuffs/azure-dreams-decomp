@@ -37,6 +37,6 @@ void create_person_object(void) {
         state->sequence_step = 0;
         position->x.w.i = view_reference_entity.x.w.i;
         position->y.w.i = view_reference_entity.y.w.i;
-        position->z.w.i = ((u16)view_reference_entity.z.w.i) - get_map_cell_step_size(position);
+        position->z.w.i = view_reference_entity.z.w.i - get_map_cell_step_size(position);
     }
 }

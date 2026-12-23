@@ -105,7 +105,7 @@ void install_object_set_table(void);
 void process_goods_and_charge_price(void);
 
 /* register_shared_data.c */
-s32 register_shared_data(void);
+struct ObjectNodeHeader *register_shared_data(void);
 
 /* request_entry_rescan.c */
 void request_entry_rescan(void);

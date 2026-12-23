@@ -12,7 +12,8 @@ import unittest
 from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(TOOLS / 'gate'), str(TOOLS), str(TOOLS / 'fidelity')]
+sys.path[:0] = [str(TOOLS), str(TOOLS / 'gate'), str(TOOLS / 'fidelity')]  # tools/ first: its source_layout extends the gate's
+import source_layout  # noqa: F401  before the gate's own, which it extends
 import overlay_module_gate as G
 import overlay_module_placements as P
 import linklist

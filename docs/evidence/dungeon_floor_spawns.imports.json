@@ -83,17 +83,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
     },
-    "D_800735C4": {
-      "symbol": "D_800735C4",
-      "kind": "data",
-      "vma": 2147956164,
-      "foff": 290244,
-      "view_bytes": 4,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
-    },
     "D_80077DE8": {
       "symbol": "D_80077DE8",
       "kind": "data",
@@ -136,17 +125,6 @@
       "owner": "retail_asset:baserom/slus_006.14",
       "asset": "baserom/slus_006.14",
       "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
-    },
-    "D_800A5AF0": {
-      "symbol": "D_800A5AF0",
-      "kind": "data",
-      "vma": 2148162288,
-      "foff": 787344,
-      "view_bytes": 12,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "xfer_dungeon_A3000",
       "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
     },
     "D_800DDC9C": {
@@ -552,15 +530,6 @@
     }
   },
   "runtime_views": {
-    "D_80010000": {
-      "symbol": "D_80010000",
-      "kind": "runtime_data",
-      "vma": 2147549184,
-      "view_bytes": 8340,
-      "owner": "resident_runtime:slus",
-      "declaration": "include/dungeon/level/spawn.h",
-      "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
-    },
     "D_800835E4": {
       "symbol": "D_800835E4",
       "kind": "runtime_data",

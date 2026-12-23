@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import verify  # noqa: E402
 
 
+@unittest.skipUnless((verify.COMPILERS / "gcc-2.7.2/gcc").is_file(), "toolchain/ (made by tools/setup.sh) is not here")
 class IncludeRootTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -70,7 +71,7 @@ class IncludeRootTests(unittest.TestCase):
             captured.append(command)
             return SimpleNamespace(returncode=1, stderr="stopped after command capture", stdout="")
 
-        with mock.patch.object(verify.subprocess, "run", side_effect=fake_run):
+        with mock.patch.object(verify, "execute", side_effect=fake_run):
             verify._compile_slus_source(row, self.source, self.root / "out", self.root / "changed")
         command = captured[0]
         self.assertLess(command.index("-I"), command.index(row["flags"]))

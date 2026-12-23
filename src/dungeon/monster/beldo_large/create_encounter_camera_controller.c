@@ -27,7 +27,7 @@ void create_encounter_camera_controller(void) {
     if (object != 0) {
         camera = NODE_BODY(object);
         camera->timer = 0;
-        object->update_callback = &D_801717A8;
+        object->update_callback = &update_encounter_camera_focus;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
         render_state->depth_bias = 0;
@@ -36,8 +36,8 @@ void create_encounter_camera_controller(void) {
         coords->y.v = view_reference_entity.y.v;
         coords->z.v = view_reference_entity.z.v;
         render_state = object->sprite;
-        render_state->scale_x = render_state->scale_y = 0x1000;
-        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
+        render_state->scale_x = render_state->scale_y = ONE;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_flags = render_state->flags;
         beldo_camera_object = object;
         render_state->flags = render_flags | SPRITE_HIDDEN;

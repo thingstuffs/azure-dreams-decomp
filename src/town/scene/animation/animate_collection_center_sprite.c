@@ -36,7 +36,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     s32 copied;
     s32 *coordinate;
     s32 early_far;
-    s32 case5_old;
+    s16 case5_old;
 
     dx = (town_motion_state.x.v - 0x03600000) >> 16;
     dy = (collection_target_y - 0x03600000) >> 16;
@@ -111,12 +111,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     switch (ctrl->phase) {
 
     case 0:
-        case_x = sprite->color.c.b;
-        case_delta = 0x80 - case_x;
-        case_x = *(volatile u8 *)&sprite->color.c.b + (case_delta >> 1);
-        sprite->color.c.b = case_x;
-        sprite->color.c.g = case_x;
-        sprite->color.c.r = case_x;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b += (0x80 - sprite->color.c.b) >> 1;
         ctrl->saved_position.velocity_z.v = 0x00080000;
         break;
 
@@ -204,7 +199,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             local.rect.x = dy;
             local.rect.w = 6;
             x = ((s16)ctrl->phase_value >> 1) + dx;
-            func_8006E854(&local.rect, collection_center_image_cycle_tiles_alias + ((x % 3) << 5));
+            LoadImage_8006E854(&local.rect, collection_center_image_cycle_tiles_alias + ((x % 3) << 5));
             dy += 0x10;
             dx++;
             if (dx >= 3) {
@@ -213,7 +208,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         } while (1);
         case5_old = ctrl->phase_value;
         ctrl->phase_value = case5_old + 1;
-        if ((s16)case5_old >= 0xC6) {
+        if (case5_old >= 0xC6) {
             ctrl->phase = 0;
         }
     }
@@ -221,6 +216,6 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     sprite->angle_z &= 0xFFF;
     if ((old_angle >> 8) !=
         (sprite->angle_z >> 8)) {
-        func_80058F88(0x701);
+        SD_Call_80058F88(0x701);
     }
 }

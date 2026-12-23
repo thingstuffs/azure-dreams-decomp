@@ -64,7 +64,7 @@ s32 initialize_race_track_interface(void) {
     if (obj != 0) {
         owner = NODE_BODY(obj);
         owner->timer = 0x2D;
-        obj->update_callback = D_800218E4;
+        obj->update_callback = update_race_track_minigame;
     }
     player = NODE_BODY(&scene_object_list_anchor);
     player->course = owner;
@@ -89,7 +89,7 @@ s32 initialize_race_track_interface(void) {
     do {
         panel_init.w8 = (0x80 << (index * 8)) & 0xFFFFFF;
         panel_init.p4 = &owner->rec[index];
-        func_80021120(D_80023C80, &panel_init);
+        func_80021120(update_object_state_and_size, &panel_init);
         index--;
     } while (index >= 0);
 
@@ -126,19 +126,19 @@ s32 initialize_race_track_interface(void) {
         widget_init.y = index * 0xC + 0x14;
         widget_init.text = text_buffer->chars;
         widget_init.value = &owner->times[index];
-        func_8002108C(D_80022FD8, &widget_init);
+        func_8002108C(format_inactive_entry_value, &widget_init);
     }
 
     sprite_index = 7;
     sprite_handler = keima_sprite_callback;
-    sprite = (u8 *)0x1000;
+    sprite = (u8 *)ONE;
     while (sprite_index >= 0) {
         obj = allocate_flagged_object_node(0x136);
         if (obj != 0) {
             register_node(obj, lit_mesh_renderer_address);
             grid_sprite = obj->sprite;
             obj->update_callback = sprite_handler;
-            grid_sprite->color.word = 0x808080;
+            grid_sprite->color.word = COLOR_NEUTRAL;
             grid_sprite->scale_x = (s16)sprite;
             grid_sprite->scale_y = (s16)sprite;
             grid_sprite->offset_x = (s16)sprite;
@@ -158,8 +158,8 @@ s32 initialize_race_track_interface(void) {
             register_node(obj, project_sprite_chain);
             sprite = obj->sprite;
             obj->update_callback = keima_sprite_callback;
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            sprite->color.word = 0x808080;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->color.word = COLOR_NEUTRAL;
             select_record_entry_and_value(sprite, sprite_images.entries[index], 0);
             sprite->clut = 0xFFC0;
             obj->position->x.v = ((index >> 2) << 22) + 0x0FD00000;
@@ -175,19 +175,19 @@ s32 initialize_race_track_interface(void) {
         owner->node[index] = new_obj;
         obj = new_obj;
         if (obj != 0) {
-            obj->update_callback = D_80023260;
+            obj->update_callback = update_path_following_actor;
             register_node(obj, project_sprite_chain);
             sprite = obj->sprite;
             obj->position->x.v = 0x10000000;
             obj->position->y.v = (index << 22) + 0x04200000;
             child_data = NODE_BODY(obj);
             obj->position->z.w.i = query_lowered_transform_position(obj->position);
-            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->scale_x = sprite->scale_y = ONE;
             sprite_state = &reference_tile_object;
             sprite->animation_resource = sprite_state->animation_resource;
             child_data->facing = 0x800;
             select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
-            sprite->color.word = 0x808080;
+            sprite->color.word = COLOR_NEUTRAL;
             sprite->clut = (index + 1) * 4;
             child_data->owner = owner;
             child_data->lane = index + 1;
@@ -196,7 +196,7 @@ s32 initialize_race_track_interface(void) {
 
     obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (obj != 0) {
-        obj->update_callback = D_80023A00;
+        obj->update_callback = update_keima_view_actor_facing_and_frames;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
         obj->position->x.v = 0x10000000;
@@ -204,11 +204,11 @@ s32 initialize_race_track_interface(void) {
         child_data = NODE_BODY(obj);
         template_page = query_lowered_transform_position(obj->position);
         obj->position->z.w.i = template_page;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->animation_resource = reference_tile_object.animation_resource;
         child_data->facing = 0x800;
         select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         child_data->owner = owner;
     }
     return 0;

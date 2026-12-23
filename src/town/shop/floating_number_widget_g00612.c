@@ -42,7 +42,7 @@ void store_pair_values(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner
 /* Set up the object, update its embedded records, and finalize it. */
 void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
     store_pair_values(widget, owner, x);
-    init_display_blocks_at_position(&widget->display_part, &widget->display_position, &widget->display_vector, x, y);
+    init_display_blocks_at_position(&widget->display_part, &widget->display_block, &widget->display_vector, x, y);
     initialize_panel_content_and_positions(widget);
 }
 
@@ -50,23 +50,23 @@ void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, Ob
  * body's shared display vector, and copies the display-block defaults into each position block. */
 void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 {
+    ItemMenuDisplayPosition *vector;
+    ItemMenuPart *part;
     s32 node_index;
     s32 first_word;
-    ItemMenuDisplayPosition *anchor;
-    s32 *default_data;
-    ItemMenuPart *node;
 
     node_index = 0;
-    anchor = &widget->display_vector;
+    vector = &widget->display_vector;
     while (node_index < 4) {
-        default_data = display_block_defaults.words;
-        widget->parts[node_index] = node = &widget->part_records[node_index];
-        node->position = &widget->part_positions[node_index];
-        widget->parts[node_index]->vector = (first_word = display_block_defaults.words[0], anchor);
-        widget->part_positions[node_index].color.word = first_word;
-        ((s32 *)&widget->part_positions[node_index])[1] = default_data[1];
-        ((s32 *)&widget->part_positions[node_index])[2] = default_data[2];
-        ((s32 *)&widget->part_positions[node_index])[3] = default_data[3];
+        widget->parts[node_index] = &widget->part_records[node_index];
+        widget->parts[node_index]->position = &widget->part_blocks[node_index].display;
+        part = widget->parts[node_index];
+        first_word = display_block_defaults.words[0];
+        part->vector = vector;
+        widget->part_blocks[node_index].words[0] = first_word;
+        widget->part_blocks[node_index].words[1] = display_block_defaults.words[1];
+        widget->part_blocks[node_index].words[2] = display_block_defaults.words[2];
+        widget->part_blocks[node_index].words[3] = display_block_defaults.words[3];
         node_index++;
     }
 }
@@ -96,7 +96,7 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
         } else {
             flag_object_for_removal(widget->text_buffer);
             flag_object_for_removal(widget->label_buffer);
-            global_flags = ((u32)object_flag_block.flags) | OBJECT_REMOVE_PENDING;
+            global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object->flags |=
                 NODE_REMOVE;
             object_flag_block.flags = global_flags;

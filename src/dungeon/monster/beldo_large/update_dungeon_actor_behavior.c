@@ -84,7 +84,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
                     (s16)((rand() & 0x7F) - 0x40));
             }
         }
-        flag_mask = 0x10000000;
+        flag_mask = ACTOR_NO_STATUS_TINT;
         particle = &reference_tile_object;
         particle_level = particle->color.c.r;
         render_state->flags1C |= flag_mask;
@@ -130,7 +130,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         return;
     case ENCOUNTER_BURST_EMIT:
         old_timer = effect->ticks++;
-        if ((u32)(old_timer - 0xE) < 9U) {
+        if (old_timer >= 0xE && old_timer <= 0x16) {
             for (late_count = 8; late_count > 0; late_count--) {
                 late_x = (s16)((rand() & 0x3F) - 0x20);
                 late_y = (s16)((rand() & 0x3F) - 0x20);
@@ -155,7 +155,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         }
         render_flags = render_state->flags1C;
         reference_tile_object.color.c.r = reference_tile_object.color.c.g =
-            reference_tile_object.color.c.b = 0x80;
+            reference_tile_object.color.c.b = COLOR_NEUTRAL_LEVEL;
         render_state->flags1C = render_flags & ~ACTOR_NO_STATUS_TINT;
 
         next_state = effect->phase;

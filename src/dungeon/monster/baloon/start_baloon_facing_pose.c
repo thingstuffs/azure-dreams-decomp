@@ -6,7 +6,6 @@
 #include "dungeon/monster/baloon.h"
 #include "dungeon/actor/state_ids.h"
 
-typedef struct S_80047784 S_80047784;
 
 struct SpriteFrameState;
 

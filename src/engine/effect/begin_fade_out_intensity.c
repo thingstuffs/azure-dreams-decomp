@@ -10,8 +10,8 @@ void begin_fade_out_intensity(void) {
 
     if (state->color.c.r == 0x80) {
         state->color.c.r = state->color.c.g = state->color.c.b = 0x60;
-        state->tpage_abr = 0x20;
-        state->flags |= 0x1C;
+        state->tpage_abr = BLEND_ADD;
+        state->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 
     fade_manager_state.step = fade_manager_step_out;

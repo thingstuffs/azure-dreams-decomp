@@ -56,7 +56,7 @@ void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosit
 void initialize_mother_event_actor(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->velocity_x.v = motion->velocity_y.v = 0;
     initialize_object_entries(actor, sprite, mother_event_idle_heading_entries);
-    actor->state_callback = D_800C7604;
+    actor->state_callback = wait_then_choose_direction;
     actor->timer = scale_random_by_limit(0x3F) + 0x15;
 }
 
@@ -137,7 +137,7 @@ void start_mother_event_ticks(TownObjectRecord *object, ObjectPosition *unused_p
     s32 *timer;
 
     initialize_object_entries(object, sprite, mother_event_object_entries);
-    object->state_callback = D_800C78A8;
+    object->state_callback = apply_mother_event_motion_offset;
     timer = &mother_event_ticks;
     *timer = 0x10;
 }

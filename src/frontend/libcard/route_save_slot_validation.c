@@ -12,7 +12,7 @@
 /* Selects a state table or handler based on the context and current status. */
 void route_save_slot_validation(CardSaveMenuBody *menu) {
     if (card_save_slot_metadata[menu->selection].marker != 0) {
-        (NODE_HEADER(menu))->update_callback = D_8002644C;
+        (NODE_HEADER(menu))->update_callback = card_boot_enter_overwrite_confirmation;
         return;
     }
     if (card_boot_get_remaining_block_summary() >= 3) {

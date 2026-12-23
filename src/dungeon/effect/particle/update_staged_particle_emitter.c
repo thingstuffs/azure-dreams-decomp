@@ -19,7 +19,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
     switch (effect->phase) {
     case 0:
         effect->phase += 1;
-        effect->launch_velocity = (s32)0xFFE80000;
+        effect->launch_velocity = 0xFFE80000;
 
     /* fallthrough */
     case 1:
@@ -107,7 +107,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
                           effect->launch_velocity);
         }
         effect->launch_velocity += 0x2000;
-        if ((u16)(effect->frame - 0xF) < 0xB) {
+        if (effect->frame >= 0xF && effect->frame <= 0x19) {
             scatter_landing_sparks_on_grid(NODE_HEADER(effect));
         }
         if (effect->frame == 0xF ||

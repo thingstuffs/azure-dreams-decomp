@@ -29,7 +29,7 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
     case 1:
         pos->z.v += -0x80000;
         entity->timer++;
-        if ((s16)entity->timer >= 11) {
+        if (entity->timer >= 11) {
             entity->timer = 0;
             entity->stage++;
             play_sound_if_enabled(0x516);
@@ -39,7 +39,7 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
     case 2:
         pos->z.v += -0x20000;
         entity->timer++;
-        if ((s16)entity->timer >= 20) {
+        if (entity->timer >= 20) {
             GhoshSideSpriteBody *active_context = NODE_BODY(ghosh_side_sprite_node);
             NODE_HEADER(active_context)->flags |= NODE_REMOVE;
             ghosh_side_sprite_node = 0;

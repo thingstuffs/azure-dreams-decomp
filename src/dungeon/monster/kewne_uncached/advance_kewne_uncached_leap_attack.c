@@ -48,7 +48,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
 
     case ACTOR_QUICK_ATTACK_STRIKE:
         timer = body->action_timer++;
-        direction = (actor->facing >> 9) & 7;
+        direction = FACING_DIRECTION(actor->facing);
         delta_x = -dir_step_x[direction] << 16;
         delta_y = -dir_step_y[direction] << 16;
         if (timer >= 3 && timer < 11) {
@@ -77,7 +77,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

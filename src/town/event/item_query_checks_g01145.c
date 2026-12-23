@@ -99,7 +99,7 @@ s32 classify_listed_entry_type(DungeonItemEntry *item) {
 s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *item) {
     s32 k = item->kind;
 
-    if (k == 13) {
+    if (k == ITEM_KIND_TOWN_ITEM) {
         if (item->subtype == 4) {
             return 1;
         }
@@ -228,25 +228,16 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
                 return person_slot_4_response_script;
             }
             if (response_kind == 5) {
-                u8 *text5;
-                void *data_base;
                 if (*(u16 *)&object->item == 0xB05) {
-                    /* BYTES: Copying the pointer to the named script changes the shared store. */
-                    data_base = (void *)0x80100000;
-                    text5 = person_slot_5_special_item_response_text;
+                    group_response_text_slot[0] = person_slot_5_special_item_response_text;
                 } else {
-                    /* BYTES: Copying the pointer to the named script changes the shared store. */
-                    data_base = (void *)0x80100000;
-                    text5 = person_slot_5_default_item_response_text;
+                    group_response_text_slot[0] = person_slot_5_default_item_response_text;
                 }
-                *(void **)((u8 *)data_base + 0xE38) = text5;
-            } else {
-                u8 *text_call;
-                text_call = get_group_record_table_entry(response_kind, &object->item);
-                group_response_text_slot[0] = text_call;
-                if (text_call == 0) {
-                    return 0;
-                }
+                return carried_object_response_script;
+            }
+            group_response_text_slot[0] = get_group_record_table_entry(response_kind, &object->item);
+            if (group_response_text_slot[0] == 0) {
+                return 0;
             }
             return carried_object_response_script;
         }

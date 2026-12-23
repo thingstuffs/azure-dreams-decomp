@@ -26,7 +26,7 @@ extern ScoreTimingStep town_display_timing_table[][10];
 typedef struct RisingScorePanel {
     TownScoreCounterBody *score;
     u8 work[0x48];
-    u8 *resource;
+    const u8 *interaction_script;
     s16 mode;
     s16 timer;
     s16 progress;
@@ -74,7 +74,6 @@ typedef struct RisingScoreFade {
 struct ObjectPosition;
 struct SpriteFrameState;
 void advance_shop_item_panel(RisingScorePanel *panel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void create_object_position_configures_color(u32 color, s32 x, s32 y, s32 z);
 void create_object_initializes_position_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
 void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position);
 
@@ -89,9 +88,6 @@ extern void *score_object_images[3];
 /* Address of the imported score-sprite draw callback at 0x8003C558. */
 extern u8 score_sprite_draw_callback_address[];
 
-extern u8 D_80095AAD;
-extern u8 D_80095AAE;
-extern u32 D_8012F140;
 extern u8 shop_panel_alternate_sprite_entries[];
 extern s32 D_805305A0;
 extern s32 D_805305A4;

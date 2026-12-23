@@ -13,14 +13,14 @@ void initialize_building_region_resources(void) {
     s32 region_width;
     s32 region_height;
     s32 slot_index;
-    s32 slot_counter;
+    u8 slot_counter;
     u8 resource_index;
     TownBuildingSlotRectangle *region;
 
     reset_script_rect_list();
     append_scaled_rect_to_script_list(0x3FU, 0U, 0x10U, 0x10U, &default_building_region_rectangle);
-    for (slot_counter = 0; (u32)(u8)slot_counter < 0x21U; slot_counter++) {
-        slot_index = slot_counter & 0xFF;
+    for (slot_counter = 0; slot_counter < 0x21; slot_counter++) {
+        slot_index = slot_counter;
         resource_index = GAME_STATE->building_slots[slot_index][0];
         if (resource_index != 0) {
             town_building_records[resource_index].marked = 1;

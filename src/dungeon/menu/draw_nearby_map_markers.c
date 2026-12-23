@@ -20,7 +20,7 @@ extern s16 get_tile_chebyshev_distance(SpriteFrameState *start_sprite, SpriteFra
 
 
 /* Services pending redraw flags, then draws map markers for nearby monsters, dropped items, and large map entries. */
-void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
+void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
     SpriteColor colour;
     ActorRecord *head;
     ActorRecord *entry;
@@ -91,7 +91,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                         object.value->room_index != reference_tile_object.room_index) {
                         distance = get_tile_chebyshev_distance(object.value,
                                                  &reference_tile_object);
-                        if ((s16)distance >= 4) {
+                        if (distance >= 4) {
                             continue;
                         }
                     }
@@ -99,7 +99,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
 
                 kind.value = 0;
                 if ((entryType.value = entry->species) == MONSTER_MANOEVA) {
-                    if ((entryFlag.value = (u8)entry->tail.scratch.common.unk_AC.parts.action_marker) != 0) {
+                    if ((entryFlag.value = entry->tail.scratch.common.unk_AC.parts.action_marker) != 0) {
                         kind.value = 2;
                     } else {
                         kind.value = 1;

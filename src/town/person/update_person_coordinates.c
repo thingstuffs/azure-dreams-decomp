@@ -15,7 +15,7 @@ void update_person_coordinates(TownObjectRecord *object, ObjectPosition *coords)
     coords->y.w.i = ((u32)coords->velocity_y.v >> 16);
     coords->z.w.i = ((u32)coords->velocity_z.v >> 16) + advance_person_sine_offset(object);
     object->timer--;
-    if ((s16)object->timer < 0) {
+    if (object->timer < 0) {
         object->state_callback = advance_person_state_value;
         object->timer = 10;
     }

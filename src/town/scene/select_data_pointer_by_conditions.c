@@ -9,6 +9,8 @@ typedef struct {
     u16 values[4];
 } TownValues;
 
+extern TownValues D_80017134;
+
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 
@@ -16,17 +18,15 @@ typedef struct {
 void select_data_pointer_by_conditions(void **out_data) {
     TownValues condition_ids;
     void *selected_data;
-    TownValues *condition_table;
 
-    condition_table = (TownValues *)(D_80010000.save_image + 0x7134);
-    condition_ids = *condition_table;
+    condition_ids = D_80017134;
     if (get_script_flag_mask(F_veld_kill) != 0) {
-        selected_data = &D_80017530;
+        selected_data = &get_data_pointer_16400;
     } else if (get_script_flag_mask(sn_open_sekkyo_end) != 0) {
         if (get_script_flag_mask(condition_ids.values[town_scene_root->entry_index]) == 0) {
-            selected_data = &D_80017598;
+            selected_data = &get_data_pointer_1691_c;
         } else {
-            selected_data = &D_800175A4;
+            selected_data = &get_data_pointer_16_a_0_c;
         }
     } else {
         selected_data = select_alternate_data_for_conditions;

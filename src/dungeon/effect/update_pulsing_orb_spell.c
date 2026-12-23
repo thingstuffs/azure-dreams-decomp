@@ -24,11 +24,12 @@
 #include "shared/sprite_part_command.h"
 
 
-s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* The ellipse parameter block is local to the selector 37 bank. */
 #include "dungeon/effect.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/effect.h"
+#include "shared/audio_commands.h"
 
 void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
@@ -51,10 +52,10 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
     caster_position = caster_node->position;
     switch (spell->effect.phase) {
     case PULSING_SPELL_BEGIN:
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         spell->part = pulsing_orb_sprite_part;
         sprite->source = &spell->part;
-        spell->direction = ((u16)caster->facing >> 9) & 7;
+        spell->direction = FACING_DIRECTION(caster->facing);
         pulsing_orb_ellipse_parameters.center_color.c.r = 0x80;
         pulsing_orb_ellipse_parameters.center_color.c.g = 0x80;
         pulsing_orb_ellipse_parameters.center_color.c.b = 0x80;
@@ -87,8 +88,8 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         }
         if (!(spell->flags & 4)) {
             register_node(NODE_HEADER(spell), project_sprite_chain);
-            sprite->tpage_abr = 0x20;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = 2000;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spell->flags |= 4;
@@ -156,7 +157,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
                 position->z.w.i = spell->target_height;
-                play_sound_if_enabled(0x300);
+                play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             } else {
                 spell->effect.phase = PULSING_SPELL_END;
                 spell->timer = 0;
@@ -199,8 +200,8 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 ramp_node->update_callback = update_timed_value_ramp_effect;
                 register_node(ramp_node, project_sprite_chain);
                 child_sprite = ramp_node->sprite;
-                child_sprite->flags &= ~12;
-                child_sprite->tpage_abr = 0x20;
+                child_sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                child_sprite->tpage_abr = BLEND_ADD;
                 child_sprite->depth_bias = 0;
                 child_sprite->flags |= SPRITE_HIDDEN;
                 child_position = ramp_node->position;
@@ -212,7 +213,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_position->z.v = target_position->z.v;
                 child_sprite = ramp_node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = ONE;
-                child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0x80;
+                child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 for (i = 0; i < 1; i++) {
                     child->parts[i] = pulsing_orb_fade_part_textures[i];
                 }
@@ -228,7 +229,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 node->update_callback = update_timed_rectangle_effect;
                 register_node(node, project_sprite_chain);
                 child_sprite = node->sprite;
-                child_sprite->tpage_abr = 0x20;
+                child_sprite->tpage_abr = BLEND_ADD;
                 child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 child_sprite->depth_bias = 6;
                 child_sprite->flags |= SPRITE_HIDDEN;
@@ -241,7 +242,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] >> 1);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = 0x1400;
-                child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0x80;
+                child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 child->parts[0] = pulsing_orb_rectangle_part_texture;
                 child_sprite->source = child->parts;
             }
@@ -292,7 +293,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 node->update_callback = update_grayscale_fade_effect;
                 register_node(node, project_sprite_chain);
                 child_sprite = node->sprite;
-                child_sprite->tpage_abr = 0x20;
+                child_sprite->tpage_abr = BLEND_ADD;
                 child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 target_position = NODE_HEADER(caster->target)->position;
                 child_position = node->position;
@@ -301,7 +302,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] << 15) -
                                       ((rand() & 31) << 16);
                 child_sprite = node->sprite;
-                child_sprite->scale_x = child_sprite->scale_y = 0x800;
+                child_sprite->scale_x = child_sprite->scale_y = ONE / 2;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0;
                 child->parts[0] = pulsing_orb_fade_part_textures[0];
                 child_sprite->source = child->parts;
@@ -314,7 +315,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             if (current_spell_effect_variant == 0xFF) {
                 chance = 0xFF;
             }
-            try_apply_action_by_chance(caster->target, chance, amount);
+            try_apply_sleep_effect(caster->target, chance, amount);
         }
         if (spell->timer >= 120) {
             spell->timer = 0;

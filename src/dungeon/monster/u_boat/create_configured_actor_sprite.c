@@ -26,10 +26,10 @@
 
 /* Creates a U-Boat actor, initializes its status and tile placement, and creates a linked directional
  * display. */
-void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 value_0A)
+void *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s8 tile_x = value_24;
-    s8 tile_y = value_25;
+    s8 saved_tile_x = tile_x;
+    s8 saved_tile_y = tile_y;
     s32 kind;
     u16 saved_x;
     u16 saved_y;
@@ -49,12 +49,12 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
 
         part_a = object->position;
         kind = mode & 3;
-        part_a->z.w.i = value_0A;
+        part_a->z.w.i = spawn_height;
         part_b = object->sprite;
         work_copy = work;
         part_b->frameTable = uboat_default_frames;
-        part_b->tile_x = tile_x;
-        part_b->tile_y = tile_y;
+        part_b->tile_x = saved_tile_x;
+        part_b->tile_y = saved_tile_y;
 
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -62,7 +62,7 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
         } else if (kind >= 2) {
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(mode & -4) == 0) {
+        } else if ((mode & -4) == 0) {
             if ((work->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
@@ -80,7 +80,7 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
         work_copy->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
 
-        work_copy->tail.scratch.u_boat.aura_active = 0;
+        work_copy->tail.scratch.u_boat.submerged = 0;
         saved_x = part_b->scale_x;
         saved_y = part_b->scale_y;
         part_b->scale_x = 0;

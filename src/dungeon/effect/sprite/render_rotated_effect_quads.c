@@ -47,7 +47,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     u16 projected_y;
     u32 pivot_x;
     u32 pivot_y;
-    u16 next_row_y;
+    s16 next_row_y;
     u8 prim_code;
     u8 right_u;
     u16 draw_flags;
@@ -69,9 +69,9 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     packet = render_context->packetCursor;
     scratch->ordering_table = ordering_tag;
     scratch->sort_depth = 0;
-    scratch->screen_origin.x = (u16)screen_pos->x - 0xA0;
-    scratch->screen_origin.y = (u16)screen_pos->y - 0x78;
-    saved_draw_mode = (u16) draw_mode;
+    scratch->screen_origin.x = screen_pos->x - 0xA0;
+    scratch->screen_origin.y = screen_pos->y - 0x78;
+    saved_draw_mode = draw_mode;
     shifted_mode = draw_mode << 0x10;
     if (shifted_mode != 0) {
         priority = (DR_PRIO *)packet;
@@ -231,18 +231,14 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
 
             setlen(packet, 9);
             *packet = quad_copies[0];
-            packet->x0 = (packet->x0
-                + (((s32) (rsin(wave_phase) * effect->values[row_index])) >> 0x10));
-            packet->x1 = (packet->x1
-                + (((s32) (rsin(wave_phase) * effect->values[row_index])) >> 0x10));
+            packet->x0 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
+            packet->x1 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
             wave_phase = wave_phase + effect->value_8e;
             if (wave_phase >= 0x1001) {
                 wave_phase -= 0x1000;
             }
-            packet->x2 = (packet->x2
-                + (((s32) (rsin(wave_phase) * effect->values[row_index])) >> 0x10));
-            packet->x3 = (packet->x3
-                + (((s32) (rsin(wave_phase) * effect->values[row_index])) >> 0x10));
+            packet->x2 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
+            packet->x3 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
             packet->y0 = quad_copies[1].y0;
             packet->y1 = quad_copies[1].y0;
             packet->y2 = (quad_copies[1].y0 + 1);
@@ -262,7 +258,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 wave_phase -= 0x1000;
             }
         }
-        while (((s16) next_row_y) < (quad_copies[0].y2));
+        while (next_row_y < quad_copies[0].y2);
     }
     else {
         draw_callback = frame->data.callback;
@@ -293,7 +289,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
     s32 rect_y;
     DR_AREA *clip_packet;
     GameWork *page_ptr;
-    u32 tag_mask;
+
     u32 *order_table;
     GpuContext *draw_page;
     GpuContext *packet_page;
@@ -308,12 +304,9 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
     draw_page->packetCursor = clip_packet + 1;
     page_ptr = &g_game_work;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
-    tag_mask = 0xFF000000U;
 
-    clip_packet->tag = (clip_packet->tag & tag_mask) |
-                            (draw_page->orderTag[528] & 0x00FFFFFFU);
-    draw_page->orderTag[528] = (draw_page->orderTag[528] & tag_mask) |
-                             ((u32)clip_packet & 0x00FFFFFFU);
+
+    addPrim(&draw_page->orderTag[528], clip_packet);
 
     draw_pos.x = screen_pos->x;
     draw_y = screen_pos->y;
@@ -322,7 +315,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
         draw_y -= 0xE0;
     }
     call_pos = &draw_pos;
-    call_param = (s16)draw_param;
+    call_param = draw_param;
     call_order_table = order_table;
     draw_pos.y = draw_y;
     render_rotated_effect_quads(call_pos, draw_data, call_order_table, call_param);
@@ -343,17 +336,12 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
         fill_packet->y = rect_y;
         /* BYTES: Packing the width and height separately changes the fill command. */
         fill_packet->size = *(s32 *)&clip_rect->w;
-        fill_packet->tag.addr = *order_table;
-        *order_table = (*order_table & tag_mask) |
-                            ((u32)fill_packet & 0x00FFFFFFU);
+        addPrim(order_table, fill_packet);
     }
 
     packet_page = page_ptr->draw_buffer;
     clip_packet = packet_page->packetCursor;
     packet_page->packetCursor = clip_packet + 1;
     SetDrawArea(clip_packet, clip_rect);
-    clip_packet->tag = (clip_packet->tag & 0xFF000000U) |
-                            (*order_table & 0x00FFFFFFU);
-    *order_table = (*order_table & 0xFF000000U) |
-                        ((u32)clip_packet & 0x00FFFFFFU);
+    addPrim(order_table, clip_packet);
 }

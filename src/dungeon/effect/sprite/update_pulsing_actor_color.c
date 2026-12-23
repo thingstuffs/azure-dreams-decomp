@@ -16,7 +16,7 @@ void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, Obje
     if (state_data->phase == 0) {
         pulse = rsin(state_data->angle << 7) >> 6;
         pulse_color = pulse + 0x80;
-        pulse = (s16)pulse >> 1;
+        pulse >>= 1;
         pulse_color += pulse;
         sprite->color.c.g = pulse_color;
         sprite->color.c.b = pulse_color;
@@ -27,12 +27,12 @@ void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, Obje
         }
     } else {
         fade_color = sprite->color.c.r;
-        fade_color -= (s32) fade_color / state_data->fade_ticks;
+        fade_color -= fade_color / state_data->fade_ticks;
         sprite->color.c.r = fade_color;
         sprite->color.c.g = fade_color;
         sprite->color.c.b = fade_color;
         state_data->fade_ticks--;
-        if ((s16)state_data->fade_ticks <= 0) {
+        if (state_data->fade_ticks <= 0) {
             NODE_MARK_REMOVE(state_data);
         }
     }

@@ -6,17 +6,17 @@
 #include "engine/node.h"
 #include "engine/node/scene_slot.h"
 #include "slus.h"
+#include "shared/action_log_codes.h"
 
 /* Allocates and initializes a node with the requested flags and links it at the list head. */
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
 {
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_node;
-    SceneNodeSlot *slot;
     u8 *payload_end;
     void *payload_cursor;
 
-    if ((GAME_STATE->log.head.flags & 0x2) && (flags & 0x200)) {
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & 0x200)) {
         return 0;
     }
 
@@ -41,8 +41,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
 
         node->flags = flags | NODE_ACTIVE;
 
-        slot = (SceneNodeSlot *)node;
-        payload_end = slot->payload + sizeof(slot->payload);
+        payload_end = NODE_BODY(node) + SCENE_NODE_BODY_SIZE;
         payload_cursor = payload_end;
         if (flags & 0x100) {
             payload_cursor = payload_end - 0x30;

@@ -19,7 +19,7 @@
         "0x8016AA50": "0x80164A50",
         "0x8016EC3C": "0x80168C3C",
         "0x8016EC8C": "0x80168C8C",
-        "0x8016AE7C": "0x80164E7C"
+        "0x80170E7C": "0x80164E7C"
       },
       "evidence": "r124w_carve1 run 2: complete registered-home section equality"
     },
@@ -188,7 +188,7 @@
         "0x80047784": "0x80047784",
         "0x800A2B04": "0x800A2B04",
         "0x80083460": "0x80083460",
-        "0x8016AE7C": "0x80164E7C"
+        "0x80170E7C": "0x80164E7C"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },

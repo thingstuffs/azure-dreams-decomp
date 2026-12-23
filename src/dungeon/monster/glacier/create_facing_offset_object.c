@@ -13,11 +13,13 @@ struct ObjectPosition;
 #include "dungeon/monster/glacier.h"
 #include "dungeon/data.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/effect/camera_follow.h"
+#include "shared/direction.h"
 
-/* Creates an object offset from the origin in the owner's facing direction and links its secondary object. */
-void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Creates Glacier's ice on the tile ahead. */
+void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *allocated;
-    GlacierPushEffectBody *block;
+    GlacierIceBody *block;
     ObjectPosition *payload;
     SpriteFrameState *child;
     s32 mode;
@@ -36,10 +38,10 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         allocated->update_callback = glacier_object_callback_2;
         register_node(allocated, project_sprite_chain);
         child = allocated->sprite;
-        child->tpage_abr = 0x20;
+        child->tpage_abr = BLEND_ADD;
         child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        block->tile_x = sprite->tile_x + glacier_direction_offsets[(owner->facing >> 9) & 7].x;
-        block->tile_y = sprite->tile_y + (glacier_direction_offsets + ((owner->facing >> 9) & 7))->y;
+        block->tile_x = sprite->tile_x + glacier_direction_offsets[FACING_DIRECTION(owner->facing)].x;
+        block->tile_y = sprite->tile_y + (glacier_direction_offsets + FACING_DIRECTION(owner->facing))->y;
         child->depth_bias = 6;
         payload = allocated->position;
         payload->x.v = (((block->tile_x << 6) + 0x20) << 0x10);
@@ -47,14 +49,14 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         payload->z.v = sample_terrain_surface_height(payload->x.w.i, payload->y.w.i,
             position->z.w.i - 0x20) << 0x10;
         block->angle_copy = owner->facing;
-        block->direction = (owner->facing >> 9) & 7;
+        block->direction = FACING_DIRECTION(owner->facing);
         child = allocated->sprite;
         child->scale_x = 0x2400;
         child->scale_y = 0x1c00;
         child->color.c.r = child->color.c.g = child->color.c.b = 0;
-        block->sprite_source = glacier_push_effect_sprite_source;
+        block->sprite_source = glacier_ice_sprite_source;
         child->source = &block->sprite_source;
-        secondary = find_eligible_actor_on_tile(owner, (u16)(s8)block->tile_x, (u16)(s8)block->tile_y, payload->z.w.i);
+        secondary = find_eligible_actor_on_tile(owner, (u16)block->tile_x, (u16)block->tile_y, payload->z.w.i);
         block->secondary = secondary;
         if (secondary != 0) {
             secondary_block = NODE_BODY(secondary);
@@ -63,12 +65,12 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
             secondary_x = secondary_child->tile_x;
             secondary_y = secondary_child->tile_y;
             if (secondary_block->flags1C & ACTOR_PLAYER_SIDE) {
-                mode = 0x300;
+                mode = TILE_PLAYER_SIDE_COUNT_MASK;
             } else {
-                mode = 0x3000;
+                mode = TILE_OTHER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(secondary_x, secondary_y, mode);
         }
-        select_nearby_target_and_initialize_slot(allocated, payload, 8, 0x300);
+        select_nearby_target_and_initialize_slot(allocated, payload, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
 }

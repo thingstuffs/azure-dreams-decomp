@@ -3,7 +3,7 @@
 #include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
-/* Initialize the context in mode 1 with zero optional arguments. */
-void card_boot_show_no_memory_card_notice(ObjectNodeHeader *context) {
-    card_boot_create_or_reset_message_dialog(context, 1, 0, NULL);
+/* Open message 1 for the owner and wait for a button. */
+void card_boot_show_no_memory_card_notice(ObjectNodeHeader *owner) {
+    card_boot_create_or_reset_message_dialog(owner, 1, 0, NULL);
 }

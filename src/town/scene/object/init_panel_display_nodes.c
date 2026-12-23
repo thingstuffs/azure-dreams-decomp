@@ -16,14 +16,14 @@
 
 
 
-extern void D_805268D4(SceneTileObject *);
+extern void advance_delayed_panel_line(SceneTileObject *);
 
 
 /* Initializes the town display nodes, panel lines, and content entries. */
 s32 init_panel_display_nodes(void) {
     char **content_ptr;
     s16 content_x;
-    s32 color_or_content;
+    char *score_label;
     char *content;
     TownCollectionText content_record;
     SceneTileObject rect_record;
@@ -39,30 +39,30 @@ s32 init_panel_display_nodes(void) {
     TownCollectionActor *actor;
 
     root = 0;
-    func_80058F88(0x704);
+    SD_Call_80058F88(0x704);
     func_800351A8(0x3C, 0);
     func_800351A8(0x3D, 0);
-    node = func_800374FC(1, &scene_object_factory_data);
+    node = allocate_list_node_800374FC(1, &scene_object_factory_data);
     if (node != 0) {
         root = NODE_BODY(node);
-        node->update_callback = D_80527D5C;
+        node->update_callback = run_collection_round_sequence;
     }
-    node = func_800374FC(0x136, &scene_object_factory_data);
+    node = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
     root->owner = node;
     if (node != 0) {
-        node->update_callback = D_80527250;
-        func_8003BC18(node, score_sprite_draw_callback_address);
+        node->update_callback = update_collection_actor;
+        register_node_8003BC18(node, score_sprite_draw_callback_address);
         render_state = node->sprite;
         node->position->x.v = 0x03A00000;
         node->position->y.v = 0x01E00000;
         node->position->z.v = 0x00200000;
         actor = NODE_BODY(node);
         actor->sequence = root;
-        render_state->scale_x = render_state->scale_y = 0x1000;
-        func_80034A1C(render_state, collection_actor_jump_frames, 0);
-        render_state->color.word = 0x00808080;
+        render_state->scale_x = render_state->scale_y = ONE;
+        select_record_entry_and_value_80034A1C(render_state, collection_actor_jump_frames, 0);
+        render_state->color.word = COLOR_NEUTRAL;
         func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
     }
 
@@ -106,7 +106,7 @@ s32 init_panel_display_nodes(void) {
     line_x = 0xE0;
     while (remaining >= 0) {
         rect_record.panel.x = line_x;
-        create_object_payload_registers_callback(D_805268D4, &rect_record);
+        create_object_payload_registers_callback(advance_delayed_panel_line, &rect_record);
         remaining--;
         line_x -= 0x10;
     }
@@ -115,12 +115,11 @@ s32 init_panel_display_nodes(void) {
     rect_record.panel.y = 0xB0;
     rect_record.panel.width = 0xDC;
     rect_record.panel.height = 1;
-    create_object_payload_registers_callback(D_805268D4, &rect_record);
+    create_object_payload_registers_callback(advance_delayed_panel_line, &rect_record);
 
-    color_or_content = 0x00808080;
-    content_record.color = color_or_content;
-    /* The word at 0x805300C0 points to the SCORE label. */
-    color_or_content = collection_score_label_pointer;
+    color_or_flags = 0x00808080;
+    content_record.color = color_or_flags;
+    score_label = collection_score_label_pointer;
     content_record.x = 0x34;
     content_record.y = 0xB6;
     content_record.style = 3;
@@ -129,7 +128,7 @@ s32 init_panel_display_nodes(void) {
     content_record.state = 0;
     content_record.timer = 0x10;
     content_record.sequence = root;
-    content_record.text = (char *)color_or_content;
+    content_record.text = score_label;
     allocate_record_and_store_three_blocks(retire_older_panel_text_on_completion, &content_record);
 
     content_record.y = 0xA4;

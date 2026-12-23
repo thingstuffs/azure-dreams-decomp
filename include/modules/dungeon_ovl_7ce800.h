@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_7CE800_H
 struct ObjectNodeHeader;
 struct SlotViewMarkerBody;
+struct MarkerTransitionBody;
 struct LitMeshSprite;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -12,17 +13,17 @@ struct LitMeshSprite;
 #include "dungeon/actor/active_action_data.h"
 #include "shared/sprite_source.h"
 #include "dungeon/item.h"
+#include "dungeon/monster/direction_offset.h"
 struct LinkedParticleEffectBody;
 
-struct S_807AFC9C_4;
 struct TerrainParticleEmitterBody;
-extern const DirectionOffsets dungeon_7ce800_directions;
+extern const PackedDirectionOffsets dungeon_7ce800_directions;
 extern struct SlotViewMarkerBody *view_marker_slots[];
 void animate_view_marker_sprite(struct ObjectNodeHeader *unused_first, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_positioned_view_marker(s16 x, s16 y);
 void update_view_marker_rotation(struct SlotViewMarkerBody *body, ObjectPosition *position, struct LitMeshSprite *mesh);
-void create_slot_positioned_effect(s16 x, s16 y, s32 slot);
-void trigger_view_marker_rotation(void *data);
+void create_slot_positioned_effect(s32 x, s32 y, s32 slot);
+void trigger_view_marker_rotation(struct MarkerTransitionBody *transition);
 void start_view_marker_transition(void);
 void mark_selfi_actors(void);
 void lift_scripted_map_boundary(void *owner);
@@ -33,8 +34,6 @@ void create_linked_particle_controller(struct ActorRecord *source_actor);
 struct ConvergingColorParticleBody;
 void converge_particle_position_and_color(struct ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *sprite);
 void create_converging_color_particle(struct ObjectNodeHeader *spawn_arg, ObjectPosition *origin, struct ActorRecord *actor);
-struct OwnerAttachedColorBody;
-void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_owner_attached_color_effect(struct ActorRecord *owner);
 struct ReverseDirectionParticleBody;
 void advance_reverse_direction_particle(struct ReverseDirectionParticleBody *motion, ObjectPosition *position);

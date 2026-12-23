@@ -24,7 +24,7 @@ void pack_texture_into_vram_narrow(SpritePartCommand *part, SpriteBundle *bundle
         narrow_texture_pack_y = 0;
         narrow_texture_pack_x += narrow_texture_pack_column_width;
     }
-    unsigned_width = (u32)word_width;
+    unsigned_width = word_width;
     if ((narrow_texture_pack_x + word_width) >= 0x20) {
         if (narrow_texture_pack_column_width) {
             narrow_texture_pack_column_width = 0;
@@ -36,14 +36,14 @@ void pack_texture_into_vram_narrow(SpritePartCommand *part, SpriteBundle *bundle
             narrow_texture_pack_x = 0;
         }
     }
-    if (((u16)narrow_texture_pack_column_width) < unsigned_width) {
-        narrow_texture_pack_column_width = (u16)word_width;
+    if (narrow_texture_pack_column_width < unsigned_width) {
+        narrow_texture_pack_column_width = word_width;
     }
     vram_x = (narrow_texture_pack_x + ((part->tpage << 6) & 0x3C0)) + 0x20;
     rect.x = vram_x;
     rect.y = (narrow_texture_pack_y + ((part->tpage * 0x10) & 0x100)) + 0x80;
-    part->data.texture.u0 = (((u8)narrow_texture_pack_x) * 4) - 0x80;
-    part->data.texture.v0 = ((u8)narrow_texture_pack_y) + 0x80;
+    part->data.texture.u0 = ((u8)narrow_texture_pack_x * 4) - 0x80;
+    part->data.texture.v0 = narrow_texture_pack_y + 0x80;
     narrow_texture_pack_y += rect.h;
     decode_upload_image_from_wrapping_buffer((bundle->image_data + data_offset), &rect);
 }

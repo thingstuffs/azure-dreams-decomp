@@ -12,6 +12,6 @@ void wrap_position_and_set_state_value(char *label) {
     state = NODE_BODY(dungeon_menu_object);
     position = state->turn_frames;
     adjusted_position = position;
-    state->turn_frames = (s32) ((position % 32) + 0x20);
+    state->turn_frames = (position % 32) + 0x20;
     state->label_text = label;
 }

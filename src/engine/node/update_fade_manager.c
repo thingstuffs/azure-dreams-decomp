@@ -21,7 +21,7 @@ void update_fade_manager(FadeManagerBody *fade, ObjectPosition *position, Sprite
     }
 
     update_fade_draw_registration(fade, sprite);
-    field_value = ((u32)runtime_state->buttons) & PAD_TRIANGLE;
+    field_value = runtime_state->buttons & PAD_TRIANGLE;
     if (field_value != 0) {
         field_value = 5;
     } else {

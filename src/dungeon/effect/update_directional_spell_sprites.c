@@ -18,12 +18,15 @@
 #include "shared/object_node_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_source.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
+#include "shared/audio_commands.h"
 
 void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;
     SpriteFrameState *caster_sprite = NODE_HEADER(caster)->sprite;
-    int i = ((u16)caster->facing >> 9) & 7;
+    int i = FACING_DIRECTION(caster->facing);
     int dx = dir_step_x[i], dy = dir_step_y[i];
     ObjectPosition endpoint;
     ObjectNodeHeader *node;
@@ -47,21 +50,21 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         caster->target = scan_actor_along_heading(caster, caster_sprite->tile_x,
             caster_sprite->tile_y, caster->facing, get_spell_range(4));
         if (!caster->target) {
-            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(4)) << 6) + 32;
+            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(4)) << 6) + TILE_SIZE / 2;
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
-            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(4)) << 6) + 32;
+            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(4)) << 6) + TILE_SIZE / 2;
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (endpoint.z.w.i > 0) {
                 endpoint.z.w.i = 0;
             }
             for (distance = 0; get_spell_range(4) > distance; distance++) {
-                i = ((caster_sprite->tile_x + dx * distance) << 6) + 32;
-                j = ((caster_sprite->tile_y + dy * distance) << 6) + 32;
+                i = ((caster_sprite->tile_x + dx * distance) << 6) + TILE_SIZE / 2;
+                j = ((caster_sprite->tile_y + dy * distance) << 6) + TILE_SIZE / 2;
                 /* The callee's last parameter is an integer in its other callers; the target pointer is passed as its value. */
-                if ((s16)check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, -1024),
+                if (check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, TERRAIN_FROM_TOP),
                         caster->facing, (long)caster->target) ||
-                    sample_terrain_surface_height(i, j, caster_node->position->z.w.i - 48) >= 512) {
+                    sample_terrain_surface_height(i, j, caster_node->position->z.w.i - 48) >= TERRAIN_NO_FLOOR) {
                     break;
                 }
             }
@@ -101,8 +104,8 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     child = NODE_BODY(node);
                     node->update_callback = advance_delayed_sprite_animation;
                     particle = node->sprite;
-                    node->position->x.w.i = ((caster_sprite->tile_x + i * dx) << 6) + 32 + dx * (j << 4);
-                    node->position->y.w.i = ((caster_sprite->tile_y + i * dy) << 6) + 32 + dy * (j << 4);
+                    node->position->x.w.i = ((caster_sprite->tile_x + i * dx) << 6) + TILE_SIZE / 2 + dx * (j << 4);
+                    node->position->y.w.i = ((caster_sprite->tile_y + i * dy) << 6) + TILE_SIZE / 2 + dy * (j << 4);
                     node->position->z.w.i = sample_terrain_surface_height(node->position->x.w.i,
                         node->position->y.w.i,
                                                                           caster_node->position->z.w.i - 48);
@@ -114,7 +117,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     entry = spark_sprite_entries;
                     particle->frame_entry = entry;
                     command = entry->source;
-                    particle->color.word = 0x808080;
+                    particle->color.word = COLOR_NEUTRAL;
                     particle->frame_index = 0;
                     particle->frame_ticks = 0;
                     particle->source = command;
@@ -137,7 +140,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                 particle = node->sprite;
                 node->update_callback = advance_delayed_sprite_animation;
                 *node->position = endpoint;
-                particle->scale_x = particle->scale_y = 0x2000;
+                particle->scale_x = particle->scale_y = ONE * 2;
                 particle->tpage_abr = 0;
                 particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 entry = spark_sprite_entries;
@@ -145,7 +148,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                 command = entry->source;
                 particle->frame_index = 0;
                 particle->frame_ticks = 0;
-                particle->color.word = 0x808080;
+                particle->color.word = COLOR_NEUTRAL;
                 particle->source = command;
                 child->owner = spell;
                 child->delay = spell->timer;
@@ -165,7 +168,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     node->position->y.w.i = endpoint.y.w.i + (rand() & 63) - 32;
                     node->position->z.w.i = endpoint.z.w.i - rand() % 72 - 16;
                     particle->scale_x = particle->scale_y = ONE;
-                    particle->tpage_abr = 0x60;
+                    particle->tpage_abr = BLEND_ADD_QUARTER;
                     particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     entry = &timed_projectile_sprite_entries;
                     particle->frame_entry = entry;
@@ -182,7 +185,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
             }
             spell->timer += 22;
         }
-        play_sound_if_enabled(0x300);
+        play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         spell->effect.phase++;
         break;
     case 1:

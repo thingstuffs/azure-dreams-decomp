@@ -40,14 +40,14 @@ void initialize_scene_slot_24(TownObjectRecord *object, ObjectPosition *unused_p
 }
 
 /*
- * Configures scene slot 25 with the four local tables, stores 0x240 in render halfword 9, and
- * clears flag 0x100 in halfword 10.
+ * Registers the object in scene slot 25 with shared tables, sets the sprite palette to 0x240 and
+ * clears SPRITE_OWN_CLUT.
  */
 void configure_actor_slot_25_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x19, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c,
                   scene_slot_b_value_80);
     sprite->clut = 0x240;
-    sprite->flags &= ~0x100;
+    sprite->flags &= ~SPRITE_OWN_CLUT;
 }
 
 /* Registers the object in scene slot 69 using the four local setup tables. */

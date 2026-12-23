@@ -17,9 +17,8 @@ void func_80158F74(ActorRecord *body, ObjectPosition *position,
                    SpriteFrameState *sprite, ActorRecord *actor);
 
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 
-void * func_80158854(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+void * func_80158854(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

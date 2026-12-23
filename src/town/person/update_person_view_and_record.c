@@ -5,7 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/script.h"
 #include "town/person.h"
 
@@ -23,7 +22,7 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
     s32 index;
     u16 flag_value;
 
-    if (D_800834A8 == 0) {
+    if (scene_object_list_anchor.update_callback == 0) {
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
         return;
@@ -46,25 +45,25 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
         return;
     }
 
-    index = quantize_heading_to_sector(object->heading, (s16)object->direction_count);
-    if ((s16)object->direction_index != index) {
+    index = quantize_heading_to_sector(object->heading, object->direction_count);
+    if (object->direction_index != index) {
         clear_object_status_and_dispatch_target(object, sprite, object->direction_animations[index],
                       sprite->frame_index);
         object->direction_index = index;
     }
 
     if ((object->flip_inverted & 1) == 0) {
-        if ((s16)check_heading_past_half_sector(object->heading,
-                               (s16)object->direction_count) == 0) {
+        if (check_heading_past_half_sector(object->heading,
+                               object->direction_count) == 0) {
             flag_value = sprite->flags;
                          /* sprite->flags is read separately in each branch, to match the original. */
-            flag_value = (u16)(flag_value - (flag_value & SPRITE_FLIP_X));
+            flag_value -= flag_value & SPRITE_FLIP_X;
         } else {
             flag_value = sprite->flags | SPRITE_FLIP_X;
         }
     } else {
-        if ((s16)check_heading_past_half_sector(object->heading,
-                               (s16)object->direction_count) != 0) {
+        if (check_heading_past_half_sector(object->heading,
+                               object->direction_count) != 0) {
             flag_value = sprite->flags;
 
             flag_value &= ~SPRITE_FLIP_X;

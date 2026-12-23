@@ -11,7 +11,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "engine/cd.h"
 #include "dungeon/actor/status.h"
@@ -81,7 +80,7 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
         if (*motion != 0) {
             s16 global_target_flag;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             global_target_flag = use_global_target;
 
             if (global_target_flag != 0) {
@@ -106,9 +105,9 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
                 actor->target_tile_x = abs_x;
                 actor->target_tile_y = abs_y;
             }
-            saved_position[0] = ((u16)transform->x.w.i);
-            saved_position[1] = ((u16)transform->y.w.i);
-            saved_position[2] = ((u16)transform->z.w.i);
+            saved_position[0] = transform->x.w.i;
+            saved_position[1] = transform->y.w.i;
+            saved_position[2] = transform->z.w.i;
             if (create_actor_spell_effect(actor, motion, use_global_target, &body->action_state_flags) == 0) {
                 return;
             }
@@ -144,10 +143,10 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0xE;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

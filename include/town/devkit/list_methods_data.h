@@ -8,13 +8,13 @@
 extern DevkitCachedServiceTable *devkit_list_methods[3];
 
 extern TownSceneListRow devkit_rekey_scene_list_rows[];
-extern s32 devkit_rekey_list_busy_flag[3];
+extern s32 devkit_rekey_list_busy_flag;
 extern u8 devkit_report_key_value_format[];
 extern u8 devkit_report_kind_label[];
 extern u8 devkit_report_mode_label[];
 extern u8 devkit_rekey_assert_format[16];
 extern u8 devkit_rekey_assert_filename[16];
-extern u8 D_807009B8[];
+extern u16 devkit_flag_id_pairs[][2];
 extern TownSceneListRow *devkit_grid_scene_row_tables[];
 extern s32 devkit_grid_list_busy_flag;
 extern u8 devkit_grid_assert_format[];

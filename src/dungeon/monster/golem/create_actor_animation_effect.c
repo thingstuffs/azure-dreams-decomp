@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "engine/scene.h"
@@ -29,11 +28,11 @@ void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *
 
         primitive = object->sprite;
         primitive->animation_resource = sprite->animation_resource;
-        primitive->color.c.r = primitive->color.c.g = primitive->color.c.b = 0x80;
-        primitive->scale_x = primitive->scale_y = 0x1000;
+        primitive->color.c.r = primitive->color.c.g = primitive->color.c.b = COLOR_NEUTRAL_LEVEL;
+        primitive->scale_x = primitive->scale_y = ONE;
         primitive->depth_bias = 1;
         primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        primitive->tpage_abr |= 0x20;
+        primitive->tpage_abr |= BLEND_ADD;
         select_sprite_entry(primitive, 0x37, 0);
 
         object_data = object->position;

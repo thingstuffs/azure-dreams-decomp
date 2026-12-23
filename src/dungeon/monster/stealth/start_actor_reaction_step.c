@@ -15,11 +15,12 @@
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 
-/* Start the actor's reaction step: clear its 0x71 busy bit and, when the global 0x2000 mode is off and the ready query says 0, randomise its facing, arm STEALTH_STATE_TURN_INVISIBLE, cue 0x811 and point the part at the direction table. */
-void start_actor_reaction_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
+/* Starts Stealth's fade once no activity is pending, and marks it unseen in action_data.halves.high; a confused Stealth
+ * first turns at random. */
+void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) &&
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (has_pending_dungeon_activity(actor) == 0)) {
         u8 *facing_frames;
 
@@ -35,7 +36,7 @@ void start_actor_reaction_step(ActorRecord *body, ObjectPosition *unused_positio
             }
         }
 
-        body->action_id = STEALTH_STATE_TURN_INVISIBLE;
+        body->action_id = STEALTH_STATE_DISAPPEAR;
         body->action_callback.handler = 0;
         body->action_phase = 0;
         body->action_data.halves.high = 1;
@@ -45,9 +46,9 @@ void start_actor_reaction_step(ActorRecord *body, ObjectPosition *unused_positio
         part->clut -= 0x80;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->pending_turn_updates--;
-        part->frameTable = stealth_fade_out_direction_frames;
+        part->frameTable = stealth_disappear_direction_frames;
         part->color.word = 0xFFFFFF;
-        part->tpage_abr = 0x60;
+        part->tpage_abr = BLEND_ADD_QUARTER;
         play_sound_if_enabled(0x811);
         facing_frames = part->frameTable;
         select_sprite_entry(part,

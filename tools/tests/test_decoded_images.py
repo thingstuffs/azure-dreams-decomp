@@ -547,6 +547,15 @@ class RegistryTests(RegistryFixture):
         with self.assertRaisesRegex(ValueError, 'export also supplied'):
             D.manifests(self.root)
 
+    def test_own_unit_states_the_object_symbol_that_other_images_call(self):
+        self.spec['units'][0]['functions'][0]['symbol'] = 'func_80016000'
+        self.write()
+        self.assertEqual(D.source_symbol(D.manifests(self.root)[0]['units'][0]['functions'][0]), 'func_80016000')
+        self.spec['units'][0]['functions'][0]['symbol'] = 'not a symbol'
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'invalid decoded placement export'):
+            D.manifests(self.root)
+
     def test_reject_owned_data_that_overlaps_text(self):
         unit = self.spec['units'][0]
         unit['data'] = [dict(section='.rodata', address=unit['functions'][0]['address'], size=8)]

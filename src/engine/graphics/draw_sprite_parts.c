@@ -26,7 +26,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     SpritePartCommand *parts;
     u8 *part;
     u8 *packet;
-    s32 depth;
+    s16 depth;
     s16 corner_x;
     s16 corner_y;
     u16 flags;
@@ -149,9 +149,9 @@ next_part:
             *(u16 *)(packet + 0xA) = sprite->clut + *(u16 *)(part + 5);
         }
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 8) = (u16)scratch->uv_v_start + (u16)scratch->uv_u_start;
+        *(s16 *)(packet + 8) = scratch->uv_v_start + scratch->uv_u_start;
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 0x10) = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
+        *(s16 *)(packet + 0x10) = scratch->uv_v_start + scratch->uv_u_extent;
 
         page_or_flags = sprite->tpage_abr;
         if (page_or_flags != 0) {
@@ -164,9 +164,9 @@ next_part:
         /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
         *(u16 *)(packet + 0x12) = tpage;
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 0x18) = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_start;
+        *(s16 *)(packet + 0x18) = scratch->uv_v_extent + scratch->uv_u_start;
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 0x20) = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_extent;
+        *(s16 *)(packet + 0x20) = scratch->uv_v_extent + scratch->uv_u_extent;
 
         if (scratch->matrix_50.m[0][0] >= 0x1800) {
             u8 edge_u = packet[0x20];
@@ -204,9 +204,9 @@ next_part:
             sprite->color.c.code = blend_code;
         }
 
-        ot_index = (s16)depth;
+        ot_index = depth;
         /* BYTES: packed RGB+code word store via shifted +4 packet cursor. */
-        *(u32 *)packet = sprite->color.unsigned_word;
+        *(u32 *)packet = sprite->color.word;
         packet += 0x28;
         AddPrim(scratch->ordering_table + ot_index, prim++);
     }

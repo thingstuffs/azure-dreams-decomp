@@ -20,9 +20,9 @@ void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *upda
         work = NODE_BODY(object);
         work->parent = parent;
         object->update_callback = update;
-        object_data->scale[0] = 0x1000;
-        object_data->scale[1] = 0x1000;
-        object_data->scale[2] = 0x1000;
+        object_data->scale[0] = ONE;
+        object_data->scale[1] = ONE;
+        object_data->scale[2] = ONE;
         object_data->clut = 0;
         object_data->flags = 0;
         object_data->tpage_abr = 0;
@@ -33,7 +33,7 @@ void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *upda
         object_data->frame_index = 0;
         object_data->frame_ticks = 0;
         object_data->depth_bias = 0xA;
-        object_data->color.word = 0x808080;
+        object_data->color.word = COLOR_NEUTRAL;
         object_data->mesh_index = mesh_index;
     }
 }

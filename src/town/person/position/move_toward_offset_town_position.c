@@ -15,17 +15,17 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     s32 ticks_left;
     u32 target_x;
     u32 target_y;
-    u16 countdown;
+    s16 countdown;
 
     coords = person_offset_target_owner->coords;
     coord_x = coords->x;
     base_y = coords->y;
     countdown = --actor->timer;
-    ticks_left = (s16)countdown;
+    ticks_left = countdown;
     coord_y = base_y + 0x60;
-    target_x = (u32)coord_x << 16;
+    target_x = coord_x << 16;
     coord_x = target_x;
-    target_y = (u32)coord_y << 16;
+    target_y = coord_y << 16;
     coord_y = target_y;
 
     if (ticks_left <= 0) {
@@ -36,7 +36,7 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     }
 
     position->x.v +=
-        (u32)((s32)(coord_x - position->x.v) / ticks_left);
+        (coord_x - position->x.v) / ticks_left;
     position->y.v +=
-        (u32)((s32)(coord_y - position->y.v) / actor->timer);
+        (coord_y - position->y.v) / actor->timer;
 }

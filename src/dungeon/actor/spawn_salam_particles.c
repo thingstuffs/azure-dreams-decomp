@@ -39,7 +39,7 @@ void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 rende
             motion->velocity_z.w.i = (0 - (rand() & 7)) - 8;
             render = particle->sprite;
             effect_state = NODE_BODY(particle);
-            render->scale_x = render->scale_y = 0x1000;
+            render->scale_x = render->scale_y = ONE;
             /*
              * BUG: salam_particle_sprite_source supplies a 1x1 command at unit scale. The perspective renderer treats those
              * extents as world units, making these particles too small at the combat camera distance.

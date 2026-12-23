@@ -11,7 +11,7 @@
 
 
 void init_three_quarter_turn_motion_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player->handler_entries[5], player, sprite);
+    dispatch_selected_entry_if_nonzero(player->direction_frame_sets[5], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = forward_player_motion_state;
     player->facing = 0xC00;

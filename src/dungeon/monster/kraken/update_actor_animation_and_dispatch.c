@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
@@ -28,6 +27,7 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Updates the actor animation and dispatches dungeon actions based on status and position. */
 /* Selects Kraken's movement, attacks, spells, and turn processing, resetting its vertical animation state
@@ -41,7 +41,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
     s16 angle;
     ActorRecord *active_actor;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_actor_path_and_facing(body, position, sprite, actor);
         return;
@@ -57,7 +57,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
     }
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == &kraken_frame_set_2) {
-            s32 clear_mask = (s32)0xFFFB0000;
+            s32 clear_mask = 0xFFFB0000;
             s32 flags;
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
@@ -72,7 +72,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
             return;
         }
     }
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
@@ -88,7 +88,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
             body->tail.scratch.kraken.unk_A8 = 0;
         }
         actor->flags1C |= ACTOR_HOVERING;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, kraken_frame_set) != 0) {
                 return;
@@ -111,9 +111,9 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
             update_actor_status_and_mp(actor);
             return;
         }
-        if (SPRITE_TILE_PAIR(sprite) != reference_tile_position_alias) {
+        if (sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-                if (g_dungeon_status.flags & 0x2000) {
+                if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                     if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                         return;
                     }
@@ -171,7 +171,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
         return;
     }
     if (room_id >= 0) {
-        if (dungeon_rooms[room_id].flags & 2) {
+        if (dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM) {
             return;
         }
     }

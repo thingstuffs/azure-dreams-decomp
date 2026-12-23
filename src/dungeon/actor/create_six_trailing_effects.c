@@ -51,7 +51,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
             coords->z.w.i = z - 0x100;
             coords->velocity_z.w.i = z - 0x100;
             render = object->sprite;
-            render->scale_x = render->scale_y = 0x1000;
+            render->scale_x = render->scale_y = ONE;
             render->source = &linked_effect_direction_entries[object_index];
             render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             state->target = &state->previous;

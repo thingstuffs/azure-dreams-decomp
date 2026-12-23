@@ -11,8 +11,8 @@ extern TownProbeSample town_upper_bound_probe_sample_offsets[4];
 extern TownProbeSample town_primary_probe_sample_offsets[6];
 extern TownProbeSample town_secondary_probe_sample_entries[6];
 
-/* Both query slots point to signed words. The callers pass the sample count separately. */
+/* The adjustment slot points to signed words. The callers pass the sample count separately. */
 extern s32 town_probe_adjustment_sample_offsets[];
-extern s32 town_position_entry_sample_offsets[];
+extern TownProbeSample town_position_entry_sample_offsets[];
 
 #endif

@@ -14,6 +14,6 @@ s32 chain_table_value_through_services(void) {
     value_table = carpenter_row_building_ids;
     selected_value = value_table[carpenter_cached_row_index * 4];
     state_slot = &town_scene_root;
-    carpenter_selected_building_id = (s32)selected_value;
+    carpenter_selected_building_id = selected_value;
     return (*state_slot)->services->town_map_set(scene_service_arguments, (*state_slot)->services->CheckBuildBuildingLandNo(selected_value, scene_service_arguments));
 }

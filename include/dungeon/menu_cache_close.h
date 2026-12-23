@@ -58,7 +58,7 @@ void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner)
 ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 item_index);
 ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 index);
 void poll_item_action_notice(CachedItemActionMenu *menu);
-ObjectNodeHeader *create_cached_elevator_notice(void);
+ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument);
 
 /* The rectangle builder writes a pair of primitives and a closing command. */
 typedef struct CachedStoragePanelPacket {

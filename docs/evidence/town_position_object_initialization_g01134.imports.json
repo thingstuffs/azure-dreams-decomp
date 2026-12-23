@@ -29,7 +29,6 @@
   "view_bytes_method": {
     "D_8006E240": "address_only_runtime_anchor",
     "D_80083498": "address_only_runtime_anchor",
-    "D_8009BC44": "sizeof",
     "D_800CFCB4": "sizeof",
     "D_800D073C": "word_default",
     "D_800D0754": "word_default",

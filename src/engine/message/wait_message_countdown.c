@@ -7,7 +7,7 @@ void wait_message_countdown(MessageWindow *window) {
     GameWork *global = &g_game_work;
 
     if (window->skip_disabled == 0) {
-        if ((((u32)global->buttons) & PAD_CIRCLE) != 0) {
+        if ((global->buttons & PAD_CIRCLE) != 0) {
             if (window->text_advance_mode == 0) {
                 window->text_advance_mode = 1;
             }

@@ -8,7 +8,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
 
@@ -17,21 +16,20 @@
 struct ActorRecord;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
-struct Rec_func_800A9E70_arg0;
-struct Rec_func_800A9E70_arg0;
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/action_log_codes.h"
 
 /* Updates actor state, directional animation, and action handling. */
 void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 stack_pad[8];
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         func_8016FA84(actor, position, sprite, entity);
         return;
     }
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
@@ -43,7 +41,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, Spri
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
-        actor->action_state_flags &= 0xFFF3;
+        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (!((entity->hp_delta == 0) || (begin_ready_actor_directional_action(actor, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
             return;
         }
@@ -64,15 +62,15 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, Spri
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (!(g_dungeon_status.flags & 0x2000) || (check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) == 0)) {
-                if (system_update_flags & 8) {
+            if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) || (check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) == 0)) {
+                if (system_update_flags & LOG_SCRIPTED_SCENE) {
                     advance_boss_command_stream(actor, position, sprite);
-                    entity->movement_queue_state &= 0x7F;
+                    entity->movement_queue_state &= PATH_LENGTH_MASK;
                     update_actor_status_and_mp(entity);
                     entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                     return;
                 }
-                if ((s16)update_boss_action_result(actor, position, sprite, 0) == 0) {
+                if (update_boss_action_result(actor, position, sprite, 0) == 0) {
                     return;
                 }
                 entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -81,7 +79,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, Spri
             }
         }
         entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        entity->movement_queue_state &= 0x7F;
+        entity->movement_queue_state &= PATH_LENGTH_MASK;
         update_actor_status_and_mp(entity);
         advance_boss_actor_movement_state(actor, position, sprite, entity);
     }

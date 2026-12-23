@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
@@ -22,5 +21,5 @@ void begin_player_jump(ActorRecord *state, ObjectPosition *unused_position, Spri
     }
     play_sound_if_enabled(0x50A);
     state->action_timer = 0;
-    state->action_work.player.input_flags &= 0xFFEF;
+    state->action_work.player.input_flags &= ~PLAYER_ON_GROUND;
 }

@@ -21,7 +21,7 @@ typedef struct DelayParticle {
     /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     void * owner; /* owner work pointer; its +0x52 child-activity bit is set during updates */
     u8 pad_04[0x44];
-    u16 timer; /* phase countdown in update ticks; reset to 16 before the rising phase */
+    s16 timer; /* phase countdown in update ticks; reset to 16 before the rising phase */
     s16 fade_step; /* per-update colour decrement */
     s16 phase; /* phase of the installed particle update */
 } DelayParticle;

@@ -16,6 +16,7 @@
 #include "slus/animation_tick_data.h"
 #include "sdk/libapi.h"
 #include "dungeon/player.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -30,7 +31,7 @@ void render_scene_frame_with_timing(void)
 
     PutDispEnv(&g_game_work.draw_buffer->disp);
     PutDrawEnv(&g_game_work.draw_buffer->draw);
-    if (!(GAME_STATE->log.head.flags & 2)) {
+    if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
         DrawOTag(&g_game_work.draw_buffer->orderTag[0x218 - 1]);
     }
     service_cd_command_queue();
@@ -50,7 +51,7 @@ void render_scene_frame_with_timing(void)
     g_game_work.draw_buffer->packetCursor = g_game_work.draw_buffer->packets;
     tick_screen_fade_slots();
     update_active_nodes_and_render_frame();
-    if (!(GAME_STATE->log.head.flags & 2)) {
+    if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
         DrawSync(0);
     }
     flush_sprite_resource_slots();
@@ -58,8 +59,8 @@ void render_scene_frame_with_timing(void)
     frame_ticks = GetRCnt(1) + 0xFF;
     sync_flags = GAME_STATE->log.head.flags;
     frame_ticks >>= 8;
-    last_frame_ticks = (u8)frame_ticks;
-    if (!(sync_flags & 2)) {
+    last_frame_ticks = frame_ticks;
+    if (!(sync_flags & LOG_RESTORE)) {
         if (scene_skip_vsync == 0) {
             VSync((animation_tick_scale != 1) * 2);
         }

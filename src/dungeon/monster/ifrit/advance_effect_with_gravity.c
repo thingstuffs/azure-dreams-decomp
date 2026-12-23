@@ -11,7 +11,7 @@ void advance_effect_with_gravity(IfritStripEffectBody *motion) {
     motion->profile_accel += -0xC000;
     motion->pinch_offset.v += 0x10000;
     motion->remaining_ticks--;
-    if ((s16)motion->remaining_ticks <= 0) {
+    if (motion->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(motion);
     }
 }

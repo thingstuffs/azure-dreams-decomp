@@ -15,6 +15,7 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
+#include "shared/direction.h"
 #include "dungeon/system.h"
 
 void (*const dungeon_18e8800_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
@@ -36,7 +37,7 @@ void drift_and_grow_particle(ExpandingParticleBody *body, ObjectPosition *positi
     sprite->scale_x += 0x80;
     sprite->scale_y += 0x80;
     body->life--;
-    if ((s16)body->life <= 0) {
+    if (body->life <= 0) {
         NODE_MARK_REMOVE(body);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -59,7 +60,7 @@ void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosit
 
     moving_particle_effect_updated = 1;
     effect->timer++;
-    if (!((s16)effect->timer & 1)) {
+    if (!(effect->timer & 1)) {
         advance_sprite_animation_and_textures(sprite);
     }
 
@@ -67,7 +68,7 @@ void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosit
     sprite->scale_y += 200;
 
     effect->life--;
-    if ((s16)effect->life <= 0) {
+    if (effect->life <= 0) {
         NODE_MARK_REMOVE(effect);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -101,7 +102,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             particle->update_callback = advance_accelerating_particle;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
-            sprite->tpage_abr = 0x60;
+            sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             particle_pos = particle->position;
             particle_pos->x.w.i = position->x.w.i + ((rand() & 0xF) - 8);
@@ -109,9 +110,9 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             particle_pos->z.w.i = position->z.w.i + ((rand() & 7) - 4);
             particle_state->z = rand() - 0x20000;
             sprite = particle->sprite;
-            sprite->scale_x = 0x1000;
-            sprite->scale_y = 0x1000;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->scale_x = ONE;
+            sprite->scale_y = ONE;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->clut = 0x7DCF;
             sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, effect_sprite_sources, 0);
@@ -127,7 +128,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }
-        if ((s16)check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, effect->target) == 0) {
+        if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, effect->target) == 0) {
             position->x.v += effect->step_x;
             position->y.v += effect->step_y;
             position->z.v += effect->step_z;
@@ -147,7 +148,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 particle->update_callback = advance_accelerating_particle;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
-                sprite->tpage_abr = 0x60;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_pos = particle->position;
                 target_position = NODE_HEADER(effect->target)->position;
@@ -158,9 +159,9 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 particle_state->y = rand() - 0x8000;
                 particle_state->z = (rand() - 0x40000) * 2;
                 sprite = particle->sprite;
-                sprite->scale_x = 0x1000;
-                sprite->scale_y = 0x1000;
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->scale_x = ONE;
+                sprite->scale_y = ONE;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = 0x7DCF;
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
@@ -182,10 +183,10 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 particle_pos->y.w.i = target_position->y.w.i + ((rand() & 0x1F) - 0x10);
                 particle_pos->z.w.i = target_position->z.w.i - (u8)((rand() & 0x3F) + 0x20);
                 sprite = particle->sprite;
-                sprite->scale_x = 0x800;
-                sprite->scale_y = 0x800;
+                sprite->scale_x = ONE / 2;
+                sprite->scale_y = ONE / 2;
                 expanding_state->z = rand() - 0x20000;
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = 0x7DC0;
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
@@ -242,12 +243,12 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
 
     switch (mode) {
     case 0:
-        part->color.word = 0x00808080;
-        part->scale_x = part->scale_y = 0x1000;
+        part->color.word = COLOR_NEUTRAL;
+        part->scale_x = part->scale_y = ONE;
         select_record_entry_and_value(part, directional_sprite_entries, 0);
         angle = object->facing;
         moving_particle_effect_updated = 1;
-        body->direction = (angle >> 9) & 7;
+        body->direction = FACING_DIRECTION(angle);
         body->spell.phase++;
     /* fallthrough */
     case 1:
@@ -267,10 +268,10 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
                 output_pos->z.w.i = position_z;
 
                 if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                    output_pos->x.w.i += (u16)delta.vx;
-                    output_pos->y.w.i += (u16)delta.vy;
+                    output_pos->x.w.i += delta.vx;
+                    output_pos->y.w.i += delta.vy;
                     final_z = output_pos->z.w.i;
-                    delta_z = (u16)delta.vz;
+                    delta_z = delta.vz;
                     final_z += delta_z;
                     output_pos->z.w.i = final_z;
                 } else {
@@ -278,7 +279,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
                     output_pos->z.w.i = final_z;
                 }
 
-                if (body->spell.context[0] & 0x80) {
+                if (body->spell.context[0] & ACTION_SPELL_RELEASED) {
                     body->timer = 0;
                     body->spell.phase++;
                     return;
@@ -300,12 +301,12 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
                 effect = NODE_BODY(effect_node);
 
                 direction_index = body->direction;
-                effect->step_x = (s32)offset_table->entries[direction_index].x << 16;
+                effect->step_x = offset_table->entries[direction_index].x << 16;
                 direction_index = body->direction;
-                effect->step_y = (s32)offset_table->entries[direction_index].y << 16;
+                effect->step_y = offset_table->entries[direction_index].y << 16;
                 effect->source = object;
                 effect->target = object->target;
-                effect->chain_index = ((s16)body->timer - 1) / 2;
+                effect->chain_index = (body->timer - 1) / 2;
                 effect->variant = body->spell.variant;
                 effect->direction = body->direction;
 
@@ -365,8 +366,8 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
                 effect_pos->z.v = output_pos->z.v;
                 effect_part = effect_node->sprite;
 
-                effect_part->color.c.r = effect_part->color.c.g = effect_part->color.c.b = 0x80;
-                effect_part->scale_x = effect_part->scale_y = 0x1000;
+                effect_part->color.c.r = effect_part->color.c.g = effect_part->color.c.b = COLOR_NEUTRAL_LEVEL;
+                effect_part->scale_x = effect_part->scale_y = ONE;
                 body->child = effect_node;
                 body->child_position = effect_pos;
                 body->tracking_state = 0x63;

@@ -8,8 +8,8 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-extern char D_8001C8AF[];
-extern char D_8001C8DC[];
+extern char bar_selector_12_pad11_message[];
+extern char bar_selector_12_pad12_message[];
 
 /*
  * Selects ID-12 dialogue from F_sbs32_pad11/F_sbs32_pad12 after processing F_sbs32_pad25; handles
@@ -29,10 +29,10 @@ char *select_string_selector_state_flags(struct TownObjectSet *unused_0, s32 unu
     case 0:
         set_script_flag_bit(F_sbs32_pad25);
         if (get_script_flag_mask(F_sbs32_pad11) != 0) {
-            return D_8001C8AF;
+            return bar_selector_12_pad11_message;
         }
         if (get_script_flag_mask(F_sbs32_pad12) != 0) {
-            return D_8001C8DC;
+            return bar_selector_12_pad12_message;
         }
         return event_string_fallback;
     default:

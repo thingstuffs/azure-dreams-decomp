@@ -4,13 +4,13 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 #include "dungeon/effect.h"
 #include "dungeon/player/object.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* actor_render_callbacks[8] receives the same actor in both body slots. */
 /* Award experience for a flagged target, detach it, update its tile flags, then unlink it and flag it for removal. */
@@ -24,20 +24,20 @@ void update_flagged_target_tile(ActorRecord *unused_body, ObjectPosition *unused
     target_body = actor;
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(target_body)) {
-            g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = (s32)g_dungeon_status.pending_display_owner & ~DISPLAY_OWNER_BUSY;
         }
         distribute_experience_awards(actor);
         detach_record_and_update_slot_state(actor);
         target_flags = actor->flags1C;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
-        update_mask = 0x3000;
+        update_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (target_flags & ACTOR_PLAYER_SIDE) {
-            update_mask = 0x300;
+            update_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, update_mask);
         unlink_entity_node(target_body);
-        (NODE_HEADER(actor)->flags) = (u16) (NODE_HEADER(actor)->flags | NODE_REMOVE);
+        (NODE_HEADER(actor)->flags) = NODE_HEADER(actor)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -13,8 +13,8 @@ typedef struct ActorValuePopupBody {
     /* UNION: update_anchored_fading_effect.c and update_attached_fading_effect.c store and read the velocity word whole and also read its high halfword. */
     union { struct { s32 v; } at00; struct { u8 pad[2]; s16 v; } at02; } bounce_velocity;
     s16 phase;
-    u16 phase_ticks;
-    u16 frame_count;
+    s16 phase_ticks;
+    s16 frame_count;
     s16 flashing;
     s16 start_delay;
     u8 pad_12[2];

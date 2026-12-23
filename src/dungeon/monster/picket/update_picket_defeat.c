@@ -29,11 +29,11 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
             entity->carried_item.kind = 0;
         }
 
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;
         play_sound_if_enabled(0x805);

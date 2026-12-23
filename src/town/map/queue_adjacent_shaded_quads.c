@@ -15,13 +15,13 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
     GameWork *render_state_ptr = &g_game_work;
 
     if ((((u16)(strip->inner_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->inner_xy >> 16) + 0x20) < 0x121)) |
+         ((u16)((strip->inner_xy >> 16) + 0x20) < 0x121)) |
         (((u16)(strip->middle_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->middle_xy >> 16) + 0x20) < 0x121)) |
+         ((u16)((strip->middle_xy >> 16) + 0x20) < 0x121)) |
         (((u16)(strip->previous_inner_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->previous_inner_xy >> 16) + 0x20) < 0x121)) |
+         ((u16)((strip->previous_inner_xy >> 16) + 0x20) < 0x121)) |
         (((u16)(strip->previous_middle_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->previous_middle_xy >> 16) + 0x20) < 0x121))) {
+         ((u16)((strip->previous_middle_xy >> 16) + 0x20) < 0x121))) {
         GpuContext *poly_state;
         GpuContext *tpage_state;
 
@@ -32,24 +32,24 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red0 = 0x383838;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red1 = strip->color.unsigned_word;
+        *(u32 *)&poly->red1 = strip->color.word;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red2 = 0x383838;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red3 = strip->previous_color.unsigned_word;
+        *(u32 *)&poly->red3 = strip->previous_color.word;
         SetPolyG4(poly);
         SetSemiTrans(poly, 1);
 
         addPrim(&strip->ordering_table[strip->depth_index], poly);
 
         poly->x0 = strip->inner_xy;
-        poly->y0 = (u32)strip->inner_xy >> 16;
+        poly->y0 = strip->inner_xy >> 16;
         poly->x1 = strip->middle_xy;
-        poly->y1 = (u32)strip->middle_xy >> 16;
+        poly->y1 = strip->middle_xy >> 16;
         poly->x2 = strip->previous_inner_xy;
-        poly->y2 = (u32)strip->previous_inner_xy >> 16;
+        poly->y2 = strip->previous_inner_xy >> 16;
         poly->x3 = strip->previous_middle_xy;
-        poly->y3 = (u32)strip->previous_middle_xy >> 16;
+        poly->y3 = strip->previous_middle_xy >> 16;
 
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
@@ -59,13 +59,13 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
     }
 
     if ((((u16)(strip->middle_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->middle_xy >> 16) + 0x20) < 0x121)) |
+         ((u16)((strip->middle_xy >> 16) + 0x20) < 0x121)) |
         (((u16)(strip->outer_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->outer_xy >> 16) + 0x20) < 0x121)) |
+         ((u16)((strip->outer_xy >> 16) + 0x20) < 0x121)) |
         (((u16)(strip->previous_middle_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->previous_middle_xy >> 16) + 0x20) < 0x121)) |
+         ((u16)((strip->previous_middle_xy >> 16) + 0x20) < 0x121)) |
         (((u16)(strip->previous_outer_xy + 0x20U) < 0x181) &&
-         ((u16)(((u32)strip->previous_outer_xy >> 16) + 0x20) < 0x121))) {
+         ((u16)((strip->previous_outer_xy >> 16) + 0x20) < 0x121))) {
         GpuContext *poly_state;
         GpuContext *tpage_state;
 
@@ -74,11 +74,11 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         poly_state->packetCursor = poly + 1;
 
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red0 = strip->color.unsigned_word;
+        *(u32 *)&poly->red0 = strip->color.word;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red1 = 0;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red2 = strip->previous_color.unsigned_word;
+        *(u32 *)&poly->red2 = strip->previous_color.word;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red3 = 0;
         SetPolyG4(poly);
@@ -87,13 +87,13 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         addPrim(&strip->ordering_table[strip->depth_index], poly);
 
         poly->x0 = strip->middle_xy;
-        poly->y0 = (u32)strip->middle_xy >> 16;
+        poly->y0 = strip->middle_xy >> 16;
         poly->x1 = strip->outer_xy;
-        poly->y1 = (u32)strip->outer_xy >> 16;
+        poly->y1 = strip->outer_xy >> 16;
         poly->x2 = strip->previous_middle_xy;
-        poly->y2 = (u32)strip->previous_middle_xy >> 16;
+        poly->y2 = strip->previous_middle_xy >> 16;
         poly->x3 = strip->previous_outer_xy;
-        poly->y3 = (u32)strip->previous_outer_xy >> 16;
+        poly->y3 = strip->previous_outer_xy >> 16;
 
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;

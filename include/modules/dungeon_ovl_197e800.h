@@ -61,70 +61,6 @@ typedef struct {
     u8 pad14[2];
     s16 z;
 } Target;
-/* UNION: build_shaded_textured_quad stores a packet word whole and then rewrites its halfword and bytes in
- * place in the same packet. project_height_grid_object_quad sets the
- * tag length before preserving it in the full ordering-table link. */
-typedef union {
-    s32 w;
-    struct { u16 uv; u16 attr; } h;
-    struct { u8 texel_u; u8 texel_v; } b;
-    GpuLinkTag link;
-} Word;
-
-/* Four textured corners alternate packed XY and UV words. The upper
- * halves of the first two UV words carry the palette and texture page. */
-typedef struct TerrainQuadPacket {
-    Word tag;
-    SpriteColor color;
-    ScratchPair xy0;
-    Word uv0;
-    ScratchPair xy1;
-    Word uv1;
-    ScratchPair xy2;
-    Word uv2;
-    ScratchPair xy3;
-    Word uv3;
-} TerrainQuadPacket;
-typedef struct S_81960530_0 {
-    u8 pad_00[0x140];
-    TerrainQueryFields query;
-    /* UNION: select_containing_cell_surface copies vertex v0 to scratch +0x154 and subtracts the cell
-     * coordinates from both halves before is_point_in_quad. */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_154;   /* overlapping accesses */
-    /* UNION: select_containing_cell_surface copies vertex v1 to scratch +0x158 and subtracts the cell
-     * coordinates from both halves before is_point_in_quad. */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_158;   /* overlapping accesses */
-    /* UNION: select_containing_cell_surface copies vertex v3 to scratch +0x15C and subtracts the cell
-     * coordinates from both halves before is_point_in_quad. */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_15C;   /* overlapping accesses */
-    /* UNION: select_containing_cell_surface copies vertex v2 to scratch +0x160 and subtracts the cell
-     * coordinates from both halves before is_point_in_quad. */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_160;   /* overlapping accesses */
-} S_81960530_0;
 typedef struct S_8195FB34_3 {
     s32 unk_00;
     s16 unk_04;
@@ -209,8 +145,8 @@ void *allocate_nine_position_objects(ObjectPosition *position);
 extern s16 terrain_effect_update_count;
 extern void *bright_effect_source_actor;
 extern void *bright_effect_attacker_actor;
-extern u8 brightening_effect_ellipse_data[];
-extern u16 terrain_effect_height_grid[8][8];
+extern FadeColor brightening_effect_ellipse_data;
+extern s16 terrain_effect_height_grid[8][8];
 extern LitMeshFace *terrain_effect_cell_surfaces[7][8];
 extern s32 brightening_effect_fade_tick;
 extern s16 brightening_effect_update_count;
@@ -223,21 +159,17 @@ struct ObjectPosition;
 struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix();
 #include "sdk/libgte_matrix.h"
-struct MATRIX *ReadRotMatrix(struct MATRIX *);
+void ReadRotMatrix(struct MATRIX *);
 struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 void RotMatrix(void *, void *);
-void AddPrim(void *, void *);
-void SetPolyFT4(void *);
 s32 rsin(s32);
 s32 rcos(s32);
 #include "dungeon/level/tile_flags.h"
-s32 is_point_in_quad(void *);
 s32 func_80069EF8(void);
-s16 calculate_planar_heading(s32, s32, s32, s32);
-void SetDrawArea(void *, void *, ...);
-void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
+s32 calculate_planar_heading(s32, s32, s32, s32);
+#include "sdk/libgpu.h"
 #endif

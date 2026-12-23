@@ -54,11 +54,13 @@
       "functions": [
         {
           "name": "allocate_menu_entry_object",
+          "symbol": "func_80018174",
           "address": "0x80018174",
           "size": 260
         },
         {
           "name": "release_menu_entry_object",
+          "symbol": "func_8001832C",
           "address": "0x8001832c",
           "size": 108
         },
@@ -119,16 +121,19 @@
       "functions": [
         {
           "name": "get_menu_actor_index",
+          "symbol": "func_80021300",
           "address": "0x80021300",
           "size": 124
         },
         {
           "name": "get_menu_actor",
+          "symbol": "func_8002137C",
           "address": "0x8002137c",
           "size": 48
         },
         {
           "name": "get_menu_actor_mask",
+          "symbol": "func_800213AC",
           "address": "0x800213ac",
           "size": 44
         },
@@ -139,6 +144,7 @@
         },
         {
           "name": "list_menu_actor_records_with_primary",
+          "symbol": "func_80021448",
           "address": "0x80021448",
           "size": 32
         },
@@ -208,7 +214,7 @@
         "bzero": "0x80069ec8",
         "lookup_item_category_mapped_value": "0x8004a658",
         "select_item_data": "0x8004ac3c",
-        "func_8004E5A0": "0x8004e5a0",
+        "format_int_space_padded": "0x8004e5a0",
         "remap_flagged_string_bytes": "0x8004e69c",
         "set_display_entry_text_and_position": "0x800168ac",
         "set_storage_entry_text": "0x80016a04"
@@ -1586,6 +1592,7 @@
         },
         {
           "name": "create_cached_actor_message",
+          "symbol": "func_80021268",
           "address": "0x80021268",
           "size": 116
         },
@@ -2250,6 +2257,7 @@
         },
         {
           "name": "create_linked_actor_submenu",
+          "symbol": "func_8001EF2C",
           "address": "0x8001ef2c",
           "size": 32
         },
@@ -2686,6 +2694,7 @@
         },
         {
           "name": "open_party_submenu",
+          "symbol": "func_80023C58",
           "address": "0x80023c58",
           "size": 32
         },
@@ -3034,6 +3043,7 @@
         },
         {
           "name": "create_cached_elevator_notice",
+          "symbol": "func_800245A8",
           "address": "0x800245a8",
           "size": 148
         },
@@ -3121,8 +3131,8 @@
     "status_display_shared_sprite_commands": "0x80077fbc",
     "cached_status_separator": "0x80016024",
     "get_shield_defense_bonus": "0x80098250",
-    "func_8004E5A0": "0x8004e5a0",
-    "func_8004E634": "0x8004e634",
+    "format_int_space_padded": "0x8004e5a0",
+    "uint_to_dec_str": "0x8004e634",
     "calc_gauge_fill": "0x80043868",
     "compare_values_to_display_code": "0x80016c6c",
     "strcat": "0x80069e38",

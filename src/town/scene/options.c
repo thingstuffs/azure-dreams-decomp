@@ -8,91 +8,36 @@
 
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
 void update_enabled_event_cells(void) {
-    s32 cell_x;
-    s32 cell_y;
-    s32 cell_value;
-    s32 y_offset;
-    s32 x_offset;
-    s32 entry_index;
-    s32 group_index;
-    s32 count_offset;
-    s16 variant;
-    s32 second_variant_active;
-    s32 initial_x;
-    u32 initial_y;
-    s32 initial_value;
-    TownResourceContext *context;
-    void *dispatch_ptr;
-    TownResidentPage *page;
-    TownServiceTable *services;
-    int (*set_cell)();
-    GameState *entry_flags;
+    GameState *state;
     Entry *position;
-    void *group_flags;
+    s32 variant;
+    s32 group;
+    s32 index;
+    s32 x;
+    s32 y;
 
-    entry_flags = town_scene_root->town_state;
-    if (record_value_table_contains(1) == 0) {
-        second_variant_active = record_value_table_contains(2);
-        variant = 2;
-        if (second_variant_active != 0) {
-            variant = 1;
-        }
-        initial_x = 4;
-        initial_y = initial_x;
-        initial_value = 0;
-        dispatch_ptr = (void *)0x80010000;
-        page = dispatch_ptr;
-        context = page->scene_root;
-        page->scene_root = context;
-        group_index = initial_value;
-        dispatch_ptr = context->services;
-    } else {
+    state = town_scene_root->town_state;
+    if (record_value_table_contains(1) != 0) {
         variant = 0;
-        initial_x = 4;
-        initial_y = initial_x;
-        initial_value = 0;
-        dispatch_ptr = (void *)0x80010000;
-        page = dispatch_ptr;
-        context = page->scene_root;
-        page->scene_root = context;
-        group_index = initial_value;
-        dispatch_ptr = context->services;
+    } else if (record_value_table_contains(2) != 0) {
+        variant = 1;
+    } else {
+        variant = 2;
     }
-    count_offset = variant * 8;
-    services = dispatch_ptr;
-    set_cell = services->callback_2D0;
-    group_flags = entry_flags;
-    set_cell(initial_x, initial_y, initial_value);
-    do {
-        entry_index = 0;
-        if (((Lookup *)((u8 *)grandpa_house_event_cell_group_slots + count_offset))->flag > 0) {
-            u8 *entry_counts;
-
-            entry_counts = D_80018FD0 + 0x10;
-            do {
-                if (((GameState *)(group_flags + entry_index))->goods_history[0][0] != 0) {
-                    position = get_indexed_vertex_and_trace(group_index, entry_index, variant);
-                    if (group_index == 0) {
-                        for (x_offset = 0; x_offset < 2; x_offset++) {
-                            y_offset = 0;
-y_cell:
-                            cell_value = x_offset + y_offset;
-                            cell_x = position->vx + x_offset;
-                            cell_y = position->vy + y_offset;
-                            town_scene_root->services->callback_2D0(cell_x,
-                                cell_y, cell_value);
-                            y_offset += 1;
-                            if (y_offset < 2) goto y_cell;
-                        }
+    town_scene_root->services->callback_2D0(4, 4, 0);
+    for (group = 0; group < 16; group++) {
+        for (index = 0; index < grandpa_house_event_cell_group_slots[group][variant].flag; index++) {
+            if (state->goods_history[group][index] == 0) {
+                break;
+            }
+            position = get_indexed_vertex_and_trace(group, index, variant);
+            if (group == 0) {
+                for (x = 0; x < 2; x++) {
+                    for (y = 0; y < 2; y++) {
+                        town_scene_root->services->callback_2D0(position->vx + x, position->vy + y, x + y);
                     }
-                    entry_index += 1;
-                } else {
-                    break;
                 }
-            } while (entry_index < ((Lookup *)((s8 *)(u32)count_offset + (s32)entry_counts))->flag);
+            }
         }
-        count_offset += 0x18;
-        group_index += 1;
-        group_flags += 0xC;
-    } while (group_index < 0x10);
+    }
 }

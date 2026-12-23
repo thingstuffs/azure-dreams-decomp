@@ -4,25 +4,20 @@
 
 /* Returns the current script entry, updating its index and repeat count. */
 s16 *read_monster_script_entry(void) {
-    ActionLog *script;
-    u16 entry_index;
-    s16 *script_entry;
+    ActionLog *log = &GAME_STATE->log;
+    u16 cursor = log->head.cursor;
+    ActionLogEntry *entry = &log->data[cursor];
 
-    script = &GAME_STATE->log;
-    entry_index = script->head.cursor;
-    script_entry = &((s16 *)script->data)[entry_index];
-
-    if (script->head.repeat == 0) {
-        s8 *count_byte = (s8 *)--script_entry;
-
-        script->head.cursor = entry_index - 1;
-        if (*count_byte >= 0) {
-            script->head.repeat = (u8)*count_byte - 1;
+    if (log->head.repeat == 0) {
+        entry--;
+        log->head.cursor = cursor - 1;
+        if ((s8)entry->payload >= 0) {
+            log->head.repeat = entry->payload - 1;
         } else {
-            script->head.repeat = 0;
+            log->head.repeat = 0;
         }
     } else {
-        script->head.repeat--;
+        log->head.repeat--;
     }
-    return script_entry;
+    return (s16 *)entry;
 }

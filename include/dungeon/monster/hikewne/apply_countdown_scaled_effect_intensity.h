@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 

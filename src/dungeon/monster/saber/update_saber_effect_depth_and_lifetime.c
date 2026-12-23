@@ -37,7 +37,7 @@ void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *body, 
 
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;
-    if ((s16)body->ticks_remaining <= 0) {
+    if (body->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }

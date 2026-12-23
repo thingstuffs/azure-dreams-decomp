@@ -31,7 +31,7 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         register_node(object, project_sprite_chain);
 
         display = object->sprite;
-        display->tpage_abr = 0x40;
+        display->tpage_abr = BLEND_SUBTRACT;
         display->depth_bias = 6;
         display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
@@ -39,7 +39,7 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         transform->x.v = position->x.v;
         transform->y.v = position->y.v;
 
-        x_integer = ((u16)(transform->x.w.i));
+        x_integer = transform->x.w.i;
         z_fixed = position->z.v;
         transform->x.w.i = x_integer + x_offset;
         transform->z.v = z_fixed;

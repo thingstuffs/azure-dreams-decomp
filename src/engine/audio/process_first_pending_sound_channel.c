@@ -19,7 +19,7 @@ void process_first_pending_sound_channel(void) {
         channel_bit = 0x1000000 << channel;
         lock_bit = channel_bit & 0xF000000;
         if (lock_flags & lock_bit) {
-            sound_load_pending_bank_slot((s16) channel);
+            sound_load_pending_bank_slot(channel);
             sound_playback_state.flags04 &= ~lock_bit;
             break;
         }

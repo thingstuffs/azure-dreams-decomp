@@ -10,13 +10,17 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor.h"
+#include "dungeon/effect/camera_follow.h"
+#include "engine/cd_commands.h"
+#include "shared/action_log_codes.h"
+#include "shared/direction.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
 
 /*
- * Looks up the spell resource and, when the player-linked flag is set, substitutes 0x33, 0x3A, and
- * 0x42 for IDs 0x32, 0x39, and 0x40.
+ * Looks up the spell resource and, when the player's weapon has a nonzero kind, substitutes 0x33,
+ * 0x3A, and 0x42 for IDs 0x32, 0x39, and 0x40.
  */
-s32 resolve_spell_effect_resource_id(s16 index) {
+s16 resolve_spell_effect_resource_id(s16 index) {
     s32 compare;
 
     index = spell_resource_ids[index];
@@ -71,7 +75,7 @@ s16 resolve_alternate_spell_id(s32 tile_index)
 }
 
 /* Creates an effect for an actor, sets its position and scale, and builds its message. */
-void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *action_flags) {
+void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode, void *action_flags) {
     u8 *effect_record = record_data;
     void *message;
     const unsigned char *name_text;
@@ -98,12 +102,12 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         s32 mode_arg;
         u8 entry_variant;
 
-        effect_mode = (s16)mode;
+        effect_mode = mode;
         mode_arg = effect_mode;
         effect_id = effect_record[0];
         entry_variant = effect_record[1];
         current_spell_effect_variant = entry_variant;
-        effect_data = load_spell_effect_code((u8) effect_id, mode_arg, ((ActorRecord *)actor)->species);
+        effect_data = load_spell_effect_code(effect_id, mode_arg, actor->species);
         if (effect_data == 0) {
             effect_flags = effect->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -127,17 +131,17 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             effect_position->y.w.i = actor_position->y.w.i;
             effect_position->z.w.i = actor_position->z.w.i;
             text_context = rand();
-            if (!(system_update_flags & 1)) {
-                linked_object = ((ActorRecord *)actor)->target;
+            if (!(system_update_flags & LOG_PLAYBACK)) {
+                linked_object = actor->target;
                 if (linked_object != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
                         NODE_HEADER(linked_object)->sprite);
-                    select_nearby_target_and_initialize_slot(effect, effect_position, 8, 0x300);
+                    select_nearby_target_and_initialize_slot(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 } else {
-                    select_nearby_target_and_initialize_slot(effect, effect_position, 8, 0x300);
+                    select_nearby_target_and_initialize_slot(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 }
             } else {
-                select_nearby_target_and_initialize_slot(effect, effect_position, 8, 0x300);
+                select_nearby_target_and_initialize_slot(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
             /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
             if (text_context) {
@@ -147,25 +151,25 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             map_state = &reference_tile_object;
             if (!(actor_state->flags & SPRITE_OFFSCREEN) && !(map_state->flags & SPRITE_OFFSCREEN)) {
                 process_nearby_object_midpoint(map_state, actor_state, dungeon_actor_ring_anchor->ground_height,
-                    ((ActorRecord *)actor)->ground_height, 8, 0x300);
+                    actor->ground_height, 8, 0x300);
             } else {
-                direction_index = ((u16) dungeon_actor_ring_anchor->facing >> 9) & 7;
+                direction_index = FACING_DIRECTION(dungeon_actor_ring_anchor->facing);
                 setup_object_within_planar_range(NODE_HEADER(actor),
                     (map_state->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
                     (map_state->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
                     dungeon_actor_ring_anchor->ground_height, 8, 0x300);
             }
         }
-        if ((s16)mode != 0) {
+        if (mode != 0) {
             spend_actor_mp(actor, alternate_spell_mp_costs[effect_id] << 6);
         } else {
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
         }
-        if ((effect != NULL) && ((s8) ((ActorRecord *)actor)->species > 0)) {
+        if ((effect != NULL) && ((s8) actor->species > 0)) {
             new_text_context = get_unused_text_buffer();
             message = append_entity_display_text(actor, new_text_context);
             message = expand_text_control_codes(spell_cast_verb_text, message);
-            if ((s16)((u32)(u16)mode) != 0) {
+            if (mode != 0) {
                 effect_id = resolve_alternate_spell_id(effect_id);
                 name_text = item_action_definitions[effect_id].alternate_name;
                 message = expand_text_control_codes(name_text, message);
@@ -196,24 +200,24 @@ s32 load_spell_effect_code(selection_id, alternate_table, unused)
     s32 message_offset;
     s32 state_value;
 
-    resource_data = (s32 *)0x80024000;
+    resource_data = SPELL_EFFECT_CODE;
     if (spell_resource_load_state == 0) {
         changed = 0;
         if ((selection_id != (spell_effect_selector_cache & 0x3F)) ||
-            ((((u8)spell_effect_selector_cache >> 6) & 1) != alternate_table)) {
+            (((spell_effect_selector_cache >> 6) & 1) != alternate_table)) {
             changed = 1;
         }
         change_result = changed;
         if (change_result != 0) {
             if (alternate_table != 0) {
-                message_offset = ((s16)resolve_spell_effect_resource_id(selection_id) * 0xC) + 0x607F;
+                message_offset = (resolve_spell_effect_resource_id(selection_id) * 0xC) + 0x607F;
             } else {
                 message_offset = ((selection_id - 1) * 0xC) + 0x607F;
             }
             message_data = spell_effect_module_read_descriptor;
             pack_tagged_resource_descriptor(0xC, resource_data, message_data, message_offset);
-            Control_CD(6, message_data, 0);
-            Control_CD(0xFF, set_byte_one, &spell_resource_load_state);
+            Control_CD(CdlReadN, message_data, 0);
+            Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &spell_resource_load_state);
             spell_effect_selector_cache = selection_id | (alternate_table << 6);
         }
 
@@ -229,7 +233,7 @@ s32 load_spell_effect_code(selection_id, alternate_table, unused)
             state_value = cd_cue_base;
         }
         sound_set_cd_cue_parameters(0, state_value, selection_table[(s16)doubled_index], selection_table[(s16)doubled_index + 1]);
-        Control_CD(0x15, (void *)read_stream_cue_start_offset(), 0);
+        Control_CD(CdlSeekL, (void *)read_stream_cue_start_offset(), 0);
 
         change_result = changed;
         if (change_result != 0) {

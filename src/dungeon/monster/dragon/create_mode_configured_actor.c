@@ -10,7 +10,7 @@
 
 /* Creates a Dragon actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_dragon_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_id)
+void *spawn_dragon_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -20,27 +20,27 @@ void *spawn_dragon_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_id)
     ActorRecord *actor;
     s32 flags;
     s32 extra_flags;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     work = 0;
-    saved_x = tile_x;
-    saved_y = tile_y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_8016AA28;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_DRAGON;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = part_id;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = saved_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = dragon_slot_f_direction_frames;
-        part_b->tile_x = saved_x;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             flags = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -50,7 +50,7 @@ void *spawn_dragon_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_id)
         } else if (kind >= 2) {
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(spawn_flags & ~3) == 0) {
+        } else if ((spawn_flags & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;

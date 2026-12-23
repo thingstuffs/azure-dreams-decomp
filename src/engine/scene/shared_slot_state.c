@@ -20,7 +20,7 @@ void render_cd_wait_animation_on_new_field(void)
     GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
     if ((runtime_dispatch_state.status_flags & 3) == 1) {
-        u8 field_id = (u8)((u32)VSync(1) >> 8);
+        u8 field_id = (u32)VSync(1) >> 8;
 
         if (field_id != scene_sprite_last_field) {
             s16 *y_history;
@@ -77,13 +77,13 @@ void render_cd_wait_animation_on_new_field(void)
             x_head = scene_sprite_x_history;
             wave_offset = trig_value >> 7;
             center_offset = shift10(trig_value) + 0x100;
-            *x_head = (s16)(wave_offset + center_offset);
+            *x_head = wave_offset + center_offset;
 
             trig_value = rsin(scene_sprite_wave_tick * 80);
             y_head = scene_sprite_y_history;
             wave_offset = trig_value >> 7;
             trail_center = shift10(trig_value) + 0xB0;
-            *y_head = (s16)(wave_offset + trail_center);
+            *y_head = wave_offset + trail_center;
 
             draw_sprite_list();
             for (; layer >= 0; layer--) {

@@ -34,7 +34,7 @@ typedef struct SparkMotionBody {
     u8 pad_04[0x14];
     s16 anim_mode;
     s16 anim_period;
-    u16 anim_tick;
+    s16 anim_tick;
     u8 pad_1E[0x3A];
     s32 velocity_x;
     s32 velocity_y;

@@ -16,7 +16,7 @@ void shade_fusion_result(CachedFusionResult *result)
 
         if (intensity == 1) {
             result->parts[index + 1].handler = card_selection_display_data;
-            result->parts[index + 1].position->color.word = 0x00808080;
+            result->parts[index + 1].position->color.word = COLOR_NEUTRAL;
         } else if (intensity == 2) {
             result->parts[index + 1].handler = card_selection_display_data;
             result->parts[index + 1].position->color.word = 0x00404040;

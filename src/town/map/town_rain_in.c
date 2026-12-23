@@ -17,9 +17,9 @@ void town_rain_in(s16 x, s16 y) {
     if (object != 0) {
         object->update_callback = spawn_randomized_timed_objects;
         state = NODE_BODY(object);
-        state->origin_x = ((u16)view_reference_entity.x.w.i);
-        state->origin_y = ((u16)view_reference_entity.y.w.i);
-        preset_value = ((u16)view_reference_entity.z.w.i);
+        state->origin_x = view_reference_entity.x.w.i;
+        state->origin_y = view_reference_entity.y.w.i;
+        preset_value = view_reference_entity.z.w.i;
         state->base_y = x;
         state->span_y = y;
         state->count = 6;

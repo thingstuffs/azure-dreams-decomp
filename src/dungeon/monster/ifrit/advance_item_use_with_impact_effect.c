@@ -98,7 +98,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             }
         }
         if (*anim != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             special_test = special_mode;
             if (special_test != 0) {
                 special_target = primary_actor_record;
@@ -125,13 +125,13 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 }
             }
 
-            pos[0] = ((u16)motion->x.w.i);
-            pos[1] = ((u16)motion->y.w.i);
-            pos[2] = ((u16)motion->z.w.i);
+            pos[0] = motion->x.w.i;
+            pos[1] = motion->y.w.i;
+            pos[2] = motion->z.w.i;
             if (create_actor_spell_effect(actor, anim, special_mode, &body->action_state_flags) != 0) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
-                create_two_row_object_group(pos, (s16)((*anim - 1) % 3));
+                create_two_row_object_group(pos, (*anim - 1) % 3);
                 body->action_timer = 30000; body->action_phase++;
                 return;
             }
@@ -165,7 +165,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 6;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 flags = body->action_state_flags;
                 body->action_state_flags = flags | 0x8000;
@@ -175,16 +175,16 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     effect_state = NODE_BODY(effect);
                     effect->update_callback = tick_object_motion_and_expire;
                     effect->position->x.w.i =
-                        ((u16)motion->x.w.i) + delta.vx;
+                        motion->x.w.i + delta.vx;
                     effect->position->y.w.i =
-                        ((u16)motion->y.w.i) + delta.vy;
+                        motion->y.w.i + delta.vy;
                     effect->position->z.w.i =
-                        ((u16)motion->z.w.i) + delta.vz;
+                        motion->z.w.i + delta.vz;
                     effect_state->color_step = 0;
                     effect_state->lifetime = 4;
                     target_sprite = effect->sprite;
                     target_sprite->animation_resource = sprite->animation_resource;
-                    target_sprite->scale_x = target_sprite->scale_y = 0x1000;
+                    target_sprite->scale_x = target_sprite->scale_y = ONE;
                     target_sprite->flags = sprite->flags;
                     target_sprite->clut = sprite->clut;
                     target_sprite->color.word = sprite->color.word;
@@ -194,7 +194,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_state_flags &= 0x7FFF;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
@@ -208,11 +208,11 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     register_node(effect, project_sprite_chain);
                     effect->update_callback = callback;
                     effect->position->x.w.i =
-                        ((u16)motion->x.w.i) + delta.vx + (rand() & 0xF) - 8;
+                        motion->x.w.i + delta.vx + (rand() & 0xF) - 8;
                     effect->position->y.w.i =
-                        ((u16)motion->y.w.i) + delta.vy + (rand() & 0xF) - 8;
+                        motion->y.w.i + delta.vy + (rand() & 0xF) - 8;
                     effect->position->z.w.i =
-                        ((u16)motion->z.w.i) + delta.vz + (rand() & 0xF) - 8;
+                        motion->z.w.i + delta.vz + (rand() & 0xF) - 8;
                     effect->position->velocity_x.v =
                         ((rand() & 0xFF) - 0x80) << 11;
                     effect->position->velocity_y.v =
@@ -224,11 +224,11 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     effect_state->lifetime = 7;
                     target_sprite = effect->sprite;
                     target_sprite->animation_resource = sprite->animation_resource;
-                    target_sprite->scale_x = target_sprite->scale_y = 0x1000;
+                    target_sprite->scale_x = target_sprite->scale_y = ONE;
                     target_sprite->flags = sprite->flags;
                     target_sprite->clut = sprite->clut - 0x80;
-                    target_sprite->tpage_abr = 0x60;
-                    target_sprite->color.word = 0x00808080;
+                    target_sprite->tpage_abr = BLEND_ADD_QUARTER;
+                    target_sprite->color.word = COLOR_NEUTRAL;
                     target_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     select_sprite_entry(target_sprite, 0x2F, 0);
                 }

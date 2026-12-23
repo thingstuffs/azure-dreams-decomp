@@ -19,6 +19,7 @@ struct ObjectNodeHeader;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
 
 /* Creates a dungeon object at the given tile and height, initializing its sprite and tile flags. */
 void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height) {
@@ -39,7 +40,7 @@ void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height) {
     if (object != 0) {
         state = NODE_BODY(object);
         state->species = MONSTER_WALL_OF_ICE;
-        if (((s16) spawn_kind) == 1) {
+        if (spawn_kind == 1) {
             state->flags14 |= ACTOR_CLASS_ENABLED;
             state->flags1C |= ACTOR_PLAYER_SIDE;
         }
@@ -47,7 +48,7 @@ void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height) {
         position = object->position;
         position->z.w.i = height;
         sprite = object->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->tile_x = saved_x;
         sprite->tile_y = saved_y;
         sprite->scale_x = sprite->scale_y = 0x1800;
@@ -62,14 +63,14 @@ void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height) {
         insert_node_before_primary_actor(object);
         call_x = sprite->tile_x;
         call_y = sprite->tile_y;
-        tile_flags = 0x3000;
+        tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
         if (state->flags1C & ACTOR_PLAYER_SIDE) {
-            tile_flags = 0x300;
+            tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(call_x, call_y, tile_flags);
         state->action_id = ACTOR_STATE_NO_OP;
         state->route_room = -1;
-        state->flags1C = (s32) (state->flags1C | (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP));
+        state->flags1C |= ACTOR_REFRESH_GROUND | ACTOR_ASLEEP;
     }
     return state;
 }

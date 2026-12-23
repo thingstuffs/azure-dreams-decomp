@@ -8,8 +8,8 @@
 #include "town/system.h"
 
 /* Store and count a zero-terminated entry list, then initialize the output with a selected entry. */
-void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprite, s32 *entries) {
-    s32 *entry_end;
+void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprite, void **entries) {
+    void **entry_end;
     s16 entry_count;
 
     entry_end = entries;

@@ -25,15 +25,15 @@ void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *unu
             return;
         }
     } else {
-        fade_state->view.tint.parts.tint_r = (fade_state->view.tint.parts.tint_r +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / task->ticks));
-        fade_state->view.tint.parts.tint_g = (fade_state->view.tint.parts.tint_g +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / task->ticks));
-        fade_state->view.tint.parts.tint_b = (fade_state->view.tint.parts.tint_b +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / task->ticks));
+        fade_state->view.tint.parts.tint_r +=
+            (0x80 - fade_state->view.tint.parts.tint_r) / task->ticks;
+        fade_state->view.tint.parts.tint_g +=
+            (0x80 - fade_state->view.tint.parts.tint_g) / task->ticks;
+        fade_state->view.tint.parts.tint_b +=
+            (0x80 - fade_state->view.tint.parts.tint_b) / task->ticks;
 
         task->ticks--;
-        if ((s16)task->ticks <= 0) {
+        if (task->ticks <= 0) {
             NODE_MARK_REMOVE(task);
         }
     }

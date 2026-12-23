@@ -12,6 +12,7 @@
 #include "dungeon/player/familiar_frames.h"
 #include "shared/pad_state.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -29,11 +30,11 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position,
     flags = &g_game_work;
     state->action_phase = 0;
     state->action_callback.handler = 0;
-    if ((GAME_STATE->log.head.flags & 2) || ((flags->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor() != 0)) {
-        g_dungeon_status.flags |= 0x80;
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((flags->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor() != 0)) {
+        g_dungeon_status.flags |= TURN_FAST;
     }
     entity_arg = entity;
-    append_packed_action_record(entity_arg, 0x10, 0, 0);
+    append_packed_action_record(entity_arg, LOG_ACTION_WAIT, 0, 0);
 
     if (entity->flags1C & ACTOR_CARRYING) {
 

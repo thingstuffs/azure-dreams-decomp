@@ -36,7 +36,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
     }
 
     for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
-        if ((u16)audio_voice_records[entry_index].channel < 0x10) {
+        if (audio_voice_records[entry_index].channel < 0x10) {
             audio_voice_records[entry_index].index = entry_index;
             audio_voice_records[entry_index].active = 0;
             audio_voice_records[entry_index].unk_18 = 0x40;

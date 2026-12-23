@@ -32,7 +32,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     s32 step_offset;
     ActorRecord *blocker;
 
-    if ((dungeon_flags & 0x4000) || (s8)actor->movement_queue_state >= 0) {
+    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
         if (actor->ai_mode >= 2 ||
             (s16)return_zero_fn(body, position, sprite, actor) == 0) {
             func_800A86C4(actor);
@@ -43,7 +43,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         }
         return;
     }
-    if (!(dungeon_flags & 0x2000)) {
+    if (!(dungeon_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
@@ -61,7 +61,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                     blocker_sprite->tile_y,
                     &body->action_state_flags);
                 actor->facing = target_angle;
-                actor->movement_queue_state &= 0x7F;
+                actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
             if (!(actor->flags14 & ACTOR_CONFUSION_ROLLED)) {
@@ -73,7 +73,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
             if (func_8009F2E0(actor, sprite->tile_x,
                               sprite->tile_y,
                               actor->facing) != 0) {
-                actor->movement_queue_state &= 0x7F;
+                actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
@@ -88,13 +88,13 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                 u16 *turn_state;
                 target_position = free_node_list_head;
                 direction_offset =
-                    ((actor->approach_direction + ((s16)((u16)beldo_old_target_actor->facing) >> 9)) & 7) << 1;
+                    ((actor->approach_direction + (beldo_old_target_actor->facing >> 9)) & 7) << 1;
                 target_x = target_position[0x24] + (u16)beldo_old_direction_tile_x_steps[direction_offset >> 1];
                 target_y = target_position[0x25] + (u16)beldo_old_direction_tile_y_steps[direction_offset >> 1];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
-                    actor->movement_queue_state &= 0x7F;
+                    actor->movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
 
@@ -128,12 +128,12 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                               actor->facing);
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
-            (s16)func_8009EF24(blocker, actor) < 0x81) {
+            func_8009EF24(blocker, actor) < 0x81) {
             if (func_80099330(
                     (actor->facing >> 9) & 0xFFFF,
                     sprite->tile_x, sprite->tile_y,
-                    (s16)(actor->ground_height - 0x20)) != 0) {
-                actor->movement_queue_state &= 0x7F;
+                    actor->ground_height - 0x20) != 0) {
+                actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
@@ -146,13 +146,13 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
             if (func_8009EB6C(
                     sprite->tile_x, sprite->tile_y,
                     target_position[0x24], target_position[0x25]) != 0) {
-                if ((s16)func_8009EF24(beldo_old_target_actor, actor) < 0x81) {
+                if (func_8009EF24(beldo_old_target_actor, actor) < 0x81) {
                     if (func_80099330(
                             (actor->facing >> 9) & 0xFFFF,
                             sprite->tile_x,
                                 sprite->tile_y,
-                            (s16)(actor->ground_height - 0x20)) != 0) {
-                        actor->movement_queue_state &= 0x7F;
+                            actor->ground_height - 0x20) != 0) {
+                        actor->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
                     }
                 }
@@ -168,7 +168,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     while (++turn_index < 8) {
         turn_flags = body->action_state_flags;
         facing_or_flags = actor->facing;
-        if (turn_flags & 2) {
+        if (turn_flags & ACTION_FACING_ROUNDED_UP) {
             trial_angle = facing_or_flags - beldo_turn_angle_steps[turn_index];
         } else {
             trial_angle = facing_or_flags + beldo_turn_angle_steps[turn_index];
@@ -180,15 +180,15 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
             if (turn_index >= 3) {
                 detour_test = limit_detour;
                 if (detour_test != 0) {
-                    actor->movement_queue_state &= 0x7F;
+                    actor->movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
             }
 
             actor->facing = trial_angle;
-            actor->path_x[actor->movement_queue_state & 0x7F] =
+            actor->path_x[actor->movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_x;
-            actor->path_y[actor->movement_queue_state & 0x7F] =
+            actor->path_y[actor->movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_y;
             actor->movement_queue_state++;
 
@@ -220,7 +220,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
 
     if (turn_index >= 8) {
         s32 progress = actor->movement_queue_state;
-        progress &= 0x7F;
+        progress &= PATH_LENGTH_MASK;
         actor->movement_queue_state = progress;
         facing_or_flags = actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
         actor->action_flags = facing_or_flags;
@@ -233,14 +233,14 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     actor->pending_turn_updates--;
     beldo_old_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor->pending_turn_updates == 0) {
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
     turn_index = func_800BB784(
         (sprite->tile_x << 6) | 0x20,
         (sprite->tile_y << 6) | 0x20,
-        (s16)(actor->ground_height - 0x20));
+        actor->ground_height - 0x20);
     if (turn_index < 0x200) {
         actor->ground_height = turn_index;
     }

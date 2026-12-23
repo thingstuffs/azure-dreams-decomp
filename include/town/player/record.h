@@ -40,7 +40,7 @@ typedef struct TownPlayerRecord {
     /* 0x3A */ u8 pad_3A[4];
     /* 0x3E */ u16 step_sound_timer; /* counts down to the next footstep sound while walking */
     /* 0x40 */ s32 slot;
-    /* 0x44 */ u8 ***handler_entries;
+    /* 0x44 */ u8 ***direction_frame_sets;
     /* 0x48 */ s32 speed;
     /* 0x4C */ s32 flags;
     /* 0x50 */ MinigameProgressPair16 progress; /* completed laps and current course rectangle */

@@ -23,9 +23,9 @@ void *create_effect_sprite_at(ObjectPosition *origin) {
     if (object != 0) {
         object->update_callback = retire_finished_sprite_effect;
         appearance = object->sprite;
-        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
+        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(appearance, effect_sprite_sources, 0);
-        appearance->scale_x = appearance->scale_y = 0x2000;
+        appearance->scale_x = appearance->scale_y = ONE * 2;
         register_node(object, project_sprite_chain);
         components = object->position;
         components->x.w.i = origin->x.w.i;

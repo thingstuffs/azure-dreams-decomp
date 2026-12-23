@@ -1,4 +1,6 @@
 #include "town/scene/motion/coordinate_entries.h"
+#include "town/shop/grid_menu.h"
+#include "shared/object_node.h"
 /* Build and submit active object records. */
 #include "town/scene/active_object_records_g00710.h"
 #include "town/scene.h"
@@ -15,7 +17,7 @@ s32 check_selected_entry_8(DungeonItemEntry *item) {
     records = town_scene_root->links->item_categories[item->kind].records.full;
     entry_value = (s16)records[item->subtype].flags;
     if (query_priority_event_state() == 0) {
-        if ((u32)(entry_value - 8) < 2U) {
+        if (entry_value >= 8 && entry_value <= 9) {
             return 1;
         }
     }
@@ -58,7 +60,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     checked_tag = 0x18;
     while (record_id < 0x20) {
         checked_count = record_count + record_id;
-        checked_record = (DungeonItemEntry *)((u32)((checked_count - 1) * 4) + (unsigned long)checked_base);
+        checked_record = (DungeonItemEntry *)((checked_count - 1) * 4 + (unsigned long)checked_base);
         checked_record->kind = checked_tag;
         checked_record->subtype = record_id;
         if (check_selected_entry_8(checked_record) != 0) {
@@ -73,7 +75,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     plain_tag = 0xB;
     while (record_id < 6) {
         plain_count = record_count + record_id;
-        plain_record = (DungeonItemEntry *)((u32)((plain_count - 1) * 4) + (unsigned long)plain_base);
+        plain_record = (DungeonItemEntry *)((plain_count - 1) * 4 + (unsigned long)plain_base);
         plain_record->subtype = record_id;
         record_id++;
         plain_record->kind = plain_tag;
@@ -93,21 +95,22 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
 }
 
 /* Register the checked event records through the shared open_shop service in mode 0. */
-TownShopHandle *register_check_event_records(void) {
+ObjectNodeHeader *register_check_event_records(void) {
     clear_bytes(town_event_records, 0x100);
     build_town_event_records(town_event_records);
-    return scene_registered_event_handle = (TownShopHandle *)town_scene_root->services->open_shop(0, 0, 1, town_event_records);
+    return scene_registered_event_handle = town_scene_root->services->open_shop(0, 0, 1, town_event_records);
 }
 
 /* Register coordinate event records through the shared open_shop service in mode 1. */
-TownShopHandle *register_coordinate_event_records(void) {
+ObjectNodeHeader *register_coordinate_event_records(void) {
     clear_bytes(town_event_records, 0x100);
     copy_and_terminate_coordinate_entries(town_event_records);
-    return scene_registered_event_handle = (TownShopHandle *)town_scene_root->services->open_shop(0, 1, 1, town_event_records);
+    return scene_registered_event_handle = town_scene_root->services->open_shop(0, 1, 1, town_event_records);
 }
 
 /* Cache the value at offset 0x24 and return the value at offset 0x20. */
 s32 cache_event_handle_value_and_get_id(void) {
-    fur_shop_cached_event_handle_value = scene_registered_event_handle->cached_value;
-    return scene_registered_event_handle->result_id;
+    GridMenuObject *shop = NODE_BODY(scene_registered_event_handle);
+    fur_shop_cached_event_handle_value = shop->selected_index;
+    return shop->result;
 }

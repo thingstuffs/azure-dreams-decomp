@@ -53,9 +53,9 @@ void update_timed_particle_arrays(ShadedVertexStripRecord *strip)
     entry_index = 0;
 
     do {
-        accumulated_value = (u16)strip->angle[entry_index];
-        increment = (u16)strip->add;
-        counter = (u16)strip->radius[entry_index];
+        accumulated_value = strip->angle[entry_index];
+        increment = strip->add;
+        counter = strip->radius[entry_index];
         counter++;
         strip->angle[entry_index] = accumulated_value + increment;
         counter += entry_index / 6;

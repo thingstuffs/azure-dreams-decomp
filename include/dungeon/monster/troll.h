@@ -5,10 +5,9 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void troll_slot_c_action_callback(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
-s32 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_input);
 void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -37,6 +36,8 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
 
 void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
+/* The same routine as draw_segmented_motion_line_chain, in the image of the Troll itself. */
+s32 draw_linked_segmented_motion_lines(struct FlashLineBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_segmented_motion_line_chain(struct FlashLineBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 troll_ranged_form_attack_direction_frames[8];
@@ -58,10 +59,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* Linked copy of create_targeted_motion_effect. */
-void func_8015921C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of create_actor_action_effect. */
-void func_801594FC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 void select_kind_display_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
 

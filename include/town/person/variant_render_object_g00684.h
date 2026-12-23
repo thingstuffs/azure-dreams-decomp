@@ -11,7 +11,6 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/vector.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "engine/node/allocation.h"
 #include "town/person/position.h"
@@ -19,7 +18,6 @@
 
 
 
-struct Rec_D_80082E80;
 
 struct IntVector3;
 
@@ -27,7 +25,6 @@ struct IntVector3;
 
 
 
-extern void D_800CBAAC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 extern void *variant_object_sprite_sources[];
 

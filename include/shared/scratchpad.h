@@ -12,12 +12,12 @@ typedef struct ScratchQuadTurnOutput {
 
 /* Coordinates, height bounds and cell position for one terrain surface query. */
 typedef struct TerrainQueryFields {
-    /* 0x000 */ u16 query_x; /* query X within the tile */
-    /* 0x002 */ u16 query_y; /* query Y within the tile */
+    /* 0x000 */ s16 query_x; /* query X within the tile */
+    /* 0x002 */ s16 query_y; /* query Y within the tile */
     /* 0x004 */ s32 candidate_height;
     /* 0x008 */ s32 best_height; /* lowest qualifying height, initialized to 0x400 */
     /* 0x00C */ s32 limit; /* minimum accepted height */
-    /* 0x010 */ u16 cell_index; /* linear map cell index */
+    /* 0x010 */ s16 cell_index; /* linear map cell index */
     /* 0x012 */ s16 face_offset; /* negated cell height offset */
 } TerrainQueryFields;
 

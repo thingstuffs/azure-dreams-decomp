@@ -12,7 +12,7 @@ void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position) {
     fade->scaled.c.b = (fade->initial_color.c.b * fade->steps) / fade->divisor;
     steps_left = --fade->steps;
     fade->color = fade->scaled.word;
-    if ((s16)steps_left <= 0) {
+    if (steps_left <= 0) {
         NODE_MARK_REMOVE(fade);
     }
 }

@@ -46,7 +46,7 @@ void draw_catalog_entry_page(CatalogDisplay *display) {
     entry = &entry_table_3[entry_id];
     do {
         if (is_catalog_entry_available(entry_id & 0xFF) & 0xFF) {
-            draw_vram_glyph_text(entry->image, (s16) (((slot % 3) * 0x12) + 0x180), (s16) (((slot / 3) * 0x10) + 0x80));
+            draw_vram_glyph_text(entry->image, ((slot % 3) * 0x12) + 0x180, ((slot / 3) * 0x10) + 0x80);
         }
         slot += 1;
         entry += 1;

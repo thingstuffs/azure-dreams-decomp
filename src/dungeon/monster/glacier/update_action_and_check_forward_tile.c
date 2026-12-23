@@ -27,13 +27,13 @@
 
 #include "dungeon/monster/glacier_frames.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
-/* Update the action sequence, spawning particles and checking the tile ahead. */
-/* Emits particles, checks the tile ahead before creating a moving effect, spins while it runs, then spends
- * MP. */
-void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
+/* Glacier makes ice on the tile ahead, which slides on and pushes an actor along, then spins and spends MP. If the
+ * tile is blocked there is no ice and no spin, but the MP is spent. */
+void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     GteOffset offsets;
     u16 collision_flags;
     s16 floor_height;
@@ -74,20 +74,20 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
                 particle_work = NODE_BODY(particle);
                 particle_work->remaining = 0x28;
-                particle->update_callback = D_80170B48;
+                particle->update_callback = grow_terrain_colliding_sprite;
                 register_node(particle, project_sprite_chain);
 
                 sprite = particle->sprite;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                sprite->tpage_abr = 0x60;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->flags |= SPRITE_FLIP_Y;
 
                 owner = NODE_HEADER(actor)->sprite;
                 particle_transform = particle->position;
                 if (resolve_record_orientation_or_fallback(owner->source, owner, &offsets.orientation, 1)) {
-                    particle_transform->x.w.i = ((u16) motion->x.w.i);
-                    particle_transform->y.w.i = ((u16) motion->y.w.i);
-                    particle_transform->z.w.i = ((u16) motion->z.w.i);
+                    particle_transform->x.w.i = motion->x.w.i;
+                    particle_transform->y.w.i = motion->y.w.i;
+                    particle_transform->z.w.i = motion->z.w.i;
                     particle_transform->x.w.i += offsets.distance[0];
                     particle_transform->y.w.i += offsets.distance[1];
                     particle_transform->z.w.i += offsets.distance[2];
@@ -99,15 +99,15 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
                 particle_transform->y.w.i += y;
                 particle_work->velocity_x = x << 12;
                 particle_work->velocity_y = y << 12;
-                particle_work->velocity_x += glacier_direction_offsets[(entity->facing >> 9) & 7].x << 16;
-                particle_work->velocity_y += glacier_direction_offsets[(entity->facing >> 9) & 7].y << 16;
+                particle_work->velocity_x += glacier_direction_offsets[FACING_DIRECTION(entity->facing)].x << 16;
+                particle_work->velocity_y += glacier_direction_offsets[FACING_DIRECTION(entity->facing)].y << 16;
                 particle_work->velocity_z = -(rand() + 0x50000);
                 particle_work->acceleration_z = 0x6000;
 
                 sprite = particle->sprite;
-                sprite->scale_x = 0x800;
-                sprite->scale_y = 0x800;
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->scale_x = ONE / 2;
+                sprite->scale_y = ONE / 2;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = 0x7DCF;
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
@@ -115,7 +115,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         }
 
         actor->action_timer--;
-        if ((s16)actor->action_timer > 0 && !(animation->flags & SPRITE_OFFSCREEN)) {
+        if (actor->action_timer > 0 && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0x78;
@@ -131,7 +131,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         }
 
         actor->action_timer--;
-        if ((s16)actor->action_timer <= 0 || (animation->flags & SPRITE_OFFSCREEN)) {
+        if (actor->action_timer <= 0 || (animation->flags & SPRITE_OFFSCREEN)) {
             actor->action_timer = 0;
             animation->flags &= ~SPRITE_ANIM_PAUSED;
         }
@@ -140,11 +140,11 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             directions = glacier_direction_offsets;
             actor->tail.scratch.glacier.action_marker = 0;
             x = motion->x.w.i +
-                (directions[(((u16)entity->facing) >> 9) & 7].x << 6);
+                (directions[FACING_DIRECTION(entity->facing)].x << 6);
             y = motion->y.w.i +
-                (directions[(((u16)entity->facing) >> 9) & 7].y << 6);
-            target_x = (u16)x;
-            target_y = (u16)y;
+                (directions[FACING_DIRECTION(entity->facing)].y << 6);
+            target_x = x;
+            target_y = y;
 
             if (check_left_tile_and_center_height(target_x, target_y,
                                    motion->z.w.i) != 0) {
@@ -153,18 +153,18 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 get_offset_map_cell_value_and_flags(animation->tile_x,
                               animation->tile_y,
-                              (entity->facing >> 9) & 7,
+                              FACING_DIRECTION(entity->facing),
                               &collision_flags);
-                if (collision_flags & 0x8400) {
+                if (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 if (find_species_actor_on_tile(entity,
                         animation->tile_x +
-                            directions[(((u16)entity->facing) >> 9) & 7].x,
+                            directions[FACING_DIRECTION(entity->facing)].x,
                         animation->tile_y +
-                            directions[(((u16)entity->facing) >> 9) & 7].y,
+                            directions[FACING_DIRECTION(entity->facing)].y,
                         motion->z.w.i) != 0) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
@@ -172,14 +172,14 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 floor_height = sample_terrain_surface_height(target_x, target_y,
                                      motion->z.w.i - 0x20);
-                if (floor_height >= 0x200 ||
+                if (floor_height >= TERRAIN_NO_FLOOR ||
                     floor_height > motion->z.w.i + 0x20 ||
                     floor_height < motion->z.w.i - 0x20) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
-                create_facing_offset_object(actor, motion, animation);
+                create_glacier_ice(actor, motion, animation);
             }
         }
         if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -209,13 +209,13 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     case 3:
         actor->action_timer++;
-        if (((s16)actor->action_timer & 3) == 0) {
+        if ((actor->action_timer & 3) == 0) {
 
             spin_angle = entity->facing;
-            spin_angle += 0x200;
+            spin_angle += ANGLE_STEP;
 
-            if (spin_angle >= 0x1000) {
-                spin_angle -= 0x1000;
+            if (spin_angle >= ANGLE_FULL_TURN) {
+                spin_angle -= ANGLE_FULL_TURN;
             }
             entity->facing = spin_angle;
         }
@@ -228,7 +228,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     case 4:
         actor->action_timer++;
-        if ((s16)actor->action_timer < 0x0A && !(animation->flags & SPRITE_OFFSCREEN)) {
+        if (actor->action_timer < 0x0A && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0;
@@ -252,7 +252,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     case 6:
         actor->action_timer++;
-        if ((s16)actor->action_timer < 0x14 && !(animation->flags & SPRITE_OFFSCREEN)) {
+        if (actor->action_timer < 0x14 && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0;
@@ -261,13 +261,13 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     case 7:
         actor->action_timer++;
-        if (((s16)actor->action_timer & 3) == 0) {
+        if ((actor->action_timer & 3) == 0) {
 
             spin_angle = entity->facing;
-            spin_angle += 0x200;
+            spin_angle += ANGLE_STEP;
 
-            if (spin_angle >= 0x1000) {
-                spin_angle -= 0x1000;
+            if (spin_angle >= ANGLE_FULL_TURN) {
+                spin_angle -= ANGLE_FULL_TURN;
             }
             entity->facing = spin_angle;
         }
@@ -287,7 +287,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         return;
 
     case 9:
-        spend_actor_mp(entity, 0x800);
+        spend_actor_mp(entity, MP_POINTS(8));
         actor->action_callback.handler = update_glacier_actor_behavior;
         g_dungeon_status.active_actor = 0;
         entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -295,7 +295,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
     /* fallthrough */
     case 16:
         actor->action_timer++;
-        if ((s16)actor->action_timer >= 0x1E) {
+        if (actor->action_timer >= 0x1E) {
             actor->action_phase = 9;
             actor->action_timer = 0;
         }

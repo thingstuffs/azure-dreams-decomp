@@ -9,7 +9,7 @@
  "entries": [
   {
    "row": "town/func_800B2A38",
-   "tu": "src/town/system/load_actor_display_resource.c",
+   "tu": "src/town/system/actor_display_resource.c",
    "home": "town/func_800B2A38",
    "foff": "0x32a38",
    "vma": "0x800b0198",

@@ -14,6 +14,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Advance the command stream and update the object's direction, animation, and effects. */
 s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -50,7 +51,7 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
     }
 
     command_byte = stream[1];
-    command = command_byte & 0xFF;
+    command = command_byte;
     if (command == 0) {
         GHOSH_COMMAND_ACTIVE(obj) = 0;
         update_actor_status_and_mp(obj);
@@ -60,7 +61,7 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
     duration = stream[0];
     elapsed_ticks = ghosh_command_ticks + 1;
     ghosh_command_ticks = elapsed_ticks;
-    if ((s32)duration < elapsed_ticks) {
+    if (duration < elapsed_ticks) {
         ghosh_command_stream = stream + 2;
         ghosh_command_ticks = 0;
         obj->action_phase = 0;
@@ -157,9 +158,9 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
             create_sprite_above_boss();
             audio_x = entity->tile_x;
             audio_y = entity->tile_y;
-            audio_param = 0x3000;
+            audio_param = TILE_OTHER_SIDE_COUNT_MASK;
             if (obj->flags1C & ACTOR_PLAYER_SIDE) {
-                audio_param = 0x300;
+                audio_param = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(audio_x, audio_y, audio_param);
         }

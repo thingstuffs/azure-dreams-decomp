@@ -4,7 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"
@@ -12,8 +11,10 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/level/movement_limits.h"
 
-extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
+extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 
 
 
@@ -29,7 +30,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     s16 x;
     s32 y;
 
-    if (((s8)actor->movement_queue_state) <= 0) {
+    if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
 
@@ -53,9 +54,9 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
 
     x = sprite->tile_x;
     y = sprite->tile_y;
-    move_flags = 0x3000;
+    move_flags = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        move_flags = 0x300;
+        move_flags = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(x, y, move_flags);
 
@@ -65,11 +66,11 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
         actor->path_x[actor->action_param],
         actor->path_y[actor->action_param],
         &body->action_state_flags);
-    move_result = check_movement_clearance_and_height(heading, sprite, actor, 0x20);
+    move_result = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
 
     sprite->tile_x =
         actor->path_x[actor->action_param];
-    move_flags = 0x3000;
+    move_flags = TILE_OTHER_SIDE_COUNT_MASK;
     sprite->tile_y =
         actor->path_y[actor->action_param];
     actor->action_param++;
@@ -78,13 +79,13 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     next_y = sprite->tile_y;
 
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        move_flags = 0x300;
+        move_flags = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     cycle_map_cell_flags(next_x, next_y, move_flags);
 
     actor->facing = heading;
-    if (move_result == 3) {
-        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+    if (move_result == MOVE_UP) {
+        if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             initialize_actor_facing_sprite(body, motion, sprite, actor);
             body->action_callback.handler = 0;
         } else {
@@ -96,7 +97,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
         body->action_callback.handler = 0;
     }
     actor->flags1C |= ACTOR_REFRESH_GROUND;
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }

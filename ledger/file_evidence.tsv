@@ -1,4 +1,4 @@
-# Why the functions of a file are thought to have shared a source file. CL and PD: a literal or table they share; J1: a source name in a string.
+# What suggests that the functions of a file belong together. The files are a modern grouping; none of this proves an original file. CL and PD: a literal or table they share; J1: a source name in a string.
 file	evidence
 include/dungeon/actor/action_control_dispatch_g00352.h	inferred (adjacency/recipe/locality), inferred-strong - PD:dungeon/engine:800DCF4E.
 include/dungeon/actor/spell_resource_ids_g00331.h	inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800A3C30, PD:dungeon/engine:800DD8E7.

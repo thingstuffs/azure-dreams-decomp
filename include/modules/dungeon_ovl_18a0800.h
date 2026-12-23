@@ -14,7 +14,7 @@ struct ActorRecord;
 
 
 extern u16 tint_effect_update_count[];
-extern s16 tint_effect_phase_counts[];
+extern s16 tint_effect_phase_counts;
 extern u8 tinted_travel_sprite_data[];
 void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *,ObjectPosition *);
 void *create_brightening_follower(TrackingEffect *,ObjectPosition *,s16,ActorRecord *);
@@ -32,5 +32,4 @@ void fade_effect_color_below_eight(void *,struct ObjectPosition *,SpriteFrameSta
 void apply_indexed_effect_condition(struct ActorRecord *,u8,struct ActorRecord *);
 #include "shared/sprite_source.h"
 s32 get_sprite_attachment_vector(void *,void *,s16 *,s32);
-s32 func_8003DF74(void *,void *,s16 *,s32);
 #endif

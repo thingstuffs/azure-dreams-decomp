@@ -56,7 +56,7 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
 
 /* mesh_quad_transform_g00591.c */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);
-void transform_vector(s32 transform, SVECTOR *vector, VECTOR *transformed);
+void transform_vector(struct MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *transformed);
 void transform_and_queue_mesh_quads(struct MeshQuadRecord *mesh, Fixed1616 origin[3]);
 
 /* no_op_action_callback.c */
@@ -73,7 +73,7 @@ void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *position);
 void update_positions_from_origin(ObjectPosition *origin);
 
 extern TownStateHandler town_object_alt_state_handlers[];
-extern s32 town_object_animation_table[];
+extern struct HeightBandValues town_object_animation_table;
 extern PersonDescriptor town_object_script_descriptor;
 extern s32 town_object_default_sprite_commands[];
 extern s32 town_object_alternate_sprite_commands[];

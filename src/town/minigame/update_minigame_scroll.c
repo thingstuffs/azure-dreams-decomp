@@ -32,18 +32,18 @@ void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
     /* fallthrough */
     case 3:
         scroll->scroll_offset = scroll->scroll_offset - scroll->step;
-        if ((s16)scroll->scroll_offset < 0) {
+        if (scroll->scroll_offset < 0) {
             do {
                 scroll->scroll_offset += 32;
                 scroll->column_offset = (scroll->column_offset + 1) % 12;
-            } while ((s16)scroll->scroll_offset < 0);
+            } while (scroll->scroll_offset < 0);
         }
         draw_scrolling_column(scroll->column, scroll->column_offset, scroll->scroll_offset);
         return;
 
     case 4:
-        scroll->scroll_offset -= (s16)scroll->scroll_offset >> 2;
-        if ((s16)scroll->scroll_offset < 4) {
+        scroll->scroll_offset -= scroll->scroll_offset >> 2;
+        if (scroll->scroll_offset < 4) {
             scroll->scroll_offset = 0;
             scroll->state = 0;
         }

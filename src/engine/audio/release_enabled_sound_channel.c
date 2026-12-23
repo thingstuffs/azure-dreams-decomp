@@ -18,7 +18,7 @@ void release_enabled_sound_channel(s16 channel) {
                 status->pending_selection = -1;
             }
         }
-        free_sound_slot((s16) channel);
-        sound_playback_state.flags00 &= ~(0x10000 << ((s16) channel));
+        free_sound_slot(channel);
+        sound_playback_state.flags00 &= ~(0x10000 << channel);
     }
 }

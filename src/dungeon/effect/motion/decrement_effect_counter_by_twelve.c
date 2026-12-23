@@ -16,7 +16,7 @@ void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *body)
 {
     pulsing_bolt_effect_updated = 1;
     body->brightness -= 12;
-    if ((s16)body->brightness <= 0) {
+    if (body->brightness <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }

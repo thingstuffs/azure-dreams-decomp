@@ -17,13 +17,9 @@ extern OverlayWork D_000012F0;
 void set_overlay_kind_from_callback(void)
 {
     UnalignedWord callback_input;
-    unsigned long work_offset;
-    u8 *overlay_base;
     OverlayWork *overlay_work;
 
     callback_input = D_A0700140;
-    work_offset = (unsigned long)&D_000012F0;
-    overlay_base = devkit_state_block_pointer->flag_bits;
-    overlay_work = (OverlayWork *)(overlay_base + work_offset);
+    overlay_work = (OverlayWork *)&devkit_state_block_pointer->flag_bits[(u32)&D_000012F0];
     overlay_work->kind = devkit_kind_callback_owner[0]->lookup(&callback_input);
 }

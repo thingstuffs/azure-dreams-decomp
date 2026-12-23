@@ -9,7 +9,7 @@ void drain_cd_command_queue(void)
 {
     while (get_cd_command_queue_depth()) {
         render_cd_wait_animation_on_new_field();
-        update_vsync_frame_id(2);
+        service_sound_on_vsync_elapsed_change(2);
         service_cd_command_queue();
     }
 }

@@ -12,7 +12,7 @@
 #include "town/player.h"
 
 void init_four_tick_target_action(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player_event_handler_entries, player, sprite);
+    dispatch_selected_entry_if_nonzero(short_countdown_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &tick_countdown_and_initialize_target;
     player->timer = 4;

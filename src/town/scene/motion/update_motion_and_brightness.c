@@ -15,12 +15,12 @@ void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFr
     velocity = motion->velocity_z.v;
     if (velocity != 0) {
         hoisted_1 = motion->z.v;
-        motion->z.v = (s32) (hoisted_1 + velocity);
+        motion->z.v = hoisted_1 + velocity;
         motion->velocity_z.v += 0x18000;
         brightness = visual->color.c.b - 0x20;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
     }
-    func_8003EA54(visual);
+    advance_sprite_animation_and_textures_8003EA54(visual);
     if (visual->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(object)->flags;
 

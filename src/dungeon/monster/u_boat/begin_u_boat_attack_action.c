@@ -2,29 +2,29 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 
-/* Start the actor action and reset its state when ready, or dispatch the alternate action. */
+/* Starts U-Boat's attack once the action slot is free. A submerged U-Boat surfaces first. */
 void begin_u_boat_attack_action(ActorRecord *body, ObjectPosition *world_pos, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    if (body->tail.scratch.u_boat.aura_active == 0) {
-        actor->movement_queue_state &= 0x7F;
-        if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-            apply_camera_offset_and_select_target(NODE_HEADER(actor), world_pos, 8, 0x300);
+    if (body->tail.scratch.u_boat.submerged == 0) {
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+            apply_camera_offset_and_select_target(NODE_HEADER(actor), world_pos, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             if (try_claim_dungeon_action_slot(actor) == 0) {
                 body->action_callback.handler = 0;
                 body->action_id = ACTOR_STATE_ATTACK;
                 body->action_phase = 0;
                 body->action_timer = 0;
                 actor->pending_turn_updates--;
-                body->action_state_flags |= 8;
+                body->action_state_flags |= ACTION_NO_GRAVITY;
                 prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
                 actor->accuracy = 0x7C;
                 actor->attack_bonus = 0;
@@ -32,6 +32,6 @@ void begin_u_boat_attack_action(ActorRecord *body, ObjectPosition *world_pos, Sp
             }
         }
     } else {
-        begin_actor_exclusive_action(body, world_pos, sprite, 1, 1);
+        begin_u_boat_surface(body, world_pos, sprite, 1, 1);
     }
 }

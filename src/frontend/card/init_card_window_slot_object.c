@@ -13,10 +13,8 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
 {
     CardDevSlotWindow *record;
     CardDevMenu10 *body;
-    s32 record_offset;
 
-    record_offset = slot_index * 0x360;
-    record = (CardDevSlotWindow *)(card_dev_window_slot_objects + record_offset);
+    record = &card_dev_window_slot_objects[slot_index];
     body = &record->body;
 
     if (slot_index >= 5) {
@@ -28,8 +26,8 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
         exit_8007BEF0(1);
     }
 
-    if (func_80047FD8(record) == 0) {
-        record = func_8003C714(0, record, 0xD8);
+    if (find_active_list_node_80047FD8(record) == 0) {
+        record = initialize_scene_object_in_buffer_8003C714(0, record, 0xD8);
         if (record == 0) {
             printf_8007C040(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12F);
             exit_8007BEF0(1);

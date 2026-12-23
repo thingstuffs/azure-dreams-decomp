@@ -11,7 +11,7 @@ void update_number_display_record(RisingScoreTextDisplay *text_display) {
 
     linked_record = text_display->controller;
     if (text_display->state == 0) {
-        func_80058588(*text_display->value, func_80071424(text_display->text),
+        format_decimal_field_space_padded_80058588(*text_display->value, strlen_80071424(text_display->text),
             text_display->text);
         if (linked_record->flags & 8) {
             flags = &NODE_HEADER(text_display)->flags;

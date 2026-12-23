@@ -19,7 +19,7 @@ void initialize_lit_mesh_object_with_phase(DoorDisplayBody *door, ObjectPosition
     position->z.v = door->origin->z.v;
     door->callback = &copy_negated_menu_phase;
     value_table = door_display_mesh_indices;
-    mesh_sprite->mesh_index = (s32) value_table[door->part_index];
+    mesh_sprite->mesh_index = value_table[door->part_index];
     position->x.w.i += 0x28;
     position->y.w.i -= 8;
     mesh_sprite->rotation[2] = 0;

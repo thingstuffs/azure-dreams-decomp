@@ -23,7 +23,7 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
         SpriteSourceEntry *sprite_table;
         void *table_word;
 
-        effect->update_callback = &D_800BC6CC;
+        effect->update_callback = &move_directional_sprite_effect;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         data_ptr = effect->position;
@@ -33,14 +33,14 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
         data_ptr = effect->position;
         position_z = position->z.v;
 
-        angle_short = (s16) angle;
+        angle_short = angle;
         data_ptr->z.v = position_z;
         effect->position->velocity_x.v =
             (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
         effect->position->velocity_y.v =
             (rsin(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
 
-        initial_scale = 0x1000;
+        initial_scale = ONE;
         sprite->scale_x = sprite->scale_y = initial_scale;
         start_velocity_x = effect->position->velocity_x.v;
         if (start_velocity_x > 0) {
@@ -51,7 +51,7 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
         table_word = sprite_table->source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite->source = table_word;
     }
     return 0;
@@ -60,8 +60,8 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
 /* Advance the two coordinates and propagate status flags to the object and global state. */
 void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite) {
     advance_sprite_animation_and_textures(sprite);
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(object_data);
     }
@@ -76,7 +76,7 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
     /* fallthrough */
     case 1:
         object->timer--;
-        if ((s16)object->timer <= 0) {
+        if (object->timer <= 0) {
             object->phase++;
             return;
         }
@@ -93,10 +93,10 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
 
 /* Initializes the record and its associated resources. */
 void init_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    NODE_HEADER(object)->update_callback = &D_800BC764;
+    NODE_HEADER(object)->update_callback = &update_directional_sprite_loop;
     object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
-    object->creation_argument = (s32) directional_sprite_loop_interaction_script_pointer;
+    object->creation_argument = directional_sprite_loop_interaction_script_pointer;
     select_record_entry_and_value(sprite, &town_directional_sprite_entries, 0);
     init_scene_node_mode_1(&object->collider.head, position, town_map_motion_defaults);
 }

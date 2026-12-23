@@ -28,9 +28,9 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused_position
 
     if (state_data->pending_turn_updates != 0) {
         DungeonGlobalStatus *action_data;
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         action_data = &g_dungeon_status;
-        if (!(action_data->flags & 0x2000)) {
+        if (!(action_data->flags & TURN_ACTORS_CHOOSE)) {
             direction_table = barong_action_23_direction_frames;
             body->action_id = BARONG_STATE_REPLACE_ITEM;
             body->action_callback.handler = 0;

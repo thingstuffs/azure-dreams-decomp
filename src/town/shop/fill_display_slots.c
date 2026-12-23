@@ -7,52 +7,35 @@
 void fill_display_slots(ActorRecord *actor, ItemMenuPart **output) {
     DungeonItemEntry *entries[3];
     s32 index;
-    s32 slot_count;
-    s32 scan_base;
+    s32 slot_count = 0;
+    s32 used;
     s32 has_room;
-    DungeonItemEntry *entry;
-    ItemMenuPart *part;
-    ItemMenuPart **slot_cursor;
-    DungeonItemEntry **entry_cursor;
 
-    slot_count = 0;
-    index = slot_count;
-    do {
+    for (index = 0; index < 3; index++) {
         if (actor->abilities[index].id != 0) {
             populate_action_display_row(&actor->abilities[index], output, slot_count);
-            slot_count += 1;
+            slot_count++;
         }
-        index += 1;
-    } while (index < 3);
-    bzero(entries, 0xC);
+    }
+    bzero(entries, sizeof(entries));
     collect_selected_record_values(entries, actor);
     index = 0;
     has_room = slot_count < 3;
-    scan_base = slot_count;
-    if (has_room != 0) {
-        entry_cursor = entries;
+    used = slot_count;
+    if (has_room) {
         do {
-            entry = *entry_cursor;
-            if (entry != 0) {
-                populate_display_row(entry, output, slot_count);
-                slot_count += 1;
+            if (entries[index] != 0) {
+                populate_display_row(entries[index], output, slot_count);
+                slot_count++;
             }
-            index += 1;
-            entry_cursor++;
-        } while ((index + scan_base) < 3);
+            index++;
+        } while (index + used < 3);
     }
-    if ((slot_count < 3) && (actor->carried_item.kind != 0)) {
+    if (slot_count < 3 && actor->carried_item.kind != 0) {
         populate_display_row(&actor->carried_item, output, slot_count);
-        slot_count += 1;
+        slot_count++;
     }
-    index = slot_count;
-    if (index < 3) {
-        slot_cursor = (ItemMenuPart **)(index * sizeof(*output) + (unsigned long)output);
-        do {
-            part = slot_cursor[14];
-            slot_cursor++;
-            index += 1;
-            part->handler = 0;
-        } while (index < 3);
+    for (index = slot_count; index < 3; index++) {
+        output[index + 14]->handler = 0;
     }
 }

@@ -18,11 +18,9 @@ void apply_half_step_position_deltas(SignedPair16 *deltas) {
     first_delta = deltas->x;
     first_target = town_scene_root->position;
     shifted_delta = (u32) first_delta << 0x10;
-    first_target->x = (s32) (first_target->x + ((s32) (((s32) shifted_delta >> 0x10) + (shifted_delta
-        >> 0x1F)) >> 1));
+    first_target->x += (s32) (((s32) shifted_delta >> 0x10) + (shifted_delta >> 0x1F)) >> 1;
     second_delta = deltas->y;
     second_target = town_scene_root->position;
     shifted_delta = (u32) second_delta << 0x10;
-    second_target->y = (s32) (second_target->y + ((s32) (((s32) shifted_delta >> 0x10) + (shifted_delta
-        >> 0x1F)) >> 1));
+    second_target->y += (s32) (((s32) shifted_delta >> 0x10) + (shifted_delta >> 0x1F)) >> 1;
 }

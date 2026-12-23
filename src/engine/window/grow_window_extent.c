@@ -21,7 +21,7 @@ void display_speaker_name_plate(AttachedMessageWindowBody *window) {
     }
     window->speaker_id = speaker_id;
     fill_vram_rect(window->draw.textured.page.x, window->draw.textured.page.y, 0x30, 0x10, 0, 0, 0);
-    display_value = (s32)get_speaker_name(window->speaker_id);
+    display_value = get_speaker_name(window->speaker_id);
     draw_glyph_row(window->draw.textured.page.x, window->draw.textured.page.y, 1, display_value);
     sound_entry = find_sound_table_entry(window->speaker_id);
     if (sound_entry != 0) {

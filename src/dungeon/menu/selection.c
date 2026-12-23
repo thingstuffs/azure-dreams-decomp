@@ -286,13 +286,13 @@ ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object,
     state = NODE_BODY(object);
     if (object != 0) {
         if (allocate_menu_part_handle(state) != 0) {
-            object->sprite =((u8*)object )  + 0x80;
+            object->sprite =&state->display;
             state->display.next = build_menu_selection_chain(state->parts);
             initialize_selection_child_state(state, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
             flag_object_for_removal(state->part_pool);
-            object ->flags |= NODE_REMOVE;
+            object->flags |= NODE_REMOVE;
             object = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

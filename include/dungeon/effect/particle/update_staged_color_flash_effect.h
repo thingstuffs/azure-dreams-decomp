@@ -25,9 +25,9 @@ typedef struct FadingProjectileEffectBody {
     /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
-    u16 timer;
+    s16 timer;
     s16 brightness_step;
-    u16 state;
+    s16 state;
 } FadingProjectileEffectBody;
 
 /* The projectile creates one body shared by the flash update and chain draw. */
@@ -40,25 +40,11 @@ typedef struct StagedColorFlashBody {
     u32 colors[5];
     u8 pad_28[2];
     s16 ticks;
-    u16 phase;
+    s16 phase;
 } StagedColorFlashBody;
 
-/* UNION: draw_layered_vertical_sprite_chain stores the projection word and reads back its low halfword and
- * low byte; one s32 does not match. */
-typedef union Scratch {
-    s32 word;
-    u16 half;
-    u8 byte;
-} Scratch;
-
-typedef struct VerticalSpriteProjection {
-    SignedPair16 endpoints[2]; /* RotTransPers screen coordinates */
-    Scratch work;
-} VerticalSpriteProjection;
-
-extern s32 get_spell_range(s16 entry_index);
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
-void update_staged_color_flash_effect(s32 effect_or_count);
+void update_staged_color_flash_effect(StagedColorFlashBody *effect);
 s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node);
 void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

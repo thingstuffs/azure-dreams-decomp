@@ -41,15 +41,15 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
         return;
     }
 
-    resource_addr = ((s32)mode_value) << 16;
+    resource_addr = mode_value << 16;
     mode_index = resource_addr >> 16;
     if (mode_index == 0) {
-        callback = D_80171CC0;
+        callback = tick_scaled_rgb_fade;
     } else {
         if (mode_index == 1) {
             callback = advance_ghosh_trail_fade;
         } else {
-            callback = D_80171E60;
+            callback = update_receding_scaled_rgb_fade;
         }
     }
     object->update_callback = callback;
@@ -60,17 +60,17 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     object->position->z.w.i =
         parent->position->z.w.i;
 
-    if ((s16)mode_value == 0) {
+    if (mode_value == 0) {
         jitter = rand();
         position = object->position;
-        coord = ((u16) position->x.w.i);
+        coord = (u16) position->x.w.i;
         jitter &= 7;
         coord -= 4;
         coord += jitter;
         position->x.w.i = coord;
         jitter = rand();
         position = object->position;
-        coord = ((u16) position->y.w.i);
+        coord = (u16) position->y.w.i;
         jitter &= 7;
         coord -= 4;
         coord += jitter;
@@ -78,14 +78,14 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     } else {
         jitter = rand();
         position = object->position;
-        coord = ((u16) position->x.w.i);
+        coord = (u16) position->x.w.i;
         jitter &= 0xF;
         coord -= 0xC;
         coord += jitter;
         position->x.w.i = coord;
         jitter = rand();
         position = object->position;
-        coord = ((u16) position->y.w.i);
+        coord = (u16) position->y.w.i;
         jitter &= 0xF;
         coord -= 0xC;
         coord += jitter;

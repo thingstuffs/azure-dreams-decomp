@@ -33,11 +33,10 @@ typedef struct TownBannerPositions {
 } TownBannerPositions;
 
 extern SpritePartTexture banner_decoded_glyph_buffer[];
-void create_positioned_callback_object(SignedPair16 *position, void *callback, void *source);
+void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), void *source);
 extern u8 banner_sprite_commands[8];
 extern TownBannerPositions text_banner_entry_positions;
 extern TownBannerPositions minigame_banner_entry_positions;
-void D_800BC290(struct TimedColorFadeObject *, s32, SpriteFrameState *);
 
 
 #endif

@@ -1,4 +1,5 @@
 """codemap: clang declaration/call facts, retail ABI facts and the conflict classifier on small fixtures."""
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -9,6 +10,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'tools/codemap'), str(ROOT / 'tools/build')]
+if not importlib.util.find_spec('capstone'):
+    raise unittest.SkipTest('the capstone module is not installed')
 import abi            # noqa: E402
 import ast_facts      # noqa: E402
 import codemap as CM  # noqa: E402

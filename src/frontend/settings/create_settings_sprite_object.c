@@ -19,13 +19,13 @@ ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, 
         SettingsOwnerLinkedBody *body = NODE_BODY(object);
 
         object->update_callback = update_callback;
-        object->position->x.v = (s32) position->x.v;
-        object->position->y.v = (s32) position->y.v;
+        object->position->x.v = position->x.v;
+        object->position->y.v = position->y.v;
         register_node(object, draw_linked_sprites);
         render_state = object->sprite;
-        render_state->scale_x = render_state->scale_y = 0x1000;
+        render_state->scale_x = render_state->scale_y = ONE;
         render_state->source = render_source;
-        render_state->color.word = 0x808080;
+        render_state->color.word = COLOR_NEUTRAL;
         body->owner = owner;
     }
     return object;

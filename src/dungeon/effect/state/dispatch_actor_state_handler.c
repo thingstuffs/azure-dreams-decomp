@@ -3,7 +3,6 @@
 #include "dungeon/effect/state.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
 #include "dungeon/actor/state_ids.h"
 

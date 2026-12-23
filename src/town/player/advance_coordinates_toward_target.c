@@ -13,22 +13,22 @@ void advance_coordinates_toward_target(TownPlayerRecord *player, ObjectPosition 
     s32 remaining;
     s32 current_y;
     s32 current_x;
-    u16 steps_left;
+    s16 steps_left;
     s32 target_y;
 
     steps_left = --player->timer;
-    if ((s16) steps_left > 0) {
+    if (steps_left > 0) {
         current_x = position->x.v;
-        position->x.v = (s32) (current_x + ((s32) ((player->target_x << 0x10)
-            - current_x) / (s16) steps_left));
+        position->x.v = current_x + (((player->target_x << 0x10)
+            - current_x) / steps_left);
         target_y = player->target_y;
         current_y = position->y.v;
         remaining = player->timer;
-        position->y.v = (s32) (current_y + ((s32) ((target_y << 0x10) - current_y) / remaining));
+        position->y.v = current_y + (((target_y << 0x10) - current_y) / remaining);
         return;
     }
-    position->x.v = (s32) (player->target_x << 0x10);
-    position->y.v = (s32) (player->target_y << 0x10);
+    position->x.v = player->target_x << 0x10;
+    position->y.v = player->target_y << 0x10;
     clear_object_velocity((position));
     player->sub_callback = &update_falling_actor_and_handle_ground;
 }

@@ -9,7 +9,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
     s32 value;
     s32 state;
 
-    state = ((s16)sequence->sequence_step);
+    state = (s16)sequence->sequence_step;
     switch (state) {
     case 0:
         value = 0xC00;
@@ -19,7 +19,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         return;
     case 1:
         value = --sequence->timer;
-        if ((s16)value != 0) {
+        if (value != 0) {
             return;
         }
         value = 0x800;
@@ -29,7 +29,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         return;
     case 2:
         value = --sequence->timer;
-        if ((s16)value != 0) {
+        if (value != 0) {
             return;
         }
         value = 0x400;

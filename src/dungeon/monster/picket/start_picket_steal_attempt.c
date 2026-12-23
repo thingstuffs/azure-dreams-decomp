@@ -10,7 +10,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 
-typedef struct S_80047784 S_80047784;
 
 /* the counter block at g_dungeon_status */
 
@@ -21,24 +20,21 @@ typedef struct S_80047784 S_80047784;
 #include "dungeon/monster/picket.h"
 #include "shared/actor_status_flags.h"
 
-/*
- * Starts Picket's steal attempt: clears the busy bit, latches the link flag with a random facing
- * nudge, displays the steal message (naming the item when one is found), then sets owner action
- * 0x17 and the steal frames.
- */
-void start_picket_steal_attempt(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
+/* Picket steals once no activity is pending: the item is taken here, before the dash, and the message tells how it
+ * went. A confused Picket first turns at random. */
+void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
     void *session;
     void *anim;
     s32 link_flags;
     DungeonItemEntry *item;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         if (actor->flags1C & ACTOR_CONFUSED) {
             link_flags = actor->flags14;
             if (!(link_flags & ACTOR_CONFUSION_ROLLED)) {
                 link_flags |= ACTOR_CONFUSION_ROLLED;
-                actor->flags14 = (s32)link_flags;
+                actor->flags14 = link_flags;
                 actor->facing = actor->facing + ((generate_random_value() & 7) << 9);
             }
         }
@@ -58,7 +54,7 @@ void start_picket_steal_attempt(ActorRecord *body, ObjectPosition *unused_positi
         }
         clear_byte_and_advance(anim);
         display_text_with_fullwidth_adjustment(session);
-        body->action_id = PICKET_STATE_STEAL_ATTEMPT;
+        body->action_id = PICKET_STATE_STEAL;
         body->action_callback.handler = 0;
         body->action_phase = 0;
         part->frameTable = picket_frame_set_8;

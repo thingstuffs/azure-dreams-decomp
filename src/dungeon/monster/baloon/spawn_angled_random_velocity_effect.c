@@ -22,17 +22,15 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
     effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
         base = NODE_BODY(effect);
-        effect->update_callback = D_800D707C;
+        effect->update_callback = advance_damped_effect_motion_and_color;
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
         effect->position->z.w.i = parent->position->z.w.i - 0x58;
         direction = &actor_direction_step_pairs[(angle >> 9) & 7];
         position_x = effect->position;
-        position_x->x.w.i = ((u16)position_x->x.w.i +
-            (direction->x * 0x12));
+        position_x->x.w.i += direction->x * 0x12;
         position_y = effect->position;
-        position_y->y.w.i = ((u16)position_y->y.w.i +
-            (direction->y * 0x12));
+        position_y->y.w.i += direction->y * 0x12;
         effect->position->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v =

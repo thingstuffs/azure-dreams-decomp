@@ -23,27 +23,27 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
     owner->child_flags |= 0x8000;
 
     motion->ticks_left--;
-    if ((s16)motion->ticks_left > 0) {
-        motion->target_x = (s32)(motion->target_x + motion->vel_x);
-        motion->target_y = (s32)(motion->target_y + motion->vel_y);
-        motion->target_z = (s32)(motion->target_z + motion->vel_z);
+    if (motion->ticks_left > 0) {
+        motion->target_x += motion->vel_x;
+        motion->target_y += motion->vel_y;
+        motion->target_z += motion->vel_z;
     }
 
     delta = motion->target_x;
     current_x = position->x.v;
     delta -= current_x;
     position->x.v =
-        (s32)(current_x + (delta / 5));
+        current_x + (delta / 5);
     delta = motion->target_y;
     current_y = position->y.v;
     delta -= current_y;
     position->y.v =
-        (s32)(current_y + (delta / 5));
+        current_y + (delta / 5);
     delta = motion->target_z;
     current_z = position->z.v;
     delta -= current_z;
     position->z.v =
-        (s32)(current_z + (delta / 5));
+        current_z + (delta / 5);
 
     advance_sprite_animation_and_textures(visual);
     if (visual->flags & SPRITE_ANIM_DONE) {
@@ -51,7 +51,7 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
         visual->frame_ticks = 0;
     }
 
-    if ((u8)visual->color.c.r >= 0x60U) {
+    if (visual->color.c.r >= 0x60) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
@@ -65,14 +65,14 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
 void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
 {
     s32 state;
-    u16 timer;
-    u16 counter;
+    s16 timer;
+    s16 counter;
     DirectionalEffectWork *object;
 
     object = effect->owner;
     object->child_flags |= 0x8000;
 
-    state = (s16)effect->state;
+    state = effect->state;
     timer = effect->timer + 1;
     effect->timer = timer;
 
@@ -85,21 +85,21 @@ void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
                         /* fallthrough */
     case 1:
         counter = ++effect->frame;
-        effect->z_offset = (s16)counter * 0x30;
+        effect->z_offset = counter * 0x30;
 
-        if ((s16)effect->frame >= 4) {
+        if (effect->frame >= 4) {
             effect->state++;
         }
         break;
     case 2:
-        if ((s16)timer >= 0xF) {
+        if (timer >= 0xF) {
             NODE_MARK_REMOVE(effect);
         }
         break;
     }
 
     effect->texture_u = ((effect->timer & 3) << 5) + 0x80;
-    effect->texture_v = ((s16)effect->timer >> 2) << 5;
+    effect->texture_v = (effect->timer >> 2) << 5;
 }
 
 /* Projects linked effects as four jittered strips of textured quads and queues them by depth. */
@@ -111,147 +111,69 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         s16 projection_aux[8];
         ScreenPoint16 screen_points[6];
         ScreenPoint16 strip_points[5];
-        ScreenPoint16 *screen_base;
-        ScreenPoint16 *strip_base;
-        ScreenPoint16 *corner;
-        ScreenPoint16 *jitter_corner;
-        ScreenPoint16 *jitter_point;
-        ScreenPoint16 *segment_start;
-        DirectionalActorEffectBody *node;
-        GameWork *global_base;
-        s32 corner_index;
-        s32 segment_index;
+        DirectionalActorEffectBody *node = node_data;
+        GameWork *work = &g_game_work;
+        POLY_FT4 *primitive;
+        u8 tex_u;
+        u8 tex_v;
+        s32 corner;
+        s32 segment;
         s32 step;
-        s32 depth_bucket;
-        u32 address_mask;
-        SVECTOR *world_base;
-        s32 corner_offset;
+        s32 depth;
         ObjectNodeHeader *next_node;
-
-        node = node_data;
-        global_base = &g_game_work;
-        world_base = world_points;
-        screen_base = screen_points;
-        strip_base = strip_points;
 
         world_points[4].vx = node->x + 0x20;
         world_points[4].vy = node->y + 0x20;
         world_points[4].vz = node->z;
-        for (corner_index = 3; corner_index >= 0; corner_index--) {
-            world_base[corner_index].vx = (node->x +
-                                    ((corner_index >> 1) << 6));
-            world_base[corner_index].vy = (node->y +
-                                    ((corner_index % 2) << 6));
-            world_base[corner_index].vz = (node->z +
-                                    node->z_offset);
+        for (corner = 3; corner >= 0; corner--) {
+            world_points[corner].vx = node->x + ((corner >> 1) << 6);
+            world_points[corner].vy = node->y + ((corner % 2) << 6);
+            world_points[corner].vz = node->z + node->z_offset;
         }
         func_80065770(world_points, screen_points, depths, scratch, projection_aux, 5);
 
         strip_points[0] = screen_points[4];
-        address_mask = 0x00FFFFFF;
-        corner_offset = 12;
-        corner = &screen_base[3];
-
-        for (corner_index = 3; corner_index >= 0; corner_index--) {
-            depth_bucket = ((s32)depths[4] + depths[corner_index]) >> 3;
-            if ((u32)depth_bucket < 0x1E0U) {
-                s32 row_offset;
-                s32 screen_offset;
-                ScreenPoint16 *segment_end;
-
-                step = ((s32)corner->vy - screen_points[4].vy) >> 2;
+        for (corner = 3; corner >= 0; corner--) {
+            depth = (depths[4] + depths[corner]) >> 3;
+            if ((u32)depth < 0x1E0) {
+                step = (screen_points[corner].vy - screen_points[4].vy) >> 2;
                 if (step == 0) {
                     step = 1;
                 }
-                segment_index = 4;
-                jitter_corner = corner;
-                jitter_point = &strip_base[4];
-                row_offset = step << 2;
-
-                while (segment_index > 0) {
-                    s32 x_jitter;
-                    u32 half_step;
-                    s16 corner_x;
-
-                    jitter_point->vy = ((u16)screen_points[4].vy +
-                                            row_offset);
-                    x_jitter = rand() % step;
-                    segment_index--;
-                    row_offset -= step;
-                    half_step = jitter_corner->vx;
-                    corner_x = half_step;
-                    half_step = step >> 1;
-                    jitter_point->vx = (corner_x +
-                                            x_jitter - half_step);
-                    jitter_point--;
+                for (segment = 4; segment > 0; segment--) {
+                    strip_points[segment].vy = screen_points[4].vy + step * segment;
+                    strip_points[segment].vx = screen_points[corner].vx + rand() % step - (step >> 1);
                 }
-
-                segment_index = 3;
-                segment_start = &strip_base[3];
-                screen_offset = corner_offset;
-                for (; segment_index >= 0; segment_index--) {
-                    GpuContext *primitive_buffer;
-                    GpuContext *order_buffer;
-                    s16 vertex_y;
-                    s16 tex_coord;
-                    s32 next_index;
-                    POLY_FT4 *primitive;
-                    u32 primitive_color;
-
-                    primitive_buffer = global_base->draw_buffer;
-                    primitive = primitive_buffer->packetCursor;
+                for (segment = 3; segment >= 0; segment--) {
+                    primitive = work->draw_buffer->packetCursor;
                     /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
-                    primitive_buffer->packetCursor = (POLY_GT4 *)primitive + 1;
-                    primitive_color = 0x00808080;
-                    *(u32 *)&primitive->r0 = primitive_color;
+                    work->draw_buffer->packetCursor = (POLY_GT4 *)primitive + 1;
+                    *(u32 *)&primitive->r0 = 0x00808080;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);
-                    primitive->tpage =
-                        GetTPage(0, 1, 0x2C0, 0x100);
+                    primitive->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     primitive->clut = GetClut(0xA0, 0x1F7);
-
-                    vertex_y = segment_start->vy;
-                    primitive->y0 = primitive->y2 = vertex_y;
-                    next_index = segment_index + 1;
-                    segment_end = &strip_base[next_index];
-                    vertex_y = segment_end->vy;
-                    primitive->y1 = primitive->y3 = vertex_y;
-
-                    step = ((s32)((ScreenPoint16 *)((u8 *)screen_base + screen_offset))->vy -
-                                  (s32)screen_points[4].vy) >> 4;
+                    primitive->y0 = primitive->y2 = strip_points[segment].vy;
+                    primitive->y1 = primitive->y3 = strip_points[segment + 1].vy;
+                    step = (screen_points[corner].vy - screen_points[4].vy) >> 4;
                     if (step == 0) {
                         step = 1;
                     }
-                    primitive->x0 = segment_start->vx - step;
-                    primitive->x1 = segment_end->vx - step;
-                    primitive->x2 =
-                        (primitive->x0 + step);
-                    primitive->x3 =
-                        (primitive->x1 + step);
-
-                    tex_coord = (u8)node->texture_u;
-                    primitive->u0 = primitive->u2 = tex_coord;
-                    tex_coord = (s16)(tex_coord + (u8)node->texture_u_step);
-                    primitive->u1 = primitive->u3 = tex_coord;
-                    tex_coord = (u8)node->texture_v;
-                    primitive->v0 = primitive->v1 = tex_coord;
-                    tex_coord = (s16)(tex_coord + (u8)node->texture_v_step);
-                    primitive->v2 = primitive->v3 = tex_coord;
-
-                    primitive->tag =
-                        (primitive->tag & 0xFF000000) |
-                        ((global_base->draw_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
-                         address_mask);
-                    segment_start--;
-                    order_buffer = global_base->draw_buffer;
-                    (order_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] = (u32)(
-                        ((order_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
-                         0xFF000000) |
-                        ((u32)primitive & address_mask));
+                    primitive->x0 = strip_points[segment].vx - step;
+                    primitive->x1 = strip_points[segment + 1].vx - step;
+                    primitive->x2 = primitive->x0 + step;
+                    primitive->x3 = primitive->x1 + step;
+                    tex_u = node->texture_u;
+                    primitive->u0 = primitive->u2 = tex_u;
+                    tex_u += node->texture_u_step;
+                    primitive->u1 = primitive->u3 = tex_u;
+                    tex_v = node->texture_v;
+                    primitive->v0 = primitive->v1 = tex_v;
+                    tex_v += node->texture_v_step;
+                    primitive->v2 = primitive->v3 = tex_v;
+                    addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], primitive);
                 }
             }
-            corner--;
-            corner_offset -= 4;
         }
 
         next_node = NODE_HEADER(node_data)->chain_next;
@@ -263,7 +185,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
 }
 
 /* Copies one of six table pairs into the linked record's scale fields, defaulting to pair zero. */
-void select_target_sprite_scale(ActorRecord *actor, s32 pair_index) {
+void select_target_sprite_scale(ActorRecord *actor, s16 pair_index) {
     TargetSpriteScale value_pairs[6];
     SpriteFrameState *linked_record;
     TargetSpriteScale *pair;
@@ -272,7 +194,7 @@ void select_target_sprite_scale(ActorRecord *actor, s32 pair_index) {
     if ((u16)pair_index >= 6U) {
         pair_index = 0;
     }
-    pair = &value_pairs[(s16)pair_index];
+    pair = &value_pairs[pair_index];
     linked_record = NODE_HEADER(actor)->sprite;
     linked_record->scale_x = pair->x;
     linked_record->scale_y = pair->y;

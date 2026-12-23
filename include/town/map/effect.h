@@ -24,16 +24,16 @@ typedef struct TownRingProjection {
     u8 pad_9C[0x28];
     s32 depth_index;
     u8 pad_C8[0x20];
-    s32 inner_xy;
-    s32 middle_xy;
-    s32 previous_inner_xy;
-    s32 previous_middle_xy;
+    u32 inner_xy;
+    u32 middle_xy;
+    u32 previous_inner_xy;
+    u32 previous_middle_xy;
     u8 pad_F8[0x1C];
     SpriteColor color;
     SpriteColor previous_color;
     u8 pad_11C[8];
-    s32 outer_xy;
-    s32 previous_outer_xy;
+    u32 outer_xy;
+    u32 previous_outer_xy;
 } TownRingProjection;
 
 struct SpriteFrameState;

@@ -12,11 +12,12 @@
 #include "shared/vector.h"
 
 /* --- imports: one declaration per address --- */
+struct ActorRecord;
 struct SpriteAttachmentEntry;
 struct SpriteFrameState;
 struct SpriteAttachmentEntry *func_8003DA40(struct SpriteAttachmentEntry *, struct SpriteFrameState *, SVECTOR *, s16);   /* probably now resolve_record_orientation_or_fallback at 0x8003DE58 */
 void func_80047454(void *);   /* now advance_sprite_animation_and_textures at 0x800478B8 */
-void func_80098E28(s32);   /* now unlink_entity_node at 0x8009A028 */
+void func_80098E28(struct ActorRecord *);   /* now unlink_entity_node at 0x8009A028 */
 s16 func_80098F70(void *, void *);   /* now check_entity_relation at 0x8009A180 */
 void func_8009900C(s32, s32, s32);   /* now cycle_map_cell_flags at 0x8009A21C */
 void func_800991C0(s32, s32, u16);   /* current update_map_cell_flags_with_item_limit (0x8009A3D0, +0x1210) */

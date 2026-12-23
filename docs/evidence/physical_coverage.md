@@ -162,8 +162,9 @@ The source follows the list and the extent lies inside the file. The class
 takes 382,010 bytes that no earlier class owns
 (Dungeon 301,562, Town 80,448); it comes after the compressed streams, so an
 encoded image or a stream inside an extent keeps its own class. The extent
-is checked, the content is not interpreted, and no reader of these sectors
-is traced.
+is checked and the content is not interpreted. The compiled reader of nine
+Dungeon lists is traced under `image_list_sprite_frames`. The other sectors
+have no traced reader.
 
 Of the 22 lists without an encoded image, 18 lie at Dungeon +0x4E000 to
 +0x9A800, one every nine sectors: each names one raw image of 16,384 bytes
@@ -348,9 +349,9 @@ unclassed bytes. The per-container `structural_only` counts in `--json` describe
 same subsets. A verified read establishes its bounds and matches the bytes from the
 disc. It does not establish that a particular selection occurs during play.
 
-Of the 197,385 unclassed bytes, 194,410 have structural evidence only.
+Of the 186,855 unclassed bytes, 183,880 have structural evidence only.
 
-**Checked reads with opaque contents.** The reads below account for **84,037 bytes**
+**Checked reads with opaque contents.** The reads below account for **94,567 bytes**
 within the checked total, after subtracting all earlier owners. The reader bounds the
 transfer. Only the container hash and the byte comparison with the ISO guarantee
 detection of a single-byte change anywhere in an opaque read. Format and layout checks
@@ -362,7 +363,8 @@ constrained string counts as opaque in full. Alignment after the terminator prov
 structural evidence only.
 
 **Dungeon** includes `status_portrait_payload` (31,452), `familiar_spell_module_read`
-(23,786), `game_state_image` (4,555), `monster_factory_slot_read` (786).
+(23,786), `game_state_image` (4,555), `monster_factory_slot_read` (786),
+`image_list_sprite_frames` (10,530).
 
 **Main** includes `card_header_template` (2), `card_file_parameters` (45),
 `card_dialog_layout` (120), `card_slot_labels` (122).
@@ -379,13 +381,13 @@ optional script read. Rebased addresses, changed markers and inserted fields can
 establish correspondence without proving the original bytes. No pair supplies evidence
 for another pair.
 
-**`image_list_sprite_frames` (7,190 bytes checked, 11,039 structural only).** The
-Dungeon lists with commands 1, 1, 6 and 9 supply two adjacent image rectangles and a
-palette. The frame table and its parts must fit between the list and the first stream or
-start immediately after the palette. Three groups of timed frames must end in links to
-their own first records. Each kind-2 reference must land on a chain start, as determined
-independently by the end flags in the 12-byte parts. The check bounds every texture
-rectangle and palette index to the uploads. See
+**`image_list_sprite_frames` (17,720 bytes checked including 10,530 opaque, 509
+structural only).** The Dungeon lists with commands 1, 1, 6 and 9 supply two adjacent
+image rectangles and a palette. The frame table and its parts must fit between the list
+and the first stream or start immediately after the palette. Three groups of timed
+frames must end in links to their own first records. Each kind-2 reference must land on
+a chain start, as determined independently by the end flags in the 12-byte parts. The
+check bounds every texture rectangle and palette index to the uploads. See
 `src/engine/texture/offset_sprite_part_chains.c:26-57` and
 `src/dungeon/effect/dispatch.c:1044-1075,1195-1200,1243-1245`. Within referenced chains
 count the command and page, plus palette and rectangle bytes only where the other fields
@@ -396,7 +398,13 @@ offset that cannot change to select another valid chain while retaining a refere
 the first one. All other record bytes, including unreferenced chains, supply structural
 evidence only. The command 9 loop itself changes only the first pointer. With frame
 targets held fixed, `--check` shuffles whole parts 512 times per table and refuses any
-surviving layout.
+surviving layout. Nine of the ten lists have a compiled reader. In all seven cache slots
+of nine species the monster code passes one CD descriptor to
+`src/engine/graphics/run_cd_image_commands.c:29-37`, first to load the list and then to
+run it. The descriptor gives the sector and the number of sectors. The bytes of the
+frame tables that the layout does not fix are opaque reads: the transfer bounds them and
+their content is not checked. No descriptor names the tenth list, so its free bytes stay
+unclassed.
 
 **`displaced_sprite_bundle` (0 bytes checked, 62,247 structural only).** Dungeon species
 48 fails the normal metadata pointer check. Its second index repeats alternate group
@@ -1032,7 +1040,7 @@ data. The species records fill the consecutive sectors up to the next checked im
 list. The check covers the possible upload sources only and leaves individual selections
 open.
 
-After all checks, 14,784 first-instance bytes of repeated blocks remain unclassed.
+After all checks, 14,418 first-instance bytes of repeated blocks remain unclassed.
 <!-- physical-census:end -->
 
 ## Sequential name record IDs

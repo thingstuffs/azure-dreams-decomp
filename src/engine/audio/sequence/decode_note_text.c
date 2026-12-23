@@ -7,7 +7,7 @@
 
 /* Decodes fullwidth text into a glyph list (one textured part command per visible glyph, its palette by style and its
  * offsets by column and row) and marks the last entry with flag 0x80; returns the list, or null when it is empty. */
-void *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 initial_style)
+SpritePartTexture *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 initial_style)
 {
     SpritePartTexture *entry = entries;
     u8 *cursor = text;
@@ -49,7 +49,7 @@ void *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 in
             } else {
                 u8 glyph_hi = cursor[0];
                 u8 glyph_lo = cursor[1];
-                u8 glyph = (u8)map_fullwidth_character_to_glyph_byte(glyph_lo | (glyph_hi << 8));
+                u8 glyph = map_fullwidth_character_to_glyph_byte(glyph_lo | (glyph_hi << 8));
                 /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
                 do {
                     cursor += 2;

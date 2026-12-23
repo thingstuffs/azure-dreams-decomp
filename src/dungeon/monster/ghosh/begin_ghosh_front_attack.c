@@ -10,17 +10,19 @@
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Starts Ghosh's front attack against a compatible neighbour within 64 height
  * units; returns 1 when started, 0 if no target suits, -1 while busy. */
-s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local, as in its Beldo twin */
     ActorRecord *target;
 
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -30,11 +32,11 @@ s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         return 0;
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & 8)) {
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
 
@@ -46,7 +48,7 @@ s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
 
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;

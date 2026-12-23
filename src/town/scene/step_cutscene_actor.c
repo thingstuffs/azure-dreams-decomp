@@ -24,22 +24,22 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
     flag = 0;
     target = sequence->owner->position;
     scratch = scene_snowball_target_launch_animations;
-    func_8003EA54(part);
-    func_80245C10(motion);
+    advance_sprite_animation_and_textures_8003EA54(part);
+    add_motion_deltas_to_position_80245C10(motion);
     switch (obj->mode) {
     case 0:
         part->color.word += 0x101010;
         if ((u8)part->color.word >= 0xA0) {
-            part->color.word = 0x808080;
+            part->color.word = COLOR_NEUTRAL;
             part->flags = part->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             obj->mode++;
         }
         break;
     case 1:
         if (obj->flags & 1) {
-            flag = scratch.word[func_80071494() % 3];
-            motion->velocity_x.v = (((func_80071494() & 0x7F) - 0x40) << 0xF);
-            motion->velocity_z.v = -((func_80071494() & 0xF) + 8) << 16;
+            flag = scratch.word[rand_80071494() % 3];
+            motion->velocity_x.v = (((rand_80071494() & 0x7F) - 0x40) << 0xF);
+            motion->velocity_z.v = -((rand_80071494() & 0xF) + 8) << 16;
             if (motion->velocity_x.v > 0) {
                 part->flags |= SPRITE_FLIP_X;
             }
@@ -47,7 +47,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
             obj->mode = 0x20;
         }
         if (sequence->state == 0xA) {
-            if (func_80071494() & 1) {
+            if (rand_80071494() & 1) {
                 flag = (s32)scene_snowball_target_finish_frames_a;
             } else {
                 flag = (s32)scene_snowball_target_finish_frames_b;
@@ -73,7 +73,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
                 obj->mode = 0x22;
                 break;
             }
-            if (func_80071494() & 1) {
+            if (rand_80071494() & 1) {
                 flag = (s32)scene_snowball_target_rebound_frames_a;
             } else {
                 flag = (s32)scene_snowball_target_rebound_frames_b;
@@ -142,7 +142,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
     }
 
     if (flag != 0) {
-        func_80034A1C(part, flag, 0);
+        select_record_entry_and_value_80034A1C(part, flag, 0);
         part->flags &= ~SPRITE_ANIM_DONE;
     }
 }

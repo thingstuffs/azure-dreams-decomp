@@ -8,44 +8,24 @@ s32 card_devkit_has_directory_name_prefix(s32 count, const u8 *text)
     s32 record_index;
     s32 matched;
     s32 mismatch;
-    DevCardDirectoryEntry *record;
-    u8 *record_pos;
-    const u8 *text_pos;
-    u8 *record_end;
-    u8 text_byte;
-    s32 stack_pad;
+    s32 i;
 
-    (void)&stack_pad;
-    record_index = 0;
     matched = 0;
-    if (count > 0) {
-        record = dev_card_directory;
-        do {
-            mismatch = 0;
-            record_pos = record->name;
-            text_pos = text;
-            record_end = record->name + 21;
-            while (1) {
-                text_byte = *text_pos;
-                if (text_byte == 0) {
-                    break;
-                }
-                if (text_byte != *record_pos++) {
-                    mismatch++;
-                    break;
-                }
-                text_pos++;
-                if ((long)record_pos >= (long)record_end) {
-                    break;
-                }
-            }
-            if (mismatch == 0) {
-                matched = 1;
+    for (record_index = 0; record_index < count; record_index++) {
+        mismatch = 0;
+        for (i = 0; i < 21; i++) {
+            if (text[i] == 0) {
                 break;
             }
-            record_index++;
-            record++;
-        } while (record_index < count);
+            if (text[i] != dev_card_directory[record_index].name[i]) {
+                mismatch++;
+                break;
+            }
+        }
+        if (mismatch == 0) {
+            matched = 1;
+            break;
+        }
     }
     return matched;
 }

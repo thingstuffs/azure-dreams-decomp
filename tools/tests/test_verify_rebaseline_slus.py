@@ -25,6 +25,7 @@ def cache_state():
     return {str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in fs if f.exists()}
 
 
+@unittest.skipUnless((REAL_CACHE / "slus_obj.json").is_file(), "ledger/cache/slus_obj.json (made by verify.py) is not here")
 class RebaselineTests(unittest.TestCase):
     def setUp(self):
         self.real = cache_state()

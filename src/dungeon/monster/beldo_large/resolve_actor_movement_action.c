@@ -1,7 +1,6 @@
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 
 
 #include "dungeon/player/object/action_state.h"
@@ -9,9 +8,10 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 /* Update the actor's action delay, dispatch movement, and clear completed action flags. */
-s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
+s16 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
 {
     ActorRecord *actor = entity;
     s16 action_result;
@@ -21,9 +21,9 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position,
     delay = actor->tail.scratch.beldo_large.action_delay;
     action_result = 0;
     if (delay == 0) {
-        action_result = relink_entity_and_clear_high_flag(position, sprite, actor, 3, 6,
+        action_result = relink_entity_and_clear_high_flag(position, sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
                                       &actor->route_room);
-        if ((s16)action_result < 0) {
+        if (action_result < 0) {
             return 0;
         }
         if ((s16)force_move != 0) {
@@ -44,7 +44,7 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position,
         advance_actor_movement_step(entity, position, sprite, actor);
         return 0;
     case TURN_CHOICE_ACT:
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         if (has_pending_dungeon_activity(actor) != 0) {
             result = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -52,9 +52,9 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position,
         }
         break;
     }
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
     result = 1;
-    if (!(g_dungeon_status.flags & 8)) {
+    if (!(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return result;
     }
     result = 0;

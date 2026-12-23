@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/saber.h"
 #include "slus.h"
 #include "dungeon/monster/glacier.h"
@@ -36,7 +35,7 @@ void update_relative_depth_and_expire(SelectedItemActionEffectBody *body, Object
     sprite->depth_bias = (position_depth - reference_depth) - (*direction_offset * 2);
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;
-    if ((s16)body->ticks_remaining <= 0) {
+    if (body->ticks_remaining <= 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

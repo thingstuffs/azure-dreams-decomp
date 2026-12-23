@@ -17,7 +17,7 @@ void create_view_color_flash(s32 payload, s16 trigger_event) {
         state->frames_remaining = 0x20;
         object->update_callback = &tick_view_color_flash;
         state->target.word = payload;
-        if ((s16)trigger_event != 0) {
+        if (trigger_event != 0) {
             play_sound_if_enabled(0x501);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;

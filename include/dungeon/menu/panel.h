@@ -11,11 +11,12 @@
 #include "slus/display_commands.h"
 
 struct SpriteFrameState;
+struct SpritePartTexture;
 
 /* Per-object countdown and selected palette-row offset for entity panels. */
 typedef struct EntityPanelObjectBody {
-    u16 ticks_remaining;
-    u16 palette_row_offset;
+    s16 ticks_remaining;
+    s16 palette_row_offset;
 } EntityPanelObjectBody;
 
 /* Phase timing and the map cell's height for the installed panel-motion update. */
@@ -32,7 +33,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
 /* Countdown initialized by create_sprite_chain_effect. */
 typedef struct SpriteChainEffectBody {
     u8 pad_00[6];
-    u16 ticks_left;
+    s16 ticks_left;
 } SpriteChainEffectBody;
 
 void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -62,13 +63,18 @@ typedef struct FloatingNumberWidget {
     void *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
 } FloatingNumberWidget;
 
+typedef struct FloatingNumberWidgetNode {
+    ObjectNodeHeader header;
+    FloatingNumberWidget body;
+} FloatingNumberWidgetNode;
+
 void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused_position, struct SpriteFrameState *render_arg);
 
 /* Frame commands of the actor status panel: create_actor_status_panel stores them as the first entry of the
  * command list that transform_linked_quad_batches walks (QuadBatch.commands is DisplayCommand **). */
 extern DisplayCommand actor_status_panel_frame_records[];
 
-u8 *allocate_text_record_buffer(void);
+struct SpritePartTexture *allocate_text_record_buffer(void);
 void cycle_dungeon_palette_row(EntityPanelObjectBody *body);
 
 #endif

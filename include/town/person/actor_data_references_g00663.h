@@ -7,16 +7,16 @@
 #include "shared/entity.h"
 
 /* The animation and heading slots both point to lists of words. */
-extern s32 person_replacement_animation_entries[];
-extern s32 person_replacement_descriptor_entries[];
-extern s32 person_linked_variant_animation_entries[];
-extern s32 person_linked_field_descriptor_entries[];
-extern s32 person_initial_animation_entries[];
-extern s32 person_initial_descriptor_entries[];
-extern s32 person_default_animation_entries[];
-extern s32 person_record_descriptor_entries[];
-extern s32 person_linked_object_descriptor_entries[];
-extern s32 owner_followed_heading_entries[];
+extern void *person_replacement_animation_entries[];
+extern void *person_replacement_descriptor_entries[];
+extern void *person_linked_variant_animation_entries[];
+extern void *person_linked_field_descriptor_entries[];
+extern void *person_initial_animation_entries[];
+extern void *person_initial_descriptor_entries[];
+extern void *person_default_animation_entries[];
+extern void *person_record_descriptor_entries[];
+extern void *person_linked_object_descriptor_entries[];
+extern void *owner_followed_heading_entries[];
 
 struct SpriteFrameState;
 

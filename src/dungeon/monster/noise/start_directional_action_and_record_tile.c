@@ -3,32 +3,33 @@
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/monster/noise/directional_attack_frames.h"
+#include "dungeon/effect/camera_follow.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "engine/scene.h"
 
-/* Start the actor's directional action and record the adjacent tile result. */
-void start_directional_action_and_record_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Starts Noise's flute once no action is pending. The actor on the tile ahead is the target. */
+void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
-            body->action_id = NOISE_STATE_BIND_COPY;
+            body->action_id = NOISE_STATE_PLAY_FLUTE;
             body->action_timer = 0xF;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = noise_action_23_direction_frames;
+            sprite->frameTable = noise_play_flute_direction_frames;
             select_sprite_entry(
                 sprite,
-                noise_action_23_direction_frames[VIEW_DIRECTION(actor->facing)],
+                noise_play_flute_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             sprite->flags |= SPRITE_ANIM_PAUSED;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            direction = (actor->facing >> 9) & 7;
+            direction = FACING_DIRECTION(actor->facing);
             actor->target = find_eligible_actor_at_tile_and_height(
                 actor,
                 (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
@@ -38,10 +39,9 @@ void start_directional_action_and_record_tile(ActorRecord *body, ObjectPosition 
     }
 }
 
-/* Advances a timed actor effect, spawning and positioning its visual object before cleanup. */
-/* Creates a timed Noise sprite at its target or source, waits 45 ticks, checks the target action, then
- * spends MP. */
-void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks it tries to bind the target's
+ * magic and spends 0x400 MP. */
+void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR delta;
     DepthProjectionWork projection;
     TimedActorVisualEffectBody *effect_body;
@@ -66,7 +66,7 @@ void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *positio
     case 0:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_timer--;
-        if (((s16)body->action_timer <= 0) ||
+        if ((body->action_timer <= 0) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer = 0;
             body->action_phase++;
@@ -102,19 +102,19 @@ void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *positio
             *effect_mesh = *sprite;
             mesh_flags = effect_mesh->flags;
             effect_mesh->scale_x = effect_mesh->scale_y = 0x400;
-            effect_mesh->color.c.r = effect_mesh->color.c.g = effect_mesh->color.c.b = 0x80;
-            effect_mesh->tpage_abr = 0x20;
+            effect_mesh->color.c.r = effect_mesh->color.c.g = effect_mesh->color.c.b = COLOR_NEUTRAL_LEVEL;
+            effect_mesh->tpage_abr = BLEND_ADD;
             effect_mesh->clut = 0xFF80;
-            mesh_flags |= 0xC;
+            mesh_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_mesh->flags = mesh_flags;
             register_node(node, project_sprite_chain);
             call_value = noise_frame_set_2[0];
             effect_mesh->frameTable = noise_frame_set_2;
             select_sprite_entry(effect_mesh, call_value, 0);
             spawn_position = node->position;
-            spawn_position->x.w.i = ((u16)(anchor_pos->x.w.i));
-            spawn_position->y.w.i = ((u16)(anchor_pos->y.w.i));
-            anchor_z = ((u16)(anchor_pos->z.w.i));
+            spawn_position->x.w.i = anchor_pos->x.w.i;
+            spawn_position->y.w.i = anchor_pos->y.w.i;
+            anchor_z = anchor_pos->z.w.i;
             spawn_position->z.w.i = anchor_z;
             if (actor->target == 0) {
                 owner_sprite = owner->sprite;
@@ -161,7 +161,7 @@ void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *positio
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer--;
-            if ((s16)body->action_timer > 0) {
+            if (body->action_timer > 0) {
                 return;
             }
         }
@@ -183,7 +183,7 @@ void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *positio
         if (target != 0) {
             try_apply_magic_bind_scaled(actor, target);
         }
-        spend_actor_mp(actor, 0x400);
+        spend_actor_mp(actor, MP_POINTS(4));
         body->action_callback.handler = update_noise_behavior;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

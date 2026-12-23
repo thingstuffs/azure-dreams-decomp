@@ -33,14 +33,13 @@ typedef struct SpriteFadeCountdownBody {
     /* PAD: Bytes 0x04-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     DirectionalProjectileBody *owner;
     u8 pad_04[0x44];
-    u16 delay_ticks;
+    s16 delay_ticks;
     u8 pad_4A[0x2];
     s16 phase;
 } SpriteFadeCountdownBody;
 
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/sprite/shared_entries.h"
-s32 get_spell_range(s16 entry_index);
 extern SpriteSourceEntry directional_spell_launch_sprite_frames;
 void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

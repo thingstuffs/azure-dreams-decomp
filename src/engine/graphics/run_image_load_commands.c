@@ -80,7 +80,7 @@ void run_image_load_commands(s32 data_base, void *scratch)
         palette_count = entry->u.t.y;
         cmd_index |= 2;
 sign_flags:
-        item_index = (u32)cmd_index << 16;
+        item_index = cmd_index << 16;
         item_index >>= 16;
         flags = item_index;
 call_tile:

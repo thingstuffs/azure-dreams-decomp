@@ -50,7 +50,7 @@ typedef struct EffectRecord {
     /* PAD: Bytes 0x04-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
-    u16 timer;       /* 0x48: frames to wait in state 0 */
+    s16 timer;       /* 0x48: frames to wait in state 0 */
     s16 fade_step;   /* 0x4A: brightness removed per frame in state 1 */
     s16 state;       /* 0x4C: 0 = wait, 1 = fade the sprite */
 } EffectRecord;

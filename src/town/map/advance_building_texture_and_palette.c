@@ -15,7 +15,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s3
     s32 tile_height_2;
 
     body->animation_tick++;
-    if ((s16)body->animation_tick >= 48) {
+    if (body->animation_tick >= 48) {
         body->animation_tick = 0;
     }
 

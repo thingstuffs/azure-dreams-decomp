@@ -9,60 +9,44 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 #include "sdk/memory.h"
+#include "shared/direction.h"
 
 
 /* Creates eight effect segments with positions, colors, and vertex data. */
-void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position) {
-    s16 direction_pairs[8][2];
-    s32 segment;
-    s32 trunc_bias;
-    s32 prev_segment;
-    s32 prev_base_x;
-    s32 prev_base_y;
-    s32 base_x;
-    s32 base_y;
-    s32 prev_tip_x;
-    s32 prev_tip_y;
-    s32 tip_x;
-    s32 tip_y;
-    SpriteFrameState *render_flags;
-    ObjectPosition *position;
-    SpriteFrameState *appearance;
-    EightPartTexturedRibbonBody *effect;
+void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position)
+{
+    ActorRecord *owner = actor;
+    s16 directions[8][2];
     ObjectNodeHeader *object;
-    ActorRecord *heading_source;
-    u8 *direction_bytes;
-    s16 (*vertex_table)[8][2][3];
+    EightPartTexturedRibbonBody *effect;
+    SpriteFrameState *sprite;
+    ObjectPosition *position;
+    s32 segment;
 
-    heading_source = actor;
-    memcpy(direction_pairs, eight_part_ribbon_direction_offsets, sizeof(direction_pairs));
-    segment = 0;
-    direction_bytes = (u8 *)direction_pairs;
-    trunc_bias = 0xFFFF;
-    vertex_table = ribbon_vertices;
-    do {
+    memcpy(directions, eight_part_ribbon_direction_offsets, sizeof(directions));
+    for (segment = 0; segment < 8; segment++) {
         object = allocate_flagged_object_node(0x12);
         effect = NODE_BODY(object);
         if (object != 0) {
             effect->ticks_remaining = 14;
-            if ((segment == 0) || (segment == 7)) {
+            if (segment == 0 || segment == 7) {
                 effect->ticks_remaining = 8;
             }
-            if ((segment == 1) || (segment == 6)) {
+            if (segment == 1 || segment == 6) {
                 effect->ticks_remaining -= 4;
             }
-            if ((segment == 2) || (segment == 5)) {
+            if (segment == 2 || segment == 5) {
                 effect->ticks_remaining -= 2;
             }
             effect->unk_1A = actor->action_timer;
             effect->segment_index = segment;
             effect->frame_counter = 0;
             effect->unk_24 = effect_position;
-            object->update_callback = &update_animated_textured_ribbon;
+            object->update_callback = update_animated_textured_ribbon;
             register_node(object, project_sprite_chain);
-            render_flags = object->sprite;
-            render_flags->tpage_abr = 0x20;
-            render_flags->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
+            sprite = object->sprite;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
             position = object->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
@@ -72,76 +56,41 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             effect->unk_7E = 0;
             effect->unk_82 = effect->unk_88 = effect->unk_78 = 0;
             effect->unk_80 = effect->unk_86 = 0;
-            effect->unk_74 = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF;
-            effect->unk_7A = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF;
-            effect->unk_76 = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF;
-            effect->unk_7C = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF;
-            prev_segment = segment - 1;
-            effect->side_step_x = ((s16 *)(direction_bytes + ((((heading_source->facing >> 9) + 6) & 7) << 2)))[0] * 0x3333;
-            effect->side_step_y = ((s16 *)(direction_bytes + ((((heading_source->facing >> 9)
-                + 6) & 7) << 2)))[1] * 0x3333;
-            prev_tip_x = effect->side_step_x * prev_segment;
-            if (prev_tip_x < 0) {
-                prev_tip_x += trunc_bias;
-            }
-            effect->unk_7A += prev_tip_x >> 0x10;
-            prev_base_x = effect->side_step_x * prev_segment;
-            if (prev_base_x < 0) {
-                prev_base_x += trunc_bias;
-            }
-            prev_tip_y = effect->side_step_y * prev_segment;
-            effect->unk_86 += prev_base_x >> 0x10;
-            if (prev_tip_y < 0) {
-                prev_tip_y += trunc_bias;
-            }
-            prev_base_y = effect->side_step_y * prev_segment;
-            effect->unk_7C += prev_tip_y >> 0x10;
-            if (prev_base_y < 0) {
-                prev_base_y += trunc_bias;
-            }
-            tip_x = effect->side_step_x * segment;
-            effect->unk_88 += prev_base_y >> 0x10;
-            if (tip_x < 0) {
-                tip_x += trunc_bias;
-            }
-            base_x = effect->side_step_x * segment;
-            effect->unk_74 += tip_x >> 0x10;
-            if (base_x < 0) {
-                base_x += trunc_bias;
-            }
-            tip_y = effect->side_step_y * segment;
-            effect->unk_80 += base_x >> 0x10;
-            if (tip_y < 0) {
-                tip_y += trunc_bias;
-            }
-            base_y = effect->side_step_y * segment;
-            effect->unk_76 += tip_y >> 0x10;
-            if (base_y < 0) {
-                base_y += trunc_bias;
-            }
-            effect->unk_82 += base_y >> 0x10;
-            appearance = object->sprite;
-            appearance->scale_x = appearance->scale_y = 0x1000;
-            appearance->color.c.g = 0x60;
-            appearance->color.c.r = 0xF0;
-            appearance->color.c.b = 0xFF;
-            effect->base_red = appearance->color.c.r;
-            effect->base_green = appearance->color.c.g;
-            effect->base_blue = appearance->color.c.b;
-            select_record_entry_and_value(appearance, &ribbon_sprite_entries, 0);
-            vertex_table[effect->segment_index][0][0][0] = effect->unk_80;
-            vertex_table[effect->segment_index][0][0][1] = effect->unk_82;
-            vertex_table[effect->segment_index][0][0][2] = effect->unk_84;
-            vertex_table[effect->segment_index][0][1][0] = effect->unk_86;
-            vertex_table[effect->segment_index][0][1][1] = effect->unk_88;
-            vertex_table[effect->segment_index][0][1][2] = effect->unk_8A;
-            vertex_table[effect->segment_index][7][0][0] = effect->unk_74;
-            vertex_table[effect->segment_index][7][0][1] = effect->unk_76;
-            vertex_table[effect->segment_index][7][0][2] = effect->unk_78;
-            vertex_table[effect->segment_index][7][1][0] = effect->unk_7A;
-            vertex_table[effect->segment_index][7][1][1] = effect->unk_7C;
-            vertex_table[effect->segment_index][7][1][2] = effect->unk_7E;
+            effect->unk_74 = directions[FACING_DIRECTION(owner->facing)][0] * 15;
+            effect->unk_7A = directions[FACING_DIRECTION(owner->facing)][0] * 15;
+            effect->unk_76 = directions[FACING_DIRECTION(owner->facing)][1] * 15;
+            effect->unk_7C = directions[FACING_DIRECTION(owner->facing)][1] * 15;
+            effect->side_step_x = directions[((owner->facing >> 9) + 6) & 7][0] * 0x3333;
+            effect->side_step_y = directions[((owner->facing >> 9) + 6) & 7][1] * 0x3333;
+            effect->unk_7A += effect->side_step_x * (segment - 1) / 0x10000;
+            effect->unk_86 += effect->side_step_x * (segment - 1) / 0x10000;
+            effect->unk_7C += effect->side_step_y * (segment - 1) / 0x10000;
+            effect->unk_88 += effect->side_step_y * (segment - 1) / 0x10000;
+            effect->unk_74 += effect->side_step_x * segment / 0x10000;
+            effect->unk_80 += effect->side_step_x * segment / 0x10000;
+            effect->unk_76 += effect->side_step_y * segment / 0x10000;
+            effect->unk_82 += effect->side_step_y * segment / 0x10000;
+            sprite = object->sprite;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->color.c.g = 0x60;
+            sprite->color.c.r = 0xF0;
+            sprite->color.c.b = 0xFF;
+            effect->base_red = sprite->color.c.r;
+            effect->base_green = sprite->color.c.g;
+            effect->base_blue = sprite->color.c.b;
+            select_record_entry_and_value(sprite, &ribbon_sprite_entries, 0);
+            ribbon_vertices[effect->segment_index][0][0][0] = effect->unk_80;
+            ribbon_vertices[effect->segment_index][0][0][1] = effect->unk_82;
+            ribbon_vertices[effect->segment_index][0][0][2] = effect->unk_84;
+            ribbon_vertices[effect->segment_index][0][1][0] = effect->unk_86;
+            ribbon_vertices[effect->segment_index][0][1][1] = effect->unk_88;
+            ribbon_vertices[effect->segment_index][0][1][2] = effect->unk_8A;
+            ribbon_vertices[effect->segment_index][7][0][0] = effect->unk_74;
+            ribbon_vertices[effect->segment_index][7][0][1] = effect->unk_76;
+            ribbon_vertices[effect->segment_index][7][0][2] = effect->unk_78;
+            ribbon_vertices[effect->segment_index][7][1][0] = effect->unk_7A;
+            ribbon_vertices[effect->segment_index][7][1][1] = effect->unk_7C;
+            ribbon_vertices[effect->segment_index][7][1][2] = effect->unk_7E;
         }
-        segment++;
-    } while (segment < 8);
+    }
 }

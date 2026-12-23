@@ -1,6 +1,6 @@
 #include "common.h"
 #include "frontend/card/slot_marker.h"
-#include "frontend/card/menu_default_words.h"
+#include "frontend/card/menu_defaults.h"
 #include "frontend/card.h"
 
 /* Initialize an entry from defaults and set its row position. */
@@ -9,12 +9,12 @@ void card_dev_init_row_view(CardDevMenuEntry *entry, MenuDisplayBlock *placement
 
     placement->words[0] = menu_primitive_defaults[0];
     settings_header = menu_settings_defaults[0];
-    placement->words[1] = D_8002D694[0];
-    placement->words[2] = D_8002D698[0];
-    placement->words[3] = D_8002D69C[0];
+    placement->words[1] = menu_primitive_defaults[1];
+    placement->words[2] = menu_primitive_defaults[2];
+    placement->words[3] = menu_primitive_defaults[3];
     settings[0] = settings_header;
-    settings[1] = D_8002D6A4[0];
-    settings[2] = D_8002D6A8[0];
+    settings[1] = menu_settings_defaults[1];
+    settings[2] = menu_settings_defaults[2];
     entry->display.block = placement;
     entry->settings = settings;
     entry->display.payload.word = 0;

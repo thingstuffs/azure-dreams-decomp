@@ -21,17 +21,6 @@
       "map": "destination_image",
       "evidence": "docs/evidence/dungeon_ovl_7f535800_bank_c29000.placement.json"
     },
-    "D_80159014": {
-      "symbol": "D_80159014",
-      "kind": "data",
-      "vma": 2148872212,
-      "foff": 12752916,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "destination_image",
-      "evidence": "docs/evidence/dungeon_ovl_7f535800_bank_c29000.placement.json"
-    },
     "D_8015C20C": {
       "symbol": "D_8015C20C",
       "kind": "data",
@@ -104,17 +93,6 @@
         "evidence": "docs/evidence/dungeon_ovl_7f535800_bank_c29000.placement.json"
       },
       {
-        "symbol": "D_80159014",
-        "kind": "data",
-        "vma": 2148872212,
-        "foff": 12752916,
-        "view_bytes": 1,
-        "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "map": "destination_image",
-        "evidence": "docs/evidence/dungeon_ovl_7f535800_bank_c29000.placement.json"
-      },
-      {
         "symbol": "D_8015C20C",
         "kind": "data",
         "vma": 2148885004,
@@ -170,6 +148,11 @@
         "symbol": "func_800AA36C",
         "kind": "function",
         "vma": 2148180844
+      },
+      {
+        "symbol": "func_80171014",
+        "kind": "function",
+        "vma": 2148872212
       }
     ],
     "review": {

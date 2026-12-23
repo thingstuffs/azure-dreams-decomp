@@ -5,10 +5,8 @@
 #include "shared/game_state.h"
 
 /*
- * Sums lookup values for 34 indices stored at two-byte intervals.
- * Each index byte is read at offset 0x33A4 from page_cursor and looked up in
- * card_saved_building_lookup_bytes. The literal address and the order of the addition are written this way to
- * match the original.
+ * Sums the lookup values of the 34 building slots: the first byte of each slot is an index into
+ * card_saved_building_lookup_bytes.
  */
 s32 card_boot_sum_slot_lookup_values(void) {
     s32 sum = 0;

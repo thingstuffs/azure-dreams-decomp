@@ -2,6 +2,7 @@
 #include "common.h"
 #include "engine/audio.h"
 #include "slus.h"
+#include "engine/cd_commands.h"
 
 /* Handles byte opcodes to arm, commit, or cancel a countdown. */
 void audio_handle_stream_control_event(s32 event) {
@@ -10,13 +11,13 @@ void audio_handle_stream_control_event(s32 event) {
     switch (opcode) {
     case 0x74:
         set_cd_ext_reverb_or_mix(0, 0, 0);
-        Control_CD(9, 0, 0);
+        Control_CD(CdlPause, 0, 0);
         sound_playback_state.flags00 &= ~0x400;
         if (sound_playback_state.paused_sector == 0) {
             audio_sequence_task_mode.ramp_mode = 1;
             sound_stream_task.fade_mode = 0;
             if (sound_playback_state.pending_start_sector != 0) {
-                s16 countdown = (s16)select_audio_mode_attenuation(sound_playback_state.stream_attenuation_mode);
+                s16 countdown = select_audio_mode_attenuation(sound_playback_state.stream_attenuation_mode);
                 sound_stream_task.fade_level = countdown;
                 sound_stream_task.fade_target = countdown;
                 break;
@@ -26,11 +27,11 @@ void audio_handle_stream_control_event(s32 event) {
 
     case 0xE4:
         if (sound_playback_state.flags04 & 0x200) {
-            Control_CD(9, 0, 0);
+            Control_CD(CdlPause, 0, 0);
             return;
         }
         if (sound_playback_state.flags00 & 0x400) {
-            u32 cd_position = (u32)sound_get_cd_sector_position();
+            u32 cd_position = sound_get_cd_sector_position();
             sound_playback_state.paused_sector = cd_position;
             if (sound_playback_state.stream_start_sector >= cd_position) {
                 sound_playback_state.paused_sector = sound_playback_state.stream_start_sector;

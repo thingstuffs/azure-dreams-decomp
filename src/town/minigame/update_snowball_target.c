@@ -37,7 +37,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         if ((u8)sprite->color.word < 0xa0) {
             break;
         }
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite_flags_2 = sprite->flags;
 
         sprite_flags_2 &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
@@ -73,7 +73,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         s32 floor_y;
 
         motion->velocity_z.v += 0x40000;
-        floor_y = (s16)query_lowered_transform_position(motion);
+        floor_y = query_lowered_transform_position(motion);
         if (floor_y < motion->z.v) {
             motion->z.v = floor_y;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
@@ -104,7 +104,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         u16 sprite_flags;
 
         motion->velocity_z.v += 0x40000;
-        floor_y = (s16)query_lowered_transform_position(motion);
+        floor_y = query_lowered_transform_position(motion);
         if (floor_y < motion->z.v) {
             motion->z.v = floor_y;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
@@ -122,7 +122,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
     }
 
     case 0x22:
-        sprite->color.word += (s32)0xffdfdfe0;
+        sprite->color.word += 0xffdfdfe0;
         if (motion->z.v > 0) {
             motion->velocity_z.v = 0;
             motion->z.v = 0;
@@ -145,7 +145,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         target->mode++;
                         /* fallthrough */
     case 0x101:
-        sprite->color.word += (s32)0xffdfdfe0;
+        sprite->color.word += 0xffdfdfe0;
         if ((u8)sprite->color.word < 0x20) {
             sprite->color.word = 0;
             target->mode = 0xfff;

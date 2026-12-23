@@ -12,7 +12,7 @@ s32 cap_pending_actor_value_delta(ActorRecord *actor) {
     adjustment = actor->hp_delta;
     base = actor->hp;
     limit = actor->max_hp;
-    if ((s32)limit < (adjustment + base)) {
+    if (limit < (adjustment + base)) {
         hoisted_1 = limit - base;
         actor->hp_delta = hoisted_1;
     }

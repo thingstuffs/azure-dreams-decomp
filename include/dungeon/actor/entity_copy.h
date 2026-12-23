@@ -12,4 +12,9 @@ typedef struct EntityCopyTail {
     s32 words[3];
 } EntityCopyTail;
 
+typedef struct EntityCopy {
+    EntityCopyBlock blocks[8];
+    EntityCopyTail tail;
+} EntityCopy;
+
 #endif

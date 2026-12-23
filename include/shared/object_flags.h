@@ -10,7 +10,7 @@
  * aggregate.
  * The word at +0x08 is primary_actor_record, declared as its own object; the bytes are only reserved here. */
 typedef struct ObjectFlagBlock {
-    /* 0x00 */ int flags; /* global object flags; 0x8000 records that an object was marked complete */
+    /* 0x00 */ unsigned int flags; /* global object flags; 0x8000 records that an object was marked complete */
     /* 0x04 */ unsigned char saved_display_flags;    /* used by the SLUS and MAIN images only */
     /* 0x05 */ unsigned char pad_05[3]; /* never accessed */
     /* 0x08 */ unsigned char unk_08[4]; /* a pointer word, declared as its own object */

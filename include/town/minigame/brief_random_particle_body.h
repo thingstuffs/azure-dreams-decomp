@@ -7,7 +7,7 @@
  * installs the 80026B00 timeout callback that decrements the same field. */
 typedef struct BriefRandomParticleBody {
     u8 pad_00[0xE];
-    u16 ticks_left;
+    s16 ticks_left;
 } BriefRandomParticleBody;
 
 #endif

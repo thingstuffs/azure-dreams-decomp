@@ -169,6 +169,6 @@ void install_menu_object_handler(struct ObjectNodeHeader *node);
 void clear_menu_value_objects(struct ItemMenuPart **parts);
 void clear_menu_embedded_state(ObjectNodeHeader *node);
 void mark_menu_object_ready(ObjectNodeHeader *node);
-ColorCommand *build_menu_draw_packets(ColorCommand *packet, void *coords);
+ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds);
 PackedMenuLine *copy_menu_record_template(PackedMenuLine *dest);
 #endif

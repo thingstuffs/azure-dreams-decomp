@@ -22,7 +22,7 @@ void tick_view_color_flash(ViewColorFlashState *state)
             (state->target.c.b - color_state->tint.parts.tint_b) /
             state->frames_remaining;
         state->frames_remaining--;
-        if ((s16)state->frames_remaining <= 0) {
+        if (state->frames_remaining <= 0) {
             state->frames_remaining = 0x10;
             state->phase++;
         }
@@ -37,7 +37,7 @@ void tick_view_color_flash(ViewColorFlashState *state)
             (0x80 - color_state->tint.parts.tint_b) /
             state->frames_remaining;
         state->frames_remaining--;
-        if ((s16)state->frames_remaining <= 0) {
+        if (state->frames_remaining <= 0) {
             color_state->tint.parts.tint_r = 0x80;
             color_state->tint.parts.tint_g = 0x80;
             color_state->tint.parts.tint_b = 0x80;

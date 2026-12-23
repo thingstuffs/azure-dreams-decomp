@@ -8,7 +8,6 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/sprite_source.h"
 #include "sdk/rand.h"
 
@@ -49,9 +48,7 @@ typedef struct TransformGrowthSpriteBody {
     TransformSpellState *owner;
 } TransformGrowthSpriteBody;
 
-void D_80024020(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand transform_effect_sprite_source[];
-void D_80024264(TransformGrowthSpriteBody *, ObjectPosition *, struct SpriteFrameState *);
 s32 transform_effect_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpriteSourceEntry ice_wall_sprite_source[];
 ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *origin, s16 duration);

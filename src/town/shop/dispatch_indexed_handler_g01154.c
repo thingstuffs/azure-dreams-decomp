@@ -63,7 +63,7 @@ void decrement_entry_and_notify_handlers(ItemMenuInputObject *menu) {
     entry = &menu->groups[menu->preset];
     updated_value = advance_index_with_directional_clamp(entry->selection - 1, 1, entry->value);
     entry->selection = updated_value;
-    entry->page = (s32) (updated_value / 10);
+    entry->page = updated_value / 10;
     selected_index = menu->preset;
     dispatch_entry_change_handler(nodes[selected_index], selected_index);
     refresh_index = menu->preset;

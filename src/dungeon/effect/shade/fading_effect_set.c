@@ -16,6 +16,7 @@
 #include "shared/game_work.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/level/movement_limits.h"
 #include "shared/dungeon_height_query.h"
 void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = move_linked_effect_along_path;
 
@@ -26,9 +27,9 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags)
     y = (s16)y;
     flags = ((u8)flags >> 2) + 0x10;
     do {
-        if ((s16)check_entity_interaction_compatibility(caster, actor) != 0) {
+        if (check_entity_interaction_compatibility(caster, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
-            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && (s16)check_entity_eligibility(actor) != 0) {
+            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_entity_eligibility(actor) != 0) {
                 s32 amount = flags + (generate_random_value() & 3);
                 s32 mode = 0x10;
                 if (current_spell_effect_variant == 0xFF) mode = 0xFF;
@@ -81,7 +82,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
         render_state->scale_x = render_state->scale_y = 0x1800;
         render_state->clut = 0x7E0B;
-        render_state->tpage_abr |= 0x60;
+        render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
@@ -105,7 +106,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
 
     effect->owner->active++;
     effect->phase_ticks++;
-    switch ((s16)effect->phase) {
+    switch (effect->phase) {
     case 0:
         position->z.w.i -= 4;
         create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
@@ -123,12 +124,12 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         effect->angle += angular_speed;
         do {
             grow_angle = grow_angle_fixed >> 0x10;
-            radial_product = (rsin((s16) effect->angle + grow_angle)
-                >> 4) * (s16) effect->radius;
+            radial_product = (rsin(effect->angle + grow_angle)
+                >> 4) * effect->radius;
             position->x.w.i =
                 (position->velocity_x.w.i + (radial_product >> 8));
-            radial_product = (rcos((s16) effect->angle + grow_angle)
-                >> 4) * (s16) effect->radius;
+            radial_product = (rcos(effect->angle + grow_angle)
+                >> 4) * effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
             if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
@@ -150,12 +151,12 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         effect->angle = (effect->angle + effect->angular_speed);
         while (grow_point < 3) {
             fade_angle = fade_angle_fixed >> 0x10;
-            radial_product = (rsin((s16) effect->angle + fade_angle)
-                >> 4) * (s16) effect->radius;
+            radial_product = (rsin(effect->angle + fade_angle)
+                >> 4) * effect->radius;
             position->x.w.i =
                 (position->velocity_x.w.i + (radial_product >> 8));
-            radial_product = (rcos((s16) effect->angle + fade_angle)
-                >> 4) * (s16) effect->radius;
+            radial_product = (rcos(effect->angle + fade_angle)
+                >> 4) * effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
             if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
@@ -250,11 +251,11 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         sprite = obj->sprite;
         body = NODE_BODY(obj);
         body->owner = owner;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, shrinking_gray_sprite_animation_list, 0);
         sprite->scale_x = sprite->scale_y = 0x4000;
         sprite->clut = 0x7E0B;
-        sprite->tpage_abr |= 0x60;
+        sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
         dst = obj->position;
@@ -336,7 +337,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         end_clip_y0 = (u16)scratch->vertices[0].vy;
         end_mask = 0xFFFF0000;
         end_step_x = (coord_delta.v & end_mask) >> 16;
-        coord_delta.w.i = (u16)scratch->vertices[1].vy - end_clip_y0;
+        coord_delta.w.i = scratch->vertices[1].vy - end_clip_y0;
         coord_delta.v &= end_mask;
         scratch->vertices[1].vx = end_clip_x0 + end_step_x;
         coord_delta.v >>= 3;
@@ -395,7 +396,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         start_y0 = (u16)scratch->vertices[0].vy;
         start_mask = 0xFFFF0000;
         start_step_x = (coord_delta.v & start_mask) >> 16;
-        coord_delta.w.i = (u16)scratch->vertices[1].vy - start_y0;
+        coord_delta.w.i = scratch->vertices[1].vy - start_y0;
         coord_delta.v &= start_mask;
         scratch->vertices[0].vx = start_x0 + start_step_x;
         coord_delta.v >>= 3;
@@ -447,7 +448,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     packet->y1 = scratch->screen[1].parts.y;
 
     scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-    if ((u32)scratch->ot_index < 0x1E0) {
+    if (scratch->ot_index < 0x1E0) {
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
@@ -487,9 +488,9 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
     case 0:
         input_ctrl->timer = 0;
         input_ctrl->spell.phase++;
-        input_ctrl->angle = (root->facing >> 9) & 7;
+        input_ctrl->angle = FACING_DIRECTION(root->facing);
         input_ctrl->ready = 0;
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case 1:
@@ -574,22 +575,22 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
                 break;
             }
 
-            direction = (s16)input_ctrl->angle;
+            direction = input_ctrl->angle;
             root_z = root->ground_height;
             lookup = &dir_step_x[direction];
             step_x = lookup;
-            height = (s16)(root_z - 32);
+            height = root_z - 32;
             floor_height = sample_terrain_surface_height(tile_center(cell_x + *step_x),
                 tile_center(cell_y + *(&dir_step_y[direction])),
                 height);
-            if (floor_height >= 513) {
+            if (floor_height > TERRAIN_NO_FLOOR) {
                 break;
             }
             if ((s16)(floor_height - root->ground_height) < -63) {
                 break;
             }
 
-            direction_2 = (s16)input_ctrl->angle;
+            direction_2 = input_ctrl->angle;
             steps++;
             cell_x += dir_step_x[direction_2];
             cell_y += dir_step_y[direction_2];
@@ -602,11 +603,11 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         target_2[2].v = 0;
         target_2[1].v = 0;
         input_ctrl->target[0].v = 0;
-        target_2[0].w.i = ((end_x << 16) >> 10) + 32;
-        target_2[1].w.i = ((end_y << 16) >> 10) + 32;
-        target_2[2].w.i = -1024;
-        target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, -1024);
-        if ((s16)target_2[2].w.i >= 513) {
+        target_2[0].w.i = ((end_x << 16) >> 10) + TILE_SIZE / 2;
+        target_2[1].w.i = ((end_y << 16) >> 10) + TILE_SIZE / 2;
+        target_2[2].w.i = TERRAIN_FROM_TOP;
+        target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
+        if (target_2[2].w.i > TERRAIN_NO_FLOOR) {
             target_2[2].w.i = input_motion->z.w.i + 32;
         }
 

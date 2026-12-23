@@ -12,7 +12,7 @@ void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *unu
     TownStateHandler callback;
 
     self->timer--;
-    if ((s16)self->timer <= 0) {
+    if (self->timer <= 0) {
         unlink_node_if_registered(self);
         NODE_HEADER(self)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

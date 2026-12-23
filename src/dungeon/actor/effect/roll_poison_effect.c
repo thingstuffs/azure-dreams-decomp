@@ -24,12 +24,12 @@ s32 roll_poison_effect(ActorRecord *actor, s16 limit, s16 byte_input) {
         dispatch_v1 = 0;
     }
 
-    result = (s32)limit << 16;
+    result = limit << 16;
     signed_limit = result >> 16;
     result = dispatch_v1 < signed_limit;
     if (result != 0 || signed_limit == (result = 0xFF)) {
         dispatch_v1 =
-            (s32)((u32)set_or_clear_actor_status_slot(actor, STATUS_POISON, byte_value) << 16);
+            set_or_clear_actor_status_slot(actor, STATUS_POISON, byte_value) << 16;
         result = 1;
         if (dispatch_v1 < 0) {
             result = 0;

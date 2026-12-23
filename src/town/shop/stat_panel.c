@@ -109,25 +109,25 @@ void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     s32 text_style;
 
     memcpy(text, level_line_indent, 5);
-    func_8004E5A0(entity->level, 2, &number_text);
+    format_int_space_padded(entity->level, 2, &number_text);
     remap_flagged_string_bytes(&number_text);
     strcat(&text, &number_text);
     strcat(&text, level_line_break_text);
     strcat(&text, hp_label_text);
 
-    func_8004E5A0(entity->hp, 3, &number_text);
+    format_int_space_padded(entity->hp, 3, &number_text);
     strcat(&text, &number_text);
     strcat(&text, stat_pair_separator);
 
-    func_8004E5A0(entity->max_hp, 3, &number_text);
+    format_int_space_padded(entity->max_hp, 3, &number_text);
     strcat(&text, &number_text);
     strcat(&text, hp_mp_stat_line_separator);
 
-    func_8004E5A0(entity->mp, 3, &number_text);
+    format_int_space_padded(entity->mp, 3, &number_text);
     strcat(&text, &number_text);
     strcat(&text, stat_pair_separator);
 
-    func_8004E5A0(entity->max_mp, 3, &number_text);
+    format_int_space_padded(entity->max_mp, 3, &number_text);
     strcat(&text, &number_text);
 
     set_storage_entry_text(panel[5], text, 0, 0x6C, 0x98);

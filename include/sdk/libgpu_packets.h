@@ -3,28 +3,15 @@
 
 #include "sdk/libgpu_types.h"
 
-/* POLY_G3 initialized in the frame draw context by SetPolyG3. */
+/* Gouraud-shaded triangle. */
 typedef struct POLY_G3 {
-    /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ s8 red0;
-    /* 0x05 */ s8 green0;
-    /* 0x06 */ s8 blue0;
-    /* 0x07 */ u8 pad_07;
-    /* 0x08 */ s16 x0;
-    /* 0x0A */ s16 y0;
-    /* 0x0C */ s8 red1;
-    /* 0x0D */ s8 green1;
-    /* 0x0E */ s8 blue1;
-    /* 0x0F */ u8 pad_0F;
-    /* 0x10 */ s16 x1;
-    /* 0x12 */ s16 y1;
-    /* 0x14 */ s8 red2;
-    /* 0x15 */ s8 green2;
-    /* 0x16 */ s8 blue2;
-    /* 0x17 */ u8 pad_17;
-    /* 0x18 */ s16 x2;
-    /* 0x1A */ s16 y2;
-    /* 0x1C */ u8 pad_1C[8];
+    /* 0x00 */ u32 tag; /* ordering-table link (low 24 bits) and command-word count (high byte) */
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 r1, g1, b1, pad1;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 r2, g2, b2, pad2;
+    /* 0x18 */ s16 x2, y2;
 } POLY_G3;
 
 /* POLY_G4 packet built in the frame draw context and initialized by SetPolyG4. */
@@ -34,26 +21,26 @@ typedef struct POLY_G4 {
     /* 0x05 */ u8 green0;
     /* 0x06 */ u8 blue0;
     /* 0x07 */ u8 code; /* GPU command byte SetPolyG4 writes; bit 1 selects semi-transparency */
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
+    /* 0x08 */ s16 x0;
+    /* 0x0A */ s16 y0;
     /* 0x0C */ u8 red1;
     /* 0x0D */ u8 green1;
     /* 0x0E */ u8 blue1;
     /* 0x0F */ u8 pad_0F;
-    /* 0x10 */ u16 x1;
-    /* 0x12 */ u16 y1;
+    /* 0x10 */ s16 x1;
+    /* 0x12 */ s16 y1;
     /* 0x14 */ u8 red2;
     /* 0x15 */ u8 green2;
     /* 0x16 */ u8 blue2;
     /* 0x17 */ u8 pad_17;
-    /* 0x18 */ u16 x2;
-    /* 0x1A */ u16 y2;
+    /* 0x18 */ s16 x2;
+    /* 0x1A */ s16 y2;
     /* 0x1C */ u8 red3;
     /* 0x1D */ u8 green3;
     /* 0x1E */ u8 blue3;
     /* 0x1F */ u8 pad_1F;
-    /* 0x20 */ u16 x3;
-    /* 0x22 */ u16 y3;
+    /* 0x20 */ s16 x3;
+    /* 0x22 */ s16 y3;
 } POLY_G4;
 
 /* POLY_F4 overlay packet built beside the textured quad in the same frame. */
@@ -63,14 +50,14 @@ typedef struct POLY_F4 {
     /* 0x05 */ u8 green;
     /* 0x06 */ u8 blue;
     /* 0x07 */ u8 code; /* GPU command byte SetPolyF4 writes */
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
-    /* 0x0C */ u16 x1;
-    /* 0x0E */ u16 y1;
-    /* 0x10 */ u16 x2;
-    /* 0x12 */ u16 y2;
-    /* 0x14 */ u16 x3;
-    /* 0x16 */ u16 y3;
+    /* 0x08 */ s16 x0;
+    /* 0x0A */ s16 y0;
+    /* 0x0C */ s16 x1;
+    /* 0x0E */ s16 y1;
+    /* 0x10 */ s16 x2;
+    /* 0x12 */ s16 y2;
+    /* 0x14 */ s16 x3;
+    /* 0x16 */ s16 y3;
 } POLY_F4;
 
 /* Textured projectile quad allocated at the frame draw context packet cursor by func_800248F8.
@@ -107,30 +94,28 @@ typedef struct POLY_FT4 {
 typedef struct POLY_GT3 {
     u32 tag;
     u8 r0, g0, b0, code;
-    u16 x0, y0;
+    s16 x0, y0;
     u8 u0, v0;
     u16 clut;
     u8 r1, g1, b1, p1;
-    u16 x1, y1;
+    s16 x1, y1;
     u8 u1, v1;
     u16 tpage;
     u8 r2, g2, b2, p2;
-    u16 x2, y2;
+    s16 x2, y2;
     u8 u2, v2;
     u16 pad2;
 } POLY_GT3;
 
-/* Psy-Q POLY_GT4: Gouraud-shaded textured quad (SetPolyGT4 sets its 0xC-word tag length and code).
- * The screen coordinates are unsigned like POLY_G4's: an opposite-sign trial in
- * transform_sprite_parts_to_quads needs 4 value casts that way (the two signed seam compares) and 8 signed. */
+/* Psy-Q POLY_GT4: Gouraud-shaded textured quad (SetPolyGT4 sets its 0xC-word tag length and code). */
 typedef struct POLY_GT4 {
     /* 0x00 */ u32 tag; /* ordering-table link (low 24 bits) and command-word count (high byte) */
     /* 0x04 */ u8 r0;
     /* 0x05 */ u8 g0;
     /* 0x06 */ u8 b0;
     /* 0x07 */ u8 code; /* GPU command byte; bit 1 selects semi-transparency */
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
+    /* 0x08 */ s16 x0;
+    /* 0x0A */ s16 y0;
     /* 0x0C */ u8 u0;
     /* 0x0D */ u8 v0;
     /* 0x0E */ u16 clut;
@@ -138,8 +123,8 @@ typedef struct POLY_GT4 {
     /* 0x11 */ u8 g1;
     /* 0x12 */ u8 b1;
     /* 0x13 */ u8 p1;
-    /* 0x14 */ u16 x1;
-    /* 0x16 */ u16 y1;
+    /* 0x14 */ s16 x1;
+    /* 0x16 */ s16 y1;
     /* 0x18 */ u8 u1;
     /* 0x19 */ u8 v1;
     /* 0x1A */ u16 tpage;
@@ -147,8 +132,8 @@ typedef struct POLY_GT4 {
     /* 0x1D */ u8 g2;
     /* 0x1E */ u8 b2;
     /* 0x1F */ u8 p2;
-    /* 0x20 */ u16 x2;
-    /* 0x22 */ u16 y2;
+    /* 0x20 */ s16 x2;
+    /* 0x22 */ s16 y2;
     /* 0x24 */ u8 u2;
     /* 0x25 */ u8 v2;
     /* 0x26 */ u16 pad2;
@@ -156,8 +141,8 @@ typedef struct POLY_GT4 {
     /* 0x29 */ u8 g3;
     /* 0x2A */ u8 b3;
     /* 0x2B */ u8 p3;
-    /* 0x2C */ u16 x3;
-    /* 0x2E */ u16 y3;
+    /* 0x2C */ s16 x3;
+    /* 0x2E */ s16 y3;
     /* 0x30 */ u8 u3;
     /* 0x31 */ u8 v3;
     /* 0x32 */ u16 pad3;

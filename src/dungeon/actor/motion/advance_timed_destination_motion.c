@@ -3,11 +3,11 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advances timed movement toward a destination and handles completion. */
 void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -19,7 +19,7 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
     case 8:
     case 10:
         action->actor.action_timer--;
-        if ((s16)action->actor.action_timer > 0)
+        if (action->actor.action_timer > 0)
             return;
         state = action->actor.action_phase;
         vertical_speed = 8;
@@ -33,8 +33,8 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
         motion->velocity_z.v = vertical_speed;
         process_unflagged_linked_entries_alt(actor->next_actor_header);
         process_unflagged_linked_entries(actor->next_actor_header);
-        g_dungeon_status.flags |= 0x812;
-        action->actor.action_state_flags &= 0xFFF3;
+        g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
+        action->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         action->actor.action_phase++;
         play_sound_if_enabled(0x50A);
         return;
@@ -44,9 +44,9 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
         if (g_dungeon_status.movement_frames_left != 0) {
             s32 target_x, current_x, current_y;
             target_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 16) / g_dungeon_status.movement_frames_left;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;

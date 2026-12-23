@@ -16,20 +16,20 @@ void spawn_offset_seed_effect(ObjectPosition *source_motion) {
     ObjectPosition *motion;
     ProjectileObject *slot;
 
-    slot = func_800373DC(0x136);
+    slot = allocate_flagged_object_node_800373DC(0x136);
     if (slot != 0) {
-        slot->update_callback = D_8052FA64;
-        func_8003BC18(slot, &score_sprite_draw_callback_address);
+        slot->update_callback = advance_object_by_velocity;
+        register_node_8003BC18(slot, &score_sprite_draw_callback_address);
         motion = slot->position;
         sprite = slot->sprite;
-        motion->x.v = (s32) (source_motion->x.v + (-0x70000));
-        motion->y.v = (s32) (source_motion->y.v + (-0x30000));
-        motion->z.v = (s32) source_motion->z.v;
-        motion->velocity_x.v = (s32) ((s32) source_motion->velocity_x.v >> 1);
-        motion->velocity_z.v = (s32) (((func_80071494() & 0x1FF) - 0x100) << 0xA);
+        motion->x.v = source_motion->x.v + (-0x70000);
+        motion->y.v = source_motion->y.v + (-0x30000);
+        motion->z.v = source_motion->z.v;
+        motion->velocity_x.v = source_motion->velocity_x.v >> 1;
+        motion->velocity_z.v = ((rand_80071494() & 0x1FF) - 0x100) << 0xA;
         page = 0x00800000;
-        sprite->scale_x = sprite->scale_y = 0x800;
-        sprite->tpage_abr = 0x60;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         flags = sprite->flags;
         sprite->frame_entry = offset_seed_effect_frames;
         sprite->flags = flags | (SPRITE_FLIP_X | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS);

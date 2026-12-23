@@ -9,7 +9,7 @@ struct DroppedObjectMotionBody;
 
 /* One item action, selected by the entry's kind (row) and subtype (column).
  * target: the actor the item acts on. advance_category_action_callback re-enters
- *   the handler with the KSEG1 alias of its context actor, so that a handler's
+ *   the handler with the KSEG1 alias of its context actor (KSEG1_BASE in dungeon/item.h), so that a handler's
  *   `target == dungeon_actor_ring_anchor` deferral test fails the second time.
  * item: the item entry being used.
  * mode: as the callers pass it: 3 from the item menu, 0x15 from the familiar item

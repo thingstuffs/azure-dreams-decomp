@@ -3,7 +3,7 @@
 #include "frontend/card/message.h"
 #include "frontend/card.h"
 
-/* Dispatch operation 0xe in mode 2 with the supplied context and payload. */
-void card_dev_show_loading_progress(struct ObjectNodeHeader *context, s32 *result_slot) {
-    init_card_message_object(context, 0xe, 2, result_slot);
+/* Show message 14 for the owner until *result_slot becomes zero. */
+void card_dev_show_loading_progress(struct ObjectNodeHeader *owner, s32 *result_slot) {
+    init_card_message_object(owner, 0xe, 2, result_slot);
 }

@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/state_ids.h"
@@ -64,15 +63,15 @@ void damp_death_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_actor = ((s32)g_dungeon_status.pending_display_owner);
+        tracked_actor = (s32)g_dungeon_status.pending_display_owner;
         if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
-            g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = death_action_resume_address;
         return;

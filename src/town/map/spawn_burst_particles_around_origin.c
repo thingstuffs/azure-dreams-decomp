@@ -16,7 +16,7 @@
 void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
 {
     s32 state;
-    u16 timer;
+    s16 timer;
     s32 spawn_count;
     s32 rand_value;
     ObjectNodeHeader *object;
@@ -57,7 +57,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             motion->target_y = origin->y.w.i;
             motion->target_z = origin->z.w.i;
             sprite->scale_x = sprite->scale_y = 0x100;
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             motion->ticks_left = 6;
             sprite->frame_entry = sprite_type_2;
@@ -109,7 +109,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 velocity->velocity_z.v = ((rand_value & 0x1FF) - 0x100) << 12;
 
                 sprite->scale_x = sprite->scale_y = 0x200;
-                sprite->tpage_abr = 0x20;
+                sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 motion->ticks_left = 0xF;
                 motion->phase = 1;
@@ -117,7 +117,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->source = sprite_type->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                sprite->color.word = 0x808080;
+                sprite->color.word = COLOR_NEUTRAL;
             }
             spawn_count--;
         }
@@ -126,7 +126,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
 
     }
     case 2:
-    if ((s16)timer < 0) {
+    if (timer < 0) {
         NODE_MARK_REMOVE(self);
     }
 

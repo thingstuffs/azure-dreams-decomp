@@ -3,7 +3,8 @@
 
 /* Byte IDs in four actor status slots at +0x2C; 0 means empty, these values are not bit masks.
  * The next byte is a signed duration/value: nonzero counts toward zero per status update, zero does not time out.
- * get_entity_effect_value returns 0x100 for an active zero value and 0 for an absent named status. */
+ * get_entity_effect_value returns 0x100 for an active zero value and 0 for an absent named status.
+ * Used in the code but not understood yet: 0xE, 0x15 to 0x18, 0x1A and 0x1C. */
 enum ActorStatusId {
     /* Behavioral slots: player-side conversion and tile occupancy suppression.
      * Anorexia is named explicitly by the feeding refusal text. */

@@ -5,7 +5,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "engine/graphics.h"
@@ -17,6 +16,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -50,7 +50,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         body->action_timer = 2;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
         return;
 
@@ -70,9 +70,9 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         body->action_phase++;
         direction_y = dir_step_y;
         motion->velocity_x.v =
-            -direction_x[(actor->facing >> 9) & 7] << 18;
+            -direction_x[FACING_DIRECTION(actor->facing)] << 18;
         motion->velocity_y.v =
-            -direction_y[(actor->facing >> 9) & 7] << 18;
+            -direction_y[FACING_DIRECTION(actor->facing)] << 18;
         return;
     }
 
@@ -100,9 +100,9 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             direction_x = dir_step_x;
             direction_y = dir_step_y;
             motion->velocity_x.v =
-                direction_x[(actor->facing >> 9) & 7] << 19;
+                direction_x[FACING_DIRECTION(actor->facing)] << 19;
             motion->velocity_y.v =
-                direction_y[(actor->facing >> 9) & 7] << 19;
+                direction_y[FACING_DIRECTION(actor->facing)] << 19;
         }
 
         entity_kind = sprite->frame_index;
@@ -187,13 +187,13 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         if (timer != 0) {
             distance = sprite->tile_x << 6;
             axis_position = motion->x.w.i;
-            axis_position -= 0x20;
+            axis_position -= TILE_SIZE / 2;
             distance -= axis_position;
             motion->velocity_x.v = (distance << 16) / timer;
 
             axis_position = motion->y.w.i;
             distance = sprite->tile_y << 6;
-            axis_position -= 0x20;
+            axis_position -= TILE_SIZE / 2;
             distance -= axis_position;
             motion->velocity_y.v =
                 (distance << 16) / body->action_timer;
@@ -205,14 +205,14 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             return;
         }
 
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_actor_turn_and_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
-        motion->x.w.i = sprite->tile_x * 0x40 + 0x20;
-        motion->y.w.i = sprite->tile_y * 0x40 + 0x20;
+        motion->x.w.i = sprite->tile_x * 0x40 + TILE_SIZE / 2;
+        motion->y.w.i = sprite->tile_y * 0x40 + TILE_SIZE / 2;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }

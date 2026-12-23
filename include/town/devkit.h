@@ -25,7 +25,9 @@ typedef struct OvWork {
     s32 unk_00;
     s32 unk_04;
     s32 kind;
-    u8 pad_0C[0xC];
+    TownSceneListOwner *list_owner;
+    u32 packed_index_offset; /* shift_index_and_add_offset_b adds it */
+    s32 *row_key_lookup; /* the final key of each row key index */
     void *services; /* +0x18, the trace slots differ between images */
     u8 pad_1C[0x18];
 } OvWork;
@@ -66,8 +68,8 @@ typedef struct DevkitOverlayPage {
     /* 0xB44 */ u8 pad_B44[0xC];
     /* 0xB50 */ DevkitServiceTable *stage_trace;
     /* 0xB54 */ u8 pad_B54[0x3C8];
-    /* 0xF1C */ u8 source_id_bytes[8];
-    /* 0xF24 */ u8 target_id_bytes[8];
+    /* 0xF1C */ s16 source_ids[4];
+    /* 0xF24 */ s16 target_ids[4];
     /* 0xF2C */ s16 clearable_flag_bits[4];
     /* 0xF34 */ s16 leading_flag_ids[4];
     /* 0xF3C */ s32 saved_selection;
@@ -368,9 +370,7 @@ s32 update_selection_mask_and_status(s32 index, s32 input_a, s32 input_b, s32 in
 void propagate_devkit_flag_pair(s32 index);
 s32 check_devkit_secondary_condition_8070021c(s32 value_index);
 
-extern u8 D_807009BA[];
 extern DevkitPageState *devkit_state_block_pointer;
-extern s32 D_8008DAB0[4];
 extern s32 D_807006F8[3];
 extern s32 D_80701004;
 extern u8 devkit_block_assert_format[];
@@ -383,7 +383,7 @@ extern s32 devkit_special_value;
 extern TownSceneListRow devkit_block_override_scene_rows[];
 extern TownSceneListRow *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
-extern s32 *devkit_block_row_index_lookup;
+extern s32 *devkit_block_row_index_lookup[];
 extern s32 devkit_indexed_operation_offsets[];
 extern s16 devkit_leading_flag_ids[];
 

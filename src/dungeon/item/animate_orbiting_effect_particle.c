@@ -12,7 +12,7 @@
 /* Updates effect brightness, paired color values, and motion through three stages. */
 void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 next_phase;
-    u16 next_angle;
+    s16 next_angle;
     s32 height_product;
     s16 stage;
     u8 old_brightness;
@@ -33,7 +33,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
         pair_value = old_pair_value + (((body->mode != 0 ? 0x100 : 0x400) - old_pair_value) / body->count);
         sprite->scale_x = sprite->scale_y = pair_value;
         motion->velocity_z.v -= 0x200;
-        if ((s16)(body->count = body->count - 1) <= 0) {
+        if ((body->count = body->count - 1) <= 0) {
             body->count = 8;
             body->type++;
         }
@@ -49,7 +49,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
             }
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness_3;
         }
-        if ((s16)(body->count = body->count - 1) <= 0) {
+        if ((body->count = body->count - 1) <= 0) {
             body->count = 0x20;
             body->type++;
         }
@@ -66,7 +66,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
             }
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness_2;
         }
-        if ((s16)(body->count = body->count - 1) <= 0) {
+        if ((body->count = body->count - 1) <= 0) {
             NODE_MARK_REMOVE(body);
         }
         break;
@@ -74,7 +74,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
 
     if (body->current < body->max) {
         body->current += 2;
-        if (body->max < (s16)body->current) {
+        if (body->max < body->current) {
             body->current = body->max;
         }
     }
@@ -82,9 +82,9 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
     next_phase = ++body->phase;
     next_angle = body->angle + (rsin((next_phase << 16) >> 8) >> 6);
     body->angle = next_angle;
-    motion->x.w.i = body->work->x.w.i + ((rcos((s16)next_angle) * body->current) >> 12);
+    motion->x.w.i = body->work->x.w.i + ((rcos(next_angle) * body->current) >> 12);
 
-    height_product = rsin((s16)body->angle) * body->current;
+    height_product = rsin(body->angle) * body->current;
     motion->y.w.i = body->work->y.w.i + (height_product >> 12);
     motion->z.v += motion->velocity_z.v;
 }

@@ -17,7 +17,6 @@ struct SpriteFrameState;
 #include "shared/game_work.h"
 #include "shared/vector.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_links.h"
 #include "sdk/libgte.h"
 
@@ -33,11 +32,9 @@ struct Elem;
 
 
 struct TownObjectRecord;
-extern void D_800BC6CC(void *, ObjectPosition *, SpriteFrameState *);
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry town_directional_sprite_entries[];
 
-extern void D_800BC764(struct TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern s32 directional_sprite_loop_interaction_script_pointer;
 
 

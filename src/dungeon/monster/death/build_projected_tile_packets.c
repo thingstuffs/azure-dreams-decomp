@@ -53,7 +53,7 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
@@ -79,14 +79,12 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
     s32 y_distance;
     s32 scaled_blue;
 
-    position->x.v = (s32) (position->x.v
-        + effect->velocity_x);
-    position->y.v = (s32) (position->y.v
-        + effect->velocity_y);
-    position->z.v = (s32) (position->z.v + effect->velocity_z);
-    effect->velocity_x = (s32) (effect->velocity_x + effect->acceleration_x);
-    effect->velocity_y = (s32) (effect->velocity_y + effect->acceleration_y);
-    effect->velocity_z = (s32) (effect->velocity_z + effect->acceleration_z);
+    position->x.v += effect->velocity_x;
+    position->y.v += effect->velocity_y;
+    position->z.v += effect->velocity_z;
+    effect->velocity_x += effect->acceleration_x;
+    effect->velocity_y += effect->acceleration_y;
+    effect->velocity_z += effect->acceleration_z;
     x_distance = abs(effect->target_x - position->x.w.i);
     if (x_distance < 0x10) {
         y_distance = abs(effect->target_y - position->y.w.i);
@@ -101,10 +99,10 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
     effect->color.channels.green = scaled_green / 256;
     scaled_blue = (u8)(effect->base_color >> 16) * effect->fade_level;
     effect->color.channels.blue = scaled_blue / 256;
-    fade_level = (u16) effect->fade_level - 8;
+    fade_level = effect->fade_level - 8;
     effect->fade_level = fade_level;
-    effect->output_color = (s32) effect->color.packed;
-    if ((s16)fade_level <= 0) {
+    effect->output_color = effect->color.packed;
+    if (fade_level <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -199,7 +197,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, register
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             parent_x = parent->position->x.w.i;
-            effect->position->x.w.i = (s16) (parent_x + offset_x);
+            effect->position->x.w.i = parent_x + offset_x;
             effect->position->y.w.i =
                 (parent->position->y.w.i + offset_y);
             effect->position->z.w.i =
@@ -250,7 +248,7 @@ void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPos
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) - 8;
 
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

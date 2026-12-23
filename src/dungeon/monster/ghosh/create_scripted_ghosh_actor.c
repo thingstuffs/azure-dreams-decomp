@@ -17,6 +17,7 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 
 /* Create and initialize an object with offset coordinates and directional animation. */
@@ -47,10 +48,10 @@ void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 u
         object_state->tail.scratch.ghosh.progress.parts.unk_B6 = 1;
         object_state->facing = 0x800;
         facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0x900) >> 9) & 7], 0);
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(0x800)], 0);
+        sprite->scale_x = sprite->scale_y = ONE;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                      (object_state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                      (object_state->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(object_state);
         *(u32 *)&object->update_callback |= 0x80000000;
         create_tracked_fade_sprite(NODE_BODY(object), model, sprite);

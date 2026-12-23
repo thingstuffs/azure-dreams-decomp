@@ -18,8 +18,8 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
     ObjectNodeHeader *context = &scene_object_list_anchor;
     TownPlayerRecord *player = NODE_BODY(context);
 
-    if ((context->update_callback == D_800A5638) &&
-        ((player->action_callback == D_800A5A98) ||
+    if ((context->update_callback == update_effect_record_and_dispatch) &&
+        ((player->action_callback == update_actor_movement_and_actions) ||
          (player->action_callback == update_object_view_transition))) {
         obj->current_y = 0x80;
         obj->current_z = 0x300;
@@ -31,7 +31,7 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
                        town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != 0xC)) {
         obj->current_z = 0x448;
-        obj->select_title = D_800A549C;
+        obj->select_title = set_record_handler_below_threshold;
         return;
     }
 
@@ -41,6 +41,6 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
         } else {
             obj->current_z = 0x380;
         }
-        obj->select_title = D_800A54FC;
+        obj->select_title = select_title_handler_when_script_idle;
     }
 }

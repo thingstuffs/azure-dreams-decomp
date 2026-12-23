@@ -13,8 +13,6 @@ struct ItemMenuObject;
 struct ItemMenuPart;
 struct ItemMenuTransition;
 struct ItemMenuDisplayLinks;
-struct S_800AFF00_4;
-struct S_800B0700_0;
 struct ShopWindow;
 
 struct DungeonItemEntry;
@@ -45,7 +43,7 @@ s32 get_item_chk(void);
 char *get_item_menu_table_entry(s32 index);
 
 /* initialize_item_menu_linked_blocks.c */
-void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, ItemMenuDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
+void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
 
 /* init_item_menu_list_position.c */
 void init_item_menu_list_position(ItemMenuTransition *vectors, struct ItemMenuDisplayLinks *config, s32 *position_data, s32 *secondary_data, s32 x, s32 y);

@@ -24,6 +24,8 @@ typedef MonsterFactory SpawnFunc;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/level/floor_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Places a monster from the spawn table and raises it to the selected level. */
 void spawn_floor_monster_from_table(s32 spawn_mode) {
@@ -34,7 +36,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     s32 spawn_level;
     u8 raw_variant;
     s16 attempt;
-    s32 distance;
+    s16 distance;
     SpriteFrameState *reference_object;
     s32 fixed_entry_offset;
     s16 spawn_height;
@@ -48,7 +50,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     ActorRecord *level_monster; /* level_monster is a separate local so that both threshold branches pass it to the call as the original does. */
 
     distance = 0x100;
-    if (dungeon_floor_flags & 0x10000000) {
+    if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return;
     }
     if (g_dungeon_status.monster_count >= 0x20) {
@@ -62,7 +64,6 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
 
     for (; attempt < 0x10; ++attempt) {
         FloorMonsterSpawn **spawn_table_addr;
-        s32 signed_entry_offset;
         s16 entry_offset;
         FloorMonsterSpawn *spawn_entry;
 
@@ -76,15 +77,14 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             dy = abs(reference_object->tile_y - tile_y);
             distance = dx + dy;
         }
-        if ((s16)distance < 0x21) {
+        if (distance < 0x21) {
             continue;
         }
 
         entry_offset = (mode < 2) ?
                          ((generate_random_value() & 0xF) * 2) : fixed_entry_offset;
         spawn_table_addr = &g_dungeon_status.monster_spawn_table;
-        signed_entry_offset = entry_offset;
-        spawn_entry = (FloorMonsterSpawn *)(signed_entry_offset + (unsigned long)(*spawn_table_addr));
+        spawn_entry = (FloorMonsterSpawn *)(entry_offset + (unsigned long)(*spawn_table_addr));
         raw_variant = spawn_entry->level;
         spawn_level = raw_variant;
         entity_spawn_variant_code = raw_variant;
@@ -98,7 +98,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             continue;
         }
 
-        spawn_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), -0x400);
+        spawn_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), TERRAIN_FROM_TOP);
         spawn_monster = load_monster_code_module(monster_type, resource_slot, 1);
         monster = spawn_monster(0, tile_x, tile_y, spawn_height);
         if (monster == 0) {
@@ -112,7 +112,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
 
         if (mode >= 2) {
             SpriteFrameState *owner = NODE_HEADER(monster)->sprite;
-            update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, 0x3000);
+            update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             detach_record_and_update_slot_state(monster);
             unlink_entity_node(monster);
             NODE_MARK_REMOVE(monster);

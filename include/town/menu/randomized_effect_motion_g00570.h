@@ -6,7 +6,6 @@
 #include "shared/sprite_source.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "sdk/libgte.h"
 

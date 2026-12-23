@@ -13,8 +13,7 @@ enum AudioCommand {
     AUDIO_SLOT_SPIN = 0x524, /* slot machine: reels spinning, requested every frame */
     AUDIO_SLOT_START = 0x526, /* slot machine: spin started */
     AUDIO_MESSAGE_END = 0xC4, /* end of a message */
-    AUDIO_MESSAGE_ADVANCE = 0xB4, /* message advances; same word as AUDIO_FADE_CD_FAST */
-    AUDIO_FADE_CD_FAST = 0xB4, /* 0xB0 ramp family; mask 0x4 selects the CD stream task and set_sound_task_priority installs parameter 0xF */
+    AUDIO_FADE_CD_FAST = 0xB4, /* fades the CD stream fast (0xB0 ramp, mask 0x4: the stream task, parameter 0xF); also sent when a message goes on */
     AUDIO_PLAY_CD_CUE = 0x300, /* reads the current sound-stream cue and installs its pending sector range before playback setup */
     AUDIO_RESUME_CD = 0x4300, /* 0x300 cue-control group with mode 0x4000; dispatches stream control event 0xF4 */
 };

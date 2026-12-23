@@ -3,6 +3,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 #include "town/scene/history.h"
+#include "shared/item_ids.h"
 #include "town/shop.h"
 
 /* Pass the two context regions to func_80018824 with their sizes. */
@@ -26,7 +27,7 @@ void process_flagged_goods_entries(void) {
     }
 
     do {
-        if ((entry_code == 0x18) && (entry->flags & 0x20)) {
+        if ((entry_code == ITEM_KIND_FURNITURE) && (entry->flags & 0x20)) {
             entry_code = entry->subtype;
             if (entry_code == 0x20) {
                 clear_state_history_and_head_indices();

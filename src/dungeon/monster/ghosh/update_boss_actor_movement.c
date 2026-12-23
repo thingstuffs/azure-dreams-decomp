@@ -18,6 +18,8 @@
 #include "slus.h"
 #include "engine/texture.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -48,10 +50,10 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         queue_pool_service_script(&ghosh_boss_flag_event_script);
         entity->pending_turn_updates = 0;
         entity->action_phase = 0;
-        entity->movement_queue_state &= 0x7F;
+        entity->movement_queue_state &= PATH_LENGTH_MASK;
     }
 
-    if (system_update_flags & 8) {
+    if (system_update_flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             linked_body = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (linked_body != 0) {
@@ -60,13 +62,13 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         paused_callback = entity->action_callback.handler;
         if (paused_callback == ghosh_motion_resume_address) {
             paused_callback(entity, motion, sprite, actor);
             return;
         }
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -117,7 +119,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
-        apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
+        apply_monster_koyaw_data(actor->flags1C, &sprite->color);
     } else {
         updated_flags = sprite_flags & SPRITE_ANIM_PAUSED;
         if (updated_flags != 0) {
@@ -131,21 +133,21 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (entity->action_state_flags & 8) {
+    if (entity->action_state_flags & ACTION_NO_GRAVITY) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
     entity->height_offset.value += motion->velocity_z.v;
 
-    if (!(entity->action_state_flags & 4)) {
+    if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              actor->ground_height - 0x20);
-        if (floor_height < 0x200) {
+                              actor->ground_height - HEIGHT_STEP);
+        if (floor_height < TERRAIN_NO_FLOOR) {
             actor_height = actor->ground_height;
             if (entity->height_offset.parts.high + actor_height < floor_height) {
-                actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+                actor->flags1C &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= actor_height) {
                     entity->height_offset.value = 0;
@@ -158,17 +160,17 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
             }
 
             if (actor->flags1C & ACTOR_REFRESH_GROUND) {
-                actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+                actor->flags1C &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                      actor->ground_height - 0x20);
+                                      actor->ground_height - HEIGHT_STEP);
                 entity->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
         } else {
-            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            actor->flags1C &= ~ACTOR_GROUNDED;
         }
     } else {
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_GROUNDED;
     }
     motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

@@ -6,7 +6,6 @@
 #include "common.h"
 #include "shared/slus_callbacks.h"
 
-#include "records/Rec_D_80082E80.h"
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "slus.h"
@@ -14,6 +13,7 @@
 
 
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
+#include "shared/direction.h"
 
 
 
@@ -43,14 +43,14 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             effect->update_callback = update_flickering_layer_sprite;
             register_node(effect, project_sprite_chain);
             render_flags = effect->sprite;
-            render_flags->tpage_abr = 0x60;
+            render_flags->tpage_abr = BLEND_ADD_QUARTER;
             render_flags->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_pos = effect->position;
             effect_pos->x.v = source_pos->x.v;
             effect_pos->y.v = source_pos->y.v;
             effect_pos->z.v = source_pos->z.v - 0x320000;
-            effect_pos->x.w.i += direction_offsets.pair[(source_state->facing >> 9) & 7].x * 0x14;
-            effect_pos->y.w.i += direction_offsets.pair[(source_state->facing >> 9) & 7].y * 0x14;
+            effect_pos->x.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->facing)].x * 0x14;
+            effect_pos->y.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->facing)].y * 0x14;
             sprite = effect->sprite;
             sprite->scale_x = effect_index * 0x200 + 0x1C00;
             sprite->scale_y = effect_index * 0x200 + 0x1400;

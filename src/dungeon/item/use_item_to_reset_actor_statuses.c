@@ -33,7 +33,7 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
         begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
-    if (((u32) actor) <= 0x9FFFFFFFU) {
+    if ((u32)actor < KSEG1_BASE) {
         display_item_status_message(actor, cause, amount);
         if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 6) & 3, 0) == 0) {
             place_actor_item(actor, cause);
@@ -51,7 +51,7 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
         display_text_with_fullwidth_adjustment(msg_value);
     }
     if (actor->flags1C & ACTOR_OUT_OF_ACTION) {
-        actor->hp = (((u8) actor->max_hp) >> 1) + 1;
+        actor->hp = (actor->max_hp >> 1) + 1;
     }
     actor->current_attack = actor->base_attack;
     actor->current_defense = actor->base_defense;

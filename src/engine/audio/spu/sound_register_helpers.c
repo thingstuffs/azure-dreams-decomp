@@ -8,9 +8,9 @@
 void _spu_FsetRXX(s32 index, u32 value, s32 apply_shift)
 {
     if (apply_shift == 0) {
-        ((SoundRegister16 *)spu_registers)[index] = (u16)value;
+        spu_registers[index] = value;
     } else {
-        ((SoundRegister16 *)spu_registers)[index] = (u16)(value >> spu_address_unit_shift);
+        spu_registers[index] = value >> spu_address_unit_shift;
     }
 }
 
@@ -20,9 +20,9 @@ s32 _spu_FgetRXXa(s32 index, s32 shift_mode)
     u16 value = spu_registers[index];
 
     if (shift_mode == -1) {
-        return (s32)value;
+        return value;
     }
-    return (s32)value << spu_address_unit_shift;
+    return value << spu_address_unit_shift;
 }
 
 /* Replaces status bits 0x70000 with 0x30000 when use_status_3 is nonzero, otherwise 0x50000. */

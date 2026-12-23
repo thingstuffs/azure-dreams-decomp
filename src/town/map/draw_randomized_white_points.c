@@ -42,7 +42,7 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             packet->b0 = 0xFF;
 
             random_value = rand();
-            angle = (s16)(random_value % 0x1000);
+            angle = random_value % 0x1000;
 
             x_scale = rsin(angle) >> 4;
             base_radius = object->work_97;
@@ -65,7 +65,7 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             packet->x0 = scratch->screen.x;
             packet->y0 = scratch->screen.y;
 
-            if ((u32)scratch->ot_index < 0x1E0) {
+            if (scratch->ot_index < 0x1E0) {
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         } while (++point_index < 0x180);

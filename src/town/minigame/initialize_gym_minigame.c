@@ -23,11 +23,11 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     s32 slot;
     GymState *parent_link;
     SpriteFrameState *render_record;
-    s32 *shared_data;
+    const u8 *interaction_script;
     GymPhaseSpriteBody *object_data;
 
     parent_link = NULL;
-    shared_data = &gym_phase_sprite_shared_data;
+    interaction_script = gym_empty_interaction_script;
     if (GAME_STATE->gym_high_score < 20) {
         GAME_STATE->gym_high_score = 20;
     }
@@ -35,15 +35,15 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     node = allocate_flagged_object_node(2);
     if (node != 0) {
         parent_link = NODE_BODY(node);
-        node->update_callback = &D_80022F60;
+        node->update_callback = &update_gym_minigame;
     }
 
     position.x.v = 0x03800000;
     position.y.v = 0x02600000;
-    position.z.v = (s32)0xFFA00000;
+    position.z.v = 0xFFA00000;
     create_gym_mesh_object(&position, 0x34, rotate_gym_mesh_y, parent_link);
 
-    position.z.v = (s32)0xFFE00000;
+    position.z.v = 0xFFE00000;
     for (slot = 3; slot >= 0; slot--) {
         if ((slot >> 1) != 0) {
             position.x.v = 0x02700000;
@@ -55,22 +55,22 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         } else {
             position.y.v = 0x03E00000;
         }
-        create_gym_mesh_object(&position, 0x35, (u8 *)rotate_gym_mesh_y + 0x14, parent_link);
+        create_gym_mesh_object(&position, 0x35, rotate_gym_mesh_x, parent_link);
     }
 
     node = allocate_flagged_object_node(0x136);
     if (node != 0) {
-        node->update_callback = &D_800240B0;
+        node->update_callback = &toggle_gym_sprite_by_scene_phase;
         object_data = NODE_BODY(node);
         register_node(node, project_sprite_chain);
 
         render_record = node->sprite;
-        render_record->scale_x = render_record->scale_y = 0x1000;
+        render_record->scale_x = render_record->scale_y = ONE;
         render_record->source = &gym_sprite_source;
         render_record->frame_index = 0;
         render_record->frame_ticks = 0;
-        render_record->color.word = 0x00808080;
-        object_data->shared_data = shared_data;
+        render_record->color.word = COLOR_NEUTRAL;
+        object_data->interaction_script = interaction_script;
 
         init_scene_node_mode_3(&object_data->scene_node,
                       node->position,

@@ -17,7 +17,7 @@ void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 st
     y = 0;
     first_glyph = glyphs;
     spacing = 0;
-    text_byte = (u8)*text;
+    text_byte = *text;
     if (text_byte != 0) {
         do {
             char_code = text_byte & 0xFF;
@@ -35,12 +35,12 @@ void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 st
             }
             else if (char_code == 0x9) {
                 text += 1;
-                if ((u8)*text == 0x73) {
+                if (*text == 0x73) {
                     text += 1;
-                    spacing = (u8)*text - 0x30;
+                    spacing = *text - 0x30;
                 }
                 else {
-                    x += ((u8)*text - 0x30) * (spacing + 8);
+                    x += (*text - 0x30) * (spacing + 8);
                 }
                 text += 1;
             }
@@ -67,13 +67,13 @@ void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 st
                 glyph->offset_y = y - 0x80;
                 glyph->tpage = ((style & 0x300) >> 3) | 0xF;
                 set_glyph_style_index(glyph, style);
-                decode_glyph_fields(glyph, (u8)*text);
+                decode_glyph_fields(glyph, *text);
                 text += 1;
                 glyph_width = glyph->width;
                 glyphs++;
                 x += glyph_width + spacing;
             }
-            text_byte = (u8)*text;
+            text_byte = *text;
         }
         while (text_byte != 0);
     }

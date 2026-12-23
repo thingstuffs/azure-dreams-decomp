@@ -17,7 +17,7 @@ void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_pos
         break;
     case 1:
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer >= 0) {
+        if (player->actor.action_timer >= 0) {
             if (shared_data->pressed_buttons == 0) {
                 return;
             }

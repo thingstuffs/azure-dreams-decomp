@@ -9,7 +9,7 @@ from tools.proto.probe_sources import diagnostic_keys
 
 class NativeDiagnosticTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / "build")
+        self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / 'a.c').write_text('void a(void) {\n    bar(foo(x));\n}\nvoid b(void) {\n    bar(foo(x));\n}\n')

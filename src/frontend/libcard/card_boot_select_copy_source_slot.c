@@ -5,7 +5,6 @@
 #include "frontend/libcard/menu_callbacks.h"
 #include "main/data.h"
 #include "frontend/libcard_callbacks_api.h"
-#include "frontend/libcard/state_callbacks_api.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/state.h"
 

@@ -18,7 +18,6 @@ typedef struct {
 } MirroredSpriteBody;
 
 /* Creates an owner-linked object with the supplied position and appearance. */
-void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 extern RECT tiled_fade_initial_tile_rect;
 extern SpritePartTexture mirrored_sprite_commands_template;

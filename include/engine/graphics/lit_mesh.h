@@ -46,7 +46,7 @@ typedef struct LitMeshDrawScratch {
     s32 depth_cue;
     s32 gte_flag;
     u8 pad98[0x28];
-    s32 depth;
+    u32 depth;
     u8 padC4[0xC];
     MATRIX view_transform;
     u8 padF0[0x24];

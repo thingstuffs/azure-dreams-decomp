@@ -5,18 +5,20 @@
 #include "town/person.h"
 #include "town/player/record.h"
 
-/* Store the player's facing direction in script variable zero. */
-void player_now_ang_get(void)
+/* Stores the facing of the object in a slot in script variable zero, unless a motion request is active. */
+static __inline__ void store_facing(ScriptController *controller, int slot)
 {
-    ScriptController *controller = &runtime_script_state;
-    int player_slot = 1; /* BYTES: the slot index keeps the separate table-base addition. */
-    ObjectNodeHeader *node;
+    if (object_index_slots[slot].active == 0) {
+        ObjectNodeHeader *node = object_index_slots[slot].object;
 
-    if (object_index_slots[player_slot].active == 0) {
-        node = object_index_slots[player_slot].object;
         if (node != 0) {
             TownPlayerRecord *player = NODE_BODY(node);
             controller->variables[0] = map_angle_to_cardinal_direction(player->facing);
         }
     }
+}
+/* Store the player's facing direction in script variable zero. */
+void player_now_ang_get(void)
+{
+    store_facing(&runtime_script_state, 1);
 }

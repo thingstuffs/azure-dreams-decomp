@@ -12,8 +12,5 @@
 
 
 #include "town/map/entry_processor_data.h"
-void D_8008C304(TownMapEntryProcessorBody *);
-
-void create_town_map_entry_processor(void);
 
 #endif

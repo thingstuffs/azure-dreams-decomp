@@ -27,7 +27,7 @@ void refresh_monster_items_from_creature_records(void) {
                 slot_code = snapshot->town_monster_slot;
                 record_code = slot_code;
                 if (record_code >= 0) {
-                    itm_mon_koyaw_set(record_code & 0x3F, (u8 *)entry,
+                    itm_mon_koyaw_set(record_code & 0x3F, entry,
                                       &GAME_STATE->item_monsters[entry->flags & 0x1F], 1);
                 }
             }

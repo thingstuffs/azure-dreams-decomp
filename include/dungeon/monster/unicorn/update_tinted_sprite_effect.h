@@ -24,7 +24,6 @@ typedef struct TintedSpriteEffectBody {
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 
-#include "records/Rec_D_80082E80.h"
 
 typedef struct AngularOffsetEffectBody {
     /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. Nothing uses them after the node is cleared. */
@@ -34,7 +33,7 @@ typedef struct AngularOffsetEffectBody {
     u8 pad_03[0x17];
     s16 remaining_ticks;
     u8 pad_1C[0x2];
-    u16 angle;
+    s16 angle;
     s16 pulse_state;
     u8 pad_22[0x1E];
     s32 center_x;

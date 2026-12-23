@@ -44,11 +44,11 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
         register_node(child, draw_linked_lit_meshes);
         child_visual = child->sprite;
         child->update_callback = advance_object_bounded_movement_phases;
-        child_visual->scale_x = 0x1000;
-        child_visual->scale_y = 0x1000;
+        child_visual->scale_x = ONE;
+        child_visual->scale_y = ONE;
         child_visual->offset_x = 0x1000;
         child_visual->angle_z = 0;
-        child_visual->color.word = 0x808080;
+        child_visual->color.word = COLOR_NEUTRAL;
         child_visual->source = 0x75;
         child_position = child->position;
         child_position->x.v = 0x0FA00000;

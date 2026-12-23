@@ -20,12 +20,10 @@ struct SpriteFrameState;
 
 #include "dungeon/data.h"
 void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8016ABB8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_8016B3A8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 univern_slot_f_direction_frames[];
 extern u8 univern_slot_f_sleep_direction_frames[];
 
 /* Allocates and initializes an object and its child display items. */
 
-void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, s32 copy_value);
+void *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

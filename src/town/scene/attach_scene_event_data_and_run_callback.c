@@ -14,6 +14,6 @@ void attach_scene_event_data_and_run_callback(void)
     state->services->callback_28C(2);
 }
 /* One complete terminal choice; the next scene object begins at +0x84. */
-TownTerminalChoice D_80016074[1] = {
+TownTerminalChoice scene_terminal_choices[1] = {
     { func_800161E4, func_800161DC, home_bath_terminal_spawn_entries, 0, 0 },
 };

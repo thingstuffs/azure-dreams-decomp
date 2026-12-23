@@ -14,8 +14,8 @@ s32 advance_shop_entry_index_278(s32 index) {
     if (test_linked_flag_80000c6c(shop_entry_278_guard_flag[0]) == 0 &&
         test_linked_flag_80000c6c(0x278) != 0) {
         if (is_next_entry_zero_after_skipping(index) != 0) {
-            func_80000BC8(scene_flag_list_links[index].first);
-            func_80000C18(0x278);
+            set_indexed_flag_80000BC8(scene_flag_list_links[index].first);
+            clear_indexed_flag_80000C18(0x278);
             return dispatch_first_rejected_entry_b();
         }
         func_80000858(index, 0);

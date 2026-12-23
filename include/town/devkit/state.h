@@ -23,7 +23,6 @@ void update_combined_flag(void);
 extern s32 D_807009B4;
 extern u8 devkit_flag_test_location_format[];
 extern u8 devkit_flag_test_source_filename[];
-extern s32 D_807013A4[];
 /* Address of the first step_flags word, four bytes into the first row. */
 extern s32 devkit_shop_entry_step_flags[];
 

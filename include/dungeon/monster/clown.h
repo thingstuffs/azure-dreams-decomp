@@ -17,11 +17,9 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -79,14 +77,10 @@ s32 generate_random_value(void);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
+s32 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -94,9 +88,8 @@ struct ObjectNodeHeader;
 
 #include "engine/cd.h"
 
-s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-s32 func_80042900(ActorRecord *entry, s32 effect_id);
-s32 get_tile_chebyshev_distance(void *, void *);
+s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+s16 get_tile_chebyshev_distance(void *, void *);
 
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -123,14 +116,14 @@ extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;
 extern u8 clown_effect_load_done;
-void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c);
+void *spawn_clown_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height);
 void update_clown_actor(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_clown_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
-s32 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
-s32 relink_clown_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 relink_clown_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_clown_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *actor);
 void finish_clown_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 
@@ -145,7 +138,7 @@ void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *position, Sprit
 void update_clown_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_clown_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void finish_clown_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_clown_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_clown_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_clown_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_clown_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_clown_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -160,7 +153,7 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
 void finish_actor_action_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
-void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_value);
+void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void clown_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 

@@ -9,6 +9,7 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
+#include "shared/action_log_codes.h"
 
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
@@ -35,7 +36,7 @@ void reset_map_state_and_process_entries(s32 unused_0, s32 unused_1, s32 unused_
     sys_work->log.head.length = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     active_object = ghosh_actor_node;
-    sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
+    sys_work->log.head.flags = (sys_work->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     lookup_key = actor_direction_dispatch_key;
     sys_work->log.data = ghosh_direction_log_scripts[(lookup_key >> 9) & 7];
     map_object = active_object->sprite;

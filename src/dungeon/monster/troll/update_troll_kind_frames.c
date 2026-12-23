@@ -7,8 +7,6 @@
 /* Updates direction tables by kind and flags, then processes the object state. */
 void update_troll_kind_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display, ActorRecord *actor)
 {
-    u8 *selected_table;
-    u8 *current_table;
     u8 kind;
     s32 direction_index;
 
@@ -16,44 +14,41 @@ void update_troll_kind_frames(ActorRecord *body, ObjectPosition *position, Sprit
     switch (kind) {
     case TROLL_SWORD_THIRD:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
-            current_table = display->frameTable;
-            selected_table = troll_slot_f_form_13_dormant_direction_frames;
+            if (display->frameTable != troll_slot_f_form_13_dormant_direction_frames) {
+                display->frameTable = troll_slot_f_form_13_dormant_direction_frames;
+                select_sprite_entry(display, troll_slot_f_form_13_dormant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         } else {
-            current_table = display->frameTable;
-            selected_table = troll_slot_f_form_13_idle_direction_frames;
-        }
-        if (current_table != selected_table) {
-            display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(display, selected_table[direction_index & 7], 0);
+            if (display->frameTable != troll_slot_f_form_13_idle_direction_frames) {
+                display->frameTable = troll_slot_f_form_13_idle_direction_frames;
+                select_sprite_entry(display, troll_slot_f_form_13_idle_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         }
         break;
     case TROLL_SWORD_FIRST:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
-            current_table = display->frameTable;
-            selected_table = troll_slot_f_form_14_dormant_direction_frames;
+            if (display->frameTable != troll_slot_f_form_14_dormant_direction_frames) {
+                display->frameTable = troll_slot_f_form_14_dormant_direction_frames;
+                select_sprite_entry(display, troll_slot_f_form_14_dormant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         } else {
-            current_table = display->frameTable;
-            selected_table = troll_slot_f_form_14_idle_direction_frames;
-        }
-        if (current_table != selected_table) {
-            display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(display, selected_table[direction_index & 7], 0);
+            if (display->frameTable != troll_slot_f_form_14_idle_direction_frames) {
+                display->frameTable = troll_slot_f_form_14_idle_direction_frames;
+                select_sprite_entry(display, troll_slot_f_form_14_idle_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         }
         break;
     case TROLL_SWORD_SECOND:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
-            current_table = display->frameTable;
-            selected_table = troll_slot_f_ranged_form_dormant_direction_frames;
+            if (display->frameTable != troll_slot_f_ranged_form_dormant_direction_frames) {
+                display->frameTable = troll_slot_f_ranged_form_dormant_direction_frames;
+                select_sprite_entry(display, troll_slot_f_ranged_form_dormant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         } else {
-            current_table = display->frameTable;
-            selected_table = troll_slot_f_ranged_form_idle_direction_frames;
-        }
-        if (current_table != selected_table) {
-            display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            if (display->frameTable != troll_slot_f_ranged_form_idle_direction_frames) {
+                display->frameTable = troll_slot_f_ranged_form_idle_direction_frames;
+                select_sprite_entry(display, troll_slot_f_ranged_form_idle_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            }
         }
         break;
     default:

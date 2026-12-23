@@ -4,6 +4,8 @@
 #include "dungeon/monster/nyuel.h"
 #include "dungeon/monster/flame/strip_piece.h"
 #include "engine/node/registration.h"
+#include "dungeon/monster/flame.h"
+#include "dungeon/effect/shade.h"
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
 void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
@@ -48,11 +50,11 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
             effect_data = NODE_BODY(object);
             effect_data->remaining_ticks = 1;
             effect_data->unk_1C = 1;
-            object->update_callback = D_80174108;
-            register_node(object, D_801740B4);
+            object->update_callback = tick_effect_lifetime;
+            register_node(object, draw_linked_depth_sliced_quads);
 
             render = object->sprite;
-            render->tpage_abr = 0x20;
+            render->tpage_abr = BLEND_ADD;
             render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             object_position = object->position;
             object_position->x.v = position->x.v;
@@ -60,8 +62,8 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
             color_index = 0;
             object_position->z.v = position->z.v;
             render = object->sprite;
-            render->scale_x = render->scale_y = 0x1000;
-            render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+            render->scale_x = render->scale_y = ONE;
+            render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             do {
                 effect_data->colors[color_index].c.r = sprite->color.c.r;

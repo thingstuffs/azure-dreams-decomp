@@ -2,7 +2,7 @@
 
 
 
-const u32 D_8015E874[4] __attribute__((aligned(4))) = {
+const u32 ifrit_slot_d_texture_rects[4] __attribute__((aligned(4))) = {
     0x01000340,
     0x00800040,
     0x01000340,

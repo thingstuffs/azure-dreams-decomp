@@ -12,6 +12,7 @@
 #include "dungeon/system.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "shared/actor_status_flags.h"
+#include "shared/direction.h"
 
 /* Initializes an actor action and completes it when the action flags are set. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -36,12 +37,12 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                     player_put_down_target = 0;
                 }
                 target_flags = action->unk_124;
-                target_flags->flags1C &= ACTOR_LIFTED_CLEAR_MASK;
-                actor->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
+                target_flags->flags1C &= ~ACTOR_LIFTED;
+                actor->flags1C &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,
-                    sprite->tile_y, (actor->facing >> 9) & 7, &query_flags);
+                    sprite->tile_y, FACING_DIRECTION(actor->facing), &query_flags);
                 event_id = 0x50C;
-                if (query_flags & 0x400) {
+                if (query_flags & TILE_HOVER_ONLY) {
                     event_id = 0x517;
                 }
                 play_sound_if_enabled(event_id);
@@ -54,7 +55,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
     } else {
         if (sprite->flags & SPRITE_ANIM_DONE) {
             action->actor.action_phase = 2;
-            g_dungeon_status.flags |= 0x412;
+            g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
             if (player_put_down_target != NULL) {

@@ -62,6 +62,8 @@ LANDING_TESTS = ('tools.tests.test_mkbuild', 'tools.tests.test_land_make', 'tool
 # (spelled in pieces: the landing's privacy scrub refuses a file that holds the home prefix verbatim)
 ADDED_TOKEN_RE = re.compile('/' + r'home/[a-z][\w.-]*|\bwork/[a-z0-9]+_(?:lane|wave)\b[^\s",;)]*|\brun[0-9]{2,}\b'
                             r'|\br[0-9]{3}w_[a-z]\w*|\bc2[0-9]{2}_[a-z]\w*|\bBRIEF[0-9]+\b|\bAC1[0-9]{2}\b|\bbatchAC[0-9]+')
+# config/link_graph/entries.003.jsonl: a numbered part of one generated table; rows move from part to part when the table grows or shrinks.
+TABLE_PART_RE = re.compile(r'\.\d{3}(?=\.jsonl$)')
 TOKEN_EXEMPT = ('tools/prepublish_scan.py', 'tools/tests/test_prepublish_scan.py', 'tools/preflight.py',
                 'tools/tests/test_preflight.py', 'tools/lint/ledger_public.py', 'tools/lint/test_ledger_public.py')
 DEBT_REFUSAL_RE = re.compile(r'^(?P<file>[^:\s]+)(?:::(?P<scope>\S+))?: (?P<cls>\w+) (?P<after>\d+) > baseline (?P<before>\d+)$')
@@ -230,11 +232,12 @@ def stale_build_inputs(build_mk, root):
 
 
 def added_tokens(diff_text, exempt=TOKEN_EXEMPT):
-    """Lane-local tokens on added lines of a unified diff, net of the same tokens on removed lines: [(file, token)]."""
+    """Lane-local tokens on added lines of a unified diff, net of the same tokens on removed lines: [(file, token)].
+    The numbered parts of one table count as one file, named without the number."""
     added, removed, current = {}, {}, None
     for line in diff_text.splitlines():
         if line.startswith('diff --git '):
-            current = line.split(' b/', 1)[1] if ' b/' in line else None
+            current = TABLE_PART_RE.sub('', line.split(' b/', 1)[1]) if ' b/' in line else None
             continue
         if current is None or current in exempt or line.startswith(('+++', '---')):
             continue
@@ -553,6 +556,10 @@ class Preflight:
             argv += ['--covered', str(Path(path).resolve())]
         return self.checked('decl-coverage', argv)
 
+    def step_header_declarations(self):
+        """Two headers that declare one routine differently: no compile reports it when no unit includes both."""
+        return self.checked('header-declarations', ['tools/lint/decl_agreement.py', '--headers', '--root', str(self.root)])
+
     def step_evidence_values(self):
         return self.checked('evidence-values', ['tools/lint/evidence_values.py', self.base, '--root', str(self.root)])
 
@@ -705,7 +712,12 @@ class Preflight:
         # (several tool tests put their own directory first on sys.path, so one process would mix their imports).
         failed, log = [], []
         for group in [list(LANDING_TESTS)] + [[m] for m in own]:
-            code, out, err = run([self.py, '-m', 'unittest', *group], self.root, env=env)
+            # A changed module is found by its file, not imported by its dotted name: a package directory beside a
+            # module of the same name (tools/census/, tools/census.py) has no dotted name, and a module that skips
+            # itself as a whole ends an import with an error where discovery reports a skip.
+            path = Path(*group[0].split('.')).with_suffix('.py')
+            how = group if len(group) > 1 else ['discover', '-s', str(path.parent), '-p', path.name]
+            code, out, err = run([self.py, '-m', 'unittest', *how], self.root, env=env)
             log.append('=== %s\n%s%s' % (' '.join(group), out, err))
             if code:
                 failed.append('%s: %s' % (group[0] if len(group) == 1 else 'landing modules', last_line(err)[:80]))
@@ -750,7 +762,7 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
-             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
+             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))
 

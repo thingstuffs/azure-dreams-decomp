@@ -62,7 +62,7 @@ typedef struct FollowBrightenEffect {
 typedef struct BrighteningFollowerEffectBody {
     ActorRecord *target;
     u8 pad_04[0x6];
-    u16 state;
+    s16 state;
     u8 pad_0C[0x10];
     u16 particle_count;
 } BrighteningFollowerEffectBody;
@@ -81,8 +81,8 @@ typedef struct RisingFadingEmitterBody {
     u8 pad_0C[0x8];
     s16 height_limit;
     u8 pad_16[0x6];
-    u16 frame_count;
-    u16 initial_delay;
+    s16 frame_count;
+    s16 initial_delay;
     u8 pad_20[0x4];
     s16 effect_value;
 } RisingFadingEmitterBody;

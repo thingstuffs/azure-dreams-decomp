@@ -50,12 +50,9 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     effect_flags = &g_game_work;
     switch (phase) {
     case 0:
-        /* BYTES: primary_actor_record is typed ActorRecord *; player tail lives past 0xBC. */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = player_trail_sprite_commands;
         create_linked_effect_controller(NODE_HEADER(state_data->spell.caster), state_data->spell.context);
-        result = (u16)state_data->spell.phase;
-        result++;
-        state_data->spell.phase = result;
+        state_data->spell.phase++;
     /* fallthrough */
     case 1:
         if ((*state_data->spell.context & 0x80) == 0) {
@@ -154,17 +151,15 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     s32 start_z;
     SpriteFrameState *sprite;
     s32 iteration;
-    ObjectPosition *target_node;
     ObjectPosition *position;
     ObjectNodeHeader *created;
     SpritePartCommand *table_end;
     SpritePartCommand *trail_commands;
     s32 arc_height;
     s32 flags_value;
-    u16 tail_z;
     child_effects_alive_count[0]++;
 
-    switch (self->state.s) {
+    switch (self->state) {
     case 0:
         sprite = self->owner_node->sprite;
         if ((sprite->flags & SPRITE_OFFSCREEN) ||
@@ -183,16 +178,14 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
         }
 
         if (*self->context & 0x80) {
-            self->arc_steps_left.s = 8;
-            tail_z = self->state.u;
-            target_node = 9;
-            self->delay_ticks = target_node;
-            self->state.p = tail_z + 1;
+            self->arc_steps_left = 8;
+            self->delay_ticks = 9;
+            self->state++;
         }
         return;
     case 1:
         if ((s16)--self->delay_ticks <= 0) {
-            self->state.p++;
+            self->state++;
         }
         return;
 finish:
@@ -203,7 +196,7 @@ finish:
                       coords->z.w.i);
         NODE_HEADER(self)->flags |= NODE_REMOVE;
         flags_value = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        self->state.p++;
+        self->state++;
         object_flag_block.flags = flags_value;
         return;
 
@@ -214,10 +207,10 @@ finish:
 loop_top:
         start_x = coords->x.w.i;
         start_y = coords->y.w.i;
-        target_node = self->anchor->position;
+        position = self->anchor->position;
         start_z = coords->z.w.i;
-        target[0] = target_node->x.v;
-        target[1] = target_node->y.v;
+        target[0] = position->x.v;
+        target[1] = position->y.v;
         target[2] = (self->ground_height - 0x50) << 16;
 
         if (resolve_record_orientation_or_fallback(
@@ -229,12 +222,12 @@ loop_top:
         }
 
         coords->x.v +=
-            (target[0] - coords->x.v) / self->arc_steps_left.u;
+            (target[0] - coords->x.v) / self->arc_steps_left;
         coords->y.v +=
-            (target[1] - coords->y.v) / self->arc_steps_left.u;
-        arc_height = rsin(self->arc_steps_left.u * 170);
+            (target[1] - coords->y.v) / self->arc_steps_left;
+        arc_height = rsin(self->arc_steps_left * 170);
         coords->z.v +=
-            (target[2] - coords->z.v) / self->arc_steps_left.u -
+            (target[2] - coords->z.v) / self->arc_steps_left -
             (arc_height << 7);
 
         created = create_jittering_effect(self->last_node, start_x, start_y, start_z,
@@ -245,7 +238,7 @@ loop_top:
             self->last_position = created->position;
         }
 
-        if ((s16)--self->arc_steps_left.p <= 0) {
+        if (--self->arc_steps_left <= 0) {
             goto finish;
         }
 

@@ -25,7 +25,7 @@ void advance_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosition *
         ((rsin((0x800 / body->duration) * body->elapsed) >> 4) * 0xC000);
     sprite->angle_z += 0x300;
     body->elapsed++;
-    if (body->duration < (s16)body->elapsed) {
+    if (body->duration < body->elapsed) {
         NODE_MARK_REMOVE(body);
     }
 }

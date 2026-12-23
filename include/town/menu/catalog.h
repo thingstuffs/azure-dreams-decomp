@@ -24,9 +24,9 @@ typedef struct CatalogViewLinks {
 
 typedef struct CatalogDisplay {
     struct ObjectNodeHeader *owner;
-    u16 transition_frame;
+    s16 transition_frame;
     s16 transition_duration;
-    u16 scroll_blink_timer;
+    s16 scroll_blink_timer;
     u8 phase; /* catalog dispatch phase, stored through both byte views */
     u8 texture_load_phase;
     u8 scroll_indicator_visible;

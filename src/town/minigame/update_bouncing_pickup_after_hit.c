@@ -7,7 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/town_state.h"
 #include "sdk/libc.h"
 #include "slus.h"
@@ -25,7 +24,6 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
     s32 sprite_data;
     s32 reward_amount;
     s32 reward_units;
-    u32 collision_addr;
     s32 sprite_flags;
 
     reward_values = bouncing_pickup_after_hit_reward_units;
@@ -77,7 +75,6 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += 0x30000;
         pickup->timer--;
-        collision_addr = 0x80020000;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
             if (pickup->timer < 0) {
@@ -93,8 +90,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
                 motion->velocity_z.v = -motion->velocity_z.v >> 1;
             }
         }
-        collision_addr = (u32)&minigame_pickup_bounds;
-        if (offset_boxes_overlap((void *)collision_addr, motion, &view_reference_bounds, &view_reference_entity) == 0) {
+        if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) == 0) {
             return;
         }
         SD_Call(0x516);

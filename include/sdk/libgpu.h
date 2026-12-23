@@ -39,7 +39,7 @@ void * PutDrawEnv(void *);
 s32 ResetGraph(s32);
 void * SetDefDispEnv(void *, s32, s32, s32, s32);
 void * SetDefDrawEnv(void *, s32, s32, s32, s32);
-s32 SetDispMask(s32);
+void SetDispMask(s32);
 void SetDrawMove(struct DR_MOVE *, struct RECT *, s32, s32);
 void SetDrawMode(struct DR_MODE *, s32, s32, s32, struct RECT *);
 s32 SetGraphDebug(s32);

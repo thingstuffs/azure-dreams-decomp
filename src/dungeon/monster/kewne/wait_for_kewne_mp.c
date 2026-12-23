@@ -60,7 +60,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
 

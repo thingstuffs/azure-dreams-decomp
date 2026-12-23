@@ -33,14 +33,14 @@ void move_item_to_shop_target_and_store(TownObjectRecord *object, struct MovingC
     apply_bound_adjustments(collider, motion);
     resolve_collider_overlaps(collider, motion);
     object->timer--;
-    if ((s16)object->timer <= 0) {
-        itm_mon_koyaw_set(shop_target_entry_index, &object->item.subtype, &town_slot_snapshot, 0);
+    if (object->timer <= 0) {
+        itm_mon_koyaw_set(shop_target_entry_index, &object->item, &town_slot_snapshot, 0);
         unlink_scene_list_node(object);
         unlink_node_if_registered(object);
         flags = &NODE_HEADER(object)->flags;
         ticks_or_flags = *flags;
         global_flags = &object_flag_block.flags;
-        *flags = (u16) (ticks_or_flags | 0x8000);
+        *flags = ticks_or_flags | 0x8000;
         *global_flags = *global_flags | 0x8000;
         dispatch_paired_table_values();
     }

@@ -25,16 +25,16 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
         appearance = effect->sprite;
         effect->update_callback = update_person_effect_fade;
         register_node(effect, project_sprite_chain);
-        motion->x.w.i = (u16)source->x - dir_step_x[direction] * 0x10;
-        motion->y.w.i = (u16)source->z - dir_step_y[direction] * 0x10;
+        motion->x.w.i = source->x - dir_step_x[direction] * 0x10;
+        motion->y.w.i = source->z - dir_step_y[direction] * 0x10;
         motion->z.w.i = source->y;
         motion->velocity_x.v = -(source->velocity_x * ((rand() & 1) + 2)) / 16;
         motion->velocity_y.v = -(source->velocity_y * ((rand() & 1) + 2)) / 16;
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(appearance, &radial_sprite_entries, 0);
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0xFF;
-        appearance->scale_x = appearance->scale_y = 0x1000;
-        appearance->tpage_abr = 0x60;
+        appearance->scale_x = appearance->scale_y = ONE;
+        appearance->tpage_abr = BLEND_ADD_QUARTER;
         appearance->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_params->ticks_left = scale_random_by_limit(7) + scale_random_by_limit(7);
     }
@@ -63,13 +63,13 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
             ReverseMotionSource *record_ptr;
 
             record.x = (origin->x.w.i +
-                        scale_random_by_limit((u16)spread->x)) -
+                        scale_random_by_limit(spread->x)) -
                        (spread->x / 2);
             record.z = (origin->y.w.i +
-                        scale_random_by_limit((u16)spread->y)) -
+                        scale_random_by_limit(spread->y)) -
                        (spread->y / 2);
             y = ((u16)origin->z.w.i -
-                 scale_random_by_limit((u16)spread->z)) -
+                 scale_random_by_limit(spread->z)) -
                 (spread->z / 2);
             record.y = y;
             record.velocity_x = rcos(angle) << 5;
@@ -77,7 +77,7 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
             record_ptr = &record;
             first_trig_value <<= 5;
             record.velocity_y = first_trig_value;
-            object = create_randomized_offset_effect(record_ptr, (u32)(s16)angle);
+            object = create_randomized_offset_effect(record_ptr, (s16)angle);
             if (object != 0) {
                 angle_component = rsin(angle) << 5;
                 if (angle_component < 0) {

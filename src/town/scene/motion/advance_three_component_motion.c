@@ -8,9 +8,9 @@
 void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosition *motion) {
     u16 ticks_left;
 
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     ticks_left = --effect->ticks;
     if ((ticks_left << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(effect)->flags;

@@ -8,7 +8,7 @@
 /* Advance effect motion, copy its color, and flag expiration when its lifetime ends. */
 void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPosition *motion)
 {
-    u16 life_left;
+    s16 life_left;
 
     motion->x.v = motion->x.v + motion->velocity_x.v;
     motion->y.v = motion->y.v + motion->velocity_y.v;
@@ -18,7 +18,7 @@ void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPositio
     effect->current_color.c.b = effect->launch_color.c.b;
     life_left = --effect->ticks_remaining;
     effect->display_color = effect->current_color.word;
-    if ((s16)life_left <= 0) {
+    if (life_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

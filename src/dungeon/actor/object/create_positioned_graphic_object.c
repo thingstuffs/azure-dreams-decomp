@@ -27,8 +27,8 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, s
         position->z.w.i = z;
         graphics = object->sprite;
         graphics->source =  ((graphic_index * 0xC) + &linked_graphic_sprite_entries);
-        graphics->scale_x = graphics->scale_y = 0x1000;
-        graphics->tpage_abr = 0x20;
+        graphics->scale_x = graphics->scale_y = ONE;
+        graphics->tpage_abr = BLEND_ADD;
         graphics->flags = graphics->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         state = NODE_BODY(object);
         state->target = state_value;

@@ -7,7 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
@@ -24,9 +23,9 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Displays a directional message, animates a rising attack, applies damage, spends MP, and restores actor
- * state. */
-void advance_killer_jump_attack(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data)
+/* Killer shows a message, leaps and strikes the actor ahead, then spends 0x1000 MP and gets its old luck and anger
+ * back. The begin routine raised the luck to 0xFF. */
+void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data)
 {
     void *saved;
     s32 value;
@@ -35,7 +34,7 @@ void advance_killer_jump_attack(ActorRecord *body, ObjectPosition *motion_data, 
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
         saved = get_unused_text_buffer();
-        if ((((u16)entity_data->facing) >> 9) & 1) {
+        if ((entity_data->facing >> 9) & 1) {
             clear_byte_and_advance(expand_text_control_codes(
                 dungeon_killer_psyched_up_tail_message, append_entity_display_text(entity_data, saved)));
         } else {
@@ -51,11 +50,11 @@ void advance_killer_jump_attack(ActorRecord *body, ObjectPosition *motion_data, 
             resolve_attack_damage_and_effects(entity_data, sprite, entity_data->facing, 1);
             break;
         }
-        sprite->frameTable = killer_jump_attack_leap_direction_frames;
+        sprite->frameTable = killer_get_serious_leap_direction_frames;
         index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_jump_attack_leap_direction_frames[index & 7], 0);
+        select_sprite_entry(sprite, killer_get_serious_leap_direction_frames[index & 7], 0);
         body->height_offset.value = 0;
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         motion_data->velocity_z.v = -0x100000;
         body->action_phase++;
         break;
@@ -66,31 +65,31 @@ void advance_killer_jump_attack(ActorRecord *body, ObjectPosition *motion_data, 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
-        sprite->frameTable = killer_jump_attack_strike_direction_frames;
+        sprite->frameTable = killer_get_serious_strike_direction_frames;
         index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_jump_attack_strike_direction_frames[index & 7], 0);
+        select_sprite_entry(sprite, killer_get_serious_strike_direction_frames[index & 7], 0);
         body->action_timer = 8;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
         break;
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer--;
-        if (((s16)body->action_timer == 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity_data, sprite, entity_data->facing, 1);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
-        sprite->frameTable = killer_jump_attack_recover_direction_frames;
+        sprite->frameTable = killer_get_serious_recover_direction_frames;
         index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_jump_attack_recover_direction_frames[index & 7], 0);
+        select_sprite_entry(sprite, killer_get_serious_recover_direction_frames[index & 7], 0);
 
         body->action_phase++;
         break;
     case ACTOR_STAGED_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion_data->velocity_x.v = motion_data->velocity_y.v = 0;
-            spend_actor_mp(entity_data, 0x1000);
+            spend_actor_mp(entity_data, MP_POINTS(16));
             body->action_callback.handler = killer_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(entity_data);

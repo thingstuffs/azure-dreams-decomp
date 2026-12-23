@@ -16,6 +16,7 @@
 #include "dungeon/system.h"
 #include "dungeon/player/item.h"
 #include "dungeon/item/message.h"
+#include "dungeon/level/tile.h"
 
 /* Processes an actor's item and updates its object entry, effects, and item count. */
 s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action) {

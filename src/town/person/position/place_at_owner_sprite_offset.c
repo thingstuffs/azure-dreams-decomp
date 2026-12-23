@@ -26,5 +26,5 @@ void place_at_owner_sprite_offset(GraySpriteUserBody *sprite_user, ObjectPositio
     source_part = offsets->source;
     z_product = source_part->offset_y * offsets->scale_y;
     out_pos->z.v = base_pos->z.v + ((z_product / 4096) * owner_sprite_offset_z_scale);
-    sprite->angle_z = (u16) (sprite->angle_z - 0x20);
+    sprite->angle_z -= 0x20;
 }

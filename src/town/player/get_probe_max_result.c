@@ -10,10 +10,10 @@
 s16 get_probe_max_result(ObjectPosition *position)
 {
     s32 sample[6];
-    s32 original_result;
+    s16 original_result;
     s32 **map_slot;
     ObjectPosition *source;
-    s32 shifted_result;
+    s16 shifted_result;
     s32 offset;
 
     map_slot = &town_probe_adjustment_samples;
@@ -24,13 +24,13 @@ s16 get_probe_max_result(ObjectPosition *position)
     original_result = max_adjusted_x_query_at_least_zero(sample, *map_slot, 6);
     offset = town_primary_probe_offset;
     if (abs(offset) <= 0x140000) {
-        return (s16)original_result;
+        return original_result;
     }
 
     sample[0] = source->x.v - (offset / 2);
     shifted_result = max_adjusted_x_query_at_least_zero(sample, *map_slot, 6);
-    if ((s16)original_result < (s16)shifted_result) {
-        return (s16)shifted_result;
+    if (original_result < shifted_result) {
+        return shifted_result;
     }
-    return (s16)original_result;
+    return original_result;
 }

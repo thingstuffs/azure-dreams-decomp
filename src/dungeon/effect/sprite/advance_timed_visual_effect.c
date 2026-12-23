@@ -5,6 +5,7 @@
 #include "dungeon/effect/sprite/advance_timed_visual_effect.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/screen.h"
 
 
 /* Keeps both sprite scales at normal size and removes the effect when its countdown ends. */
@@ -13,8 +14,8 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition
     s32 remaining_ticks;
 
     body->timer -= 1;
-    sprite->scale_x = 0x1000;
-    sprite->scale_y = 0x1000;
+    sprite->scale_x = ONE;
+    sprite->scale_y = ONE;
     remaining_ticks = body->timer;
     particle_update_flag = 1;
     if (remaining_ticks <= 0) {
@@ -25,7 +26,7 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition
 /* Marks the effect for removal and signals that particle state needs updating. */
 
 void finish_timed_visual_effect(MirroredSpriteBody *body) {
-    u16 *flags = (u16 *)body - 1;
+    u16 *flags = &NODE_HEADER(body)->flags;
 
     particle_update_flag = 1;
     /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
@@ -42,7 +43,7 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *body, ObjectPosition
 
     object = body->target;
     particle_update_flag = 1;
-    if ((u32)(object->species - 0x33) < 4U) {
+    if (object->species >= 0x33 && object->species <= 0x36) {
         NODE_MARK_REMOVE(body);
         return;
     }
@@ -93,7 +94,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     u32 *buffer_base; /* StoreImage and LoadImage use words, the mask loop edits halfword pixels. */
     u16 *pixel;
 
-    moving_rect = D_80024028;
+    moving_rect = tiled_fade_sprite_clip_rect;
     tile_rect = tiled_fade_initial_tile_rect;
     particle_update_flag = 1;
     if (effect->bob_phase == 0) {
@@ -195,7 +196,7 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
         node->update_callback = &finish_timed_visual_effect;
         register_node(node, project_sprite_chain);
         sprite = node->sprite;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->depth_bias = 0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = node->position;
@@ -203,7 +204,7 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
         sprite = node->sprite;
-        sprite->scale_x = sprite->scale_y = 0x800;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.r = source_sprite->color.c.r;
         sprite->color.c.g = source_sprite->color.c.g;
         sprite->color.c.b = source_sprite->color.c.b;

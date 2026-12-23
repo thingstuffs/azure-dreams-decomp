@@ -13,11 +13,11 @@ void tick_region_flag_expiry(RegionFlagExpiryBody *body)
     s32 entry_index;
     if (dungeon_status_flags_alias & 0x10) {
         body->ticks_remaining--;
-        if ((s16)body->ticks_remaining <= 0) {
+        if (body->ticks_remaining <= 0) {
             if (body->item_id == ITEM_HOLY_BELL) {
                 display_formatted_context_message(holy_bell_expiry_message);
                 entry_index = body->room_index;
-                dungeon_rooms[entry_index].flags &= ROOM_HOLY_BEAM_CLEAR_MASK;
+                dungeon_rooms[entry_index].flags &= ~ROOM_HOLY_BEAM;
             }
             NODE_MARK_REMOVE(body);
         }

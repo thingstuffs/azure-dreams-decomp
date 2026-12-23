@@ -8,7 +8,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 
 
 
@@ -21,7 +20,6 @@
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #include "shared/dir_step.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
@@ -52,13 +50,10 @@
 
 
 
-extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
+extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 extern s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-extern s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 extern s32 generate_random_value(void);
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 troll_form_13_reset_direction_frames[];

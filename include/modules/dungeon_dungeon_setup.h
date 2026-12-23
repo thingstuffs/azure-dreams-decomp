@@ -34,36 +34,9 @@ struct ObjectPosition;
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "sdk/rand.h"
-typedef struct {
-    u8 pad_00[0x19];
-    s8 red;
-    s8 green;
-    s8 blue;
-} dungeon_setup_80283000_ColorState;
-typedef struct
-{
-    u8 pad0000[0x244];
-    DungeonItemEntry src;
-    u8 pad0248[0x50];
-    void *arg;
-    u8 pad029C[0x1F48];
-    DungeonItemEntry dest;
-}
-dungeon_setup_80284068_Cursor;
-/* UNION: init_koh_properties_and_entry_tables steps a cursor back by bytes and copies records through it;
- * pointer casts do not match. */
-typedef union
-{
-    u8 *raw;
-    dungeon_setup_80284068_Cursor *entry;
-}
-dungeon_setup_80284068_CursorPtr;
 extern FloorMonsterSpawn monster_spawn_records[];
-extern dungeon_setup_80283000_ColorState lower_draw_context;
-extern u8 D_80080AA0[16];
+extern u8 dungeon_music_restart_pending[16];
 #include "dungeon/level/generation_cell.h"
-extern void set_continuation_value(void *);
-void file_load_com(void *);
 void *bzero(void *, s32);
 extern s32 deepest_floor_alias;
 extern M2C_UNK dungeon_setup_file_entry_0;
@@ -72,7 +45,6 @@ extern M2C_UNK dungeon_setup_file_entry_2;
 extern M2C_UNK dungeon_setup_file_entry_3;
 extern M2C_UNK dungeon_setup_file_entry_5;
 extern M2C_UNK dungeon_setup_file_entry_4;
-extern s8 D_800DCF58;
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
@@ -89,21 +61,18 @@ extern s32 D_800E3D1C;
 #include "dungeon/player/familiar_record.h"
 #include "engine/node/registration.h"
 #include "slus/utility_hooks.h"
-s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "engine/texture.h"
 extern s32 get_entity_effect_value(void *, s32);
 #include "shared/sprite_source.h"
 #include "dungeon/effect/tracked_sprite.h"
 extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototyped: retail call passes more arguments than the callee reads */
-extern void process_global_buffer_and_submit(void);
-extern void *create_pulsing_effect_object(void);
-extern s8 D_80082A3B;
-void D_80089AA0(ActorRecord *, ObjectPosition *, void *);
+struct PlayerRecord;
+struct SpriteFrameState;
+void update_player_and_actor_turns(struct PlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/player/attack_frame_data.h"
 #include "dungeon/player/input.h"
 extern u8 monster_resource_cache_slots[];
-extern void D_800C7B38();
 struct GameView;
 static __inline__ void set_light_vectors(struct GameView *view_state, s16 x, s16 y);
 void init_dungeon_view(void);
@@ -119,4 +88,5 @@ void clear_shared_state_values(void);
 void init_koh_properties_and_entry_tables(void);
 void clear_dungeon_progress_state(void);
 void initialize_random_effect_position(struct ObjectPosition *target_position, s16 base_offset);
+#include "dungeon/effect.h"
 #endif

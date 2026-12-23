@@ -26,13 +26,10 @@
 
 
 
-extern s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
+extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);
-extern void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
-extern s32 begin_ready_actor_directional_action(ActorRecord *, ObjectPosition *, SpriteFrameState *, u8 *);
 #include "dungeon/actor/motion.h"
 
 #include "dungeon/monster/troll_frames.h"

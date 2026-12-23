@@ -10,9 +10,10 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Copy the indexed record into storage, clear its owner slot, and trigger an effect. */
-void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_position, void *unused_arg2, ActorRecord *owner) {
+void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_arg2, ActorRecord *owner) {
     s32 cleared_flags;
     u8 flags_index;
     DungeonItemEntry *slot_entry;
@@ -25,9 +26,9 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     s16 saved_index;
     void **record_table;
     void **record_slot;
-    D_800E3E48_Entry *stored_record;
+    FamiliarRecord *stored_record;
     ActorRecord *source_record;
-    D_800E3E48_Entry *record_storage;
+    FamiliarRecord *record_storage;
     ActorRecord *owner_record;
     SpriteFrameState *position;
     void *unused_ptr3;
@@ -36,7 +37,7 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     flags_index = slot_entry->flags;
     cleared_flags = flags_index & 0xDF;
     flags_index &= 0x1F;
-    index_byte = (u8)flags_index;
+    index_byte = flags_index;
     saved_index = index_byte;
     record_index = saved_index;
     source_table = familiar_record_slots;
@@ -48,7 +49,7 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     }
     record_storage = &familiar_record_storage[record_index];
     *record_slot = record_storage;
-    *record_storage = *(D_800E3E48_Entry *)source_record;
+    *record_storage = *(FamiliarRecord *)source_record;
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
     stored_record->flags14 &= ~0x4000;
@@ -58,9 +59,9 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     position = NODE_HEADER(owner_record)->sprite;
     effect_x = position->tile_x;
     effect_y = position->tile_y;
-    effect_mask = 0x3000;
+    effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (owner_record->flags1C & ACTOR_PLAYER_SIDE) {
-        effect_mask = 0x300;
+        effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     /*
      * BUG: a lifted familiar shares Koh's tile. Recalling it clears that tile's occupancy too; skip this clear

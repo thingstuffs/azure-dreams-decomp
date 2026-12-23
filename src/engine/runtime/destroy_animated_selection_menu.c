@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/menu.h"
+#include "dungeon/menu_cache.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "engine/runtime.h"
@@ -20,7 +20,7 @@ void destroy_animated_selection_menu(ObjectNodeHeader *entity)
         entry = NODE_BODY(entity);
         for (; handle_index < 3; handle_index++) {
             if (entry[1] != 0) {
-                func_8001832C(entry[1]);
+                release_menu_entry_object(entry[1]);
             }
             entry++;
         }

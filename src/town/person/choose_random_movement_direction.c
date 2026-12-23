@@ -8,7 +8,7 @@
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 attempt;
     s32 direction;
-    s32 *entries;
+    void **entries;
 
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;
@@ -43,7 +43,7 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
         }
     }
 
-    entries = entity->animation_tables.as_pps32[1];
+    entries = entity->animation_tables.lists[1];
     initialize_object_entries(entity, sprite, entries);
-    entity->state_callback = D_800C355C;
+    entity->state_callback = advance_bounded_motion;
 }

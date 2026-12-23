@@ -12,13 +12,12 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/level.h"
 
-extern s32 get_tile_chebyshev_distance(void *, void *);
+extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/kid_frames.h"
@@ -63,7 +62,7 @@ void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion
             body->action_phase++;
             return;
         } else {
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->hp_delta != 0) {
@@ -72,7 +71,7 @@ void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion
                 }
             }
             if (actor->mp == 0) {
-                if (g_dungeon_status.flags & 0x2008) {
+                if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, motion, sprite, actor);
@@ -114,7 +113,7 @@ void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion
                 s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
-                    ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(actor, STATUS_SLEEP);
                     }
@@ -143,7 +142,7 @@ void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion
 
     case ACTOR_REST_END:
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_state_flags |= 0x4000;
             motion->velocity_z.v = -0x140000;
         }

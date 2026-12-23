@@ -20,10 +20,10 @@ s32 dispatch_by_leading_id_flags(void) {
         flag_bits = devkit_state_block_pointer->flag_bits;
         flag_cursor = flag_ids;
         do {
-        flag_id = (s32)*flag_cursor;
+        flag_id = *flag_cursor;
         flag_group = flag_id / 32;
         flag_cursor++;
-        if (((s32)flag_bits[flag_group] >> (flag_id % 32)) & 1) {
+        if ((flag_bits[flag_group] >> (flag_id % 32)) & 1) {
             set_count++;
         } else {
             break;

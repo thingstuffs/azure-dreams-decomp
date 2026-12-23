@@ -5,7 +5,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 #include "town/scene/value_total_data.h"
-extern u8 D_805300C4[0x100];
+extern u8 betting_panel_trigger_bounds[24];
 
 /* Slides panel choices and records a hit choice when the shared value is at least 1000. */
 void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *position, LitMeshSprite *output_data) {
@@ -21,7 +21,7 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
     }
 
     if (scene_value_total >= 1000U) {
-        if (func_80252550(D_805300C4, position) != 0) {
+        if (test_three_axis_box_overlap_80252550(betting_panel_trigger_bounds, position) != 0) {
             called = 1;
         } else {
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 3];
@@ -36,7 +36,7 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
         position->z.v = value;
         if (value <= 0) {
             position->z.v = 0;
-            output_data->color.word = 0x808080;
+            output_data->color.word = COLOR_NEUTRAL;
             control_data->state = 1;
         }
         return;
@@ -49,7 +49,7 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
         if (called_v0 != 0 && control_data->game->selection == 3) {
             game->flags |= 1;
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
-            game->selection = ((u16)control_data->index);
+            game->selection = control_data->index;
         }
         if (game->selection != 3) {
             if (control_data->game->selection ==

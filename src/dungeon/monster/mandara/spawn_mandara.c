@@ -19,6 +19,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 
 
@@ -36,9 +37,7 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
     s32 left;
     s32 right;
     s32 index;
-    s32 count;
     u16 actor_value;
-    s32 double_index;
     RECT rect;
     SpritePartCommand *entry;
     ObjectPosition *pin_part_a;
@@ -48,10 +47,10 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
     call_id = 0x112;
     list_head = &scene_object_list_anchor.next;
     obj = allocate_list_node(call_id, list_head);
-    saved_spawn_flags = (s16)spawn_flags;
+    saved_spawn_flags = spawn_flags;
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_80158B40;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_MANDARA;
         register_node(obj, project_sprite_chain);
 
@@ -72,7 +71,7 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(spawn_flags = (s16)(spawn_flags & ~3)) == 0) {
+            if ((spawn_flags = (s16)(spawn_flags & ~3)) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
@@ -93,21 +92,17 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
         pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;
-        do {
-            double_index = index << 1;
-            if (entry->flags & 0x20) {
-                entry++;
-                index += 1;
-            } else {
+        while (1) {
+            if (!(entry[index].flags & 0x20)) {
+                rect.y = ((SpritePartCommand *)part_b->source)[index].clut >> 6;
                 break;
             }
-        } while (1);
-        count = ((SpritePartCommand *)((u8 *)part_b->source + ((double_index + index) * 4)))->clut >> 6;
+            index++;
+        }
         rect.x = 0;
-        rect.y = count;
         rect.w = 0x100;
         rect.h = 1;
-        MoveImage(&rect, 0, count - 1);
+        MoveImage(&rect, 0, rect.y - 1);
 
         rect.w = 0x10;
         rect.x = 0x30;

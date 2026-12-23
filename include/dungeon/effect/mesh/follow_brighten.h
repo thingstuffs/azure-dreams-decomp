@@ -8,7 +8,6 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -31,12 +30,6 @@ typedef struct RadialHeightSpriteBody {
     u16 origin_x, origin_y, origin_z;
 } RadialHeightSpriteBody;
 
-struct S_818B11B4_0;
-struct S_818B11B4_2;
-struct S_818B1334_1;
-struct S_818B1334_3;
-struct S_818B1484_1;
-struct S_818B1484_3;
 typedef struct FollowTargetWork {
     ObjectPosition target;
     SVECTOR distance;
@@ -52,7 +45,7 @@ typedef struct RadialTargetSpellBody {
     s16 duration;
     s16 child_updates;
     s16 timer2;
-    s16 angleStep;
+    u16 angleStep;
     s16 ring_heights[8];
     s16 pad2A;
     ObjectNodeHeader *effects[10];
@@ -69,12 +62,12 @@ extern unsigned char resident_globals_page[];
 #include "shared/scratchpad.h"
 extern u8 shaded_line_color_scale_table[];
 void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *source);
-void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *unused_sprite);
+void write_fixed_palette_pixels(void);
 void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *origin);
 void advance_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 motion, s16 frame);
-s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
+s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 point_scale, s16 plane_z, s32 *points, u8 intensity, s16 color_phase);
 s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

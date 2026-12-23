@@ -16,6 +16,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_effect_views.h"
+#include "shared/animation_views.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/scene.h"
 #include "sdk/libgte.h"
@@ -23,58 +24,8 @@
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rotating_entries.h"
 #include "dungeon/effect/sprite/shared_entries.h"
+#include "dungeon/level/movement_limits.h"
 #include "shared/slus_callbacks.h"
-
-
-
-
-typedef struct S_func_81856800_6 {
-    void * unk_00;
-    union {
-        u16 u16_04;
-        u8 u8_04;
-        struct {
-            u8 pad_04[0x1];
-            u8 unk_05;
-        } u8_05;
-    } unk_04;
-    u16 unk_06;
-    union {
-        void * ptr_08;
-        u16 u16_08;
-    } unk_08;
-    s32 unk_0C;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x14];
-    s32 unk_34;
-    s16 unk_38;
-    s16 unk_3A;
-    s16 unk_3C;
-    s16 unk_3E;
-    u16 unk_40;
-    s16 unk_42;
-    u8 pad_44[0x2];
-    u16 unk_46;
-    u16 unk_48;
-    u16 unk_4A;
-} S_func_81856800_6;
-
-typedef struct S_func_81856800_8 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_func_81856800_8;
-
-typedef struct S_func_81856800_11 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-} S_func_81856800_11;
 
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
@@ -88,10 +39,10 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     SpriteFrameState *owner;
     ObjectNodeHeader *object_base;
     ObjectNodeHeader *effect;
-    S_func_81856800_6 *part;
+    SpriteFrameState *sprite;
+    JitteringFivePointEffect *body;
     EffectRecord *particle_data;
     SpriteFrameState *model;
-    S_func_81856800_11 *src_point;
     SVECTOR coord_offset;
     s32 state;
     s32 index;
@@ -99,17 +50,11 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     s32 height_limit;
     s32 timer;
     s32 next_timer;
-    s32 t2_reserve;
-    s32 t4_reserve;
-    s32 t6_reserve;
-    s32 t8_reserve;
     s32 velocity;
     s32 x_position;
     s32 quotient;
     s32 velocity_2;
     s16 y_position;
-    s32 point_offset;
-    S_func_81856800_11 *dst_point;
     object = action->spell.caster;
     state = action->spell.phase;
     owner = NODE_HEADER(object)->sprite;
@@ -120,56 +65,57 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         u16 flags;
 
         for (index = 7; index >= 0; index--) {
-            effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
-            if (effect != 0) {
-                void *effect_type;
-                S_func_81856800_8 *texture_data;
+            ObjectNodeHeader *particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
 
-                particle_data = NODE_BODY(effect);
-                part = (S_func_81856800_6 *)effect->sprite;
+            if (particle != 0) {
+                void *effect_type;
+                AnimationFrameEntry *frame;
+                void *source;
+
+                particle_data = NODE_BODY(particle);
+                sprite = particle->sprite;
                 effect_type = advance_motion_and_fade_sprite;
 
-                effect->update_callback = effect_type;
-                effect->position->x.v =
+                particle->update_callback = effect_type;
+                particle->position->x.v =
                     motion_arg->x.v +
                     (((rand() & 0x1FF) - 255) << 13);
-                effect->position->y.v =
+                particle->position->y.v =
                     motion_arg->y.v +
                     (((rand() & 0x1FF) - 255) << 13);
-                effect->position->z.v =
+                particle->position->z.v =
                     motion_arg->z.v -
                     (((rand() & 0x1FF) - 255) << 14) +
-                    (s32)0xFFE00000;
-                flags = part->unk_14;
-                part->unk_1E = 2048;
-                part->unk_1C = 2048;
-                flags |= 0xC;
-                part->unk_14 = flags;
+                    0xFFE00000;
+                flags = sprite->flags;
+                sprite->scale_y = ONE / 2;
+                sprite->scale_x = ONE / 2;
+                flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                sprite->flags = flags;
                 if (index & 1) {
                     void *texture;
 
-                    part->unk_10 = 32;
+                    sprite->tpage_abr = BLEND_ADD;
                     texture = shared_sprite_entries;
-                    part->unk_0C = 0x00404040;
-                    part->unk_00 = texture;
+                    sprite->color.word = 0x00404040;
+                    sprite->frame_entry = texture;
                     particle_data->fade_step = 16;
                 } else {
                     void *texture;
 
-
-                    part->unk_10 = 96;
+                    sprite->tpage_abr = BLEND_ADD_QUARTER;
 
                     texture = rotating_particle_sprite_entries;
-                    part->unk_00 = texture;
-                    part->unk_0C = 0x00282828;
+                    sprite->frame_entry = texture;
+                    sprite->color.word = 0x00282828;
                     particle_data->fade_step = 8;
                 }
 
-                texture_data = part->unk_00;
-                texture_data = texture_data->unk_04;
-                part->unk_04.u8_04 = 0;
-                part->unk_04.u8_05.unk_05 = 0;
-                part->unk_08.ptr_08 = texture_data;
+                frame = sprite->frame_entry;
+                source = frame->source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->source = source;
                 particle_data->owner = action;
                 frame_index = rand() & 3;
                 particle_data->timer = frame_index;
@@ -180,17 +126,16 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     }
     switch (state) {
     case 0:
-        if ((action->spell.context[0] & 0x80) == 0) {
+        if ((action->spell.context[0] & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         if (object->target == 0) {
             object->target_tile_x = owner->tile_x;
             object->target_tile_y = owner->tile_y;
         } else {
-
-            part = (S_func_81856800_6 *)NODE_HEADER(object->target)->sprite;
-            object->target_tile_x = ((SpriteFrameState *)part)->tile_x;
-            object->target_tile_y = ((SpriteFrameState *)part)->tile_y;
+            sprite = NODE_HEADER(object->target)->sprite;
+            object->target_tile_x = sprite->tile_x;
+            object->target_tile_y = sprite->tile_y;
         }
         model = object_base->sprite;
         if (resolve_record_orientation_or_fallback(model->source, model, &coord_offset, 0) == 0) {
@@ -207,25 +152,25 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         velocity = object->target_tile_x;
         velocity <<= 6;
         x_position = (u16)motion_arg->x.w.i;
-        x_position -= 32;
+        x_position -= TILE_SIZE / 2;
         velocity -= x_position;
         motion_arg->velocity_x.w.i = velocity;
 
-        quotient = motion_arg->velocity_x.v / (s16)action->wait_ticks;
+        quotient = motion_arg->velocity_x.v / action->wait_ticks;
         motion_arg->velocity_x.v = quotient;
 
         velocity_2 = object->target_tile_y;
         velocity_2 <<= 6;
         y_position = motion_arg->y.w.i;
-        y_position -= 32;
-        motion_arg->velocity_y.w.i = (s16)velocity_2 - y_position;
+        y_position -= TILE_SIZE / 2;
+        motion_arg->velocity_y.w.i = velocity_2 - y_position;
 
-        quotient = motion_arg->velocity_y.v / (s16)action->wait_ticks;
+        quotient = motion_arg->velocity_y.v / action->wait_ticks;
         motion_arg->velocity_y.v = quotient;
         height_limit = (s16)(object_base->position->z.w.i - 48);
         target_height = sample_terrain_surface_height(motion_arg->x.w.i, motion_arg->y.w.i, height_limit);
         motion_arg->velocity_z.w.i = target_height - motion_arg->z.w.i;
-        motion_arg->velocity_z.v /= (s16)action->wait_ticks;
+        motion_arg->velocity_z.v /= action->wait_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         action->spell.phase++;
         return;
@@ -237,7 +182,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         motion_arg->z.v += motion_arg->velocity_z.v;
         timer = --action->wait_ticks;
         next_timer = 10;
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         action->wait_ticks = next_timer; action->spell.phase++;
@@ -247,7 +192,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     case 2:
     {
         action->wait_ticks--;
-        if ((s16)action->wait_ticks > 0) {
+        if (action->wait_ticks > 0) {
             return;
         }
         if (object->target == 0) {
@@ -258,15 +203,15 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         for (index = 8; index >= 0; index -= 4) {
             effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (effect != 0) {
-                part = NODE_BODY(effect);
+                body = NODE_BODY(effect);
                 effect->update_callback = animate_jittering_five_point_effect;
-                part->unk_48 = index;
-                part->unk_04.u16_04 = motion_arg->x.w.i;
-                part->unk_06 = motion_arg->y.w.i;
-                part->unk_08.u16_08 = motion_arg->z.w.i;
-                part->unk_46 = 3;
-                ((JitteringFivePointEffect *)NODE_BODY(effect))->owner = action;
-                part->unk_4A = 0;
+                body->timer48 = index;
+                body->points[0].x = motion_arg->x.w.i;
+                body->points[0].y = motion_arg->y.w.i;
+                body->points[0].z = motion_arg->z.w.i;
+                body->width_divisor = 3;
+                body->owner = action;
+                body->state4A = 0;
             }
         }
         next_timer = 8;
@@ -275,48 +220,41 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     }
 
     case 3:
-        if ((s16)action->wait_ticks < 6) {
+        if (action->wait_ticks < 6) {
             effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (effect != 0) {
-                part = NODE_BODY(effect);
+                body = NODE_BODY(effect);
                 effect->update_callback = fade_packed_object_color_to_zero;
                 register_node(effect, project_linked_shape_quads);
-                part->unk_04.u16_04 =
+                body->points[0].x =
                     motion_arg->x.w.i + (rand() & 0x3F) - 32;
-                part->unk_06 =
+                body->points[0].y =
                     motion_arg->y.w.i + (rand() & 0x3F) - 32;
-                part->unk_08.u16_08 = motion_arg->z.w.i;
-                part->unk_40 = GetTPage(0, 3, 0x2C0, 0x100);
-                part->unk_34 = 0x00707070;
+                body->points[0].z = motion_arg->z.w.i;
+                body->tpage = GetTPage(0, 3, 0x2C0, 0x100);
+                body->value34 = 0x00707070;
                 if (action->wait_ticks & 1) {
-                    part->unk_38 = 0xA0;
-                    part->unk_3A = 0;
+                    body->tex_u = 0xA0;
+                    body->tex_v = 0;
                 } else {
-                    part->unk_38 = 0x80;
-                    part->unk_3A = 32;
+                    body->tex_u = 0x80;
+                    body->tex_v = 32;
                 }
-                part->unk_3C = 0xBF;
-                part->unk_3E = 0x1F;
-                part->unk_42 = GetClut(0xA0, 0x1F7);
-                part->unk_46 = 6;
-                point_offset = 0;
+                body->tex_width = 0xBF;
+                body->tex_height = 0x1F;
+                body->clut = GetClut(0xA0, 0x1F7);
+                body->width_divisor = 6;
                 for (index = 1; index < 5; index++) {
-
-                    dst_point = (S_func_81856800_11 *)((u8 *)part + index * 8);
-                    src_point = (S_func_81856800_11 *)((u8 *)part + (index - 1) * 8);
-
-                    dst_point->unk_04 = src_point->unk_04 + rand() % 159 - 80;
-
-                    dst_point->unk_06 = src_point->unk_06 + rand() % 159 - 80;
-                    dst_point->unk_08 =
-                        src_point->unk_08 - ((rand() & 0x1F) + 20);
+                    body->points[index].x = body->points[index - 1].x + rand() % 159 - 80;
+                    body->points[index].y = body->points[index - 1].y + rand() % 159 - 80;
+                    body->points[index].z = body->points[index - 1].z - ((rand() & 0x1F) + 20);
                 }
-                part->unk_00 = action;
-                part->unk_4A = 0;
+                body->owner = action;
+                body->state4A = 0;
             }
         }
         action->wait_ticks--;
-        if ((s16)action->wait_ticks > 0) {
+        if (action->wait_ticks > 0) {
             return;
         }
         if (object->target != 0) {
@@ -332,10 +270,11 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     {
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
-            S_func_81856800_8 *texture_data;
+            AnimationFrameEntry *frame;
+            void *source;
 
             particle_data = NODE_BODY(effect);
-            part = (S_func_81856800_6 *)effect->sprite;
+            sprite = effect->sprite;
             effect->update_callback = advance_motion_and_fade_sprite;
             effect->position->x.v =
                 motion_arg->x.v +
@@ -345,26 +284,26 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                 (((rand() & 0x1FF) - 255) << 13);
             effect->position->z.v =
                 motion_arg->z.v -
-                ((rand() & 0x1FF) << 12) + (s32)0xFFE00000;
-            part->unk_1E = 3072;
-            part->unk_1C = 3072;
-            part->unk_10 = 32;
-            part->unk_00 = moving_sprite_entries;
-            part->unk_0C = 0x00808080;
-            part->unk_14 |= 0xC;
+                ((rand() & 0x1FF) << 12) + 0xFFE00000;
+            sprite->scale_y = 3072;
+            sprite->scale_x = 3072;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->frame_entry = moving_sprite_entries;
+            sprite->color.word = COLOR_NEUTRAL;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             particle_data->fade_step = 8;
 
-            texture_data = part->unk_00;
-            texture_data = texture_data->unk_04;
-            part->unk_04.u8_04 = 0;
-            part->unk_04.u8_05.unk_05 = 0;
-            part->unk_08.ptr_08 = texture_data;
-            ((EffectRecord *)NODE_BODY(effect))->owner = action;
+            frame = sprite->frame_entry;
+            source = frame->source;
+            sprite->frame_index = 0;
+            sprite->frame_ticks = 0;
+            sprite->source = source;
+            particle_data->owner = action;
             particle_data->timer = rand() & 3;
             particle_data->state = 0;
         }
         action->wait_ticks--;
-        if ((s16)action->wait_ticks > 0) {
+        if (action->wait_ticks > 0) {
             return;
         }
         action->spell.phase++;
@@ -408,7 +347,7 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
     switch (effect->state) {
     case 0:
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->state += 1;
         }
@@ -498,7 +437,7 @@ s32 project_linked_shape_quads(void *shape_data)
                 primitive->clut = texture_attr;
 
                 start_x = current_point[0];
-                width_u16 = (u16)half_width;
+                width_u16 = half_width;
                 next_point = points[next_index];
                 primitive->x0 = start_x - width_u16;
                 primitive->x1 = next_point[0] - width_u16;

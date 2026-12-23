@@ -8,7 +8,8 @@ s32 check_entry_limit_or_combined_value(GridMenuObject *grid) {
     s32 total;
 
     if (grid->price_mode == 0) {
-        if ((u32) (grid->entry_base[grid->selected_index].kind - 0x17) < 2U) {
+        if (grid->entry_base[grid->selected_index].kind >= 0x17 &&
+            grid->entry_base[grid->selected_index].kind <= 0x18) {
             return 1;
         }
         total = count_town_items_at_fixed_table();

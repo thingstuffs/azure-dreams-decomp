@@ -8,8 +8,8 @@
 /* town_sd_sq_callagain_sub: replay and record the town or fallback sequence with the supplied flags. */
 s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
     s32 entry_index;
-    u16 town_effect;
-    u16 town_sequence;
+    s16 town_effect;
+    s16 town_sequence;
     u16 fallback_effect;
     u16 fallback_sequence;
     MapSoundSetting *town_entry;
@@ -29,15 +29,15 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         town_entry = town_entries + entry_index;
         town_effect = town_entry->stream_index;
         current_sound[2] = town_effect;
-        if ((s16)town_effect != -1) {
+        if (town_effect != -1) {
             select_sound_stream(town_entry->stream_index, 0);
         }
         town_sequence = town_entry->sequence_command;
         current_sound[3] = town_sequence;
-        if ((s16)town_sequence == -1) {
+        if (town_sequence == -1) {
             return 1;
         }
-        sequence = (u16)town_entry->sequence_command;
+        sequence = town_entry->sequence_command;
         sequence |= sequence_flags;
         sequence = (u16)sequence;
     } else {
@@ -46,7 +46,7 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         fallback_entry = fallback_entries + (fallback_index * 2);
         fallback_effect = fallback_entry[0];
         town_saved_sound[2] = fallback_effect;
-        select_sound_stream((s16)fallback_effect, 0);
+        select_sound_stream(fallback_effect, 0);
         fallback_sequence = fallback_entry[1];
         town_saved_sound[3] = fallback_sequence;
         sequence = fallback_sequence | sequence_flags;

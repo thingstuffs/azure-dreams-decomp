@@ -9,7 +9,7 @@
 /* Checks whether a record can use an entity based on its kind and existing links. */
 s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
 {
-    s32 slot_index;
+    u8 slot_index;
     TownBuildingRecord *entity_base;
     TownBuildingRecord *entity;
     TownBuildingSlotRectangle *record_base;
@@ -38,8 +38,8 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
         if ((entity->kind & 1) == 0) {
             return 0;
         }
-        for (slot_index = 0; (u32)(slot_index & 0xFF) < 0x21U; slot_index++) {
-            if (GAME_STATE->building_slots[(u8)slot_index][0] == (entity_id & 0xFF) || GAME_STATE->building_slots[(u8)slot_index][1] == (entity_id & 0xFF)) {
+        for (slot_index = 0; slot_index < 0x21; slot_index++) {
+            if (GAME_STATE->building_slots[slot_index][0] == (entity_id & 0xFF) || GAME_STATE->building_slots[slot_index][1] == (entity_id & 0xFF)) {
                 return 0;
             }
         }
@@ -49,12 +49,8 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
     case 3:
     {
         s32 no_match;
-        s32 other_entity_index;
-        TownBuildingRecord *other_entity_base;
         no_match = 0;
-        other_entity_base = town_building_records;
-        other_entity_index = GAME_STATE->building_slots[record_id & 0xFF][0];
-        if ((&other_entity_base[other_entity_index])->linked_building_id != (entity_id & 0xFF)) {
+        if (town_building_records[GAME_STATE->building_slots[record_id & 0xFF][0]].linked_building_id != (entity_id & 0xFF)) {
             return no_match;
         }
         break;

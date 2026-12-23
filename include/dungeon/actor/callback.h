@@ -12,7 +12,7 @@ void actor_default_action_address(struct ActorRecord *body, struct ObjectPositio
                                   struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* Movement entry points called by monster action dispatchers. */
-void select_zu_movement(struct ActorRecord *body, struct ObjectPosition *context, struct SpriteFrameState *position_data, struct ActorRecord *actor_data);
+void select_zu_movement(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor_data);
 void advance_stored_entity_path(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* Linked copy of select_zu_movement. */

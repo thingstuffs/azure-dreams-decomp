@@ -40,61 +40,6 @@
       "map": "native_bank_native_ovl_1936800_map",
       "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
     },
-    "D_800241E4": {
-      "symbol": "D_800241E4",
-      "kind": "data",
-      "vma": 2147631588,
-      "foff": 26438116,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_1936800_map",
-      "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
-    },
-    "D_8002441C": {
-      "symbol": "D_8002441C",
-      "kind": "data",
-      "vma": 2147632156,
-      "foff": 26438684,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_1936800_map",
-      "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
-    },
-    "D_8002457C": {
-      "symbol": "D_8002457C",
-      "kind": "data",
-      "vma": 2147632508,
-      "foff": 26439036,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_1936800_map",
-      "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
-    },
-    "D_80024C0C": {
-      "symbol": "D_80024C0C",
-      "kind": "data",
-      "vma": 2147634188,
-      "foff": 26440716,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_1936800_map",
-      "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
-    },
-    "D_80025094": {
-      "symbol": "D_80025094",
-      "kind": "data",
-      "vma": 2147635348,
-      "foff": 26441876,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_1936800_map",
-      "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
-    },
     "D_80025B10": {
       "symbol": "D_80025B10",
       "kind": "data",

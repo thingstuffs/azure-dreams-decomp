@@ -21,7 +21,6 @@ s32 SpuIsTransferCompleted(s32 wait_for_completion);
 s32 SpuGetKeyStatus(s32 voice_mask);
 void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr);
 void SpuStart(void);
-void func_8005D550(s32 index, u32 value, s32 apply_shift);
 void _spu_FsetRXX(s32 index, u32 value, s32 apply_shift);
 s32 _spu_FgetRXXa(s32 index, s32 shift_mode);
 void _spu_FsetPCR(s32 use_status_3);

@@ -5,8 +5,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 
-/* Initialize actor motion and transition its handler when action flags are set. */
-void advance_golem_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Golem gathers its charge. At the end effect_state is 1, and the next special action is the charged punch. */
+void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 phase;
 
     phase = body->action_phase;

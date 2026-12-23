@@ -8,6 +8,7 @@
 #include "town.h"
 #include "town/map.h"
 #include "engine/script.h"
+#include "shared/action_log_codes.h"
 #include "town/person.h"
 #include "town/player/input.h"
 #include "town/scene/motion.h"
@@ -26,21 +27,15 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
 
     variant = ((u8)(record_data->state_index));
     NODE_HEADER(record_data)->update_callback = update_door_object;
-    {
-        void (*handler)();
-
-        if (variant == 1) {
-            handler = (void (*)())2;
-            record_data->unk_90 = (s32)handler;
-            handler = &create_door_transition_objects;
-            record_data->origin_heading = 0;
-        } else if (variant == 0) {
-            handler = &check_door_entry_and_change_map;
-        } else {
-            handler = &create_door_shared_object;
-            record_data->origin_heading = 0;
-        }
-        record_data->state_callback = handler;
+    if (variant == 1) {
+        record_data->unk_90 = 2;
+        record_data->origin_heading = 0;
+        record_data->state_callback = create_door_transition_objects;
+    } else if (variant == 0) {
+        record_data->state_callback = check_door_entry_and_change_map;
+    } else {
+        record_data->origin_heading = 0;
+        record_data->state_callback = create_door_shared_object;
     }
     record_data->collider.head.position = position;
     record_data->collider.head.bounds = &town_door_collision_bounds;
@@ -74,7 +69,7 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
 /* Install the next object handler when the update call succeeds. */
 void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     TownSpawnEntry *spawn_entry = object->spawn_entry;
-    u8 status_byte = ((u8)(object->state_index));
+    u8 status_byte = object->state_index;
 
     if (create_default_display_object(object, spawn_entry, origin, status_byte) != 0) {
         object->state_callback = &check_door_entry_and_open;
@@ -122,7 +117,7 @@ void advance_door_open_angle(TownObjectRecord *door) {
 /* Decrement the countdown and switch to advance_door_close_angle when it expires. */
 void tick_door_open_countdown(TownObjectRecord *object) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         object->state_callback = &advance_door_close_angle;
     }
 }
@@ -228,23 +223,18 @@ void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *
 
 /* Changes maps using direct map data or a selected table entry. */
 void change_door_map(TownObjectRecord *door, s32 *map_table) {
-    u8 selection_mode;
-    struct InputRecord *destination;
+    s32 map_index;
 
-    selection_mode = door->variant;
-    if (selection_mode == 0) {
-        destination = (struct InputRecord *)map_table;
-    } else {
-        s32 map_index;
-
-        if (selection_mode == 1) {
-            map_index = find_target_index_in_list();
-        } else {
-            map_index = get_player_homerank();
-        }
-        destination = (struct InputRecord *)map_table[map_index];
+    if (door->variant == 0) {
+        change_map((struct InputRecord *)map_table);
+        return;
     }
-    change_map(destination);
+    if (door->variant == 1) {
+        map_index = find_target_index_in_list();
+    } else {
+        map_index = get_player_homerank();
+    }
+    change_map(((struct InputRecord **)map_table)[map_index]);
 }
 
 /* Update the entity step state and switch handlers when the result is zero. */
@@ -253,7 +243,7 @@ void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *
 
     step_result = create_display_object_series(entity, entity->spawn_entry, origin, entity->unk_90);
     entity->unk_90 = step_result;
-    if ((s16)step_result == 0) {
+    if (step_result == 0) {
         entity->state_callback = &start_door_entry_or_wait;
     }
 }
@@ -285,7 +275,7 @@ void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unus
 
     state = initialize_object_items_in_reverse(&door_transition_state, position, door->unk_90);
     door->unk_90 = state;
-    if ((s16)state == 0) {
+    if (state == 0) {
         no_op_callback_a(&door_transition_state, position, sprite);
         door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
@@ -308,7 +298,7 @@ void update_door_transition_spin(TownObjectRecord *door, TownObjectRecord *unuse
 void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *collision_body, ObjectPosition *position, SpriteFrameState *sprite) {
     step_door_transition_sprite(&door_transition_state, position, sprite);
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         change_door_map(object, collision_body->creation_argument);
         object->state_callback = &door_no_op;
         into_dn_door_jobs();
@@ -323,17 +313,17 @@ void into_dn_door_jobs(void) {
     sync_resident_flag_pairs();
     current_dungeon_floor = 1;
     runtime_dispatch_state.flags16 = 0;
-    system_update_flags &= 0xFFF8;
+    system_update_flags &= ~(LOG_DEMO_FLOOR | LOG_RESTORE | LOG_PLAYBACK);
 }
 
 /* Tests the input and object angle against either supported global state. */
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body) {
     if (get_box_overlap_axis(&collision_body->collider.head, &town_actor_control.collider) != 0) {
         TownPlayerRecord *player = &scene_object_payload_alias;
-        s32 global_angle = ((u16)player->facing) & 0xFFF;
+        s32 global_angle = player->facing & 0xFFF;
         s32 object_angle = object->heading & 0xFFF;
 
-        if ((u32) ((object_angle - global_angle) + 0x3FF) < 0x7FFU) {
+        if (object_angle - global_angle >= -0x3FF && object_angle - global_angle <= 0x3FF) {
             if ((scene_object_payload_alias.action_callback == dispatch_actor_input_actions) || (scene_object_payload_alias.action_callback == update_actor_input_and_interaction)) {
                 return 1;
             }

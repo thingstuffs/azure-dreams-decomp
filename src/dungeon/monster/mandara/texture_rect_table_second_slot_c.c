@@ -2,7 +2,7 @@
 
 
 
-const u32 D_8015889C[2] __attribute__((aligned(4))) = {
+const u32 mandara_slot_c_wavy_strip_texture_rect[2] __attribute__((aligned(4))) = {
     0x01000340,
     0x00400040
 };

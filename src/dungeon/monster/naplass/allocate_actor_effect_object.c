@@ -9,11 +9,12 @@
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "shared/monster_ids.h"
 #include "dungeon/monster/naplass.h"
+#include "dungeon/monster/dragon.h"
 
 /* Allocates an object, initializes its parts and actor state, and returns its work area. */
 /* Creates Naplass with default frames at naplass_frame_set_1, applies spawn flags, and attempts valid tile
  * placement. */
-void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
+void *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -23,27 +24,27 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
     ActorRecord *actor;
     s32 primary_flags;
     s32 secondary_flags;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
     work = 0;
-    saved_x = x;
-    saved_y = y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_80170A3C;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_NAPLASS;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = part_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = kind_flags & 3;
-        part_b->tile_y = saved_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = naplass_frame_set_1;
-        part_b->tile_x = saved_x;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             primary_flags = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -54,7 +55,7 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(kind_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((kind_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 work->flags1C |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               (generate_random_value() & 0x3F) | 0x20);

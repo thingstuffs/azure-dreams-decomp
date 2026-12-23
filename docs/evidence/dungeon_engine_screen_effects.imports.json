@@ -104,7 +104,7 @@
       "vma": 2147903260,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
-    "func_80066890": {
+    "SetDrawMove": {
       "vma": 2147903632,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     }

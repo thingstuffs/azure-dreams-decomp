@@ -11,18 +11,17 @@
 #include "shared/town_event_buffer.h"
 #include "town/scene.h"
 
-#include "town/scene/shop_registration_data.h"
 
 #include "modules/town_ovl_3ef1c8.h"
 extern DungeonItemEntry fur_shop_event_list_seed_record;
 extern s32 fur_shop_cached_event_handle_value;
-extern TownShopHandle *scene_registered_event_handle;
+extern struct ObjectNodeHeader *scene_registered_event_handle;
 
 /* Functions defined in this file. */
 s32 check_selected_entry_8(DungeonItemEntry *item);
 DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused);
-TownShopHandle *register_check_event_records(void);
-TownShopHandle *register_coordinate_event_records(void);
+struct ObjectNodeHeader *register_check_event_records(void);
+struct ObjectNodeHeader *register_coordinate_event_records(void);
 s32 cache_event_handle_value_and_get_id(void);
 
 #endif

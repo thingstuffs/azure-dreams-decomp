@@ -21,6 +21,7 @@
 #include "engine/util.h"
 #include "dungeon/data.h"
 #include "dungeon/player.h"
+#include "dungeon/level/tile.h"
 
 
 /* Advances an actor's fade-in sequence and applies its completion updates. */
@@ -41,7 +42,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         actor_state->action_timer = 0x10;
         register_node(actor_base, process_linked_states_mode_zero);
         sprite->color.word = 0x08000000;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->flags1C |= ACTOR_REFRESH_GROUND;
@@ -71,7 +72,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         }
         unlink_node(actor_base);
         register_node(actor_base, project_sprite_chain);
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite->tpage_abr = 0;
         sprite->clut += 0x80;
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
@@ -87,9 +88,9 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         if (!(actor_data->flags1C & ACTOR_LEAVE_PENDING)) {
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
-            tile_mask = 0x3000;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (actor_flags & ACTOR_PLAYER_SIDE) {
-                tile_mask = 0x300;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             cycle_map_cell_flags(tile_x, tile_y, tile_mask);
         }

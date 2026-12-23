@@ -24,7 +24,7 @@ typedef struct AnimatedLineScratch {
     s32 depth_cue; /* RotTransPers depth-cue output */
     s32 gte_flag; /* RotTransPers GTE flag output */
     u8 pad_8C[0x28];
-    s32 mean_depth;
+    u32 mean_depth;
     u8 pad_B8[0x20];
     ScratchPair screen[2];
     u8 pad_E0[0x14];
@@ -141,7 +141,7 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
         packet->y1 = scratch->screen[1].parts.y;
 
         scratch->mean_depth = (scratch->start_depth + scratch->end_depth) / 2;
-        if ((u32)scratch->mean_depth < 0x1E0) {
+        if (scratch->mean_depth < 0x1E0) {
             link = scratch->ordering_table[scratch->mean_depth];
             packet->tag = (packet->tag & 0xFF000000) | (link & 0x00FFFFFF);
             scratch->ordering_table[scratch->mean_depth] = (scratch->ordering_table[scratch->mean_depth] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);

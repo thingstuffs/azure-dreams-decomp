@@ -6,14 +6,7 @@
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
 
-typedef void (*Callback)(void);
-
-typedef struct CallbackEntry {
-    Callback callback;
-    void *data;
-} CallbackEntry;
-
-extern void *D_800174D8;
+extern void *scene_fallback_active_sets;
 
 /* Functions defined in this file. */
 void run_entry_callback_or_set_buffers(s32 value0, s32 value1);

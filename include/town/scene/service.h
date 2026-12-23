@@ -31,7 +31,7 @@ void call_scene_service_2f4_fixed(void);
 struct InputRecord;
 extern struct InputRecord sbs11_pad29_service_record;
 
-extern struct DungeonItemEntry square_scene_service_050_record;
+extern struct DungeonItemEntry square_scene_sale_item;
 
 s32 get_item_buy_money_from_scene_record(void);
 

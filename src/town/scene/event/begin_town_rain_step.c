@@ -6,15 +6,12 @@
 
 /* Installs scene state and a cell handler, invokes town callback 0x3B0/0x100, and updates F_gy_mon_sw. */
 void begin_town_rain_step(void) {
-    s32 call_code;
-    TownServiceTable *dispatch_table;
+    TownServiceTable *services;
 
-    call_code = 0x3B0;
     town_scene_root->position->default_script = &birth_rain_step_default_script;
-    dispatch_table = town_scene_root->services;
+    services = town_scene_root->services;
     birth_step_data_slot._0 = &birth_rain_step_data;
-    dispatch_table->callback_2EC(call_code, 0x100);
+    services->callback_2EC(0x3B0, 0x100);
     clear_script_flag_bit(F_gy_mon_sw);
-    ((CallbackEntry *)town_scene_root->event_data)[town_scene_root->entry_index].callback =
-        set_active_position_state_record;
+    town_scene_root->event_data[town_scene_root->entry_index].next_step = set_active_position_state_record;
 }

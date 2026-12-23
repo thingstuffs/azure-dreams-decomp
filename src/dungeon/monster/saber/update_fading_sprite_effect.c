@@ -23,7 +23,7 @@ void update_fading_sprite_effect(FadingApproachEffectBody *effect, ObjectPositio
     effect->out.c.r = effect->color[0] * effect->scale / 256;
     effect->out.c.g = effect->color[1] * effect->scale / 256;
     effect->out.c.b = effect->color[2] * effect->scale / 256;
-    next_scale = (u16)effect->scale - 8;
+    next_scale = effect->scale - 8;
     effect->scale = next_scale;
     effect->saved_out = effect->out.word;
     if (next_scale <= 0) {

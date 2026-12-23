@@ -6,10 +6,10 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -25,9 +25,9 @@ void update_directional_motion(ActorRecord *body, ObjectPosition *motion, Sprite
     case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
-            -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
+            -dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
+            -dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 15;
         body->action_phase++;
 
         if (entity->hp == 0) {
@@ -53,9 +53,9 @@ void update_directional_motion(ActorRecord *body, ObjectPosition *motion, Sprite
                         /* fall through */
     case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v +=
-            dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 14;
         motion->velocity_y.v +=
-            dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer--;
@@ -80,9 +80,9 @@ void update_directional_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
     case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v +=
-            dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 14;
         motion->velocity_y.v +=
-            dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
+            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 14;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
@@ -103,27 +103,27 @@ void update_directional_motion(ActorRecord *body, ObjectPosition *motion, Sprite
             s32 current_y;
 
             target_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
             target_y = sprite->tile_y << 6;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - current_y) << 15) / body->action_timer;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
-        motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
+        motion->x.v = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
+        motion->y.v = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        entity_ref = ((s32)g_dungeon_status.pending_display_owner);
+        entity_ref = (s32)g_dungeon_status.pending_display_owner;
         if (entity_ref == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = entity_ref & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = entity_ref & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = griffon_slot_c_action_callback;
 

@@ -17,7 +17,8 @@
       "bindings": {
         "0x80175e54": "0x8015de54",
         "0x80175e5c": "0x8015de5c",
-        "0x80175e64": "0x8015de64"
+        "0x80175e64": "0x8015de64",
+        "0x80171320": "0x801720B4"
       },
       "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_80D00238"
     }

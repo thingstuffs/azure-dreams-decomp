@@ -27,7 +27,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Killer with default frames at killer_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
+void *spawn_killer(s16 flags, s32 tile_x, s32 tile_y, s32 spawn_height)
 {
     ActorRecord *result = 0;
     ObjectNodeHeader *created;
@@ -35,14 +35,14 @@ void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
     SpriteFrameState *part_b;
     ActorRecord *actor;
     s32 right;
-    s16 saved_kind_id;
-    s16 saved_variant;
+    s16 saved_tile_x;
+    s16 saved_tile_y;
     void *call_a0;
     void *call_a1;
     s32 kind;
 
-    saved_kind_id = kind_id;
-    saved_variant = variant;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     created = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (created != 0) {
         result = NODE_BODY(created);
@@ -51,13 +51,13 @@ void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
         register_node(created, project_sprite_chain);
 
         position = created->position;
-        position->z.w.i = spawn_value;
+        position->z.w.i = spawn_height;
         part_b = created->sprite;
         kind = flags & 3;
-        part_b->tile_y = saved_variant;
+        part_b->tile_y = saved_tile_y;
         actor = result;
         part_b->frameTable = killer_direction_frames;
-        part_b->tile_x = saved_kind_id;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -67,7 +67,7 @@ void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
             result->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             call_a0 = created;
-            if ((s16)(flags & ~3) == 0) {
+            if ((flags & ~3) == 0) {
                 if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                     call_a1 = position;
                     if (generate_random_value() & 1) {
@@ -81,7 +81,7 @@ void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
         }
 
         initialize_actor_sprite_and_animation(created, position, part_b,
-            (s16)flags);
+            flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         actor->action_callback.handler = killer_action_resume_address;

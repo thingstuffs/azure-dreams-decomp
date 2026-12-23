@@ -6,21 +6,14 @@
 #include "town/menu/object.h"
 
 /* Increases the step by four, adds it to a capped value, and creates paired effects when it reaches 0x400. */
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unused1, s32 unused2, SpriteFrameState *sprite) {
-    u16 step;
-    u16 accumulatedValue;
-
-    step = (u16)updateState->unk_90 + 4;
-    updateState->unk_90 = step;
-    accumulatedValue = sprite->angle_x + step;
-    sprite->angle_x = accumulatedValue;
-    if (accumulatedValue >= 0x400) {
-        accumulatedValue = 0x400;
-        sprite->angle_x = accumulatedValue;
+void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *position, IntVector3 *origin, SpriteFrameState *sprite) {
+    object->unk_90 += 4;
+    sprite->angle_x += object->unk_90;
+    if (sprite->angle_x >= 0x400) {
+        sprite->angle_x = 0x400;
     }
     if (sprite->angle_x == 0x400) {
-        create_paired_offset_effects(updateState, (PairedEffectState *)updateState,
-            (IntVector3 *)unused2, sprite);
+        create_paired_offset_effects(object, (PairedEffectState *)object, origin, sprite);
     }
 }
 
@@ -67,5 +60,5 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
     spawn_person_radial_effects(&position);
     owner->state_callback = update_three_axis_scale_effect;
     owner->timer = 0xA;
-    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 }

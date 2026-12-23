@@ -31,15 +31,9 @@ typedef struct StorageOwner {
     ItemMenuPart *chain; /* +0x58: part chain installed by create_storage_owner_menu */
     ItemMenuPart **parts; /* +0x5C: the 41-part table initialize_storage_menu_resources builds (StorageMenuObject.parts) */
 } StorageOwner;
-/* UNION: configure_storage_display_blocks copies the default block in as words and then links the same block
- * as the display record its sprite draws. */
-typedef union StorageDisplayBlock {
-    s32 words[4];
-    ItemMenuDisplayBlock display;
-    SpriteColor color; /* The fade steps update the first display word by channel. */
-} StorageDisplayBlock;
 struct ItemMenuInputObject;
 struct ShopFirstCallbackObject;
+struct StorageMenuStrips; /* town/shop/display_template_data.h */
 
 typedef struct StorageMenuObject {
     struct ItemMenuInputObject *owner_body;
@@ -50,7 +44,7 @@ typedef struct StorageMenuObject {
     /* The 33-part menu uses these for parts 2..4. The 41-part menu
      * keeps its timed cursor here (StorageOwner.cursor). */
     s32 choice_ticks[3];
-    SpritePartTexture *data;
+    struct StorageMenuStrips *data;
     StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition vector;

@@ -45,7 +45,7 @@ typedef struct ShadedQuadScratch {
     /* 0x0D8 */ u8 pad_0D8[0x20];
     /* 0x0F8 */ SpriteScratchScreenPoint screen_origin; /* project_sprite_entries_to_quads */
     /* 0x0FC */ u8 pad_0FC[4];
-    /* 0x100 */ s32 ot_index;
+    /* 0x100 */ u32 ot_index;
 } ShadedQuadScratch;
 #define SHADED_QUAD_SCRATCH ((ShadedQuadScratch *)0x1F800000)
 

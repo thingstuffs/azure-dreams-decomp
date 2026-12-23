@@ -46,7 +46,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         template_1c = sprite_template->scale_x;
         sprite->scale_x = template_1c;
         sprite->scale_y = sprite_template->scale_y;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
         parent_angle = parent_data->facing;
         setup_mode = 0;

@@ -68,7 +68,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_map_state_in_special_range() == 0)) {
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
-        dispatch_selected_entry_if_nonzero(movement_action_handler_table, actor, sprite);
+        dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, actor, sprite);
         init_motion_action_callback(actor, body, sprite);
 
         entity = actor->carried_object;

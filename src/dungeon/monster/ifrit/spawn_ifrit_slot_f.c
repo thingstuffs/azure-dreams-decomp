@@ -27,7 +27,7 @@
 
 /* Creates an Ifrit actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value_25_input, s16 value_0A_input)
+void *queue_projected_point_primitives_2(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *object;
@@ -37,10 +37,10 @@ void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value
     ActorRecord *actor;
     s32 value_14;
     s32 value_1C;
-    s16 value_0A;
+    s16 saved_height;
 
     work = 0;
-    value_0A = value_0A_input;
+    saved_height = spawn_height;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
@@ -49,13 +49,13 @@ void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value
         register_node(object, project_sprite_chain);
 
         part_a = object->position;
-        part_a->z.w.i = value_0A;
+        part_a->z.w.i = saved_height;
         part_b = object->sprite;
         kind = mask & 3;
-        part_b->tile_y = value_25_input;
+        part_b->tile_y = tile_y;
         actor = work;
         part_b->frameTable = ifrit_slot_f_direction_frames;
-        part_b->tile_x = value_24_input;
+        part_b->tile_x = tile_x;
 
         if (kind == 1) {
             value_14 = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -67,7 +67,7 @@ void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value
             value_1C = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = value_14;
             work->flags1C = value_1C;
-        } else if ((s16)(mask & ~3) == 0) {
+        } else if ((mask & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 value_14 = generate_random_value();
                 if (value_14 & 1) {

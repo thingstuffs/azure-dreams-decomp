@@ -29,7 +29,7 @@ typedef struct LinkedObjectChainBody {
     s16 start_angle;
     s16 last_frame;
     s16 first_frame;
-    u16 ground_height;
+    s16 ground_height;
     s16 tile_x;
     s16 tile_y;
     s16 direction;

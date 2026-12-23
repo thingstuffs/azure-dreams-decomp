@@ -21,10 +21,10 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
     if (obj != 0) {
         work = NODE_BODY(obj);
         work->timer = duration;
-        obj->update_callback = D_80170BB0;
+        obj->update_callback = advance_beldo_large_particle;
         register_node(obj, project_sprite_chain);
         packet = obj->sprite;
-        packet->tpage_abr = 0x20;
+        packet->tpage_abr = BLEND_ADD;
         packet->depth_bias = 0;
         packet->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         prim = obj->position;
@@ -45,7 +45,7 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
         work->acceleration_y = (-(offset_y << 16) / (duration / 8)) / 4;
         work->acceleration_z = (-(offset_z << 16) / (duration / 8)) / 4;
         packet = obj->sprite;
-        packet->scale_x = packet->scale_y = 0x1000;
+        packet->scale_x = packet->scale_y = ONE;
         packet->color.c.r = packet->color.c.g = packet->color.c.b = 0;
         __builtin_memcpy(work->sprite_commands, timed_offset_motion_effect_commands, sizeof(work->sprite_commands));
         packet->source = work->sprite_commands;

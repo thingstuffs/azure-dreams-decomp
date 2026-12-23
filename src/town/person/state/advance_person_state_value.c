@@ -11,7 +11,7 @@ void advance_person_state_value(TownObjectRecord *object) {
         object->state_callback = move_person_toward_sample;
     }
     object->timer--;
-    if ((s16) object->timer < 0) {
+    if (object->timer < 0) {
         object->state_callback = update_person_countdown_state;
         object->timer = 20;
         return;

@@ -10,13 +10,13 @@ void copy_scene_position_and_display_flags(IndicatorChild *control, ObjectPositi
     if (source->flags & 1) {
         sprite->flags |= SPRITE_HIDDEN;
     } else {
-        sprite->flags &= ~0x80;
+        sprite->flags &= ~SPRITE_HIDDEN;
     }
 
     if (source->blink_color != 0) {
         sprite->color.word = 0xFFFFFF;
     } else {
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
     }
 
     if (control->use_first != 0) {

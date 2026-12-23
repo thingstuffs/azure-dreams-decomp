@@ -2,6 +2,7 @@
 #include "common.h"
 #include "engine/audio.h"
 #include "slus.h"
+#include "engine/cd_commands.h"
 
 /* Enters mode 2, activates pending status fields, resets subsystems, and registers status callbacks. */
 void sound_begin_cd_playback_setup(void) {
@@ -21,6 +22,6 @@ void sound_begin_cd_playback_setup(void) {
 
     set_cd_ext_reverb_or_mix(0, 0, 0);
     set_spu_cd_or_ext_volume(0, 0, 0);
-    Control_CD(0xE, 0, &status->cd_mode);
-    Control_CD(0xD, (void *)(s32) status->stream_start_sector, &status->cd_filter_file);
+    Control_CD(CdlSetmode, 0, &status->cd_mode);
+    Control_CD(CdlSetfilter, (void *)status->stream_start_sector, &status->cd_filter_file);
 }

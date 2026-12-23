@@ -8,7 +8,7 @@
 void advance_sprite_removing_when_flagged(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *record_flags = &NODE_HEADER(body)->flags;
-        *record_flags = (u16)(*record_flags | 0x8000);
+        *record_flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     advance_sprite_animation_and_textures(sprite);

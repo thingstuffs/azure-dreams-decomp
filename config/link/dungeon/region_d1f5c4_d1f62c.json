@@ -14,7 +14,9 @@
       "foff": "0xd1f5c4",
       "vma": "0x80158dc4",
       "size": 104,
-      "bindings": {},
+      "bindings": {
+        "0x80171320": "0x801720B4"
+      },
       "evidence": "docs/evidence/r121w_s1.receipt.json: dungeon/func_80CFF5C4"
     }
   ]

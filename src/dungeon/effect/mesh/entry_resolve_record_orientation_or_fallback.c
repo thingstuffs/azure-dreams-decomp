@@ -35,7 +35,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     u16 source_z;
     u8 brightness;
 
-    switch ((s16)effect->phase) {
+    switch (effect->phase) {
     case 0:
         object = NODE_HEADER(effect);
         register_node(object, project_sprite_chain);
@@ -103,7 +103,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             effect->frames_left - z_offset;
 
         effect->frames_left--;
-        if ((s16)effect->frames_left <= 0) {
+        if (effect->frames_left <= 0) {
             motion->x.v = motion->velocity_x.v;
             motion->y.v = motion->velocity_y.v;
             motion->z.v = motion->velocity_z.v;

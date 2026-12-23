@@ -10,7 +10,7 @@ void run_view_slot_callback(ViewSlot *active, ViewSlot *queued, s32 slot_selecto
     while (1) {
         callback = active->callback;
         if (callback != 0) {
-            callback(&active->unk_04);
+            callback(&active->work);
             return;
         }
         if (queued->callback == 0) {

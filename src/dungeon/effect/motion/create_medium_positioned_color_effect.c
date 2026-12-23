@@ -19,10 +19,10 @@ void create_medium_positioned_color_effect(ColorEffectSource *source, s32 color)
     effect = func_8003CF18(18);
     if (effect != 0) {
         render = effect->render;
-        effect->update_callback = D_8010CB64;
+        effect->update_callback = spawn_young_emitter_particles;
         effect->source = source;
         effect->lifetime = 0x46;
-        render->tpage_abr = 32;
+        render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = effect->position;
@@ -31,9 +31,9 @@ void create_medium_positioned_color_effect(ColorEffectSource *source, s32 color)
         position->z.w.i = source->position->z.w.i;
 
         render = effect->render;
-        render->color.c.r = render->color.c.g = render->color.c.b = 128;
+        render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         packed_color = *&color;
-        render->scale_x = render->scale_y = 4096;
+        render->scale_x = render->scale_y = ONE;
         render->color.word = packed_color;
         effect->color = packed_color;
         render->clut = 0x7DCE;

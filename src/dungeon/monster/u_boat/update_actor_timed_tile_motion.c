@@ -5,7 +5,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -20,6 +19,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates timed actor movement, landing animations, and the next action. */
 void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -39,8 +39,8 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         select_sprite_entry(sprite,
             anim_table_2[VIEW_DIRECTION(actor->facing)],
             1);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.u_boat.ticks = 5;
         body->action_data.height = 0;
         body->action_phase++;
@@ -57,13 +57,13 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
 
             tile_delta = sprite->tile_x << 6;
             axis_pos = motion->x.w.i;
-            axis_pos -= 0x20;
+            axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
             motion->velocity_x.v = (tile_delta << 16) / move_ticks;
 
             axis_pos = motion->y.w.i;
             tile_delta = sprite->tile_y << 6;
-            axis_pos -= 0x20;
+            axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
             motion->velocity_y.v =
                 (tile_delta << 16) / body->tail.scratch.u_boat.ticks;
@@ -73,9 +73,9 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
 
         body->height_offset.value += body->action_data.height;
         body->tail.scratch.u_boat.ticks--;
-        if ((s16)body->tail.scratch.u_boat.ticks < 0) {
+        if (body->tail.scratch.u_boat.ticks < 0) {
             body->height_offset.parts.high = -0x10;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
@@ -85,7 +85,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         if (actor->flags1C & ACTOR_GROUNDED) {
             u8 *anim_table;
 
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             anim_table = uboat_timed_motion_frames_alt;
@@ -115,7 +115,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 

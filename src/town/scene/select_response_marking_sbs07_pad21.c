@@ -8,10 +8,10 @@
 #include "town/scene/flags.h"
 #include "town/scene/library_scene_data.h"
 
-extern s32 D_80019A30;
+extern const u8 library_shared_response[];
 
 /* Prepare request state and select a result buffer based on status checks. */
-void *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused, s32 request_value)
+const u8 *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused, s32 request_value)
 {
     ScenePositionEntry *request_state = library_request_flag_response_entries;
 
@@ -20,7 +20,7 @@ void *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused,
          (resolve_entry_flag(request_state, request_id, request_value) == 0)) ||
         (get_script_flag_mask(F_sbs07_pad21) == 0)) {
         set_script_flag_bit(F_sbs07_pad21);
-        return &D_80019ACC;
+        return D_80019ACC;
     }
-    return &D_80019A30;
+    return library_shared_response;
 }

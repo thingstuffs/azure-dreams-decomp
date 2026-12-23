@@ -18,7 +18,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/monster/saber_action_frames.h"
 
@@ -45,7 +44,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     special_or_effect = 0;
     action_object = NODE_HEADER(body);
     state = body->action_phase;
-    if ((u32)state >= 5) {
+    if (state >= 5) {
         return;
     }
     switch (state) {
@@ -94,8 +93,8 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         }
 
         if (ability->id != 0) {
-            body->action_state_flags &= 0xFF7F;
-            if ((s16)special_or_effect != 0) {
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
+            if (special_or_effect != 0) {
                 item_target = primary_actor_record;
                 actor->target = item_target;
                 target_sprite = NODE_HEADER(item_target)->sprite;
@@ -156,7 +155,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     /* fallthrough */
     case 2:
         body->action_timer--;
-        if ((s16)body->action_timer == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (effect_handle != 0) {
                 SpriteFrameState *actor_model;
@@ -166,18 +165,18 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
                 effect_state = NODE_BODY(effect_handle);
                 effect_state->ticks_remaining = 9;
-                effect_handle->update_callback = D_80171020;
+                effect_handle->update_callback = update_saber_effect_depth_and_lifetime;
                 effect_state->reference_position = motion;
                 effect_state->facing = actor->facing;
                 item_sprite = effect_handle->sprite;
                 *item_sprite = *sprite;
-                item_sprite->scale_x = item_sprite->scale_y = 0x1000;
-                item_sprite->color.c.r = item_sprite->color.c.g = item_sprite->color.c.b = 0x80;
+                item_sprite->scale_x = item_sprite->scale_y = ONE;
+                item_sprite->color.c.r = item_sprite->color.c.g = item_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 register_node(effect_handle, project_sprite_chain);
                 animation_id = saber_item_effect_frames[0];
                 item_sprite->frameTable = saber_item_effect_frames;
                 select_sprite_entry(item_sprite, animation_id, 0);
-                item_sprite->tpage_abr = 0x20;
+                item_sprite->tpage_abr = BLEND_ADD;
                 item_sprite->clut = 0xFF80;
                 item_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
@@ -185,9 +184,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 item_position = effect_handle->position;
                 if (resolve_record_orientation_or_fallback(
                         actor_model->source, actor_model, &effect_offset.orientation, 1) != 0) {
-                    item_position->x.w.i = ((u16)motion->x.w.i);
-                    item_position->y.w.i = ((u16)motion->y.w.i);
-                    item_position->z.w.i = ((u16)motion->z.w.i);
+                    item_position->x.w.i = motion->x.w.i;
+                    item_position->y.w.i = motion->y.w.i;
+                    item_position->z.w.i = motion->z.w.i;
                     item_position->x.w.i += effect_offset.distance[0];
                     item_position->y.w.i += effect_offset.distance[1];
                     item_position->z.w.i += effect_offset.distance[2];
@@ -215,7 +214,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             sprite->flags |= SPRITE_OWN_CLUT;
             body->tail.scratch.saber.saved_clut = sprite->clut;
             sprite->clut = 0x7E80;
@@ -229,7 +228,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 body->action_timer = 0;
             }
             body->action_timer--;
-            if ((s16)body->action_timer <= 0) {
+            if (body->action_timer <= 0) {
                 body->action_timer = 0;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }

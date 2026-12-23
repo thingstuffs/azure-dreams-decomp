@@ -27,7 +27,7 @@ void shuffle_enabled_item_categories(void)
 
     category = itemCategoryTable;
     for (category_id = 0; category_id < 20; category_id++, category++) {
-        if (((s32)category->flags >> GAME_STATE->dungeon_mode_state) & 1) {
+        if ((category->flags >> GAME_STATE->dungeon_mode_state) & 1) {
             shuffle_category_item_data(category_id);
         }
     }

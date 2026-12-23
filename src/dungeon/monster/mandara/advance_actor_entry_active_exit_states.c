@@ -13,7 +13,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/node/allocation.h"
 #include "sdk/libgpu.h"
 
@@ -40,9 +39,6 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
     switch (body->action_phase) {
     case 0:
     {
-        s32 index_twice;
-        s32 word_offset;
-        SpritePartCommand *facing_record;
         SpritePartCommand *record;
         u8 *direction_table;
         ObjectNodeHeader *effect;
@@ -56,18 +52,12 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         body->tail.scratch.mandara.palette = sprite->clut;
         record = sprite->source;
         while (1) {
-            index_twice = record_index << 1;
-            if (!(record->flags & 0x20)) {
+            if (!(record[record_index].flags & 0x20)) {
+                body->tail.scratch.mandara.angle = ((SpritePartCommand *)sprite->source)[record_index].clut & 0xFFC0;
                 break;
             }
-            record++;
             record_index++;
         }
-        word_offset = index_twice + record_index;
-        facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
-                       (unsigned long)sprite->source);
-        body->tail.scratch.mandara.angle =
-            facing_record->clut & 0xFFC0;
 
         direction_table = mandara_frame_set_1;
         sprite->frameTable = direction_table;
@@ -127,9 +117,6 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
     case 2:
     {
         u32 actor_flags;
-        s32 index_twice;
-        s32 word_offset;
-        SpritePartCommand *facing_record;
         SpritePartCommand *record;
         u8 *direction_table;
         u8 *exit_table;
@@ -141,18 +128,12 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
             record_index = 0;
             record = sprite->source;
             while (1) {
-                index_twice = record_index << 1;
-                if (!(record->flags & 0x20)) {
+                if (!(record[record_index].flags & 0x20)) {
+                    body->tail.scratch.mandara.angle = ((SpritePartCommand *)sprite->source)[record_index].clut & 0xFFC0;
                     break;
                 }
-                record++;
                 record_index++;
             }
-            word_offset = index_twice + record_index;
-            facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
-                           (unsigned long)sprite->source);
-            body->tail.scratch.mandara.angle =
-                facing_record->clut & 0xFFC0;
         }
 
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
@@ -185,7 +166,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (actor->hp_delta != 0) {
@@ -195,14 +176,14 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         }
 
         if (actor->mp == 0) {
-            if (g_dungeon_status.flags & 0x2008) {
+            if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             advance_actor_pending_action(body, position, sprite, actor);
             return;
         }
 
-        if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
 
@@ -220,8 +201,8 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         if (actor->pending_turn_updates == 0) {
             return;
         }
-        if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
-            if ((s16)check_entity_relation(
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (check_entity_relation(
                     actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
@@ -237,7 +218,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
             if ((tile != reference_tile_object.room_index) || (tile < 0)) {
                 s32 distance;
 
-                distance = (s16)get_tile_chebyshev_distance(&reference_tile_object, sprite);
+                distance = get_tile_chebyshev_distance(&reference_tile_object, sprite);
                 check_actor = actor;
                 if (distance >= 2) {
                     goto second_call;
@@ -264,14 +245,14 @@ second_call:
         effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
         if (effect != 0) {
-            u16 angle;
+            s16 angle;
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
             angle = body->tail.scratch.mandara.angle;
             effect_state->source_rect.w = 0x100;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
-            effect_state->source_rect.y = (s16)angle >> 6;
+            effect_state->source_rect.y = angle >> 6;
             body->action_timer = 8;
             effect_state->frame = 0;
             effect_state->mode = 1;
@@ -301,7 +282,7 @@ second_call:
 
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer--;
-            if ((s16)body->action_timer > 0) {
+            if (body->action_timer > 0) {
                 return;
             }
         }

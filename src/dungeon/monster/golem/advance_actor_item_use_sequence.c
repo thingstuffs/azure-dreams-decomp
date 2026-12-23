@@ -87,7 +87,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
 
         if (*item != 0) {
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             use_shared_object = (special_mode == 1);
             if (use_shared_object) {
                 copy_object = primary_actor_record;
@@ -155,11 +155,11 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 1;
-            body->action_state_flags |= 0x0080;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

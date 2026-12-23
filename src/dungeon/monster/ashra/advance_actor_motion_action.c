@@ -84,7 +84,7 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
         }
 
         if (*motion != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -107,9 +107,9 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
                 actor->target_tile_x = offset_x;
                 actor->target_tile_y = offset_y;
             }
-            saved_position[0] = ((u16)position->x.w.i);
-            saved_position[1] = ((u16)position->y.w.i);
-            saved_position[2] = ((u16)position->z.w.i);
+            saved_position[0] = position->x.w.i;
+            saved_position[1] = position->y.w.i;
+            saved_position[2] = position->z.w.i;
             position = create_actor_spell_effect(actor, motion, use_player, &body->action_state_flags);
             if (position == 0) {
                 return;
@@ -145,10 +145,10 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x3;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
@@ -157,7 +157,7 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        direction_frames = D_801739C0;
+        direction_frames = ashra_direction_frames;
 
         if (sprite->frameTable != direction_frames) {
             sprite->frameTable = direction_frames;

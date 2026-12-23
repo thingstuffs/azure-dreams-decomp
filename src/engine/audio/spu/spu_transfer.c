@@ -28,13 +28,13 @@ s32 SpuSetTransferStartAddr(s32 address)
 {
     u16 shift_input;
 
-    if ((u32)(address - 0x1010) > 0x7EFE8) {
+    if (address < 0x1010 || address > 0x7FFF8) {
         return 0;
     }
 
-    shift_input = (u16)_spu_FsetRXXa(-1, address);
+    shift_input = _spu_FsetRXXa(-1, address);
     spu_transfer_address_units = shift_input;
-    return (s32)shift_input << spu_address_unit_shift;
+    return shift_input << spu_address_unit_shift;
 }
 
 /* Polls or waits for SPU transfer completion and latches the completion status. */

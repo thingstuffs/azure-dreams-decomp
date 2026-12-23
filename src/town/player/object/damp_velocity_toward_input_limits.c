@@ -58,12 +58,12 @@ void damp_velocity_toward_input_limits(ObjectPosition *motion) {
             if (clamp_work_x) {
                 motion->velocity_x.v = limit_x;
             }
-            clamp_work_x = (u32)(u16)angle << 16;
+            clamp_work_x = angle << 16;
         } else {
             clamp_work_x = (u32)(u16)angle << 16;
         }
 
-        y_direction = (s32)clamp_work_x >> 16;
+        y_direction = clamp_work_x >> 16;
         component_y = rcos(y_direction);
         current_abs_y = motion->velocity_y.v;
         limit_y = component_y << 7;

@@ -85,7 +85,7 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
                               sprite->tile_y,
                               actor->ground_height,
                               return_effect_sprite_source, 0x2800, 0x208020,
-                              D_8016EEBC) == 0) {
+                              start_actor_fade_effect) == 0) {
                 return 0;
             }
             actor->action_timer = 0;

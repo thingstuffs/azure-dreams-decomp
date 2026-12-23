@@ -11,7 +11,7 @@ void tick_effect_scale_ramp(BarongScaleRampBody *countdown, ObjectPosition *unus
     u16 next_value;
 
     countdown->count--;
-    if ((s16)countdown->count >= 5) {
+    if (countdown->count >= 5) {
         next_value = sprite->scale_y + 0x200;
     } else {
         next_value = sprite->scale_y - 0x200;
@@ -19,7 +19,7 @@ void tick_effect_scale_ramp(BarongScaleRampBody *countdown, ObjectPosition *unus
 
     sprite->scale_x = sprite->scale_y = next_value;
 
-    if ((s16)countdown->count <= 0) {
+    if (countdown->count <= 0) {
         NODE_MARK_REMOVE(countdown);
     }
 

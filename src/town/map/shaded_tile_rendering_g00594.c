@@ -89,7 +89,7 @@ void render_shaded_map_tiles(void) {
     view_bounds = render_state->view.outline;
     build_screen_outline(&render_state->view, view_bounds, 0);
     edges = (ScanEdge *)(scratch.address | 0x1C);
-    base_color = ((s32)(render_state->view.tint.word));
+    base_color = render_state->view.tint.word;
     edge_count = (u16 *)(scratch.address | 0x174);
     scratch.ptr->base_color = base_color;
     ordering_table = render_state->draw_buffer;
@@ -102,13 +102,13 @@ void render_shaded_map_tiles(void) {
     draw_mode = game->options.draw_mode;
     draw_flags = game->options.blend_enabled;
     ordering_table += 0xB0;
-    scratch.ptr->x_shift = (s32) width_shift;
+    scratch.ptr->x_shift = width_shift;
     scratch.ptr->draw_flags = draw_flags;
     scratch.ptr->ordering_table_address = ordering_table;
-    scratch.ptr->y_shift = (s32) height_shift;
+    scratch.ptr->y_shift = height_shift;
     scratch.ptr->step_x = 0x40 << scratch.ptr->x_shift;
-    scratch.ptr->max_column = (s32) max_column;
-    scratch.ptr->max_row = (s32) max_row;
+    scratch.ptr->max_column = max_column;
+    scratch.ptr->max_row = max_row;
     scratch.ptr->flat_color = flat_color;
     scratch.ptr->draw_mode = draw_mode;
     render_buffer = render_state->draw_buffer;
@@ -117,7 +117,7 @@ void render_shaded_map_tiles(void) {
     scratch.ptr->last_normal = 0xFFFF;
     scratch.ptr->edge_count = 4;
     scratch.ptr->packet_limit = (u8 *) packet + 0xCCCC;
-    scratch.ptr->scan_y = (s16) init_polygon_edges(view_bounds, edges, edge_count);
+    scratch.ptr->scan_y = init_polygon_edges(view_bounds, edges, edge_count);
     if (scratch.ptr->edge_count != 0) {
         one = 1;
         vertex_input = &scratch.ptr->v[0].xy;
@@ -193,13 +193,13 @@ void render_shaded_map_tiles(void) {
                                 | ((scratch.ptr->scan_y + 0x40) << 0x10);
                             gte_ldv3(vertex_input, &scratch.ptr->v[1], &scratch.ptr->v[2]);
                             packet->color.word = 0x2C404040;
-                            gte_rtpt_nn();
+                            gte_rtpt_b();
                             gte_avsz3();
                             gte_stotz(&scratch.ptr->depth);
                             gte_stsxy3_g3(packet);
                             gte_ldv0(&scratch.ptr->v[3]);
-                            packet->uv_clut.word = (s32) ((s32 *)&map_tile_uvs)[0];
-                            gte_rtps_nn();
+                            packet->uv_clut.word = ((s32 *)&map_tile_uvs)[0];
+                            gte_rtps_b();
                             gte_stsxy(&packet->xy3);
                             packet->uv_page.word = tile_uvs->uv1_tpage;
                             packet->uv2 = tile_uvs->uv2;
@@ -324,7 +324,7 @@ void render_shaded_map_tiles(void) {
                                     scratch.ptr->v[3].xy = packed_xy;
                                     gte_ldv0(&scratch.ptr->v[3]);
                                     packet->uv_clut.word = polygon->uv0_clut;
-                                    gte_rtps_nn();
+                                    gte_rtps_b();
                                     packet->uv_page.word = polygon->uv1_tpage;
                                     packet->uv2 = scratch.ptr->face_uv2;
                                     packet->uv3 =
@@ -341,7 +341,7 @@ void render_shaded_map_tiles(void) {
                                         && ((u32) scratch.ptr->depth < 0x200U)) {
                                         setlen(packet, 9);
                                         packet->color.word =
-                                            (s32) scratch.ptr->lit_color;
+                                            scratch.ptr->lit_color;
                                         if (scratch.ptr->face_flags & 1) {
                                             packet->color.c.code |= 2;
                                         } else {
@@ -410,7 +410,8 @@ void render_shaded_map_tiles(void) {
 
                             render_state->draw_buffer->packetCursor = packet;
                             scene_state = &map_runtime_state;
-                            if ((scene_state->scene_selector == 0xC) && ((u32) ((u16)scene_state->map_index - 0x25) >= 5U)
+                            if ((scene_state->scene_selector == 0xC) &&
+                                (scene_state->map_index < 0x25 || scene_state->map_index > 0x29)
                                 && (scene_state->map_index != 0x34)) {
                                 draw_empty_map_cell_quads(scratch.ptr->packet_limit);
                             }
@@ -438,7 +439,8 @@ void render_shaded_map_tiles(void) {
     }
     render_state->draw_buffer->packetCursor = packet;
     scene_state_2 = &map_runtime_state;
-    if ((scene_state_2->scene_selector == 0xC) && ((u32) ((u16)scene_state_2->map_index - 0x25) >= 5U)
+    if ((scene_state_2->scene_selector == 0xC) &&
+        (scene_state_2->map_index < 0x25 || scene_state_2->map_index > 0x29)
         && (scene_state_2->map_index != 0x34)) {
         draw_empty_map_cell_quads(scratch.ptr->packet_limit);
     }
@@ -532,7 +534,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     scratch->edge_count = 4;
     clip_vertices = g_game_work.view.outline;
     scratch->scan_y =
-        (s16)init_polygon_edges(clip_vertices,
+        init_polygon_edges(clip_vertices,
                       scratch->edges,
                       &scratch->edge_count);
 
@@ -682,7 +684,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                             twice_avg = tri_avg << 1;
                             scratch->depth =
                                 (tri_avg + twice_avg + last_value + 3) >> 2;
-                            if ((u32)scratch->depth >= 0x1E0U) {
+                            if (scratch->depth >= 0x1E0) {
                                 scratch->depth = 0x1DF;
                             }
                             tri_avg = scratch->shade;
@@ -701,14 +703,14 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                             }
                             gte_ldir0(shade_factor);
                             setlen(quad, 9);
-                            gte_ncds_nn();
+                            gte_ncds_b();
                             gte_strgb(&quad->r0);
 
                             uv_left = (u8)scratch->uv_scroll;
                             quad->u0 = quad->u2 = uv_left;
                             uv_right = (u8)scratch->uv_scroll + 0x3F;
                             quad->u1 = quad->u3 = uv_right;
-                            uv_top = -(s32)(u8)scratch->uv_scroll;
+                            uv_top = -(u8)scratch->uv_scroll;
                             red = quad->r0;
                             quad->v0 = quad->v1 = uv_top;
                             v_scroll = (u8)scratch->uv_scroll;

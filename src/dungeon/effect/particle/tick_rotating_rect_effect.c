@@ -14,13 +14,13 @@ void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition
     SignedPair16 center;
 
     rect = rotating_rect_effect_clip_rect;
-    center.x = rect.x + ((s16)rect.w >> 1);
-    center.y = rect.y + ((s16)rect.h >> 1);
+    center.x = rect.x + (rect.w >> 1);
+    center.y = rect.y + (rect.h >> 1);
     sprite->angle_z += 0x28;
     draw_transformed_sprite_with_clip_rect(effect, &rect, &center, 1, 1);
 
     effect->ticks_remaining--;
-    if ((s16)effect->ticks_remaining <= 0) {
+    if (effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

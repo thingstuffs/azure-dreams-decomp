@@ -29,17 +29,6 @@
     }
   },
   "views": {
-    "D_8003E140": {
-      "symbol": "D_8003E140",
-      "kind": "data",
-      "vma": 2147737920,
-      "foff": 72000,
-      "view_bytes": 4,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_ovl_cc5000.imports.json"
-    },
     "D_8006CCD8": {
       "symbol": "D_8006CCD8",
       "kind": "data",
@@ -420,15 +409,6 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_cc5000.imports.json",
       "declaration": "include/shared/tile_object.h"
-    },
-    "D_80082EA4": {
-      "symbol": "D_80082EA4",
-      "kind": "runtime_data",
-      "vma": 2148019876,
-      "view_bytes": 2,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_ovl_cc5000.imports.json",
-      "declaration": "include/modules/dungeon_ovl_cc5000.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -1086,7 +1066,6 @@
   },
   "review": "pending",
   "runtime_basis": {
-    "D_80082EA4": "The u16 coordinate-pair view at TileObject +0x24, not a new allocation.",
     "D_80083462": "The flags halfword at dungeonStatus +2, not a new allocation.",
     "D_8014A000": "Runtime image/resource base anchor only. Resident src/slus/w_80047EEC.c passes this exact address to src/slus/w_80047AB0.c (uploadImageTiles). The clone bank adds its three native resource offsets to this same base; no retail bytes or resource extent are claimed by the one-byte anchor view."
   }

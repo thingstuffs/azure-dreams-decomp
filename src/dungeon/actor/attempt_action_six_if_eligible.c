@@ -11,7 +11,7 @@
 #include "shared/dungeon_floor.h"
 
 /* Attempts action 6 when the entity passes its state and threshold checks. */
-s32 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action_arg) {
+s16 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action_arg) {
     s16 remainder;
     s32 sample;
     u8 state_byte;
@@ -25,7 +25,7 @@ s32 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action
             } else {
                 remainder = 0;
             }
-            if ((remainder < threshold || threshold == 0xFF) && (s16)set_or_clear_actor_status_slot(entity, STATUS_MAGIC_BIND, action_arg) >= 0) {
+            if ((remainder < threshold || threshold == 0xFF) && set_or_clear_actor_status_slot(entity, STATUS_MAGIC_BIND, action_arg) >= 0) {
                 adjust_source_value_and_finalize(entity, magic_bind_applied_message);
                 if (entity->species == 0) {
                     wrap_position_and_set_state_value(magic_bind_status_label);

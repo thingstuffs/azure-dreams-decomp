@@ -4,6 +4,7 @@
 #include "town/shop.h"
 #include "engine/object.h"
 #include "engine/scene.h"
+#include "shared/item_ids.h"
 #include "shared/game_state.h"
 
 /* Load a record into the shared buffer, process it, and write it back. */
@@ -25,7 +26,7 @@ void refresh_active_slot_snapshots(void) {
     for (entry_index = 0; entry_index < entry_count; entry_index++) {
         state = state_page->town_monster_entries[entry_index].kind;
         if (state != 0) {
-            if (state == 19) {
+            if (state == ITEM_KIND_FAMILIAR) {
                 refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[state_page->town_monster_entries[entry_index].flags & 0x3F]);
                 set_resident_bitmap_bit(paired_scene_flag_ids[entry_index]);
             }

@@ -15,7 +15,7 @@
 #include "town/player/action_initializers.h"
 
 void init_positive_y_step_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player->handler_entries[6], player, sprite);
+    dispatch_selected_entry_if_nonzero(player->direction_frame_sets[6], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = step_actor_plus_y_for_timer;
     player->timer = 0x20;

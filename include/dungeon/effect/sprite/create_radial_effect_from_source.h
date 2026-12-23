@@ -30,7 +30,7 @@ void update_rotating_quad_effect(RadialQuadBody *, ObjectPosition *, SpriteFrame
 s32 queue_linked_shaded_quads(RadialQuadBody *);
 extern u16 radial_ring_active_effect_count[];
 extern s16 radial_sequence_frame_activity_count;
-extern s16 radial_emitter_ring_ready_flag[];
+extern s16 radial_emitter_ring_ready_flag;
 extern s16 radial_glow_quad_count;
 #include "dungeon/data.h"
 extern SpriteColor D_80026474; /* the second colour of the radial effect */
@@ -49,9 +49,7 @@ void create_radial_effect_from_source(RadialColorEffectBody *, ObjectPosition *)
 s32 queue_glow_grid_quads(void);
 
 /* World points of the glow grid: rows of sixteen. */
-extern RotatingQuadVertex staged_glow_data[];
-/* The row that begins sixteen points into staged_glow_data. */
-extern RotatingQuadVertex staged_glow_lower_row_vertices[];
+extern RotatingQuadVertex radial_glow_vertices[];
 
 
 extern u8 dungeon_magic_reflect_gained_tail_message[9];

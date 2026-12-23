@@ -8,38 +8,27 @@
 
 /* Updates two display entries for the mode and adjusts their spacing. */
 void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
-    s32 total_width;
-    s32 entry_index;
-    u8 *lookup;
-    ItemMenuPart **entry_slot;
-    s32 x_offset;
+    s32 total_width = 0;
+    s32 index;
     s32 spacing;
     s32 entry_id;
     ItemMenuPart *entry;
-    ItemMenuPartPosition *position;
 
-    entry_index = (total_width = 0);
-    lookup = monster_status_spacing_counts;
-    entry_slot = parts;
-    do {
-        entry = entry_slot[20];
-        entry_id = select_display_spacing_table_entry(display_mode, *(u8 *)(entry_index + (unsigned long)lookup));
-        if ((entry_index == 0) && (display_mode == 4)) {
-            entry_id -= 1;
+    for (index = 0; index < 2; index++) {
+        entry = parts[index + 20];
+        entry_id = select_display_spacing_table_entry(display_mode, monster_status_spacing_counts[index]);
+        if (index == 0 && display_mode == 4) {
+            entry_id--;
         }
         entry->handler = read_display_spacing_word(entry_id);
         spacing = read_display_spacing_byte(entry_id);
         if (spacing == 0x10) {
             entry->position->y = 0;
         } else {
-            x_offset = total_width - (entry_index * 8);
-            position = entry->position;
+            entry->position->y = total_width - index * 8;
             total_width += spacing;
-            position->y = x_offset;
         }
-        entry_index += 1;
-        entry_slot++;
-    } while (entry_index < 2);
+    }
     spacing = 0;
     if (total_width != 0) {
         spacing = total_width - 0x14;

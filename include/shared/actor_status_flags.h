@@ -39,11 +39,6 @@ enum ActorStatusFlags {
 };
 
 /* Keep the unsigned type of the original hexadecimal clear masks. */
-#define ACTOR_GROUNDED_CLEAR_MASK 0xF7FFFFFF /* unsigned 32-bit complement of ACTOR_GROUNDED; AND preserves the other flags1C bits */
-#define ACTOR_REFRESH_GROUND_CLEAR_MASK 0xBFFFFFFF /* unsigned 32-bit complement of ACTOR_REFRESH_GROUND; AND preserves the other flags1C bits */
-#define ACTOR_PLAYER_AWARE_CLEAR_MASK 0xFFFDFFFF /* unsigned 32-bit complement of ACTOR_PLAYER_AWARE; AND preserves the other flags1C bits */
-#define ACTOR_LIFTED_CLEAR_MASK 0xFFF7FFFF /* unsigned 32-bit complement of ACTOR_LIFTED; AND preserves the other flags1C bits */
-#define ACTOR_CARRYING_CLEAR_MASK 0xFFEFFFFF /* unsigned 32-bit complement of ACTOR_CARRYING; AND preserves the other flags1C bits */
 #define ACTOR_TURN_ORDER_DONE 0x80000000 /* already processed in the actor ring this turn; a macro keeps the unsigned type */
 
 #endif

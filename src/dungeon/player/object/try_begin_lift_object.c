@@ -19,6 +19,8 @@
 #include "shared/object_node.h"
 #include "shared/pad_state.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/action_log_codes.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -36,52 +38,51 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
     direction_offset = (actor->facing >> 8) & 0xE;
     lifted = get_lift_target_at_tile(
         actor,
-        (s16)(sprite->tile_x + dir_step_x[direction_offset >> 1]),
-        (s16)(sprite->tile_y + dir_step_y[direction_offset >> 1]));
+        sprite->tile_x + dir_step_x[direction_offset >> 1],
+        sprite->tile_y + dir_step_y[direction_offset >> 1]);
     action->unk_124 = lifted;
     if (lifted != 0) {
-        result = -1;
-        /* BYTES: The result is compared as a signed word. Comparing with LIFT_TARGET_NOT_CREATED changes the generated code. */
-        if ((s32)lifted <= 0) {
-            if (!(lifted->flags14 & 0x80000)) {
-                action->message_actor = action->unk_124;
-                action->unk_124 = 0;
-            } else {
-                if (GAME_STATE->dungeon_mode_state == 1) {
-                    target_kind = lifted->species;
-                    if ((target_kind == 0x39) || (target_kind == 2)) {
-                        if (g_game_work.pressed_buttons & PAD_CROSS) {
-                            play_sound_if_enabled(0x506);
-                            adjust_source_value_and_finalize(action->unk_124, &dungeon_lift_floor_forbidden_tail_message);
-                            tail_result = 0;
-                        } else {
-                            tail_result = 0;
-                        }
-                        *(s32 *)&held_item_record = 0;
-                        action->unk_124 = 0;
-                        action->actor.action_callback.player_handler = handle_player_input;
-                        return tail_result;
-                    }
-                }
-                target = action->unk_124;
-                target->flags1C |= ACTOR_LIFTED;
-                actor->flags1C |= ACTOR_CARRYING;
-                ((ActorRecord *)action->unk_124)->target = actor;
-                append_packed_action_record(actor, 0x20, 0, 0);
-                play_sound_if_enabled(0x511);
-            }
-            action->actor.action_id = PLAYER_STATE_LIFT;
-            action->actor.action_phase = 0;
-            action->actor.action_callback.handler = 0;
-            sprite->frameTable = player_lift_frames;
-            set_sprite_animation_frame(
-                sprite,
-                player_lift_frames[VIEW_DIRECTION(actor->facing)],
-                0, 1);
-            tail_result = 1;
-            return tail_result;
+        /* BYTES: actor addresses are negative as signed words; comparing with LIFT_TARGET_NOT_CREATED loads that constant and tests for equality. */
+        if ((s32)lifted > 0) {
+            return -1;
         }
-        return result;
+        if (!(lifted->flags14 & ACTOR_LIFTABLE)) {
+            action->message_actor = action->unk_124;
+            action->unk_124 = 0;
+        } else {
+            if (GAME_STATE->dungeon_mode_state == 1) {
+                target_kind = lifted->species;
+                if ((target_kind == 0x39) || (target_kind == MONSTER_KEWNE)) {
+                    if (g_game_work.pressed_buttons & PAD_CROSS) {
+                        play_sound_if_enabled(0x506);
+                        adjust_source_value_and_finalize(action->unk_124, &dungeon_lift_floor_forbidden_tail_message);
+                        tail_result = 0;
+                    } else {
+                        tail_result = 0;
+                    }
+                    *(s32 *)&held_item_record = 0;
+                    action->unk_124 = 0;
+                    action->actor.action_callback.player_handler = handle_player_input;
+                    return tail_result;
+                }
+            }
+            target = action->unk_124;
+            target->flags1C |= ACTOR_LIFTED;
+            actor->flags1C |= ACTOR_CARRYING;
+            ((ActorRecord *)action->unk_124)->target = actor;
+            append_packed_action_record(actor, LOG_ACTION_LIFT, 0, 0);
+            play_sound_if_enabled(0x511);
+        }
+        action->actor.action_id = PLAYER_STATE_LIFT;
+        action->actor.action_phase = 0;
+        action->actor.action_callback.handler = 0;
+        sprite->frameTable = player_lift_frames;
+        set_sprite_animation_frame(
+            sprite,
+            player_lift_frames[VIEW_DIRECTION(actor->facing)],
+            0, 1);
+        tail_result = 1;
+        return tail_result;
     }
     action->actor.action_callback.player_handler = handle_player_input;
     result = 0;

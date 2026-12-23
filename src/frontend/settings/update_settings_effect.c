@@ -79,12 +79,12 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             }
         } else if (phase_frame < 0x91) {
             brighten_rgb = effect->color;
-            color_step_or_index = ((s32) (~brighten_rgb & 0xFF) >> 1);
+            color_step_or_index = (~brighten_rgb & 0xFF) >> 1;
             color_step_or_index = ((color_step_or_index << 8) + (color_step_or_index << 16)) + color_step_or_index;
             effect->color = brighten_rgb + color_step_or_index;
         } else if (phase_frame < 0xA0) {
             fade_rgb = effect->color;
-            color_step_or_index = ((s32) (fade_rgb & 0xFF) >> 3);
+            color_step_or_index = (fade_rgb & 0xFF) >> 3;
             color_step_or_index = ((color_step_or_index << 8) + (color_step_or_index << 16)) + color_step_or_index;
             effect->color = fade_rgb - color_step_or_index;
         } else {
@@ -117,19 +117,19 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             axis_offset = y_product >> 0xC;
             element->position->y.w.i =
                 ((axis_offset + (y_product >> 0xE)) + 0x78);
-            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->scale_x = sprite->scale_y = ONE;
             if (color_step_or_index == 0) {
                 sprite->angle_z = effect->angle;
             } else if (color_step_or_index == 1) {
                 sprite->angle_z = -effect->angle;
             }
-            sprite->tpage_abr = 0x60;
+            sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             sprite->source = effect_tables.sources[color_step_or_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word =
-                (s32)(effect->color & effect_tables.masks[color_step_or_index]);
+                effect->color & effect_tables.masks[color_step_or_index];
             element_state->index = color_step_or_index;
         }
         color_step_or_index -= 1;

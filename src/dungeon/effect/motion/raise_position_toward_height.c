@@ -19,6 +19,7 @@
 #include "shared/dir_step.h"
 #include "dungeon/player/object.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/linked_point_packet.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/spell_effect.h"
@@ -74,12 +75,12 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
     GameWork *render_state = &g_game_work;
     u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    PointPacket *packet_start;
+    LinkedPointPacket *packet_start;
     u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
-    PointPacket *tile;
-    PointPacket *draw_mode;
+    LinkedPointPacket *tile;
+    LinkedPointPacket *draw_mode;
     GpuContext *final_render_ctx;
     s32 draw_page;
     ObjectNodeHeader *next_node;
@@ -94,28 +95,28 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
         scratch->y = position->y.w.i;
         scratch->z = position->z.w.i;
         scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->data,
+        scratch->index = RotTransPers(scratch, &tile->point.data,
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
+            __builtin_memcpy(&tile->point.r, &point->color, sizeof(point->color));
 
-            tile->r = tile->r * point->brightness / 256;
+            tile->point.r = tile->point.r * point->brightness / 256;
 
-            tile->g = tile->g * point->brightness / 256;
+            tile->point.g = tile->point.g * point->brightness / 256;
 
-            tile->b = tile->b * point->brightness / 256;
+            tile->point.b = tile->point.b * point->brightness / 256;
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], tile);
+            setlen(&tile->point, 2);
+            tile->point.code = 0x6A;
+            addPrim(&scratch->ot[scratch->index], &tile->point);
 
             draw_mode = scratch->cursor;
             scratch->cursor = draw_mode + 1;
             draw_page = func_80066460(0, 1, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, (u16)draw_page, 0);
+            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], draw_mode);
+            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -143,14 +144,14 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
 void raise_effect_toward_terrain_height(PointRecord *point, ObjectPosition *position)
 {
     rising_capture_update_flag = 1;
-    if ((s16)(u16)position->z.w.i <
+    if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      (u16)position->z.w.i + 2)) {
+                      position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
     point->brightness -= 8;
-    if ((s16)point->brightness <= 0) {
+    if (point->brightness <= 0) {
         NODE_MARK_REMOVE(point);
     }
 }
@@ -308,7 +309,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 
     switch (state) {
     case 0:
-        center.x = rect.x + ((s16)rect.w >> 1);
+        center.x = rect.x + (rect.w >> 1);
         center.y = rect.y + 0x48;
         draw_transformed_sprite_with_clip_rect(effect->target, &rect, &center, 1, 1);
 
@@ -320,7 +321,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         sprite->scale_x -= 0x20;
         sprite->scale_y += 0x80;
         effect->timer++;
-        if ((s16)effect->timer < 0x28) {
+        if (effect->timer < 0x28) {
             return;
         }
         effect->timer = 0; effect->state++;
@@ -331,7 +332,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         position->z.v -= 0x140000;
         sprite->scale_y -= 0x500;
         effect->timer++;
-        if ((s16)effect->timer < 4) {
+        if (effect->timer < 4) {
             return;
         }
         effect->timer = 0; effect->state++;
@@ -415,7 +416,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         }
 
         effect->timer++;
-        if ((s16)effect->timer < 0x2C) {
+        if (effect->timer < 0x2C) {
             return;
         }
         effect->parent->child_done = 1;
@@ -457,12 +458,12 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
     {
         s16 owner_flags;
         u16 next_state;
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
         effect->unk_96 = rising_capture_source;
         sprite->source = &effect->unk_96;
         owner_flags = owner->facing;
         rising_capture_update_flag = 1;
-        effect->unk_7E = (owner_flags >> 9) & 7;
+        effect->unk_7E = FACING_DIRECTION(owner_flags);
         next_state = ++effect->spell.phase;
     }
 
@@ -499,13 +500,13 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
                 (base_z - 64);
         }
 
-        if (effect->spell.context[0] & 0x80) {
+        if (effect->spell.context[0] & ACTION_SPELL_RELEASED) {
             if (!(effect->unk_7A & 4)) {
                 register_node(NODE_HEADER(effect), project_sprite_chain);
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 20;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->tpage_abr = 0;
-                sprite->scale_x = sprite->scale_y = 0x800;
+                sprite->scale_x = sprite->scale_y = ONE / 2;
                 effect->unk_7A |= 4;
             }
         } else {
@@ -516,7 +517,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
             height_or_steps = entity_height_offsets[target->species] + 32;
-            effect->unk_78 = (u16)target_pos->z.w.i - height_or_steps;
+            effect->unk_78 = target_pos->z.w.i - height_or_steps;
             owner_sprite = NODE_HEADER(owner)->sprite;
             effect->unk_A2 =
                 owner_sprite->tile_x +
@@ -545,11 +546,11 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         /* Rebind after computing the travel duration to keep the velocity stores together. */
         motion = binding;
         motion->velocity_x.v =
-            (s32)directions.entries[effect->unk_7E].x << 16;
+            directions.entries[effect->unk_7E].x << 16;
         motion->velocity_y.v =
-            (s32)directions.entries[effect->unk_7E].y << 16;
+            directions.entries[effect->unk_7E].y << 16;
         motion->velocity_z.v =
-            (((s32)(s16)effect->unk_78 << 16) - motion->z.v) /
+            (((s16)effect->unk_78 << 16) - motion->z.v) /
             effect->unk_7B;
         effect->unk_82 = 0;
         effect->spell.phase++;
@@ -578,7 +579,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         }
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
-        if ((u16)angle >= 0x1001) {
+        if (angle >= 0x1001) {
             sprite->angle_z =
                 (angle - 4096);
         }
@@ -594,7 +595,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         motion = binding;
         collision = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                                   motion->z.w.i, owner->target);
-        if ((s16)collision != 0) {
+        if (collision != 0) {
             effect->spell.phase = 8;
             effect->unk_82 = 0;
             sprite->color.c.b = 0;
@@ -605,12 +606,12 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             return;
         }
         effect->unk_7B--;
-        if ((s8)effect->unk_7B <= 0) {
+        if (effect->unk_7B <= 0) {
             if (owner->target != 0) {
                 effect->spell.phase = 3;
                 effect->unk_82 = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                owner->target->flags14 |= 0x100000;
+                owner->target->flags14 |= ACTOR_MOTION_HELD;
                 target_pos = NODE_HEADER(owner->target)->position;
                 motion->x.w.i = target_pos->x.w.i;
                 motion->y.w.i = target_pos->y.w.i;
@@ -644,20 +645,20 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         u32 spawn_frame;
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
-        if ((u16)angle >= 0x1001) {
+        if (angle >= 0x1001) {
             sprite->angle_z =
                 (angle - 4096);
         }
         effect->unk_82++;
         frame = effect->unk_82;
         if (frame == 1) {
-            capture_point.x = capture_rect.x + ((s16)capture_rect.w >> 1);
+            capture_point.x = capture_rect.x + (capture_rect.w >> 1);
             capture_point.y = capture_rect.y + 72;
             draw_transformed_sprite_with_clip_rect(owner->target, &capture_rect, &capture_point, 1,
                           frame);
         }
         spawn_frame = effect->unk_82;
-        if ((s16)spawn_frame != 4) {
+        if (spawn_frame != 4) {
             return;
         }
         binding = allocate_flagged_object_node(0x212);
@@ -670,7 +671,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             child_object->update_callback = update_shuffled_rect_clear_effect;
             register_node(child_object, project_sprite_chain);
             sprite = child_object->sprite;
-            sprite->tpage_abr = 32;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->depth_bias = 6;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             child_pos = child_object->position;
@@ -682,8 +683,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             child_pos->y.v = target_pos->y.v;
             child_pos->z.v = target_pos->z.v;
             sprite = child_object->sprite;
-            sprite->scale_x = sprite->scale_y = 0x1000;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->scale_x = sprite->scale_y = ONE;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_data->part = rising_capture_child_source;
             sprite->source = &child_data->part;
             part_tpage = GetTPage(2, 1, 0x340, 0x100);
@@ -711,7 +712,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         effect->unk_82++;
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
-        if ((u16)angle >= 0x1001) {
+        if (angle >= 0x1001) {
             sprite->angle_z =
                 (angle - 4096);
         }
@@ -720,7 +721,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             motion->z.v -= 0x20000;
         }
         if (effect->unk_82 == 81) {
-            sprite->tpage_abr = 32;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = 54;
             sprite->color.c.g = 54;
             sprite->color.c.b = 54;
@@ -754,11 +755,11 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         if (effect->unk_82 >= 100) {
             ActorRecord *finished_target;
             u32 clear_tint_mask;
-            clear_tint_mask = 0xEFFFFFFF;
+            clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
             finished_target = owner->target;
             finished_target->flags1C &= clear_tint_mask;
             target_sprite = NODE_HEADER(finished_target)->sprite;
-            target_sprite->color.c.r = target_sprite->color.c.g = target_sprite->color.c.b = 128;
+            target_sprite->color.c.r = target_sprite->color.c.g = target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect->spell.phase++;
         }
         return;
@@ -771,7 +772,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         u32 clear_effect_mask;
         s32 effect_kind;
         if (effect->child_done != 0) {
-            clear_effect_mask = 0xFFEFFFFF;
+            clear_effect_mask = ~ACTOR_MOTION_HELD;
             effect_kind = 255;
             target = owner->target;
             target_mode = current_spell_effect_variant;
@@ -794,7 +795,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         old_frame = effect->unk_82;
         frame = old_frame + 1;
         effect->unk_82 = frame;
-        if ((s16)frame < 31) {
+        if (frame < 31) {
             break;
         }
         cleanup_pending = rising_capture_update_flag;

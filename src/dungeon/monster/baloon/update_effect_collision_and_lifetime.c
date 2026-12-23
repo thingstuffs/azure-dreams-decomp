@@ -5,8 +5,8 @@
 #include "dungeon/monster/baloon.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates effect motion, terrain collisions, visual properties, and lifetime. */
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual)
@@ -38,7 +38,7 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         position->x.v += effect->velocity_x;
         effect->velocity_x += effect->acceleration_x;
         if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i) < 0x200 &&
+                          position->z.w.i) < TERRAIN_NO_FLOOR &&
             check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
@@ -49,7 +49,7 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         position->y.v += effect->velocity_y;
         effect->velocity_y += effect->acceleration_y;
         if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i) < 0x200 &&
+                          position->z.w.i) < TERRAIN_NO_FLOOR &&
             check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
@@ -62,23 +62,23 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     visual->color.c.r = visual->color.c.g = visual->color.c.b = life_scale;
 
     effect->animation_counter++;
-    if ((s16)effect->animation_counter == 3) {
+    if (effect->animation_counter == 3) {
         advance_sprite_animation_and_textures(visual);
         effect->animation_counter = 0;
     }
 
     visual->scale_x += 0xC8;
-    if (visual->scale_x > 0x1000) {
-        visual->scale_x = 0x1000;
+    if (visual->scale_x > ONE) {
+        visual->scale_x = ONE;
     }
 
     visual->scale_y += 0xC8;
-    if (visual->scale_y > 0x1000) {
-        visual->scale_y = 0x1000;
+    if (visual->scale_y > ONE) {
+        visual->scale_y = ONE;
     }
 
     effect->lifetime--;
-    if ((s16)effect->lifetime <= 0) {
+    if (effect->lifetime <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

@@ -10,20 +10,18 @@
 
 
 
-/*
- * Claims an exclusive U-Boat action when dungeon activity allows it; otherwise selects
- * ACTOR_STATE_NO_OP.
- */
-void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode)
+/* Starts to bring a submerged U-Boat up, or selects ACTOR_STATE_NO_OP while another action holds the dungeon.
+ * requested_mode: 0 the surfacing is the whole action, 1 the ordered action follows, 2 a combined action follows. */
+void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode)
 {
     s32 mode;
     s32 state_or_flags;
     ActorRecord *saved_entity = entity;
     u8 flags_71 = entity->movement_queue_state;
     s32 initial_mode = requested_mode;
-    u16 raw_mode;
+    s16 raw_mode;
 
-    flags_71 &= 0x7F;
+    flags_71 &= PATH_LENGTH_MASK;
     raw_mode = initial_mode;
     initial_mode = (s16)initial_mode;
     entity->movement_queue_state = flags_71;
@@ -31,12 +29,12 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_po
         DungeonGlobalStatus *state = &g_dungeon_status;
 
         state_or_flags = state->flags;
-        if (state_or_flags & 0x2000) {
+        if (state_or_flags & TURN_ACTORS_CHOOSE) {
             saved_entity->action_id = ACTOR_STATE_NO_OP;
             return;
         }
         if (state->active_actor != entity) {
-            if (state->active_actor != 0 || state->pending_display_owner != 0 || (state_or_flags & 8)) {
+            if (state->active_actor != 0 || state->pending_display_owner != 0 || (state_or_flags & TURN_PLAYER_STEP)) {
                 entity->action_id = ACTOR_STATE_NO_OP;
                 return;
             }
@@ -44,7 +42,7 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_po
     } else {
         DungeonGlobalStatus *state = &g_dungeon_status;
 
-        if ((state->flags & 0x2000) ||
+        if ((state->flags & TURN_ACTORS_CHOOSE) ||
             (s16)state->activity_counts.parts.pending_action_count != 0) {
             saved_entity->action_id = ACTOR_STATE_NO_OP;
             return;
@@ -52,14 +50,14 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_po
         state->activity_counts.parts.pending_action_count++;
     }
 
-    mode = (s16)raw_mode;
+    mode = raw_mode;
 
     if (mode == 0) {
         DungeonGlobalStatus *state = &g_dungeon_status;
         state->activity_counts.parts.pending_action_count++;
     }
     entity->action_callback.handler = 0;
-    entity->action_id = U_BOAT_STATE_LEAVE_AURA;
+    entity->action_id = U_BOAT_STATE_SURFACE;
     entity->action_phase = 0;
     entity->action_timer = 0;
     entity->tail.scratch.u_boat.phase = 0;

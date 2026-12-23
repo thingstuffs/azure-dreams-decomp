@@ -19,7 +19,7 @@ void init_menu_choice_wide(WindowOverlayBody *overlay) {
     position = message->row;
     center_offset = ((message->choice_count + 1) >> 1) - 1;
     position = (s16)(position - center_offset);
-    doubled_position = (s16) (position * 2);
+    doubled_position = position * 2;
     overlay->cursor_state[WINDOW_CHOICE_CURSOR] = marker;
     init_cursor_sprite_object(
         &menu_choice_cursor_storage,

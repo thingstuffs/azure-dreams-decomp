@@ -10,94 +10,23 @@
 #include "sdk/libgpu.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/actor/effect.h"
-
-
-
-typedef struct S_func_800CDFD8_1 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    u32 texture_height;
-    u8 pad_18[0x8];
-    u32 *ordering_table;
-    /* UNION: render_actor_sprite_parts saves the sprite flags at scratchpad +0x24 as a halfword and tests
-     * bits 2 and 3 of that same location as a word. */
-    union {
-        u32 unk_24_u32;
-        u16 unk_24_u16;
-    } unk_24;
-    u8 pad_28[0x8];
-    VECTOR input;
-    u8 pad_40[0x10];
-    MATRIX composed_matrix;
-    u16 unk_70;
-    u16 unk_72;
-    u16 unk_74;
-    u8 pad_76[0x2];
-    u16 unk_78;
-    u16 unk_7A;
-    u16 unk_7C;
-    u8 pad_7E[0x2];
-    u16 unk_80;
-    u16 unk_82;
-    u16 unk_84;
-    u8 pad_86[0x2];
-    u16 unk_88;
-    u16 unk_8A;
-    u16 unk_8C;
-    u8 pad_8E[0x2A];
-    u16 unk_B8;
-    u16 unk_BA;
-    u8 pad_BC[0x4];
-    u32 unk_C0;
-    u8 pad_C4[0xC];
-    MATRIX local_matrix;
-    u16 unk_F0;
-    u16 unk_F2;
-    u16 unk_F4;
-    u16 unk_F6;
-    u16 unk_F8;
-    u16 unk_FA;
-    u16 unk_FC;
-    u16 unk_FE;
-    SVECTOR angles;
-    u16 unk_108;
-    u16 unk_10A;
-} S_func_800CDFD8_1;
-
-
+#include "engine/graphics/sprite_scratch.h"
 
 
 
 /* Project sprite parts into textured quads and link visible quads into the ordering table. */
 void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
-    s32 screen_y3;
     s16 flipped_left_x;
     s16 flipped_bottom_x;
     s16 left_x;
-    s32 first_three_visible;
     s16 edge_y;
     s16 bottom_left_x;
     s32 matrix_xx;
     s32 matrix_yy;
-    s32 *ot_link;
-    u32 packet_address;
-    u32 packet_header;
     s32 color2;
     s32 color3;
-    s32 first_two_visible;
-    s32 vertex2_visible;
-    s32 vertex0_visible;
-    s32 vertex1_visible;
-    s32 vertex3_visible;
     u32 width;
     u32 flipped_width;
-    u32 screen_bound;
-    u32 any_visible;
     u32 depth;
     u32 ot_depth;
     u8 part_u;
@@ -108,7 +37,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     u8 scaled_bottom_v;
     u8 flipped_right_u;
     u8 flipped_bottom_v;
-    S_func_800CDFD8_1 *scratch;
+    SpriteQuadScratch *scratch;
     MATRIX *projection_matrix;
     SpritePartCommand *part;
     GameWork *render_state;
@@ -124,31 +53,31 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     void *angles;
     u32 scale_y;
 
-    scratch = (S_func_800CDFD8_1 *)0x1F800000;
+    scratch = SPRITE_SCRATCH;
     render_state = &g_game_work;
     render_root = g_game_work.draw_buffer;
-    scratch->local_matrix.t[2] = 0;
-    scratch->unk_8C = 0;
-    scratch->unk_84 = 0;
-    scratch->unk_7C = 0;
-    scratch->unk_74 = 0;
+    scratch->matrix_D0.t[2] = 0;
+    scratch->vertices[3].vz = 0;
+    scratch->vertices[2].vz = 0;
+    scratch->vertices[1].vz = 0;
+    scratch->vertices[0].vz = 0;
     scratch->ordering_table = &render_root->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->unk_00 = position->x;
-    scratch->unk_02 = position->y;
-    scratch->unk_04 = position->z;
+    scratch->position.vx = position->x;
+    scratch->position.vy = position->y;
+    scratch->position.vz = position->z;
     packet = (POLY_GT4 *)render_root->packetCursor;
-    scratch->unk_C0 = RotTransPers((void *)0x1F800000, (void *)0x1F8000B8, (void *)0x1F800090, (void *)0x1F800094);
+    scratch->sort_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
-    depth = scratch->unk_C0;
+    depth = scratch->sort_depth;
     projection_matrix = &sprite_projection_matrix;
-    projection_matrix->t[2] = (s32) (depth * 4);
+    projection_matrix->t[2] = depth * 4;
     ot_depth = depth - (depth_bias + 0xA);
-    scratch->unk_C0 = ot_depth;
+    scratch->sort_depth = ot_depth;
     if (ot_depth < 0x1D6U) {
         PushMatrix();
         angles = &scratch->angles;
-        scratch->unk_B8 -= 0xA0;
-        scratch->unk_BA -= 0x78;
+        scratch->screen_origin.x -= 0xA0;
+        scratch->screen_origin.y -= 0x78;
         camera_rot_x = render_state->view.camera_rotation.parts.camera_rotation_x;
         camera_rot_y = render_state->view.camera_rotation.parts.camera_rotation_y;
         camera_rot_z = render_state->view.camera_rotation.parts.viewAngle;
@@ -159,129 +88,103 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
         camera_y = (u16)scratch->input.vy;
         scratch->angles.vx = sprite->angle_x;
         rotation_delta = sprite->angle_z;
-        rotation_z = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z);
+        rotation_z = (u16)render_state->view.view_rotation_offset.view_rotation_offset_z;
         rotation_delta -= camera_y;
         rotation_z += rotation_delta;
         scratch->angles.vz = rotation_z;
         rotation_y = sprite->angle_y - 0x100;
         rotation_y += ((u16) scratch->input.vz + 0x100) & 0x1FF;
         scratch->angles.vy = rotation_y;
-        scratch->unk_108 = scratch->local_matrix.t[0] = sprite->offset_x;
-        scratch->unk_10A = scratch->local_matrix.t[1] = sprite->offset_y;
-        RotMatrix(angles, &scratch->local_matrix);
+        scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
+        scratch->extent_y = scratch->matrix_D0.t[1] = sprite->offset_y;
+        RotMatrix(angles, &scratch->matrix_D0);
         scratch->input.vx = sprite->scale_x;
         scale_y = sprite->scale_y;
         scratch->input.vz = 0x1000;
         scratch->input.vy = scale_y;
-        ScaleMatrix(&scratch->local_matrix, &scratch->input);
-        CompMatrix(projection_matrix, &scratch->local_matrix, &scratch->composed_matrix);
-        SetTransMatrix(&scratch->composed_matrix);
-        SetRotMatrix(&scratch->composed_matrix);
+        ScaleMatrix(&scratch->matrix_D0, &scratch->input);
+        CompMatrix(projection_matrix, &scratch->matrix_D0, &scratch->matrix_50);
+        SetTransMatrix(&scratch->matrix_50);
+        SetRotMatrix(&scratch->matrix_50);
         part = sprite->source;
-        scratch->unk_24.unk_24_u16 = sprite->flags;
+        scratch->sprite_flags = sprite->flags;
         for (;;) {
             if (!(part->flags & 0x20)) {
-                void *projection_data;
-                s32 *projection;
-
                 part_u = part->data.texture.u0;
-                scratch->unk_08 = (u32) part_u;
+                scratch->uv_u_start = part_u;
                 part_width = part->data.texture.width;
-                scratch->unk_10 = (u32) part_width;
+                scratch->uv_u_extent = part_width;
                 if (((part_u + part_width) >= 0x100) || (sprite->angle_z != 0)) {
-                    scratch->unk_10 = part_width - 1;
+                    scratch->uv_u_extent = part_width - 1;
                 }
                 part_v = part->data.texture.v0;
-                scratch->unk_0C = (u32) part_v;
+                scratch->uv_v_start = part_v;
                 part_height = part->data.texture.height;
-                scratch->texture_height = (u32) part_height;
+                scratch->uv_v_extent = part_height;
                 if (((part_v + part_height) >= 0x100) || (sprite->angle_z != 0)) {
-                    scratch->texture_height = part_height - 1;
+                    scratch->uv_v_extent = part_height - 1;
                 }
-                if ((part->flags ^ scratch->unk_24.unk_24_u16) & 1) {
-                    flipped_left_x = (0 - (s8) part->offset_x) - scratch->unk_108;
-                    flipped_width = scratch->unk_10;
-                    flipped_left_x += (s16) flipped_left_x / 2;
-                    scratch->unk_70 = flipped_left_x;
-                    flipped_left_x -= (u16) scratch->unk_10 + (s32) flipped_width / 2;
-                    scratch->unk_78 = flipped_left_x;
-                    flipped_bottom_x = (0 - (s8) part->offset_x) - scratch->unk_108;
-                    scratch->unk_80 = flipped_bottom_x;
-                    scratch->unk_88 = flipped_bottom_x - (u16) scratch->unk_10;
+                if ((part->flags ^ scratch->sprite_flags) & 1) {
+                    flipped_left_x = (0 - part->offset_x) - scratch->extent_x;
+                    flipped_width = scratch->uv_u_extent;
+                    flipped_left_x += flipped_left_x / 2;
+                    scratch->vertices[0].vx = flipped_left_x;
+                    flipped_left_x -= scratch->uv_u_extent + (s32) flipped_width / 2;
+                    scratch->vertices[1].vx = flipped_left_x;
+                    flipped_bottom_x = (0 - part->offset_x) - scratch->extent_x;
+                    scratch->vertices[2].vx = flipped_bottom_x;
+                    scratch->vertices[3].vx = flipped_bottom_x - scratch->uv_u_extent;
                 } else {
-                    left_x = (s8) part->offset_x
-                        - scratch->unk_108;
-                    width = scratch->unk_10;
-                    left_x += (s16) left_x / 2;
-                    scratch->unk_70 = left_x;
-                    left_x += (u16) scratch->unk_10 + (s32) width / 2;
-                    scratch->unk_78 = left_x;
-                    bottom_left_x = (s8) part->offset_x - scratch->unk_108;
-                    scratch->unk_80 = bottom_left_x;
-                    scratch->unk_88 = bottom_left_x + (u16) scratch->unk_10;
+                    left_x = part->offset_x
+                        - scratch->extent_x;
+                    width = scratch->uv_u_extent;
+                    left_x += left_x / 2;
+                    scratch->vertices[0].vx = left_x;
+                    left_x += scratch->uv_u_extent + (s32) width / 2;
+                    scratch->vertices[1].vx = left_x;
+                    bottom_left_x = part->offset_x - scratch->extent_x;
+                    scratch->vertices[2].vx = bottom_left_x;
+                    scratch->vertices[3].vx = bottom_left_x + scratch->uv_u_extent;
                 }
-                if ((part->flags ^ scratch->unk_24.unk_24_u16) & 2) {
-                    edge_y = (0 - (s8) part->offset_y)
-                        - scratch->unk_10A;
-                    scratch->unk_7A = edge_y;
-                    scratch->unk_72 = edge_y;
-                    edge_y -= scratch->texture_height;
-                    scratch->unk_8A = edge_y;
-                    scratch->unk_82 = edge_y;
+                if ((part->flags ^ scratch->sprite_flags) & 2) {
+                    edge_y = (0 - part->offset_y)
+                        - scratch->extent_y;
+                    scratch->vertices[1].vy = edge_y;
+                    scratch->vertices[0].vy = edge_y;
+                    edge_y -= scratch->uv_v_extent;
+                    scratch->vertices[3].vy = edge_y;
+                    scratch->vertices[2].vy = edge_y;
                 } else {
-                    edge_y = (s8) part->offset_y
-                        - scratch->unk_10A;
-                    scratch->unk_7A = edge_y;
-                    scratch->unk_72 = edge_y;
-                    edge_y = scratch->texture_height + edge_y;
-                    scratch->unk_8A = edge_y;
-                    scratch->unk_82 = edge_y;
+                    edge_y = part->offset_y
+                        - scratch->extent_y;
+                    scratch->vertices[1].vy = edge_y;
+                    scratch->vertices[0].vy = edge_y;
+                    edge_y = scratch->uv_v_extent + edge_y;
+                    scratch->vertices[3].vy = edge_y;
+                    scratch->vertices[2].vy = edge_y;
                 }
-                projection_data = scratch;
-                projection = projection_data;
-
-                RotTransPers4((u8 *)scratch + 0x70, (u8 *)scratch + 0x78, (u8 *)scratch + 0x80, (u8 *)scratch + 0x88,
-                    projection + 0xF0 / 4, projection + 0xF4 / 4, projection + 0xF8 / 4, projection + 0xFC / 4,
-                    projection + 0x90 / 4, projection + 0x94 / 4);
-                packet->x0 = scratch->unk_F0 + scratch->unk_B8;
-                packet->y0 = scratch->unk_F2 + scratch->unk_BA;
-                packet->x1 = scratch->unk_F4 + scratch->unk_B8;
-                packet->y1 = scratch->unk_F6 + scratch->unk_BA;
-                packet->x2 = scratch->unk_F8 + scratch->unk_B8;
-                packet->y2 = scratch->unk_FA + scratch->unk_BA;
-                vertex0_visible = 0;
-                packet->x3 = scratch->unk_FC + scratch->unk_B8;
-                screen_y3 = scratch->unk_FE + scratch->unk_BA;
-                packet->y3 = screen_y3;
-                if ((u32) ((packet->x0 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (packet->y0 + 0x20) & 0xFFFF;
-                    vertex0_visible = screen_bound < 0x121U;
-                }
-                vertex1_visible = 0;
-                if ((u32) ((packet->x1 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (packet->y1 + 0x20) & 0xFFFF;
-                    vertex1_visible = screen_bound < 0x121U;
-                }
-                vertex2_visible = 0;
-                first_two_visible = vertex0_visible | vertex1_visible;
-                if ((u32) ((packet->x2 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (packet->y2 + 0x20) & 0xFFFF;
-                    vertex2_visible = screen_bound < 0x121U;
-                }
-                vertex3_visible = 0;
-                first_three_visible = first_two_visible | vertex2_visible;
-                if ((u32) ((packet->x3 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (screen_y3 + 0x20) & 0xFFFF;
-                    vertex3_visible = screen_bound < 0x121U;
-                }
-                any_visible = first_three_visible | vertex3_visible;
-                if (any_visible != 0) {
+                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                    (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
+                    (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                    &scratch->depth_cue, &scratch->gte_flag);
+                packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
+                packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
+                packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
+                packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
+                packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
+                packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
+                packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
+                packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
+                if (SPRITE_ON_SCREEN(packet->x0, packet->y0)
+                    | SPRITE_ON_SCREEN(packet->x1, packet->y1)
+                    | SPRITE_ON_SCREEN(packet->x2, packet->y2)
+                    | SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                     sprite->flags &= ~SPRITE_OFFSCREEN;
-                    scratch->unk_10 += scratch->unk_08;
-                    scratch->texture_height += scratch->unk_0C;
-                    scratch->texture_height <<= 8;
-                    scratch->unk_0C <<= 8;
-                    if (scratch->unk_24.unk_24_u16 & 0x100) {
+                    scratch->uv_u_extent += scratch->uv_u_start;
+                    scratch->uv_v_extent += scratch->uv_v_start;
+                    scratch->uv_v_extent <<= 8;
+                    scratch->uv_v_start <<= 8;
+                    if (scratch->sprite_flags & 0x100) {
                         packet->clut = sprite->clut;
                     } else {
                         packet->clut =
@@ -289,10 +192,10 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     }
                     /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u0 =
-                        (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_08);
+                        scratch->uv_v_start + scratch->uv_u_start;
                     /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u1 =
-                        (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_10);
+                        scratch->uv_v_start + scratch->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
                         packet->tpage =
                             (sprite->tpage_abr + (part->tpage & 0xFF9F));
@@ -302,27 +205,25 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     }
                     /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u2 =
-                        (s16) ((u16) scratch->texture_height | (u16) scratch->unk_08);
+                        scratch->uv_v_extent | scratch->uv_u_start;
                     /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u3 =
-                        (s16) ((u16) scratch->texture_height | (u16) scratch->unk_10);
-                    matrix_xx = scratch->composed_matrix.m[0][0];
+                        scratch->uv_v_extent | scratch->uv_u_extent;
+                    matrix_xx = scratch->matrix_50.m[0][0];
                     if (matrix_xx >= 0x1800) {
                         scaled_right_u = packet->u3; packet->u3 += 0xFF;
                         packet->u1 = scaled_right_u;
                     }
-                    matrix_yy = scratch->composed_matrix.m[1][1];
+                    matrix_yy = scratch->matrix_50.m[1][1];
                     if (matrix_yy >= 0x1800) {
                         scaled_bottom_v = packet->v3; packet->v3 += 0xFF;
                         packet->v2 = scaled_bottom_v;
                     }
-                    if ((s16) packet->x0
-                        > (s16) packet->x3) {
+                    if (packet->x0 > packet->x3) {
                         flipped_right_u = packet->u3; packet->u3 += 0xFF;
                         packet->u1 = flipped_right_u;
                     }
-                    if ((s16) packet->y0
-                        > (s16)packet->y3) {
+                    if (packet->y0 > packet->y3) {
                         flipped_bottom_v = packet->v3; packet->v3 += 0xFF;
                         packet->v2 = flipped_bottom_v;
                     }
@@ -338,10 +239,11 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     packet->code = 0x3C;
                     /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r3 = color3;
-                    if ((scratch->unk_24.unk_24_u32 & 0xC) == 0xC) {
+                    /* BYTES: the flag halfword is read as a word; its member is loaded as a halfword. */
+                    if (((*(u32 *)&scratch->sprite_flags) & 0xC) == 0xC) {
                         packet->code = 0x3E;
                     }
-                    addPrim(&scratch->ordering_table[scratch->unk_C0], packet);
+                    addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
                     packet++;
                 }
             }

@@ -3,7 +3,7 @@
 #include "frontend/card/message.h"
 #include "frontend/card.h"
 
-/* Calls init_card_message_object for the owner with fixed arguments 9, 0, and 0. */
+/* Open message 9 for the owner and wait for a button. */
 void card_dev_show_insufficient_space_overwrite_advice(struct ObjectNodeHeader *owner) {
     init_card_message_object(owner, 9, 0, 0);
 }

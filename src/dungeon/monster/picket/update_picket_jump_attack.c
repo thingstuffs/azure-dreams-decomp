@@ -9,7 +9,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -17,6 +16,7 @@
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/level/movement_limits.h"
 
 typedef struct Node Node;
 
@@ -59,7 +59,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             (sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x808);
             body->height_offset.value = 0;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
             motion->velocity_z.v = -0xB0000;
             body->action_timer = 4;
             motion->velocity_x.v = (direction_x << 23) / 5;
@@ -69,7 +69,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
     case 2:
         body->action_timer--;
-        if ((s16)body->action_timer == 3) {
+        if (body->action_timer == 3) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
 
@@ -84,15 +84,15 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         motion->velocity_z.v = 0;
         body->action_phase = 0xFF;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         return;
     case 0xFF:
         target_x = sprite->tile_x << 6;
-        current_x = motion->x.w.i - 0x20;
+        current_x = motion->x.w.i - TILE_SIZE / 2;
 
         motion->velocity_x.v = (target_x - current_x) << 14;
         target_y = sprite->tile_y << 6;
-        current_y = motion->y.w.i - 0x20;
+        current_y = motion->y.w.i - TILE_SIZE / 2;
 
         motion->velocity_y.v = (target_y - current_y) << 14;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -100,7 +100,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_picket_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

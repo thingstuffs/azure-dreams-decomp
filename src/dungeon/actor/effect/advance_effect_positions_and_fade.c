@@ -23,7 +23,7 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
     sprite->color.c.b = intensity;
 
     effect->fade_ticks--;
-    if ((s16)effect->fade_ticks <= 0) {
+    if (effect->fade_ticks <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

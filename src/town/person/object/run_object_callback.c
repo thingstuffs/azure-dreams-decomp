@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 
 #include "town/system/person_idle_dispatch.h"
@@ -16,12 +15,12 @@ void run_object_callback(TownObjectRecord *object, ObjectPosition *position, Spr
 
     object->state_callback(object, position, sprite);
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
-        entry_index = quantize_heading_to_sector(object->heading, ((s16)(object->direction_count)));
-        if (((s16)(object->direction_index)) != entry_index) {
+        entry_index = quantize_heading_to_sector(object->heading, object->direction_count);
+        if (object->direction_index != entry_index) {
             clear_object_status_and_dispatch_target(object, sprite, object->direction_animations[entry_index], sprite->frame_index);
             object->direction_index = entry_index;
         }
-        if (check_heading_past_half_sector(object->heading, ((s16)(object->direction_count))) != 0) {
+        if (check_heading_past_half_sector(object->heading, object->direction_count) != 0) {
             flags = sprite->flags | SPRITE_FLIP_X;
         } else {
             flags = sprite->flags & ~SPRITE_FLIP_X;

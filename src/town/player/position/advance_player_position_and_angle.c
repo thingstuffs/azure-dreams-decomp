@@ -9,11 +9,11 @@
 
 /* Advance the position toward its target and update its angle. */
 void advance_player_position_and_angle(TownPlayerRecord *work_data, ObjectPosition *position_data, SpriteFrameState *sprite) {
-    u16 steps_left;
+    s16 steps_left;
     s32 remaining;
 
     steps_left = --work_data->timer;
-    remaining = (s16)steps_left;
+    remaining = steps_left;
     if (remaining <= 0) {
         position_data->x.v = work_data->target_x << 16;
         position_data->y.v = work_data->target_y << 16;

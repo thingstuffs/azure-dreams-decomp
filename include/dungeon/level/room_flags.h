@@ -5,7 +5,6 @@
  * clears that bit; movement and target selection exclude enemies there. */
 enum DungeonRoomFlags {
     ROOM_HOLY_BEAM = 0x2,
-    ROOM_HOLY_BEAM_CLEAR_MASK = 0xFFFD,
 };
 
 #endif

@@ -80,7 +80,6 @@ void install_update_after_flag_clear(struct TownObjectRecord *object, ObjectPosi
 void invoke_flag_state_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* invoke_state_indexed_callback.c */
-void invoke_state_indexed_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* process_object_flag_bits.c */
 void reset_object_entries_on_flag_bits(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -125,25 +124,25 @@ void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition
 void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_person_global_state.c */
-void update_person_global_state(TownObjectRecord *object, s32 call_arg, ObjectPosition *position);
+void update_person_global_state(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position);
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
 void D_800CDA6C(struct TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern s32 flag_bits_reset_heading_entries[];
-extern s32 update_after_flag_clear_heading_entries[];
-extern s32 actor_state_switch_heading_entries[];
-extern s32 mother_event_object_state_heading_entries[];
-extern s32 *town_slot_2_animation_tables[];
+extern void *flag_bits_reset_heading_entries[];
+extern void *update_after_flag_clear_heading_entries[];
+extern void *actor_state_switch_heading_entries[];
+extern void *mother_event_object_state_heading_entries[];
+extern void **town_slot_2_animation_tables[];
 extern PersonDescriptor town_slot_2_descriptor[];
 extern TownStateHandler town_slot_2_state_handlers[];
 extern TownIndexedHandler town_slot_2_indexed_handlers[];
-extern s32 reaction_object_heading_entries[];
-extern s32 entity_action_state_heading_entries[];
+extern void *reaction_object_heading_entries[];
+extern void *entity_action_state_heading_entries[];
 extern u16 town_saved_motion_heading;
 
 extern s8 D_80082710;
-void D_800CBFAC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void invoke_state_indexed_callback(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler person_flag_state_callbacks[];
 extern TownIndexedHandler person_state_callbacks[];
 

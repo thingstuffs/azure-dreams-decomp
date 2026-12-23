@@ -5,6 +5,8 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/system.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
 
 
 /*
@@ -12,8 +14,8 @@
  * sequence data.
  */
 void respawn_floor_monsters(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    dungeon_floor_flags &= 0xEFFFFFFF;
+    dungeon_floor_flags &= ~FLOOR_NO_SPAWNS;
     spawn_initial_floor_monsters();
-    GAME_STATE->log.head.flags &= 0xFFF6;
+    GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
 }

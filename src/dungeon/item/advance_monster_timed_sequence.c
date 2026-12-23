@@ -6,6 +6,7 @@
 #include "shared/game_work.h"
 #include "engine/camera.h"
 #include "slus.h"
+#include "shared/action_log_codes.h"
 
 
 /* Advances a timed sequence, following relative jumps and handling its end. */
@@ -21,12 +22,12 @@ ActionLogEntry *advance_monster_timed_sequence(void)
     opcode = entry->action;
 
     if (opcode == 0) {
-        if (GAME_STATE->log.head.flags & 8) {
-            state->head.flags |= 0x10;
+        if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
+            state->head.flags |= LOG_SCRIPT_ENDED;
             return 0;
         }
         state->head.cursor = 0;
-        state->head.flags &= 0xC;
+        state->head.flags &= LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR;
         bind_view_triplet_source(&view_reference_entity);
         g_game_work.view.slot[2].callback = 0;
         queue_view_slot(1);
@@ -34,7 +35,7 @@ ActionLogEntry *advance_monster_timed_sequence(void)
         return 0;
     }
 
-    if (opcode == 0xD0) {
+    if (opcode == LOG_ACTION_JUMP_BACK) {
         state->head.repeat = 0;
         state->head.cursor += (s8)entry->payload;
         return advance_monster_timed_sequence();
@@ -43,7 +44,7 @@ ActionLogEntry *advance_monster_timed_sequence(void)
     if ((s8)entry->payload < 0 ||
         (elapsed_ticks = state->head.repeat + 1,
          state->head.repeat = elapsed_ticks,
-         (u16)elapsed_ticks >= entry->payload)) {
+         elapsed_ticks >= entry->payload)) {
         state->head.repeat = 0;
         state->head.cursor++;
     }

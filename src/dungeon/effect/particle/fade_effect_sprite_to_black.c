@@ -9,6 +9,9 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
+#include "dungeon/actor/ability_eligibility.h"
 
 /* The module's entry pointer. The five-state switch table comes after it. */
 void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_ranged_projectile_spell;
@@ -54,36 +57,15 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     s32 direction_x;
     s32 direction_y;
     s32 target_tile;
-    s32 tile_origin_x;
-    s32 start_x;
-    s32 tile_origin_y;
     s32 heading;
-    s32 start_y;
     SpriteSourceEntry *launch_texture;
     s32 spread_angle;
     s32 target_tile_y;
-    SpriteSourceEntry *flight_texture;
-    void *flight_source;
-    SpriteSourceEntry *hit_texture;
-    void *hit_source;
-    s32 step_limit;
-    SpriteSourceEntry *burst_texture;
-    void *burst_source;
-    s32 spread_base;
     void *launch_source;
-    s32 sprite_color;
     s32 angle_offset;
-    s32 effect_flags;
     s32 target_y;
-    s32 target_x_value;
-    s32 state;
-    s16 floor_height;
-    s32 step_count;
     s32 coord;
-    s16 height_offset;
     s32 direction_offset;
-    s32 distance_fixed;
-    s32 spread_decay;
     s32 accel_x;
     s32 distance_x;
     s32 motion_extent;
@@ -92,7 +74,6 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     s32 base_travel;
     s32 elapsed_steps;
     s32 distance_sum;
-    s32 distance_y_abs;
     s32 covered_distance;
     s32 step_index;
     long sprite_or_step_x;
@@ -101,13 +82,6 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     s16 steps_left;
     s32 probe_y;
     s32 probe_x;
-    u16 sprite_flags;
-    ObjectPosition *burst_motion_x;
-    ObjectPosition *burst_motion_y;
-    ObjectPosition *trail_pos_z;
-    SpriteFrameState *owner_visual;
-    ObjectPosition *trail_pos_x;
-    ObjectPosition *trail_pos_y;
     SpriteFrameState *owner_sprite;
     long sprite_work;
     SpriteFrameState *burst_sprite;
@@ -120,68 +94,57 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
 
     direction_x_table = dir_step_x;
     owner = effect->spell.caster;
-    state = effect->spell.phase;
     owner_sprite = NODE_HEADER(owner)->sprite;
 
     motion_extent = owner->facing >> 8;
     direction_offset = motion_extent & 0xE;
-    direction_x = *(s16 *)((u8 *)direction_x_table + direction_offset);
+    direction_x = dir_step_x[direction_offset >> 1];
     owner_object = NODE_HEADER(owner);
     sprite_work = *(s16 *)((u8 *)dir_step_y + direction_offset);
-    direction_y = (s32) ((s16)sprite_work);
-    switch (state) {
+    direction_y = sprite_work;
+    switch (effect->spell.phase) {
     case 0:
         if (*effect->spell.context & 0x80) {
             SpriteFrameState *visual;
 
-            owner_visual = owner_object->sprite;
-            if (resolve_record_orientation_or_fallback(owner_visual->source, owner_visual, &frame.launch, 0) == 0) {
+            if (resolve_record_orientation_or_fallback(owner_object->sprite->source, owner_object->sprite, &frame.launch, 0) == 0) {
                 frame.launch.vx = frame.launch.vy = 0;
-                height_offset = 0;
-                if (owner_sprite->flags & SPRITE_OFFSCREEN) {
-                    height_offset = -0x30;
-                }
-                frame.launch.vz = height_offset;
+                frame.launch.vz = owner_sprite->flags & SPRITE_OFFSCREEN ? -0x30 : 0;
             }
-            motion->x.v = (s32) (owner_object->position->x.v
-                + (frame.launch.vx << 0x10));
-            motion->y.v = (s32) (owner_object->position->y.v
-                + (frame.launch.vy << 0x10));
-            motion->z.v = (s32) (owner_object->position->z.v
-                + (frame.launch.vz << 0x10));
+            motion->x.v = owner_object->position->x.v
+                + (frame.launch.vx << 0x10);
+            motion->y.v = owner_object->position->y.v
+                + (frame.launch.vy << 0x10);
+            motion->z.v = owner_object->position->z.v
+                + (frame.launch.vz << 0x10);
             object = NODE_HEADER(effect);
             visual = (SpriteFrameState *)sprite_or_step_x;
 
             register_node(object, project_sprite_chain);
-            visual->scale_x = visual->scale_y = 0x1000;
+            visual->scale_x = visual->scale_y = ONE;
             launch_texture = &directional_spell_launch_sprite_frames;
             visual->frame_entry = launch_texture;
             launch_source = launch_texture->source;
-            sprite_color = 0x808080;
-            visual->color.word = sprite_color;
+            visual->color.word = COLOR_NEUTRAL;
             visual->frame_index = 0;
             visual->frame_ticks = 0;
-            visual->tpage_abr = 0x20;
+            visual->tpage_abr = BLEND_ADD;
             visual->source = launch_source;
-            sprite_color = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            visual->flags = sprite_color;
-            target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
-                (s16) (sprite_work = get_spell_range(5)));
-            owner->target = target;
-            if (target == 0) {
+            visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            owner->target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
+                (sprite_work = get_spell_range(5)));
+            if (owner->target == 0) {
                 distance_sum = 0;
                 step_y = 0;
                 sprite_or_step_x = 0;
                 while (distance_sum < get_spell_range(5)) {
-                    tile_origin_x = (owner_sprite->tile_x + sprite_or_step_x) << 6;
-                    distance_x = tile_origin_x + 0x20;
-                    tile_origin_y = (owner_sprite->tile_y + step_y) << 6;
-                    motion_extent = tile_origin_y + 0x20;
+                    distance_x = ((owner_sprite->tile_x + sprite_or_step_x) << 6) + TILE_SIZE / 2;
+                    motion_extent = ((owner_sprite->tile_y + step_y) << 6) + TILE_SIZE / 2;
                     probe_y = (u16) motion_extent;
                     probe_x = (u16)distance_x;
-                    if ((s16)check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x,
-                        probe_y, -0x400),
-                        owner->facing, (s32)(unsigned long)owner->target) != 0) {
+                    if (check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x,
+                        probe_y, TERRAIN_FROM_TOP),
+                        owner->facing, (s32)owner->target) != 0) {
                         break;
                     }
                     step_y += direction_y;
@@ -191,11 +154,11 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
                 owner->target_tile_x = owner_sprite->tile_x + (direction_x * distance_sum);
                 owner->target_tile_y = owner_sprite->tile_y + (direction_y * distance_sum);
             } else {
-                object = NODE_HEADER(target);
+                object = NODE_HEADER(owner->target);
                 sprite_work = (long)object->sprite;
-                if ((((SpriteFrameState *)sprite_work)->flags & 0x8000) && (((SpriteFrameState *)sprite_or_step_x)->flags & 0x8000)) {
+                if ((((SpriteFrameState *)sprite_work)->flags & SPRITE_OFFSCREEN) && (((SpriteFrameState *)sprite_or_step_x)->flags & SPRITE_OFFSCREEN)) {
                     apply_attack_power_and_element_effects(owner->target, 8, effect->spell.variant, 2,
-                        (s32) owner->facing, owner, 2);
+                        owner->facing, owner, 2);
                     effect->spell.phase = 4;
                     return;
                 }
@@ -209,61 +172,44 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
 
             frame.target_y = (target_tile << 6) + 0x20;
             if (owner->target == 0) {
-                floor_height = sample_terrain_surface_height(frame.target_x, frame.target_y,
-                    (u16)owner_object->position->z.w.i - 0x30);
-                frame.target_z.w.i = floor_height;
-                if (floor_height >= 0x200) {
+                frame.target_z.w.i = sample_terrain_surface_height(frame.target_x, frame.target_y,
+                    owner_object->position->z.w.i - 0x30);
+                if (frame.target_z.w.i >= 0x200) {
                     frame.target_z.w.i = owner_object->position->z.w.i;
                 }
                 frame.target_z.w.i -= 0x30;
             } else {
-                frame.target_z.w.i = ((u16)(object->position->z.w.i)) - 0x28;
+                frame.target_z.w.i = object->position->z.w.i - 0x28;
             }
-            target_x_value = frame.target_x;
-            start_x = motion->x.w.i;
-            target_y = frame.target_y;
-            start_y = motion->y.w.i;
-            distance_x = target_x_value - start_x;
-            motion_extent = target_y - start_y;
+            distance_x = frame.target_x - motion->x.w.i;
+            motion_extent = frame.target_y - motion->y.w.i;
             distance_sum = __builtin_abs(distance_x);
-            distance_y_abs = __builtin_abs(motion_extent);
-            if (distance_sum < distance_y_abs) {
-                distance_sum = distance_y_abs;
+            if (distance_sum < __builtin_abs(motion_extent)) {
+                distance_sum = __builtin_abs(motion_extent);
             }
-            covered_distance = 0;
-            distance_fixed = distance_sum << 0x10;
             effect->steps_left = 0;
-            if (distance_fixed > 0) {
-                do {
-                    covered_distance += 0xD6666;
-                    effect->steps_left++;
-                } while (covered_distance < distance_fixed);
+            for (covered_distance = 0; covered_distance < distance_sum << 0x10; covered_distance += 0xD6666) {
+                effect->steps_left++;
             }
             distance_sum = 0;
-            step_count = effect->steps_left;
-            step_index = 1;
-            if (step_count > 0) {
-                step_limit = step_count;
-                do {
-                    distance_sum += step_index;
-                } while (step_limit >= ++step_index);
+            for (step_index = 1; step_index <= effect->steps_left; step_index++) {
+                distance_sum += step_index;
             }
             base_travel = effect->steps_left * 0x66666;
-            accel_x = (s32) ((distance_x << 0x10) - (direction_x * base_travel)) / distance_sum;
+            accel_x = ((distance_x << 0x10) - (direction_x * base_travel)) / distance_sum;
             effect->step_x = accel_x;
             base_travel = effect->steps_left * 0x66666;
-            accel_y = (s32) ((s32) ((motion_extent << 0x10) - (direction_y * base_travel)) / distance_sum);
+            accel_y = ((motion_extent << 0x10) - (direction_y * base_travel)) / distance_sum;
             effect->step_y = accel_y;
-            effect->step_z = (s32) ((s32) ((s32) frame.target_z.v
-                - motion->z.v) / distance_sum);
+            effect->step_z = (frame.target_z.v - motion->z.v) / distance_sum;
             motion->velocity_x.v = ((direction_x * 0x66666)
                 + (effect->steps_left * effect->step_x));
             motion->velocity_y.v = ((direction_y * 0x66666)
                 + (effect->steps_left * effect->step_y));
             motion->velocity_z.v =
-                (effect->steps_left * ((s32)effect->step_z));
+                effect->steps_left * effect->step_z;
             effect->initial_steps = effect->steps_left;
-            ((s32 (*)(s32, s32))play_sound_if_enabled)(0x300, accel_x);
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase += 1;
             return;
         }
@@ -283,9 +229,7 @@ spawn_trail:
             frame.spec.vec_a = &frame.vel_x;
             frame.spec.vec_b = &frame.vel_x;
             elapsed_steps = effect->initial_steps - effect->steps_left;
-            spread_decay = elapsed_steps * 8;
-            spread_base = 0x300 - spread_decay;
-            motion_extent = spread_base - (elapsed_steps << 5);
+            motion_extent = 0x300 - elapsed_steps * 32 - elapsed_steps * 8;
             particle = NODE_BODY(object);
             if (motion_extent < 0x40) {
                 motion_extent = 0x40;
@@ -315,33 +259,30 @@ spawn_trail:
             frame.spec.zero = 0;
             transform_rotated_vertices(&frame.spec);
             object->position->x.v =
-                (s32) (motion->x.v + ((((motion_extent = rand()) & 0x1FF) - 0xFF) << 9));
+                motion->x.v + ((((motion_extent = rand()) & 0x1FF) - 0xFF) << 9);
             object->position->y.v =
-                (s32) (motion->y.v + ((((motion_extent = rand()) & 0x1FF) - 0xFF) << 9));
+                motion->y.v + ((((motion_extent = rand()) & 0x1FF) - 0xFF) << 9);
             object->position->z.v =
-                (s32) (motion->z.v + ((((motion_extent = rand()) & 0x1FF) - 0xFF) << 9));
-            trail_pos_x = object->position;
-            trail_pos_x->x.v = (s32) (trail_pos_x->x.v + ((frame.vel_x << 0xC) + (direction_x << 0x15)));
-            trail_pos_y = object->position;
-            trail_pos_y->y.v = (s32) (trail_pos_y->y.v + ((frame.vel_y << 0xC) + (direction_y << 0x15)));
-            trail_pos_z = object->position;
-            trail_pos_z->z.v = (s32) (trail_pos_z->z.v + (frame.vel_z << 0xC));
+                motion->z.v + ((((motion_extent = rand()) & 0x1FF) - 0xFF) << 9);
+            object->position->x.v += (frame.vel_x << 0xC) + (direction_x << 0x15);
+            object->position->y.v += (frame.vel_y << 0xC) + (direction_y << 0x15);
+            object->position->z.v += frame.vel_z << 0xC;
             object->position->velocity_x.v =
-                ((s32) motion->velocity_x.v >> 3);
+                motion->velocity_x.v >> 3;
             object->position->velocity_y.v =
-                ((s32) motion->velocity_y.v >> 3);
+                motion->velocity_y.v >> 3;
             object->position->velocity_z.v =
-                ((s32) motion->velocity_z.v >> 3);
+                motion->velocity_z.v >> 3;
             trail_sprite = (SpriteFrameState *)sprite_work;
 
-            trail_sprite->scale_x = trail_sprite->scale_y = 0x800;
-            trail_sprite->tpage_abr = 0x60;
+            trail_sprite->scale_x = trail_sprite->scale_y = ONE / 2;
+            trail_sprite->tpage_abr = BLEND_ADD_QUARTER;
             trail_sprite->frame_entry = trail_texture;
             trail_sprite->flags = trail_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             trail_sprite->source = trail_texture->source;
             trail_sprite->frame_index = 0;
             trail_sprite->frame_ticks = 0;
-            trail_sprite->color.word = 0x808080;
+            trail_sprite->color.word = COLOR_NEUTRAL;
             particle->owner = effect;
             particle->delay_ticks = (sprite_work = rand()) & 3;
             particle->phase = 0;
@@ -350,30 +291,21 @@ spawn_trail:
         if (distance_x < 0) {
             SpriteFrameState *visual_2;
 
-            motion->velocity_x.v = (motion->velocity_x.v
-                - effect->step_x);
-            motion->velocity_y.v = (motion->velocity_y.v
-                - effect->step_y);
-            motion->velocity_z.v = (motion->velocity_z.v
-                - ((s32)effect->step_z));
-            motion->x.v = (s32) (motion->x.v
-                + motion->velocity_x.v);
-            motion->y.v = (s32) (motion->y.v
-                + motion->velocity_y.v);
-            motion->z.v = (s32) (motion->z.v
-                + motion->velocity_z.v);
+            motion->velocity_x.v -= effect->step_x;
+            motion->velocity_y.v -= effect->step_y;
+            motion->velocity_z.v -= effect->step_z;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
+            motion->z.v += motion->velocity_z.v;
             visual_2 = (SpriteFrameState *)sprite_or_step_x;
 
             advance_sprite_animation_and_textures(visual_2);
-            sprite_flags = visual_2->flags;
-            if (sprite_flags & SPRITE_ANIM_DONE) {
-                visual_2->flags = sprite_flags & ~SPRITE_ANIM_DONE;
-                flight_texture = directional_sprite_entries;
-                visual_2->frame_entry = flight_texture;
-                flight_source = flight_texture->source;
+            if (visual_2->flags & SPRITE_ANIM_DONE) {
+                visual_2->flags &= ~SPRITE_ANIM_DONE;
+                visual_2->frame_entry = directional_sprite_entries;
+                visual_2->source = directional_sprite_entries->source;
                 visual_2->frame_index = 0;
                 visual_2->frame_ticks = 0;
-                visual_2->source = flight_source;
             }
             steps_left = --effect->steps_left;
             coord = motion->x.w.i;
@@ -392,14 +324,12 @@ spawn_trail:
                 }
                 visual = (SpriteFrameState *)sprite_or_step_x;
 
-                hit_texture = shared_effect_sprite_entries;
-                visual->frame_entry = hit_texture;
-                hit_source = hit_texture->source;
+                visual->frame_entry = shared_effect_sprite_entries;
+                visual->source = shared_effect_sprite_entries->source;
                 visual->frame_index = 0;
                 visual->frame_ticks = 0;
                 visual->color.word = 0xC0C0C0;
-                visual->tpage_abr = 0x20;
-                visual->source = hit_source;
+                visual->tpage_abr = BLEND_ADD;
                 target_tile = owner->target_tile_x;
 
                 motion->x.w.i = (target_tile << 6) + 0x20;
@@ -420,38 +350,34 @@ spawn_trail:
         if (visual->flags & SPRITE_ANIM_DONE) {
             if (owner->target != 0) {
                 apply_attack_power_and_element_effects(owner->target, 0xA, effect->spell.variant, 2,
-                    (s32) owner->facing, owner, 2);
+                    owner->facing, owner, 2);
                 for (distance_x = 0x50; distance_x >= 0; distance_x--) {
                     object = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (object != 0) {
                         burst_sprite = object->sprite;
                         object->update_callback = update_falling_damped_sprite_effect;
                         object->position->x.v =
-                            (s32) (motion->x.v
-                                + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xD));
+                            motion->x.v
+                                + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xD);
                         object->position->y.v =
-                            (s32) (motion->y.v
-                                + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xD));
+                            motion->y.v
+                                + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xD);
                         object->position->z.v =
-                            (s32) (motion->z.v + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xC));
-                        burst_motion_x = object->position;
-                        burst_motion_x->velocity_x.v = ((s32) (motion->x.v
-                            - burst_motion_x->x.v) >> 3);
-                        burst_motion_y = object->position;
-                        burst_motion_y->velocity_y.v = ((s32) (motion->y.v
-                            - burst_motion_y->y.v) >> 3);
+                            motion->z.v + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xC);
+                        object->position->velocity_x.v = (motion->x.v
+                            - object->position->x.v) >> 3;
+                        object->position->velocity_y.v = (motion->y.v
+                            - object->position->y.v) >> 3;
                         object->position->velocity_z.v =
                             (0 - (((sprite_work = rand()) & 0x3FF) << 9));
-                        burst_sprite->scale_x = burst_sprite->scale_y = 0x800;
-                        burst_sprite->tpage_abr = 0x20;
-                        burst_texture = directional_effect_entries;
-                        burst_sprite->frame_entry = burst_texture;
+                        burst_sprite->scale_x = burst_sprite->scale_y = ONE / 2;
+                        burst_sprite->tpage_abr = BLEND_ADD;
+                        burst_sprite->frame_entry = directional_effect_entries;
                         burst_sprite->flags = burst_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                        burst_source = burst_texture->source;
+                        burst_sprite->source = directional_effect_entries->source;
                         burst_sprite->frame_index = 0;
                         burst_sprite->frame_ticks = 0;
-                        burst_sprite->color.word = 0x808080;
-                        burst_sprite->source = burst_source;
+                        burst_sprite->color.word = COLOR_NEUTRAL;
                         particle = NODE_BODY(object);
                         particle->owner = effect;
                         particle->delay_ticks = (motion_extent = rand()) & 3;
@@ -466,7 +392,7 @@ spawn_trail:
     case 3: {
         SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
 
-        visual->color.word += 0xFFEFEFF0;
+        visual->color.word -= 0x101010;
         if ((u8) visual->color.word == 0) {
             effect->spell.phase += 1;
             return;
@@ -474,9 +400,8 @@ spawn_trail:
         return;
     }
     case 4:
-        effect_flags = effect->child_flags;
-        if (effect_flags & 0x8000) {
-            effect->child_flags = effect_flags & 0xFFFF7FFF;
+        if (effect->child_flags & 0x8000) {
+            effect->child_flags &= ~0x8000;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -505,7 +430,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
     switch (effect->phase) {
     case 0:
         effect->delay_ticks--;
-        if ((s16)effect->delay_ticks <= 0) {
+        if (effect->delay_ticks <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase++;
         }
@@ -546,8 +471,8 @@ void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPo
 
     switch (body->phase) {
     case 0: {
-        u16 ticks_left = --body->delay_ticks;
-        if ((s16)ticks_left <= 0) {
+        s16 ticks_left = --body->delay_ticks;
+        if (ticks_left <= 0) {
             register_node(NODE_HEADER(body), project_sprite_chain);
             body->phase++;
         }

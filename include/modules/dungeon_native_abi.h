@@ -11,7 +11,6 @@ typedef SpriteDirectionSteps UnalignedDirectionSteps __attribute__((aligned(1)))
  * The registration key may carry a callback's address (project_sprite_chain).
  */
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **head);
-ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **head);
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
 /* Some callers pass one more argument, a context word that is ignored. */

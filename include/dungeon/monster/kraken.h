@@ -36,7 +36,6 @@ extern u8 kraken_spell_direction_frames[];
 
 /* Particle updater and its entry in the spawning image. */
 void update_linear_motion_effect(KrakenParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-void D_8017406C(KrakenParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern u8 kraken_hop_direction_frames[];
 

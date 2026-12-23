@@ -7,6 +7,8 @@
 #include "dungeon/monster/kewne.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 /* Decays motion, then aligns the actor with its grid position. */
@@ -31,9 +33,9 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         motion->velocity_x.v =
-            (-dir_step_x[(actor->movement_facing >> 9) & 7]) << 15;
+            (-dir_step_x[FACING_DIRECTION(actor->movement_facing)]) << 15;
         motion->velocity_y.v =
-            (-dir_step_y[(actor->movement_facing >> 9) & 7]) << 15;
+            (-dir_step_y[FACING_DIRECTION(actor->movement_facing)]) << 15;
         motion_frames = -1;
         if (actor->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
             motion_frames = 8;
@@ -67,22 +69,22 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (align_frames != 0) {
             tile_coord = sprite->tile_x;
             tile_coord <<= 6;
-            center_offset = motion->x.w.i - 0x20;
+            center_offset = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v = ((tile_coord - center_offset) << 15) /
                                    align_frames;
-            center_offset = motion->y.w.i - 0x20;
+            center_offset = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (((sprite->tile_y << 6) - center_offset) << 15) /
                                     body->action_timer;
         }
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = kewne_action_resume_address;
         return;

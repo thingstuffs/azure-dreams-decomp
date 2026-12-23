@@ -19,8 +19,8 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
     if ((voice->tremolo_target_depth != 0) || (voice->vibrato_target_depth != 0) ||
         (channel->vibrato_rate != 0) || (channel->portamento_time != 0) ||
         (channel->f1C != voice->last_pitch_bend) || (force_update != 0)) {
-        voice->last_pitch_bend = (s32) channel->f1C;
-        pitch_offset = ((u16)voice->vibrato_offset) + ((u16)channel->vibrato_offset + (u16)channel->portamento_offset);
+        voice->last_pitch_bend = channel->f1C;
+        pitch_offset = (u16)voice->vibrato_offset + ((u16)channel->vibrato_offset + (u16)channel->portamento_offset);
         pitch_adjustment = audio_compute_pitch_bend_offset(voice, channel->f1C);
         voice_table = audio_voice_masks;
         base_pitch = (voice->base_note << 7) + pitch_adjustment;

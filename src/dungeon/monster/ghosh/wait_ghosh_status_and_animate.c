@@ -10,7 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon.h"
@@ -29,6 +28,7 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/action_log_codes.h"
 
 /* Advance the actor's action state, directional animation, and completion callback. */
 void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
@@ -60,10 +60,10 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
         return;
     case ACTOR_REST_WAIT:
         if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if ((u8)actor->tail.scratch.ghosh.progress.value == 0 && !(GAME_STATE->log.head.flags & 8)) {
+            if ((u8)actor->tail.scratch.ghosh.progress.value == 0 && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                 if (entity->hp_delta != 0) {
                     if (begin_ready_actor_directional_action(actor, position, sprite, ghosh_ready_action_frames) != 0) {
                         return;
@@ -73,7 +73,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
                 reference_base = &g_dungeon_status;
                 if (reference_base->pending_display_owner ==
                     NODE_HEADER(entity)) {
-                    (*(s32 *)&reference_base->pending_display_owner) &= 0x7FFFFFFF;
+                    (*(s32 *)&reference_base->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
                 }
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {

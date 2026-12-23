@@ -39,7 +39,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
                 entry->position->y.w.i = controller->center.y;
                 entry->position->z.w.i = controller->center.z;
                 sub_data->scale_x = sub_data->scale_y = 0x400;
-                sub_data->tpage_abr = 0x20;
+                sub_data->tpage_abr = BLEND_ADD;
                 sub_data->frame_entry = directional_sprite_entries;
                 sub_data->flags = sub_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 resource_word = directional_sprite_entries[0].source;
@@ -55,14 +55,14 @@ void update_effect_controller(RotatingEffectBody *controller) {
     /* fallthrough */
     case 1:
         controller->ticks--;
-        if ((s16)controller->ticks <= 0) {
+        if (controller->ticks <= 0) {
             controller->ticks = 8;
             controller->phase = 0xFF;
         }
         return;
     case 0xFF:
         controller->ticks--;
-        if ((s16)controller->ticks <= 0) {
+        if (controller->ticks <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             NODE_HEADER(controller)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

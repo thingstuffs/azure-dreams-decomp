@@ -29,7 +29,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     GameWork *input_state = &g_game_work;
     struct TownVec **map_work;
     s16 sampled_height;
-    u16 timer;
+    s16 timer;
     s32 buttons;
     s32 action_result;
     resolve_collision_axis_order(motion);
@@ -47,7 +47,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
             set_height_and_slope_velocity(motion, sampled_height, map_work);
         }
     action_state->timer--;
-    if (((s16) action_state->timer) <= 0) {
+    if (action_state->timer <= 0) {
         timer = scale_random_by_limit(4) + 6;
         action_state->timer = timer;
         spawn_directional_effects(motion, ((u16) scale_random_by_limit(2)) + 2);
@@ -95,7 +95,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     }
     if (buttons & 0xF000) {
         timer = --action_state->step_sound_timer;
-        play_periodic_sound((s16) timer, 8);
+        play_periodic_sound(timer, 8);
         store_input_angle(action_state);
         accelerate_toward_input_angle(motion);
         return;

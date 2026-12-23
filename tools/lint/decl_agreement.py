@@ -6,6 +6,7 @@
     decl_agreement.py --unprototyped-census [--root DIR]
     decl_agreement.py --knr-census [--root DIR]
     decl_agreement.py --disagreement-coverage [--root DIR] [--covered TSV]... [--out TSV] [--fail-uncovered]
+    decl_agreement.py --headers [--root DIR] [--known TSV] [--out TSV]
 
 GCC only compares a call with the declaration that is visible at the call, so a stale
 file-scope or block-scope `extern`/prototype line that disagrees with a retyped
@@ -43,7 +44,9 @@ declaration that leaves the site's kinds equal or fewer is compared per position
 reference's type at a position the site disagrees in (on BASE or HEAD; `count` compares the two counts) differs
 from BASE, the site is printed as CHANGED DISAGREEMENT with both pairs, and it fails --fail-new unless every
 changed position now agrees (the declaration got better there).  Otherwise it is ALREADY DISAGREED and does not
-fail.
+fail.  One new disagreement passes: a return type of another width, and nothing else, that a row of
+ledger/prototype_floors.jsonl records (its name, a `blocking` entry with this file, the reason `return_width` and
+this return type).  It is printed as RECORDED RETURN WIDTH.
 
 A K&R definition (`s32 f(a, b) s16 a; u8 *b; {`) is a definition: its formals' types come from the declaration
 list (an undeclared identifier is int) and its reference signature is the PROMOTED one (s8/u8/s16/u16 -> int,
@@ -77,6 +80,11 @@ config/slus_006.14.symbols.txt, the only per-object size source) and element typ
 fails when it disagrees on HEAD and it did not on BASE or gained a declared type BASE lacked.
 The full list (name, address from config/names.tsv, every declaration site with its type, the
 definition, the symbol size) goes to build/decl_data.tsv.
+
+--headers checks the headers of the whole tree: no compile reports two headers that declare one routine
+differently when no unit includes both, and a prototype-floor row of the name excuses the site everywhere else.
+It compares every prototype under include/ with the definition in the header's own image (without a C definition: with
+the routine's main header), lists those whose types differ and exits 1 for one that is not in the known list (config/lint/header_declarations.tsv).
 """
 from __future__ import annotations
 
@@ -754,7 +762,7 @@ def scan_sites(root, names, files=None, model=None, path_map=None):
             by_reference = {where[i].split(':')[0]: (site_kinds(entry, reference[i]), site_types(entry, reference[i]))
                             for i in range(len(reference))} if len(reference) > 1 else {}
             sites[(file, name)].append(dict(
-                name=name, file=file, line=entry[1], declared=show_signature(entry), kinds=kinds, types=types,
+                name=name, file=file, line=entry[1], declared=show_signature(entry), kinds=kinds, types=types, entry=entry, defined=bool(global_defs) or file in static_files,
                 expected=show_signature(reference[closest]) if ranked else None, expected_at=at, reference=told,
                 scope=scopes.get((file, entry[1])), by_reference=by_reference,
                 knr=knr_pairs(entry, reference[closest]) if ranked else frozenset()))
@@ -843,7 +851,7 @@ def function_renames(root, base, head_tree=None):
         by_symbol[symbol].add(name)
     result = collections.defaultdict(set)
     for symbol, name in after - before:
-        result[name] |= by_symbol.get(symbol, set()) - {name}
+        result[name] |= by_symbol.get(symbol, {symbol}) - {name}      # without a row BASE spelled the symbol itself
     return {k: v for k, v in result.items() if v}
 
 
@@ -1147,9 +1155,41 @@ def format_knr(p):
             f"[on BASE: {show_kinds(p['base_kinds']) if p.get('base') else 'no such site'}]{show_reference(p)}")
 
 
+def recorded_return_widths(problems, tree, root, head='HEAD'):
+    """(the problems that stay, those a prototype-floor row records): the site disagrees anew in the return type
+    only, both types are integers of different widths, and the row of its name has a `blocking` entry with the
+    reason return_width, this file and this return type.  The rows are those of the HEAD tree; a tree without the
+    ledger (src/ and include/ taken out of a commit) asks the commit."""
+    import json
+    if not problems:
+        return [], []
+    if (Path(tree) / FLOORS).is_file():
+        text = (Path(tree) / FLOORS).read_text()
+    else:
+        text = subprocess.run(['git', '-C', str(root), 'show', f'{head}:{FLOORS}'], capture_output=True, text=True).stdout
+    aliases, held = scalar_aliases(tree), set()
+    for row in map(json.loads, filter(str.strip, text.splitlines())):
+        for b in row.get('blocking') or ():
+            if b.get('reason') == 'return_width' and b.get('spelling'):
+                words = re.split(r'\b%s\b' % re.escape(row['name']), b['spelling'])[0].split()
+                held.add((row['name'], b.get('declaration') or b.get('path'),
+                          normalize_type(' '.join(w for w in words if w != 'extern'), aliases)))
+    stay, recorded = [], []
+    for p in problems:
+        anew = {kind for kind, _, _ in p['changed']} if p.get('changed') else p['kinds'] - p.get('base_kinds', frozenset())
+        declared, reference = (p.get('types') or {}).get('return', (None, None))
+        widths = [SCALAR_SIZE[x] for x in (declared, reference) if x in SIGN_FAMILY]
+        ok = anew == {'return'} and len(set(widths)) == 2 and (p['name'], p['file'], declared) in held
+        (recorded if ok else stay).append(p)
+    return stay, recorded
+
+
 def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyped=(), unprototyped_existing=(),
-           knr=(), knr_existing=(), fail_knr=False):
+           knr=(), knr_existing=(), fail_knr=False, recorded=()):
     out = out or sys.stdout
+    for p in recorded:
+        print(f"RECORDED RETURN WIDTH {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, definition is "
+              f"`{p['expected']}` ({p['expected_at']}) [not failing: {FLOORS} has the row]", file=out)
     for p in problems:
         print(format_changed(p) if p.get('changed') else format_problem(p), file=out)
     for p in existing:
@@ -1170,7 +1210,8 @@ def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyp
           f'changed disagreements {len(changed)} ({sum(1 for p in changed if p.get("changed_fails"))} failing); '
           f'void_pointer_stale {len(void)} ({"failing" if fail_void else "report-only"}); '
           f'knr_promotion {len(knr)} new ({"failing" if fail_knr else "report-only"}; '
-          f'{len(knr_existing)} already on BASE, not failing)', file=out)
+          f'{len(knr_existing)} already on BASE, not failing)'
+          + (f'; recorded return widths {len(recorded)}, not failing' if recorded else ''), file=out)
     return 1 if failing else 0
 
 
@@ -1195,7 +1236,8 @@ def check_change(root, base, head_tree, names, renames=None, out=None, base_tree
             void = void_pointer_stale(base_tree, head_tree, names, renames, model)
         else:
             new, existing, unproto, unproto_existing, void, knr = [], [], [], [], (), [(), ()]
-        code = report(new, existing, out, void, fail_void, unproto, unproto_existing, knr[0], knr[1], fail_knr)
+        new, recorded = recorded_return_widths(new, head_tree, root, head)
+        code = report(new, existing, out, void, fail_void, unproto, unproto_existing, knr[0], knr[1], fail_knr, recorded)
         if data:
             code |= check_data(root, head_tree, base_tree, out, base=base, head=head)
     return code
@@ -1296,6 +1338,71 @@ def print_disagreement_coverage(root, covered=(), out_path=None, fail=False):
     return 1 if fail and uncovered else 0
 
 
+KNOWN_HEADERS = 'config/lint/header_declarations.tsv'
+
+
+def header_conflicts(root, model=None):
+    """[dict(name, site, against, against_at, how, kinds)]: a prototype in a header whose types differ from the routine's
+    definition in the declaring header's own image (scan_sites, own_references).  how: `definition`; `definition, image
+    not told` when the name has several definitions and no image could be told (the closest one is shown); `header` for
+    a routine without a C definition, whose prototypes are compared with each other: the SDK header's is the main one,
+    else the most frequent, else the first by path.  An empty parameter list `()` is no difference by itself."""
+    undefined, conflicts = collections.defaultdict(list), []
+
+    def add(site, against, at, how, kinds):
+        if kinds:
+            conflicts.append(dict(name=site['name'], site=site, against=against, against_at=at, how=how, kinds=kinds))
+
+    for (file, name), sites in scan_sites(root, EVERY_NAME, model=model)[2].items():
+        if not file.startswith('include/'):
+            continue
+        for s in sites:
+            if s['entry'][2] != 'decl' or s['scope'] is not None:
+                continue
+            if s['defined']:
+                how = 'definition, image not told' if s['reference'] == ANY_REFERENCE else 'definition'
+                add(s, s['expected'], s['expected_at'], how, s['kinds'] - {'unprototyped', KNR_KIND})
+            else:
+                undefined[name].append(s)
+    for sites in undefined.values():
+        count = collections.Counter(s['declared'] for s in sites)
+        main = min(sites, key=lambda s: (not s['file'].startswith('include/sdk/'), -count[s['declared']], s['file'], s['line']))
+        for s in sites:
+            add(s, main['declared'], f"{main['file']}:{main['line']}", 'header', disagreement_kinds(s['entry'], main['entry']))
+    return sorted(conflicts, key=lambda c: (c['name'], c['site']['file'], c['site']['line']))
+
+
+def print_header_conflicts(root, known=None, out_path=None):
+    """Exit code 1 for a conflict that is not in the known list, or that differs in more kinds than its row says; a
+    known row without a conflict is named only."""
+    known = Path(known) if known else Path(root) / KNOWN_HEADERS
+    listed = {}
+    for line in known.read_text().splitlines() if known.is_file() else ():
+        if line.strip() and not line.startswith('#'):
+            name, header, _, kinds = line.split('\t')[:4]
+            listed.setdefault((name, header), set()).update(kinds.split(', '))
+    conflicts = header_conflicts(root, RegionModel.load(Path(root)))
+    key = lambda c: (c['name'], c['site']['file'])
+    new = [c for c in conflicts if not c['kinds'] <= listed.get(key(c), set())]
+    for c in new:
+        site = c['site']
+        print(f"HEADER DECLARATION {site['file']}:{site['line']}: `{site['declared']}`, but the {c['how']} at "
+              f"{c['against_at']} is `{c['against']}` [kinds: {show_kinds(c['kinds'])}]")
+    settled = sorted(set(listed) - {key(c) for c in conflicts})
+    for row in settled:
+        print(f"SETTLED, remove from the known list: {' '.join(row)}")
+    if out_path:
+        out_path = Path(out_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(''.join('\t'.join((*key(c), c['how'], show_kinds(c['kinds']), c['site']['declared'],
+                                               c['against'], c['against_at'].rsplit(':', 1)[0])) + '\n' for c in conflicts))
+    by_how = collections.Counter(c['how'] for c in conflicts)
+    print(f"header declarations {'FAIL' if new else 'PASS'}: {len(conflicts)} prototypes of "
+          f"{len({c['name'] for c in conflicts})} routines disagree ({', '.join(f'{n} with the {h}' for h, n in sorted(by_how.items())) or 'none'}); "
+          f"{len(new)} not in the known list; {len(settled)} known rows settled")
+    return 1 if new else 0
+
+
 def knr_census(root):
     """(K&R definitions, declaration sites of their names with their kinds): every identifier-list definition of
     the tree (file, line, name, declared and promoted formals) and every declaration of those names."""
@@ -1361,10 +1468,15 @@ def main(argv=None):
                         help='no BASE: list every declaration of the tree that disagrees with its reference and is '
                              'covered by no prototype-floor row of its name and no --covered row (UNCOVERED '
                              'DISAGREEMENT), and print the count line (report-only unless --fail-uncovered)')
+    parser.add_argument('--headers', action='store_true',
+                        help='no BASE: list the prototypes in headers that differ from the definition in their own '
+                             'image, or from each other; exit 1 for one that is not in the known list')
+    parser.add_argument('--known', metavar='TSV',
+                        help=f'with --headers: the known list (default {KNOWN_HEADERS})')
     parser.add_argument('--covered', action='append', default=[], metavar='TSV',
                         help='with --disagreement-coverage: a holds or accept TSV whose rows cover a routine '
                              '(column name or function; file or site optional); repeatable')
-    parser.add_argument('--out', type=Path, help='with --disagreement-coverage: write every disagreeing site here (TSV)')
+    parser.add_argument('--out', type=Path, help='with --disagreement-coverage or --headers: write every site here (TSV)')
     parser.add_argument('--fail-uncovered', action='store_true',
                         help='with --disagreement-coverage: exit 1 when a site is UNCOVERED')
     parser.add_argument('--names', help='comma-separated function names instead of the BASE..HEAD diff')
@@ -1380,6 +1492,8 @@ def main(argv=None):
         return print_data_census(root)
     if args.disagreement_coverage:
         return print_disagreement_coverage(root, args.covered, args.out, args.fail_uncovered)
+    if args.headers:
+        return print_header_conflicts(root, args.known, args.out)
     if args.unprototyped_census:
         return print_unprototyped_census(root)
     if args.knr_census:
@@ -2051,6 +2165,39 @@ def new_data_disagreements(head, base):
     return sorted(n for n, row in head.items() if n not in base or row['types'] - base[n]['types'])
 
 
+def former_data_names(base_tree, head_tree):
+    """{new name: {spellings it can have on BASE}} for the config/names.tsv rows HEAD adds: the row's symbol, and the
+    names BASE gave that symbol."""
+    def pairs(tree):
+        table = Path(tree) / 'config/names.tsv'
+        rows = [raw.split('\t') for raw in table.read_text().splitlines()] if table.is_file() else []
+        return {(r[1].strip(), r[2].strip()) for r in rows if len(r) > 2 and not r[0].startswith('#')}
+    before, result = pairs(base_tree), collections.defaultdict(set)
+    for symbol, name in pairs(head_tree) - before:
+        result[name] |= {symbol} | {n for s, n in before if s == symbol}
+    return result
+
+
+def only_respelled(name, head_parse, base_parse, former):
+    """Whether every declaration of a disagreeing name stood in the same file on BASE under a former spelling, with the
+    same dimensions, and no declared type of BASE became two: then only names changed and no disagreement is new."""
+    if '@' in name:
+        return False
+    names, became = {name} | former.get(name, set()), {}
+    for rel, (_, decls, defs, _) in head_parse['files'].items():
+        now = sorted(((dims, element) for n, _, element, dims in decls + defs if n == name), key=repr)
+        if not now:
+            continue
+        old = base_parse['files'].get(rel)
+        was = sorted(((dims, element) for n, _, element, dims in old[1] + old[2] if n in names), key=repr) if old else []
+        if len(was) != len(now):
+            return False
+        for (dims, element), (new_dims, new_element) in zip(was, now):
+            if dims != new_dims or became.setdefault(element, new_element) != new_element:
+                return False
+    return True
+
+
 def data_census(root, tsv=None, files=None, parse=None, model=None):
     """(disagreements by name, scanned names) for the tree; writes the list when tsv is given."""
     model = model or RegionModel.load(root)
@@ -2097,9 +2244,10 @@ def check_data(root, head_tree, base_tree, out=None, base=None, head='HEAD'):
     head_census, _ = data_census(head_tree, tsv=Path(root) / 'build/decl_data.tsv', parse=head_parse,
                                  model=model and model.at(head_tree))
     aliases = moved_load_regions(root, base, head, model)
-    base_census, _ = data_census(base_tree, parse=parse_data_files(base_tree, reuse=head_parse),
-                                 model=model and model.at(base_tree, aliases))
-    new = new_data_disagreements(head_census, base_census)
+    base_parse = parse_data_files(base_tree, reuse=head_parse)
+    base_census, _ = data_census(base_tree, parse=base_parse, model=model and model.at(base_tree, aliases))
+    new = [n for n in new_data_disagreements(head_census, base_census)
+           if not only_respelled(n, head_parse, base_parse, former_data_names(base_tree, head_tree))]
     for name in new:
         row = head_census[name]
         region = f' [region {row["region"]}]' if row.get('region') else ''

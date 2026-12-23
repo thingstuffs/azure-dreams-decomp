@@ -9,6 +9,8 @@
 /* Resets the object or updates entry values and words according to its state. */
 void animate_catalog_next_detail(CatalogDisplay *obj)
 {
+    s32 i;
+
     switch ((s16)(obj->transition_frame - 1)) {
     case 0:
         obj->parts->entries[28]->handler = 0;
@@ -21,54 +23,22 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
     case 7:
     case 8:
     case 9:
-    {
-        s32 entry_index;
-        ItemMenuPart **entries;
-        ItemMenuPart *entry;
-        ItemMenuDisplayPosition *inner;
-
-        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
-        do {
-            entry_index = 14;
-        } while (0);
-        entries = catalog_display_node_slots;
-        do {
-            entry = entries[entry_index];
-            inner = entry->vector;
-            inner->position.rotation_y += 0x100;
-            entry_index++;
-        } while (entry_index < 28);
+        for (i = 14; i < 28; i++) {
+            catalog_display_node_slots[i]->vector->position.rotation_y += 0x100;
+        }
         break;
-    }
-
     case 10:
-    {
-        s32 entry_index;
-        ItemMenuPart **entries;
-        ItemMenuPart *entry;
-        ItemMenuDisplayPosition *inner;
-
-        entry_index = 16;
-        entries = catalog_display_node_slots;
-        while (entry_index < 28) {
-            entries[entry_index]->handler = 0;
-            entry_index++;
+        for (i = 16; i < 28; i++) {
+            catalog_display_node_slots[i]->handler = 0;
         }
-
-        /* fallthrough */
-        case 11:
-        case 12:
-        case 13:
-        entry_index = 14;
-        entries = catalog_display_node_slots;
-        while (entry_index < 28) {
-            entry = entries[entry_index];
-            inner = entry->vector;
-            inner->position.rotation_y += 0x100;
-            entry_index++;
+    /* fallthrough */
+    case 11:
+    case 12:
+    case 13:
+        for (i = 14; i < 28; i++) {
+            catalog_display_node_slots[i]->vector->position.rotation_y += 0x100;
         }
         break;
-    }
 
     case 14:
     {

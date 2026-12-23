@@ -38,7 +38,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     s16 sample_id;
     s32 voice_status;
     u32 prev_note;
-    s32 glide_note;
+    u8 glide_note;
     s32 match_note;
     u32 match_channel;
     u16 adsr1;
@@ -50,7 +50,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     song = audio_bank_slots[audio_current_bank_slot].source;
     program_id = channel->f00;
     song_data = song;
-    for (entry_idx = 0; entry_idx < (s32)program_id; entry_idx++) {
+    for (entry_idx = 0; entry_idx < program_id; entry_idx++) {
         if (song_data->programs[entry_idx].tones != 0) {
             program_count++;
         }
@@ -116,7 +116,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 }
                 if (channel->portamento_time != 0) {
                     glide_note = channel->f5C & 0x7F;
-                    start_note = (u8) glide_note;
+                    start_note = glide_note;
                     prev_note = channel->f5C;
                     channel->portamento_offset = 0;
                     if (prev_note < note_key) {
@@ -138,7 +138,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 if (channel->portamento_time != 0) {
                     u32 previous_note;
                     glide_note = channel->f5C & 0x7F;
-                    start_note = (u8) glide_note;
+                    start_note = glide_note;
                     previous_note = channel->f5C;
                     channel->portamento_offset = 0;
                     if (previous_note < note_key) {
@@ -299,9 +299,9 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 voice->last_pitch_bend = -1;
                 if (channel->f28 < 0x40) {
                     s32 semitone;
-                    s16 pitch = voice->vibrato_offset + ((u16)channel->vibrato_offset + channel->portamento_offset);
+                    s16 pitch = voice->vibrato_offset + (channel->vibrato_offset + channel->portamento_offset);
                     pitch = pitch + ((voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->f1C));
-                    semitone = (s16)pitch >> 7;
+                    semitone = pitch >> 7;
                     pitch = (pitch & 0x7F) + (semitone << 8);
                     audio_voice_request.note = pitch;
                 } else {

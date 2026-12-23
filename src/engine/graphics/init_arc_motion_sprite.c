@@ -22,10 +22,10 @@ void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *sub_obj
     sub_fields->timer = 0;
 
     record = object->sprite;
-    record->color.word = 0x808080;
+    record->color.word = COLOR_NEUTRAL;
     select_record_entry_and_value(record, arc_motion_sprite_source, 0);
 
-    record->scale_x = record->scale_y = 0x1000;
+    record->scale_x = record->scale_y = ONE;
     register_node(object, draw_linked_sprites);
 
     vector = object->position;

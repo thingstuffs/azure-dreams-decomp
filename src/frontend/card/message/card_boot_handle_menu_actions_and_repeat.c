@@ -62,7 +62,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
             SD_Call_80063FF8(0x502);
             menu_type = menu->layout_index;
             selection = step_card_menu_selection_80056450(
-                menu->selection, step, D_80408ADE[menu_type * 4]);
+                menu->selection, step, card_dev_dialog_layouts[menu_type * 4 + 2]);
             menu->selection = selection;
             resolve_apply(menu);
         }

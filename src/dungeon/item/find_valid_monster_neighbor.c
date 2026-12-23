@@ -7,11 +7,12 @@
 #include "shared/dir_step.h"
 #include "dungeon/item.h"
 #include "shared/object_node.h"
+#include "dungeon/level/movement_limits.h"
 
-void *find_eligible_actor_at_tile_and_height(void *, u16, u16, s16);
+ActorRecord *find_eligible_actor_at_tile_and_height(void *, u16, u16, s16);
 
 /* Check eight neighboring positions in cyclic order and return the first result that passes the direction check. */
-void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
+ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     u16 *x_offsets;
     u16 *y_offsets;
     SpriteFrameState *entity_data;
@@ -28,7 +29,7 @@ void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
             (y + y_offsets[direction]) & 0xFFFF, entity->ground_height);
         if (result != 0) {
             if ((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
-                entity->ground_height - 0x20) == 0)) {
+                entity->ground_height - HEIGHT_STEP) == 0)) {
                 continue;
             }
             return result;

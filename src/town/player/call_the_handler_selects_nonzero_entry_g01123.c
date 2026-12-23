@@ -19,7 +19,7 @@ void set_sprite_frame_by_view_angle(u8 *sourceBytes, s32 selection, SpriteFrameS
 
     offset = view_relative_angle_sector(selection);
     set_sprite_animation_frame(sprite, sourceBytes[offset], 0, 0);
-    sprite->frame_ticks += 2 / (s32)animation_tick_scale;
+    sprite->frame_ticks += 2 / animation_tick_scale;
 }
 
 /* Stores the direction frames and selects the frame using the facing angle. */

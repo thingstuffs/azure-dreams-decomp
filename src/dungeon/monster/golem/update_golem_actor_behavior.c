@@ -32,6 +32,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/room_flags.h"
 
 /* Update an actor's dungeon actions, status, facing, and animation. */
 /* Dispatches Golem's movement, attacks, spells, and turn processing, creating a sprite copy for its
@@ -46,7 +47,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
     u8 *anim_entry;
     void *anim_sprite;
 
-    if ((body->tail.scratch.golem.action.parts.effect_state == 0) && (g_dungeon_status.flags & 0x1000)) {
+    if ((body->tail.scratch.golem.action.parts.effect_state == 0) && (g_dungeon_status.flags & TURN_ACTORS_MOVE)) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_grineut_stored_path(body, position, sprite, actor);
         return;
@@ -69,7 +70,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~0x40000;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         consume_pending_flag(body, actor);
@@ -78,7 +79,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
@@ -114,7 +115,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             }
         }
 
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, &golem_ready_action_frames)) {
                 return;
@@ -125,7 +126,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             func_80174698(body, position, sprite, actor);
             return;
         }
-        if ((s16)can_entity_gain_level(actor) != 0) {
+        if (can_entity_gain_level(actor) != 0) {
             process_selected_actor_record(body, position, sprite, actor);
         }
     tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
@@ -149,8 +150,8 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         }
 
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
-                if ((s16)check_entity_relation(actor,
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+                if (check_entity_relation(actor,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
@@ -189,7 +190,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
 
         case TURN_ACTION_ATTACK - 1:
             consume_pending_flag(body, actor);
-            if ((s16)attempt_actor_action_and_display(body, position, sprite, actor) != 0) {
+            if (attempt_actor_action_and_display(body, position, sprite, actor) != 0) {
                 return;
             }
             begin_golem_attack(body, position, sprite, actor);
@@ -199,16 +200,16 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             if (body->tail.scratch.golem.action.parts.effect_state != 0) {
                 if (actor->flags1C & ACTOR_CONFUSED) {
                     s32 turn_flags = actor->flags14;
-                    if ((turn_flags & 0x80000000) == 0) {
-                        actor->flags14 = (u32)turn_flags | 0x80000000;
+                    if ((turn_flags & ACTOR_CONFUSION_ROLLED) == 0) {
+                        actor->flags14 = turn_flags | ACTOR_CONFUSION_ROLLED;
                         actor->facing +=
                             (generate_random_value() & 7) << 9;
                     }
                 }
-                scan_forward_tiles_for_target(body, position, sprite, actor);
+                begin_golem_charged_punch(body, position, sprite, actor);
                 return;
             }
-            initialize_directional_animation_action(body, position, sprite, actor);
+            begin_golem_charge(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1 - 1:
@@ -247,9 +248,9 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
     } else {
         if (body->tail.scratch.golem.action.parts.effect_state == 0) {
             u32 flags = actor->flags1C;
-            if (!(flags & 0x2000)) {
-                if (!((s8)tile_index >= 0 && (dungeon_rooms[(s8)tile_index].flags & 2)) && !(flags & 0x430)) {
-                    if ((s16)test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
+            if (!(flags & ACTOR_PLAYER_SIDE)) {
+                if (!((s8)tile_index >= 0 && (dungeon_rooms[(s8)tile_index].flags & ROOM_HOLY_BEAM)) && !(flags & (ACTOR_CONFUSED | ACTOR_PARALYZED | ACTOR_BLIND))) {
+                    if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                         actor->facing = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
@@ -264,7 +265,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

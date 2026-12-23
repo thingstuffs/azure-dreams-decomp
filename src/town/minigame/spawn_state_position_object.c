@@ -26,10 +26,10 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
         register_node(obj, draw_linked_lit_meshes);
         obj->update_callback = update_proximity_triggered_object;
         part = (LitMeshSprite *)obj->sprite;
-        part->scale[0] = 0x1000;
-        part->scale[1] = 0x1000;
-        part->scale[2] = 0x1000;
-        part->color.word = 0x808080;
+        part->scale[0] = ONE;
+        part->scale[1] = ONE;
+        part->scale[2] = ONE;
+        part->color.word = COLOR_NEUTRAL;
         setup = NODE_BODY(obj);
         part->rotation[2] = 0;
         part->mesh_index = 0x60;
@@ -37,7 +37,7 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
         position->x.v = 0x05400000;
         position->y.v = 0x02300000;
         position->z.v = 0;
-        setup->setup_value = proximity_triggered_interaction_script_pointer;
+        setup->interaction_script = proximity_triggered_interaction_script_pointer;
         init_scene_node_mode_1(&setup->scene, position, proximity_triggered_object_bounds);
     }
     NODE_MARK_REMOVE(caller_data);

@@ -2,6 +2,7 @@
 #include "shared/object_flags.h"
 
 #include "common.h"
+#include "shared/audio_commands.h"
 #include "shared/object_node.h"
 
 #include "slus.h"
@@ -13,11 +14,11 @@ void update_scene_effect_controller(Controller *controller)
     s32 notify_id;
     s32 zero;
     s32 third_zero;
-    Shared83160 *events = &D_80083160;
+    GameWork *work = &g_game_work;
 
     controller->timer++;
 
-    if (controller->state < 4 && (events->flags10 & 0x40)) {
+    if (controller->state < 4 && (work->pressed_buttons & 0x40)) {
         if (controller->child0 != 0) {
             controller->child0->flags |= 0x8000;
             controller->child0 = 0;
@@ -45,7 +46,7 @@ void update_scene_effect_controller(Controller *controller)
         if (controller->group != 0) {
             mark_group_for_removal(controller->group);
         }
-        SD_Call(0xB4);
+        SD_Call(AUDIO_FADE_CD_FAST);
         controller->timer = 0;
         controller->state = 4;
     }
@@ -138,7 +139,7 @@ void update_scene_effect_controller(Controller *controller)
         if (controller->attached != controller->finished) {
             return;
         }
-        SD_Call(0xB4);
+        SD_Call(AUDIO_FADE_CD_FAST);
         notify_id = 6;
         zero = 0;
         third_zero = zero;

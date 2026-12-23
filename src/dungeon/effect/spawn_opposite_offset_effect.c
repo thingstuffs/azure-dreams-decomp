@@ -49,9 +49,9 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
             0 - (source->velocity_y.v * ((rand() & 1) + 2));
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->tpage_abr = 0x60;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_params->red_step = effect_params->green_step = effect_params->blue_step = 0x10;
         effect_params->lifetime = (rand() & 3) | 4;

@@ -10,18 +10,15 @@ void interpolate_view_components(MapSecondaryCallbackState *transition)
     u16 target_component;
 
     state_base = &g_game_work;
-    state_base->view.view_offset.parts.view_offset_x =
-        ((u16)state_base->view.view_offset.parts.view_offset_x) +
-        ((transition->current_x - state_base->view.view_offset.parts.view_offset_x) /
-         transition->transition_ticks);
-    state_base->view.view_offset.parts.view_offset_y =
-        ((u16)state_base->view.view_offset.parts.view_offset_y) +
-        ((transition->current_y - state_base->view.view_offset.parts.view_offset_y) /
-         transition->transition_ticks);
-    state_base->view.view_offset.parts.view_offset_z =
-        ((u16)state_base->view.view_offset.parts.view_offset_z) +
-        ((transition->current_z - state_base->view.view_offset.parts.view_offset_z) /
-         transition->transition_ticks);
+    state_base->view.view_offset.parts.view_offset_x +=
+        (transition->current_x - state_base->view.view_offset.parts.view_offset_x) /
+        transition->transition_ticks;
+    state_base->view.view_offset.parts.view_offset_y +=
+        (transition->current_y - state_base->view.view_offset.parts.view_offset_y) /
+        transition->transition_ticks;
+    state_base->view.view_offset.parts.view_offset_z +=
+        (transition->current_z - state_base->view.view_offset.parts.view_offset_z) /
+        transition->transition_ticks;
 
     transition->transition_ticks--;
     if (transition->transition_ticks <= 0) {

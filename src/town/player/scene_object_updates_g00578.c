@@ -10,6 +10,7 @@
 #include "town/person.h"
 #include "town/event/object.h"
 #include "town/event/state.h"
+#include "town.h"
 
 /* Creates and initializes the enabled town object using its saved or default position. */
 void initialize_enabled_scene_object(void) {
@@ -32,7 +33,7 @@ void initialize_enabled_scene_object(void) {
             bicycle_start_entries[0] = bicycle_slow_start_entries;
             town_movement_speed = 0x1C0000;
         }
-        object = create_town_effect_object(&scene_object_list_anchor, 0, D_800A6684, 0);
+        object = create_town_effect_object(&scene_object_list_anchor, 0, update_entity_sprite_and_effects, 0);
         if (object != NULL) {
             position = object->position;
             object_resource = object->sprite;
@@ -43,7 +44,7 @@ void initialize_enabled_scene_object(void) {
             position->z.v = saved_position[2];
             position->z.w.i = query_lowered_transform_position(position);
 
-            if ((u32)(position->z.v + 0x300000) > 0x400000U) {
+            if (position->z.v < -0x300000 || position->z.v > 0x100000) {
                 default_position = bike_default_position;
                 coordinate = default_position[0];
                 bike_saved_position[0] = coordinate;
@@ -56,11 +57,11 @@ void initialize_enabled_scene_object(void) {
                 position->z.v = default_z;
             }
 
-            state->unk_A0 = state->unk_A4 = position->y.v;
+            state->tail.bicycle.previous_y = state->tail.bicycle.older_y = position->y.v;
             init_scene_list_node(&state->collider.head, position, &bicycle_collision_bounds);
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
             initialize_object_entries(state, object_resource, bicycle_update_entries_read_alias);
-            NODE_HEADER(state)->update_callback = D_800A6684;
+            NODE_HEADER(state)->update_callback = update_entity_sprite_and_effects;
             set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         }
     }
@@ -69,20 +70,20 @@ void initialize_enabled_scene_object(void) {
 /* Update the entity sprite and trigger effects when it crosses the height threshold. */
 void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    StackRecord effect_pos;
+    ObjectPosition effect_pos;
     s32 frame_index;
 
     entity->state_callback(entity, entity, position, sprite);
     if (!(NODE_HEADER(entity)->flags & NODE_REMOVE)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(position), entity);
 
-        frame_index = quantize_heading_to_sector(entity->heading, (s16)entity->direction_count);
-        if ((s16)entity->direction_index != frame_index) {
-            select_record_entry_and_value(sprite, ((void **)entity->direction_animations)[frame_index], sprite->frame_index);
+        frame_index = quantize_heading_to_sector(entity->heading, entity->direction_count);
+        if (entity->direction_index != frame_index) {
+            select_record_entry_and_value(sprite, entity->direction_animations[frame_index], sprite->frame_index);
             entity->direction_index = frame_index;
         }
 
-        if (check_heading_past_half_sector(entity->heading, (s16)entity->direction_count) != 0) {
+        if (check_heading_past_half_sector(entity->heading, entity->direction_count) != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -90,19 +91,19 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
                    /* The sprite flags are stored before the next call is set up, to match the original. */
         advance_sprite_animation_and_textures(sprite);
 
-        if (position->y.v <= 0x06500000 && entity->unk_A0 > 0x06500000) {
+        if (position->y.v <= 0x06500000 && entity->tail.bicycle.previous_y > 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
-            effect_pos.position.x = position->x.v;
-            effect_pos.position.y = 0x06400000;
-            effect_pos.position.z = position->z.v - 0x00280000;
-            create_colored_scaled_effect(&effect_pos.position);
-        } else if (position->y.v > 0x06500000 && entity->unk_A0 <= 0x06500000 &&
-            entity->unk_A4 <= 0x06500000) {
+            effect_pos.x.v = position->x.v;
+            effect_pos.y.v = 0x06400000;
+            effect_pos.z.v = position->z.v - 0x00280000;
+            create_colored_scaled_effect(&effect_pos);
+        } else if (position->y.v > 0x06500000 && entity->tail.bicycle.previous_y <= 0x06500000 &&
+            entity->tail.bicycle.older_y <= 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
-            effect_pos.position.x = position->x.v;
-            effect_pos.position.y = 0x06600000;
-            effect_pos.position.z = position->z.v - 0x00280000;
-            create_shrinking_white_fade_effect(&effect_pos.position);
+            effect_pos.x.v = position->x.v;
+            effect_pos.y.v = 0x06600000;
+            effect_pos.z.v = position->z.v - 0x00280000;
+            create_shrinking_white_fade_effect(&effect_pos);
         } else {
             sprite->color.c.r -= 8;
             if ((u32)(sprite->color.c.r & 0xFF) < 0x80U) {
@@ -114,15 +115,15 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
             }
             sprite->color.c.b = sprite->color.c.g;
         }
-        entity->unk_A4 = entity->unk_A0;
-        entity->unk_A0 = position->y.v;
+        entity->tail.bicycle.older_y = entity->tail.bicycle.previous_y;
+        entity->tail.bicycle.previous_y = position->y.v;
     }
 }
 
 /* Initialize object state and position, then invoke its new callback. */
 void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    s32 *entries;
+    void **entries;
 
     state->collider.head.active = 0;
     entries = bicycle_start_entries[0];
@@ -148,7 +149,7 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
     ObjectPosition *fixed_position;
 
     state = &scene_object_list_anchor;
-    if (state->update_callback != D_800A5638) {
+    if (state->update_callback != update_effect_record_and_dispatch) {
         set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         *bike_saved_position = position->x.v;
         saved_position = bike_saved_position;
@@ -156,7 +157,7 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
         saved_position[2] = position->z.v;
         initialize_object_entries(object, sprite, bicycle_update_entries);
         select_object_value_by_height_band(object, update_context, position, sprite);
-        heading = ((u16)object->heading);
+        heading = (u16)object->heading;
         heading += 0x200;
         heading &= 0xFC00;
     } else {

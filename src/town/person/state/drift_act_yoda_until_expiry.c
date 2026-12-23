@@ -13,7 +13,7 @@ void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *posi
     position->x.v += -0x15555;
     position->y.v += 0x40000;
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         set_resident_bitmap_bit(F_act_yoda);
         unlink_scene_list_node(object);
         clear_object_slot_and_mark_removed(object);

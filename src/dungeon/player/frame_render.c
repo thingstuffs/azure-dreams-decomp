@@ -32,8 +32,8 @@ typedef s32 (*Callback)();
 
 extern s32 D_800814A0;
 #include "shared/actor_status_flags.h"
+#include "shared/action_log_codes.h"
 #include "engine/scene.h"
-extern u8 D_800E0000[];
 
 /* Updates and cleans active nodes, advances motion and the view, then dispatches object and
    framebuffer rendering. */
@@ -46,7 +46,7 @@ void update_active_nodes_and_render_frame(void) {
     D_800814A0 = 0;
     if (node_update_mode == 0) {
         integrate_active_node_vectors();
-        if (system_update_flags & 2) {
+        if (system_update_flags & LOG_RESTORE) {
             return;
         }
         if (work->map.cells != 0) {
@@ -166,43 +166,29 @@ void dispatch_object_renderers(void)
     ObjectNodeHeader *entry_m;
     Callback callback;
     if (dungeon_floor_flags & 0x02000000) {
-        Callback *callback_slot;
-        Callback *callback_base;
-        Callback *special_start;
-        Callback *sentinel_scan;
+        s32 i;
 
-        ObjectNodeHeader **entry_slot;
-
-        callback_base = registered_draw_callbacks;
-        special_start = filtered_render_draw_callbacks + 9;
-        callback_slot = callback_base;
-        entry_slot = registered_draw_objects;
-        do {
-            callback = *callback_slot;
+        for (slot_index = 0; slot_index < 0x20; slot_index++) {
+            callback = registered_draw_callbacks[slot_index];
             if (callback != 0) {
-                entry_m = *entry_slot;
+                entry_m = registered_draw_objects[slot_index];
                 if (entry_m != 0) {
                     if (!(entry_m->flags & NODE_SKIP_DRAW)) {
-                        Callback *special_scan;
-
-                        sentinel_scan = (Callback *)(D_800E0000 - 0x3080);
-                        special_scan = special_start;
-first_scan:
-                        if (*special_scan == callback) {
-                            callback(entry_m + 1, entry_m->position, entry_m->sprite);
-                        } else if (*sentinel_scan != 0) {
-                            sentinel_scan++;
-                            special_scan++;
-                            goto first_scan;
+                        for (i = 0; ; i++) {
+                            if (filtered_render_draw_callbacks[i + 9] == callback) {
+                                callback(entry_m + 1, entry_m->position, entry_m->sprite);
+                                break;
+                            }
+                            if (filtered_render_draw_callbacks[i] == 0) {
+                                break;
+                            }
                         }
                     }
                 } else {
-                    *callback_slot = 0;
+                    registered_draw_callbacks[slot_index] = 0;
                 }
             }
-            callback_slot++;
-            entry_slot++;
-        } while ((s32)callback_slot < (s32)(callback_base + 0x20));
+        }
         return;
     }
 

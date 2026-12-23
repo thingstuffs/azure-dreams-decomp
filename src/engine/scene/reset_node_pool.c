@@ -11,7 +11,7 @@ extern void * free_node_list_head;
 extern void * active_node_list_head;
 
 /* Initialize the node pool free list and reset the pointer tables. */
-void reset_node_pool(u8 *unused_buffer)
+void reset_node_pool(void)
 {
     s32 index;
     SceneNodeSlot *free_node;

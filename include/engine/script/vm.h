@@ -91,7 +91,7 @@ void script_jump_by_choice(struct MessageWindow *window);
 void script_jump_if_flag_clear(struct MessageWindow *window);
 
 /* vm_op_jump_if_flag_bit_set.c */
-u8 *script_jump_if_flag_set(struct MessageWindow *window);
+void script_jump_if_flag_set(struct MessageWindow *window);
 
 /* vm_op_jump_if_negative.c */
 void script_jump_if_negative(struct MessageWindow *window);

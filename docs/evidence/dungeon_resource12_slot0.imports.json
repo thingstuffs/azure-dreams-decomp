@@ -29,17 +29,6 @@
     }
   },
   "views": {
-    "D_8003E140": {
-      "symbol": "D_8003E140",
-      "kind": "data",
-      "vma": 2147737920,
-      "foff": 72000,
-      "view_bytes": 4,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_resource12_slot0.imports.json"
-    },
     "D_8006CCD8": {
       "symbol": "D_8006CCD8",
       "kind": "data",

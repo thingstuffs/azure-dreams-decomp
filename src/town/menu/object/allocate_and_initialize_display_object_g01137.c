@@ -25,8 +25,8 @@ struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjec
     payload->part_index = part_index;
     payload->spawn_entry = spawn_entry;
     display->offset_x = 0x1000;
-    display->scale_y = 0x1000;
-    display->scale_x = 0x1000;
+    display->scale_y = ONE;
+    display->scale_x = ONE;
     display->clut = 0;
     display->flags = 0;
     display->tpage_abr = 0;
@@ -43,7 +43,7 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
     index = count;
     do {
         index -= 1;
-        if (allocate_and_initialize_display_object(owner, spawn_entry, origin, index, &D_800A2180, &D_800A21EC) == 0) {
+        if (allocate_and_initialize_display_object(owner, spawn_entry, origin, index, &run_callback_until_state_clears, &initialize_directional_object_state) == 0) {
             index += 1;
             break;
         }
@@ -80,9 +80,9 @@ void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *
         mesh_sprite->mesh_index = heading;
         position->x.w.i += 0x90;
     } else {
-        s32 flags = (u16) mesh_sprite->flags;
+        s32 flags = mesh_sprite->flags;
         mesh_sprite->mesh_index = 1;
-        mesh_sprite->flags = flags | 1;
+        mesh_sprite->flags = flags | SPRITE_FLIP_X;
         position->x.w.i -= 0x90;
     }
     mesh_sprite->rotation[2] = 0;

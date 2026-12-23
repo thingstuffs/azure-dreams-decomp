@@ -49,7 +49,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, Objec
 
     effect_params = effect->source;
     scaled_offset = ((effect_params->data.texture.height + effect_params->offset_y) * effect->scale_y) / 4096;
-    effect->offset_y = ((s32)(-scaled_offset)) / 2;
+    effect->offset_y = -scaled_offset / 2;
 
     if (state->use_linked_position == 0) {
         coord_work.position.vx = position->x.w.i;
@@ -69,7 +69,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, Objec
     }
     advance_sprite_animation_and_textures(effect);
     state->ticks_remaining--;
-    if ((s16)state->ticks_remaining <= 0) {
+    if (state->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }

@@ -8,8 +8,9 @@
 #include "slus/display_commands.h"
 
 /* Shared storage initialized by card_boot_create_or_reset_message_dialog for
- * every message-dialog kind. The owner is a node header; the result is a
- * status word that the input handler writes through. */
+ * every message-dialog kind. The owner is the node that gets
+ * NODE_TASK_DONE when a button or a new dialog closes this one. A question writes its answer to
+ * *result; a progress message (mode 2) closes once *result is zero. */
 typedef struct CardMessageDialogBody {
     s32 selected_choice;
     u8 pad_04[4];

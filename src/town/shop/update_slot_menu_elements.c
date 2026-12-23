@@ -12,7 +12,7 @@ void update_slot_menu_elements(StorageMenuObject *owner, EntityDisplayLayout *la
     ItemMenuPart *element;
 
     element = (owner->parts + slot_index)[0];
-    element->handler = owner->data;
+    element->handler = &owner->data->short_list;
     element->position->x = layout->frame_x;
     element->position->y = layout->frame_y;
     element = (owner->parts + slot_index)[12];

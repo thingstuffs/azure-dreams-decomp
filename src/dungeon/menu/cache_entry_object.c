@@ -7,6 +7,7 @@
 #include "engine/texture.h"
 #include "dungeon/menu_cache.h"
 #include "engine/util.h"
+#include "engine/effect.h"
 
 /* The decoded bank uses 25 entries; the existing town constructor uses 24. */
 ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)

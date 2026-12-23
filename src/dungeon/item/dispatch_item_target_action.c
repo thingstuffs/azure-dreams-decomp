@@ -38,7 +38,7 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32)target <= 0x9FFFFFFFU) {
+    if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         category_index = item->kind;
         item_index = item->subtype;

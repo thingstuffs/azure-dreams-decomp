@@ -17,7 +17,6 @@
 #include "shared/object_flags.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
@@ -38,7 +37,7 @@ void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPo
     motion->z.v += motion->velocity_z.v;
     sprite->angle_z += 0x300;
     spin->timer++;
-    if (spin->limit < (s16)spin->timer) {
+    if (spin->limit < spin->timer) {
         NODE_MARK_REMOVE(spin);
     }
 }
@@ -62,16 +61,16 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
         state->limit = state_value;
 
         sprite = obj->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->source = accelerating_spin_sprite_source;
         random_rotation = rand();
         sprite->angle_z = random_rotation % 0x1000;
-        sprite->scale_x = sprite->scale_y = 0x800;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
 
         register_node(obj, project_sprite_chain);
         dst_data = obj->position;
         *dst_data = *origin;
-        dst_data->velocity_z.v = (s32)0xFFFF0000;
+        dst_data->velocity_z.v = 0xFFFF0000;
         return obj;
     }
     return 0;
@@ -122,7 +121,7 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
         state->update_count = 0;
         state->update_limit = variant;
         sprite = object->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = 0x1800;
         register_node(object, project_sprite_chain);
@@ -139,7 +138,7 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
     counter_state->linked_counter->active_children++;
     counter_state->frame++;
-    if ((s16) counter_state->frame >= counter_state->frame_limit) {
+    if (counter_state->frame >= counter_state->frame_limit) {
         NODE_HEADER(counter_state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -294,11 +293,11 @@ void emit_animated_transform_copies(AnimatedSpriteBurstBody *body, ObjectPositio
     object->active_children++;
     body->update_count++;
     advance_sprite_animation_and_textures(sprite);
-    frame = (s16) body->update_count;
+    frame = body->update_count;
     if (frame < 5) {
-        create_timed_transform_copy_effect(body->counter_state, position, 8, (s16) ((frame * 0x10) - 0x40));
+        create_timed_transform_copy_effect(body->counter_state, position, 8, (frame * 0x10) - 0x40);
     }
-    if ((s16) body->update_count > body->update_limit) {
+    if (body->update_count > body->update_limit) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -334,7 +333,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         status->update_count = 0;
         status->update_limit = status_param;
         sprite = effect->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = 0x1800;
         register_node(effect, project_sprite_chain);
@@ -354,14 +353,14 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
             sprite = effect->sprite;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
             select_record_entry_and_value(sprite, &animated_sprite_burst_frames, 0);
-            sprite->scale_x = sprite->scale_y = 0x800;
+            sprite->scale_x = sprite->scale_y = ONE / 2;
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            sprite->tpage_abr |= 0x60;
+            sprite->tpage_abr |= BLEND_ADD_QUARTER;
             register_node(effect, project_sprite_chain);
             payload = effect->position;
             *payload = *origin;
-            payload->x.w.i = ((u16)(payload->x.w.i)) + ((s32) (rsin(rand()) * 2) >> 8);
-            payload->y.w.i = ((u16)(payload->y.w.i)) + ((s32) (rcos(rand()) * 2) >> 8);
+            payload->x.w.i += (rsin(rand()) * 2) >> 8;
+            payload->y.w.i += (rcos(rand()) * 2) >> 8;
         }
     }
 }
@@ -405,9 +404,9 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             origin->tile_y + dir_step_y[offset >> 1], &scratch.result);
         effect_state->timer = 0;
         effect_state->spell.phase++;
-        effect_state->direction = (owner->facing >> 9) & 7;
+        effect_state->direction = FACING_DIRECTION(owner->facing);
         effect_state->status = 0;
-        color_part->color.word = 0x00808080;
+        color_part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case 1:
@@ -445,11 +444,11 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             x_table = dir_step_x;
             direction_bits = (u16)direction_node->facing;
             effect_state->x = position_base->tile_x +
-                x_table[((u32)direction_bits >> 9) & 7];
+                x_table[FACING_DIRECTION(direction_bits)];
             y_table = dir_step_y;
             direction_bits = (u16)direction_node->facing;
             effect_state->y = position_base->tile_y +
-                y_table[((u32)direction_bits >> 9) & 7];
+                y_table[FACING_DIRECTION(direction_bits)];
         } else {
             effect_state->x = reference_tile_object.tile_x + dir_step_x[effect_state->direction];
             effect_state->y = reference_tile_object.tile_y + dir_step_y[effect_state->direction];
@@ -562,7 +561,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         break;
 
     case 6:
-        if ((s16)effect_state->active_children != 0) {
+        if (effect_state->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;

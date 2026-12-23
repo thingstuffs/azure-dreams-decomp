@@ -57,7 +57,7 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
         } else if (kind >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(spawn_flags & -4) == 0 &&
+        } else if ((spawn_flags & -4) == 0 &&
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
             if ((generate_random_value() & 1) != 0) {
                 set_or_clear_actor_status_slot(result, 1, (generate_random_value() & 0x3F) | 0x20);
@@ -65,7 +65,7 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
             }
         }
 
-        initialize_actor_sprite_and_animation(object, part0, part1, (s16)spawn_flags);
+        initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
         result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
         result_copy->action_callback.handler = update_golem_actor_behavior;

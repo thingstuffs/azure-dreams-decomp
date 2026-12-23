@@ -16,7 +16,7 @@ void update_falling_object(TownMapFallingObject *object)
     ObjectNodeHeader *effect;
     SpriteFrameState *effect_sprite;
 
-    state = (s16)object->state;
+    state = object->state;
     object->timer--;
     switch (state) {
     case 0:
@@ -36,9 +36,9 @@ void update_falling_object(TownMapFallingObject *object)
         return;
 
     case 2:
-        object->tail_x = (object->tail_x
+        object->tail.vx = (object->tail.vx
             + ((object->motion.fixed.velocity_x.w.i * 3) >> 2));
-        object->tail_z = (object->tail_z
+        object->tail.vz = (object->tail.vz
             + ((object->motion.fixed.velocity_z.w.i * 3) >> 2));
         object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
         object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
@@ -55,7 +55,7 @@ void update_falling_object(TownMapFallingObject *object)
             effect->position->y.v = object->motion.fixed.y.v;
             effect->position->z.v = object->motion.fixed.z.v;
             effect_sprite->scale_x = effect_sprite->scale_y = 0xC00;
-            effect_sprite->tpage_abr = 0x60;
+            effect_sprite->tpage_abr = BLEND_ADD_QUARTER;
             effect_sprite->color.word = 0xA0A0A0;
             effect_sprite->frame_entry = map_animation_sprite_entries;
             effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -68,9 +68,9 @@ void update_falling_object(TownMapFallingObject *object)
         return;
 
     case 3:
-        object->tail_x = (object->tail_x
+        object->tail.vx = (object->tail.vx
             + ((object->motion.fixed.velocity_x.w.i * 3) >> 2));
-        object->tail_z = (object->tail_z
+        object->tail.vz = (object->tail.vz
             + ((object->motion.fixed.velocity_z.w.i * 3) >> 2));
         if (object->timer > 0) {
             return;

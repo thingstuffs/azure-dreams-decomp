@@ -20,15 +20,15 @@ void advance_player_toward_target(TownPlayerRecord *player, ObjectPosition *moti
     target_index = town_player_target_adjustment;
     target_bases = player_target_y_bases;
     target_base = target_bases + target_index;
-    motion->velocity_y.v = (s32) ((u32) (player->move_target_y * 0x10000) + (u32) *target_base
-        - (u32) motion->y.v) / player->timer;
+    motion->velocity_y.v = (player->move_target_y * 0x10000 + *target_base
+        - motion->y.v) / player->timer;
     player->timer--;
-    if (((s16) player->timer * 0x10000) <= 0) {
-        motion->y.v = (s32) ((u32) (player->move_target_y * 0x10000) + (u32) *target_base);
+    if ((player->timer * 0x10000) <= 0) {
+        motion->y.v = player->move_target_y * 0x10000 + *target_base;
         clear_object_velocity(motion);
         player->facing = 0x400;
         player->timer = 0xA;
-        dispatch_selected_entry_if_nonzero(town_scene_record_handlers, player, sprite);
+        dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
         player->sub_callback = forward_player_state_update;
     }
 }

@@ -25,7 +25,7 @@ void clear_item_slot(DungeonItemEntry *item) {
         if (item == &held_item_record) {
             ActorRecord *state = dungeon_actor_ring_anchor;
             ((PlayerRecord *)state)->unk_124 = 0;
-            state->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
+            state->flags1C &= ~ACTOR_CARRYING;
             return;
         }
         if (item == &temporary_item_record || item == ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry) {

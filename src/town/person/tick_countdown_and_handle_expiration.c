@@ -9,7 +9,7 @@
 void tick_countdown_and_handle_expiration(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 update_arg) {
     if (select_object_setup_path(object, position, sprite) == 0) {
         object->timer--;
-        if ((s16)object->timer <= 0) {
+        if (object->timer <= 0) {
             object->unk_90 = 0;
             func_800CDFF8(object, position, sprite);
         }

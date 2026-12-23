@@ -19,10 +19,12 @@
 #include "dungeon/monster/viper.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
+#include "dungeon/monster/blume.h"
 
 /* Allocate an actor and initialize its parts and behavior from the spawn flags. */
 /* Creates Viper with default frames at D_80162A7C, applies spawn flags, and attempts valid tile placement. */
-void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value)
+void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *work = 0;
     ObjectNodeHeader *obj;
@@ -31,28 +33,28 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
     ActorRecord *actor;
     s32 kind;
     s32 random_bits;
-    s8 saved_x;
-    s8 saved_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *obj_arg;
     void *part_arg;
 
-    saved_x = tile_x;
-    saved_y = tile_y;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_8015EA68;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_VIPER;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = part_value;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = saved_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = viper_slot_d_idle_direction_frames;
-        part_b->tile_x = saved_x;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -62,7 +64,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             obj_arg = obj;
-            if ((s16)(spawn_flags & ~3) == 0) {
+            if ((spawn_flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     part_arg = part_a;
                     random_bits = generate_random_value();
@@ -80,7 +82,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = D_8015EE94;
+        actor->action_callback.handler = dispatch_blume_actions;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

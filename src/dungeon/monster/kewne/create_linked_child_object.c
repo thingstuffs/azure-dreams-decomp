@@ -7,6 +7,7 @@
 #include "dungeon/monster/kewne.h"
 #include "engine/node.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/item.h"
 
 /* Creates and initializes a child object linked to its parent state. */
 void create_linked_child_object(ActorRecord *parent_state) {
@@ -23,14 +24,14 @@ void create_linked_child_object(ActorRecord *parent_state) {
     allocation_head = allocation_head_address;
     child = allocate_list_node(514,allocation_head);
     if (child != 0) {
-        child->update_callback = D_80175B1C;
+        child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
         pair_first = 0x01000340;
         pair_second = 0x200020;
         visual = child->sprite;
         visual->source = kewne_linked_child_sprite_source;
-        visual->scale_x = 0x1000;
-        visual->scale_y = 0x800;
+        visual->scale_x = ONE;
+        visual->scale_y = ONE / 2;
         child_state = NODE_BODY(child);
         child_state->owner = parent_state;
         child_state->owner_facing = parent_state->facing;

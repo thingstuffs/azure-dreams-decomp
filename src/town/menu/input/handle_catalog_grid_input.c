@@ -24,7 +24,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
     s32 entry_index;
     ItemMenuPart **reset_entries;
 
-    input_flags = ((u32)input_state->pressed_buttons);
+    input_flags = input_state->pressed_buttons;
     if (input_flags & 0x40) {
         s32 slot_index;
 
@@ -80,7 +80,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         }
     }
 
-    input_flags = ((u32)input_state->pressed_buttons);
+    input_flags = input_state->pressed_buttons;
     if (input_flags & 0x8000) {
         u8 selection_group;
         s32 group;
@@ -116,7 +116,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         return;
     }
 
-    input_flags = ((u32)input_state->buttons);
+    input_flags = input_state->buttons;
     if (input_flags & 0x1000) {
         if (display->page_index != 3) {
             u32 selection_value;

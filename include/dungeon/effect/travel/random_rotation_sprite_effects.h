@@ -59,7 +59,6 @@ extern SpritePartCommand random_rotation_particle_source[];
 extern SpriteSourceEntry randomized_grayscale_effect_sprite_sources[];
 extern SpriteSourceEntry counted_sprite_effect_sprite_sources[];
 extern u8 sprite_effect_with_data_sprite_sources[];
-extern s16 get_surface_height_at_record(void *);
 extern void *create_actor_sprite_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void func_80042640(void *, s32);
 extern s32 generate_random_value(void);

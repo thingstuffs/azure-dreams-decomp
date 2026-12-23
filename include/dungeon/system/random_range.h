@@ -4,6 +4,6 @@
 #include "common.h"
 
 /* The resident dungeon-system range sampler. */
-s32 random_dungeon_range_16(u32 bound_a, u32 bound_b);
+u16 random_dungeon_range_16(u32 bound_a, u32 bound_b);
 
 #endif

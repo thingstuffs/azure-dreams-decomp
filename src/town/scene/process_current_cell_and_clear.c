@@ -16,7 +16,7 @@ s32 process_current_cell_and_clear(TownObjectSet *set, s32 entry_index) {
     u8 fallback_args[2] = { 2, 0xFF };
     s32 result;
 
-    scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].state;
+    scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].progress.state;
     result = apply_selected_entry_values(set, entry_index);
 
     if (result != 0) {
@@ -25,7 +25,7 @@ s32 process_current_cell_and_clear(TownObjectSet *set, s32 entry_index) {
             clear_script_flag_bit(F_sbs14_pad09);
         }
 
-        town_scene_root->event_data[town_scene_root->entry_index].state = 0;
+        town_scene_root->event_data[town_scene_root->entry_index].progress.state = 0;
         scene_cell_dispatch_code = 0;
         set_scene_entry_flag_k();
     } else {

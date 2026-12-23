@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if not (ROOT / "build_ovl/tools/rowbase.py").is_file():
+    raise unittest.SkipTest("build_ovl/ (made by tools/build/mk_ovl_root.sh) is not here")
 _spec = importlib.util.spec_from_file_location("promote_honest", ROOT / "tools/lanes/promote_honest.py")
 ph = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ph)

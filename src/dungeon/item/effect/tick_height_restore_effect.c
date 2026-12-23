@@ -11,7 +11,7 @@ void tick_height_restore_effect(HeightRestoreTask *task) {
     ActorRecord *destination;
 
     task->remaining_ticks--;
-    if ((s16)task->remaining_ticks <= 0) {
+    if (task->remaining_ticks <= 0) {
         destination = task->target;
         destination->ground_height = task->height;
         NODE_MARK_REMOVE(task);

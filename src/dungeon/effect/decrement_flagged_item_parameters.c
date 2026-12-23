@@ -4,6 +4,7 @@
 #include "shared/entity.h"
 #include "dungeon/effect/decrement_flagged_item_parameters.h"
 #include "shared/object_flags.h"
+#include "shared/audio_commands.h"
 #include "dungeon/system.h"
 
 TintedSpriteActionEntry const dungeon_1966800_entry = update_caster_sprite_copy_spell;
@@ -26,7 +27,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
     DungeonGlobalStatus *shared_state;
     SVECTOR offsets;
     s32 state;
-    s32 timer;
+    s16 timer;
     u16 action_flags;
     s32 event_code;
     s32 color_index;
@@ -80,7 +81,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             effect_part->scale_x = effect_part->scale_y = ONE;
             effect_part->color.word = 0x80FF;
             effect_work = NODE_BODY(effect);
-            effect_part->tpage_abr = 0x20;
+            effect_part->tpage_abr = BLEND_ADD;
             effect_part->clut -= 0x80;
             effect_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = owner->position;
@@ -91,31 +92,31 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             effect_work->z.v = position->z.v + (offsets.vz << 16);
             owner_position = owner->position;
             effect_position = effect->position;
-            coord_integer = ((u16)(owner_position->x.w.i));
+            coord_integer = owner_position->x.w.i;
             effect_work->origin_x = coord_integer;
             effect_position->x.w.i = coord_integer;
             owner_position = owner->position;
             effect_position = effect->position;
-            coord_integer = ((u16)(owner_position->y.w.i));
+            coord_integer = owner_position->y.w.i;
             effect_work->origin_y = coord_integer;
             effect_position->y.w.i = coord_integer;
             owner_position = owner->position;
             effect_position = effect->position;
-            coord_integer = ((u16)(owner_position->z.w.i));
+            coord_integer = owner_position->z.w.i;
             effect_work->origin_z = coord_integer;
             effect_position->z.w.i = coord_integer;
             if (read_sound_mode_blocking_status(4) != 2) {
-                event_code = 0x300;
+                event_code = AUDIO_PLAY_CD_CUE;
             }
             else {
-                event_code = 0x4300;
+                event_code = AUDIO_RESUME_CD;
             }
             play_sound_if_enabled(event_code);
         }
         action->effect.phase++;
         return;
     case 2:
-        if (((s32) (timer << 16)) > 0) {
+        if (timer > 0) {
             return;
         }
 
@@ -123,7 +124,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         action->effect.phase++;
         return;
     case 3:
-        if (((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) && (((s32) (timer << 16)) >= 0)) {
+        if (((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) && (timer >= 0)) {
             return;
         }
 

@@ -99,7 +99,7 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z);
 s32 draw_adjacent_row_quads(void);
 void project_depth_sliced_quads(struct RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 
-void finish_actor_effect_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 /* The source object a colored effect follows. */
 typedef struct ColorEffectSource {
@@ -124,8 +124,6 @@ void create_parent_particle_color_effect(struct ColorEffectSource *source, u32 c
 void create_periodic_source_color_effect(struct ColorEffectSource *source, u32 color);
 void create_alternating_tick_color_effect(struct ColorEffectSource *source, u32 color);
 
-s32 D_800241D4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 D_80025098[9];
 extern u8 conditional_status_message[9];
 
 /* The directed spell retains child progress and the travel duration. */
@@ -142,7 +140,7 @@ typedef struct DirectedMovementSpell {
  * Its update cycles the CLUT and fades the bottom two vertices. */
 typedef struct MotionCopyQuadBody {
     DirectedMovementSpell *owner;
-    u16 timer;
+    s16 timer;
     s16 unk_06;
     u16 clut;
     u8 intensity;
@@ -153,7 +151,7 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *or
 /* A dimmed copy of the burst spins and fades for sixteen ticks. */
 typedef struct DimmedCopyBody {
     DirectedMovementSpell *owner;
-    u16 elapsed_ticks;
+    s16 elapsed_ticks;
     s16 unk_06;
 } DimmedCopyBody;
 
@@ -163,7 +161,7 @@ typedef struct ColorCyclingBurstEffect {
     u8 pad_04[0xA];
     u16 phase;
     s16 elapsed_ticks;
-    u16 color_step;
+    s16 color_step;
     s16 duration;
 } ColorCyclingBurstEffect;
 
@@ -174,11 +172,11 @@ typedef struct VerticalDriftBody {
     s16 unk_06;
 } VerticalDriftBody;
 
-void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s32 direction);
+void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 direction);
 void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
-s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
-s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
+struct ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
+struct ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
 
 typedef struct DirectedMovementWork {
     ObjectPosition local;
@@ -188,8 +186,6 @@ typedef struct DirectedMovementWork {
 struct GradientLineParticleBody;
 void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual);
 
-void D_800240C0(MotionCopyQuadBody *);
-void D_80024A08(DimmedCopyBody *, ObjectPosition *, SpriteFrameState *);
 s32 D_800D5AC0(u8 *, u16 *);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node

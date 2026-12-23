@@ -3,13 +3,13 @@
 
 #include "common.h"
 
-/* The next named objects begin eight bytes after each table. */
-extern u8 *action_object_handler_table[2];
-extern u8 *movement_action_handler_table[2];
-extern u8 *countdown_action_handler_table[2];
+/* Two pointers each, to rows of eight direction frames; the next named objects begin eight bytes after. */
+extern u8 *action_object_direction_frames[2];
+extern u8 *movement_interaction_direction_frames[2];
+extern u8 *throw_direction_frames[2];
 
 /* Scene dispatch selects a word by the record index. The placed tables have
  * separate bindings, so this declaration leaves their extents open. */
-extern u8 *town_scene_record_handlers[];
+extern u8 *standing_direction_frames[];
 
 #endif

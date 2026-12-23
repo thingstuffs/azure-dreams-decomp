@@ -4,7 +4,6 @@ struct TownPlayerRecord;
 /* Prototypes of the functions defined in src/town/event/object/. */
 
 #include "common.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 

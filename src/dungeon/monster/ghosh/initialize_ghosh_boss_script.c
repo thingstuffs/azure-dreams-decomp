@@ -4,6 +4,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
+#include "shared/action_log_codes.h"
 
 /* Activate the boss script and reset the two linked entries.
  * Copy the first word without assuming alignment, then point the log
@@ -31,7 +32,7 @@ void initialize_ghosh_boss_script(void)
     state_page->log.head.repeat = 0;
     state_page->log.head.length = 0;
     state_page->log.data = ghosh_boss_script_log_data;
-    state_page->log.head.flags = (state_page->log.head.flags | 9) & 0xFFEF;
+    state_page->log.head.flags = (state_page->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
         ActorRecord *entry = dungeon_actor_ring_anchor->tail.player.familiars[entry_index];

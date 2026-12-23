@@ -20,7 +20,7 @@ void update_encounter_retreat_fade(void) {
     ActorRecord *direction_data;
     ObjectNodeHeader *node;
     s32 intensity;
-    u16 elapsed;
+    s16 elapsed;
     s32 state;
     s32 duration;
 
@@ -39,7 +39,7 @@ void update_encounter_retreat_fade(void) {
     /* fallthrough */
     case 1:
         elapsed = effect->action_timer++;
-        if ((s16)elapsed >= 0x24) {
+        if (elapsed >= 0x24) {
             effect->action_timer = 0x14;
             effect->action_count = 0x14;
             effect->action_id++;
@@ -47,7 +47,7 @@ void update_encounter_retreat_fade(void) {
             create_fixed_offset_effect_sprite(effect, position, sprite);
             play_sound_if_enabled(0x601);
             position->velocity_x.v = -0x200000;
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->frameTable = ghosh_retreat_fade_direction_frames;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(direction_data->facing)],
@@ -59,10 +59,10 @@ void update_encounter_retreat_fade(void) {
         position->x.v += position->velocity_x.v;
         position->velocity_x.v /= 2;
         duration = effect->action_count;
-        intensity = ((s32)(s16)(effect->action_timer - 1) << 7) / duration;
+        intensity = ((s16)(effect->action_timer - 1) << 7) / duration;
         effect->action_timer--;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
-        if ((s16)effect->action_timer <= 0) {
+        if (effect->action_timer <= 0) {
             func_80170CE0();
         }
     }

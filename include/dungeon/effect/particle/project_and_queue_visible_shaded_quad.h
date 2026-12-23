@@ -10,7 +10,7 @@
 typedef struct FadingSpriteSequenceBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x20];
-    u16 countdown;
+    s16 countdown;
     Vec3s attachment; /* get_sprite_attachment_vector writes only XYZ */
     u16 direction;
     u8 pad_36[0x2];
@@ -74,7 +74,7 @@ typedef struct QuarterColorFadeBody {
     u8 pad[0x38];
     s16 timer;
     s16 divisor;
-    u16 phase;
+    s16 phase;
 } QuarterColorFadeBody;
 
 void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

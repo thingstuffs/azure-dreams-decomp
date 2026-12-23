@@ -11,8 +11,9 @@
 
 
 
-/* Roll the actor's stack-split chance; on a hit decrement the stack and post the split message. */
-s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)
+/* Lowers the actor's attack by one, with a chance of `chance` in its luck value (always for 0xFF), and shows a message.
+ * An attack of 1 stays, and check_entity_flag_4000 protects. Returns 1 when the attack was lowered. */
+s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
 {
     s32 work;
     void *object;
@@ -56,17 +57,17 @@ s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)
     actor->current_attack = decremented;
     apply_entity_effects(object);
     handle = get_unused_text_buffer();
-    text = expand_text_control_codes(stack_split_opening_text, handle);
+    text = expand_text_control_codes(attack_loss_opening_text, handle);
 
     named = actor->flags14 & ACTOR_PARTY_MEMBER;
     msg = actor;
     if (named) {
         text = append_entity_display_text(msg, text);
-        text = expand_text_control_codes(stack_split_named_text, text);
+        text = expand_text_control_codes(attack_loss_named_text, text);
     } else {
-        text = expand_text_control_codes(stack_split_unnamed_text, text);
+        text = expand_text_control_codes(attack_loss_unnamed_text, text);
         text = append_entity_display_text(actor, text);
-        msg = stack_split_text;
+        msg = attack_loss_text;
         text = expand_text_control_codes(msg, text);
     }
 

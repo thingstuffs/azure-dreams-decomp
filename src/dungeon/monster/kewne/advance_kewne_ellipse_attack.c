@@ -5,7 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -44,9 +43,9 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->frame_ticks -= 2;
         direction_offset = (actor->facing >> 8) & 0xE;
         motion->velocity_x.v -=
-            (s32)dir_step_x[direction_offset >> 1] << 16;
+            dir_step_x[direction_offset >> 1] << 16;
         motion->velocity_y.v -=
-            (s32)dir_step_y[direction_offset >> 1] << 16;
+            dir_step_y[direction_offset >> 1] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frameTable = kewne_ellipse_attack_rise_direction_frames;
             select_sprite_entry(
@@ -59,7 +58,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
     /* fallthrough */
     case 2:
         body->action_work.parts.high += 0x10;
-        if ((s16)body->action_work.parts.high >= 0x31) {
+        if (body->action_work.parts.high >= 0x31) {
             body->action_work.parts.high = 0x30;
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
@@ -87,14 +86,14 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         short *direction_y = dir_step_y;
 
         motion->velocity_x.v +=
-            (s32)direction_x[(actor->facing >> 9) & 7] << 17;
+            direction_x[FACING_DIRECTION(actor->facing)] << 17;
 
         motion->velocity_y.v +=
-            (s32)direction_y[(actor->facing >> 9) & 7] << 17;
+            direction_y[FACING_DIRECTION(actor->facing)] << 17;
 
-        body->action_work.height -= (s32)body->action_timer << 17;
+        body->action_work.height -= body->action_timer << 17;
         body->action_timer++;
-        if ((s16)body->action_timer < 9) {
+        if (body->action_timer < 9) {
             return;
         }
 
@@ -106,10 +105,10 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
             0);
 
         motion->velocity_x.v =
-            -direction_x[(actor->facing >> 9) & 7] << 20;
+            -direction_x[FACING_DIRECTION(actor->facing)] << 20;
 
         motion->velocity_y.v =
-            -direction_y[(actor->facing >> 9) & 7] << 20;
+            -direction_y[FACING_DIRECTION(actor->facing)] << 20;
         body->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 6;
         body->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 6;
         body->action_timer = 0;
@@ -126,16 +125,16 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
     /* fallthrough */
     case 5:
         body->action_timer++;
-        if ((s16)body->action_timer < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = kewne_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         advance_status_timers(actor);
     }
 }

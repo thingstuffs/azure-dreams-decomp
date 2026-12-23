@@ -15,7 +15,7 @@ struct SpriteSourceEntry;
  * finished fade clears it. */
 typedef struct FadeManagerBody {
     /* 0x00 */ void (*step)(struct FadeManagerBody *manager, struct ObjectPosition *position, struct SpriteFrameState *sprite); /* current fade step; null when idle */
-    /* 0x04 */ s8 has_source; /* set to 1 by set_fade_has_source when the sprite has a source; cleared when the fade ends */
+    /* 0x04 */ u8 has_source; /* set to 1 by set_fade_has_source when the sprite has a source; cleared when the fade ends */
     /* 0x05 */ u8 pad_05[3];
     /* 0x08 */ struct SpriteSourceEntry *source; /* sprite source the shared fade display selects; activate_resource_and_upload stores the selected entry's value here */
 } FadeManagerBody;

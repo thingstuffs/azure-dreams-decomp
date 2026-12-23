@@ -13,7 +13,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Use or equip the item in the given slot: build the result message for the outcome, or fall through to the failure path. */
-s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
+s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
     PlayerRecord *player = actor_arg;
     s16 out_a;
     s16 out_b;
@@ -83,7 +83,7 @@ finish:
             }
             player->wait_object = NULL;
             selected_item_record_alias.item = item;
-            begin_familiar_deployment_change(&player->actor, position, display, out_a, (s32) out_b);
+            begin_familiar_deployment_change(&player->actor, position, display, out_a, out_b);
             clear_player_linked_action_flags();
         }
         return 0;

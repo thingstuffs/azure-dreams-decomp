@@ -21,10 +21,10 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
 {
     s32 pos_z;
     s32 pos_x;
-    PicketItemDropBody *work_data;
+    ActorRecord *work_data;
     ObjectNodeHeader *spawned_obj;
     SpriteFrameState *spawned_render;
-    PicketItemDropBody *spawned_data;
+    ActorRecord *spawned_data;
     void *render_asset;
     ObjectPosition *spawned_transform;
     s32 angle;
@@ -51,7 +51,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                 spawned_transform->z.v = pos_z;
                 angle = 0xC90;
                 register_node(spawned_obj, project_sprite_chain);
-                spawned_render->color.word = 0x808080;
+                spawned_render->color.word = COLOR_NEUTRAL;
                 spawned_render->scale_y = angle;
                 spawned_data = NODE_BODY(spawned_obj);
                 spawned_render->scale_x = angle;
@@ -64,9 +64,9 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                         actor_data->carried_item.kind, actor_data->carried_item.subtype);
                     spawned_render->source = render_asset;
                 }
-                work_data->tile_x = sprite->tile_x;
-                work_data->tile_y = sprite->tile_y;
-                spawned_data->drop_item_descriptor =
+                work_data->tail.scratch.picket_drop.tile_x = sprite->tile_x;
+                work_data->tail.scratch.picket_drop.tile_y = sprite->tile_y;
+                spawned_data->carried_item =
                     actor_data->carried_item;
                 create_tracked_effect(spawned_obj, 0, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
@@ -75,11 +75,11 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
             actor_data->carried_item.kind = ITEM_KIND_NONE;
         }
 
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->flags1C |= ACTOR_NO_STATUS_TINT;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         actor->action_timer = 0x10;
         actor->action_phase++;
         play_sound_if_enabled(0x805);

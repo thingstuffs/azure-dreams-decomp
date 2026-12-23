@@ -15,10 +15,10 @@ void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_
 
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
     } else {
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
     }
     effect->ticks_remaining--;
-    if ((s16)effect->ticks_remaining <= 0) {
+    if (effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

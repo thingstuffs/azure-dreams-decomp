@@ -9,17 +9,17 @@
  */
 void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    u16 ticks_left;
+    s16 ticks_left;
     u8 intensity;
 
     ticks_left = --effect->lifetime;
-    if ((s16)ticks_left <= 0) {
+    if (ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
         return;
     }
 
     intensity = sprite->color.c.r;
-    intensity -= intensity / (s16)ticks_left;
+    intensity -= intensity / ticks_left;
     sprite->color.c.r = intensity;
     sprite->color.c.g = intensity;
     sprite->color.c.b = intensity;

@@ -21,7 +21,7 @@ typedef struct SpellEffectHeader {
 typedef struct TimedSpellBody {
     SpellEffectHeader effect;
     u8 reserved_0c[0x44];
-    u16 ticks_left;
+    s16 ticks_left;
     u16 particle_flags;
 } TimedSpellBody;
 
@@ -40,7 +40,7 @@ typedef struct FadingProjectileSpellBody {
     /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
-    u16 wait_ticks;
+    s16 wait_ticks;
     u16 flags;
 } FadingProjectileSpellBody;
 

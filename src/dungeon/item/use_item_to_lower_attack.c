@@ -28,7 +28,7 @@ s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 ac
         return 0;
     }
 
-    if ((u32)entity <= 0x9FFFFFFF) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, action);
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
             place_actor_item(entity, item);

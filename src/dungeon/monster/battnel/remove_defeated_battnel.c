@@ -12,6 +12,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Advance the action phase and process the actor when the tile flags are set. */
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -39,7 +40,7 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
     case 1:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-                *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+                *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
             }
 
             distribute_experience_and_report_gains(actor);
@@ -48,9 +49,9 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
             actor_flags = actor->flags1C;
             x = sprite->tile_x;
             y = sprite->tile_y;
-            strength = 0x3000;
+            strength = TILE_OTHER_SIDE_COUNT_MASK;
             if (actor_flags & ACTOR_PLAYER_SIDE) {
-                strength = 0x300;
+                strength = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(x, y, strength);
             unlink_entity_node(actor);

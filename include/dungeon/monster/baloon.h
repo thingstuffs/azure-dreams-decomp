@@ -44,7 +44,7 @@ typedef struct OriginMotionEffectBody {
     s16 lifetime;
     s16 lifetime_divisor;
     u8 pad_10[0x8];
-    u16 animation_counter;
+    s16 animation_counter;
     u8 pad_1A[0x12];
     s32 velocity_x;
     s32 velocity_y;
@@ -65,11 +65,11 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
 void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_for_baloon_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct SpriteDecayState;
-void D_800D707C(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *sprite);
+void advance_damped_effect_motion_and_color(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern ActorDirectionStep baloon_motion_direction_vectors[8];
 extern u8 baloon_hurt_direction_frames[];
@@ -87,7 +87,6 @@ extern u8 dungeon_baloon_ascent_impossible_message[];
 extern u8 dungeon_baloon_ascent_top_floor_message[];
 extern u8 dungeon_baloon_ascent_with_infix_message[];
 struct AnchoredDirectionalObjectBody;
-void D_800D6FEC(struct AnchoredDirectionalObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *, ObjectPosition *, SpriteFrameState *);
 void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 

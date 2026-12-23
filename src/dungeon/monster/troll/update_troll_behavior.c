@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/monster/troll.h"
 #include "engine/graphics.h"
@@ -26,14 +25,13 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Updates actor animation, facing, and actions from its dungeon state. */
 /* Selects Troll's movement, attacks, spells, and turn processing using separate sprite tables for each
  * sword (enum TrollSword). */
 void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 path_info;
-    u8 *next_row;
-    s32 *current_row;
     s32 state_flags;
     s32 action_id;
     s32 heading;
@@ -47,7 +45,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     s32 effect_mode;
     s32 rest_mode;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_troll_stored_path(body, position, sprite, actor);
         return;
@@ -151,7 +149,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             effect_mode = actor->carried_item.subtype;
             switch (effect_mode) {
@@ -194,7 +192,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                 if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
@@ -213,7 +211,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         switch (action_id) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if ((s16)try_begin_troll_attack(body, position, sprite, actor) != 0) {
+            if (try_begin_troll_attack(body, position, sprite, actor) != 0) {
                 return;
             }
             begin_troll_attack(body, position, sprite, actor);
@@ -256,8 +254,8 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
     }
     state_flags = actor->flags1C;
-    if ((state_flags & ACTOR_PLAYER_SIDE) || (room_id >= 0 && (dungeon_rooms[room_id].flags & 2)) || (state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
-        if (g_dungeon_status.flags & 0x2000) {
+    if ((state_flags & ACTOR_PLAYER_SIDE) || (room_id >= 0 && (dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) || (state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+        if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
             return;
         }
     } else {
@@ -266,7 +264,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &path_info);
         }
-        if (g_dungeon_status.flags & 0x2000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
             return;
         }
     }
@@ -276,25 +274,24 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     rest_mode = actor->carried_item.subtype;
     switch (rest_mode) {
     case TROLL_SWORD_THIRD:
-        current_row = sprite->frameTable;
-        next_row = troll_frame_set_1;
+        if (sprite->frameTable != troll_frame_set_1) {
+            sprite->frameTable = troll_frame_set_1;
+            select_sprite_entry(sprite, troll_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        }
         break;
     case TROLL_SWORD_FIRST:
-        current_row = sprite->frameTable;
-        next_row = troll_frame_set_2;
+        if (sprite->frameTable != troll_frame_set_2) {
+            sprite->frameTable = troll_frame_set_2;
+            select_sprite_entry(sprite, troll_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+        }
         break;
     case TROLL_SWORD_SECOND:
-        current_row = sprite->frameTable;
-        next_row = troll_frame_set_3;
+        if (sprite->frameTable != troll_frame_set_3) {
+            sprite->frameTable = troll_frame_set_3;
+            select_sprite_entry(sprite, troll_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        }
         break;
     default:
         return;
     }
-    if (current_row == next_row) {
-        return;
-    }
-    sprite->frameTable = next_row;
-    select_sprite_entry(sprite, *(u8 *)((unsigned long)VIEW_DIRECTION(actor->facing)
-        + (unsigned long)next_row), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-    return;
 }

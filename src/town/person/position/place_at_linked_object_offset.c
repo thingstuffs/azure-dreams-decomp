@@ -22,5 +22,5 @@ void place_at_linked_object_offset(TownObjectRecord *object, ObjectPosition *out
     }
     out_pos->x.v = base_pos->x.v + rsin(object->parent->heading) * 0x140;
     out_pos->y.v = base_pos->y.v + rcos(object->parent->heading) * 0x140;
-    out_pos->z.v = base_pos->z.v + (s32)0xFFE60000;
+    out_pos->z.v = base_pos->z.v + 0xFFE60000;
 }

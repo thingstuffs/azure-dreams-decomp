@@ -35,7 +35,7 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
             return;
         }
         position->z.v = 0;
-        display->color.word = 0x808080;
+        display->color.word = COLOR_NEUTRAL;
         digit->state = 1;
         return;
 

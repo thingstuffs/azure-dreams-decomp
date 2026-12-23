@@ -52,11 +52,11 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
 
     switch (effect_state->phase) {
     case RESOLVED_EFFECT_INIT:
-        sprite->color.word = 0x808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, (u32)directional_sprite_entries, 0);
         shaded_effect_update_flag = 1;
-        effect_state->direction = (owner->facing >> 9) & 7;
+        effect_state->direction = FACING_DIRECTION(owner->facing);
         effect_state->phase++;
         /* fallthrough */
     case RESOLVED_EFFECT_FOLLOW_OWNER:
@@ -91,7 +91,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
                 projectile->has_target = 1;
                 projectile->phase_timer = 0;
                 set_or_clear_actor_status_slot(owner->target, STATUS_DAMAGE_GUARD,
-                                               (s8)((effect_state->kind >> 2) + 3 + (generate_random_value() & 3)));
+                                               (effect_state->kind >> 2) + 3 + (generate_random_value() & 3));
             } else {
                 projectile->range = 0x20;
                 projectile->phase_timer = 0;
@@ -99,12 +99,12 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             }
             effect_state->complete = 0;
             node_sprite = node->sprite;
-            node_sprite->color.c.r = node_sprite->color.c.g = node_sprite->color.c.b = 0x80;
-            node_sprite->scale_x = node_sprite->scale_y = 0x1000;
+            node_sprite->color.c.r = node_sprite->color.c.g = node_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            node_sprite->scale_x = node_sprite->scale_y = ONE;
             *node_sprite = *owner_sprite;
-            node_sprite->tpage_abr = 0x20;
+            node_sprite->tpage_abr = BLEND_ADD;
             node_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            node->update_callback = D_80024E5C;
+            node->update_callback = update_effect_cycle_and_bursts;
             register_node(node, project_sprite_chain);
             node_sprite->frameTable = directional_projectile_frame_indices;
             select_sprite_entry(node_sprite,
@@ -147,7 +147,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
         break;
     case RESOLVED_EFFECT_WAIT_SPRITES:
         effect_state->frame++;
-        if ((s16)effect_state->frame > 10) {
+        if (effect_state->frame > 10) {
             effect_state->frame--;
             if (shaded_effect_update_flag == 0) {
                 g_dungeon_status.active_actor = 0;

@@ -30,7 +30,7 @@ struct SpriteFrameState;
 /* Body shared by the snowball scene effect creator and copy callback. */
 typedef struct SceneEffectCopyObject {
     /* 0x00 */ u8 pad_00[0x2];
-    /* 0x02 */ u16 timer;
+    /* 0x02 */ s16 timer;
     /* 0x04 */ ObjectPosition *source;
 } SceneEffectCopyObject;
 
@@ -55,12 +55,13 @@ void retire_transient_line_effect(struct TownCollectionLine *line);
 void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern void *betting_column_sprite_sources[];
-extern u8 *D_800D0080[];
+extern u8 *button_transition_direction_frames[];
 extern SpriteSourceEntry randomized_trail_particle_frames[];
 
 extern s32 transition_mode_sources[];
-void D_800268DC(void *, ObjectPosition *, struct SpriteFrameState *);
+void move_particle_until_animation_ends(void *, ObjectPosition *, struct SpriteFrameState *);
 struct BriefRandomParticleBody;
-void D_80026B00(struct BriefRandomParticleBody *, ObjectPosition *);
+struct ObjectPosition;
+void advance_particle_until_timeout(struct BriefRandomParticleBody *record_data, struct ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
 #endif

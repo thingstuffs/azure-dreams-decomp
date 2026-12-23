@@ -16,7 +16,7 @@ void apply_countdown_scaled_effect_intensity(HikewneCountdownBody *effect, Objec
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     advance_sprite_animation_and_textures(sprite);
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -39,8 +39,8 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosit
     render_state->scale_x = render_state->scale_y = render_offset;
 
     ticks_left = effect->ticks_left - 1;
-    brightness = (s32)(ticks_left * 0x50) / (s16)effect->duration;
-    effect->ticks_left = (u16)ticks_left;
+    brightness = ticks_left * 0x50 / effect->duration;
+    effect->ticks_left = ticks_left;
     render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = brightness;
     advance_sprite_animation_and_textures(render_state);
 
@@ -66,9 +66,9 @@ void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *sourc
         effect_state->source_position = source_pos;
         sprite = effect->sprite;
         *sprite = *sprite_template;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x50;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut = 0xFF80;
         sprite->offset_y = -0xF;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);

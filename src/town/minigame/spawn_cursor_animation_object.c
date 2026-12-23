@@ -23,18 +23,18 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
     ObjectPosition *position;
     ObjectNodeHeader *object;
     SpriteFrameState *render_state;
-    s32 transform_value;
+    const u8 *interaction_script;
     u32 color;
 
     object = allocate_flagged_object_node(0x136);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
-        color = 0x00808080;
+        color = COLOR_NEUTRAL;
 
         object->update_callback = advance_interaction_state_animating_cursor;
         render_state = object->sprite;
-        render_state->scale_x = 0x1000;
-        render_state->scale_y = 0x1000;
+        render_state->scale_x = ONE;
+        render_state->scale_y = ONE;
         render_state->offset_x = 0x1000;
         render_state->color.word = color;
         transform = NODE_BODY(object);
@@ -43,9 +43,9 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
         position = object->position;
         position->x.v = 0x02C00000;
         position->y.v = 0x02300000;
-        transform_value = cursor_animation_interaction_script_pointer[0];
+        interaction_script = cursor_animation_interaction_script_pointer[0];
         position->z.v = -0x400000;
-        transform->setup_value = transform_value;
+        transform->interaction_script = interaction_script;
         init_scene_node_mode_1(&transform->scene, position, cursor_animation_object_bounds);
     }
     NODE_MARK_REMOVE(caller_data);

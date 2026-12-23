@@ -10,9 +10,9 @@ struct ObjectPosition;
  * The callback brightens the sprite, tracks the supplied position, then fades it. */
 typedef struct GhoshTrackedFadeBody {
     u8 pad_00[0x12];
-    u16 phase;
+    s16 phase;
     u8 pad_14[2];
-    u16 phase_ticks;
+    s16 phase_ticks;
     s16 phase_duration;
     u8 pad_1A[6];
     struct ActorRecord *owner;

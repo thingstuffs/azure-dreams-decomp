@@ -9,7 +9,7 @@
 void card_boot_poll_card_chooser_status(CardChooserBody *chooser);
 
 /* card_boot_poll_status_and_dismiss_dialog.c */
-void card_boot_poll_status_and_dismiss_dialog(Object_800128C8 *record_data);
+void card_boot_poll_status_and_dismiss_dialog(CardSlotMenuState *menu);
 
 /* card_boot_restore_chooser_mode.c */
 void card_boot_restore_chooser_mode(CardChooserBody *menu);

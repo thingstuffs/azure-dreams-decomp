@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
@@ -75,8 +74,8 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
 
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->height_offset.parts.high = -0x18;
         body->action_timer = 4;
         motion->velocity_x.v =
@@ -97,7 +96,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case 3:
-        height_delta = ((s32)(ticks_left << 16) >> 4) + 0x2000;
+        height_delta = ((ticks_left << 16) >> 4) + 0x2000;
         body->height_offset.value -= height_delta;
         if (body->action_timer == 6) {
             play_sound_if_enabled(0x808);
@@ -120,7 +119,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         body->height_offset.value = 0;
         sprite->frameTable = battnel_attack_recover_direction_frames;
@@ -129,7 +128,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             battnel_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = battnel_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

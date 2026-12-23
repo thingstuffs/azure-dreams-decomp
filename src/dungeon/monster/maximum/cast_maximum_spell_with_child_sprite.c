@@ -14,7 +14,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/cd.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
@@ -91,7 +90,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             }
         }
         if (*ability_id != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -111,9 +110,9 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            saved_pos[0] = ((u16)motion->x.w.i);
-            saved_pos[1] = ((u16)motion->y.w.i);
-            saved_pos[2] = ((u16)motion->z.w.i);
+            saved_pos[0] = motion->x.w.i;
+            saved_pos[1] = motion->y.w.i;
+            saved_pos[2] = motion->z.w.i;
             if (create_actor_spell_effect(actor, ability_id, use_player, &body->action_state_flags) == 0) {
                 return;
             }
@@ -127,20 +126,23 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             }
             register_node(&new_effect->header, project_sprite_chain);
             new_effect->header.update_callback = effect_update_tag;
-            new_effect->header.position->x.v = (s32) motion->x.v;
-            new_effect->header.position->y.v = (s32) motion->y.v;
-            new_effect->header.position->z.v = (s32) (motion->z.v + (-0x800000));
+            new_effect->header.position->x.v = motion->x.v;
+            new_effect->header.position->y.v = motion->y.v;
+            new_effect->header.position->z.v = motion->z.v - 0x800000;
             new_effect->body.removal_sentinel = 0;
             effect_sprite = new_effect->header.sprite;
             new_effect->body.facing = actor->facing;
             action_value = sprite->animation_resource;
-            effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+            effect_sprite->scale_x = effect_sprite->scale_y = ONE;
             effect_sprite->animation_resource = action_value;
             sprite_flags = sprite->flags;
             effect_anim = 0x2D;
             effect_sprite->flags = sprite_flags;
             sprite_angle = sprite->clut;
-            effect_sprite -> tpage_abr = 0 ; effect_sprite -> flags = ( u16 ) ( sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS) ) ; effect_sprite -> clut = ( s16 ) ( sprite_angle - 0x80 ) ; effect_sprite -> color . word = (s32) sprite->color.word;
+            effect_sprite->tpage_abr = 0;
+            effect_sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            effect_sprite->clut = sprite_angle - 0x80;
+            effect_sprite->color.word = sprite->color.word;
             select_sprite_entry(effect_sprite, effect_anim, 0);
             return;
         } else {
@@ -177,10 +179,10 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 3;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

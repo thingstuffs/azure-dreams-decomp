@@ -57,7 +57,7 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
          * try_apply_confusion_status uses the nonnegative success test.
          */
         if ((set_or_clear_actor_status_slot(target, STATUS_WIND_PROTECT,
-                           (s8)(get_random_scaled_value(effect_arg & 0xFF) + 2)) << 16) != 0) {
+                           get_random_scaled_value(effect_arg & 0xFF) + 2) << 16) != 0) {
             if (target->flags14 & ACTOR_PARTY_MEMBER) {
                 adjust_source_value_and_finalize(target, &wind_protect_text);
                 return;
@@ -78,7 +78,7 @@ typedef struct {} EmptyArg;
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
-extern struct MATRIX *ReadRotMatrix(void *);
+extern void ReadRotMatrix(void *);
 extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
@@ -159,14 +159,10 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < 0x1E0 &&
-                ((((u16)(packet->x0 + 0x20) < 0x181) &&
-                  ((u16)(packet->y0 + 0x20) < 0x121)) |
-                 (((u16)(packet->x1 + 0x20) < 0x181) &&
-                  ((u16)(packet->y1 + 0x20) < 0x121)) |
-                 (((u16)(packet->x2 + 0x20) < 0x181) &&
-                  ((u16)(packet->y2 + 0x20) < 0x121)) |
-                 (((u16)(packet->x3 + 0x20) < 0x181) &&
-                  ((u16)(packet->y3 + 0x20) < 0x121)))) {
+                (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                 SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                 SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                 SPRITE_ON_SCREEN(packet->x3, packet->y3))) {
                 u32 palette_id;
 
                 setlen(packet, 9);
@@ -296,7 +292,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 }
             }
 
-            render_flags = ((u32)(sprite->color.word));
+            render_flags = sprite->color.word;
             line->tag.bytes.len = 3;
             /* BYTES: copy the color word before setting the line command. */
             *(u32 *)&line->r0 = render_flags;
@@ -310,7 +306,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             addPrim(&scratch->ordering_table[scratch->ot_index], tpage);
         }
 
-        if ((s8)texture->flags < 0) {
+        if (texture->flags < 0) {
             break;
         }
         texture++;
@@ -337,7 +333,7 @@ s32 draw_chained_mesh_records(StarEdgeEffectBody *mesh, ObjectPosition *position
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
-extern struct MATRIX *ReadRotMatrix(void *);
+extern void ReadRotMatrix(void *);
 extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
@@ -399,7 +395,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                 scratch->position.vx = points->point_x[point_index];
                 scratch->position.vy = points->point_y[point_index];
                 vertex = &scratch->position;
-                component = (u16)points->point_z[point_index];
+                component = points->point_z[point_index];
                 cur_state = global->draw_buffer;
                 depth_cue = &scratch->depth_cue;
                 scratch->position.vz = component;
@@ -423,14 +419,14 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                         points->intensity) / points->divisor);
                     setlen(point_packet, 2);
                     point_packet->color.c.code = 0x6A;
-                    tail = (u8 *)((u32)scratch->ot_index * 4);
+                    tail = (u8 *)(scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
                     addPrim(&scratch->ordering_table[scratch->ot_index], point_packet);
                     draw_mode_packet = global->draw_buffer->packetCursor;
                     global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, 0,
                                   GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-                    tag = (u8 *)((u32)scratch->ot_index * 4);
+                    tag = (u8 *)(scratch->ot_index * 4);
                     tag += (u32)scratch->ordering_table;
                     addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_packet);
                     point_count = points->point_count;
@@ -454,13 +450,13 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
 
 /* Add the object increment to the target and flag completion when its countdown expires. */
 void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u16 remaining;
+    s16 remaining;
 
     sprite->angle_z += body->spin_rate;
     remaining = body->intensity - 0x20;
     point_cloud_update_flag[0] = 1;
     body->intensity = remaining;
-    if ((s16)remaining <= 0) {
+    if (remaining <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -502,8 +498,8 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
                                       render_data->divisor);
             point_packet->color.c.g = ((point_packet->color.c.g * render_data->intensity) /
                                       render_data->divisor);
-            blue = (u8)((point_packet->color.c.b * render_data->intensity) /
-                        render_data->divisor);
+            blue = (point_packet->color.c.b * render_data->intensity) /
+                        render_data->divisor;
             setlen(point_packet, 2);
             point_packet->color.c.code = 0x6A;
             point_packet->color.c.b = blue;
@@ -541,7 +537,7 @@ void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point,
     }
 
     point->intensity -= 4;
-    if ((s16)point->intensity <= 0) {
+    if (point->intensity <= 0) {
         NODE_MARK_REMOVE(point);
     }
 }
@@ -617,11 +613,11 @@ s32 rsin(s32);
 s32 rcos(s32);
 
 /* Create an effect with 23 random radial vectors and initialize its position and state. */
-void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s32 position_x_word, s32 position_y_word, s32 position_z_word) {
+void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s16 position_x_word, s16 position_y_word, s16 position_z_word) {
     /* Retail accepts word arguments, then carries their low halves across calls. */
-    u16 position_x = (u16)position_x_word;
-    u16 position_y = (u16)position_y_word;
-    u16 position_z = (u16)position_z_word;
+    u16 position_x = position_x_word;
+    u16 position_y = position_y_word;
+    u16 position_z = position_z_word;
     s32 point_count;
     s32 angle_a;
     s32 angle_b;
@@ -651,7 +647,7 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
         position->y.w.i = position_y;
         position->z.w.i = position_z;
         scale = effect->sprite;
-        scale->scale_x = scale->scale_y = 0x1000;
+        scale->scale_x = scale->scale_y = ONE;
         state->point_count = 0x17;
         effect->update_callback = rotate_point_cloud_until_expired;
         state->spin_rate = (rand() & 0x3F) + 0x3C;
@@ -766,16 +762,16 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         effect_data->unk_40.at00p.v++;
     }
 
-    if ((s16)effect_data->remaining_ticks < 30) {
+    if (effect_data->remaining_ticks < 30) {
         sprite->color.c.r =
-            (effect_data->base_red * (s16)effect_data->remaining_ticks) / 30;
+            (effect_data->base_red * effect_data->remaining_ticks) / 30;
         sprite->color.c.g =
-            (effect_data->base_green * (s16)effect_data->remaining_ticks) / 30;
+            (effect_data->base_green * effect_data->remaining_ticks) / 30;
         sprite->color.c.b =
-            (effect_data->base_blue * (s16)effect_data->remaining_ticks) / 30;
+            (effect_data->base_blue * effect_data->remaining_ticks) / 30;
     }
 
-    if ((s16)effect_data->remaining_ticks <= 0) {
+    if (effect_data->remaining_ticks <= 0) {
         (NODE_HEADER(effect_data)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -975,7 +971,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
             sprite->color.c.b = 0x20;
             edge_data->base_red = edge_data->base_green = 0xE0;
             edge_data->base_blue = 0x20;
-            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->scale_x = sprite->scale_y = ONE;
 
             edge_data->texture = mesh_edge_payload_template;
             sprite->source = &edge_data->texture;
@@ -1017,8 +1013,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     ObjectNodeHeader *star_node;
     u16 facing;
     ObjectPosition *owner_pos;
-    u16 fade_next_timer;
-    u16 target_next_timer;
+    s16 fade_next_timer;
+    s16 target_next_timer;
     ActorRecord *hit_actor;
     ActorRecord *released;
     /* The owner and spawn headers share this temporary with the target position. */
@@ -1036,7 +1032,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     s32 trail_color;
     s32 state_index;
     s32 particle_index;
-    s32 finish_tick;
+    s16 finish_tick;
     s32 particle_color;
     s32 effect_busy;
     s32 fade_out_tick;
@@ -1058,13 +1054,13 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     switch (state_index) {
 
     case 0:
-        sprite->color.word = 0x00808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         effect->sprite_data = projectile_trail_sprite_source;
         sprite->source = &effect->sprite_data;
         facing = owner->facing;
         point_cloud_update_flag[0] = 1;
-        effect->direction = (facing >> 9) & 7;
+        effect->direction = FACING_DIRECTION(facing);
         effect->spell.phase += 1;
 
     /* fallthrough */
@@ -1097,7 +1093,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         if (!(effect->flags & 4)) {
             effect_object = NODE_HEADER(effect);
             register_node(effect_object, project_sprite_chain);
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = sprite->color.c.g = 0x80;
             sprite->color.c.b = 0x20;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -1116,10 +1112,10 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             effect->target_x = tpos->x.w.i;
             effect->target_y = tpos->y.w.i;
             target_actor = owner->target;
-            effect->target_z = (u16)tpos->z.w.i - (entity_height_offsets[target_actor->species] + 0x20);
+            effect->target_z = tpos->z.w.i - (entity_height_offsets[target_actor->species] + 0x20);
             owner_sprite = NODE_HEADER(owner)->sprite;
-            effect->next_tile_x = owner_sprite->tile_x + (u8)dir_step_x[effect->direction];
-            effect->next_tile_y = owner_sprite->tile_y + (u8)dir_step_y[effect->direction];
+            effect->next_tile_x = owner_sprite->tile_x + dir_step_x[effect->direction];
+            effect->next_tile_y = owner_sprite->tile_y + dir_step_y[effect->direction];
             tile_distance = owner->target_tile_x;
             grid = owner_sprite->tile_x;
             if (tile_distance != grid) {
@@ -1137,13 +1133,13 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             s16 travel_ticks;
             u16 y_step;
 
-            effect->travel_ticks = (u32)offset_value;
-            offset_value = (u16)direction_steps.p[effect->direction].x << 4;
-            effect->target_x = (u16)motion->x.w.i + (u32)offset_value;
+            effect->travel_ticks = offset_value;
+            offset_value = direction_steps.p[effect->direction].x << 4;
+            effect->target_x = motion->x.w.i + offset_value;
             y_step = direction_steps.p[effect->direction].y;
             travel_ticks = (u8)effect->travel_ticks;
             travel_ticks = (s8)travel_ticks;
-            effect->target_y = (u16)motion->y.w.i + y_step * (s8)travel_ticks;
+            effect->target_y = motion->y.w.i + y_step * travel_ticks;
             effect->target_z = owner->ground_height - 0x50;
         }
 
@@ -1171,14 +1167,14 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
                 spawn_sprite = flash_node->sprite;
 
-                spawn_sprite->tpage_abr = 0x20;
+                spawn_sprite->tpage_abr = BLEND_ADD;
                 spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 spawn_pos = flash_node->position;
                 spawn_pos->x.w.i = motion->x.w.i;
                 spawn_pos->y.w.i = motion->y.w.i;
                 spawn_pos->z.w.i = motion->z.w.i;
                 spawn_sprite = flash_node->sprite;
-                spawn_sprite->scale_x = spawn_sprite->scale_y = 0x1000;
+                spawn_sprite->scale_x = spawn_sprite->scale_y = ONE;
                 spawn_sprite->color.c.r = spawn_sprite->color.c.g = trail_color;
                 spawn_sprite->color.c.b = 0x10;
                 flash->base_blue = 0x10;
@@ -1187,7 +1183,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 spawn_sprite->source = &flash->texture;
             }
 
-            if ((s16)check_adjacent_tile_height_clearance((u16)motion->x.w.i, (u16)motion->y.w.i, motion->z.w.i,
+            if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i, motion->z.w.i,
                                    owner->target) != 0) {
                 effect->spell.phase = 7;
                 effect->timer = 0;
@@ -1250,7 +1246,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             star->base_angle = -0xDE;
             star_node->update_callback = initialize_star_effect_sequence;
             spawn_sprite = star_node->sprite;
-            spawn_sprite->tpage_abr = 0x20;
+            spawn_sprite->tpage_abr = BLEND_ADD;
             spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spawn_pos = star_node->position;
             spawn_pos->x.w.i = motion->x.w.i;
@@ -1266,7 +1262,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
     case 4:
         fade_next_timer = effect->timer + 1;
-        fade_out_tick = (s16)fade_next_timer;
+        fade_out_tick = fade_next_timer;
         effect->timer = fade_next_timer;
         if (fade_out_tick < 0x14) {
             sprite->color.c.r = ((0x14 - fade_out_tick) * 0xE0) / 0x14;
@@ -1309,8 +1305,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
             create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
-                          (s16)(tpos->z.w.i -
-                                (entity_height_offsets[owner->target->species] >> 1)));
+                          tpos->z.w.i -
+                                (entity_height_offsets[owner->target->species] >> 1));
         }
         if (effect->timer >= 0x28) {
             effect->timer = 0;
@@ -1321,7 +1317,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
     case 6:
         target_next_timer = effect->timer + 1;
-        target_tick = (s16)target_next_timer;
+        target_tick = target_next_timer;
         effect->timer = target_next_timer;
         if (target_tick >= 0x24) {
             effect->blue = ((0x46 - target_tick) * 0x20) / 0x23;
@@ -1335,8 +1331,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
             create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
-                          (s16)(tpos->z.w.i -
-                                (entity_height_offsets[owner->target->species] >> 1)));
+                          tpos->z.w.i -
+                                (entity_height_offsets[owner->target->species] >> 1));
         }
 
         target = owner->target;
@@ -1359,7 +1355,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         released = owner->target;
         target_data = NODE_HEADER(released)->sprite;
         released->flags1C &= ~ACTOR_NO_STATUS_TINT;
-        target_data->color.c.r = target_data->color.c.g = target_data->color.c.b = 0x80;
+        target_data->color.c.r = target_data->color.c.g = target_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         try_apply_wind_protection(owner->target, effect->spell.variant, owner);
         effect->timer = 0x14;
         effect->spell.phase += 1;
@@ -1368,16 +1364,14 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     case 7:
         finish_tick = (u16)effect->timer;
         effect->timer = finish_tick + 1;
-        if ((s16)finish_tick < 0x15) {
+        if (finish_tick < 0x15) {
             return;
         }
         effect_busy = point_cloud_update_flag[0];
         effect->timer = finish_tick;
         if (effect_busy == 0) {
-            /* BYTES: Explicit offset arithmetic preserves split address setup and header-flag load. */
-            *(s32 *)((u8 *)(D_8007CCD8 + 13096) + 0x346C) = 0;
-            /* BYTES: NODE_HEADER(effect)->flags changes address calculation vs -2 offset. */
-            *(u16 *)((u8 *)effect - 2) |= 0x8000;
+            g_dungeon_status.active_actor = NULL;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

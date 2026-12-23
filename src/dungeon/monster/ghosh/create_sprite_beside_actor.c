@@ -21,15 +21,15 @@ void create_sprite_beside_actor(void) {
     source_pos = ghosh_actor_node->position;
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        obj->update_callback = D_8016E300;
+        obj->update_callback = lower_entity_in_timed_stages;
         register_node(obj, project_sprite_chain);
         position = obj->position;
-        position->x.v = source_pos->x.v + (s32)0xFFC00000;
+        position->x.v = source_pos->x.v + 0xFFC00000;
         position->y.v = source_pos->y.v;
         position->z.v = source_pos->z.v;
         sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         body = NODE_BODY(obj);
         body->sprite_data = ghosh_sprite_payload_template;
         sprite->source = &body->sprite_data;

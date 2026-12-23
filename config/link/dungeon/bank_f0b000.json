@@ -43,7 +43,8 @@
       "size": 524,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8016D7B0": "0x8016D7B0"
+        "0x8016D7B0": "0x8016D7B0",
+        "0x800D68F4": "0x80164ED8"
       }
     },
     {
@@ -55,7 +56,8 @@
       "size": 468,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8016D7B0": "0x8016D7B0"
+        "0x8016D7B0": "0x8016D7B0",
+        "0x800D68F4": "0x80164ED8"
       }
     },
     {
@@ -70,7 +72,8 @@
         "0x801712c4": "0x801652c4",
         "0x801710b8": "0x801650b8",
         "0x8014D810": "0x8014D810",
-        "0x801588A4": "0x801588A4"
+        "0x801588A4": "0x801588A4",
+        "0x800D68F4": "0x80164ED8"
       },
       "evidence": "docs/evidence/r121w_s2_receipts.json#dungeon/func_80EEBC98; placement view_merge: moved from dungeon/s2_img_f0b6d8_80164ed8 (same load delta) so the merged file's members share one view"
     },
@@ -83,7 +86,8 @@
       "size": 456,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8016D7B0": "0x8016D7B0"
+        "0x8016D7B0": "0x8016D7B0",
+        "0x80171320": "0x801658E0"
       }
     },
     {

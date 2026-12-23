@@ -43,6 +43,9 @@ enum SelectionShadeState {
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu_types.h"
+#include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
+#include "shared/monster_ids.h"
 #include "sdk/libgpu_packets.h"
 /* Eases the selection sprite toward the selected entry, advances its animation, and toggles visibility
    while blinking. */
@@ -64,23 +67,19 @@ void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition
     current_y = position->x.w.i;
     target_pos = target_node->position;
     target_y = target_pos->x.w.i;
-    update_counts[0] = (s16) ((u16) update_counts[0] + 1);
+    update_counts[0]++;
     if ((target_y != current_y) || (target_pos->y.w.i
         != position->y.w.i)) {
         blink->move_ticks = 2;
     }
     move_ticks = blink->move_ticks;
     if (move_ticks != 0) {
-        position->x.v = (s32) (position->x.v
-            + ((s32) (target_pos->x.v
-            - position->x.v) / move_ticks));
-        position->y.v = (s32) (position->y.v
-            + ((s32) (target_pos->y.v
-            - position->y.v) / (s16) blink->move_ticks));
+        position->x.v += (target_pos->x.v - position->x.v) / move_ticks;
+        position->y.v += (target_pos->y.v - position->y.v) / blink->move_ticks;
         blink->move_ticks--;
-        if ((s16)blink->move_ticks <= 0) {
-            position->x.w.i = (s16) (u16) target_pos->x.w.i;
-            position->y.w.i = (s16) (u16) target_pos->y.w.i;
+        if (blink->move_ticks <= 0) {
+            position->x.w.i = target_pos->x.w.i;
+            position->y.w.i = target_pos->y.w.i;
             blink->move_ticks = 0;
         }
     }
@@ -108,9 +107,9 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
         sprite = object->sprite;
         object->update_callback = follow_selection_and_blink_sprite;
         select_record_entry_and_value(sprite, &menu_effect_sprite_entries, 0);
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = 0x2C808080;
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         blink = NODE_BODY(object);
         blink->owner = owner;
@@ -120,299 +119,170 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
 
 /* Animates the direction-selection menu, handles familiar direction changes, and retires its child
    objects. */
-void update_selection_menu_animation(Objects *menu_in, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 *side_ptr;
+void update_selection_menu_animation(Objects *menu, ObjectPosition *position, SpriteFrameState *sprite) {
+    GameWork *work = &g_game_work;
+    ActorRecord *player;
+    ActorRecord *familiar;
+    ObjectNodeHeader *node;
     SelectionPreview *preview;
-    u16 target_y;
-    u16 entry_counter;
-    void *side_data;
-    s32 exit_left;
-    s32 state;
-    s32 step_index;
-    s32 x_in_bounds;
-    u16 scale_y;
-    u16 enter_tilt;
-    u32 target_x;
-    u32 input_angle;
-    u8 faded_shade;
-    u8 enter_shade;
-    u8 lit_shade;
-    ObjectNodeHeader **other_slot;
-    ObjectNodeHeader **other_slot_data;
-    ObjectNodeHeader **first_slot;
-    ObjectPosition *motion;
-    ActorRecord *actor;
-    ObjectNodeHeader *side_object;
-    s32 side_count;
-    GameWork *state_base;
-    SpriteFrameState *appearance;
-    DungeonActorPage *world_page;
-    Objects *menu = menu_in;
-    void *motion_data = position;
+    SpriteFrameState *cell;
+    SpriteFrameState *other;
+    s32 i;
+    u32 value;
+    u16 direction;
+    s16 facing;
+    u16 x;
+    u16 y;
+    u8 shade;
 
-    entry_counter = selection_animation_counters[0];
-    selection_animation_counters[0] = entry_counter + 1;
-    motion = motion_data;
-    appearance = sprite;
-    state_base = &g_game_work;
-    state = menu->unk_1C;
-    switch ((u32)state) {
+    selection_animation_counters[0]++;
+    switch (menu->unk_1C) {
     case SELECTION_MENU_INIT:
-        register_node(NODE_HEADER(menu), &render_three_by_three_terrain_grid);
-        motion->x.w.i = -0x180;
-        motion->y.w.i = -0x20;
-        appearance->angle_x = 0x1000;
-        appearance->scale_y = 0x1000;
-        appearance->scale_x = 0x1000;
+        register_node(NODE_HEADER(menu), render_three_by_three_terrain_grid);
+        position->x.w.i = -0x180;
+        position->y.w.i = -0x20;
+        sprite->scale_x = sprite->scale_y = sprite->angle_x = 0x1000;
         menu->unk_22 = 8;
         menu->unk_1C++;
-                    /* fallthrough */
+        /* fallthrough */
     case SELECTION_MENU_OPEN:
-        side_data = (void *)(menu->unk_22);
-        if (((s16)side_data) != 0) {
-            motion->x.w.i = (u16) motion->x.w.i + ((s32) (-0x80 - motion->x.w.i) / ((s16)side_data));
-            motion->z.w.i = rsin(menu->unk_22 << 5) + 0x400;
-            enter_tilt = appearance->angle_x;
-            appearance->angle_x = (enter_tilt + ((s32) (0xD00
-                - enter_tilt) / (s16) menu->unk_22));
-            enter_shade = appearance->color.c.b;
-            lit_shade = enter_shade + ((s32) (0x80 - enter_shade) / (s16) menu->unk_22);
-            appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = lit_shade;
+        if (menu->unk_22 != 0) {
+            position->x.w.i += (-0x80 - position->x.w.i) / menu->unk_22;
+            position->z.w.i = rsin(menu->unk_22 << 5) + 0x400;
+            sprite->angle_x += (0xD00 - sprite->angle_x) / menu->unk_22;
+            shade = sprite->color.c.b + (0x80 - sprite->color.c.b) / menu->unk_22;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         }
-        menu->unk_22--;
-        if ((s16)menu->unk_22 <= 0) {
-            motion->x.w.i = -0x80;
-            motion->y.w.i = -0x20;
-            motion->z.w.i = 0x400;
-            appearance->angle_x = 0xD00;
-            appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
+        if (--menu->unk_22 <= 0) {
+            position->x.w.i = -0x80;
+            position->y.w.i = -0x20;
+            position->z.w.i = 0x400;
+            sprite->angle_x = 0xD00;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             menu->unk_22 = 0;
             menu->unk_1C++;
-            /* fallthrough */
-            case SELECTION_MENU_INPUT:
         }
+        /* fallthrough */
+    case SELECTION_MENU_INPUT:
         if (selection_blink_timer[0] == 0) {
-            SpriteFrameState *cell;
-            input_angle = resolve_player_input_facing((appearance->angle_z >> 9) & 7,
-                &dungeon_actor_ring_anchor->action_work.player.input_flags, 0) & 0xFFFF;
-            if ((input_angle != 0xFFF) && (state_base->pressed_buttons & PAD_DIRECTIONS)) {
-                s32 step_value;
-                s32 cell_coord;
-                s32 step;
-                SpriteFrameState *other_cell;
-                s32 side_index;
-                s16 *x_step_ptr;
-                s16 *y_step_ptr;
-                u32 base_x;
-                u16 x_value;
-                u32 y_value;
-                s32 compare_x;
-
-                input_angle = input_angle >> 9;
-                side_index = menu->unk_26;
-                step_index = input_angle & 7;
-                step = step_index * 2;
-                side_object = menu->extra[side_index];
-                side_data = NODE_BODY(side_object);
-                cell = NODE_HEADER(side_data)->sprite;
-
-                x_step_ptr = &dir_step_x[step >> 1];
-                step_value = (u16)*x_step_ptr;
-                cell_coord = cell->tile_x;
-                base_x = cell_coord + step_value;
-                y_step_ptr = &dir_step_y[step_index];
-                cell_coord = cell->tile_y;
-                step_value = (u16)*y_step_ptr;
-                y_value = cell_coord + step_value;
-                target_y = (u16) y_value;
-
-                x_value = base_x;
-                compare_x = x_value & 0xFFFF;
-                if (compare_x == 1) {
-                    if ((y_value & 0xFFFF) == compare_x) {
-                        s32 next_y;
-                        s32 x_step;
-
-                        x_step = (u16)*x_step_ptr;
-                        next_y = (u16)*y_step_ptr;
-                        x_value = x_step + base_x;
-                        target_y = (u16)(y_value + next_y);
-                    }
-                    first_slot = &menu->extra[0];
-                } else {
-                    first_slot = &menu->extra[0];
+            value = (u16)resolve_player_input_facing((sprite->angle_z >> 9) & 7,
+                &dungeon_actor_ring_anchor->action_work.player.input_flags, 0);
+            if (value != 0xFFF && (work->pressed_buttons & PAD_DIRECTIONS)) {
+                value >>= 9;
+                direction = value & 7;
+                preview = NODE_BODY(menu->extra[menu->unk_26]);
+                cell = NODE_HEADER(preview)->sprite;
+                x = cell->tile_x + dir_step_x[direction];
+                y = cell->tile_y + dir_step_y[direction];
+                if (x == 1 && y == 1) {
+                    x += dir_step_x[direction];
+                    y += dir_step_y[direction];
                 }
-                step = menu->unk_26;
-                other_slot = first_slot;
-                if (step == 0) {
-                    other_slot = &menu->extra[1];
-                }
-                if (*other_slot != NULL) {
-                    other_slot_data = first_slot;
-                    if (step == 0) {
-                        other_slot_data = &menu->extra[1];
+                if (menu->extra[menu->unk_26 == 0 ? 1 : 0] != NULL) {
+                    other = menu->extra[menu->unk_26 == 0 ? 1 : 0]->sprite;
+                    if (x == other->tile_x && y == other->tile_y) {
+                        x += dir_step_x[direction];
+                        y += dir_step_y[direction];
                     }
-                    other_cell = (*other_slot_data)->sprite;
-                    state = other_cell->tile_x;
-                    target_x = x_value & 0xFFFF;
-                    if (target_x != state) {
-                        x_in_bounds = target_x < 3U;
-                    } else {
-                        y_value = target_y;
-                        if (y_value == other_cell->tile_y) {
-                            s32 y_step_value;
-
-                            step = step_index & 0xFFFF;
-                            x_value += dir_step_x[step];
-                            y_step_value = y_value + (u16)dir_step_y[step];
-                            target_y = y_step_value;
-                        }
-                        x_in_bounds = (x_value & 0xFFFF) < 3U;
-                    }
-                } else {
-                    x_in_bounds = (x_value & 0xFFFF) < 3U;
                 }
-                if ((x_in_bounds != 0) && (target_y < 3U)) {
-                    ((SelectionPreview *)side_data)->move_ticks = 8;
-                    cell->tile_x = x_value;
-                    cell->tile_y = target_y;
+                if (x < 3 && y < 3) {
+                    preview->move_ticks = 8;
+                    cell->tile_x = x;
+                    cell->tile_y = y;
                 }
             }
-            if (state_base->pressed_buttons & PAD_CROSS) {
-                s32 side_index;
-                ActorRecord *player;
-                s32 turned_dir;
-                s16 direction;
-
-                play_sound_if_enabled(0x503);
-
-                world_page = (DungeonActorPage *)0x800E0000;
-                side_index = menu->unk_26;
-                player = &world_page->player->actor;
-                cell = menu->extra[side_index]->sprite;
-                actor = player->tail.player.familiars[side_index];
-                direction = ((u32)get_rounded_facing_and_rounding_flag(1, 1, cell->tile_x, cell->tile_y,
-                    &target_y) >> 9) & 7;
-
-                turned_dir = direction - 2;
-                step_index = menu->unk_26;
-                if ((turned_dir & 7) != GAME_STATE->familiar_direction[(s16)step_index]) {
-                    direction = (direction - 2) & 7;
-                    GAME_STATE->familiar_direction[(s16)step_index] = direction;
-                    actor->approach_direction = direction;
-                    append_packed_action_record(&world_page->player->actor, 0x90, menu->unk_26,
-                        direction);
+            if (work->pressed_buttons & PAD_CROSS) {
+                play_sound_if_enabled(AUDIO_MENU_CONFIRM);
+                player = dungeon_actor_ring_anchor;
+                value = menu->unk_26;
+                cell = menu->extra[value]->sprite;
+                familiar = player->tail.player.familiars[value];
+                direction = get_rounded_facing_and_rounding_flag(1, 1, cell->tile_x, cell->tile_y, &y);
+                facing = (direction >> 9) & 7;
+                if (((facing - 2) & 7) != GAME_STATE->familiar_direction[menu->unk_26]) {
+                    facing = (facing - 2) & 7;
+                    GAME_STATE->familiar_direction[menu->unk_26] = facing;
+                    familiar->approach_direction = facing;
+                    append_packed_action_record(dungeon_actor_ring_anchor, LOG_ACTION_FAMILIAR_FORMATION, menu->unk_26, facing);
                     if (GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] ==
                         GAME_STATE->familiar_direction[menu->unk_26]) {
-                        GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] =
-                            GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] + 1;
-                        GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] =
-                            GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] & 7;
+                        GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0]++;
+                        GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] &= 7;
                     }
                 }
                 if (last_frame_ticks != 0) {
-                    selection_blink_target[0] = (u16) menu->unk_26;
+                    selection_blink_target[0] = menu->unk_26;
                     selection_blink_timer[0] = 0x20 / last_frame_ticks;
                 }
                 preview = NODE_BODY(menu->extra[menu->unk_26]);
                 preview->move_ticks = 1;
             }
-            if (state_base->pressed_buttons & PAD_R1) {
+            if (work->pressed_buttons & PAD_R1) {
                 menu->unk_20 -= 0x200;
             }
-            if (state_base->pressed_buttons & PAD_L1) {
+            if (work->pressed_buttons & PAD_L1) {
                 menu->unk_20 += 0x200;
             }
         }
-        if (menu->unk_1E != (s16) menu->unk_20) {
+        if (menu->unk_1E != menu->unk_20) {
             menu->unk_1E = menu->unk_20;
             menu->unk_24 = 8;
         }
         if (menu->unk_24 != 0) {
-            appearance->angle_z += (menu->unk_1E - (s16)appearance->angle_z) / menu->unk_24;
+            sprite->angle_z += (menu->unk_1E - (s16)sprite->angle_z) / menu->unk_24;
             if (--menu->unk_24 <= 0) {
-                appearance->angle_z = menu->unk_1E;
+                sprite->angle_z = menu->unk_1E;
                 menu->unk_24 = 0;
-                appearance->angle_z &= 0xFFF;
+                sprite->angle_z &= 0xFFF;
                 menu->unk_1E &= 0xFFF;
                 menu->unk_20 &= 0xFFF;
-                return;
             }
         }
         break;
     case SELECTION_MENU_WAIT_CHILDREN:
-        for (side_count = 0; (s32) side_count < 2; side_count++) {
-            side_object = menu->extra[side_count];
-            if ((side_object != NULL) && (((SelectionPreview *)NODE_BODY(side_object))->move_ticks != 0)) {
-                return;
+        for (i = 0; i < 2; i++) {
+            node = menu->extra[i];
+            if (node != NULL) {
+                preview = NODE_BODY(node);
+                if (preview->move_ticks != 0) {
+                    return;
+                }
             }
         }
         menu->unk_22 = 8;
-        motion->velocity_z.w.i = 8;
+        position->velocity_z.w.i = 8;
         menu->unk_1C++;
         /* fallthrough */
     case SELECTION_MENU_CLOSE:
-                if (menu->unk_22 != 0) {
-                    motion->x.w.i += (-0x480 - motion->x.w.i) / menu->unk_22;
-                    motion->z.w.i += rsin(menu->unk_22 << 5);
-                    appearance->angle_x += (0x1000 - appearance->angle_x) / menu->unk_22;
-                    faded_shade = appearance->color.c.b + (0 - appearance->color.c.b) / menu->unk_22;
-                    appearance->color.c.r = appearance->color.c.g = appearance->color.c.b =
-                        faded_shade;
-                    appearance->scale_x += (0x200 - appearance->scale_x) / menu->unk_22;
-                    appearance->scale_y += (0x200 - appearance->scale_y) / menu->unk_22;
-                    motion->velocity_z.w.i = (u16)motion->velocity_z.w.i * 2;
-                    side_ptr = (s32 *)0x80080000;
-                    exit_left = (u16) menu->unk_22 - 1;
-                    menu->unk_22 = exit_left;
-                } else {
-                    side_ptr = (s32 *)0x80080000;
-                    exit_left = (u16) menu->unk_22 - 1;
-                    menu->unk_22 = exit_left;
+        if (menu->unk_22 != 0) {
+            position->x.w.i += (-0x480 - position->x.w.i) / menu->unk_22;
+            position->z.w.i += rsin(menu->unk_22 << 5);
+            sprite->angle_x += (0x1000 - sprite->angle_x) / menu->unk_22;
+            shade = sprite->color.c.b + (0 - sprite->color.c.b) / menu->unk_22;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
+            sprite->scale_x += (0x200 - sprite->scale_x) / menu->unk_22;
+            sprite->scale_y += (0x200 - sprite->scale_y) / menu->unk_22;
+            position->velocity_z.w.i = (u16)position->velocity_z.w.i * 2;
+        }
+        if (--menu->unk_22 <= 0) {
+            NODE_HEADER(menu)->flags |= NODE_REMOVE;
+            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            if (menu->main != NULL) {
+                menu->main->flags |= NODE_REMOVE;
+                D_800814A0 |= OBJECT_REMOVE_PENDING;
+            }
+            for (i = 0; i < 2; i++) {
+                if (menu->extra[i] != NULL) {
+                    menu->extra[i]->flags |= NODE_REMOVE;
+                    D_800814A0 |= OBJECT_REMOVE_PENDING;
                 }
-                if ((s16)exit_left <= 0) {
-                    s32 object_or_flags;
-                    s32 flags_or_page;
-                    s32 object_or_state;
-                    ObjectNodeHeader *main_node;
-
-                    NODE_HEADER(menu)->flags |= NODE_REMOVE;
-                    flags_or_page = ((S_8002520C_17 *)side_ptr)->unk_14A0;
-                    main_node = menu->main;
-                    object_or_flags = flags_or_page | 0x8000;
-                    ((S_8002520C_17 *)side_ptr)->unk_14A0 = object_or_flags;
-                    if (main_node != 0) {
-                        main_node->flags |= NODE_REMOVE;
-                    }
-                    side_count = 0;
-                    side_data = side_ptr;
-                    side_ptr = (s32 *)menu;
-                    while (side_count < 2) {
-                        object_or_flags = (s32) ((S_8002520C_17 *)side_ptr)->unk_0C;
-                        if (object_or_flags != 0) {
-                            s32 saved_flags;
-                            saved_flags = ((SpriteFrameState *)((void *) object_or_flags))->scale_y;
-                            object_or_state = ((S_8002520C_19 *)side_data)->unk_14A0;
-                            saved_flags |= 0x8000;
-                            object_or_state |= 0x8000;
-                            ((SpriteFrameState *)((void *) object_or_flags))->scale_y = (u16) saved_flags;
-                            ((S_8002520C_19 *)side_data)->unk_14A0 = object_or_state;
-                        }
-                        side_count += 1;
-                        side_ptr += 1;
-                    }
-                    side_count = (s32) menu->sprite;
-                    if (side_count != 0) {
-                        flags_or_page = (s32) 0x80080000;
-                        object_or_state = ((ObjectNodeHeader *)((void *) side_count))->flags;
-                        object_or_flags = ((S_8002520C_21 *)((s32 *) flags_or_page))->unk_14A0;
-                        object_or_state |= 0x8000;
-                        object_or_flags |= 0x8000;
-                        ((ObjectNodeHeader *)((void *) side_count))->flags = (u16) object_or_state;
-                        ((S_8002520C_21 *)((s32 *) flags_or_page))->unk_14A0 = object_or_flags;
-                    }
-                }
-            break;
+            }
+            if (menu->sprite != NULL) {
+                menu->sprite->flags |= NODE_REMOVE;
+                D_800814A0 |= OBJECT_REMOVE_PENDING;
+            }
+        }
+        break;
     }
 }
 
@@ -437,7 +307,7 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
         motion->x.w.i = 0;
         motion->y.w.i = 0;
         motion->z.w.i = 0;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         sprite->animation_resource = reference_tile_object.animation_resource;
         sprite->flags = reference_tile_object.flags & (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
@@ -447,14 +317,14 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
         state->phase++;
                         /* fall through */
     case PREVIEW_FADE_IN:
-        fade_ticks = (s32)state->fade_ticks;
+        fade_ticks = state->fade_ticks;
         if (fade_ticks != 0) {
             fade_in_value = sprite->color.c.b;
             fade_in_value += (0x40 - fade_in_value) / fade_ticks;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_in_value;
         }
         state->fade_ticks--;
-        if ((s8)state->fade_ticks <= 0) {
+        if (state->fade_ticks <= 0) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
             state->fade_ticks = 0; state->phase++;
         }
@@ -467,14 +337,14 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
         }
         break;
     case PREVIEW_FADE_OUT:
-        fade_ticks = (s32)state->fade_ticks;
+        fade_ticks = state->fade_ticks;
         if (fade_ticks != 0) {
             fade_out_value = sprite->color.c.b;
             fade_out_value += (0 - fade_out_value) / fade_ticks;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_out_value;
         }
         state->fade_ticks--;
-        if ((s8)state->fade_ticks <= 0) {
+        if (state->fade_ticks <= 0) {
             state->phase++;
         }
         break;
@@ -531,7 +401,7 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
     render_context = &g_game_work;
     switch (object->phase) {
     case PREVIEW_FADE_INIT:
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         object->fade_ticks = 8;
         object->draw_scale = 0x400;
@@ -548,12 +418,12 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         fade_in_ticks = object->fade_ticks;
         if (fade_in_ticks != 0) {
             fade_in_level = sprite->color.c.b;
-            next_fade_in = fade_in_level + ((s32) (0x80 - fade_in_level) / fade_in_ticks);
+            next_fade_in = fade_in_level + ((0x80 - fade_in_level) / fade_in_ticks);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_fade_in;
         }
         object->fade_ticks--;
-        if ((s8)object->fade_ticks <= 0) {
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        if (object->fade_ticks <= 0) {
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             object->fade_ticks = 0;
             object->phase++;
         }
@@ -569,11 +439,11 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         fade_out_ticks = object->fade_ticks;
         if (fade_out_ticks != 0) {
             fade_out_level = sprite->color.c.b;
-            next_fade_out = fade_out_level + ((s32) (0 - fade_out_level) / fade_out_ticks);
+            next_fade_out = fade_out_level + ((0 - fade_out_level) / fade_out_ticks);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_fade_out;
         }
         object->fade_ticks--;
-        if ((s8)((s8)object->fade_ticks) <= 0) {
+        if (object->fade_ticks <= 0) {
             object->phase++;
         }
         break;
@@ -583,23 +453,22 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
     }
     move_ticks = motion->move_ticks;
     if (move_ticks != 0) {
-        position->x.v = (s32) (position->x.v + ((s32) ((((sprite->tile_x - 1) << 6)
-            - position->x.w.i) << 0x10) / move_ticks));
-        position->y.v = (s32) (position->y.v + ((s32) ((((sprite->tile_y - 1) << 6)
-            - position->y.w.i) << 0x10) / (s16) motion->move_ticks));
+        position->x.v += ((((sprite->tile_x - 1) << 6) - position->x.w.i) << 0x10) / move_ticks;
+        position->y.v +=
+            ((((sprite->tile_y - 1) << 6) - position->y.w.i) << 0x10) / motion->move_ticks;
         motion->move_ticks--;
-        if ((s16)motion->move_ticks <= 0) {
+        if (motion->move_ticks <= 0) {
             motion->move_ticks = 0;
         }
     }
-    if (object->flags14 & 0x40000) {
+    if (object->flags14 & ACTOR_CAN_HOVER) {
         motion->height = -0x20;
     } else {
         motion->height = 0;
     }
     motion->fall_ticks = 0;
     appearance = NODE_HEADER(object->owner)->sprite;
-    saved_render_value = ((u16)render_context->view.camera_rotation.parts.viewAngle);
+    saved_render_value = render_context->view.camera_rotation.parts.viewAngle;
     render_context->view.camera_rotation.parts.viewAngle = appearance->angle_z;
     sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
     position->x.w.i += 0x100;
@@ -667,74 +536,44 @@ void switch_selected_preview(ObjectNodeHeader *object, s16 new_index) {
 
 /* Creates familiar direction-preview objects, or closes the menu and waits for its children to stop
    updating. */
-void update_selection_menu_controller(SelectionController *owner)
+void update_selection_menu_controller(SelectionController *controller)
 {
-    u32 state;
-    s32 stop_state;
-    s32 source_slot;
+    GameWork *work = &g_game_work;
     ObjectNodeHeader *node;
-    s32 object_or_kind;
-    s32 signed_kind;
-    s32 shifted_kind;
-    s32 parent_value;
-    s32 flags_mask;
-    s32 clear_pairs_left;
-    u16 spawn_bits;
-    u16 owner_bits;
-    u16 child_bits;
-    u16 alloc_bits;
-    s32 cleanup_flags;
-    s32 alloc_flags;
-    ObjectNodeHeader *other;
-    Objects *child;
-    s32 mode;
-    S_80026190_15 *flag_page;
-    GameWork *status;
-    ActorRecord *source;
-    SpriteFrameState *parent;
-    Objects *main_child;
-    MenuFadeRect *aux_child;
-    ObjectNodeHeader *child_object;
-    Objects *alloc_container;
-    Objects *setup_container;
-    s32 mask_work;
-    Objects *spawn_container;
-    ObjectNodeHeader *spawn_child;
-    ObjectNodeHeader *spawn_resource;
-    MonsterFactory factory;
-    ActorRecord *entity;
-    void *entity_arg;
+    Objects *menu;
+    DirectionalPreview *fade;
     SelectionPreview *preview;
-    DirectionalPreview *directional;
+    ActorRecord *source;
+    ActorRecord *entity;
+    SpriteFrameState *sprite;
+    MonsterFactory factory;
+    s16 species;
+    s32 slot;
+    s32 i;
 
-    status = &g_game_work;
-    state = owner->state;
-    stop_state = 2;
-    if (state == stop_state) {
-        if ((*selection_animation_counters) == 0) {
-            NODE_MARK_REMOVE(owner);
+    if (controller->state == 2) {
+        if (selection_animation_counters[0] == 0) {
+            NODE_MARK_REMOVE(controller);
         }
         selection_animation_counters[0] = 0;
         return;
     }
 
-    if (status->buttons & PAD_CIRCLE) {
-        main_child = owner->menu;
-        if (main_child != NULL) {
-            main_child->unk_1C = SELECTION_MENU_WAIT_CHILDREN;
+    if (work->buttons & PAD_CIRCLE) {
+        if (controller->menu != NULL) {
+            controller->menu->unk_1C = SELECTION_MENU_WAIT_CHILDREN;
         }
-        aux_child = owner->shade;
-        if (aux_child != NULL) {
-            aux_child->state = SELECTION_SHADE_OUT_INIT;
+        if (controller->shade != NULL) {
+            controller->shade->state = SELECTION_SHADE_OUT_INIT;
         }
         selection_menu_closing = 1;
-        owner->state = stop_state;
+        controller->state = 2;
         selection_animation_counters[0] = 0;
         enqueue_script_message_command();
         return;
     }
 
-    if (state != 0) {
+    if (controller->state != 0) {
         return;
     }
 
@@ -743,153 +582,120 @@ void update_selection_menu_controller(SelectionController *owner)
         return;
     }
     node->update_callback = update_selection_menu_animation;
-    child = NODE_BODY(node);
-    owner->menu = child;
-    child->unk_26 = owner->selected;
+    menu = NODE_BODY(node);
+    controller->menu = menu;
+    menu->unk_26 = controller->selected;
 
-    child_object = allocate_flagged_object_node(0x112);
-    child->main = child_object;
-    if (child_object == NULL) {
-        alloc_container = owner->menu;
-        alloc_bits = NODE_HEADER(alloc_container)->flags;
-        (NODE_HEADER(alloc_container)->flags) = alloc_bits | NODE_REMOVE;
-        alloc_flags = object_flag_block.flags;
-        owner->menu = NULL;
-        alloc_flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags = alloc_flags;
+    menu->main = allocate_flagged_object_node(0x112);
+    if (menu->main == NULL) {
+        s32 object_flags;
+
+        NODE_HEADER(controller->menu)->flags |= NODE_REMOVE;
+        object_flags = object_flag_block.flags;
+        controller->menu = NULL;
+        object_flag_block.flags = object_flags | OBJECT_REMOVE_PENDING;
         return;
     }
-
-    node = child_object;
+    node = menu->main;
     node->update_callback = update_directional_object_fade;
-    directional = NODE_BODY(node);
-    directional->owner = owner->menu;
-    if ((child->sprite = create_selection_blink_sprite(child)) == NULL) {
-        setup_container = owner->menu;
-        owner_bits = NODE_HEADER(setup_container)->flags;
-        NODE_HEADER(setup_container)->flags = owner_bits | NODE_REMOVE;
-        owner->menu = NULL;
-        mask_work = (s32)(child->main);
-        cleanup_flags = object_flag_block.flags;
-        child_bits = ((ObjectNodeHeader *)mask_work)->flags;
-        cleanup_flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags = cleanup_flags;
-        ((ObjectNodeHeader *)mask_work)->flags = child_bits | 0x8000;
-        child->main = NULL;
+    fade = NODE_BODY(node);
+    fade->owner = controller->menu;
+
+    menu->sprite = create_selection_blink_sprite(menu);
+    if (menu->sprite == NULL) {
+        NODE_HEADER(controller->menu)->flags |= NODE_REMOVE;
+        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        controller->menu = NULL;
+        menu->main->flags |= NODE_REMOVE;
+        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        menu->main = NULL;
         return;
     }
 
-    for (source_slot = 0; source_slot < 2; source_slot++) {
-    flag_page = (S_80026190_15 *)0x80080000;
-    source = dungeon_actor_ring_anchor->tail.player.familiars[source_slot];
-    if (source != NULL) {
-        object_or_kind = 0x1E;
+    for (slot = 0; slot < 2; slot++) {
+        source = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+        if (source == NULL) {
+            continue;
+        }
+        species = 0x1E;
         if (!(source->flags14 & ACTOR_STAND_IN)) {
-            object_or_kind = source->species;
+            species = source->species;
         }
-        if (source->species == 0x2E) {
-            object_or_kind = (u16)source->tail.scratch.common.unk_A8;
-            set_troll_spawn_variant_code(source);
-        } else {
-            set_troll_spawn_variant_code(source);
+        if (source->species == MONSTER_FROG) {
+            species = (u16)source->tail.scratch.common.unk_A8;
+        }
+        set_troll_spawn_variant_code(source);
+        if (GAME_STATE->dungeon_mode_state == 1 && species == 2) {
+            species = 0x39;
         }
 
-        mode = GAME_STATE->dungeon_mode_state;
-        if (mode == 1) {
-            if ((s16)object_or_kind == 2) {
-                object_or_kind = 0x39;
-            }
-        }
-        shifted_kind = object_or_kind << 16;
-        signed_kind = shifted_kind >> 16;
-
-        factory = load_monster_code_module(signed_kind, find_or_retain_sprite_resource_slot(signed_kind, 3), 1);
+        factory = load_monster_code_module(species, find_or_retain_sprite_resource_slot(species, 3), 1);
         drain_cd_command_queue();
         entity = factory(1, 0, 0, source->ground_height);
-
-        mode = GAME_STATE->dungeon_mode_state;
-        if ((mode == 1) && (signed_kind == 0x39)) {
-            object_or_kind = 2;
+        if (GAME_STATE->dungeon_mode_state == 1 && species == 0x39) {
+            species = 2;
         }
 
         if (entity == NULL) {
-            spawn_container = owner->menu;
-            NODE_HEADER(spawn_container)->flags |= NODE_REMOVE;
-            owner->menu = NULL;
-
-            spawn_child = child->main;
-            spawn_child->flags |= NODE_REMOVE;
-            child->main = NULL;
-
-            spawn_resource = child->sprite;
-            spawn_resource->flags |= NODE_REMOVE;
-
-            parent_value = flag_page->unk_14A0.s;
-            other = child->extra[0];
-            child->sprite = NULL;
-            flags_mask = parent_value | 0x8000;
-            flag_page->unk_14A0.u = flags_mask;
-            if (other != NULL) {
-                spawn_bits = other->flags;
-                flag_page->unk_14A0.s = flags_mask;
-                other->flags = spawn_bits | NODE_REMOVE;
-                child->extra[0] = NULL;
+            NODE_HEADER(controller->menu)->flags |= NODE_REMOVE;
+            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            controller->menu = NULL;
+            menu->main->flags |= NODE_REMOVE;
+            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            menu->main = NULL;
+            menu->sprite->flags |= NODE_REMOVE;
+            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            menu->sprite = NULL;
+            if (menu->extra[0] != NULL) {
+                menu->extra[0]->flags |= NODE_REMOVE;
+                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                menu->extra[0] = NULL;
             }
             return;
         }
 
-        func_80042640(entity, (s16)object_or_kind);
+        func_80042640(entity, (s16)species);
         entity->flags14 = 0;
         entity->flags1C = 0;
         copy_entity_record(entity, source);
-
-        entity->species = object_or_kind;
-        for (clear_pairs_left = 3; clear_pairs_left >= 0; clear_pairs_left--) {
-            entity->status[clear_pairs_left].type = 0;
-            entity->status[clear_pairs_left].value = 0;
+        entity->species = species;
+        for (i = 3; i >= 0; i--) {
+            entity->status[i].type = 0;
+            entity->status[i].value = 0;
         }
-
-        mask_work = 0xBFFFFFFF;
-        entity_arg = entity;
         entity->mp = 0x64;
         entity->ground_height = 0;
         entity->flags1C &= ~0x1EF8;
-        entity->flags1C &= mask_work;
+        entity->flags1C &= ~ACTOR_REFRESH_GROUND;
         entity->flags1C |= ACTOR_HOVERING;
-        unlink_entity_node(entity_arg);
+        unlink_entity_node(entity);
 
-        flags_mask = source->flags14;
-        parent = NODE_HEADER(entity)->sprite;
-        flags_mask &= ACTOR_STAND_IN;
-        if (flags_mask) {
-            parent_value = get_entity_class(source) << 2;
-            parent->clut = parent_value;
+        sprite = NODE_HEADER(entity)->sprite;
+        if (source->flags14 & ACTOR_STAND_IN) {
+            sprite->clut = get_entity_class(source) << 2;
         } else {
-            parent_value = NODE_HEADER(source)->sprite->clut;
-            parent->clut = parent_value;
+            sprite->clut = NODE_HEADER(source)->sprite->clut;
         }
 
         node = NODE_HEADER(entity);
         preview = (SelectionPreview *)entity;
-        child->extra[source_slot] = node;
+        menu->extra[slot] = node;
         preview->draw = (void *)((unsigned long)node->update_callback | 0x80000000);
-        preview->owner = owner->menu;
-        preview->slot = source_slot;
+        preview->owner = controller->menu;
+        preview->slot = slot;
         unlink_node(node);
         retire_tracked_effect_by_id(node);
-        update_map_cell_flags_with_item_limit(parent->tile_x, parent->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         entity->unk_87 = 0xFF;
         node->update_callback = update_preview_monster_fade;
-    }
     }
 
     node = allocate_flagged_object_node(0x212);
     if (node != NULL) {
         node->update_callback = update_selection_menu_shade;
-        owner->shade = NODE_BODY(node);
+        controller->shade = NODE_BODY(node);
     }
-    owner->state++;
-
+    controller->state++;
 }
 /* Sets up a shaded rectangle, fades its center to gray over eight updates, and fades it out when state
    3 is set. */
@@ -918,7 +724,7 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position)
             effect->color.c.r = effect->color.c.g = effect->color.c.b = (light_color + ((0x60 - light_color) / light_frames));
         }
         effect->frames_left--;
-        if ((s16)effect->frames_left > 0) {
+        if (effect->frames_left > 0) {
             return;
         }
         effect->color.c.r = effect->color.c.g = effect->color.c.b = 0x60;
@@ -935,7 +741,7 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position)
             effect->color.c.r = effect->color.c.g = effect->color.c.b = (dark_color + ((0 - dark_color) / dark_frames));
         }
         effect->frames_left--;
-        if ((s16)effect->frames_left > 0) {
+        if (effect->frames_left > 0) {
             return;
         }
         NODE_MARK_REMOVE(effect);
@@ -965,273 +771,140 @@ void *create_selection_menu_controller(s16 initialValue) {
 /* Projects a three-by-three terrain preview and its actor sprites, then restores the view transform. */
 s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_position, RenderParams *render_params)
 {
+    MapGrid *geometry = &scene_geometry;
+    DungeonMenuTerrainScratch *scratch;
+    GameWork *work;
+    Vert *vertices;
+    SVECTOR *normals;
+    Face *face;
+    POLY_FT4 *prim;
+    ObjectNodeHeader *main_node;
+    ObjectNodeHeader *node;
     s16 saved_rotation[4];
     s16 saved_rotation_offset[4];
-    SVECTOR *materials;
     s32 col;
     s32 row;
     s32 cell_index;
-    MapGrid *geometry;
-    Vert *vertices;
-    GameWork *render_state;
-    MenuMeshCell *cells;
-    DungeonMenuTerrainScratch *scratch;
-    GpuContext *draw_buffer;
-    GpuContext *active_buffer;
-    POLY_FT4 *prim;
-    Face *face;
-    SpriteFrameState *sprite_data;
-    ObjectNodeHeader *main_object;
-    ObjectNodeHeader *main_entry;
-    ObjectNodeHeader *extra_entry;
-    ObjectNodeHeader *extra_object;
-    ObjectNodeHeader *sprite;
-    u32 x1_shifted;
-    s32 x1_masked;
-    u32 packed2;
-    u32 x3;
-    u32 x3_shifted;
-    u32 x3_masked;
-    u32 packed3;
-    u32 vert0_ref;
-    s16 height0;
-    s32 height1;
-    s32 height2;
-    s32 height3;
     s32 cell_x;
-    s32 object_index;
-    s32 depth;
-    u32 vert3_ref_y;
-    u32 vert1_ref_y;
-    u32 vert2_y;
-    u32 y1_high;
-    u32 y3_high;
-    u32 y2_high;
-    u32 height_bias;
-    s32 vert3_y;
+    s32 cell_y;
+    MenuMeshCell *cells;
+    s32 xy1;
+    s32 xy2;
+    s32 xy3;
+    s32 i;
 
-    geometry = &scene_geometry;
     vertices = geometry->vertices;
-    materials = (SVECTOR *)geometry->surface_planes;
+    normals = (SVECTOR *)geometry->surface_planes;
     PushMatrix();
-    {
-        /* UNION: The initialized cell_y local supplies the row offset for the projected vertices. */
-        union { s32 value; } cell_y = {0};
-        cell_y.value = -0x60;
-        scratch = (DungeonMenuTerrainScratch *)0x1F800000;
-        scratch->view_w = render_params->width;
-        scratch->view_h = render_params->height;
-        scratch->view_mid = (s32) (render_params->width + render_params->height) >> 1;
-        render_state = &g_game_work;
-        cells = &menu_mesh_cells[0];
-        scratch->eye[0] = view_position->x;
-        scratch->eye[1] = view_position->y;
-        scratch->eye[2] = view_position->z;
-        TransMatrix(scratch->matrix, &scratch->eye[0]);
-        RotMatrix(render_params->rotation, scratch->matrix);
-        ScaleMatrix(scratch->matrix, &scratch->view_w);
-        SetRotMatrix(scratch->matrix);
-        SetTransMatrix(scratch->matrix);
-        draw_buffer = render_state->draw_buffer;
-        scratch->ot = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-        prim = draw_buffer->packetCursor;
-        scratch->vertices[0].xy = 0;
-        scratch->vertices[0].z = 0;
-        scratch->depth_base = RotTransPers(&scratch->vertices[0].xy, &scratch->projected_origin, &scratch->out0, &scratch->out1) - 0x27;
-        row = 0;
-        cell_index = 0;
-        do {
-            /* UNION: The initialized mesh_index local selects the face list for this cell. */
-            union { u32 value; } mesh_index = {0};
-            /* UNION: The initialized packed0 local combines the first vertex coordinates. */
-            union { u32 value; } packed0 = {0};
-            /* UNION: The initialized x1 local holds the second vertex X coordinate. */
-            union { u32 value; } x1 = {0};
-            /* UNION: The initialized packed1 local combines the second vertex coordinates. */
-            union { u32 value; } packed1 = {0};
-            /* UNION: The initialized vert0_addr local locates the first vertex. */
-            union { Vert *value; } vert0_addr = {0};
-            /* UNION: The initialized vert1_addr local locates the second vertex. */
-            union { u32 value; } vert1_addr = {0};
-            /* UNION: The initialized vert2_addr local locates the third vertex. */
-            union { Vert *value; } vert2_addr = {0};
-            /* UNION: The initialized vert2_ref local holds the third index and then its vertex address. */
-            union { u32 value; } vert2_ref = {0};
-            /* UNION: The initialized vert3_addr local locates the fourth vertex. */
-            union { Vert *value; } vert3_addr = {0};
-            /* UNION: The initialized index1 local selects the second vertex for its height. */
-            union { u32 value; } index1 = {0};
-            /* UNION: The initialized index1_xy local selects the second vertex for its coordinates. */
-            union { u32 value; } index1_xy = {0};
-            /* UNION: The initialized index2 local selects the third vertex for its height. */
-            union { u32 value; } index2 = {0};
-            /* UNION: The initialized index3 local selects the fourth vertex for its height. */
-            union { u32 value; } index3 = {0};
-            /* UNION: The initialized y0_high local positions the first vertex Y in the upper half. */
-            union { u32 value; } y0_high = {0};
-            /* UNION: The initialized facing local holds the orientation test for this face. */
-            union { s32 value; } facing = {0};
-            cell_x = -0x60;
-            col = 0;
-            do {
-                mesh_index.value = menu_mesh_cells[cell_index].idx;
-                if (mesh_index.value != 0) {
-                    face = (Face *)geometry->cell_faces[mesh_index.value];
-                    for (;;) {
-                        vert0_addr.value = (Vert *)(face->i0 * 8 + (u32)vertices);
-                        packed0.value = vert0_addr.value->x;
-                        packed0.value += cell_x;
-                        packed0.value &= 0xFFFF;
-                        y0_high.value = (cell_y.value + vert0_addr.value->y) << 0x10;
-                        packed0.value = packed0.value | y0_high.value;
-                        *(s32 *)&scratch->vertices[0].xy = packed0.value; /* BYTES: Direct XY member stores move the face-index reads. */
-                        /* BYTES: the face indices are read at raw offsets to match the original; member reads change the order. */
-                        vert2_ref.value = *(u16 *)((u8 *)face + 4);
-                        vert3_ref_y = *(u16 *)((u8 *)face + 6);
-                        vert0_ref = *(u16 *)face;
-                        index1_xy.value = face->i1;
-                        vert1_ref_y = index1_xy.value * 8 + (u32)vertices;
-                        x1.value = *(u16 *)vert1_ref_y; /* BYTES: read through a u16 cast; reading the member changes the order of the reads. */
-                        vert1_ref_y = ((Vert *)vert1_ref_y)->y;
-                        vert2_ref.value = vert2_ref.value << 3;
-                        vert2_ref.value = vert2_ref.value + (u32)vertices;
-                        vert3_ref_y = vert3_ref_y << 3;
-                        vert3_ref_y += (u32)vertices;
-                        vert0_ref = vert0_ref * 8;
-                        vert0_ref += (u32)vertices;
-                        x1_shifted = x1.value + cell_x;
-                        x1_shifted &= 0xFFFF;
-                        x1_masked = (u16)x1_shifted;
-                        y1_high = (cell_y.value + vert1_ref_y) << 0x10;
-                        packed1.value = x1_masked | y1_high;
-                        packed2 = ((Vert *)vert2_ref.value)->x;
-                        vert2_y = ((Vert *)vert2_ref.value)->y;
-                        x3 = ((Vert *)vert3_ref_y)->x;
-                        height0 = ((Vert *)vert0_ref)->w;
-                        height_bias = menu_mesh_cells[cell_index].bias;
-                        height0 -= height_bias;
-                        vert3_ref_y += 2;
-                        vert3_y = *(s16 *)vert3_ref_y; /* BYTES: vert3_y is read through a moved pointer to match the original; a plain member read does not. */
-                        packed2 = packed2 + cell_x;
-                        packed2 = packed2 & 0xFFFF;
-                        y2_high = (cell_y.value + vert2_y) << 0x10;
-                        packed2 = packed2 | y2_high;
-                        x3_shifted = x3 + cell_x;
-                        x3_masked = x3_shifted & 0xFFFF;
-                        scratch->vertices[0].z = height0;
-                        index1.value = face->i1;
-                        vert1_addr.value = index1.value * 8 + (u32)vertices;
-                        y3_high = (cell_y.value + vert3_y) << 0x10;
-                        height1 = *(u16 *)((u8 *)vert1_addr.value + 4); /* BYTES: read through a u16 cast; reading the member changes the order of the reads. */
-                        /* BYTES: Direct XY member store moves surrounding face-index reads. */
-                        *(s32 *)&scratch->vertices[1].xy = packed1.value;
-                        height1 = height1 - menu_mesh_cells[cell_index].bias;
-                        scratch->vertices[1].z = height1;
-                        index2.value = *(u16 *)((u8 *)face + 4); /* BYTES: read at a raw offset; reading the member moves the face index reads. */
-                        vert2_addr.value = (Vert *)(index2.value * 8 + (u32)vertices);
-                        height2 = vert2_addr.value->w;
-                        /* BYTES: Direct XY member store moves surrounding face-index reads. */
-                        *(s32 *)&scratch->vertices[2].xy = packed2;
-                        height2 = height2 - menu_mesh_cells[cell_index].bias;
-                        scratch->vertices[2].z = height2;
-                        index3.value = face->i3;
-                        vert3_addr.value = (Vert *)(index3.value * 8 + (u32)vertices);
-                        packed3 = x3_masked | y3_high;
-                        scratch->vertices[3].xy = packed3;
-                        height3 = vert3_addr.value->w;
-                        height3 -= menu_mesh_cells[cell_index].bias;
-                        scratch->vertices[3].z = height3;
-                        facing.value = func_800656C0(&scratch->vertices[0].xy, &scratch->vertices[1].xy, &scratch->vertices[2].xy, &scratch->vertices[3].xy,
-                                          &prim->x0, &prim->x1, &prim->x2, &prim->x3,
-                                          &scratch->out0, &scratch->depth, &scratch->out1);
-                        scratch->facing = facing.value;
-                        if (facing.value > 0) {
-                            depth = scratch->depth - scratch->depth_base;
-                            scratch->depth = depth;
-                            if ((u32) (depth - 1) < 0x1DF) {
-                                NormalColorCol(&materials[face->tex], (CVECTOR *)&render_state->view.tint, (CVECTOR *)&prim->r0);
-                                /* BYTES: The first UV pair and palette selector are stored together from the face word. Separate members split that store into three. */
-                                *(s32 *)&prim->u0 = face->a;
-                                /* BYTES: The second UV pair and texture-page selector are stored together from the face word. Separate members split that store into three. */
-                                *(s32 *)&prim->u1 = face->b;
-                                /* BYTES: The packed face UV pair is stored together. Separate members generate two byte stores. */
-                                *(u16 *)&prim->u2 = face->u2;
-                                /* BYTES: The packed face UV pair is stored together. Separate members generate two byte stores. */
-                                *(u16 *)&prim->u3 = face->u3;
-                                if (render_params->color[0] != 0x80) {
-                                    prim->r0 = (prim->r0 * render_params->color[0]) >> 7;
-                                    prim->g0 = (prim->g0 * render_params->color[1]) >> 7;
-                                    prim->b0 = (prim->b0 * render_params->color[2]) >> 7;
-                                }
-                                setlen(prim, 9);
-                                AddPrim(scratch->ot + scratch->depth, prim);
-                                prim += 1;
+    cell_y = -0x60;
+    scratch = (DungeonMenuTerrainScratch *)0x1F800000;
+    scratch->view_w = render_params->width;
+    scratch->view_h = render_params->height;
+    scratch->view_mid = (render_params->width + render_params->height) >> 1;
+    work = &g_game_work;
+    cells = menu_mesh_cells;
+    scratch->eye[0] = view_position->x;
+    scratch->eye[1] = view_position->y;
+    scratch->eye[2] = view_position->z;
+    TransMatrix(scratch->matrix, scratch->eye);
+    RotMatrix(render_params->rotation, scratch->matrix);
+    ScaleMatrix(scratch->matrix, &scratch->view_w);
+    SetRotMatrix(scratch->matrix);
+    SetTransMatrix(scratch->matrix);
+    scratch->ot = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    prim = work->draw_buffer->packetCursor;
+    *(s32 *)&scratch->vertices[0].vx = 0;
+    scratch->vertices[0].vz = 0;
+    scratch->depth_base = RotTransPers(&scratch->vertices[0], &scratch->projected_origin, &scratch->out0, &scratch->out1) - 0x27;
+    for (row = 0, cell_index = 0; row < 3; row++) {
+        cell_x = -0x60;
+        for (col = 0; col < 3; col++, cell_index++) {
+            if (menu_mesh_cells[cell_index].idx != 0) {
+                for (face = geometry->cell_faces[menu_mesh_cells[cell_index].idx];; face++) {
+                    /* The packed x and y are stored as one word. */
+                    *(s32 *)&scratch->vertices[0].vx = ((vertices[face->i0].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i0].y) << 16);
+                    xy1 = ((vertices[face->i1].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i1].y) << 16);
+                    xy2 = ((vertices[face->i2].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i2].y) << 16);
+                    xy3 = ((vertices[face->i3].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i3].y) << 16);
+                    scratch->vertices[0].vz = vertices[face->i0].w - menu_mesh_cells[cell_index].bias;
+                    *(s32 *)&scratch->vertices[1].vx = xy1;
+                    scratch->vertices[1].vz = vertices[face->i1].w - menu_mesh_cells[cell_index].bias;
+                    *(s32 *)&scratch->vertices[2].vx = xy2;
+                    scratch->vertices[2].vz = vertices[face->i2].w - menu_mesh_cells[cell_index].bias;
+                    *(s32 *)&scratch->vertices[3].vx = xy3;
+                    scratch->vertices[3].vz = vertices[face->i3].w - menu_mesh_cells[cell_index].bias;
+                    scratch->facing = func_800656C0(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                        &prim->x0, &prim->x1, &prim->x2, &prim->x3, &scratch->out0, &scratch->depth, &scratch->out1);
+                    if (scratch->facing > 0) {
+                        scratch->depth -= scratch->depth_base;
+                        if (scratch->depth > 0 && scratch->depth < 0x1E0) {
+                            NormalColorCol(&normals[face->tex], (CVECTOR *)&work->view.tint, (CVECTOR *)&prim->r0);
+                            *(s32 *)&prim->u0 = face->a;
+                            *(s32 *)&prim->u1 = face->b;
+                            *(u16 *)&prim->u2 = face->u2;
+                            *(u16 *)&prim->u3 = face->u3;
+                            if (render_params->color[0] != 0x80) {
+                                prim->r0 = (prim->r0 * render_params->color[0]) >> 7;
+                                prim->g0 = (prim->g0 * render_params->color[1]) >> 7;
+                                prim->b0 = (prim->b0 * render_params->color[2]) >> 7;
                             }
+                            setlen(prim, 9);
+                            AddPrim(scratch->ot + scratch->depth, prim);
+                            prim++;
                         }
-                        if ((face->flags & 0x80FF) == 0x8001) {
-                            break;
-                        }
-                        face += 1;
+                    }
+                    if ((face->flags & 0x80FF) == 0x8001) {
+                        break;
                     }
                 }
-                cells[cell_index].bias = 0;
-                cell_x += 0x40;
-                col += 1;
-                cell_index += 1;
-            } while (col < 3);
-            cell_y.value += 0x40;
-            row += 1;
-        } while (row < 3);
-
-        active_buffer = render_state->draw_buffer;
-        active_buffer->packetCursor = prim;
-        saved_rotation[0] = render_state->view.camera_rotation.parts.camera_rotation_x;
-        saved_rotation[1] = render_state->view.camera_rotation.parts.camera_rotation_y;
-        saved_rotation[2] = render_state->view.camera_rotation.parts.viewAngle;
-        saved_rotation_offset[0] = render_state->view.view_rotation_offset.view_rotation_offset_x;
-        saved_rotation_offset[1] = render_state->view.view_rotation_offset.view_rotation_offset_y;
-        saved_rotation_offset[2] = render_state->view.view_rotation_offset.view_rotation_offset_z;
-        render_state->view.view_rotation_offset.view_rotation_offset_x = 0;
-        render_state->view.view_rotation_offset.view_rotation_offset_y = 0;
-        render_state->view.view_rotation_offset.view_rotation_offset_z = 0;
-        render_state->view.camera_rotation.parts.camera_rotation_x = render_params->rotation[0];
-        render_state->view.camera_rotation.parts.camera_rotation_y = render_params->rotation[1];
-        render_state->view.camera_rotation.parts.viewAngle = render_params->rotation[2];
-
-        if (objects->main != 0) {
-            scratch->clear = 0;
-            main_object = objects->main;
-            project_sprite_commands(NODE_BODY(main_object), main_object->position, main_object->sprite, (s16) scratch->depth_base);
-            main_entry = objects->main;
-            D_8002713A[0] = -2;
-            render_camera_facing_sprite(main_entry->position, main_entry->sprite, -2, scratch->depth_base);
-        }
-        for (object_index = 0; object_index < 2; object_index++) {
-            if (objects->extra[object_index] != 0) {
-                scratch->clear = 0;
-                extra_object = objects->extra[object_index];
-                project_sprite_commands(NODE_BODY(extra_object), extra_object->position, extra_object->sprite, (s16) scratch->depth_base);
-                extra_entry = objects->extra[object_index];
-                render_camera_facing_sprite(extra_entry->position, extra_entry->sprite, 0, scratch->depth_base);
             }
+            cells[cell_index].bias = 0;
+            cell_x += 0x40;
         }
-
-        sprite = objects->sprite;
-        if (sprite != 0) {
-            sprite_data = sprite->sprite;
-            if (!(sprite_data->flags & SPRITE_HIDDEN)) {
-                draw_sprite_clipped(NODE_BODY(sprite), sprite->position, sprite_data, (s16) scratch->depth_base);
-            }
-        }
-        render_state->view.view_rotation_offset.view_rotation_offset_x = saved_rotation_offset[0];
-        render_state->view.view_rotation_offset.view_rotation_offset_y = saved_rotation_offset[1];
-        render_state->view.view_rotation_offset.view_rotation_offset_z = saved_rotation_offset[2];
-        render_state->view.camera_rotation.parts.camera_rotation_x = saved_rotation[0];
-        render_state->view.camera_rotation.parts.camera_rotation_y = saved_rotation[1];
-        render_state->view.camera_rotation.parts.viewAngle = saved_rotation[2];
-        PopMatrix();
-        return 0;
+        cell_y += 0x40;
     }
+
+    work->draw_buffer->packetCursor = prim;
+    saved_rotation[0] = work->view.camera_rotation.parts.camera_rotation_x;
+    saved_rotation[1] = work->view.camera_rotation.parts.camera_rotation_y;
+    saved_rotation[2] = work->view.camera_rotation.parts.viewAngle;
+    saved_rotation_offset[0] = work->view.view_rotation_offset.view_rotation_offset_x;
+    saved_rotation_offset[1] = work->view.view_rotation_offset.view_rotation_offset_y;
+    saved_rotation_offset[2] = work->view.view_rotation_offset.view_rotation_offset_z;
+    work->view.view_rotation_offset.view_rotation_offset_x = 0;
+    work->view.view_rotation_offset.view_rotation_offset_y = 0;
+    work->view.view_rotation_offset.view_rotation_offset_z = 0;
+    work->view.camera_rotation.parts.camera_rotation_x = render_params->rotation[0];
+    work->view.camera_rotation.parts.camera_rotation_y = render_params->rotation[1];
+    work->view.camera_rotation.parts.viewAngle = render_params->rotation[2];
+
+    if (objects->main != NULL) {
+        scratch->clear = 0;
+        project_sprite_commands(NODE_BODY(objects->main), objects->main->position, objects->main->sprite, scratch->depth_base);
+        main_node = objects->main;
+        D_8002713A[0] = -2;
+        render_camera_facing_sprite(main_node->position, main_node->sprite, -2, scratch->depth_base);
+    }
+    for (i = 0; i < 2; i++) {
+        if (objects->extra[i] != NULL) {
+            scratch->clear = 0;
+            project_sprite_commands(NODE_BODY(objects->extra[i]), objects->extra[i]->position, objects->extra[i]->sprite, scratch->depth_base);
+            render_camera_facing_sprite(objects->extra[i]->position, objects->extra[i]->sprite, 0, scratch->depth_base);
+        }
+    }
+    node = objects->sprite;
+    if (node != NULL && !(node->sprite->flags & SPRITE_HIDDEN)) {
+        draw_sprite_clipped(NODE_BODY(node), node->position, node->sprite, scratch->depth_base);
+    }
+
+    work->view.view_rotation_offset.view_rotation_offset_x = saved_rotation_offset[0];
+    work->view.view_rotation_offset.view_rotation_offset_y = saved_rotation_offset[1];
+    work->view.view_rotation_offset.view_rotation_offset_z = saved_rotation_offset[2];
+    work->view.camera_rotation.parts.camera_rotation_x = saved_rotation[0];
+    work->view.camera_rotation.parts.camera_rotation_y = saved_rotation[1];
+    work->view.camera_rotation.parts.viewAngle = saved_rotation[2];
+    PopMatrix();
+    return 0;
 }
 #undef S16
 #undef U16
@@ -1247,87 +920,60 @@ void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *spr
     GameWork *g = &g_game_work;
 
     scratch->angles.vz = 0;
-    scratch->angles.vx = -((u16)g->view.camera_rotation.parts.camera_rotation_x);
-    scratch->angles.vy = -((u16)g->view.camera_rotation.parts.camera_rotation_y);
+    scratch->angles.vx = -g->view.camera_rotation.parts.camera_rotation_x;
+    scratch->angles.vy = -g->view.camera_rotation.parts.camera_rotation_y;
     render_projected_sprite_with_depth_bias(position, sprite, call_mode, call_extra);
 }
 
-/* POLY_G4 packet: four packed color words interleaved with screen points. */
-
 /* Queues four shaded quads fading from each linked rectangle's center color to black at its edges. */
-s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *position)
+s32 queue_four_shaded_quadrants(MenuFadeRect *rect, ObjectPosition *position)
 {
-    MenuFadeRect *rect_data;
-    ObjectPosition *owner;
-    GpuContext **render_state_ptr;
-    s32 quadrant;
-    GpuContext *render_state;
-    POLY_G4 *packet;
-    DR_MODE *mode_packet;
+    GameWork *work = &g_game_work;
     ObjectNodeHeader *next_node;
-    u16 center_coord;
-    s16 edge_coord;
-    s32 packet_word;
+    POLY_G4 *shade;
+    DR_MODE *draw_mode;
+    s32 i;
+    s16 edge;
+    u32 color;
 
-    rect_data = rect_arg;
-    owner = position;
-    render_state_ptr = &g_game_work.draw_buffer;
     for (;;) {
-        quadrant = 3;
-        do {
-            render_state = *render_state_ptr;
-            packet = render_state->packetCursor;
-            render_state->packetCursor = (packet + 1);
-
-            center_coord = rect_data->x;
-            packet->x0 = packet->x2 = center_coord;
-
-            if (quadrant & 1) {
-                edge_coord = rect_data->x - rect_data->extent_x;
+        for (i = 3; i >= 0; i--) {
+            shade = work->draw_buffer->packetCursor;
+            work->draw_buffer->packetCursor = shade + 1;
+            shade->x0 = shade->x2 = rect->x;
+            if (i & 1) {
+                edge = rect->x - rect->extent_x;
             } else {
-                edge_coord = rect_data->x + rect_data->extent_x;
+                edge = rect->x + rect->extent_x;
             }
-            packet->x1 = packet->x3 = edge_coord;
-
-            center_coord = rect_data->y;
-            packet->y0 = packet->y1 = center_coord;
-
-            if (quadrant & 2) {
-                edge_coord = rect_data->y - rect_data->extent_y;
+            shade->x1 = shade->x3 = edge;
+            shade->y0 = shade->y1 = rect->y;
+            if (i & 2) {
+                edge = rect->y - rect->extent_y;
             } else {
-                edge_coord = rect_data->y + rect_data->extent_y;
+                edge = rect->y + rect->extent_y;
             }
-            packet->y2 = packet->y3 = edge_coord;
+            shade->y2 = shade->y3 = edge;
+            color = rect->color.word;
+            /* Each corner color is stored with the code byte as one word. */
+            *(u32 *)&shade->red2 = *(u32 *)&shade->red1 = *(u32 *)&shade->red3 = 0;
+            *(u32 *)&shade->red0 = color;
+            SetPolyG4(shade);
+            shade->code |= 2;
+            AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + position->z.w.i, shade);
+        }
 
-            packet_word = rect_data->color.word;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(u32 *)&packet->red3 = 0;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(u32 *)&packet->red1 = 0;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(u32 *)&packet->red2 = 0;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(u32 *)&packet->red0 = packet_word;
-            SetPolyG4(packet);
+        draw_mode = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = draw_mode + 1;
+        SetDrawMode(draw_mode, 0, 0, GetTPage(0, 2, 0, 0), 0);
+        AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + position->z.w.i, draw_mode);
 
-            quadrant--;
-            packet->code |= 2;
-            AddPrim(&(*render_state_ptr)->orderTag[GPU_ORDER_DEPTH_BASE] + owner->z.w.i, packet);
-        } while (quadrant >= 0);
-
-        render_state = *render_state_ptr;
-        mode_packet = render_state->packetCursor;
-        render_state->packetCursor = mode_packet + 1;
-        packet_word = GetTPage(0, 2, 0, 0);
-        SetDrawMode(mode_packet, 0, 0, packet_word & 0xFFFF, 0);
-        AddPrim(&(*render_state_ptr)->orderTag[GPU_ORDER_DEPTH_BASE] + owner->z.w.i, mode_packet);
-
-        next_node = ((ObjectNodeHeader *)rect_data)[-1].chain_next;
-        rect_data = NODE_BODY(next_node);
-        if (next_node == 0) {
+        next_node = NODE_HEADER(rect)->chain_next;
+        if (next_node == NULL) {
             break;
         }
-        owner = next_node->position;
+        rect = NODE_BODY(next_node);
+        position = next_node->position;
     }
     return 0;
 }

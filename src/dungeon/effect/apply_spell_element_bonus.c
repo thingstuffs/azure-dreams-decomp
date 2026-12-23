@@ -20,7 +20,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
     case 0:
     {
         s32 value_bonus =
-            (s32) (actor->attack_power * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+            actor->attack_power * current_spell_effect_variant / (current_spell_effect_variant
             + 1);
         actor->flags14 |=
             ACTOR_ELEMENT_FIRE;
@@ -30,7 +30,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
     case 1:
     {
         s32 value_bonus =
-            (s32) (actor->attack_power * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+            actor->attack_power * current_spell_effect_variant / (current_spell_effect_variant
             + 1);
         actor->flags14 |=
             ACTOR_ELEMENT_WATER;
@@ -40,7 +40,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
     case 2:
     {
         s32 value_bonus =
-            (s32) (actor->attack_power * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+            actor->attack_power * current_spell_effect_variant / (current_spell_effect_variant
             + 1);
         actor->flags14 |=
             ACTOR_ELEMENT_WIND;
@@ -52,27 +52,25 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         actor->flags14 |= ACTOR_ELEMENT_FIRE;
         if (type6_data->kind == ITEM_KIND_WAND) {
             if (type6_data->subtype == (ITEM_SCARLET_WAND)) {
-                actor->attack_power = (s16) ((u16) actor->attack_power
-                    + ((s32) (actor->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
-                    + 1)));
+                actor->attack_power += actor->attack_power * current_spell_effect_variant * 2 /
+                    (current_spell_effect_variant + 1);
                 return;
             }
-            actor->attack_power = (s16) ((u16) actor->attack_power + ((s32) (actor->attack_power * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1)));
+            actor->attack_power += actor->attack_power * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
             return;
         }
-        bonus_base = actor->attack_power - ((s32) (get_clamped_adjusted_value(actor) << 0x10) >> 0xF);
+        bonus_base = actor->attack_power - ((get_clamped_adjusted_value(actor) << 0x10) >> 0xF);
         if (bonus_base < 0) {
             bonus_base = 0;
         }
         if (actor->weapon->subtype == (5)) {
-            actor->attack_power = (s16) ((u16) actor->attack_power + ((bonus_base * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
-                + 1)));
+            actor->attack_power += (bonus_base * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
+                + 1);
         } else {
-            actor->attack_power = (s16) ((u16) actor->attack_power
-                + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
-                + 1)));
+            actor->attack_power +=
+                (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
         }
         return;
     case 7:
@@ -80,27 +78,25 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         actor->flags14 |= ACTOR_ELEMENT_WATER;
         if (type7_data->kind == ITEM_KIND_WAND) {
             if (type7_data->subtype == (ITEM_STREAM_WAND)) {
-                actor->attack_power = (s16) ((u16) actor->attack_power
-                    + ((s32) (actor->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
-                    + 1)));
+                actor->attack_power += actor->attack_power * current_spell_effect_variant * 2 /
+                    (current_spell_effect_variant + 1);
                 return;
             }
-            actor->attack_power = (s16) ((u16) actor->attack_power + ((s32) (actor->attack_power * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1)));
+            actor->attack_power += actor->attack_power * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
             return;
         }
-        bonus_base = actor->attack_power - ((s32) (get_clamped_adjusted_value(actor) << 0x10) >> 0xF);
+        bonus_base = actor->attack_power - ((get_clamped_adjusted_value(actor) << 0x10) >> 0xF);
         if (bonus_base < 0) {
             bonus_base = 0;
         }
         if (actor->weapon->subtype == (6)) {
-            actor->attack_power = (s16) ((u16) actor->attack_power + ((bonus_base * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
-                + 1)));
+            actor->attack_power += (bonus_base * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
+                + 1);
         } else {
-            actor->attack_power = (s16) ((u16) actor->attack_power
-                + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
-                + 1)));
+            actor->attack_power +=
+                (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
         }
         return;
     case 8:
@@ -108,27 +104,25 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         actor->flags14 |= ACTOR_ELEMENT_WIND;
         if (type8_data->kind == ITEM_KIND_WAND) {
             if (type8_data->subtype == (ITEM_GULF_WAND)) {
-                actor->attack_power = (s16) ((u16) actor->attack_power
-                    + ((s32) (actor->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
-                    + 1)));
+                actor->attack_power += actor->attack_power * current_spell_effect_variant * 2 /
+                    (current_spell_effect_variant + 1);
                 return;
             }
-            actor->attack_power = (s16) ((u16) actor->attack_power + ((s32) (actor->attack_power * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1)));
+            actor->attack_power += actor->attack_power * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
             return;
         }
-        bonus_base = actor->attack_power - ((s32) (get_clamped_adjusted_value(actor) << 0x10) >> 0xF);
+        bonus_base = actor->attack_power - ((get_clamped_adjusted_value(actor) << 0x10) >> 0xF);
         if (bonus_base < 0) {
             bonus_base = 0;
         }
         if (actor->weapon->subtype == (7)) {
-            actor->attack_power = (s16) ((u16) actor->attack_power + ((bonus_base * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
-                + 1)));
+            actor->attack_power += (bonus_base * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
+                + 1);
         } else {
-            actor->attack_power = (s16) ((u16) actor->attack_power
-                + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
-                + 1)));
+            actor->attack_power +=
+                (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
         }
         return;
     case 12:

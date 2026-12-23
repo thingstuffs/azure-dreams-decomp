@@ -1,6 +1,7 @@
 /* Packed resource lookup, cache reordering and loading, and object script submission. */
 #include "dungeon/system/resource.h"
 #include "shared/town_object.h"
+#include "shared/town_scene_image.h"
 #include "dungeon/system.h"
 #include "engine/script.h"
 #include "town/scene/resource/resource_install_g00520.h"
@@ -97,26 +98,13 @@ void move_resource_to_front(s32 entry_index) {
 
 /* Returns the resource descriptor matching three packed key fields, or NULL at the table terminator. */
 u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
-    u32 *value_ptr;
-    u32 *entry;
-    u32 packed_key;
-    u32 high_mask;
-    u32 low_mask;
+    PackedResourceEntry *entry;
 
-    entry = packed_resource_descriptor_table_pointer;
-    if (entry[1] != 0) {
-        high_mask = 0x3F000000;
-        low_mask = 0x007F0000;
-        value_ptr = entry + 1;
-        do {
-            packed_key = *entry;
-            if ((key_flag == ((packed_key >> 0x17) & 1)) && (key_high == ((packed_key & high_mask) >> 0x18))
-            && (key_low == ((packed_key & low_mask) >> 0x10))) {
-                return (u32 *)*value_ptr;
-            }
-            value_ptr += 2;
-            entry += 2;
-        } while (*value_ptr != 0);
+    for (entry = packed_resource_descriptor_table_pointer; entry->descriptor != 0; entry++) {
+        if (key_flag == ((entry->packed_key >> 23) & 1) && key_high == ((entry->packed_key & 0x3F000000) >> 24) &&
+            key_low == ((entry->packed_key & 0x007F0000) >> 16)) {
+            return entry->descriptor;
+        }
     }
     return NULL;
 }
@@ -193,7 +181,6 @@ void submit_object_resource_data(TownObjectRecord *object) {
     u32 high_field;
     u32 middle_field;
     u8 *data;
-    u8 *data_base;
     u16 data_offset;
 
     item = object->spawn_entry;
@@ -211,9 +198,8 @@ void submit_object_resource_data(TownObjectRecord *object) {
             town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
-        data_base = (u8 *)0x80016000;
         data_offset = item->creation_argument;
-        data = &data_base[data_offset];
+        data = LOADED_IMAGE_BASE + data_offset;
     } else {
         data = (u8 *)object->creation_argument;
     }
@@ -232,8 +218,8 @@ void ensure_packed_resource_list(PackedResourceEntry *entries) {
             packed_fields = entries->packed_key;
             ensure_resource_at_front(
                 (packed_fields >> 0x17) & 1,
-                (u32)(packed_fields & 0x3F000000) >> 0x18,
-                (u32)(packed_fields & 0x7F0000) >> 0x10
+                (packed_fields & 0x3F000000) >> 0x18,
+                (packed_fields & 0x7F0000) >> 0x10
                 );
             entries++;
         } while (entries->descriptor != 0);

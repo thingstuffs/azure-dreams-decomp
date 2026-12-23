@@ -1,7 +1,9 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 #include "dungeon/monster/tyrant/try_begin_tyrant_attack.h"
+#include "dungeon/effect/screen.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect.h"
 #include "dungeon/item.h"
@@ -10,14 +12,14 @@
 #include "dungeon/player/object/action_state.h"
 
 /* Checks action eligibility and updates the actor state and directional animation on success. */
-s32 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *target;
     u16 status_flags;
     u16 state_flag;
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2000) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -31,11 +33,11 @@ s32 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     }
 
     status_flags = g_dungeon_status.flags;
-    if (status_flags & 0x2000) {
+    if (status_flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-        if (status_flags & 8) {
+        if (status_flags & TURN_PLAYER_STEP) {
             return -1;
         }
     }
@@ -47,7 +49,7 @@ s32 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }

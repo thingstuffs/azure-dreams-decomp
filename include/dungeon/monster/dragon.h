@@ -15,9 +15,7 @@ struct ActorRecord;
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_status.h"
@@ -44,25 +42,19 @@ struct SpriteFrameState;
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 check_movement_clearance_and_height(u32, void *, void *, s16);
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
+s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
-struct S_80047738;
 
 #include "engine/cd.h"
 #include "dungeon/effect/particle.h"
 
-s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-s32 func_80042900(ActorRecord *entry, s32 effect_id);
-s32 get_tile_chebyshev_distance(void *, void *);
+s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 dragon_direction_frames[];
@@ -81,12 +73,13 @@ extern u8 dragon_attack_effect_direction_frames[];
 extern u8 dragon_frame_set_4[];
 extern u8 dragon_defeat_direction_frames[];
 extern u8 dragon_wake_direction_frames[];
-void *spawn_dragon(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a);
+void *spawn_dragon(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void *spawn_dragon_slot_f(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 void dispatch_dragon_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
 void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 #include "dungeon/monster/dragon/transition_effect.h"
-s32 relink_dragon_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 relink_dragon_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_dragon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void complete_dragon_jump_to_destination(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
@@ -102,7 +95,7 @@ void wait_for_dragon_mp(ActorRecord *body, ObjectPosition *position, SpriteFrame
 void update_dragon_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_dragon_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void finish_dragon_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_dragon_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_dragon_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -111,7 +104,6 @@ void finish_dragon_action_flag(ActorRecord *body, ObjectPosition *motion, Sprite
 
 /* Linked copies of update_dragon_motion_and_facing. */
 void update_entity_facing_motion_and_ground(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_80152A3C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_killer_motion_and_facing_slot_c(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_mandara_motion_and_facing(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 

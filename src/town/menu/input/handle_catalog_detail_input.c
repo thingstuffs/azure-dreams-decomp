@@ -17,7 +17,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     u8 previous_index;
     u8 side_choice;
 
-    if (((u32)g_game_work.pressed_buttons) & PAD_CIRCLE) {
+    if (g_game_work.pressed_buttons & PAD_CIRCLE) {
         SD_Call(0x702);
         reset_catalog_scroll_indicators(display);
         display->phase = 9;
@@ -26,7 +26,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
         return;
     }
 
-    buttons = ((u32)g_game_work.buttons);
+    buttons = g_game_work.buttons;
     if (buttons & PAD_UP) {
         u8 *selection = catalog_selection_state;
 
@@ -178,7 +178,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     }
 
     display->scroll_blink_timer++;
-    if ((s16)display->scroll_blink_timer >= 8) {
+    if (display->scroll_blink_timer >= 8) {
         display->scroll_blink_timer = 0;
         display->scroll_indicator_visible ^= 1;
     }

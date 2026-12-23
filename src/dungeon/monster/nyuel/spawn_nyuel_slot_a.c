@@ -10,72 +10,64 @@
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
+ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    ActorRecord *result = 0;
-    unsigned long slot1;
-    s16 saved_tile_y;
-    ActorRecord *resultAlias;
-    ObjectNodeHeader *obj;
-    ObjectPosition *position;
-    s16 saved_spawn_flags;
-    SpriteFrameState *partB;
-    s32 mode;
-    s32 randomTest;
-    slot1 = (unsigned long)spawn_height;
-    saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    saved_spawn_flags = spawn_flags;
-    if (obj != 0) {
-        result = NODE_BODY(obj);
+    u8 saved_tile_x = tile_x;
+    u8 saved_tile_y = tile_y;
+    ActorRecord *result;
+    ObjectNodeHeader *allocation;
+    ObjectPosition *part_a;
+    SpriteFrameState *part_b;
+    ActorRecord *secondary;
+
+    result = 0;
+    allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    if (allocation != 0) {
+        result = NODE_BODY(allocation);
         result->species = MONSTER_NYUEL;
-        register_node(obj, project_sprite_chain);
+        register_node(allocation, project_sprite_chain);
 
-        position = obj->position;
-        position->z.w.i = (s32)slot1;
-        partB = obj->sprite;
-        partB->tile_x = tile_x;
-        partB->tile_y = saved_tile_y;
-        resultAlias = result;
+        part_a = allocation->position;
+        part_a->z.w.i = spawn_height;
+        part_b = allocation->sprite;
+        part_b->tile_x = saved_tile_x;
+        part_b->tile_y = saved_tile_y;
+        secondary = result;
 
-        mode = spawn_flags & 3;
-        if (mode == 1) {
+        if ((flags & 3) == 1) {
             result->action_callback.address = nyuel_slot_a_action_callback;
-            result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            partB->frameTable = nyuel_frame_set_5;
-        } else if (mode >= 2) {
-            result->action_callback.address = nyuel_slot_a_action_callback;
-            result->flags14 |= ACTOR_CLASS_ENABLED;
-            result->flags1C |= ACTOR_PLAYER_SIDE;
-            partB->frameTable = nyuel_frame_set_5;
+            result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
+            result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            part_b->frameTable = nyuel_frame_set_5;
         } else {
-            spawn_flags = (s16)(spawn_flags & -4);
-            if (spawn_flags == 0) {
-                if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
-                    randomTest = generate_random_value() & 1;
-                    if (randomTest != 0) {
-                        s32 random = generate_random_value();
-
-                        set_or_clear_actor_status_slot(result, STATUS_SLEEP, (random & 0x3F) | 0x20);
-                        partB->frameTable = nyuel_slot_a_sleep_direction_frames;
-                    }
-                } else {
-                }
-                resultAlias->action_callback.address = nyuel_slot_a_action_callback;
-                partB->frameTable = nyuel_frame_set_5;
-            } else {
+            if ((flags & 3) >= 2) {
                 result->action_callback.address = nyuel_slot_a_action_callback;
-                partB->frameTable = nyuel_frame_set_5;
+                result->flags14 |= ACTOR_CLASS_ENABLED;
+                result->flags1C |= ACTOR_PLAYER_SIDE;
+                part_b->frameTable = nyuel_frame_set_5;
+            } else {
+                if ((flags & -4) == 0) {
+                    if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
+                        if ((generate_random_value() & 1) != 0) {
+                            set_or_clear_actor_status_slot(result, STATUS_SLEEP,
+                                          (generate_random_value() & 0x3F) | 0x20);
+                            part_b->frameTable = nyuel_slot_a_sleep_direction_frames;
+                        }
+                    }
+                    secondary->action_callback.address = nyuel_slot_a_action_callback;
+                    part_b->frameTable = nyuel_frame_set_5;
+                } else {
+                    result->action_callback.address = nyuel_slot_a_action_callback;
+                    part_b->frameTable = nyuel_frame_set_5;
+                }
             }
         }
+        allocation->update_callback = update_monster_facing_and_contact;
+        initialize_actor_sprite_and_animation(allocation, part_a, part_b, flags);
 
-        obj->update_callback = D_8014CA98;
-        initialize_actor_sprite_and_animation(obj, position, partB, saved_spawn_flags);
-
-        resultAlias->action_id = ACTOR_STATE_NONE;
-        resultAlias->route_room = -1;
-        try_move_actor_to_valid_position(resultAlias, position, partB, result);
+        secondary->action_id = ACTOR_STATE_NONE;
+        secondary->route_room = -1;
+        try_move_actor_to_valid_position(secondary, part_a, part_b, result);
     }
     return result;
 }

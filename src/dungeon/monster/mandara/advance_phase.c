@@ -32,7 +32,7 @@ static __inline__ s32 advance_phase(s32 phase, s32 layer)
  * local bounds as masked words. */
 typedef union {
     s32 word;
-    struct { u16 x; u16 y; } parts;
+    struct { s16 x; s16 y; } parts;
 } PackedScreenPoint;
 
 s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite)
@@ -61,7 +61,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     s32 phase;
     s32 i;
 
-    memcpy(&material, mandara_wavy_strip_material, sizeof(material));
+    memcpy(&material, mandara_wavy_strip_texture_rect, sizeof(material));
     depth = 0;
     while (1) {
         object = object_data;
@@ -91,14 +91,14 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         max_xy.parts.x = max_xy.parts.y = -30000;
         for (i = 3; i >= 0; i--) {
             depth += RotTransPers(&vertices[i], (s32 *)scratch.screen, &scratch.outer, &scratch.outer) - 8;
-            if ((s16)max_xy.parts.x < scratch.screen[0]) {
+            if (max_xy.parts.x < scratch.screen[0]) {
                 max_xy.parts.x = scratch.screen[0];
-            } else if (scratch.screen[0] < (s16)min_xy.parts.x) {
+            } else if (scratch.screen[0] < min_xy.parts.x) {
                 min_xy.parts.x = scratch.screen[0];
             }
-            if ((s16)max_xy.parts.y < scratch.screen[1]) {
+            if (max_xy.parts.y < scratch.screen[1]) {
                 max_xy.parts.y = scratch.screen[1];
-            } else if (scratch.screen[1] < (s16)min_xy.parts.y) {
+            } else if (scratch.screen[1] < min_xy.parts.y) {
                 min_xy.parts.y = scratch.screen[1];
             }
         }

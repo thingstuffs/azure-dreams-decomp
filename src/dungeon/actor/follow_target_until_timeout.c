@@ -16,13 +16,13 @@ void follow_target_until_timeout(TownObjectRecord *entity, struct MovingCollider
     ObjectPosition *target_pos;
 
     target_pos = &view_reference_entity;
-    motion->velocity_x.v = ((s32) (target_pos->x.v - motion->x.v) / 2);
-    motion->velocity_y.v = ((s32) (target_pos->y.v - motion->y.v) / 2);
+    motion->velocity_x.v = (target_pos->x.v - motion->x.v) / 2;
+    motion->velocity_y.v = (target_pos->y.v - motion->y.v) / 2;
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(collider, motion);
     resolve_collider_overlaps(collider, motion);
     entity->timer--;
-    if ((s16)entity->timer <= 0) {
+    if (entity->timer <= 0) {
         initialize_object_and_maybe_play_sound(entity, collider, motion, sprite);
     }
 }

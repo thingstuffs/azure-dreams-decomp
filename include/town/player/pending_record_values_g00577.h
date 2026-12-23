@@ -12,7 +12,7 @@ extern struct TownRecordDirectory {
     s32 pad[2];
 } reference_tile_record_directory_alias;
 
-extern s32 pending_record_value[3];
+extern SpritePartCommand *pending_record_value[3];
 
 /* Functions defined in this file. */
 AnimationFrameEntry *get_town_record_by_index(s32 index);

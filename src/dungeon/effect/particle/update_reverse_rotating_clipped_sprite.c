@@ -17,8 +17,8 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     s32 angle_sign;
 
     rect = reverse_rotating_sprite_clip_rect;
-    center.x = rect.x + ((s16)rect.w >> 1);
-    center.y = rect.y + ((s16)rect.h >> 1);
+    center.x = rect.x + (rect.w >> 1);
+    center.y = rect.y + (rect.h >> 1);
 
     angle = sprite->angle_z;
     next_angle = angle - 0x28;
@@ -32,7 +32,7 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     draw_transformed_sprite_with_clip_rect(effect, &rect, &center, 1, 1);
 
     effect->ticks_remaining--;
-    if ((s16)effect->ticks_remaining <= 0) {
+    if (effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

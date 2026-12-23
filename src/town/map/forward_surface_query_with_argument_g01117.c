@@ -14,22 +14,22 @@ s32 find_highest_surface_within_range_at(const SurfaceQueryPosition *record) {
 
 /* Pass three signed record components to find_smallest_surface_x_across_tiles. */
 s32 find_smallest_surface_x_at(const SurfaceQueryPosition *record) {
-    return (s16)find_smallest_surface_x_across_tiles(record->x.w.i, record->y.w.i, record->z.w.i);
+    return find_smallest_surface_x_across_tiles(record->x.w.i, record->y.w.i, record->z.w.i);
 }
 
 /* Evaluate the three signed components stored in the input record. */
 s32 find_greatest_cell_intersection_at(const SurfaceQueryPosition *components) {
-    return (s16)find_greatest_cell_intersection(components->x.w.i, components->y.w.i, components->z.w.i);
+    return find_greatest_cell_intersection(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Evaluate the three signed components stored in the input record. */
 s32 find_lowest_surface_height_at(const SurfaceQueryPosition *components) {
-    return (s16)find_lowest_surface_height(components->x.w.i, components->y.w.i, components->z.w.i);
+    return find_lowest_surface_height(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Evaluate the three signed components stored in the input record. */
 s32 find_highest_valid_cell_height_at(const SurfaceQueryPosition *components) {
-    return (s16)find_highest_valid_cell_height(components->x.w.i, components->y.w.i, components->z.w.i);
+    return find_highest_valid_cell_height(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Set the two view scales from the stored shift counts. */
@@ -52,20 +52,20 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
     Vec8 *vertices;
     TownMapVector *planes;
     TownIndexedSurfaceCell *face;
-    u16 x;
+    s16 x;
     s16 y;
     TownMapVector **result_plane;
     s32 threshold;
     s32 left_half;
     s32 cell_x_coord;
     s32 cell_y_coord;
-    u16 cell;
+    s16 cell;
     u16 local_x;
     u16 local_y;
     s32 height;
     s32 x_step;
     s32 x_sum;
-    s32 signed_x;
+    s16 signed_x;
     u32 scan_x_value;
     u32 query_x_value;
     u32 masked_y;
@@ -132,26 +132,26 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
             } else {
                 x_step = scratch->scan.x_step + ((u16)x_sum != 0);
             }
-            scan_x_value = (u32)x_sum + (u32)x_step;
-            scan_x_value -= (u32)x_step;
+            scan_x_value = x_sum + x_step;
+            scan_x_value -= x_step;
             x = scan_x_value;
             if (x_step >= 0) {
                 if ((s16)x_sum >= town_map_column_extent) {
                     break;
                 }
             } else {
-                signed_x = (s16)x_sum;
-                if ((s16)signed_x < 0) {
+                signed_x = x_sum;
+                if (signed_x < 0) {
                     break;
                 }
             }
-            cell_x_coord = (s16)x;
+            cell_x_coord = x;
             cell = world->maskX & (cell_x_coord / 64);
             scratch->lookup.index = cell;
-            cell_y_coord = (s16)y;
+            cell_y_coord = y;
             cell += (s16)(world->maskY & (cell_y_coord / 64)) << world->shiftX;
             scratch->lookup.index = cell;
-            if (tiles[(s16)cell] != 0) {
+            if (tiles[cell] != 0) {
                 scratch->x = scratch->base_x - scratch->scan.inner_offset;
                 face = world->cell_faces[(tiles[scratch->lookup.index] & 0x3FFF)];
                 while (scratch->planes[face->plane].z < 0) {
@@ -222,7 +222,7 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
 /* Find the highest surface at the given position within 20 units above the height. */
 s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
     u32 x_sum;
-    u16 scan_x = world_x;
+    s16 scan_x = world_x;
     s16 scan_y = world_y;
     MapSurfacePlaneScratch *scratch = (MapSurfacePlaneScratch *)0x1F800000;
     GameWork *global = &g_game_work;
@@ -298,7 +298,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                 if (col_x < 0)
                     break;
             }
-            biased_x = (s16)scan_x;
+            biased_x = scan_x;
             if (biased_x < 0)
                 biased_x += 0x3F;
             tile_x = (u16)map->maskX & (biased_x >> 6);
@@ -387,8 +387,8 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
     s16 tile;
     s16 candidate_x;
     s16 x;
-    u16 y;
-    s32 row_y;
+    s16 y;
+    s16 row_y;
     s32 plane_x;
     s16 column_x;
 
@@ -414,7 +414,7 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
     } else {
         scratch->scan.x_step = -0x40;
     }
-    if ((s16)scratch->query.y >= 0x20) {
+    if (scratch->query.y >= 0x20) {
         s32 y_step_pos = 0x40;
         scratch->scan.y_step = y_step_pos;
     } else {
@@ -430,9 +430,9 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
         row_y = scratch->scan.start_row + (u16)scratch->scan.outer_offset;
         y = row_y;
         if (scratch->scan.y_step >= 0) {
-            if ((s16)row_y >= town_map_row_extent)
+            if (row_y >= town_map_row_extent)
                 break;
-        } else if ((s16)row_y < 0) {
+        } else if (row_y < 0) {
             break;
         }
         scratch->scan.inner_count = 0;
@@ -442,16 +442,16 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
             column_x = scratch->scan.start_column + scratch->scan.inner_offset;
             x = column_x;
             if (scratch->scan.x_step >= 0) {
-                if ((s16)column_x >= town_map_column_extent)
+                if (column_x >= town_map_column_extent)
                     break;
-            } else if ((s16)column_x < 0) {
+            } else if (column_x < 0) {
                 break;
             }
 
             scratch->lookup.index = grid->maskX &
-                ((s16)x / 64);
+                (x / 64);
             tile = scratch->lookup.index +
-                ((s16)(grid->maskY & ((s16)y / 64)) << grid->shiftX);
+                ((grid->maskY & (y / 64)) << grid->shiftX);
             scratch->lookup.index = tile;
             if (occupancy[tile] != 0) {
                 scratch->query.search.inner_offset = scratch->scan.inner_offset;
@@ -482,10 +482,10 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
                             plane_x =
                                 (scratch->planes[current->plane].y *
                                  (vertices[current->v0].y -
-                                  (s16)scratch->query.y) +
+                                  scratch->query.y) +
                                  scratch->planes[current->plane].z *
                                  (vertices[current->v0].z -
-                                  (s16)scratch->query.z) +
+                                  scratch->query.z) +
                                  scratch->planes[current->plane].x * vertices[current->v0].x) /
                                 scratch->planes[current->plane].x;
                             scratch->query.result = plane_x;
@@ -509,11 +509,11 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
     }
     if (scratch->query.search.range.best == 0x7FFF)
         return 0x7FFF;
-    return (s16)((u16)scratch->query.search.range.base + (u16)scratch->query.search.range.best);
+    return scratch->query.search.range.base + scratch->query.search.range.best;
 }
 
 /* Finds the greatest cell-plane intersection within the query position's search limit. */
-s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
+s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
 {
     s16 query_x = x;
     u16 query_y = y;
@@ -521,7 +521,7 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
     MapSurfaceXScratch *scratch = (MapSurfaceXScratch *)0x1F800000;
     s16 scan_z;
     s16 scan_x;
-    s32 block = (s16)(query_x & -0x40);
+    s32 block = query_x & -0x40;
     GameWork *global = &g_game_work;
     MapGrid *map;
     u16 *tiles;
@@ -531,7 +531,7 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
     scan_z = query_y;
     map = &global->map;
 
-    scratch->query.search.range.bound = ((s16)query_x - block) + 0x14;
+    scratch->query.search.range.bound = (query_x - block) + 0x14;
     scratch->query.search.range.best = 0;
     scratch->query.search.range.base = block;
     query_y &= 0x3F;
@@ -550,7 +550,7 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
         scratch->scan.x_step = -0x40;
     }
 
-    if ((s16)scratch->query.y >= 0x20) {
+    if (scratch->query.y >= 0x20) {
         scratch->scan.y_step = 0x40;
     } else {
         scratch->scan.y_step = -0x40;
@@ -587,7 +587,7 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
 
             tile_x = map->maskX & (scan_x / 64);
             scratch->lookup.index = tile_x;
-            scratch->lookup.index += (s16)(map->maskY & (scan_z / 64)) << map->shiftX;
+            scratch->lookup.index += (map->maskY & (scan_z / 64)) << map->shiftX;
 
             if (tiles[scratch->lookup.index] != 0) {
                 TownIndexedSurfaceCell *cell;
@@ -610,8 +610,8 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
 
-                            plane_x = (scratch->planes[cell->plane].y * (vertices[cell->v0].y - (s16)scratch->query.y) +
-                                scratch->planes[cell->plane].z * (vertices[cell->v0].z - (s16)scratch->query.z) +
+                            plane_x = (scratch->planes[cell->plane].y * (vertices[cell->v0].y - scratch->query.y) +
+                                scratch->planes[cell->plane].z * (vertices[cell->v0].z - scratch->query.z) +
                                 scratch->planes[cell->plane].x * vertices[cell->v0].x) / scratch->planes[cell->plane].x;
                             scratch->query.result = plane_x;
                             scratch->query.result += scratch->query.search.inner_offset;
@@ -638,11 +638,11 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
     if (scratch->query.search.range.best == 0) {
         return 0;
     }
-    return (s16)((u16)scratch->query.search.range.base + (u16)scratch->query.search.range.best);
+    return scratch->query.search.range.base + scratch->query.search.range.best;
 }
 
 /* Find the lowest qualifying surface height among neighboring map cells. */
-s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
+s16 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
 {
     u16 world_z = z;
     MapSurfaceHeightScratch *scratch = (MapSurfaceHeightScratch *)0x1F800000;
@@ -676,7 +676,7 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
         scratch->scan.x_step = -0x40;
     }
 
-    if ((s16)scratch->candidate_height >= 0x20) {
+    if (scratch->candidate_height >= 0x20) {
         scratch->scan.y_step = 0x40;
     } else {
         s32 negative_step;
@@ -690,13 +690,13 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
     scratch->scan.outer_offset = 0;
 
     while (scratch->scan.outer_count < 2) {
-        s32 next_y = scratch->scan.start_row + (u16)scratch->scan.outer_offset;
+        s16 next_y = scratch->scan.start_row + scratch->scan.outer_offset;
         scan_y = next_y;
         if (scratch->scan.y_step >= 0) {
-            if ((s16)next_y >= town_map_row_extent) {
+            if (next_y >= town_map_row_extent) {
                 break;
             }
-        } else if ((s16)next_y < 0) {
+        } else if (next_y < 0) {
             break;
         }
 
@@ -708,19 +708,19 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
             s32 column;
             s32 cell_x;
             s32 cell_y;
-            s32 next_x = scratch->scan.start_column + (u16)scratch->scan.inner_offset;
+            s16 next_x = scratch->scan.start_column + scratch->scan.inner_offset;
             scan_x = next_x;
             if (scratch->scan.x_step >= 0) {
-                if ((s16)next_x >= town_map_column_extent) {
+                if (next_x >= town_map_column_extent) {
                     break;
                 }
-            } else if ((s16)next_x < 0) {
+            } else if (next_x < 0) {
                 break;
             }
 
             {
                 s32 shifted_x;
-                shifted_x = ((s32)scan_x) << 16;
+                shifted_x = scan_x << 16;
                 cell_x = shifted_x >> 16;
             }
 
@@ -746,27 +746,27 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
                         u32 vertex_index;
 
                         vertex_index = record->v4;
-                        scratch->quad[0] = ((s16)(vertices[vertex_index].x)) - scratch->query_x;
+                        scratch->quad[0] = vertices[vertex_index].x - scratch->query_x;
                         vertex_index = record->v4;
-                        scratch->quad[1] = ((s16)(vertices[vertex_index].z)) - scratch->query_z;
+                        scratch->quad[1] = vertices[vertex_index].z - scratch->query_z;
                         vertex_index = record->v6;
-                        scratch->quad[2] = ((s16)(vertices[vertex_index].x)) - scratch->query_x;
+                        scratch->quad[2] = vertices[vertex_index].x - scratch->query_x;
                         vertex_index = record->v6;
-                        scratch->quad[3] = ((s16)(vertices[vertex_index].z)) - scratch->query_z;
+                        scratch->quad[3] = vertices[vertex_index].z - scratch->query_z;
                         vertex_index = record->v2;
-                        scratch->quad[4] = ((s16)(vertices[vertex_index].x)) - scratch->query_x;
+                        scratch->quad[4] = vertices[vertex_index].x - scratch->query_x;
                         vertex_index = record->v2;
-                        scratch->quad[5] = ((s16)(vertices[vertex_index].z)) - scratch->query_z;
+                        scratch->quad[5] = vertices[vertex_index].z - scratch->query_z;
                         vertex_index = record->v0;
-                        scratch->quad[6] = ((s16)(vertices[vertex_index].x)) - scratch->query_x;
+                        scratch->quad[6] = vertices[vertex_index].x - scratch->query_x;
                         vertex_index = record->v0;
-                        scratch->quad[7] = ((s16)(vertices[vertex_index].z)) - scratch->query_z;
+                        scratch->quad[7] = vertices[vertex_index].z - scratch->query_z;
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
                             s16 vertex_x;
                             s16 vertex_z;
                             s32 normal_x;
-                            height = ((normal_x = scratch->planes[record->plane].x) * ((vertex_x = vertices[record->v0].x) - (s16)scratch->query_x)
+                            height = ((normal_x = scratch->planes[record->plane].x) * ((vertex_x = vertices[record->v0].x) - scratch->query_x)
                                       + scratch->planes[record->plane].z * ((vertex_z = vertices[record->v0].z)
                                           - scratch->query_z)
                                       + scratch->planes[record->plane].y * vertices[record->v0].y) / scratch->planes[record->plane].y;
@@ -795,13 +795,13 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
     }
 
     if (scratch->height_range.best != 0x7FFF) {
-        return (s16)(scratch->height_range.base + scratch->height_range.best);
+        return scratch->height_range.base + scratch->height_range.best;
     }
     return 0x7FFF;
 }
 
 /* Returns the highest valid cell height within the scan limit, or zero if none. */
-s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
+s16 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
 {
     MapSurfaceHeightScratch *scratch = (MapSurfaceHeightScratch *)0x1F800000;
     s16 scan_x = world_x;
@@ -894,19 +894,19 @@ s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
                         s32 cell_height;
 
                         scratch->quad[0] =
-                            vertices[cell->v0].x - (u16)scratch->query_x;
+                            vertices[cell->v0].x - scratch->query_x;
                         scratch->quad[1] =
                             vertices[cell->v0].z - scratch->query_z;
                         scratch->quad[2] =
-                            vertices[cell->v2].x - (u16)scratch->query_x;
+                            vertices[cell->v2].x - scratch->query_x;
                         scratch->quad[3] =
                             vertices[cell->v2].z - scratch->query_z;
                         scratch->quad[4] =
-                            vertices[cell->v6].x - (u16)scratch->query_x;
+                            vertices[cell->v6].x - scratch->query_x;
                         scratch->quad[5] =
                             vertices[cell->v6].z - scratch->query_z;
                         scratch->quad[6] =
-                            vertices[cell->v4].x - (u16)scratch->query_x;
+                            vertices[cell->v4].x - scratch->query_x;
                         scratch->quad[7] =
                             vertices[cell->v4].z - scratch->query_z;
 
@@ -948,5 +948,5 @@ s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
     if (scratch->height_range.best == 0) {
         return 0;
     }
-    return (s16)((u16)scratch->height_range.base + (u16)scratch->height_range.best);
+    return scratch->height_range.base + scratch->height_range.best;
 }

@@ -11,7 +11,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgpu.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
@@ -24,10 +23,11 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/monster/viper.h"
 #include "dungeon/monster/viper/attack_trail.h"
+#include "shared/actor_property_flags.h"
 
 /* Updates a staged movement animation, emits effects, and restores the actor at its starting position. */
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
- * rolls a split. */
+ * may lower the attack of the target by one. */
 void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     ViperTrailWaveTable effect_vectors_a;
     ViperTrailWaveTable effect_vectors_b;
@@ -59,7 +59,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        facing = (actor->facing >> 9) & 7;
+        facing = FACING_DIRECTION(actor->facing);
         reverse_facing = facing + 4;
         wrapped_facing = reverse_facing;
         if (reverse_facing < 0) {
@@ -79,7 +79,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         sprite->frameTable = viper_staged_leap_frames;
         select_sprite_entry(sprite, viper_staged_leap_frames[VIEW_DIRECTION(actor->facing)], 0);
         body->height_offset.value = 0;
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = -0xC0000;
         body->action_phase++;
         return;
@@ -90,8 +90,8 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = ((s32) (0 - motion->velocity_x.v) >> 1);
-        motion->velocity_y.v = ((s32) (0 - motion->velocity_y.v) >> 1);
+        motion->velocity_x.v = (0 - motion->velocity_x.v) >> 1;
+        motion->velocity_y.v = (0 - motion->velocity_y.v) >> 1;
         sprite->frameTable = viper_frame_set_4;
         select_sprite_entry(sprite, viper_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
         body->action_timer = 7;
@@ -103,9 +103,9 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                 body->tail.scratch.viper.sum.vx = body->tail.scratch.viper.sum.vy =
                     body->tail.scratch.viper.sum.vz = 0;
             }
-            body->tail.scratch.viper.sum.vx = body->tail.scratch.viper.sum.vx + ((u16)motion->x.w.i);
-            body->tail.scratch.viper.sum.vy = body->tail.scratch.viper.sum.vy + ((u16)motion->y.w.i);
-            body->tail.scratch.viper.sum.vz = body->tail.scratch.viper.sum.vz + ((u16)motion->z.w.i);
+            body->tail.scratch.viper.sum.vx += motion->x.w.i;
+            body->tail.scratch.viper.sum.vy += motion->y.w.i;
+            body->tail.scratch.viper.sum.vz += motion->z.w.i;
         } else {
             effect = allocate_list_node(1, &scene_object_list_anchor.next);
             if (effect != NULL) {
@@ -127,13 +127,13 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
 
                 texture_span = 0x200020;
                 light_gray = 0xC0C0C0;
-                effect_coord = body->tail.scratch.viper.sum.vx + ((u16)motion->x.w.i);
+                effect_coord = body->tail.scratch.viper.sum.vx + motion->x.w.i;
                 body->tail.scratch.viper.sum.vx = effect_coord;
                 effect_data->x0 = effect_coord;
-                effect_coord = body->tail.scratch.viper.sum.vy + ((u16)motion->y.w.i);
+                effect_coord = body->tail.scratch.viper.sum.vy + motion->y.w.i;
                 body->tail.scratch.viper.sum.vy = effect_coord;
                 effect_data->y0 = effect_coord;
-                effect_coord = body->tail.scratch.viper.sum.vz + ((u16)motion->z.w.i);
+                effect_coord = body->tail.scratch.viper.sum.vz + motion->z.w.i;
                 body->tail.scratch.viper.sum.vz = effect_coord;
                 effect_data->z0 = effect_coord;
                 effect_data->facing = actor->facing;
@@ -145,7 +145,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                 effect_data->color = light_gray;
                 fade_steps = 6 - sprite->frame_index;
                 base_gray = 0x141414;
-                effect_data->color_step = (s32) ((fade_steps * 0x30303) + base_gray);
+                effect_data->color_step = (fade_steps * 0x30303) + base_gray;
                 effect_data->vertical = effect_vectors_a.item[sprite->frame_index - 3];
                 effect_data->horizontal = effect_vectors_b.item[sprite->frame_index - 3];
                 effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
@@ -153,7 +153,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
             }
         }
         body->action_timer--;
-        if ((s16)body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             play_sound_if_enabled(0x808);
         }
@@ -162,7 +162,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         }
         sprite->frameTable = viper_frame_set_3;
         select_sprite_entry(sprite, viper_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
         return;
     case 4:
@@ -177,14 +177,14 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         body->action_phase++;
         return;
     case 5:
-        axis_distance = (s16) ((u16)motion->x.w.i);
+        axis_distance = motion->x.w.i;
         start_coord = body->tail.scratch.viper.origin_x;
         axis_distance -= start_coord;
         if (axis_distance < 0) {
             axis_distance = 0 - axis_distance;
         }
         if (axis_distance < 0x41) {
-            axis_distance = (s16) ((u16)motion->y.w.i);
+            axis_distance = motion->y.w.i;
             start_coord = body->tail.scratch.viper.origin_y;
             axis_distance -= start_coord;
             if (axis_distance < 0) {
@@ -196,15 +196,15 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         } else {
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
-        if ((s16) ((u16)motion->x.w.i) != body->tail.scratch.viper.origin_x) {
+        if (motion->x.w.i != body->tail.scratch.viper.origin_x) {
             return;
         }
-        if ((s16) ((u16)motion->y.w.i) != body->tail.scratch.viper.origin_y) {
+        if (motion->y.w.i != body->tail.scratch.viper.origin_y) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = viper_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
@@ -217,10 +217,10 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         if (actor_handle == 0) {
             return;
         }
-        if (actor->flags14 & 0x20000) {
+        if (actor->flags14 & ACTOR_ATTACK_DODGED) {
             return;
         }
-        roll_actor_stack_split(actor_handle, 0x10);
+        roll_actor_attack_loss(actor_handle, 0x10);
         return;
     }
 }

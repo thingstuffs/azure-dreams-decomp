@@ -41,6 +41,22 @@
       "size": 68
     },
     {
+      "row": "town/func_80476530",
+      "tu": "src/town/scene/get_data_pointer_16400.c",
+      "home": "town/func_80476530",
+      "foff": "0x3F6530",
+      "vma": "0x80017530",
+      "size": 12
+    },
+    {
+      "row": "town/func_804765A4",
+      "tu": "src/town/scene/get_data_pointer_c_b.c",
+      "home": "town/func_804765A4",
+      "foff": "0x3F65A4",
+      "vma": "0x800175A4",
+      "size": 12
+    },
+    {
       "row": "town/func_80476620",
       "tu": "src/town/scene/copy_indexed_entry_value.c",
       "home": "town/func_80476620",

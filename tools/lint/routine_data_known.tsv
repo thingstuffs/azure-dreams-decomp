@@ -1,0 +1,52 @@
+# Declarations of a routine as data that no link input can replace yet: file, symbol, routine, reason. Lines are only taken out.
+src/dungeon/actor/position/decelerate_actor_to_tile.c	D_800D20D8	advance_actor_status_turn	dungeon/engine holds 3 instances of dungeon/func_800CD184 (the rule needs exactly one)
+src/dungeon/effect/particle/clamp_narrow.c	D_80166D14	process_linked_states_mode_zero	the unit is in no link list and the routine runs at 0x80166D14 here, its name stands for 0x800C6AEC
+src/dungeon/effect/particle/create_jittered_child_effect.c	D_80164DA4	advance_damped_effect_and_expire	the unit is in no link list and the routine runs at 0x80164DA4 here, its name stands for 0x800D5CA0
+src/dungeon/effect/particle/create_offset_half_scale_spark.c	D_80165580	retire_finished_sprite_effect	the unit is in no link list and the routine runs at 0x80165580 here, its name stands for 0x81087200
+src/dungeon/effect/particle/create_random_velocity_child_effect.c	D_80164DA4	advance_damped_effect_and_expire	the unit is in no link list and the routine runs at 0x80164DA4 here, its name stands for 0x800D5CA0
+src/dungeon/effect/particle/create_ribbon_head_sprite.c	D_80167A2C	retire_finished_sprite_effect	the unit is in no link list and the routine runs at 0x80167A2C here, its name stands for 0x81087200
+src/dungeon/effect/particle/interpolate_value.c	D_80166914	process_linked_states_mode_zero	the unit is in no link list and the routine runs at 0x80166914 here, its name stands for 0x800C6AEC
+src/dungeon/effect/particle/update_interpolated_ribbon.c	D_80166914	process_linked_states_mode_zero	the unit is in no link list and the routine runs at 0x80166914 here, its name stands for 0x800C6AEC
+src/dungeon/effect/shade/spawn_randomized_directional_effect.c	D_800D5AC0	queue_projected_mesh_points_and_texture_packets	the unit is in no link list and the routine runs at 0x800D5AC0 here, its name stands for 0x800D68F4
+src/dungeon/effect/sprite/update_linked_object_chain.c	D_800C9034	draw_linked_mesh_chain	the unit is in no link list and the routine runs at 0x800C9034 here, its name stands for 0x800C55A0
+src/dungeon/monster/barong/update_timed_hop_and_landing.c	D_8016B6F4	update_barong_turn_action	dungeon/bank_e87000 has no entry at 0x8016B6F4
+src/dungeon/monster/beldo_large/emit_multi_form_ring_geometry.c	D_8016E450	draw_linked_depth_sliced_quads	the unit is in no link list and the routine runs at 0x8016E450 here, its name stands for 0x800D67B0
+src/dungeon/monster/beldo_large/emit_multi_form_ring_geometry.c	D_8016E4A4	expire_ribbon_segment	the unit is in no link list and the routine runs at 0x8016E4A4 here, its name stands for 0x80167C30
+src/dungeon/monster/hikewne/update_entity_behavior_movement_and_height.c	D_8016B4D4	update_hikewne_actor_behavior	dungeon/s2_img_99b060_8016a860 has no entry at 0x8016B4D4
+src/dungeon/monster/killer/spawn_killer.c	D_80170A7C	update_dragon_motion_and_facing	dungeon/s2_sweep_0FFB000 has no entry at 0x80170A7C
+src/engine/graphics/refresh_vram_blocks_on_flag.c	D_800212DC	mark_node_for_removal	the unit is in no link list and the routine runs at 0x800212DC here, its name stands for 0x80089A14
+src/frontend/card/menu/card_boot_init_chooser_callback.c	D_80407F40	decrement_card_menu_countdown	the unit is in no link list and the routine runs at 0x80407F40 here, its name stands for 0x80020F40
+src/frontend/card/menu/card_boot_poll_status_and_select_context.c	D_80407D90	card_sme_commit_pending_value	the unit is in no link list and the routine runs at 0x80407D90 here, its name stands for 0x80020D90
+src/frontend/card/menu/card_boot_poll_status_and_select_context.c	D_80407DB8	card_boot_poll_status_and_dismiss_dialog	the unit is in no link list and the routine runs at 0x80407DB8 here, its name stands for 0x80024FAC
+src/frontend/card/menu/card_dev_open_damaged_card_dialog.c	D_80407DB8	card_boot_poll_status_and_dismiss_dialog	main/ll34_269000_80400000 holds 3 instances of main/func_80011FAC (the rule needs exactly one)
+src/frontend/card/menu/card_dev_open_format_confirmation_dialog.c	D_80407DB8	card_boot_poll_status_and_dismiss_dialog	main/ll34_269000_80400000 holds 3 instances of main/func_80011FAC (the rule needs exactly one)
+src/frontend/card/menu/card_dev_open_no_memory_card_dialog.c	D_80407D90	card_sme_commit_pending_value	main/ll34_269000_80400000 has no entry at 0x80407D90
+src/frontend/card/message/init_card_message_object.c	D_80402F04	init_menu_object	the unit is in no link list and the routine runs at 0x80402F04 here, its name stands for 0x8001BF04
+src/frontend/libcard/card_boot_enter_insufficient_space_advice.c	D_800261F0	card_boot_poll_status_and_dismiss_dialog	main/image_25c800 holds 3 instances of main/func_80011FAC (the rule needs exactly one)
+src/frontend/libcard/card_boot_enter_overwrite_confirmation.c	D_800261F0	card_boot_poll_status_and_dismiss_dialog	main/ll34_25ca6c_8001fa6c has no entry at 0x800261F0
+src/frontend/libcard/card_boot_format_card_with_retry.c	D_800274D8	card_boot_poll_status_and_dismiss_dialog	the unit is in no link list and the routine runs at 0x800274D8 here, its name stands for 0x80024FAC
+src/frontend/libcard/card_boot_save_selected_slot.c	D_800261C0	card_boot_restore_saved_selection_callback	the unit is in no link list and the routine runs at 0x800261C0 here, its name stands for 0x80024F7C
+src/frontend/libcard/route_save_slot_validation.c	D_800263C0	card_boot_enter_copying_progress	the unit is in no link list and the routine runs at 0x800263C0 here, its name stands for 0x80025494
+src/town/minigame/initialize_minigame_display.c	D_800223E0	jyotyu_set_reserve_all	the unit is in no link list and the routine runs at 0x800223E0 here, its name stands for 0x8008B2BC
+src/town/minigame/update_collection_cutscene_step.c	D_80022C2C	fall_to_ground_height	the unit is in no link list and the routine runs at 0x80022C2C here, its name stands for 0x8080E534
+src/town/person/finish_selfy_magic_fade.c	D_800CC524	animate_scale_and_restore	the unit is in no link list and the routine runs at 0x800CC524 here, its name stands for 0x800C4E30
+src/town/person/initialize_reaction_movement.c	D_800C9AD4	advance_player_state	the unit is in no link list and the routine runs at 0x800C9AD4 here, its name stands for 0x80099B00
+src/town/person/install_actor_countdown_handler.c	D_800C53F8	animate_scale_and_restore	the unit is in no link list and the routine runs at 0x800C53F8 here, its name stands for 0x800C4E30
+src/town/person/object/init_reaction_object_with_z_velocity.c	D_800CE780	rise_until_apex_then_advance_position	the unit is in no link list and the routine runs at 0x800CE780 here, its name stands for 0x800C8788
+src/town/person/object/initialize_reaction_object.c	D_800C9864	advance_mother_event_bounded_motion	town/engine holds 2 instances of town/func_800C9F14 (the rule needs exactly one)
+src/town/person/object/initialize_reaction_object_type.c	D_800C97F4	wait_then_choose_direction	the unit is in no link list and the routine runs at 0x800C97F4 here, its name stands for 0x800C34EC
+src/town/person/spawn_effect_after_timeout.c	D_800C84B8	advance_object_countdown_and_invoke_handlers	the unit is in no link list and the routine runs at 0x800C84B8 here, its name stands for 0x800CB2DC
+src/town/person/state/initialize_actor_reaction_and_fixed_state.c	D_800CDA6C	advance_player_state	town/heur_507a0 has no entry at 0x800CDA6C
+src/town/player/initialize_timed_scene_action.c	D_80091AF0	update_ground_countdown_action	the unit is in no link list and the routine runs at 0x80091AF0 here, its name stands for 0x80091A08
+src/town/player/state/set_handler_counter_and_clear_flag.c	D_80098104	tick_countdown_and_initialize_object	the unit is in no link list and the routine runs at 0x80098104 here, its name stands for 0x80097EC0
+src/town/scene/animation/run_menu_entry_animation.c	D_8052BC34	raise_object_flag_when_countdown_expires	the unit installs the routine from two addresses
+src/town/scene/animation/run_menu_entry_animation.c	D_8052BC80	raise_object_flag_when_countdown_expires	the unit installs the routine from two addresses
+src/town/scene/entry_with.c	D_800160F8	item_menu_return_zero	the unit is in no link list and the routine runs at 0x800160F8 here, its name stands for 0x800AE510
+src/town/scene/event/get_event_data_pointer.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800
+src/town/scene/event/get_shared_event_data_buffer.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800
+src/town/scene/event/init_mother_event_countdown.c	D_800CA0D4	restore_heading_when_timer_ends	town/engine holds 4 instances of town/func_800CA710 (the rule needs exactly one)
+src/town/scene/event/set_event_flags_and_get_buffer.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800
+src/town/scene/select_action_data_and_process.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800
+src/town/scene/select_record_by_mode.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800
+src/town/scene/select_state_dependent_entry.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800
+src/town/scene/select_town_response_data.c	scene_event_buffer	invoke_enabled_entry_callback	event data that the readers return or index; the routine stands at this address in town/image_2ab800

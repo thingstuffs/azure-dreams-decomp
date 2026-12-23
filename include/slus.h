@@ -34,7 +34,7 @@ struct MenuSelectionWidgets;
 
 /* code.c */
 void initialize_memory_card_services(s32 enable_pad);
-void copy_words_forward(int *dst, int *src, int count);
+void copy_words_forward(void *dst, const void *src, int count);
 void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
@@ -82,7 +82,7 @@ void create_single_callback_payload(unsigned long unused_value);
 struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
-void *create_item_view_without_event(int object, int value);
+void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text);
 void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **cursor);
 struct DisplayCommand;
 struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
@@ -107,19 +107,20 @@ void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries);
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused);
 void initialize_menu_record_value(struct AnimatedSelectionMenuBody *menu);
-int read_selected_menu_entry_word(struct ObjectNodeHeader *object);
+struct ActorRecord *read_selected_menu_entry_word(struct ObjectNodeHeader *object);
 s32 resolve_selected_menu_entry(struct ObjectNodeHeader *object);
 void handle_selection_menu_object_input(struct MenuSelectionBody *menu);
 void invoke_leading_object_callback(struct VtableObj *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void *link_selection_menu_entries(struct MenuSelectionWidgets *entries);
-void submit_enabled_saved_display_value(void);
+struct ObjectNodeHeader *submit_enabled_saved_display_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument);
 void run_town_movie_callbacks(void);
 void run_town_transition_callbacks(void);
 void load_direct_resource_descriptor(void);
-void submit_cd_command_six_and_drain(void *descriptor);
+struct CdReadCommand;
+void submit_cd_command_six_and_drain(struct CdReadCommand *descriptor);
 short SD_Call(int flags);
-void sound_set_cd_playback_volume_scale(short value);
-void sound_set_voice_gain_scale(short value);
+void sound_set_cd_playback_volume_scale(s16 value);
+void sound_set_voice_gain_scale(s16 value);
 int func_800542A4(void);
 int select_audio_mode_attenuation(int mode);
 void func_800555FC(void);
@@ -144,7 +145,7 @@ void service_audio_timer_callback(void);
 void set_audio_timer_state(int value);
 void run_enabled_sound_sequence_update(void);
 void audio_disable_mono_mix(void);
-void noop_audio_init_hook(void *unused_data, s32 unused_arg1, s32 unused_arg2);
+void noop_audio_init_hook(u8 *unused_data, s32 unused_arg1, s32 unused_arg2);
 void shut_down_spu_audio(void);
 void set_sound_flag_update_suppression(short value);
 void flush_pending_sound_voice_flags(void);
@@ -289,6 +290,7 @@ void begin_selection_menu_teardown_and_fade(struct ObjectNodeHeader *object);
 void destroy_selection_menu_and_release_owner(struct ObjectNodeHeader *object);
 
 /* w_80053EF0.c */
+/* mode 1: the sequence, 4: the stream. Returns 0 when idle and -1 for another mode; likely 1 while it plays, 2 when paused or ready, 3 while a start is pending. */
 s32 read_sound_mode_blocking_status(s32 mode);
 
 /* w_8005ACDC.c */

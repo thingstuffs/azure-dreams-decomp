@@ -20,12 +20,12 @@ s32 build_visible_item_line_packets(PairedIndicators *indicators)
     u32 *state_slot;
     s32 screen_coords[2];
     s32 *screen_y;
-    s32 start_depth;
+    s16 start_depth;
     s32 depth_sum;
     s32 depth_index;
     s32 table_offset;
     u32 next;
-    render_context = &D_8012F130.draw_buffer;
+    render_context = &devkit_game_work.draw_buffer;
     screen_y = &screen_coords[1];
 
     do {
@@ -49,7 +49,7 @@ s32 build_visible_item_line_packets(PairedIndicators *indicators)
             start_depth = func_8006BC50(pool_or_position, &line_packet->first_xy, &screen_coords[0], screen_y);
             pool_or_position = &indicators->second_x;
             pool_or_endpoint = &line_packet->second_xy;
-            depth_index = ((s16)start_depth + func_8006BC50(pool_or_position, pool_or_endpoint, &screen_coords[0],
+            depth_index = (start_depth + func_8006BC50(pool_or_position, pool_or_endpoint, &screen_coords[0],
                 screen_y)) >> 1;
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;

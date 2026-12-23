@@ -12,12 +12,11 @@ void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unu
 void initialize_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 void initialize_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
-void initialize_emote_sprite_and_scene(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 struct ObjectPosition;
 struct TownObjectRecord;
 
 /* Linked copy of initialize_emote_sprite_and_scene. */
-void D_800A74D8(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void initialize_emote_sprite_and_scene(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

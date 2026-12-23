@@ -37,8 +37,8 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
     scratch->order_tags = &state->orderTag[528];
     segment_data = sprite->source;
     scratch->parts = segment_data;
-    offset_x = ((u16)gw->view.view_offset.parts.view_offset_x);
-    offset_y = ((u16)gw->view.view_offset.parts.view_offset_y);
+    offset_x = (u16)gw->view.view_offset.parts.view_offset_x;
+    offset_y = (u16)gw->view.view_offset.parts.view_offset_y;
     segment_byte = segment_data->code;
     flags = sprite->flags;
     sprite->color.c.code = segment_byte;
@@ -51,7 +51,7 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
     }
 
     angle = (u8)shape->offset;
-    rotation = ((u16)gw->view.camera_rotation.parts.viewAngle);
+    rotation = (u16)gw->view.camera_rotation.parts.viewAngle;
     angle += 0xc00;
     angle -= (rotation + 0x80) & 0xf00;
     angle_step = angle;
@@ -159,7 +159,7 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
     s32 quad_index;
     s32 strip_index;
     u16 screen_y;
-    u16 texture_index;
+    s16 texture_index;
     u16 shade_offset;
 
     (void)unused_sprite;
@@ -182,24 +182,24 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                 &scratch->depth_step, &scratch->projection_C0,
                 &scratch->projection_94) > 0) {
             corner0_visible = 0;
-            if ((u16)(scratch->screen[0].vx + 0x20) < 0x181) {
+            if (scratch->screen[0].vx >= -0x20 && scratch->screen[0].vx <= 0x160) {
                 screen_y = scratch->screen[0].vy + 0x20;
                 corner0_visible = screen_y < 0x121;
             }
             corner1_visible = 0;
-            if ((u16)(scratch->screen[1].vx + 0x20) < 0x181) {
+            if (scratch->screen[1].vx >= -0x20 && scratch->screen[1].vx <= 0x160) {
                 screen_y = scratch->screen[1].vy + 0x20;
                 corner1_visible = screen_y < 0x121;
             }
             corner2_visible = 0;
             first_two_visible = corner0_visible | corner1_visible;
-            if ((u16)(scratch->screen[2].vx + 0x20) < 0x181) {
+            if (scratch->screen[2].vx >= -0x20 && scratch->screen[2].vx <= 0x160) {
                 screen_y = scratch->screen[2].vy + 0x20;
                 corner2_visible = screen_y < 0x121;
             }
             corner3_visible = 0;
             first_three_visible = first_two_visible | corner2_visible;
-            if ((u16)(scratch->screen[3].vx + 0x20) < 0x181) {
+            if (scratch->screen[3].vx >= -0x20 && scratch->screen[3].vx <= 0x160) {
                 screen_y = scratch->screen[3].vy + 0x20;
                 corner3_visible = screen_y < 0x121;
             }
@@ -261,7 +261,7 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                 packet_buffer[0].r3 = clamp_vertex;
                 packet_buffer[1].r3 = clamp_vertex;
                 packet_buffer[1].r2 = clamp_vertex;
-                texture_entry = scratch->parts + (((strip_index & 1) << 1) + ((s16)texture_index << 2));
+                texture_entry = scratch->parts + (((strip_index & 1) << 1) + (texture_index << 2));
                 for (quad_index = 0; quad_index < 2; quad_index++) {
                     POLY_GT4 *quad = packet_buffer;
                     SetPolyGT4(packet_buffer);
@@ -305,7 +305,7 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                     quad->v3--;
                     shade_uv = (u32)(texture_entry - scratch->parts) / 12;
                     texture_entry += 1;
-                    AddPrim(scratch->order_tags + (u32)shade_uv,
+                    AddPrim(scratch->order_tags + shade_uv,
                         packet_buffer, texture_height);
                     packet_buffer++;
                 }

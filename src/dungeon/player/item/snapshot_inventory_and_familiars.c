@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_ids.h"
 #include "shared/game_state.h"
@@ -12,11 +13,7 @@
 /* Snapshot records and state fields, converting stored pointers to table indices. */
 void snapshot_inventory_and_familiars(void *input_state) {
     s32 record_index;
-    u8 entry_flags;
-    u8 *entry_flags_ptr;
-    void **record_table;
-    D_800E3E48_Entry *record_buffer;
-    D_800E3E48_Entry *copy_src;
+    DungeonItemEntry *entry;
     GameState *globals;
     GameState *state_base;
     u32 field_value;
@@ -28,28 +25,19 @@ void snapshot_inventory_and_familiars(void *input_state) {
     state = input_state;
     build_entity_slot_snapshot(&GAME_STATE->carry.player, input_state);
 
-    slot_index = 0x13;
-    record_table = familiar_record_slots;
-    record_buffer = familiar_record_storage;
-    entry_flags_ptr = &GAME_STATE->items[0].flags;
-    do {
-        if (entry_flags_ptr[-2] == 0x13) {
-            entry_flags = entry_flags_ptr[0];
-            if ((entry_flags & 0x20) != 0) {
-                record_index = entry_flags & 0x1F;
-                src_cursor = record_table[record_index];
-                if ((s16)get_entity_effect_value(src_cursor, STATUS_FROG) != 0) {
-                    src_cursor->species = src_cursor->tail.scratch.common.unk_A8;
-                }
-                copy_src = (D_800E3E48_Entry *)src_cursor;
-                record_buffer[record_index] = *copy_src;
-                /* BYTES: Indexing the buffer swaps the operands of the address sum and changes the compiled unit. */
-                record_table[record_index] = (void *)(record_index * sizeof(D_800E3E48_Entry) + (unsigned long)record_buffer);
+    entry = GAME_STATE->items;
+    for (slot_index = 0x13; slot_index >= 0; slot_index--) {
+        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & 0x20)) {
+            record_index = entry->flags & 0x1F;
+            src_cursor = familiar_record_slots[record_index];
+            if ((s16)get_entity_effect_value(src_cursor, STATUS_FROG) != 0) {
+                src_cursor->species = src_cursor->tail.scratch.common.unk_A8;
             }
+            familiar_record_storage[record_index] = *(FamiliarRecord *)src_cursor;
+            familiar_record_slots[record_index] = &familiar_record_storage[record_index];
         }
-        slot_index -= 1;
-        entry_flags_ptr += 4;
-    } while (slot_index >= 0);
+        entry++;
+    }
 
     globals = GAME_STATE;
     slot_index = 0x13;
@@ -57,7 +45,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
         globals->carry.items[slot_index] = globals->items[slot_index];
         /* get_bounded_stride_index takes the addresses as integers. */
         globals->carry.item_list[slot_index] = get_bounded_stride_index((unsigned long)globals->item_list[slot_index], (unsigned long)GAME_STATE->items, 4, 0x14);
-        ((D_800E3E48_Entry *)globals->carry.familiar_records)[slot_index] = familiar_record_storage[slot_index];
+        globals->carry.familiar_records[slot_index] = familiar_record_storage[slot_index];
         globals->carry.familiar_slots[slot_index] = get_bounded_stride_index((unsigned long)familiar_record_slots[slot_index],
                                         (unsigned long)familiar_record_storage, 0x8C, 0x14);
         slot_index -= 1;

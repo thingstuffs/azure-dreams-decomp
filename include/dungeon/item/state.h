@@ -8,7 +8,7 @@
 /* Timer and room/item payload for the Holy Beam expiry node. */
 typedef struct RegionFlagExpiryBody {
     u8 pad_00[0x8];
-    u16 ticks_remaining;
+    s16 ticks_remaining;
     s16 item_id;
     s16 room_index;
 } RegionFlagExpiryBody;
@@ -21,7 +21,7 @@ s32 apply_item_and_update_matching_actor_state(struct ActorRecord *entity, Dunge
 void *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 payloadValueA, s16 payloadValueC);
 
 /* set_monster_reachability_flag.c */
-s32 set_monster_reachability_flag(void);
+s16 set_monster_reachability_flag(void);
 
 /* tick_region_flag_expiry.c */
 void tick_region_flag_expiry(RegionFlagExpiryBody *body);

@@ -19,7 +19,7 @@ void redraw_map_cell_markers(void) {
     do {
         for (x = 1; x < 0x3F; x++) {
             if (mapPtr[x + (y << grid->shiftX)].face_index == 3) {
-                create_map_marker((s16)x, (s16)y, 0x808080, 0x10, count);
+                create_map_marker(x, y, 0x808080, 0x10, count);
                 count += 1;
             }
         }

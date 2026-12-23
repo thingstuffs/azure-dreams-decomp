@@ -5,7 +5,6 @@
 #include "common.h"
 #include "shared/scratchpad.h"
 #include "shared/game_work.h"
-#include "sdk/libgte.h"
 #include "dungeon/level.h"
 
 /* Map face record used by the terrain-height query, separate from a GPU command packet.
@@ -30,7 +29,7 @@ typedef union {
     u32 word; /* packed X/Y halfwords copied from the vertex */
     struct {
         u16 x; /* corner X relative to the query point, in world units */
-        u16 y; /* corner Y relative to the query point, in world units */
+        s16 y; /* corner Y relative to the query point, in world units */
     } half;
 } WorkPair;
 

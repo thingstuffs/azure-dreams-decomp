@@ -17,25 +17,25 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
     event_data = first_data;
     switch (status & 0xF0) {
     case 0x80:
-        audio_sequence_note_off(channel, event_data & 0xFF, second_data & 0xFF);
+        audio_sequence_note_off(channel, event_data, second_data & 0xFF);
         return;
 
     case 0x90: {
         u8 velocity = second_data;
         if (velocity != 0) {
-            start_channel_note(channel, event_data & 0xFF, velocity);
+            start_channel_note(channel, event_data, velocity);
         } else {
-            audio_sequence_note_off(channel, event_data & 0xFF, 0);
+            audio_sequence_note_off(channel, event_data, 0);
         }
         return;
     }
 
     case 0xA0:
-        noop_midi_aftertouch(channel, event_data & 0xFF, second_data & 0xFF);
+        noop_midi_aftertouch(channel, event_data, second_data & 0xFF);
         return;
 
     case 0xB0:
-        if ((event_data & 0xFF) == 0x63) {
+        if (event_data == 0x63) {
             if ((second_data & 0xFF) == 0x14) {
                 if (audio_sequence_multitrack_mode != 0) {
                     for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
@@ -72,7 +72,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                 }
             }
         }
-        if ((event_data & 0xFF) == 6) {
+        if (event_data == 6) {
             if (audio_channel_controls[channel & 0xFF].tone_parameter == 0x14) {
                 if (audio_sequence_multitrack_mode != 0) {
                     if (audio_sequence_track_count[0] != 0) {
@@ -84,7 +84,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                             audio_sequence_tracks[track_index].loop_count = repeat_count;
                             track_index++;
                         }
-                        while (track_index < ((u32) track_count));
+                        while (track_index < (u32) track_count);
                     }
                 }
                 else {
@@ -93,19 +93,19 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                 }
             }
         }
-        audio_apply_channel_control(channel, event_data & 0xFF, second_data & 0xFF);
+        audio_apply_channel_control(channel, event_data, second_data & 0xFF);
         return;
 
     case 0xE0:
-        set_channel_control_and_notify(channel, event_data & 0xFF, second_data & 0xFF);
+        set_channel_control_and_notify(channel, event_data, second_data & 0xFF);
         return;
 
     case 0xC0:
-        set_audio_channel_program(channel, event_data & 0xFF);
+        set_audio_channel_program(channel, event_data);
         return;
 
     case 0xD0:
-        noop_midi_channel_pressure(channel, event_data & 0xFF);
+        noop_midi_channel_pressure(channel, event_data);
         return;
     }
 }

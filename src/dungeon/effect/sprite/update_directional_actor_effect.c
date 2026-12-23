@@ -24,12 +24,14 @@
 #include "shared/vector.h"
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 #include "dungeon/effect/sprite/directional_entries.h"
+#include "dungeon/effect/sprite/render_rotated_grid_surface.h"
 
 typedef s32 M2C_UNK;
 
 
-s32 D_80024D58(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
@@ -83,15 +85,15 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
 
                 position_data->x.v =
                     caster_node->position->x.v +
-                                      ((s32)offset.vx << 16);
+                                      (offset.vx << 16);
                 spawn_data->x.v = position_data->x.v;
                 position_data->y.v =
                     caster_node->position->y.v +
-                                      ((s32)offset.vy << 16);
+                                      (offset.vy << 16);
                 spawn_data->y.v = position_data->y.v;
                 position_data->z.v =
                     caster_node->position->z.v +
-                                      ((s32)offset.vz << 16);
+                                      (offset.vz << 16);
                 spawn_data->z.v = position_data->z.v;
             }
             state_data->spell.phase++;
@@ -105,9 +107,9 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
         s32 variant;
         if (state_data->ticks_left <= 0) {
             variant = read_sound_mode_blocking_status(4);
-            effect_id = 0x4300;
+            effect_id = AUDIO_RESUME_CD;
             if (variant != 2) {
-                effect_id = 0x300;
+                effect_id = AUDIO_PLAY_CD_CUE;
             }
             play_sound_if_enabled(effect_id);
             state_data->ticks_left = 13;
@@ -123,13 +125,13 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
             object = allocate_list_node(0x302, &scene_object_list_anchor.next);
             if (object != 0) {
                 object->update_callback = update_directional_grid_segments;
-                register_node(object, D_80024D58);
+                register_node(object, render_rotated_grid_surface);
                 actor_or_sprite = &reference_tile_object;
                 tile = actor_or_sprite;
-                offset.vx = (primary_actor_record->facing >> 9) & 7;
+                offset.vx = FACING_DIRECTION(primary_actor_record->facing);
                 grid_or_sprite = NODE_BODY(object);
-                grid_or_sprite->origin.vx = (tile->tile_x << 6) + 0x20;
-                grid_or_sprite->origin.vy = (tile->tile_y << 6) + 0x20;
+                grid_or_sprite->origin.vx = (tile->tile_x << 6) + TILE_SIZE / 2;
+                grid_or_sprite->origin.vy = (tile->tile_y << 6) + TILE_SIZE / 2;
                 grid_or_sprite->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
                     grid_or_sprite->entries[entry_index].angle = 0;
@@ -181,53 +183,37 @@ loop:
 
 
 /* Projects linked items into textured quads and adds them to the ordering table. */
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *body) {
     SVECTOR world_pos;
     ScreenPoint16 screen_points[2];
     s32 projection_scratch;
-    TargetFragmentEmitterBody *node = first_item;
-    GameWork *render_state = &g_game_work;
-    s32 *screen_base = (s32 *)screen_points;
     ObjectNodeHeader *next_node;
+    GpuContext *context;
+    POLY_FT4 *packet;
+    u32 depth_index;
+    s32 half_width;
+    u8 tex_u;
+    u8 tex_v;
+    s32 i;
+    TargetFragmentEmitterBody *item;
+    GameWork *work = &g_game_work;
 
     for (;;) {
-        TargetFragmentEmitterBody *item = node;
-        s32 *screen_point;
-        s32 point_index;
-        u32 depth_index;
-        s32 half_width;
-        u16 center_z;
-
+        item = body;
         world_pos.vx = item->x.w.i;
         world_pos.vy = item->y.w.i;
-        center_z = item->z.w.i;
-        world_pos.vz = center_z;
-        world_pos.vz = center_z - ((s16)item->angle >> 1);
-
-        point_index = 0;
-        screen_point = screen_base;
-        while (point_index < 2) {
-            depth_index = RotTransPers(&world_pos, screen_point, &projection_scratch, &projection_scratch) - 8;
-            screen_point++;
-            point_index++;
+        world_pos.vz = item->z.w.i;
+        world_pos.vz -= item->angle >> 1;
+        for (i = 0; i < 2; i++) {
+            depth_index = RotTransPers(&world_pos, (s32 *)&screen_points[i], &projection_scratch, &projection_scratch) - 8;
             world_pos.vz += item->angle;
         }
 
         half_width = (screen_points[0].vy - screen_points[1].vy) >> 1;
         if (depth_index < 0x1E0U) {
-            GpuContext *packet_pool;
-            POLY_FT4 *packet;
-            u8 tex_v;
-            u8 tex_u;
-            u8 tex_width;
-            u16 screen_coord;
-            u32 addr_mask = 0;
-            u32 depth_offset;
-            u32 color_or_tag_mask = 0;
-
-            packet_pool = render_state->draw_buffer;
-            packet = packet_pool->packetCursor;
-            packet_pool->packetCursor = (u8 *)packet + 0x34;
+            context = work->draw_buffer;
+            packet = context->packetCursor;
+            context->packetCursor = (u8 *)packet + 0x34;
             /* BYTES: writes the packed color and command together. */
             *(s32 *)&packet->r0 = 0xA0A0A0;
             SetPolyFT4(packet);
@@ -235,42 +221,24 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
 
             packet->tpage = item->tpage;
             packet->clut = item->clut;
-            screen_coord = screen_points[0].vx + half_width;
-            packet->x0 = packet->x1 = screen_coord;
-            screen_coord = screen_points[0].vx - half_width;
-            packet->x2 = packet->x3 = screen_coord;
-            screen_coord = screen_points[0].vy;
-            packet->y0 = packet->y2 = screen_coord;
-            screen_coord = screen_points[1].vy;
-            packet->y1 = packet->y3 = screen_coord;
-
-            tex_u = (u8)item->tex_u;
-            addr_mask = 0xFFFFFF;
+            packet->x0 = packet->x1 = screen_points[0].vx + half_width;
+            packet->x2 = packet->x3 = screen_points[0].vx - half_width;
+            packet->y0 = packet->y2 = screen_points[0].vy;
+            packet->y1 = packet->y3 = screen_points[1].vy;
+            tex_u = item->tex_u;
             packet->u0 = packet->u1 = tex_u;
-            tex_width = (u8)item->size_a;
-            tex_u += tex_width;
-            packet->u2 = packet->u3 = tex_u;
-            tex_v = (u8)item->tex_v;
-            /* Compute the byte offset before finishing the texture coordinates. */
-            depth_offset = depth_index * sizeof(u32);
+            packet->u2 = packet->u3 = tex_u + item->size_a;
+            tex_v = item->tex_v;
             packet->v0 = packet->v2 = tex_v;
-            tex_v += (u8)item->size_b;
-            color_or_tag_mask = 0xFF000000;
-            packet->v1 = packet->v3 = tex_v;
-
-            packet->tag =
-                (packet->tag & color_or_tag_mask) |
-                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_offset / sizeof(u32)] & addr_mask);
-            (&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] =
-                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & color_or_tag_mask) |
-                ((u32)packet & addr_mask);
+            packet->v1 = packet->v3 = tex_v + item->size_b;
+            addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index], packet);
         }
 
-        next_node = NODE_HEADER(node)->chain_next;
-        if (next_node == 0) {
+        next_node = NODE_HEADER(body)->chain_next;
+        if (next_node == NULL) {
             break;
         }
-        node = NODE_BODY(next_node);
+        body = NODE_BODY(next_node);
     }
 
     return 0;
@@ -351,7 +319,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     count = state_count;
 
     obj->tex_u = (obj->age & 3) << 5;
-    obj->tex_v = ((s16)obj->age >> 2) * 32 + 0x80;
+    obj->tex_v = (obj->age >> 2) * 32 + 0x80;
 
     if (count < 0) {
         return;
@@ -374,14 +342,14 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             effect->position->z.v = obj->z.v +
                 (((rand() & 0x3FF) - 0x1FF) << 11);
 
-            child->scale_x = child->scale_y = 0x1000;
-            child->tpage_abr = 0x60;
+            child->scale_x = child->scale_y = ONE;
+            child->tpage_abr = BLEND_ADD_QUARTER;
             child->frame_entry = resource;
             child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             child->source = resource->source;
             child->frame_index = 0;
             child->frame_ticks = 0;
-            child->color.word = 0x00808080;
+            child->color.word = COLOR_NEUTRAL;
             fragment->spell = obj->spell;
             fragment->state = 0;
         }
@@ -460,7 +428,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
             segment_index--;
         }
         if (effect->stage_ticks < 8) {
-            effect->color += (s32)0xFFF3F3F4;
+            effect->color += 0xFFF3F3F4;
         }
         if (effect->stage_ticks <= 0) {
             effect->stage++;

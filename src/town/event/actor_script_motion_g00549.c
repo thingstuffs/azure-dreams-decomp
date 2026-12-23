@@ -11,15 +11,15 @@
 #include "town/event/motion.h"
 #include "town/player/state.h"
 #include "town/player/position_handlers.h"
+#include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "town/player/interaction_updates.h"
 #include "town/player.h"
+#include "town/player/input.h"
 
 /* Dispatches town object actions for the active script and owner state. */
 s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *position, struct SpriteFrameState *sprite) {
     TownStateHandler *handlers;
     MovingCollider *control;
-    MovingCollider *control_page;
-    MovingCollider *owner_control;
     void (*active_script)();
 
     control = &town_actor_control.collider;
@@ -28,7 +28,7 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
         s32 index = control->selected_face;
         if (owner->pending_flags[selected_face_owner_flag_indices[index]] != 0) {
             if (control->pending_flags[index] == 1) {
-                if (scene_object_payload_alias.action_callback == D_800924EC) {
+                if (scene_object_payload_alias.action_callback == update_actor_input_actions) {
                     handlers = object->state_handlers;
                     handlers[MOVABLE_TOUCHED](object, owner, position, sprite);
                     return 1;
@@ -39,25 +39,18 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
                 return 1;
             }
             if (scene_object_payload_alias.action_callback == update_actor_movement_and_interaction) {
-                if (D_800CFCCC == 0) {
+                if (town_actor_control.collider.selected_face == 0) {
                     initialize_target_motion(object, owner, position, sprite);
                     return 1;
                 }
             }
         }
-        /* BYTES: Reusing the collider pointer changes the lookup after the branches join. */
-        control_page = (MovingCollider *)0x800D0000;
-    } else {
-        /* BYTES: Reusing the collider pointer changes the lookup after the branches join. */
-        control_page = (MovingCollider *)0x800D0000;
     }
-    /* BYTES: Reusing the collider pointer changes the lookup after the branches join. */
-    owner_control = (MovingCollider *)((u8 *)control_page - 0x34C);
-    if (((owner_control->pending_flags[0] != 0) && (owner_control->slots[0] == &owner->head)) ||
+    if (((town_actor_control.collider.pending_flags[0] != 0) && (town_actor_control.collider.slots[0] == &owner->head)) ||
         ((owner->pending_flags[1] != 0) &&
-         (owner->slots[1] == &owner_control->head))) {
+         (owner->slots[1] == &town_actor_control.collider.head))) {
         active_script = scene_object_payload_alias.action_callback;
-        if ((active_script == D_80091F64) ||
+        if ((active_script == update_movement_and_expire_state) ||
             (active_script == update_airborne_object_with_land_timer) ||
             (active_script == update_actor_and_dispatch_state)) {
             handlers = object->state_handlers;
@@ -90,7 +83,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
     dispatch_active_town_object_script(actor, subject, motion, sprite);
     actor_callback = actor->state_callback;
     if (actor_callback != actor_surface_callback_address && actor_callback != actor_output_update_address && actor_callback != update_actor_with_controlled_motion) {
-        values = actor->animation_tables.as_pv;
+        values = actor->animation_tables.bands;
         if (values != 0)
             sprite->source = values->sources[0];
     }
@@ -116,7 +109,7 @@ void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider
     }
     current_state = state_owner->state_callback;
     if (current_state != actor_surface_callback_address && current_state != actor_output_update_address && current_state != update_actor_with_controlled_motion) {
-        values = state_owner->animation_tables.as_pv;
+        values = state_owner->animation_tables.bands;
         if (values != 0) {
             sprite->source = values->sources[0];
         }

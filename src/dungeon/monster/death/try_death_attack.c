@@ -7,11 +7,11 @@
 #include "shared/actor_action_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect.h"
 #include "dungeon/monster/death.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 
@@ -22,14 +22,14 @@
  * Starts Death's attack against a compatible neighbor within 64 height units; returns 1, 0 if
  * unsuitable, or -1 if busy.
  */
-s32 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *neighbor;
-    u16 relative_height;
+    s16 relative_height;
 
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -43,17 +43,17 @@ s32 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return 0;
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) &&
-        (g_dungeon_status.flags & 8)) {
+        (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
 
     relative_height = -get_actor_height_difference(neighbor, actor);
-    if ((u16)(relative_height + 0x40) >= 0x81U) {
+    if (relative_height < -0x40 || relative_height > 0x40) {
         return 0;
     }
 
@@ -61,7 +61,7 @@ s32 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
 
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;

@@ -28,7 +28,7 @@ typedef struct ItemRecord {
 /* Categories with a nonzero record format store three words per entry.
  * The selector returns the encoded address at +4. The name reader uses +8. */
 typedef struct ShortItemRecord {
-    u16 unk_00;
+    u16 flags;
     s16 icon_index;
     const char *text_04;
     const char *text_08;
@@ -81,11 +81,10 @@ void get_item_name_text(struct DungeonItemEntry *item, char *const *fallbacks);
 int record_has_type_twenty(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
-void *create_item_view_for_entry(int target, void *record_addr, int entry_value);
+void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int entry_value);
 
 /* decode_item_code.c */
 void *decode_glyph_rectangle(void *dest, u8 item_code);
-void *func_8004E21C(void *dest, u8 item_code);
 
 /* delete_items_and_reset_state.c */
 void delete_items_and_reset_state(void);

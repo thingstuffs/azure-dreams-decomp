@@ -333,7 +333,7 @@
       "bindings": {
         "0x80170E54": "0x80158E54"
       },
-      "evidence": "DUNGEON +0xa043a0 calls the same resident step as finish_dragon_spinning_fall. The callback store installs the Dragon dispatcher at +a01654. Its body and relocated operands match the home with the bank address shift."
+      "evidence": "DUNGEON +0xa043a0 calls the same resident step as update_dragon_random_warp. The callback store installs the Dragon dispatcher at +a01654. Its body and relocated operands match the home with the bank address shift."
     },
     {
       "row": "dungeon/func_809E43CC",

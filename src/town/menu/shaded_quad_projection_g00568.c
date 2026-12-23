@@ -18,11 +18,12 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     u32 transform_flags;
     s32 depth_or_page;
     GpuContext *draw_ctx;
-    u8 *packet;
+    DR_MODE *draw_mode;
     ShadedQuadPacket *quad_packet;
 
     quad_ctx = g_game_work.draw_buffer;
-    packet = quad_ctx->packetCursor; quad_ctx->packetCursor += 0x24; quad_packet = (ShadedQuadPacket *)packet;
+    quad_packet = quad_ctx->packetCursor;
+    quad_ctx->packetCursor = quad_packet + 1;
     quad_packet->blue2 = shade;
     quad_packet->green2 = shade;
     quad_packet->red2 = shade;
@@ -35,8 +36,8 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     quad_packet->blue1 = 0;
     quad_packet->green1 = 0;
     quad_packet->red1 = 0;
-    SetPolyG4(packet);
-    SetSemiTrans(packet, 1);
+    SetPolyG4(quad_packet);
+    SetSemiTrans(quad_packet, 1);
 
     depth_or_page = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                           (s32 *)&screen_0, (s32 *)&screen_1, (s32 *)&screen_2, (s32 *)&screen_3,
@@ -58,14 +59,15 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
         depth_or_page = 0;
     }
 
-    AddPrim(&g_game_work.draw_buffer->orderTag[26], packet);
+    AddPrim(&g_game_work.draw_buffer->orderTag[26], quad_packet);
 
     draw_ctx = g_game_work.draw_buffer;
-    packet = draw_ctx->packetCursor; draw_ctx->packetCursor += 0xC;
+    draw_mode = draw_ctx->packetCursor;
+    draw_ctx->packetCursor = draw_mode + 1;
     depth_or_page = GetTPage(0, 1, 0x140, 0);
-    SetDrawMode(packet, 0, 0, (u16)depth_or_page, 0);
+    SetDrawMode(draw_mode, 0, 0, depth_or_page, 0);
 
-    AddPrim(&g_game_work.draw_buffer->orderTag[26], packet);
+    AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_mode);
 }
 
 /* Returns the signed low halfword of the trigonometric value times radius shifted right 16 bits. */
@@ -95,7 +97,7 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
     s32 angle;
     s32 segment_count;
 
-    copy_moving_position_to_menu_point(&center, center_source);
+    copy_moving_position_to_menu_point(&center, &center_source->x);
     start_a = &point_a;
     copy_menu_point(start_a, &center);
     start_b = &point_b;

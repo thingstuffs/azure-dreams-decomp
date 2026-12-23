@@ -5,28 +5,27 @@
 
 /* The renderer sees the links and their following chain as one MenuDisplayNode. */
 void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplayBlock *part, ItemMenuDisplayPosition *vector) {
-    s32 *part_template = display_block_defaults.words;
-    DisplayPositionWords *vector_template = &display_vector_defaults;
-    s32 *vector_word;
-    MenuDisplayNode *node = (MenuDisplayNode *)links;
+    MenuDisplayBlock *display_defaults = &display_block_defaults;
+    DisplayPositionWords *vector_defaults = &display_vector_defaults;
+    s32 first_word;
 
-    part->words[0] = part_template[0];
-    vector_word = &vector_template->unk0;
-    part->words[1] = part_template[1];
-    part->words[2] = part_template[2];
-    part->words[3] = part_template[3];
+    part->words[0] = display_defaults->words[0];
+    part->words[1] = display_defaults->words[1];
+    part->words[2] = display_defaults->words[2];
+    first_word = vector_defaults->unk0;
+    part->words[3] = display_defaults->words[3];
 
-    vector->words.unk0 = *vector_word;
-    vector->words.unk4 = vector_template->unk4;
-    vector->words.unk8 = vector_template->unk8;
+    vector->words.unk0 = first_word;
+    vector->words.unk4 = vector_defaults->unk4;
+    vector->words.unk8 = vector_defaults->unk8;
 
     links->display = &part->display;
     links->position = vector;
     links->unk_00 = 0;
 
-    node->block->color.r = 0;
-    node->block->color.g = 0;
-    node->block->color.b = 0;
+    links->display->color.c.r = 0;
+    links->display->color.c.g = 0;
+    links->display->color.c.b = 0;
     links->display->x = 0;
     links->display->y = 0;
     links->display->depth = 0x200;

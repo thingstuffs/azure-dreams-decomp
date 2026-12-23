@@ -10,7 +10,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
@@ -21,6 +20,7 @@
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/movement_limits.h"
 
 
    /* (void *)coordUnsigned in func_800927E4 */
@@ -43,7 +43,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     void *text;
     void *text_root;
     u8 *text_cursor;
-    u16 timer;
+    s16 timer;
     s32 base_angle;
     s32 signed_angle;
     s32 angle;
@@ -71,7 +71,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         signed_angle = actor->facing;
 
                        /* angle holds facing read as a u16 to match the original. */
-        angle = ((u16)actor->facing);
+        angle = (u16)actor->facing;
         if ((((base_angle + signed_angle + 0x100) >> 9) & 7) == 2) {
             u8 *anim_table;
             SpriteFrameState *anim_sprite = sprite;
@@ -87,7 +87,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             return;
         }
 
-        actor->facing = angle + 0x200;
+        actor->facing = angle + ANGLE_STEP;
         return;
     case PLAYER_ITEM_DISPLAY:
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 0) == 0 &&
@@ -103,17 +103,17 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
                 effect_obj->update_callback = update_held_item_attachment;
                 effect_prim = effect_obj->position;
-                effect_prim->x.w.i = (sprite->tile_x << 6) + 0x20;
-                effect_prim->y.w.i = (sprite->tile_y << 6) + 0x20;
+                effect_prim->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+                effect_prim->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
 
                 effect = NODE_BODY(effect_obj);
                 if (sprite->flags & SPRITE_OFFSCREEN) {
                     effect_prim->z.w.i = actor->ground_height - 0x50;
                 } else {
-                    effect_prim->x.w.i += ((u16)offset.vx);
-                    effect_prim->y.w.i += ((u16)offset.vy);
-                    tail_value = ((u16)offset.vz);
-                    tail_value += ((u16)actor->ground_height);
+                    effect_prim->x.w.i += offset.vx;
+                    effect_prim->y.w.i += offset.vy;
+                    tail_value = (u16)offset.vz;
+                    tail_value += (u16)actor->ground_height;
                     effect_prim->z.w.i = tail_value;
                 }
                 effect->lifetime = 0x1E;
@@ -150,7 +150,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         if ((sprite->flags & SPRITE_OFFSCREEN) ||
             (timer = body->actor.action_timer - 1,
              body->actor.action_timer = timer,
-             (s16)timer <= 0)) {
+             timer <= 0)) {
             if (body->pending_item_action != 0) {
                 begin_deferred_player_item_effect(body, target_position, sprite, actor);
                 return;
@@ -158,7 +158,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
                            /* Written this way to match the original; the simpler form does not. */
-            g_dungeon_status.flags |= 0x812;
+            g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             body->actor.action_callback.player_handler = handle_player_input;
         }
         return;

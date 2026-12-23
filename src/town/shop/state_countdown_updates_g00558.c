@@ -30,7 +30,7 @@ void update_entity_until_countdown_ends(TownObjectRecord *object, struct MovingC
     apply_bound_adjustments(update_ctx, position);
     resolve_collider_overlaps(update_ctx, position);
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         retarget_entity_to_nearest_entry(object, update_ctx, position, finish_ctx);
     }
 }

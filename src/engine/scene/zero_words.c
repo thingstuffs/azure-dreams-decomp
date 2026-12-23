@@ -5,6 +5,7 @@
 #include "engine/node/scene_slot.h"
 #include "engine/scene.h"
 #include "slus.h"
+#include "shared/action_log_codes.h"
 
 /* Freelist/active-list node. next at 0x00, prev at 0x04, a slot pointer at
  * 0x08, another slot pointer at 0x0C, flags at 0x1E. Total size 0x124
@@ -20,7 +21,6 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_head;
     ObjectNodeHeader *active_head;
-    SceneNodeSlot *slot;
     u8 *payload_end;
     void *buffer;
     ObjectNodeHeader **freelist_ptr;
@@ -28,7 +28,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
 
     freelist_ptr = &free_node_list_head;
     active_ptr_early = &active_node_list_head;
-    if ((GAME_STATE->log.head.flags & 0x2) && (flags & 0x200)) {
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & 0x200)) {
         return 0;
     }
 
@@ -47,8 +47,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
 
         node->flags = flags | 0x4000;
 
-        slot = (SceneNodeSlot *)node;
-        payload_end = slot->payload + sizeof(slot->payload);
+        payload_end = NODE_BODY(node) + SCENE_NODE_BODY_SIZE;
         buffer = payload_end;
         if (flags & 0x100) {
             buffer = payload_end - 0x30;

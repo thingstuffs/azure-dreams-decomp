@@ -24,7 +24,7 @@
  * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
  * to a valid tile.
  */
-void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
+void *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -43,19 +43,19 @@ void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
 
         body_storage = object + 1;
         result = body_storage;
-        object->update_callback = D_80171320;
+        object->update_callback = update_entity_callbacks_and_floor_motion;
         result->species = MONSTER_SABER;
         register_node(object, project_sprite_chain);
 
         part0 = object->position;
         handler = saber_direction_frames;
-        part0->z.w.i = attr_c;
+        part0->z.w.i = spawn_height;
         part1 = object->sprite;
         kind = spawn_flags & 3;
-        part1->tile_y = attr_b;
+        part1->tile_y = tile_y;
         result_copy = body_storage;
         part1->frameTable = handler;
-        part1->tile_x = attr_a;
+        part1->tile_x = tile_x;
 
         if (kind == 1) {
             flags0 = result->flags14;
@@ -72,7 +72,7 @@ void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else {
-            if ((s16)(spawn_flags & -4) == 0) {
+            if ((spawn_flags & -4) == 0) {
                 if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                     if ((generate_random_value() & 1) != 0) {
                         set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);

@@ -9,7 +9,7 @@ void update_color_channel_entry(MainTitleValueEntry *entry_data) {
     s32 value_index = entry_data->index;
     s16 scaled_value;
 
-    scaled_value = (s16)(owner->color_channels[value_index] >> 2);
+    scaled_value = owner->color_channels[value_index] >> 2;
     entry_data->panel.width = scaled_value;
     if ((s16)owner->flags & NODE_REMOVE) {
         NODE_HEADER(entry_data)->flags |= NODE_REMOVE;

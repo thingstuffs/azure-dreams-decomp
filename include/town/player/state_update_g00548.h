@@ -21,7 +21,7 @@ typedef struct {
 
 
 extern u8 *timed_action_direction_frames[];
-extern u8 *player_interaction_handler_entries[];
+extern u8 *slow_to_stop_direction_frames[];
 #include "town/data.h"
 
 /* Functions defined in this file. */

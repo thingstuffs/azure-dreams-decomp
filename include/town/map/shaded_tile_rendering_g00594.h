@@ -106,7 +106,7 @@ typedef struct MapQuadScratch {
     u32 *chain_tag;
     s32 shade;
     s32 last_shade;
-    s32 depth;
+    u32 depth;
     u8 pad_CC[8];
     s32 last_depth;
     s32 unused_D8;

@@ -31,9 +31,9 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->frame_entry = 0;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
-    sprite->scale[0] = 0x1000;
-    sprite->scale[1] = 0x1000;
-    sprite->scale[2] = 0x1000;
+    sprite->scale[0] = ONE;
+    sprite->scale[1] = ONE;
+    sprite->scale[2] = ONE;
     sprite->color.c.r = g_game_work.view.tint.parts.tint_r;
     sprite->color.c.g = g_game_work.view.tint.parts.tint_g;
     sprite->color.c.b = g_game_work.view.tint.parts.tint_b;

@@ -36,9 +36,9 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
             actor_state->action_phase += 1;
 
             g_dungeon_status.flags &= 0xFEFF;
-            if ((s16)has_action_input_without_modifier() != 0) {
+            if (has_action_input_without_modifier() != 0) {
                 if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
-                    g_dungeon_status.flags |= 4;
+                    g_dungeon_status.flags |= TURN_INPUT_HELD;
                 }
                 handle_player_input(player, motion, animation, actor);
                 if (actor_state->action_id != PLAYER_STATE_IDLE_POSE) {
@@ -48,9 +48,9 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
         }
         break;
     case 2:
-        if ((s16)has_action_input_without_modifier() != 0) {
+        if (has_action_input_without_modifier() != 0) {
             if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
-                g_dungeon_status.flags |= 4;
+                g_dungeon_status.flags |= TURN_INPUT_HELD;
             }
             handle_player_input(player, motion, animation, actor);
             if (actor_state->action_id != PLAYER_STATE_IDLE_POSE) {

@@ -19,6 +19,7 @@ struct SpriteFrameState;
 
 #include "dungeon/monster/baloon.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Updates object callbacks, motion, sprite direction, and ground-relative height. */
@@ -37,7 +38,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
     s32 height;
     u16 part_flags;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         first_callback = actor->action_callback.handler;
         if (first_callback == baloon_action_resume_address) {
             void *entry_obj = actor;
@@ -45,7 +46,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             first_callback(entry_obj, motion, sprite, entry_obj);
             return;
         }
-        actor->movement_queue_state &= 0x7F;
+        actor->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -67,8 +68,8 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
     motion->y.v += motion->velocity_y.v;
 
     if (!(actor->flags1C & ACTOR_HOVERING) &&
-        !(actor->action_state_flags & 8)) {
-        motion->velocity_z.v += actor->fall_ticks * 0x14000;
+        !(actor->action_state_flags & ACTION_NO_GRAVITY)) {
+        motion->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
     } else {
         actor->fall_ticks = 0;
@@ -77,7 +78,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
     actor->height_offset.value += motion->velocity_z.v;
     part_flags = sprite->flags;
 
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         s32 view_direction;
         s32 direction_index;
         s16 page_index;
@@ -86,7 +87,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
         view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + base->facing + 0x100) >> 9;
         direction_index = view_direction & 7;
         page_index = direction_index;
-        if (actor->sprite_direction != (s16)page_index) {
+        if (actor->sprite_direction != page_index) {
             u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
                 facing_frames[page_index],
@@ -99,7 +100,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
-        apply_monster_koyaw_data(base->flags1C, &sprite->color.c.r);
+        apply_monster_koyaw_data(base->flags1C, &sprite->color);
 
         if (!(base->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
@@ -111,7 +112,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
         }
 
         flags = base->flags1C;
-        flags &= ACTOR_GROUNDED_CLEAR_MASK;
+        flags &= ~ACTOR_GROUNDED;
         base->flags1C = flags;
         flags &= ACTOR_HOVERING;
         if (!flags) {
@@ -121,9 +122,9 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             actor->action_count = 0;
             actor->action_work.height = 0;
             actor->height_offset.value -= landing_offset;
-            if (!(actor->action_state_flags & 8)) {
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 landing_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                      base->ground_height - 0x20) -
+                                      base->ground_height - HEIGHT_STEP) -
                         base->ground_height;
                 if (landing_delta < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = landing_delta;
@@ -138,7 +139,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
                 sprite->frameTable == baloon_default_frames) {
                 u16 bob_frame;
 
-                if (SPRITE_FRAME_PAIR(sprite) == 0x400) {
+                if (sprite->frame_index == 0 && sprite->frame_ticks == 4) {
                     actor->action_count = 0;
                 }
                 bob_frame = actor->action_count;
@@ -146,7 +147,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
                 actor->action_count = bob_frame + 1;
                 actor->action_work.height = -rsin((s16)bob_frame * 0xC3) << 7;
             }
-            if (!(actor->action_state_flags & 8)) {
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_adjust = -0x20;
                 height = actor->height_offset.parts.high;
                 part_flags = actor->height_offset.parts.high;
@@ -169,7 +170,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             sprite->flags = part_flags | 0x7000;
         }
         flags = base->flags1C;
-        flags &= ACTOR_GROUNDED_CLEAR_MASK;
+        flags &= ~ACTOR_GROUNDED;
         base->flags1C = flags;
         flags &= ACTOR_HOVERING;
         if (!flags) {
@@ -177,9 +178,9 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             actor->action_count = 0;
             actor->action_work.height = 0;
             actor->height_offset.value -= bob_offset;
-            if (!(actor->action_state_flags & 8)) {
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                      base->ground_height - 0x20) -
+                                      base->ground_height - HEIGHT_STEP) -
                         base->ground_height;
                 if (ground_height < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = ground_height;
@@ -193,7 +194,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
                 sprite->frameTable == baloon_default_frames) {
                 u16 bob_frame;
 
-                if (SPRITE_FRAME_PAIR(sprite) == 0x400) {
+                if (sprite->frame_index == 0 && sprite->frame_ticks == 4) {
                     actor->action_count = 0;
                 }
                 bob_frame = actor->action_count;
@@ -201,7 +202,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
                 actor->action_count = bob_frame + 1;
                 actor->action_work.height = -rsin((s16)bob_frame * 0xC3) << 7;
             }
-            if (!(actor->action_state_flags & 8)) {
+            if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_adjust = -0x20;
                 height = actor->height_offset.parts.high;
                 part_flags = actor->height_offset.parts.high;
@@ -221,10 +222,10 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
 
     flags = base->flags1C;
     if (flags & ACTOR_REFRESH_GROUND) {
-        base->flags1C = flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+        base->flags1C = flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            base->ground_height - 0x20);
-        if (ground_height < 0x200) {
+            base->ground_height - HEIGHT_STEP);
+        if (ground_height < TERRAIN_NO_FLOOR) {
             actor->height_offset.parts.high += base->ground_height - ground_height;
             base->ground_height = ground_height;
         }

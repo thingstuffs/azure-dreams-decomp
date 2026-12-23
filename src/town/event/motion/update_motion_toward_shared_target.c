@@ -14,12 +14,12 @@ void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingC
     s32 position;
 
     position = motion->z.v;
-    motion->velocity_z.v = ((s32) ((view_reference_entity.z.v + town_target_height_offset) - position) / 2);
+    motion->velocity_z.v = ((view_reference_entity.z.v + town_target_height_offset) - position) / 2;
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(collider, motion);
     resolve_collider_overlaps(collider, motion);
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         initialize_target_motion(object, collider, motion, sprite);
     }
 }

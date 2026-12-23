@@ -10,7 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
@@ -30,6 +29,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 /* Updates dungeon actor behavior, facing, and animation from its current state. */
@@ -42,7 +42,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
     u16 action_state;
     u16 initial_flags = g_dungeon_status.flags;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_stored_entity_path(actor, position, sprite, entity);
         return;
@@ -74,7 +74,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
@@ -92,7 +92,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             actor->action_id = ACTOR_STATE_NO_OP;
         }
 
-        actor->action_state_flags &= 0xFFF3;
+        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (entity->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, position, sprite, picket_frame_set_4) != 0) {
                 return;
@@ -123,7 +123,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                 if (check_entity_relation(entity,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -150,14 +150,14 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             return;
 
         case TURN_ACTION_SPECIAL_2:
-            start_picket_action_if_idle(actor, position, sprite, entity);
+            begin_picket_throw_up(actor, position, sprite, entity);
             return;
 
         case TURN_ACTION_SPECIAL:
             if (scripted_boundary_active != 0) {
                 break;
             }
-            start_picket_steal_attempt(actor, position, sprite, entity);
+            begin_picket_steal(actor, position, sprite, entity);
             return;
 
         case TURN_ACTION_COMBINED_1:
@@ -203,7 +203,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(
@@ -218,7 +218,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

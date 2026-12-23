@@ -12,9 +12,9 @@ s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s1
     direction = ratan2(end_y - start_y, end_x - start_x, end_x, end_y);
     angle = direction;
     if ((direction & 0x1FF) >= 0x100) {
-        new_flags = *flags | 2;
+        new_flags = *flags | ACTION_FACING_ROUNDED_UP;
     } else {
-        new_flags = *flags & 0xFFFD;
+        new_flags = *flags & ~ACTION_FACING_ROUNDED_UP;
     }
     *flags = new_flags;
     return (u16)(angle + 0x100) & 0xE00;

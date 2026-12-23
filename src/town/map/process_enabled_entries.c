@@ -10,38 +10,26 @@
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
 #include "town/map/building_display_data.h"
+#include "engine/cd_commands.h"
 
 /* Read the town building data, then apply each slot's building tile entry and track type-1 entries. */
 void load_and_apply_town_building_tiles(void) {
-    GameState *state_base;
-    TownBuildingSlotRectangle *slot_data;
-    TownBuildingRecord *entry_table;
     s32 slot_index;
     u8 entry_id;
-    TownBuildingRecord *entry;
-    TownBuildingRecord *reloaded_entry;
 
-    Control_CD(6, town_building_tiles_cd_parameters, 0);
-    slot_index = 0;
+    Control_CD(CdlReadN, town_building_tiles_cd_parameters, 0);
     drain_cd_command_queue();
     clear_resident_bitmap_bit(F_funsui_sound);
-    entry_table = town_building_records;
-    slot_data = town_building_slot_rectangles;
-    state_base = GAME_STATE;
-    do {
-        entry_id = state_base->building_slots[slot_index][0];
+    for (slot_index = 0; slot_index < 0x21; slot_index++) {
+        entry_id = GAME_STATE->building_slots[slot_index][0];
         if (entry_id != 0) {
-            entry = (TownBuildingRecord *)(entry_id * sizeof(*entry) + (unsigned long)entry_table); /* BYTES: retail adds the table base to the scaled row offset. */
-            if (entry->tile_entry_enabled != 0) {
-                apply_building_tile_entry(slot_data->x, slot_data->y, entry->tile_entry);
+            if (town_building_records[entry_id].tile_entry_enabled != 0) {
+                apply_building_tile_entry(town_building_slot_rectangles[slot_index].x, town_building_slot_rectangles[slot_index].y, town_building_records[entry_id].tile_entry);
             }
-            entry_id = state_base->building_slots[slot_index][0];
-            reloaded_entry = (TownBuildingRecord *)(entry_id * sizeof(*reloaded_entry) + (unsigned long)entry_table); /* BYTES: retail adds the table base to the reloaded row offset. */
-            if (reloaded_entry->tile_entry == 1) {
+            entry_id = GAME_STATE->building_slots[slot_index][0];
+            if (town_building_records[entry_id].tile_entry == 1) {
                 set_resident_bitmap_bit(F_funsui_sound);
             }
         }
-        slot_data++;
-        slot_index += 1;
-    } while (slot_index < 0x21);
+    }
 }

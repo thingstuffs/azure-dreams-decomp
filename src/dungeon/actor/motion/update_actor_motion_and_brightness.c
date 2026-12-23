@@ -2,11 +2,11 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/level.h"
 #include "dungeon/actor/motion.h"
 #include "sdk/libgte.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Updates entity callbacks, motion, ground contact, and sprite brightness. */
@@ -19,8 +19,8 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     s16 pulse_phase;
     s32 brightness;
 
-    if (g_dungeon_status.flags & 0x2000) {
-        entity_ref->movement_queue_state = entity_ref->movement_queue_state & 0x7f;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+        entity_ref->movement_queue_state = entity_ref->movement_queue_state & PATH_LENGTH_MASK;
         return;
     }
     if (entity_ref->action_callback.handler != NULL) {
@@ -35,16 +35,16 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion_flags = body->action_state_flags;
-    if (motion_flags & 8) {
+    if (motion_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
     body->height_offset.value += motion->velocity_z.v;
-    if (!(body->action_state_flags & 4) &&
-        (ground_height = (s16)(ground_height_raw = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                        (entity_ref->ground_height) - 0x20))) < 0x200) {
+    if (!(body->action_state_flags & ACTION_NO_LANDING) &&
+        (ground_height = (ground_height_raw = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                        (entity_ref->ground_height) - HEIGHT_STEP))) < 0x200) {
         if (body->height_offset.parts.high + entity_ref->ground_height < ground_height) {
             body->action_state_flags &= 0xF7FFFFFF;
         } else {
@@ -59,15 +59,15 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         }
         entity_flags = (entity_ref->flags1C);
         if (entity_flags & ACTOR_REFRESH_GROUND) {
-            entity_ref->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+            entity_ref->flags1C = entity_flags & ~ACTOR_REFRESH_GROUND;
             ground_height_raw = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
-                (entity_ref->ground_height) - 0x20);
+                (entity_ref->ground_height) - HEIGHT_STEP);
             body->height_offset.parts.high += (entity_ref->ground_height) - ground_height_raw;
             entity_ref->ground_height = ground_height_raw;
         }
     } else {
-        entity_ref->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        entity_ref->flags1C &= ~ACTOR_GROUNDED;
     }
     motion->z.w.i = (entity_ref->ground_height) +
                                    body->height_offset.parts.high;
@@ -75,12 +75,12 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     pulse_phase++;
     pulse_phase %= 96;
     body->action_count = pulse_phase;
-    if ((s16)pulse_phase < 0x19) {
-        brightness = (rsin((s16)pulse_phase * 0x55) >> 4) * 0x60;
+    if (pulse_phase < 0x19) {
+        brightness = (rsin(pulse_phase * 0x55) >> 4) * 0x60;
         brightness = (brightness >> 8) + 0x80;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     } else {
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
     }
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     entity_ref->flags1C |= ACTOR_ASLEEP;

@@ -10,6 +10,6 @@ extern SpriteSourceEntry fading_sprite_entries[];
 
 extern SpriteSourceEntry expand_fade_sprite_source[];
 
-extern u8 uboat_aura_cancel_frames[];
+extern u8 uboat_effect_end_frames[];
 
 #endif

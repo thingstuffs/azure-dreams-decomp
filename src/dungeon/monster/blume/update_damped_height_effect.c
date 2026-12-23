@@ -5,7 +5,6 @@
 #include "dungeon/monster/blume.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 
 
 /* Applies damped motion and height limits, updates the object, and checks its lifetime. */
@@ -48,7 +47,7 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *body, Ob
     body->tick_count++;
     advance_sprite_animation_and_textures(sprite);
     body->lifetime--;
-    if ((s16)body->lifetime <= 0) {
+    if (body->lifetime <= 0) {
         NODE_MARK_REMOVE(body);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {

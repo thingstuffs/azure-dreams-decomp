@@ -8,7 +8,6 @@
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -17,6 +16,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/glacier/direction_frames.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -44,8 +44,8 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
             sprite,
             glacier_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        body->action_state_flags |= 8;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_data.height = 0;
         body->action_phase++;
@@ -59,10 +59,10 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
             target_x = sprite->tile_x;
             position_component = motion->x.w.i;
             target_x <<= 6;
-            position_component -= 0x20;
+            position_component -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - position_component) << 16) / move_frames;
 
-            position_component = motion->y.w.i - 0x20;
+            position_component = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - position_component) << 16) /
                 body->action_count;
@@ -75,16 +75,16 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
         height += height_offset;
         frame_count = --body->action_count;
         body->height_offset.value = height;
-        if ((s16)frame_count < 0) {
+        if (frame_count < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
     case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = 0x1400;
@@ -98,20 +98,20 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
         }
         break;
     case ACTOR_HOP_RECOVER:
-        sprite->scale_x = 0x1000;
-        sprite->scale_y = 0x1000;
+        sprite->scale_x = ONE;
+        sprite->scale_y = ONE;
         break;
     }
 
     body->action_timer--;
-    if ((s16)body->action_timer > 0) {
+    if (body->action_timer > 0) {
         return;
     }
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    sprite->scale_x = 0x1000;
-    sprite->scale_y = 0x1000;
+    sprite->scale_x = ONE;
+    sprite->scale_y = ONE;
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);
 

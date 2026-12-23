@@ -10,17 +10,6 @@
   },
   "basis": "Complete native membership and explicit link-list import projection. Imported storage types, consumer bounds and ownership require destination review; computational byte equality is insufficient.",
   "views": {
-    "D_80170A3C": {
-      "symbol": "D_80170A3C",
-      "kind": "data",
-      "vma": 2148870716,
-      "foff": 16364092,
-      "view_bytes": 24004,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "destination_image",
-      "evidence": "docs/evidence/dungeon_ovl_f7d070_p01_bank_f9b000.placement.json"
-    },
     "D_80170E68": {
       "symbol": "D_80170E68",
       "kind": "data",
@@ -93,17 +82,6 @@
         "declaration": "include/shared/object_node.h"
       },
       {
-        "symbol": "D_80170A3C",
-        "kind": "data",
-        "vma": 2148870716,
-        "foff": 16364092,
-        "view_bytes": 24004,
-        "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "map": "destination_image",
-        "evidence": "docs/evidence/dungeon_ovl_f7d070_p01_bank_f9b000.placement.json"
-      },
-      {
         "symbol": "D_80170E68",
         "kind": "data",
         "vma": 2148871784,
@@ -170,6 +148,11 @@
         "symbol": "func_800AA36C",
         "kind": "function",
         "vma": 2148180844
+      },
+      {
+        "symbol": "func_80170A28",
+        "kind": "function",
+        "vma": 2148870716
       }
     ],
     "review": {

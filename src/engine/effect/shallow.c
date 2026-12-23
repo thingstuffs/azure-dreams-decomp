@@ -23,7 +23,7 @@ s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *r
     if (x >= -0x7FF0) {
         clamped_x = 0x7FF0;
         if (x < 0x7FF1) {
-            clamped_x = (s16)x;
+            clamped_x = x;
         }
     } else {
         clamped_x = -0x7FF0;
@@ -33,7 +33,7 @@ s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *r
     if (y >= -0x7FF0) {
         clamped_y = 0x7FF0;
         if (y < 0x7FF1) {
-            clamped_y = (s16)y;
+            clamped_y = y;
         }
     } else {
         clamped_y = -0x7FF0;

@@ -22,7 +22,7 @@ typedef struct KidTrailParticleBody {
     u8 pad_1C[0x2C];
     s16 trail_parameter;
     u8 pad_4A[0x2];
-    u16 phase;
+    s16 phase;
 } KidTrailParticleBody;
 
 
@@ -34,7 +34,7 @@ void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion
 
 
 
-void *spawn_kid(s32 kind, s32 tile_x, s32 tile_y, s32 height);
+void *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
 
@@ -65,7 +65,7 @@ struct SpriteFrameState;
 
 void resume_kid_behavior_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void resume_kid_behavior_after_interpolation(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
-void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_kid_random_warp(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kid_backward_leap_direction_frames[];
 extern ActorActionHandler kid_callbacks[3];
@@ -77,9 +77,7 @@ extern u8 kid_hurt_direction_frames[];
 
 /* Trail update and its entry in the movement image. */
 struct MovingPosition;
-void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, struct MovingPosition *position,
-                                         SpriteFrameState *sprite);
-void D_801743EC(KidTrailParticleBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
+void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
 s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
 
@@ -97,4 +95,6 @@ enum KidState {
     KID_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
 };
 
+struct ActorRecord;
+void update_actor_callbacks_and_terrain(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

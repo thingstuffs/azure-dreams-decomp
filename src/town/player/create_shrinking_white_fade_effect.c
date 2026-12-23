@@ -7,7 +7,7 @@
 #include "town/menu.h"
 
 /* Creates a white effect with scale 0x1800 and installs its fade-and-shrink callback. */
-void create_shrinking_white_fade_effect(struct IntVector3 *position) {
+void create_shrinking_white_fade_effect(ObjectPosition *position) {
     SpriteFrameState *model;
     ObjectNodeHeader *object;
 
@@ -19,6 +19,6 @@ void create_shrinking_white_fade_effect(struct IntVector3 *position) {
         model->scale_y = 0x1800;
         model->scale_x = 0x1800;
         model->color.c.r = model->color.c.g = model->color.c.b = 0xFF;
-        model->flags |= 0x1C;
+        model->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

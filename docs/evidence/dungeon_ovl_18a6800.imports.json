@@ -148,17 +148,6 @@
       "map": "native_18a6800_assets",
       "evidence": "docs/evidence/dungeon_ovl_18a6800.imports.json"
     },
-    "D_800264F8": {
-      "symbol": "D_800264F8",
-      "kind": "data",
-      "vma": 2147640568,
-      "foff": 25857272,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_18a6800_assets",
-      "evidence": "docs/evidence/dungeon_ovl_18a6800.imports.json"
-    },
     "D_80026878": {
       "symbol": "D_80026878",
       "kind": "data",
@@ -501,7 +490,7 @@
       "kind": "external_code_entry_view",
       "basis": "Actual external code at proven PS-X EXE or DUNGEON resident load map, not data."
     },
-    "func_80065320": {
+    "RotTransSV": {
       "vma": 2147898144,
       "foff": 232224,
       "map": "slus_load",

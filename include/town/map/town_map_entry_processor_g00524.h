@@ -12,9 +12,5 @@
 
 extern u8 town_map_packed_pixels[0x2000];
 #include "town/map/entry_processor_data.h"
-void D_8008C304(TownMapEntryProcessorBody *);
-
-/* Functions defined in this file. */
-void create_town_map_entry_processor(void);
 
 #endif

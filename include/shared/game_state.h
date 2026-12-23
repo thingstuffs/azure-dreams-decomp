@@ -9,6 +9,7 @@
  * match. */
 
 #include "common.h"
+#include "shared/actor_status.h"
 #include "dungeon/player/familiar_record_entry.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/resident_resources.h"
@@ -24,13 +25,31 @@ typedef struct ItemDataSlotRecord {
 /* The 84-byte encoded slot snapshot written by build_entity_slot_snapshot: ActorRecord +0x00..+0x4B copied as 0x13
  * words, then the two items[] indices of the equipped item pointers (+0x4C, +0x4D) and the +0x54 word. */
 typedef struct TownSlotSnapshot {
-    unsigned char  pad0[0x11];
+    unsigned char  attack;
+    unsigned char  defense;
+    unsigned char  agility;
+    unsigned char  luck;
+    unsigned char  level_max_mp;
+    unsigned char  level_max_hp;
+    unsigned short exp_reward;
+    ActorAbility   abilities[3];
     unsigned char  level;
     unsigned char  ai_mode;
     unsigned char  species;
     unsigned int   flags14;
-    unsigned char  pad18[0x1C];
-    unsigned char  name[13];      /* ActorRecord.name, copied with the record words */
+    int            experience;
+    unsigned int   flags1C;
+    short          attack_power;
+    short          defense_power;
+    unsigned char  mp_fraction;
+    unsigned char  mp;
+    unsigned char  current_attack;
+    unsigned char  current_defense;
+    unsigned char  hp;
+    unsigned char  max_hp;
+    short          facing;
+    ActorStatusSlot status[4];
+    unsigned char  name[13];
     unsigned char  pad41[2];
     unsigned char  town_monster_slot;
     unsigned char  unk_44;
@@ -89,7 +108,7 @@ typedef struct FloorCarry {
     DungeonItemEntry items[20];                   /* 0x054 */
     u8 item_list[20];                             /* 0x0A4 items[] index of each list entry, 0xFF none */
     u8 familiar_slots[20];                        /* 0x0B8 familiar_record_storage index, 0xFF none */
-    D_800E3E48_Entry familiar_records[20];        /* 0x0CC copy of familiar_record_storage (0xAF0) */
+    FamiliarRecord familiar_records[20];        /* 0x0CC copy of familiar_record_storage (0xAF0) */
     u16 player_F8;                                /* 0xBBC copy of player +0xF8 */
     u8 familiar_items[2];                         /* 0xBBE items[] index held by each familiar slot */
     u8 unk_BC0[4];
@@ -109,7 +128,7 @@ typedef struct GameState {
     s32 saved_building_total;     /* 0x0228 */
     s32 tower_entry_count;        /* 0x022C ++ on a fresh tower visit; trailing number of the card title */
     s32 saved_flag_mask;          /* 0x0230 eight event flags: seven Ft_*_love and F_veld_kill */
-    s32 dungeon_floor;            /* 0x0234 */
+    u32 dungeon_floor;            /* 0x0234 */
     char kewne_name[16];          /* 0x0238 default "Kewne" */
     DungeonItemEntry items[20];   /* 0x0248 */
     DungeonItemEntry pickup_item; /* 0x0298 */
@@ -125,8 +144,8 @@ typedef struct GameState {
     u16 familiar_ai_mode[2];    /* 0x2098 */
     u16 fruit_counter_saved;      /* 0x209C */
     u16 fruit_counter;            /* 0x209E */
-    u16 camera_depth_index;       /* 0x20A0 */
-    u16 camera_pitch_index;       /* 0x20A2 */
+    s16 camera_depth_index;       /* 0x20A0 */
+    s16 camera_pitch_index;       /* 0x20A2 */
     u16 unk_20A4;
     u8 unk_20A6[0xEE];
     FloorCarry carry;             /* 0x2194 */

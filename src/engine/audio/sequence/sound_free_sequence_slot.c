@@ -16,7 +16,7 @@ void sound_free_sequence_slot(s32 slot_id)
     audio_update_guard = 1;
     reset_sequence_track_state();
     audio_reset_sequence_tracks_and_channels();
-    slot_index = (s16)slot_id;
+    slot_index = slot_id;
 
     audio_sequence_slots[slot_index].sequence_id = -1;
     audio_sequence_slots[slot_index].state = 0;

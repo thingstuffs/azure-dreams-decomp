@@ -5,7 +5,7 @@
 
 
 /* Return the low bit of the packed two-bit flag selected by the lookup table. */
-u8 is_catalog_entry_available(s32 index) {
+u8 is_catalog_entry_available(u8 index) {
     u8 flag_index;
 
     index &= 0xFF;

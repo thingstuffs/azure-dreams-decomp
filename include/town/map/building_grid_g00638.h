@@ -23,10 +23,6 @@ extern u16 map_entry_kind_38_slot_31_variant_5_tiles[];
 extern u16 map_entry_kind_38_slot_31_variant_6_tiles[];
 extern u16 map_entry_kind_38_slot_18_overlay_tiles[];
 extern u16 map_entry_kind_39_slot_16_overlay_tiles[];
-extern u8 D_800133A6;
-extern u8 D_800133BA;
-extern u8 D_800133C8;
-extern u8 D_800133E6;
 typedef struct {
     u16 texture_page;
     u16 palette;

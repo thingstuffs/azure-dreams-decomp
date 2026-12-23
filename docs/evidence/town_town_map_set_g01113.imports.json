@@ -10,15 +10,6 @@
       "evidence": "docs/evidence/town_town_map_set_g01113.imports.json",
       "declaration": "include/town/map/town_map_set_g01113.h"
     },
-    "D_80037714": {
-      "symbol": "D_80037714",
-      "kind": "runtime_data",
-      "vma": 2147710740,
-      "view_bytes": 1,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/town_town_map_set_g01113.imports.json",
-      "declaration": "include/town/map/town_map_set_g01113.h"
-    },
     "D_800794AC": {
       "symbol": "D_800794AC",
       "kind": "runtime_data",

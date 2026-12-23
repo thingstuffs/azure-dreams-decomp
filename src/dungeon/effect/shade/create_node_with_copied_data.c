@@ -15,8 +15,8 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *or
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
 
-        node->update_callback = D_800240C0;
-        register_node(node, D_800241D4);
+        node->update_callback = update_fading_intensity_effect;
+        register_node(node, draw_shaded_textured_quad);
         fields = NODE_BODY(node);
         fields->owner = owner;
         fields->timer = 0;
@@ -25,7 +25,7 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *or
         fields->intensity = 0;
 
         display = node->sprite;
-        display->scale_x = display->scale_y = 0x1000;
+        display->scale_x = display->scale_y = ONE;
 
         node_data = node->position;
         *node_data = *origin;

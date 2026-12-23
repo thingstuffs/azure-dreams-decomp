@@ -17,7 +17,7 @@ void apply_minigame_object_tint(IndicatorChild *indicator, ObjectPosition *posit
     }
 
     if (source->blink_color != 0) {
-        render_state->color.word = 0x808080;
+        render_state->color.word = COLOR_NEUTRAL;
     } else {
         render_state->color.word = 0xFFFFFF;
     }

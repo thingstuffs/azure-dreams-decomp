@@ -10,7 +10,7 @@
  * Marker-table arrays: only their addresses are taken here (matching the sibling usage in
  * src/w_8004437C.c), never dereferenced.
  */
-void select_marker_table(s32 marker_code) {
+void select_marker_table(u16 marker_code) {
     u8 marker_type = marker_code & 0xFF;
 
     handle_sequence_control_code(0x71);

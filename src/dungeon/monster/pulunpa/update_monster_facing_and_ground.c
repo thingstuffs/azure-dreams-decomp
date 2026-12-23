@@ -17,6 +17,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -28,14 +29,13 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     s32 direction;
     s16 direction_copy;
     s16 old_direction;
-    s32 facing_angle;
     ActorActionHandler callback;
     u16 monster_flags;
     s16 floor_height;
     s16 actor_height;
     s16 direction_index;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler special_callback;
 
         special_callback = body->action_callback.handler;
@@ -43,20 +43,19 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
             special_callback == pulunpa_variant_action_address) {
             special_callback(body, motion, sprite, body);
         } else {
-            body->movement_queue_state &= 0x7F;
+            body->movement_queue_state &= PATH_LENGTH_MASK;
         }
         return;
     }
 
-    old_direction = (s8)(body->pending_turn_updates);
+    old_direction = body->pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
         return;
     }
 
     monster_flags = sprite->flags;
     if (!(monster_flags & SPRITE_OFFSCREEN)) {
-        facing_angle = g_game_work.view.camera_rotation.parts.viewAngle + body->facing + 0x100;
-        direction = (facing_angle >> 9) & 7;
+        direction = VIEW_DIRECTION(body->facing);
         direction_index = direction;
         direction_copy = direction;
 
@@ -82,7 +81,7 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
-        apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
+        apply_monster_koyaw_data(actor->flags1C, &sprite->color);
     } else {
         if (monster_flags & SPRITE_ANIM_PAUSED) {
             sprite->flags = monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -109,19 +108,19 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (body->action_state_flags & 8) {
+    if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
 
     body->height_offset.value += motion->velocity_z.v;
 
-    if (!(body->action_state_flags & 4)) {
+    if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              actor->ground_height - 0x20);
-        if (floor_height < 0x200) {
+                              actor->ground_height - HEIGHT_STEP);
+        if (floor_height < TERRAIN_NO_FLOOR) {
             actor_height = actor->ground_height;
             if (body->height_offset.parts.high + actor_height < floor_height) {
                 body->action_state_flags &= 0xF7FFFFFF;
@@ -137,17 +136,17 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
                 body->fall_ticks = 0;
             }
             if (actor->flags1C & ACTOR_REFRESH_GROUND) {
-                actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+                actor->flags1C &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                      actor->ground_height - 0x20);
+                                      actor->ground_height - HEIGHT_STEP);
                 body->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
         } else {
-            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            actor->flags1C &= ~ACTOR_GROUNDED;
         }
     } else {
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_GROUNDED;
     }
 
     motion->z.w.i = actor->ground_height + body->height_offset.parts.high;

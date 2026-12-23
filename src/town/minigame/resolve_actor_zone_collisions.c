@@ -127,7 +127,7 @@ check_zone:
                                     actor->y.w.i = box->y;
                                     return 2;
                                 }
-                                actor->y.w.i = (u16)box->y + (u16)box->h;
+                                actor->y.w.i = box->y + box->h;
                                 return 2;
                             } else {
                                 *offset_x -= actor->velocity_x.v;
@@ -205,7 +205,7 @@ zone_found:
             PUSH(0x80000, -0x80000)
         }
         collision_delta_2 = zones[height_or_box_y].h;
-        old_zone = ((s32)(vz + collision_delta_2)) - bound;
+        old_zone = vz + collision_delta_2 - bound;
         collision_delta_2 = actor_role_y + old_zone;
         collision_delta_2 = actor_y_4 - collision_delta_2;
         if (collision_delta_2 > 0) {

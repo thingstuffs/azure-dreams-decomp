@@ -6,14 +6,11 @@
 /* Build the shaded fan followed by its terminating draw mode. */
 void *card_background_init_selected_prims(EllipseFanCommand *fan) {
     DrawModeCommand *mode;
-    s32 extent;
     s32 center_color;
     s32 edge_color;
-    void *end;
 
     fan->opcode = 0xB0;
-    extent = card_background_fan_defaults[0];
-    fan->extent = extent;
+    fan->extent = card_background_fan_defaults[0];
     center_color = card_background_fan_defaults[2];
     edge_color = card_background_fan_defaults[1];
     fan->opcode |= 2;
@@ -25,8 +22,7 @@ void *card_background_init_selected_prims(EllipseFanCommand *fan) {
     mode = (DrawModeCommand *)fan;
     mode->opcode = 0x81;
     mode->tpage = 0x20;
-    end = mode + 1;
     mode->dither = 0;
     mode->flags |= 0x80;
-    return end;
+    return mode + 1;
 }

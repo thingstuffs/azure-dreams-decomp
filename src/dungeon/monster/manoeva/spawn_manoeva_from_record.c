@@ -22,7 +22,7 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
     ActorRecord *source_ref;
     PlayerRecord *table_base;
     MonsterFactory create_entity;
-    s32 table_offset;
+    s16 table_offset;
     ActorRecord *previous_entity;
     ActorRecord *source_entity;
     ActorRecord *entity;
@@ -33,7 +33,7 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
     /* The positive encoding selects a floor item. Only the other branch uses the actor pointer. */
     source_ref = actor->target;
     if (*(s32 *)&actor->target > 0) {
-        entity = create_actor_node_at_tile(((u32)actor->flags1C >> 0xD) & 1,
+        entity = create_actor_node_at_tile((actor->flags1C >> 0xD) & 1,
                                sprite->tile_x, sprite->tile_y,
                                actor->ground_height,
                                get_item_sprite_source(&dungeon_ground_items[(s16)(*(u16 *)&actor->target - 1)]));
@@ -83,9 +83,9 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {
         table_offset = find_linked_object_slot_index(actor);
         table_base = (PlayerRecord *)dungeon_actor_ring_anchor;
-        previous_entity = table_base->actor.tail.player.familiars[(s16)table_offset];
-        table_base->actor.tail.player.familiars[(s16)table_offset] = entity;
-        table_base->menu_alternate[(s16)table_offset] = previous_entity;
+        previous_entity = table_base->actor.tail.player.familiars[table_offset];
+        table_base->actor.tail.player.familiars[table_offset] = entity;
+        table_base->menu_alternate[table_offset] = previous_entity;
     }
     result = NULL;
     if (entity != NULL) {

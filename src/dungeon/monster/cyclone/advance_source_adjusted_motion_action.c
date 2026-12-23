@@ -41,7 +41,7 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
         }
         create_source_adjusted_motion_object(body, position, sprite);
         actor_selector = 1;
-        if ((actor->flags14 & ACTOR_PARTY_MEMBER) || (actor_selector = 0, (actor->target->flags14 & 0x4000) != 0)) {
+        if ((actor->flags14 & ACTOR_PARTY_MEMBER) || (actor_selector = 0, (actor->target->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
             show_entity_message(actor_selector, actor);
         }
         play_sound_if_enabled(0x80D);
@@ -50,7 +50,7 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
         break;
     case 1:
         body->action_timer--;
-        if ((s16)body->action_timer != 0) {
+        if (body->action_timer != 0) {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
             if ((sprite->flags | SPRITE_OFFSCREEN) == 0) {
@@ -62,10 +62,10 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
         break;
     case 2:
         body->action_timer--;
-        if ((s16)body->action_timer != 0 && (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
+        if (body->action_timer != 0 && (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
-        spend_actor_mp(actor, 0x400);
+        spend_actor_mp(actor, MP_POINTS(4));
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_callback.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
@@ -75,7 +75,7 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         sprite->frameTable = cyclone_move_direction_frames;
         select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 
 }

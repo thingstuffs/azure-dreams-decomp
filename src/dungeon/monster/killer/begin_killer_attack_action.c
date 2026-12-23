@@ -4,7 +4,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/player/object.h"
 
 typedef struct Ent Ent;
@@ -13,16 +12,17 @@ typedef struct Ent Ent;
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Updates the actor's action state and directional animation when it can act. */
 void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)
-        && (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300), try_claim_dungeon_action_slot(actor) == 0)) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)
+        && (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH), try_claim_dungeon_action_slot(actor) == 0)) {
         body->action_callback.handler = 0;
         body->action_phase = 0;
         if (body->action_state_flags & 0x8000) {
-            body->action_id = KILLER_STATE_JUMP_ATTACK;
+            body->action_id = KILLER_STATE_GET_SERIOUS;
             if (actor->flags1C & ACTOR_ANGRY) {
                 body->action_state_flags |= 0x4000;
             } else {

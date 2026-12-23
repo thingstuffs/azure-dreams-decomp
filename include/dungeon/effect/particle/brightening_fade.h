@@ -13,7 +13,7 @@ typedef struct BrighteningFadeBody {
     struct ObjectNodeHeader *source_node;
     u8 pad_10[0x30];
     SVECTOR attachment;
-    s16 phase;
+    u16 phase;
     s16 initialized;
 } BrighteningFadeBody;
 

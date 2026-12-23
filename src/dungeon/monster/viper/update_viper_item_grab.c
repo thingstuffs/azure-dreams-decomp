@@ -29,8 +29,9 @@ extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: th
 #include "shared/actor_action_flags.h"
 #include "shared/item_ids.h"
 
-/* Moves the entity forward, then returns it to its saved position and restores its callback. */
-void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+/* Viper lunges at the tile ahead and back. An item there is taken only if it is an egg. The lunge deals no damage and no
+ * poison. */
+void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 direction;
     s32 index;
@@ -44,7 +45,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
 
     switch (entity->action_phase) {
     case 0:
-        direction = (actor->facing >> 9) & 7;
+        direction = FACING_DIRECTION(actor->facing);
         entity->tail.scratch.viper.origin_x = motion->x.w.i;
         entity->tail.scratch.viper.origin_y = motion->y.w.i;
         index = (s16)find_floor_item_at_world_position(sprite->tile_x + dir_step_x[direction],
@@ -104,11 +105,11 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         if (entity->action_timer >= 0) {
             break;
         }
-        index = (actor->facing >> 9) & 7;
+        index = FACING_DIRECTION(actor->facing);
         motion->velocity_x.v = -dir_step_x[index] << 16;
         motion->velocity_y.v = -dir_step_y[index] << 16;
-        sprite->frameTable = viper_item_grab_return_frames;
-        select_sprite_entry(sprite, viper_item_grab_return_frames[VIEW_DIRECTION(actor->facing)], 0);
+        sprite->frameTable = viper_egg_grab_return_frames;
+        select_sprite_entry(sprite, viper_egg_grab_return_frames[VIEW_DIRECTION(actor->facing)], 0);
         direction = abs(entity->tail.scratch.viper.origin_y - motion->y.w.i);
         distance = abs(entity->tail.scratch.viper.origin_x - motion->x.w.i);
         if (distance < direction) {
@@ -126,7 +127,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         motion->x.v = entity->tail.scratch.viper.origin_x << 16;
         motion->y.v = entity->tail.scratch.viper.origin_y << 16;
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         entity->action_callback.handler = func_80170E94;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         advance_status_timers(actor);

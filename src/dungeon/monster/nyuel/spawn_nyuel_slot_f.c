@@ -11,7 +11,7 @@
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
+ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     u8 saved_tile_x = tile_x;
     u8 saved_tile_y = tile_y;
@@ -47,7 +47,7 @@ ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_hei
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 part_b->frameTable = func_8016EED8;
             } else {
-                if ((s16)(flags & -4) == 0) {
+                if ((flags & -4) == 0) {
                     if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(result, STATUS_SLEEP,

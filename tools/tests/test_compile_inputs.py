@@ -230,6 +230,7 @@ class CompileToolClosureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'imports a test'):
                 T.closure(root, ('tools/build/entry.py',))
 
+    @unittest.skipUnless((Path(__file__).resolve().parents[2] / "toolchain/maspsx/maspsx.py").is_file(), "toolchain/ (made by tools/setup.sh) is not here")
     def test_production_closure_contains_no_name_table_or_test_files(self):
         result = T.inputs(B.ROOT)
         self.assertNotIn('config/names.tsv', result)
@@ -387,8 +388,8 @@ class GeneratedContentTests(unittest.TestCase):
 
     def test_generated_content_imports_work_in_isolation(self):
         result = subprocess.run([sys.executable, '-m', 'unittest',
-            __name__ + '.GeneratedContentTests.test_self_served_evidence_preserves_mtime',
-            __name__ + '.GeneratedContentTests.test_exported_rows_preserve_mtime'],
+            'tools.tests.test_compile_inputs.GeneratedContentTests.test_self_served_evidence_preserves_mtime',
+            'tools.tests.test_compile_inputs.GeneratedContentTests.test_exported_rows_preserve_mtime'],
             cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

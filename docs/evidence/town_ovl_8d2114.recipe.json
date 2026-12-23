@@ -7,8 +7,8 @@
     "-0"
   ],
   "recipe": {
-    "cfg": "2.7.2-G0",
+    "cfg": "2.6.3-G0",
     "row_asflags": ""
   },
-  "basis": "The existing supported plain 2.7.2-G0 row recipe is used for the complete TU."
+  "basis": "gcc 2.6.3 -O2 -G0 for the complete TU, like the whole block of stock-compiler functions around it. 2.7.2 gives the same instructions here; 2.6.3 is the best candidate for the block, no genuine binary of it is held."
 }

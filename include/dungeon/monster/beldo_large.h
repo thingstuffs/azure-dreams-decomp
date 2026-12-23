@@ -20,9 +20,9 @@ extern SpritePartTexture encounter_overlay_part_command;
 /* State shared by encounter overlay construction and its slide callback. */
 typedef struct EncounterOverlayBody {
     u8 pad_00[0x12];
-    u16 phase;
+    s16 phase;
     u8 pad_14[0x4];
-    u16 slide_timer;
+    s16 slide_timer;
     u8 pad_1A[0x2];
     s16 variant;
     u8 pad_1E[0xA];
@@ -86,7 +86,7 @@ typedef struct SecondaryEncounterObjectBody {
     u8 pad_00[0x12];
     s16 phase;
     u8 pad_14[0x4];
-    u16 frame;
+    s16 frame;
 } SecondaryEncounterObjectBody;
 
 /* Phase, frame count and launch velocity for the installed player-centered emitter. */
@@ -150,13 +150,13 @@ void upload_encounter_texture(void);
 
 void complete_actor_facing_action(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPosition *unused_transform, SpriteFrameState *unused_sprite);
-s32 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_multi_form_actor_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+s16 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
 void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void start_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -190,12 +190,10 @@ extern SpritePartTexture beldo_overlay_texture_command;
 extern u8 beldo_large_frame_set_12[];
 extern u8 beldo_large_frame_set_9[];
 
-void D_8016F99C(EncounterOverlayBody *overlay, ObjectPosition *position);
-void D_8016FC4C(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+void animate_encounter_overlay_slide(struct EncounterOverlayBody *transition, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 struct TimedOffsetMotionBody;
-void D_80170BB0(struct TimedOffsetMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 struct EncounterCameraBody;
-void D_801717A8(struct EncounterCameraBody *camera);
 
 extern ActorActionHandler beldo_large_callbacks[];
 

@@ -15,7 +15,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -84,7 +83,7 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         if (*action_data != 0) {
             x = body->action_state_flags;
-            x &= 0xFF7F;
+            x &= ~ACTION_SPELL_RELEASED;
             body->action_state_flags = x;
             x = is_special;
             if (x != 0) {
@@ -115,15 +114,15 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
                 actor->target_tile_y = abs_y;
             }
 
-            position[0] = ((u16)motion->x.w.i);
-            position[1] = ((u16)motion->y.w.i);
-            position[2] = ((u16)motion->z.w.i);
+            position[0] = motion->x.w.i;
+            position[1] = motion->y.w.i;
+            position[2] = motion->z.w.i;
             if (create_actor_spell_effect(actor, action_data, is_special,
                               &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            create_two_row_object_group(position, (s16)(((s32)*action_data - 1) % 3));
+            create_two_row_object_group(position, (*action_data - 1) % 3);
             play_sound_if_enabled(0x703);
             body->action_phase++;
             return;
@@ -155,7 +154,7 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

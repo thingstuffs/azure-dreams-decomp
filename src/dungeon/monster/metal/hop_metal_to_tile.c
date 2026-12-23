@@ -16,6 +16,7 @@
 #include "dungeon/monster/metal.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 struct SpriteFrameState;
 
@@ -35,8 +36,8 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         sprite->frameTable = metal_movement_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, metal_movement_frames[direction_index & 7], 0);
-        body->action_state_flags |= 8;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_work.height = 0;
         body->action_phase++;
@@ -50,10 +51,10 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             s32 current_y;
 
             target_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
             x_velocity = ((target_x - current_x) << 16) /
                          body->action_count;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) /
                          body->action_count;
@@ -62,7 +63,7 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         body->height_offset.value += body->action_work.height;
         body->action_count--;
         if (body->action_count < 0) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -72,7 +73,7 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         if ((entity->flags1C & ACTOR_GROUNDED) == 0) {
             break;
         }
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = metal_frame_set_2;

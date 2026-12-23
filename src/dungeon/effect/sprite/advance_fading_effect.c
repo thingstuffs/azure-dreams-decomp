@@ -17,6 +17,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/actor/state.h"
 #include "shared/dungeon_height_query.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = move_to_linked_object;
 
@@ -27,9 +28,9 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags)
     y = (s16)y;
     flags = ((u8)flags >> 2) + 0x10;
     do {
-        if ((s16)check_entity_interaction_compatibility(caster, actor) != 0) {
+        if (check_entity_interaction_compatibility(caster, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
-            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && (s16)check_entity_eligibility(actor) != 0) {
+            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_entity_eligibility(actor) != 0) {
                 s32 amount = flags + (generate_random_value() & 3);
                 s32 mode = 0x10;
                 if (current_spell_effect_variant == 0xFF) mode = 0xFF;
@@ -88,9 +89,9 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         white = 0x80;
         render->color.c.r = render->color.c.g = render->color.c.b = white;
         select_record_entry_and_value(render, rising_sprite_entries, 0);
-        render->scale_x = render->scale_y = 0x1000;
+        render->scale_x = render->scale_y = ONE;
         render->clut = 0x7E0B;
-        render->tpage_abr |= 0x60;
+        render->tpage_abr |= BLEND_ADD_QUARTER;
         render->flags = render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(obj, project_sprite_chain);
         component = obj->position;
@@ -113,7 +114,7 @@ void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectP
     linked_object->active++;
     advance_sprite_animation_and_textures(sprite);
     body->update_count++;
-    if ((s16) body->update_count == 0xA) {
+    if (body->update_count == 0xA) {
         spawn_rising_sprite_at_source(body->owner, position);
     }
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -146,12 +147,12 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             body = NODE_BODY(effect);
             body->owner = owner;
             body->update_count = 0;
-            effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = 0x80;
+            effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = COLOR_NEUTRAL_LEVEL;
             select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
-            effect_data->scale_x = 0x1000;
+            effect_data->scale_x = ONE;
             effect_data->scale_y = 0x3000;
             effect_data->clut = 0x7E0B;
-            effect_data->tpage_abr |= 0x20;
+            effect_data->tpage_abr |= BLEND_ADD;
             effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
             register_node(effect, project_sprite_chain);
             position = effect->position;
@@ -163,9 +164,9 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
         for (direction = 0; direction < 8; direction++) {
             if (blocked_dirs[direction] == 0) {
                 source_x = origin->x.w.i;
-                tile_x = (source_x / 64) + ((u16)dir_step_x[direction] * (u16)radius_arg);
+                tile_x = (source_x / 64) + (dir_step_x[direction] * radius_arg);
                 source_y = origin->y.w.i;
-                tile_dy = (source_y / 64) + (u16)dir_step_y[direction] * (u16)radius_arg;
+                tile_dy = (source_y / 64) + dir_step_y[direction] * radius_arg;
                 origin_z = origin->z.w.i;
                 target_x = ((tile_x << 0x10) >> 0xA) + 0x20;
                 target_y = ((tile_dy << 0x10) >> 0xA) + 0x20;
@@ -182,10 +183,10 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     body->update_count = 0;
                     effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = 0x40;
                     select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
-                    effect_data->scale_x = 0x1000;
+                    effect_data->scale_x = ONE;
                     effect_data->scale_y = 0x1800;
                     effect_data->clut = 0x7E0B;
-                    effect_data->tpage_abr |= 0x20;
+                    effect_data->tpage_abr |= BLEND_ADD;
                     effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                     register_node(effect, project_sprite_chain);
                     position = effect->position;
@@ -272,7 +273,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
         end_clip_y0 = (u16)scratch->vertices[0].vy;
         end_mask = 0xFFFF0000;
         end_step_x = (delta.v & end_mask) >> 16;
-        delta.w.i = (u16)scratch->vertices[1].vy - end_clip_y0;
+        delta.w.i = scratch->vertices[1].vy - end_clip_y0;
         delta.v &= end_mask;
         scratch->vertices[1].vx = end_clip_x0 + end_step_x;
         delta.v >>= 3;
@@ -329,7 +330,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
         start_y0 = (u16)scratch->vertices[0].vy;
         start_mask = 0xFFFF0000;
         start_step_x = (delta.v & start_mask) >> 16;
-        delta.w.i = (u16)scratch->vertices[1].vy - start_y0;
+        delta.w.i = scratch->vertices[1].vy - start_y0;
         delta.v &= start_mask;
         scratch->vertices[0].vx = start_x0 + start_step_x;
         delta.v >>= 3;
@@ -381,7 +382,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     packet->y1 = scratch->screen[1].parts.y;
 
     scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-    if ((u32)scratch->ot_index < 0x1E0) {
+    if (scratch->ot_index < 0x1E0) {
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
@@ -393,7 +394,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
 void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
-    u32 effect_tick;
+    s16 effect_tick;
     /* Caster header, then either the linked position or the forward target coordinates. */
     ObjectNodeHeader *source;
     SpriteFrameState *lookup;
@@ -420,7 +421,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     case 0:
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        ctrl->angle = ((u16)root->facing >> 9) & 7;
+        ctrl->angle = FACING_DIRECTION(root->facing);
         /* Clear slots[7] through slots[0]. Keep the slot offset (+0x16) on the store. */
         step = sizeof(ctrl->slots) - 1;
         slot = (u8 *)ctrl + step;
@@ -429,7 +430,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             step--;
             slot--;
         } while (step >= 0);
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case 1:
@@ -512,22 +513,22 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
                     break;
                 }
 
-                direction = (s16)ctrl->angle;
-                root_z = (u16)root->ground_height;
+                direction = ctrl->angle;
+                root_z = root->ground_height;
                 lookup = &dir_step_x[direction];
                 x_step = lookup;
-                probe_z = (s16)(root_z - 32);
+                probe_z = root_z - 32;
                 floor_height = sample_terrain_surface_height(tile_center(cell_x + *x_step),
                     tile_center(cell_y + *(&dir_step_y[direction])),
                                              probe_z);
-                if (floor_height >= 513) {
+                if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16)(floor_height - (u16)root->ground_height) < -63) {
+                if ((s16)(floor_height - root->ground_height) < -63) {
                     break;
                 }
 
-                direction_2 = (s16)ctrl->angle;
+                direction_2 = ctrl->angle;
                 step++;
                 cell_x += dir_step_x[direction_2];
                 cell_y += dir_step_y[direction_2];
@@ -544,8 +545,8 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             target_2[0].w.i = ((final_x << 16) >> 10) + 32;
             target_2[1].w.i = ((final_y << 16) >> 10) + 32;
             target_2[2].w.i = -1024;
-            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, -1024);
-            if ((s16)target_2[2].w.i >= 513) {
+            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
+            if (target_2[2].w.i >= 513) {
                 target_2[2].w.i = motion->z.w.i + 32;
             }
 
@@ -576,7 +577,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     case 3:
         effect_tick = (u16)ctrl->timer;
         if ((effect_tick & 7) == 0) {
-            create_radius_directional_effects(ctrl, motion, (s16)effect_tick >> 3, &ctrl->slots[0]);
+            create_radius_directional_effects(ctrl, motion, effect_tick >> 3, &ctrl->slots[0]);
         }
         if (ctrl->timer < 24) {
             break;

@@ -10,8 +10,6 @@
 #include "main.h"
 
 
-struct S_8003FE78;
-
 /* Creates an object and initializes its state. */
 void *card_boot_create_slot_selection_menu(ObjectNodeHeader *init_value, s32 unused) {
     CardSlotMenuState *state;
@@ -25,7 +23,7 @@ void *card_boot_create_slot_selection_menu(ObjectNodeHeader *init_value, s32 unu
     state->slot_focus = 1;
     state->backdrop = create_menu_backdrop(object, &state->slot_focus);
     state->command_panel = card_boot_create_command_panel(object);
-    state->slot_details = card_boot_create_or_reset_file_list_panel(object, state->selected_slot, 0);
+    state->slot_details = card_boot_create_or_reset_slot_details(object, state->selected_slot, 0);
     state->mode = 0;
     object->update_callback = &create_next_card_slot_window;
     return object;

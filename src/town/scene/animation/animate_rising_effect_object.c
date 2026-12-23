@@ -8,11 +8,11 @@
 #include "town/scene/animation.h"
 #include "town/data.h"
 #include "town/scene/score_sprite_data.h"
+#include "town/scene/object.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-extern void D_8052F8C4();
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
 void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state_held, SpriteFrameState *incoming) {
@@ -75,10 +75,10 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             root->flags &= 0xFFFB;
         }
         obj->timer--;
-        if ((s16)obj->timer > 0) {
+        if (obj->timer > 0) {
             break;
         }
-        func_80058F88(0x518);
+        SD_Call_80058F88(0x518);
         root->score->completed++;
         obj->mode = 1;
         incoming->flags &= ~SPRITE_HIDDEN;
@@ -91,12 +91,12 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         state_held->x.v = new_x;
         if (new_x <= 0x0427FFFF) {
             obj->timer = 6;
-            money = &score_minigame_tint_color;
+            money = &devkit_reference_tile_object.color;
             if (money->c.r >= 9U) {
                 money->word += 0xFFF7F7F8;
             }
             incoming->flags |= SPRITE_HIDDEN;
-            func_80058F88(0x506);
+            SD_Call_80058F88(0x506);
             obj->mode = 2;
             break;
         }
@@ -115,7 +115,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
 
         kind = root_obj->counter - 3;
         if (kind < 3U) {
-            func_80058F88(0x513);
+            SD_Call_80058F88(0x513);
             obj->velocity_x = 0x180000;
             obj->mode = 3;
             obj->flags |= 4;
@@ -132,17 +132,17 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             break;
         }
 
-        func_80058F88(0x510);
+        SD_Call_80058F88(0x510);
         obj->flags |= 4;
         spawn_data = root->score;
         count = 1;
         spawn_data->score++;
-        scale = 0x1000;
+        scale = ONE;
         do {
-            child = func_800373DC(0x136);
+            child = allocate_flagged_object_node_800373DC(0x136);
             if (child != NULL) {
-                child->update_callback = D_8052F8C4;
-                func_8003BC18(child, score_sprite_draw_callback_address);
+                child->update_callback = advance_effect_and_reduce_scale;
+                register_node_8003BC18(child, score_sprite_draw_callback_address);
                 position = child->position;
                 child_sprite = child->sprite;
                 position->x.v = state_held->x.v;
@@ -162,7 +162,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 }
                 child_sprite->frame_index = 0;
                 child_sprite->frame_ticks = 0;
-                child_sprite->color.word = 0x808080;
+                child_sprite->color.word = COLOR_NEUTRAL;
             }
             count--;
         } while (count >= 0);
@@ -171,13 +171,13 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
 
     case 2:
         for (count = 7; count >= 0; count--) {
-            x = (((func_80071494() & 0xFF) - 0x80) << 14) + state_held->x.v;
-            rnd = func_80071494();
-            create_object_position_configures_color(0, x, state_held->y.v + 0x80000,
+            x = (((rand_80071494() & 0xFF) - 0x80) << 14) + state_held->x.v;
+            rnd = rand_80071494();
+            create_colored_object_at_position(0, x, state_held->y.v + 0x80000,
                           ((rnd % 80) << 16) + 0xFFB00000);
         }
         obj->timer--;
-        if ((s16)obj->timer <= 0) {
+        if (obj->timer <= 0) {
             obj->mode = 0xFF;
         }
         break;
@@ -188,7 +188,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         state_held->x.v = sum3;
         if (sum3 > 0x055FFFFF) {
             obj->timer = 5;
-            func_80058F88(0x50C);
+            SD_Call_80058F88(0x50C);
             obj->mode = 4;
         }
         break;
@@ -196,13 +196,13 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
     case 4:
         root->flags |= 2;
         for (count = 7; count >= 0; count--) {
-            x4 = (((func_80071494() & 0xFF) - 0x80) << 14) + 0x05600000;
-            color = ((func_80071494() & 0x3F) << 16) | 0xFFC00000;
-            create_object_position_configures_color(0, x4, state_held->y.v + 0x80000, color);
+            x4 = (((rand_80071494() & 0xFF) - 0x80) << 14) + 0x05600000;
+            color = ((rand_80071494() & 0x3F) << 16) | 0xFFC00000;
+            create_colored_object_at_position(0, x4, state_held->y.v + 0x80000, color);
         }
 
         obj->timer--;
-        if ((s16)obj->timer <= 0) {
+        if (obj->timer <= 0) {
             obj->mode = 0xFF;
         }
         break;

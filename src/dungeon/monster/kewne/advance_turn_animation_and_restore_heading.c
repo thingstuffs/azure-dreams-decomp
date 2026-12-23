@@ -4,7 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "dungeon/monster/kewne.h"
 #include "dungeon/data.h"
@@ -28,8 +27,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
     case 0:
         heading = transform->facing & 0xFFF;
         transform->facing = heading;
-        if (((0x400 - ((((u16)scene_state->view.camera_rotation.parts.viewAngle) + 0x100) & 0xE00)) & 0xE00) != heading) {
-            transform->facing = heading + 0x200;
+        if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + 0x100) & 0xE00)) & 0xE00) != heading) {
+            transform->facing = heading + ANGLE_STEP;
             return;
         }
         body->action_phase++;
@@ -39,7 +38,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
+            frame = VIEW_DIRECTION(transform->facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
@@ -49,7 +48,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
         }
         animation_table_2 = kewne_frame_set_4;
         animation->frameTable = animation_table_2;
-        frame_2 = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table_2;
+        frame_2 = VIEW_DIRECTION(transform->facing) + animation_table_2;
         select_sprite_entry(animation, *frame_2, 0);
         body->action_phase++;
         return;
@@ -59,18 +58,18 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             u8 *animation_table;
             animation_table = kewne_turn_hold_frames;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
+            frame = VIEW_DIRECTION(transform->facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
         }
         return;
     case 3:
-        if (((u16)scene_state->buttons) != 0) {
+        if ((u16)scene_state->buttons != 0) {
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
+            frame = VIEW_DIRECTION(transform->facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
@@ -79,7 +78,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
+            frame = VIEW_DIRECTION(transform->facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;

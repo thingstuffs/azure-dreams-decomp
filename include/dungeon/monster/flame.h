@@ -25,8 +25,6 @@ struct SpriteFrameState;
 #include "shared/dir_step.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/flame/strip_piece.h"
-#include "records/Rec_func_800A9E70_arg0.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/def_table.h"
 #include "shared/object_flags.h"
 #include "shared/gpu_packets.h"
@@ -42,7 +40,6 @@ struct SpriteFrameState;
 #include "engine/node/allocation.h"
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
-struct S_800AD594_0;
 struct SpriteFrameState;
 struct ObjectPosition;
 
@@ -127,14 +124,10 @@ s32 select_sprite_entry();
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
+s32 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -143,9 +136,8 @@ struct ObjectNodeHeader;
 #include "engine/cd.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-s32 func_80042900(ActorRecord *entry, s32 effect_id);
-s32 get_tile_chebyshev_distance(void *, void *);
+s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
@@ -170,12 +162,12 @@ extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
 extern u8 flame_effect_load_done[];
 extern ObjectNodeHeader *flame_transition_object;
-void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id);
+void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_flame_motion_and_facing(struct ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);
 void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
-s32 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 relink_flame_path(ActorRecord *entity_arg, ObjectPosition *position, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
 void finish_flame_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -191,7 +183,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
 void update_flame_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_flame_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
 s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *position);

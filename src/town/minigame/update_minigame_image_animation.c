@@ -51,11 +51,11 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
     }
 
     rect.y = 0x1F8;
-    phase = (s16)anim->timer % 3;
+    phase = anim->timer % 3;
     switch (phase) {
     case 0:
     {
-        u32 *image = D_800246C0;
+        u32 *image = minigame_image_backup + 16;
 
         rect.x = 0xC0;
         LoadImage(&rect, image);
@@ -85,7 +85,7 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
     }
 
     anim->timer--;
-    if ((s16)anim->timer <= 0) {
+    if (anim->timer <= 0) {
         NODE_MARK_REMOVE(anim);
     }
 }

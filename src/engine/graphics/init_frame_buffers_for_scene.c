@@ -13,15 +13,10 @@
 void init_frame_buffers_for_scene(void)
 {
     GpuContext *frame_data;
-    u8 *buffer_base;
-    s32 flags;
 
-    flags = runtime_dispatch_state.status_flags;
-    flags |= 1;
-    runtime_dispatch_state.status_flags = flags;
-    buffer_base = gpu_scratch_buffer_base;
-    gpu_scratch_write_pointer = buffer_base;
-    reset_node_pool(buffer_base);
+    runtime_dispatch_state.status_flags |= 1;
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
+    reset_node_pool();
     reset_scene_frame_callback_list();
     g_game_work.draw_buffer = upper_draw_context;
     ClearOTagR(upper_draw_context->orderTag, 0x218);

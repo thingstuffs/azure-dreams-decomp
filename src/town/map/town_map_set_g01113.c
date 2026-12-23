@@ -90,64 +90,58 @@ s32 clear_town_map_status(void) {
 }
 
 /* Initializes a town object and its state for the selected type. */
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, WindowModel *model)
-{
-    s32 context_mode;
-    const WindowParameters *type_data;
-    WindowModel *parent_model;
-    TownMapBody *state;
-    SpriteFrameState *render_data;
+void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, WindowModel *target_object) {
+    TownMapBody *record;
     ObjectPosition *transform;
-    const WindowParameters **type_table;
-    TownMapUpdate *value_table_base;
-    const WindowParameters **type_entry;
-    object->update_callback = run_map_object_callback;
-    register_node(object, town_map_tag);
+    SpriteFrameState *display;
+    WindowModel *parent_model;
+    const WindowParameters **mode_table;
+    const WindowParameters *mode_entry;
+
+
+    init_context->update_callback = run_map_object_callback;
+    register_node(init_context, town_map_tag);
+    transform = init_context->position;
+    display = init_context->sprite;
+
+    record = NODE_BODY(init_context);
     parent_model = 0;
-    transform = object->position;
-    render_data = object->sprite;
-    state = NODE_BODY(object);
     if (parent != 0) {
         parent_model = parent->context;
     }
-    init_unit_scale_record(model, parent_model);
-    context_mode = 2;
-    type_table = town_map_window_parameters;
-    state->context = model;
-    model->ordering_depth = context_mode;
-    state->unk_04 = 0;
-    state->type_id = type_id;
-    type_entry = type_table - (-type_id);
-    type_data = *type_entry;
-    if (type_data != 0) {
-        state->window_callback = &D_80037714;
-        copy_window_params(NODE_BODY(object), type_data);
+    init_unit_scale_record(target_object, parent_model);
+    mode_table = town_map_window_parameters;
+    record->context = target_object;
+    target_object->ordering_depth = 2;
+    record->unk_04 = 0;
+    record->type_id = mode;
+    mode_entry = mode_table[mode];
+    if (mode_entry != 0) {
+        record->window_callback = draw_window_rects;
+        copy_window_params(NODE_BODY(init_context), mode_entry);
+    } else {
+        record->window_callback = 0;
     }
-    else {
-        state->window_callback = 0;
+    record->unk_60 = 0;
+    display->color.word = COLOR_NEUTRAL;
+    if (mode >= 9 && mode <= 10) {
+        select_record_entry_and_value(display, &town_map_marker_sprite_source, 0);
+    } else {
+        display->source = 0;
     }
-    state->unk_60 = 0;
-    render_data->color.word = 0x808080;
-    if (((u32) (type_id - 9)) < 2U) {
-        select_record_entry_and_value(render_data, &town_map_marker_sprite_source, 0);
-    }
-    else {
-        render_data->source = 0;
-    }
-    if (type_id == 0) {
+    if (mode == 0) {
         transform->x.w.i = 0x20;
         transform->y.w.i = -0x20;
         transform->z.w.i = 0x200;
     }
-    if (type_id == 0xA) {
-        state->selection = 0;
-        town_map_selection = (s32) (*state->entries);
+    if (mode == 10) {
+        record->selection = 0;
+        town_map_selection = *record->entries;
     }
-    state->update = advance_town_map_countdown_callback;
-    value_table_base = town_map_next_updates;
-    state->timer = (s8) town_map_countdown_ticks[type_id];
-    state->next_update = value_table_base[type_id];
-    if (type_id == 9) {
-        unlink_node_if_registered(state);
+    record->update = advance_town_map_countdown_callback;
+    record->timer = (s8)town_map_countdown_ticks[mode];
+    record->next_update = town_map_next_updates[mode];
+    if (mode == 9) {
+        unlink_node_if_registered(record);
     }
 }

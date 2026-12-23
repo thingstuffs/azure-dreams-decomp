@@ -12,8 +12,7 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
     s8 *slots_start;
     TownBuildingRecord *record;
     u8 slot_count;
-    s32 slot;
-    s32 record_id;
+    u8 slot;
     s32 slot_index;
     u32 first_id;
     u32 second_id;
@@ -38,9 +37,9 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
         if (records[selected_id].partner_building_id == 0) {
             break;
         }
-        for (slot = 0; (u8)slot < 0x21; slot++) {
-            if ((GAME_STATE->building_slots[(u8)slot][0] == records[selected_id].partner_building_id) &&
-                (GAME_STATE->building_slots[(u8)slot][1] != selected_id)) {
+        for (slot = 0; slot < 0x21; slot++) {
+            if ((GAME_STATE->building_slots[slot][0] == records[selected_id].partner_building_id) &&
+                (GAME_STATE->building_slots[slot][1] != selected_id)) {
                 *slots_out++ = slot;
                 slot_count++;
             }
@@ -67,18 +66,16 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
     {
         s32 excluded_id = 0;
         slot = 0;
-        /* BYTES: index from the save page before adding the building slot offset. */
-        record_id = record_key & 0xFF;
         do {
-            slot_index = slot & 0xFF;
+            slot_index = slot;
             first_id = GAME_STATE->building_slots[slot_index][0];
-            if (first_id == record_id || (second_id = GAME_STATE->building_slots[slot_index][1], second_id == record_id)) {
+            if (first_id == record_key || (second_id = GAME_STATE->building_slots[slot_index][1], second_id == record_key)) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;
             }
-            if (town_building_slot_rectangles[slot_index].width == town_building_records[record_id].slot_width &&
-                town_building_slot_rectangles[slot_index].height == town_building_records[record_id].slot_height &&
+            if (town_building_slot_rectangles[slot_index].width == town_building_records[record_key].slot_width &&
+                town_building_slot_rectangles[slot_index].height == town_building_records[record_key].slot_height &&
                 first_id >= 0x2D) {
                 excluded_id = 0x30;
                 if (first_id != excluded_id && second_id == 0) {
@@ -87,7 +84,7 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
                 }
             }
             slot++;
-        } while ((u8)slot < 0x21);
+        } while (slot < 0x21);
         break;
     }
     case 2:

@@ -17,7 +17,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_height_query.h"
 
 DungeonItemEntry *get_selected_item_data(void);
@@ -40,11 +39,11 @@ extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 /* This data symbol has no shared-catalog address. */
 
 /* Unified external declarations, checked against their definitions and callers. */
-extern s32 get_tile_chebyshev_distance(void *start_sprite, void *end_sprite);
+extern s16 get_tile_chebyshev_distance(void *start_sprite, void *end_sprite);
 #include "engine/message.h"
 
 /* Functions defined in this file. */
-s32 get_element_advantage(s32 left_mask, s32 right_mask);
+s32 get_element_advantage(u16 left_mask, u16 right_mask);
 s32 get_spell_range(s16 entry_index);
 
 

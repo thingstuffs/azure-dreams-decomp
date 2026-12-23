@@ -17,38 +17,26 @@
 #include "slus.h"
 
 
-/* Stack position update_entity_sprite_and_effects passes to the bicycle crossing-effect spawners: the effect position
- * create_town_effect_object copies, then two words the frame keeps after it (an IntVector3 local alone changes the
- * frame). */
-typedef struct {
-    IntVector3 position; /* bicycle x, a height on one side of the crossing, bicycle z minus 40 world units (16.16) */
-    s32 padC;
-    s32 pad10;
-} StackRecord;
-
 /* The bicycle dispatcher passes the same Town body in its first two slots, followed by the node position and sprite. */
 
 #include "engine/object.h"
-void D_800A6684(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern s32 bike_default_position[];
 extern TownStateHandler bicycle_object_state_handlers[];
 extern struct CollisionBounds bicycle_collision_bounds;
-extern s8 bicycle_slow_update_entries[];
-extern s8 bicycle_slow_start_entries[];
-extern s8 bicycle_fast_update_entries[];
-extern s8 bicycle_fast_start_entries[];
+extern void *bicycle_slow_update_entries[];
+extern void *bicycle_slow_start_entries[];
+extern void *bicycle_fast_update_entries[];
+extern void *bicycle_fast_start_entries[];
 #include "town/data.h"
-extern s32 *bicycle_update_entries_read_alias;
+extern void **bicycle_update_entries_read_alias;
 #include "town/player/state.h"
-extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player.h"
 
-extern void set_flagged_entry_values(SpritePartCommand **record_lists, SpritePartCallback callback);
 extern s32 bike_saved_position[];
 extern SpritePartCommand *bicycle_flagged_entry_lists[];
-extern void *bicycle_update_entries;
-extern void *bicycle_start_entries[1];
+extern void **bicycle_update_entries;
+extern void **bicycle_start_entries[1];
 
 /* Functions defined in this file. */
 void initialize_enabled_scene_object(void);

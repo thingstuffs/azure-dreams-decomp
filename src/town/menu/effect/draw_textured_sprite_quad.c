@@ -83,7 +83,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     textured_quad = state->packetCursor;
     quad_packet = textured_quad;
     state->packetCursor = textured_quad + 1;
-    /* BYTES: Both channel stores and a second typed cursor change quad setup. */
+    /* BYTES: colour and code are stored as one word; separate members give four byte stores. */
     *(s32 *)&textured_quad->r0 = 0x00808080;
     SetPolyFT4(quad_packet);
 
@@ -112,9 +112,9 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     bottom_v = (texture_y % 0x100) + sprite->unk_72;
     textured_quad->v2 = textured_quad->v3 = bottom_v;
 
-    copy_moving_position_to_menu_point(&scratch->corners[0], position);
-    copy_moving_position_to_menu_point(&scratch->corners[1], position);
-    copy_moving_position_to_menu_point(&scratch->corners[2], position);
+    copy_moving_position_to_menu_point(&scratch->corners[0], &position->x);
+    copy_moving_position_to_menu_point(&scratch->corners[1], &position->x);
+    copy_moving_position_to_menu_point(&scratch->corners[2], &position->x);
     copy_menu_point(&scratch->corners[3], &scratch->corners[0]);
 
     screen_xy0 = &scratch->screen[0];

@@ -28,13 +28,14 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
+#include "shared/monster_ids.h"
 
-void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
-/* Updates target selection, effect creation, and the sprite fade-out sequence. */
-/* Selects an actor or item on the tile ahead, creates Manoeva's replacement, then fades the old sprite and
- * transfers state. */
-void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+/* Manoeva takes the actor or item on the tile ahead, creates its double, fades out and leaves the double in its
+ * place. */
+void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *target;
     ObjectNodeHeader *effect;
@@ -84,11 +85,11 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
             }
         }
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
-        direction_offset = ((u16)actor->facing >> 8) & 0xE;
+        direction_offset = (actor->facing >> 8) & 0xE;
         target_x = sprite->tile_x + (u16)dir_step_x[direction_offset >> 1];
         target_y = sprite->tile_y + (u16)dir_step_y[direction_offset >> 1];
         actor->target = 0;
@@ -99,7 +100,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
             actor->target = target;
             if (target != 0) {
                 state = target->species;
-                if (((u32)(state - 1) >= 0x2DU) || (state == 0x1E)) {
+                if (state < 1 || state > 0x2D || (state == MONSTER_MANOEVA)) {
                     text_end = get_unused_text_buffer();
                     text_buffer = text_end;
                     text_end = append_entity_display_text(actor, text_start = text_buffer);
@@ -117,7 +118,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
 
         if (body->tail.scratch.manoeva.action.parts.mode < 2U) {
             if (actor->target == 0) {
-                tile_index = find_floor_item_at_world_position((s16)target_x, (s16)target_y,
+                tile_index = find_floor_item_at_world_position(target_x, target_y,
                                      actor->ground_height);
                 if (tile_index >= 0) {
                     /* With no actor ahead, the target word holds the floor item's index plus one. */
@@ -141,9 +142,9 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
         map_flags = actor->flags14;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
-        tile_mask = 0x3000;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (map_flags & ACTOR_CLASS_ENABLED) {
-            tile_mask = 0x300;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
 
@@ -168,9 +169,9 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
         map_flags = actor->flags14;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
-        tile_mask = 0x3000;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (map_flags & ACTOR_CLASS_ENABLED) {
-            tile_mask = 0x300;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(sound_x, sound_y, tile_mask);
         actor->flags1C &= 0xFFFEFFFF;
@@ -180,18 +181,9 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
         state = sprite->color.c.code;
         if (state < 7U) {
             sprite->color.c.code = state + 1;
-            sprite->color.c.r =
-                sprite->color.c.r +
-                (-(s32)sprite->color.c.r /
-                 (8 - sprite->color.c.code));
-            sprite->color.c.g =
-                sprite->color.c.g +
-                (-(s32)sprite->color.c.g /
-                 (8 - sprite->color.c.code));
-            sprite->color.c.b =
-                sprite->color.c.b +
-                (-(s32)sprite->color.c.b /
-                 (8 - sprite->color.c.code));
+            sprite->color.c.r += -sprite->color.c.r / (8 - sprite->color.c.code);
+            sprite->color.c.g += -sprite->color.c.g / (8 - sprite->color.c.code);
+            sprite->color.c.b += -sprite->color.c.b / (8 - sprite->color.c.code);
             return;
         }
 
@@ -200,7 +192,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *positi
         unlink_node(object);
         retire_tracked_effect_by_id(object);
         sprite->color.c.code = 0;
-        sprite->color.unsigned_word = 0x00808080;
+        sprite->color.word = 0x00808080;
         sprite->flags |= SPRITE_ANIM_PAUSED;
         sprite->clut += 0x80;
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));

@@ -5,23 +5,21 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 #include "engine/graphics.h"
 
-typedef struct S_80047784 S_80047784;
-
 
 struct SpriteFrameState;
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/actor/state/advance_status_timers_api.h"
-struct ActorRecord; struct Rec_D_80082E80; 
+struct ActorRecord; 
 
 #include "dungeon/monster/ghosh.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates movement toward a tile and completes the timed action. */
 void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -37,43 +35,43 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
-        body->action_state_flags |= 8;
-        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_count;
-        body->height_offset.value = (s32) (body->height_offset.value - body->action_data.height);
+        body->height_offset.value -= body->action_data.height;
         if (frames_left != 0) {
             s32 x_offset;
             x_step = sprite->tile_x;
 
             x_offset = motion->x.w.i;
             x_step <<= 6;
-            x_offset -= 0x20;
+            x_offset -= TILE_SIZE / 2;
 
-            x_step = (s32) ((x_step - x_offset) << 0x10) / frames_left;
-            y_offset = motion->y.w.i - 0x20;
+            x_step = ((x_step - x_offset) << 0x10) / frames_left;
+            y_offset = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_step;
-            motion->velocity_y.v = ((s32) (((sprite->tile_y << 6) - y_offset) << 0x10) / body->action_count);
-            body->action_data.height = (s32) ((0 - rsin(body->action_count * 0x199)) << 0xA);
+            motion->velocity_y.v = (((sprite->tile_y << 6) - y_offset) << 0x10) / body->action_count;
+            body->action_data.height = (0 - rsin(body->action_count * 0x199)) << 0xA;
         }
         height = body->height_offset.value;
         height += body->action_data.height;
         next_frame = --body->action_count;
         body->height_offset.value = height;
-        if ((s16)next_frame < 0) {
+        if (next_frame < 0) {
             body->height_offset.value = 0;
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fall through */
     case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
@@ -87,7 +85,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
         break;
     }
     body->action_timer--;
-    if ((s16)body->action_timer <= 0) {
+    if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         advance_status_timers(entity);

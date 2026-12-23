@@ -38,7 +38,7 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
 
     case ACTOR_QUICK_ATTACK_STRIKE:
         body->action_timer++;
-        if ((s16)body->action_timer != 10) {
+        if (body->action_timer != 10) {
             return;
         }
         play_sound_if_enabled(0x808);
@@ -51,7 +51,7 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
             return;
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dreamin_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);

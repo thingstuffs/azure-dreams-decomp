@@ -33,7 +33,7 @@ s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *event, s16 eve
         return 0;
     }
 
-    if ((s32)entity <= 0x9FFFFFFF) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, event, event_type);
         if (feed_actor_restore_mp(
                 entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {

@@ -41,25 +41,25 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     ActorRecord *tracked_monster;
     ActorRecord *action_target;
     void *message_id;
-    s32 action_id;
+    s16 action_id;
     s32 target_experience;
     s16 egg_bomb_level;
     GameWork *state_base;
 
     state_base = &g_game_work;
-    switch ((s16)egg_bomb->phase) {
+    switch (egg_bomb->phase) {
     case 0:
         if (find_valid_nearby_position(0, (u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, &spawn_x, &spawn_y) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             display_formatted_context_message(egg_bomb_no_room_message);
-            (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
+            (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
         held_x = spawn_x;
         held_y = spawn_y;
         monster = load_monster_code_module(egg_bomb->item.subtype,
-            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, 2), 1)(2, held_x, held_y, (s16) (position->z.w.i - 0x20));
+            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, 2), 1)(2, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {
             void *body;
@@ -118,7 +118,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         break;
     case 1:
         egg_bomb->frames_left--;
-        if (((s16)egg_bomb->frames_left > 0) && !(sprite->flags & SPRITE_OFFSCREEN)
+        if ((egg_bomb->frames_left > 0) && !(sprite->flags & SPRITE_OFFSCREEN)
             && (state_base->pressed_buttons == 0)) {
             break;
         }
@@ -128,13 +128,13 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         monster = egg_bomb->monster;
         if (egg_bomb->monster_removed == 0) {
             monster->target = choose_best_eligible_entry(NODE_HEADER(monster)->sprite, monster, 2);
-            g_dungeon_status.flags |= 2;
+            g_dungeon_status.flags |= TURN_COUNT_DUE;
             action_target = monster->target;
             monster->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_WAIT;
             if (action_target != 0) {
                 action_id = choose_usable_ability_or_attack(monster, action_target, &action_parameter, 1);
                 monster->facing = action_parameter;
-                if ((s16) action_id >= 0) {
+                if (action_id >= 0) {
                     monster->action_flags = action_id | 0x8000;
                 }
             }
@@ -142,7 +142,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
         monster->flags1C |= ACTOR_LEAVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
+        (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

@@ -7,7 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
@@ -17,8 +16,9 @@
 
 #include "dungeon/monster/tyrant_frames.h"
 
-/* Run the actor's eight-step sink animation, advancing its state and swapping the sprite each step. */
-void advance_tyrant_hop_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor) {
+/* Tyrant hops twice on its tile. Then bit 0x8000 of action_state_flags is set, with which it takes any actor for a
+ * target, its own side too, and a status of 8 to 15 turns starts. */
+void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor) {
     s32 value;
     u16 flags;
     s32 state;
@@ -41,9 +41,9 @@ void advance_tyrant_hop_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         }
         part_b->frameTable = tyrant_hop_start_direction_frames;
         select_sprite_entry(part_b, (tyrant_hop_start_direction_frames)[VIEW_DIRECTION(actor->facing)], 0);
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = -0x100000;
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_timer = 10;
         body->action_phase++;
@@ -57,7 +57,7 @@ void advance_tyrant_hop_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         if (timer != 0) {
             accum = value;
             value = motion->velocity_z.v;
-            body->action_work.height = (s32) (accum + value);
+            body->action_work.height = accum + value;
             motion->velocity_z.v += 0x30000;
         }
         accum = body->height_offset.value;
@@ -68,13 +68,13 @@ void advance_tyrant_hop_sequence(ActorRecord *body, ObjectPosition *motion, Spri
             return;
         }
         body->height_offset.value = 0;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         body->action_phase++;
         return;
     case 2:
     case 6:
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, part_b->tile_x, part_b->tile_y);
         part_b->frameTable = tyrant_landing_direction_frames;
@@ -102,7 +102,7 @@ void advance_tyrant_hop_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_callback.handler = tyrant_action_resume_address;
         body->action_state_flags |= 0x8000;
         body->tail.scratch.tyrant.duration = (generate_random_value() & 7) + 8;
-        set_or_clear_actor_status_slot(actor, 0x1A, (s8) body->tail.scratch.tyrant.duration);
+        set_or_clear_actor_status_slot(actor, 0x1A, body->tail.scratch.tyrant.duration);
         return;
     default:
         return;

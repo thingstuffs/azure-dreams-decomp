@@ -7,6 +7,7 @@
 u8 *expand_text_control_codes(const u8 *source, u8 *buffer);
 u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest);
 
+/* 0xA starts a new line. 8 and 0x11 are written as well; what they do is not known. */
 u8 *write_text_byte_and_advance(s8 value, u8 *dest);
 
 void *copy_four_text_bytes(u8 *source, u8 *buffer);

@@ -14,7 +14,6 @@ int cd_poll_and_get_sector(void);
 
 /* drain_cd_command_queue.c */
 void drain_cd_command_queue(void);
-void func_8003F320(void);
 
 /* drain_cd_command_queue_second.c */
 void finish_cd_load_and_initialize_target(struct ObjectNodeHeader *owner);

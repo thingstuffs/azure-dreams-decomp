@@ -10,8 +10,8 @@ void activate_pending_playback(void) {
     SoundPlaybackState *state = &sound_playback_state;
     u32 pending_word_a = state->pending_start_sector;
     u32 pending_word_b = state->pending_end_sector;
-    u8 pending_byte_a = ((u8)state->pending_xa_channel);
-    u8 pending_byte_b = ((u8)state->pending_xa_file);
+    u8 pending_byte_a = state->pending_xa_channel;
+    u8 pending_byte_b = state->pending_xa_file;
 
     state->pending_start_sector = 0;
     state->pending_end_sector = 0;

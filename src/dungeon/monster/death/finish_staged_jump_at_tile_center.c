@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
@@ -15,11 +14,12 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Updates a staged jump animation and returns the actor to its tile center. */
 void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 timer;
+    s16 timer;
     s32 target_x_2;
     s32 current_x_2;
     s32 target_y_2;
@@ -50,7 +50,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
 
     case 1:
         timer = body->action_timer--;
-        if ((s16)timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = death_frame_set_4;
@@ -63,9 +63,9 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
         body->tail.scratch.death.acceleration = -0x20000;
         body->action_phase++;
         motion->velocity_x.v =
-            -dir_step_x[(actor->facing >> 9) & 7] << 18;
+            -dir_step_x[FACING_DIRECTION(actor->facing)] << 18;
         motion->velocity_y.v =
-            -dir_step_y[(actor->facing >> 9) & 7] << 18;
+            -dir_step_y[FACING_DIRECTION(actor->facing)] << 18;
         return;
 
     case 2:
@@ -73,12 +73,12 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
         body->tail.scratch.death.velocity += body->tail.scratch.death.acceleration;
         if (body->action_timer < 2) {
             motion->velocity_x.v =
-                dir_step_x[(actor->facing >> 9) & 7] << 19;
+                dir_step_x[FACING_DIRECTION(actor->facing)] << 19;
             motion->velocity_y.v =
-                dir_step_y[(actor->facing >> 9) & 7] << 19;
+                dir_step_y[FACING_DIRECTION(actor->facing)] << 19;
         }
         timer = body->action_timer--;
-        if ((s16)timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -114,12 +114,12 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
         body->action_data.height = 0;
         body->action_phase++;
         target_x_2 = sprite->tile_x << 6;
-        current_x_2 = motion->x.w.i - 0x20;
+        current_x_2 = motion->x.w.i - TILE_SIZE / 2;
 
         motion->velocity_x.v = ((target_x_2 - current_x_2) << 16)
         / body->action_timer;
         target_y_2 = sprite->tile_y << 6;
-        current_y_2 = motion->y.w.i - 0x20;
+        current_y_2 = motion->y.w.i - TILE_SIZE / 2;
 
         motion->velocity_y.v = ((target_y_2 - current_y_2) << 16)
         / body->action_timer;
@@ -135,11 +135,11 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
             s32 current_y;
 
             target_x = sprite->tile_x << 6;
-            current_x = motion->x.w.i - 0x20;
+            current_x = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / timer_2;
             target_y = sprite->tile_y << 6;
-            current_y = motion->y.w.i - 0x20;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
 
             motion->velocity_y.v = ((target_y - current_y) << 16)
             / body->action_timer;
@@ -148,13 +148,13 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        spend_actor_mp(actor, 0x100);
+        spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = death_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->x.w.i = (sprite->tile_x << 6) + 0x20;
-        motion->y.w.i = (sprite->tile_y << 6) + 0x20;
+        motion->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+        motion->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

@@ -6,7 +6,7 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 
-extern s32 *town_slots_83_84_animation_tables[];
+extern void **town_slots_83_84_animation_tables[];
 extern PersonDescriptor town_slots_83_84_descriptor[];
 extern TownStateHandler town_slots_83_84_state_handlers[];
 extern TownIndexedHandler town_slots_83_84_indexed_handlers[];

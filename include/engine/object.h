@@ -11,7 +11,6 @@ struct ScriptController;
 struct WindowObjectBody;
 struct InputRecord;
 struct RuntimeLinkedNode;
-struct S_80035090_0;
 
 /* change_map.c */
 void change_map(struct InputRecord *map_request);
@@ -91,7 +90,7 @@ void unlink_owner_list_node(struct RuntimeLinkedNode *node);
 void set_resident_bitmap_bit(s32 bit_id);
 
 /* test_resident_bitmap_bit.c */
-s32 test_resident_bitmap_bit(s32 bit_id);
+s32 test_resident_bitmap_bit(s16 bit_id);
 
 /* Data declarations. */
 extern s32 attached_node_initial_word_14;

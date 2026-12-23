@@ -12,14 +12,14 @@
 
 /* Advance vertical motion, clamp at the landing height, and bounce or finish. */
 void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-    u16 bounces_left;
+    s16 bounces_left;
 
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
-        bounces_left = ((u16)actor->unk_90) - 1;
+        bounces_left = actor->unk_90 - 1;
         actor->unk_90 = bounces_left;
-        if ((s16)bounces_left <= 0) {
+        if (bounces_left <= 0) {
             motion->velocity_z.v = 0;
             apply_object_setup_and_update(actor, motion, sprite);
             return;

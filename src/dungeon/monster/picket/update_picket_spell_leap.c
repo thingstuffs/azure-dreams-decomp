@@ -12,7 +12,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/cd.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -22,6 +21,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -103,7 +103,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             u16 use_owner;
             SpriteFrameState *move_result;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             use_owner = special;
             if (use_owner) {
                 owner = primary_actor_record;
@@ -134,9 +134,9 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 void *move_actor;
 
                 move_actor = actor;
-                position[0] = ((u16)motion->x.w.i);
-                position[1] = ((u16)motion->y.w.i);
-                position[2] = ((u16)motion->z.w.i);
+                position[0] = motion->x.w.i;
+                position[1] = motion->y.w.i;
+                position[2] = motion->z.w.i;
                 move_result = create_actor_spell_effect(move_actor, selector, special,
                                             &body->action_state_flags);
             }
@@ -148,7 +148,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             create_two_effect_groups(motion, sprite, actor, 10);
             body->height_offset.value = 0;
             body->action_timer = 2;
-            body->action_state_flags |= 8;
+            body->action_state_flags |= ACTION_NO_GRAVITY;
             {
                 s32 back_x;
                 s32 back_y;
@@ -186,7 +186,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
     case 1:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 16;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             return;
         }
         if (body->action_timer <= 0) {
@@ -223,7 +223,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         {
             motion->velocity_x.v = dir_x << 19;
             motion->velocity_y.v = dir_y << 19;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             return;
         }
@@ -247,7 +247,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             select_sprite_entry(sprite,
                 effect[VIEW_DIRECTION(actor->facing)],
                 0);
-            body->action_state_flags &= 0xFFF7;
+            body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->action_phase++;
             return;
         }
@@ -261,7 +261,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         ticks_squared = ticks * ticks;
         ticks = 0x1000 + ticks_squared * 300;
         sprite->scale_x = ticks;
-        sprite->scale_y = 0x1000 - ticks_squared * 200;
+        sprite->scale_y = ONE - ticks_squared * 200;
     }
         if (body->action_timer > 0) {
             return;
@@ -283,7 +283,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             tile_coord = sprite->tile_x;
             current_coord = motion->x.w.i;
             tile_coord = tile_coord << 6;
-            current_coord -= 0x20;
+            current_coord -= TILE_SIZE / 2;
             motion->velocity_x.v =
                 (tile_coord - current_coord) << 14;
         }
@@ -295,7 +295,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             current_coord = motion->y.w.i;
             tile_coord <<= 6;
             target_coord = tile_coord;
-            current_coord -= 0x20;
+            current_coord -= TILE_SIZE / 2;
             motion->velocity_y.v =
                 (target_coord - current_coord) << 14;
         }

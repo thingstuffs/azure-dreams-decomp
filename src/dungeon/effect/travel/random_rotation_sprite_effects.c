@@ -11,6 +11,7 @@
 #include "dungeon/effect/travel.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
+#include "shared/direction.h"
 #include "shared/dungeon_height_query.h"
 
 void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
@@ -30,7 +31,7 @@ void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPositi
         motion->z.v + motion->velocity_z.v;
     sprite->angle_z += 0x300;
     body->ticks++;
-    if (body->lifetime < (s16)body->ticks) {
+    if (body->lifetime < body->ticks) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -54,11 +55,11 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosi
         fields->lifetime = initial_value;
 
         sprite = obj->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->source = random_rotation_particle_source;
         random_value = rand();
         sprite->angle_z = random_value % 0x1000;
-        sprite->scale_x = sprite->scale_y = 0x800;
+        sprite->scale_x = sprite->scale_y = ONE / 2;
 
         register_node(obj, project_sprite_chain);
         dst = obj->position;
@@ -100,10 +101,10 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
         body = NODE_BODY(object);
         body->owner = owner;
         body->ticks = 0;
-        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
+        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(appearance, &randomized_grayscale_effect_sprite_sources, 0);
-        appearance->scale_x = 0x2000;
-        appearance->scale_y = 0x1000;
+        appearance->scale_x = ONE * 2;
+        appearance->scale_y = ONE;
         appearance->angle_z = 0xC00;
         register_node(object, project_sprite_chain);
         state = object->position;
@@ -159,14 +160,14 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *so
         body = NODE_BODY(object);
         body->owner = owner;
         body->ticks = 0;
-        display->color.c.r = display->color.c.g = display->color.c.b = 0x80;
+        display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
         display->color.c.b = 0xC0;
         select_record_entry_and_value(display, &counted_sprite_effect_sprite_sources, 0);
-        display->scale_x = 0x2000;
-        display->scale_y = 0x1000;
+        display->scale_x = ONE * 2;
+        display->scale_y = ONE;
         display->clut = 0x7DCF;
         display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        display->tpage_abr |= 0x20;
+        display->tpage_abr |= BLEND_ADD;
         display->flags |= SPRITE_OWN_CLUT;
         register_node(object, project_sprite_chain);
         state = object->position;
@@ -210,7 +211,7 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
         sprite = obj->sprite;
         body = NODE_BODY(obj);
         body->owner = owner;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = 0x1400;
         select_record_entry_and_value(sprite, sprite_effect_with_data_sprite_sources, 0);
         register_node(obj, project_sprite_chain);
@@ -267,14 +268,14 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
 
         origin = &reference_tile_object;
         node = NODE_HEADER(owner)->sprite;
-        dir = (primary_actor_record->facing >> 9) & 7;
+        dir = FACING_DIRECTION(primary_actor_record->facing);
         owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
             origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &cell_result);
         body->timer = 0;
         body->spell.phase++;
-        body->direction = ((u16)owner->facing >> 9) & 7;
+        body->direction = FACING_DIRECTION(owner->facing);
         body->status = 0;
-        part->color.word = 0x00808080;
+        part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case 1:
@@ -308,8 +309,8 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         if ((owner_header->flags | 0x2000) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
-            body->x = reference_tile_object.tile_x + dir_step_x[(direction_node->facing >> 9) & 7];
-            body->y = reference_tile_object.tile_y + dir_step_y[(direction_node->facing >> 9) & 7];
+            body->x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(direction_node->facing)];
+            body->y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(direction_node->facing)];
         } else {
             body->x = reference_tile_object.tile_x + dir_step_x[body->direction];
             body->y = reference_tile_object.tile_y + dir_step_y[body->direction];
@@ -324,7 +325,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         body->z = target_pos->z.w.i;
         get_offset_map_cell_value_and_flags(body->x - 1, body->y, 0, &map_flags);
-        if (map_flags & 0x3300) {
+        if (map_flags & TILE_OCCUPANT_COUNT_MASK) {
             s32 fallback_value;
 
             fallback_value =

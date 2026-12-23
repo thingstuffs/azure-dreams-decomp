@@ -17,7 +17,6 @@ typedef struct {
     DungeonItemEntry item;
 } TownSelectionWork;
 
-extern void write_resource_command(void *ptr, s32 value);
 #include "town/player/item.h"
 #include "slus/data.h"
 #include "town/player/action_initializers.h"

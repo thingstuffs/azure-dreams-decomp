@@ -23,6 +23,8 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advances the entity animation sequence and relocates it to a distant tile. */
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
@@ -54,8 +56,8 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         if (body->action_work.height <= 0x6FFFF) {
             return;
         }
-        body->action_state_flags |= 8;
-        actor->flags1C &= ~0x40000;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+        actor->flags1C &= ~ACTOR_HOVERING;
         body->action_work.height = 0;
         body->height_offset.parts.high -= 8;
         body->action_phase++;
@@ -160,7 +162,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     case 7:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+            (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         tries_left = 0x20;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
@@ -181,8 +183,8 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             }
         }
 
-        position->x.w.i = (sprite->tile_x << 6) + 0x20;
-        position->y.w.i = (sprite->tile_y << 6) + 0x20;
+        position->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+        position->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
         ground_z = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             -0x200);
         ground_z -= 0x11;
@@ -196,9 +198,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         actor->ground_height = ground_z;
 
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-            (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+            (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         refresh_actor_proximity_state(actor);
-        spend_actor_mp(actor, 0x1000);
+        spend_actor_mp(actor, MP_POINTS(16));
         body->action_callback.handler = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
         position->velocity_z.v = 0;
@@ -206,7 +208,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->velocity_x.v = 0;
         body->height_offset.parts.high = height_offset;
         actor->flags1C |= ACTOR_HOVERING;
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
 
         animations = baloon_default_frames;
         if (sprite->frameTable != animations) {

@@ -14,8 +14,6 @@
 void release_card_screen_parts(ObjectNodeHeader *node) {
     CardSaveOperationBody *body;
     s32 component_count;
-    u16 object_flags;
-    s32 global_flags;
 
     body = NODE_BODY(node);
     if (node != NULL) {
@@ -25,11 +23,7 @@ void release_card_screen_parts(ObjectNodeHeader *node) {
         for (component_count = 0; component_count < 5; component_count++) {
             card_dev_refresh_slot_window(body->windows[component_count]);
         }
-        object_flags = node->flags;
-        global_flags = card_ui_dirty_flags;
-        object_flags |= NODE_REMOVE;
-        global_flags |= 0x8000;
-        node->flags = object_flags;
-        card_ui_dirty_flags = global_flags;
+        node->flags |= NODE_REMOVE;
+        card_ui_dirty_flags |= 0x8000;
     }
 }

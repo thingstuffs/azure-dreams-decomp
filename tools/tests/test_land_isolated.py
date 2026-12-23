@@ -229,6 +229,12 @@ class LazyCacheRaceTests(unittest.TestCase):
         import importlib.util, common
         spec = importlib.util.spec_from_file_location("gate_all_t", ROOT / "tools/build/gate_all.py")
         g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
+        # Every window, but one row in twenty: the race is in publishing the table, not in its size.
+        root = Path(tempfile.mkdtemp(prefix="window_rows_")); self.addCleanup(shutil.rmtree, root)
+        (root / "ledger").mkdir()
+        lines = (ROOT / "ledger/rows.jsonl").read_text().splitlines(keepends=True)
+        (root / "ledger/rows.jsonl").write_text("".join(lines[::20]))
+        g.ROOT = root
         common._WM = None; g._WROWS = None
         out = []
         with ThreadPoolExecutor(max_workers=threads) as ex:

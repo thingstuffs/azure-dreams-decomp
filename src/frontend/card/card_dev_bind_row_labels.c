@@ -5,7 +5,7 @@
 #include "frontend/card/server_imports.h"
 
 
-// Process four entries spaced 0x3C bytes apart using consecutive table values.
+/* Process four entries spaced 0x3C bytes apart using consecutive table values. */
 void card_dev_bind_row_labels(CardDevCommandPanel *panel) {
     u8 **labels;
     s32 entry_index;

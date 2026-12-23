@@ -31,13 +31,7 @@ struct DroppedObjectMotionBody;
 s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, struct DroppedObjectMotionBody *thrown)
 {
     SpriteFrameState *object_sprite;
-    DungeonGlobalStatus *status;
-    ActorRecord *current_object;
-    DungeonGlobalStatus *tail_status;
     ActorRecord *active_object;
-    ActorRecord *search_actor;
-    void *search_body;
-    ObjectPosition *callback;
     void *message_start;
     s32 slot;
     s32 scan_slot;
@@ -50,22 +44,20 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         return resolve_item_attack(item, thrown);
     }
 
-    current_object = dungeon_actor_ring_anchor;
-    if (object == current_object) {
-        callback = &view_reference_entity;
+    if (object == dungeon_actor_ring_anchor) {
         item->flags |= 0x20;
         active_object = dungeon_actor_ring_anchor;
         ((PlayerRecord *)active_object)->pending_item_action = item;
-        begin_mode_selected_item_action(active_object, callback, &reference_tile_object, active_object);
+        begin_mode_selected_item_action(active_object, &view_reference_entity, &reference_tile_object, active_object);
         return 0;
     }
 
-    if ((u32)object <= 0x9FFFFFFF) {
+    if ((u32)object < KSEG1_BASE) {
         display_actor_item_status_message(object, item);
 
         if (item->amount >= 10 && item->subtype < 16) {
             slot = ((item->subtype - 1) * 3) + 1;
-            if ((s16)find_slot_by_item_group(object, slot) >= 0) {
+            if (find_slot_by_item_group(object, slot) >= 0) {
                 clear_item_slot(item);
             } else {
                 for (scan_slot = 0; scan_slot < 3; scan_slot++) {
@@ -94,11 +86,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
                 clear_item_slot(item);
             }
         } else {
-            ActorRecord *body = object;
-            ActorRecord *actor = body;
-
-            if (feed_actor_restore_mp(actor,
-                              entity_action_selectors[actor->species] & 3, 0) == 0) {
+            if (feed_actor_restore_mp(object, entity_action_selectors[object->species] & 3, 0) == 0) {
                 place_actor_item(object, item);
                 return 1;
             }
@@ -107,11 +95,10 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else if (item->amount == 0) {
         display_formatted_context_message(magic_ball_no_charge_message);
-        tail_status = &g_dungeon_status;
         item->flags &= 0xDF;
-        tail_status->activity_counts.parts.pending_action_count--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
-        current_object->action_state_flags &= 0xFF7F;
+        dungeon_actor_ring_anchor->action_state_flags &= ~ACTION_SPELL_RELEASED;
         object->abilities[0].effective_level = 0xFF;
 
         slot = (item->subtype - 1) * 3;
@@ -124,11 +111,9 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         }
 
         object_sprite = NODE_HEADER(object)->sprite;
-        object = (ActorRecord *)((u32)object & 0xDFFFFFFF);
-        search_body = object;
-        search_actor = search_body;
+        object = (ActorRecord *)((u32)object & ~0x20000000);
         object->target = scan_actor_along_heading(
-            search_actor, object_sprite->tile_x, object_sprite->tile_y, object->facing, 16);
+            object, object_sprite->tile_x, object_sprite->tile_y, object->facing, 16);
 
         object->target_tile_x = abs(object->target_tile_x);
         object->target_tile_y = abs(object->target_tile_y);
@@ -153,9 +138,8 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
             return 0;
         }
 
-        status = &g_dungeon_status;
-        status->active_actor = object;
-        primary_actor_record->action_state_flags |= 0x80;
+        g_dungeon_status.active_actor = object;
+        primary_actor_record->action_state_flags |= ACTION_SPELL_RELEASED;
         item->amount--;
 
         message_start = get_unused_text_buffer();
@@ -163,7 +147,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         message_end = expand_text_control_codes(magic_ball_use_message, message_end);
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);
-        status->activity_counts.parts.pending_action_count--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
     return 1;
 }

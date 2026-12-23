@@ -10,7 +10,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "engine/cd.h"
 #include "dungeon/actor/status.h"
@@ -98,7 +97,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         if (*selection != 0) {
             s32 use_special;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             use_special = is_special;
 
             if (use_special != 0) {
@@ -170,18 +169,18 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
             effect_state = NODE_BODY(effect_object);
             effect_state->ticks_remaining = 0xF;
-            effect_object->update_callback = &D_801708D4;
+            effect_object->update_callback = &update_relative_depth_and_expire;
             effect_state->reference_position = position;
             effect_state->facing = actor->facing;
             effect_sprite = effect_object->sprite;
             *effect_sprite = *sprite;
-            effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
-            effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = 0x80;
+            effect_sprite->scale_x = effect_sprite->scale_y = ONE;
+            effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             register_node(effect_object, project_sprite_chain);
             animation_id = glacier_spell_effect_frames[0];
             effect_sprite->frameTable = glacier_spell_effect_frames;
             select_sprite_entry(effect_sprite, animation_id, 0);
-            effect_sprite->tpage_abr = 0x20;
+            effect_sprite->tpage_abr = BLEND_ADD;
             effect_sprite->clut = 0xFF80;
             effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
@@ -200,10 +199,10 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
         body->action_timer--;
-        if ((s16)body->action_timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_phase++;
         return;
 
@@ -219,7 +218,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             body->action_timer = 0;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

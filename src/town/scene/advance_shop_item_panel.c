@@ -44,16 +44,16 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
         base->flags = bits | 6;
     }
 
-    func_8003EA54(sprite);
+    advance_sprite_animation_and_textures_8003EA54(sprite);
 
     if (panel->flags & 4) {
         if (sprite->frame_entry == shop_panel_sprite_entries) {
-            func_80034A1C(sprite, shop_panel_alternate_sprite_entries, 0);
+            select_record_entry_and_value_80034A1C(sprite, shop_panel_alternate_sprite_entries, 0);
         }
     }
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        func_80034A1C(sprite, shop_panel_sprite_entries, 0);
+        select_record_entry_and_value_80034A1C(sprite, shop_panel_sprite_entries, 0);
     }
 
     dispatch = panel->mode;
@@ -66,14 +66,14 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
             case_0_height = 0x80000;
             while (i >= 0) {
                 i--;
-                x = func_80071494() & 0xFF;
+                x = rand_80071494() & 0xFF;
                 x -= 0x80;
                 x <<= 14;
                 x += position->x.v;
-                random = func_80071494();
+                random = rand_80071494();
                 height0 = position->y.v;
                 height0 += case_0_height;
-                create_object_position_configures_color(0x00808080, x, height0,
+                create_colored_object_at_position(0x00808080, x, height0,
                               (random & 0xF) << 16);
             }
             break;
@@ -100,7 +100,7 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
 
     case 2:
         panel->timer--;
-        if ((s16)panel->timer > 0) {
+        if (panel->timer > 0) {
             break;
         }
         if (panel->column == 0) {
@@ -124,16 +124,16 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
                     s32 pos_x;
                     u32 spin;
 
-                    x = func_80071494() & 0xFF;
+                    x = rand_80071494() & 0xFF;
                     x -= 0x80;
                     x <<= 14;
                     x += position_base;
-                    random = func_80071494();
+                    random = rand_80071494();
                     colour = 0x00808080;
                     pos_x = x;
                     spin = (random & 0xF) << 16;
                     height_raw = position->y.v;
-                    create_object_position_configures_color(colour, pos_x, height_raw + case_3_height, spin);
+                    create_colored_object_at_position(colour, pos_x, height_raw + case_3_height, spin);
                 }
             }
         } else {
@@ -144,10 +144,10 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
 
     case 4:
         panel->timer--;
-        if ((s16)panel->timer > 0) {
+        if (panel->timer > 0) {
             break;
         }
-        func_8023FB18(&panel->work[0]);
+        unlink_scene_list_node_8023FB18(&panel->work[0]);
         {
             u16 *flags = &NODE_HEADER(panel)->flags;
             *flags |= 0x8000;

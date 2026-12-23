@@ -6,33 +6,20 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+
+/* Start of the uncached mirror of RAM. An item handler defers its work when the target is the player;
+ * advance_category_action_callback then calls it again with the player's address in this mirror, so the
+ * comparison with the player's pointer fails and `(u32)target < KSEG1_BASE` is false: the effect on the
+ * player runs. For every other actor the test is true. */
+#define KSEG1_BASE 0xA0000000
+
 typedef struct TerrainParticleEmitterBody {
-    u16 origin_x;
-    u16 origin_y;
+    s16 origin_x;
+    s16 origin_y;
     u16 height;
     s16 facing;
-    u16 tick_count;
+    s16 tick_count;
 } TerrainParticleEmitterBody;
-
-/* The eight tile directions as packed x and y steps; the creator copies the table to its stack. */
-typedef struct DirectionOffsets {
-    u16 x0;
-    u16 y0;
-    u16 x1;
-    u16 y1;
-    u16 x2;
-    u16 y2;
-    u16 x3;
-    u16 y3;
-    u16 x4;
-    u16 y4;
-    u16 x5;
-    u16 y5;
-    u16 x6;
-    u16 y6;
-    u16 x7;
-    u16 y7;
-} __attribute__((packed)) DirectionOffsets;
 
 /* Node body of the completion countdown: a tick counter and the ticks left before the node is removed. */
 typedef struct CompletionCountdownBody {
@@ -78,8 +65,8 @@ struct DungeonItemEntry;
 u8 *append_item_name_with_affixes(struct DungeonItemEntry *item, u8 *text);
 void create_view_color_flash(s32 payload, s16 trigger_event);
 void *find_pulunpa_in_ring(ActorRecord *entity);
-s32 find_padded_rectangle(s32 pos_x, s32 pos_y);
-s32 get_direction_toward_target_position(s16 *target_pos);
+s16 find_padded_rectangle(s32 pos_x, s32 pos_y);
+s32 get_direction_toward_target_position(ObjectPosition *target);
 void initialize_monster_script_counter(void);
 struct ActionLogEntry;
 struct ActionLogEntry *advance_monster_timed_sequence(void);
@@ -118,7 +105,7 @@ u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
 /* Functions and data declared for other files. */
 ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 
-void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s32 extra_byte);
+void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte);
 
 struct ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
 u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
@@ -134,15 +121,15 @@ s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
 
 s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 effect);
 
-void apply_monster_koyaw_data(s32 flags, s8 *dst);
+void apply_monster_koyaw_data(s32 flags, SpriteColor *color);
 
-s32 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
-void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
+s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
+ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 u8 *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
 struct DungeonRoomEntry;
 struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
 struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
-void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
+ActorRecord *probe_directional_neighbor(ActorRecord *entity, s32 x, s32 y, u32 direction);
 u8 *append_item_reveal_text(struct DungeonItemEntry *item, u8 *input_value);
 void store_random_nibble(void);
 void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg);
@@ -154,6 +141,7 @@ void tick_view_color_flash(ViewColorFlashState *state);
 
 s32 create_and_store_pending_actor_fade(void);
 
+/* Type 1 entries are found but never counted down, type 3 entries are; other types are ignored. */
 void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 
 extern u8 D_80083150[];
@@ -238,7 +226,7 @@ extern u8 small_heal_recovery_lead_text[];
 extern u8 speed_boost_message[24];
 extern u8 status_reset_lead_text[];
 extern u8 status_reset_suffix_text[24];
-extern void *text_glyph_pair_table_pointer;
+extern u8 *text_glyph_pair_table_pointer;
 extern u8 trap_hiding_fallback_message[];
 extern u8 trap_reveal_message[];
 extern u8 uncurse_first_equipment_message[];
@@ -264,11 +252,13 @@ extern u8 resolved_item_effect_message[];
 extern u8 monster_slot_e_module_base[];
 extern u8 monster_slot_f_module_base[];
 
-void D_80024E5C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 D_800DDC42;
 
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
 void set_continuation_value(void *glyph_pairs);
+struct OwnerAttachedColorBody;
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

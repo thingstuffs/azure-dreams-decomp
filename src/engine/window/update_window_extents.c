@@ -4,7 +4,7 @@
 
 /* Update paired offsets and clamped extents from the input offset. */
 void update_window_extents(DRAW_DESC *draw, s32 offset) {
-    s16 signed_offset = (s16)offset;
+    s16 signed_offset = offset;
     s32 input_offset = offset;
 
     draw->render.model->offset_x = signed_offset;
@@ -14,7 +14,7 @@ void update_window_extents(DRAW_DESC *draw, s32 offset) {
     } else {
         draw->textured.origin.x = -input_offset - 2;
         draw->textured.size.width = input_offset - 6;
-        if ((s16)draw->textured.size.width <= 0) {
+        if (draw->textured.size.width <= 0) {
             draw->textured.size.width = 1;
         }
     }
@@ -29,7 +29,7 @@ void update_window_extents(DRAW_DESC *draw, s32 offset) {
     draw->textured.texture_size.width = draw->textured.size.width;
     draw->solid.origin.x = offset - 3;
     draw->solid.size.width = input_offset + 6;
-    if ((s16)draw->solid.size.width <= 0) {
+    if (draw->solid.size.width <= 0) {
         draw->solid.size.width = 1;
     }
     if ((s16)input_offset < 0x40) {

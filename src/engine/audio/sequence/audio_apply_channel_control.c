@@ -20,9 +20,9 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     control_value = value;
     switch (control) {
     case 1:
-        if (((u32) settings->vibrato_mode) < 0x40) {
+        if ((u32) settings->vibrato_mode < 0x40) {
             settings->vibrato_rate = control_value & 0xFF;
-            settings->vibrato_limit = ((u8) control_value) << 1;
+            settings->vibrato_limit = (u8) control_value << 1;
             if ((settings->vibrato_divisor != 0) && (settings->vibrato_limit != 0)) {
                 settings->vibrato_step = ((u32) settings->vibrato_limit << 2) / settings->vibrato_divisor;
             }
@@ -70,7 +70,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
 
     case 2:
-        if (((u32) settings->vibrato_mode) < 0x40) {
+        if ((u32) settings->vibrato_mode < 0x40) {
             settings->vibrato_divisor = (u8) control_value;
         }
         else {
@@ -183,7 +183,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     case 64:
         for (entry_idx = 0; entry_idx < audio_voice_count; entry_idx++) {
             if (channel == audio_voice_records[entry_idx].channel) {
-                if (((u32) (control_value & 0xFF)) < 0x40) {
+                if ((control_value & 0xFF) < 0x40) {
                     for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
                         if (((audio_voice_records[voice_idx].channel == channel) && (audio_voice_records[voice_idx].sustain_hold != 0))
                             && (audio_voice_records[voice_idx].velocity_flags & 0x80)) {
@@ -209,7 +209,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
             }
         }
 
-        if (((u32) (control_value & 0xFF)) < 0x40) {
+        if ((control_value & 0xFF) < 0x40) {
             audio_channel_controls[channel].f18 = 0;
         }
         else {

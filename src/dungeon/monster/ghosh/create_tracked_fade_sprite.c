@@ -28,7 +28,7 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
         effect_state->owner = owner;
         effect_state->source_position = source_pos;
         render_flags = effect->sprite;
-        render_flags->tpage_abr = 0x40;
+        render_flags->tpage_abr = BLEND_SUBTRACT;
         render_flags->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = effect->position;
         effect_pos->x.w.i = source_pos->x.w.i;

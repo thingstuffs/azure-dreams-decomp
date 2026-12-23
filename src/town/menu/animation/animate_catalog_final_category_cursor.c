@@ -28,7 +28,7 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
         index_base++;
         entry_index = index_base - obj->column_index;
 
-        if (is_catalog_entry_available((u8)entry_index) != 0) {
+        if (is_catalog_entry_available(entry_index) != 0) {
             s32 display_number = entry_index + 1;
 
             obj->parts->entries[slot_index]->handler = catalog_number_marker;
@@ -62,5 +62,5 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     secondary = obj->parts->cursor->vector;
     secondary->position.offset_y = primary->y;
     primary = obj->parts->cursor->position;
-    primary->scale_x = primary->scale_y = 0x800;
+    primary->scale_x = primary->scale_y = ONE / 2;
 }

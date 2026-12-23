@@ -30,7 +30,7 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         node->depth_bias = 8;
         node->angle_z = angle + 0x400;
         tail = NODE_BODY(spawned);
-        node->color.word = 0x808080;
+        node->color.word = COLOR_NEUTRAL;
         tail->owner = owner;
         tail->angle = angle;
         rect.words[0] = 0x01400340;

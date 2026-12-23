@@ -26,7 +26,7 @@ void create_brief_randomized_particle(ObjectPosition *origin)
 
     effect = allocate_flagged_object_node(0x136);
     if (effect != NULL) {
-        effect->update_callback = D_80026B00;
+        effect->update_callback = advance_particle_until_timeout;
         register_node(effect, project_sprite_chain);
         transform = effect->position;
         sprite = effect->sprite;
@@ -39,11 +39,11 @@ void create_brief_randomized_particle(ObjectPosition *origin)
         transform->z.w.i = spawn_z;
         transform->velocity_x.v = origin->velocity_x.v;
         random_delta = rand();
-        color = 0x808080;
+        color = COLOR_NEUTRAL;
         random_delta = ((random_delta & 0x1FF) - 0x100) << 0xA;
         transform->velocity_z.v = random_delta;
         effect_state->ticks_left = 3;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->source = tako_particle_sprite_data;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;

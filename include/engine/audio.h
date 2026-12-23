@@ -58,7 +58,7 @@ void decode_audio_selector(s32 selector);
 void dispatch_audio_event(s32 event);
 
 /* key_off_active_voices.c */
-void key_off_active_voices(s32 unused);
+void key_off_active_voices(s16 unused);
 
 /* entry_release_enabled_sound_channel.c */
 void release_sound_channel_and_mark_pending(s16 channel);
@@ -113,7 +113,7 @@ void reset_audio_status(void);
 void init_shaded_line_effect_sequence(struct ObjectNodeHeader *node, struct Controller *owner);
 
 /* select_marker_table.c */
-void select_marker_table(s32 marker_code);
+void select_marker_table(u16 marker_code);
 
 /* service_audio_channels.c */
 void service_audio_channels(void);
@@ -172,7 +172,7 @@ void start_pending_selection(void);
 void stop_audio_playback(void);
 
 /* set_spu_cd_or_ext_volume.c */
-void set_spu_cd_or_ext_volume(s32 mode, s32 value_1, s32 value_2);
+void set_spu_cd_or_ext_volume(s32 mode, s16 value_1, s16 value_2);
 
 /* submit_scaled_driver_halfword_pair_second.c */
 

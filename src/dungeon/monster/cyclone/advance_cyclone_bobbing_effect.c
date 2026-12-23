@@ -10,11 +10,12 @@ struct ObjectPosition;
 #include "shared/object_node.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 #include "dungeon/monster/cyclone.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 /* Advances motion and output animation, then signals completion after a short delay. */
 void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 frame_count;
+    s16 frame_count;
     ObjectNodeHeader *object;
 
     frame_count = ++motion->count;
@@ -27,21 +28,21 @@ void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosi
         motion->path.y.v = motion->path.y.v + motion->path.velocity_y.v;
         position->y.v = motion->path.y.v;
         motion->path.z.v = motion->path.z.v + motion->path.velocity_z.v;
-        position->z.v = motion->path.z.v - ((rsin((s16)motion->count << 6) >> 4) * 0xC000);
-        if ((s16)motion->count >= 0x20) {
+        position->z.v = motion->path.z.v - ((rsin(motion->count << 6) >> 4) * 0xC000);
+        if (motion->count >= 0x20) {
             motion->count = 0;
             motion->state++;
         }
         break;
     case 1:
-        if ((s16)frame_count < 4) {
+        if (frame_count < 4) {
             break;
         }
         NODE_MARK_REMOVE(motion);
         return;
     }
     object = NODE_HEADER(motion);
-    select_nearby_target_and_initialize_slot(object, position, 8, 0x300);
+    select_nearby_target_and_initialize_slot(object, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_sprite_entry(sprite, 0x47, 0);

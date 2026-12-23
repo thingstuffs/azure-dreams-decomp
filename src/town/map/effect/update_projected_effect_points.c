@@ -21,9 +21,9 @@ void update_projected_effect_points(TownRingProjection *ring, s32 phase, ObjectP
     s32 *projection_flags;
     SVECTOR *mid_point;
     SVECTOR *end_point;
-    u16 z_extent;
+    s16 z_extent;
 
-    phase_bits = (u32) phase + 0x800;
+    phase_bits = phase + 0x800;
     offset_phase = (s16)(phase_bits + 0);
     double_phase = offset_phase << 1;
     ring->color.c.r = ((rsin((position->velocity_x.v >> 16) + double_phase) + 0x1000) / 128);
@@ -45,7 +45,7 @@ void update_projected_effect_points(TownRingProjection *ring, s32 phase, ObjectP
     ring->mid_point.vx += x_offset;
     ring->mid_point.vy += y_offset;
     z_extent = sprite->offset_x;
-    ring->mid_point.vz += (s16) z_extent / 2;
+    ring->mid_point.vz += z_extent / 2;
     ring->depth_index = ((ring->depth_index + RotTransPers(mid_point, &ring->middle_xy,
         projection_scale, projection_flags)) / 2) - 8;
     ring->end_point.vx += x_offset;

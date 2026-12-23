@@ -16,7 +16,7 @@ void *select_response_by_scene_started(struct TownObjectSet *set, s32 entry_inde
     } else {
         active_table = scene_pre_dispatch_responses;
     }
-    if ((u32)(code - 0x40) < 3U) {
+    if (code >= 0x40 && code <= 0x42) {
         scene_dispatch_started = 1;
     }
     if (code != 0x3E) {

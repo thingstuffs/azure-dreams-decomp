@@ -19,22 +19,35 @@ s32 func_700750E0(void);
 struct EmitterParticleNode;
 struct TimedParticleEmitter;
 struct ObjectPosition;
+struct SpriteFrameState;
+struct FadingMotionParticleBody;
 
-void func_7010AE28(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
-void func_7010B30C(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
-void func_7010B864(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
-void func_7010BD54(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
-void func_7010C274(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
+void func_7010AE28(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_7010B30C(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_7010B864(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_7010BD54(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_7010C274(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_7010C7A8(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
-void func_7010CD00(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
+void func_7010CD00(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
-void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
+void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_8003A7C4(void *, void *, u32);
 void *func_8003CF18(u32);
-void D_8010B008(void);
-void func_8010BB90(void);
-void func_8010C0F8(void);
-void func_8010D440(void);
+/* Emitter update callbacks: each constructor installs the emitter of its own sector. */
+void D_8010AC34(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
+void func_8010BB90(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_8010C0F8(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
+void emit_scattered_particles_until_expired(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
+
+/* Particle update callbacks: the first code of each sector, which the source does not hold. */
+void D_8010AA44(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
+void D_8010B008(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
+void D_8010B4EC(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
+void D_8010BA44(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
+void D_8010BF40(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_8010D440(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
 /* --- end of imports --- */
 
 #endif

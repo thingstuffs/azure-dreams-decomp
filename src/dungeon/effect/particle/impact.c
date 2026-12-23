@@ -35,6 +35,9 @@ struct ObjectPosition;
 #include "sdk/libgpu_packets.h"
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/movement_limits.h"
+#include "engine/graphics/sprite_scratch.h"
 
 void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = advance_particle_fade_and_cleanup;
 const ImpactGrid impact_grid_offsets = {{
@@ -105,7 +108,7 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
                               (s16)scratch->query.query_x) +
                              planes[polygon->next].vy *
                              ((vertices[polygon->v0].xy >> 16) -
-                              (s16)scratch->query.query_y) +
+                              scratch->query.query_y) +
                              planes[polygon->next].vz *
                              (s16)vertices[polygon->v0].z) /
                             planes[polygon->next].vz;
@@ -179,8 +182,8 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
         if (old_scale < 0x1000U) {
             new_scale = old_scale + 0x88;
             sprite->scale_x = new_scale;
-            if ((u16)new_scale >= 0x1001U) {
-                sprite->scale_x = 0x1000;
+            if (new_scale >= 0x1001) {
+                sprite->scale_x = ONE;
             }
         }
 
@@ -188,15 +191,15 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
         if (old_scale < 0x1000U) {
             new_scale = old_scale + 0x88;
             sprite->scale_y = new_scale;
-            if ((u16)new_scale >= 0x1001U) {
-                sprite->scale_y = 0x1000;
+            if (new_scale >= 0x1001) {
+                sprite->scale_y = ONE;
             }
         }
     }
 
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
-        sprite->scale_x = sprite->scale_y = 0x1000;
+    if (effect->ticks_left <= 0) {
+        sprite->scale_x = sprite->scale_y = ONE;
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -225,8 +228,8 @@ void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, IntVector3 *so
         position->z.v = source_pos->z;
         appearance = object->sprite;
         render_flags = appearance->flags;
-        appearance->scale_x = appearance->scale_y = 0x1000;
-        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
+        appearance->scale_x = appearance->scale_y = ONE;
+        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
         appearance->flags = render_flags | SPRITE_HIDDEN;
     }
 }
@@ -296,11 +299,11 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
     visual->scale_y -= 0xC8;
     impact_effect_update_flag = 1;
     effect->anim_ticks++;
-    if (!((s16)effect->anim_ticks & 1)) {
+    if (!(effect->anim_ticks & 1)) {
         advance_sprite_animation_and_textures(visual);
     }
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -346,16 +349,16 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
     if (scale_x >= 0x801U) {
         next_scale_x = scale_x - 0x50;
         sprite->scale_x = next_scale_x;
-        if ((u32)(next_scale_x & 0xFFFF) < 0x800U) {
-            sprite->scale_x = 0x800;
+        if (next_scale_x < 0x800) {
+            sprite->scale_x = ONE / 2;
         }
     }
     scale_y = sprite->scale_y;
     if (scale_y >= 0x801U) {
         next_scale_y = scale_y - 0x50;
         sprite->scale_y = next_scale_y;
-        if ((u32)(next_scale_y & 0xFFFF) < 0x800U) {
-            sprite->scale_y = 0x800;
+        if (next_scale_y < 0x800) {
+            sprite->scale_y = ONE / 2;
         }
     }
     if (effect->ticks_left >= 0xB) {
@@ -370,7 +373,7 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
             object->update_callback = update_impact_particle_slow_shrink;
             register_node(object, project_sprite_chain);
             sprite = object->sprite;
-            sprite->tpage_abr = 0x20;
+            sprite->tpage_abr = BLEND_ADD;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = object->position;
             position->x.w.i =
@@ -379,14 +382,14 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
                 origin->y.w.i + offset_y;
             object->position->z.w.i =
                 origin->z.w.i + offset_z - 0x10;
-            velocity_x = 0 - ((s32)(offset_x << 0x10) >> 7);
+            velocity_x = 0 - ((offset_x << 0x10) >> 7);
             particle_state->accel_x = velocity_x;
             particle_state->accel_y =
-                0 - ((s32)(offset_y << 0x10) >> 7);
+                0 - ((offset_y << 0x10) >> 7);
             particle_state->accel_z =
-                0 - ((s32)(offset_z << 0x10) >> 7);
+                0 - ((offset_z << 0x10) >> 7);
             sprite = object->sprite;
-            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->scale_x = sprite->scale_y = ONE;
             color_channel = random_below_limit(3);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             if (color_channel == 0) {
@@ -450,32 +453,14 @@ void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosi
 /* Clears flag 0x2000 on every object in the circular list. */
 void clear_circular_list_flags(void)
 {
-    ActorRecord *link;
-    ObjectNodeHeader *object;
-    ActorRecord *head;
-    ActorRecord *first;
-    ObjectNodeHeader *next_node;
-    /* The initial address and the flag mask share a register. */
-    s32 next;
+    ActorRecord *actor;
+    ObjectNodeHeader *node;
 
-    link = primary_actor_record;
-    /* next_actor_header links to the next object's header; its record follows the header */
-    next = (s32)(unsigned long)link->next_actor_header;
-    first = link;
-    next += 0x20;
-    link = (ActorRecord *)next;
-    if (link == first) {
-        return;
+    actor = primary_actor_record;
+    for (actor = NODE_BODY(actor->next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->next_actor_header)) {
+        node = NODE_HEADER(actor);
+        node->flags &= 0xDFFF;
     }
-    head = first;
-    do {
-        object = NODE_HEADER(link);
-        next = object->flags;
-        next &= 0xDFFF;
-        object->flags = next;
-        next_node = link->next_actor_header;
-        link = NODE_BODY(next_node);
-    } while (link != head);
 }
 
 
@@ -542,14 +527,10 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < 0x1E0) {
-        if ((((u16)(packet->x0 + 0x20) < 0x181) &&
-             ((u16)(packet->y0 + 0x20) < 0x121)) |
-            (((u16)(packet->x1 + 0x20) < 0x181) &&
-             ((u16)(packet->y1 + 0x20) < 0x121)) |
-            (((u16)(packet->x2 + 0x20) < 0x181) &&
-             ((u16)(packet->y2 + 0x20) < 0x121)) |
-            (((u16)(packet->x3 + 0x20) < 0x181) &&
-             ((u16)(packet->y3 + 0x20) < 0x121))) {
+        if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+            SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+            SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+            SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
             __builtin_memcpy(&packet->clut, &quad->face.pad08[2], sizeof(packet->clut));
             __builtin_memcpy(&packet->tpage, &quad->face.pad08[6], sizeof(packet->tpage));
@@ -610,11 +591,11 @@ s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *positio
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, ObjectPosition *position, SpriteFrameState *render_state) {
     s32 x_step;
     u16 end_flag;
-    u16 ticks_left;
+    s16 ticks_left;
 
     impact_effect_update_flag = 1;
     state->anim_ticks++;
-    if (!((s16)state->anim_ticks & 1)) {
+    if (!(state->anim_ticks & 1)) {
         advance_sprite_animation_and_textures(render_state);
     }
     if (state->axis_or_base_x == 0) {
@@ -628,14 +609,14 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, O
     if (x_step < 0) {
         x_step += 0xFFFF;
     }
-    position->x.w.i = (u16)position->x.w.i + (x_step >> 16);
-    position->y.w.i = (u16)position->y.w.i + (state->velocity_y / 65536);
-    position->z.w.i = (u16)position->z.w.i + (state->velocity_z / 65536);
+    position->x.w.i += x_step >> 16;
+    position->y.w.i += state->velocity_y / 65536;
+    position->z.w.i += state->velocity_z / 65536;
     end_flag = render_state->flags & SPRITE_OFFSCREEN;
     render_state->flags = end_flag;
     if ((end_flag != 0) || (ticks_left = state->ticks_left - 1,
                             state->ticks_left = ticks_left,
-                            ((s16)ticks_left <= 0))) {
+                            ticks_left <= 0)) {
         NODE_MARK_REMOVE(state);
     }
 }
@@ -681,7 +662,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             register_node(particle, draw_linked_meshes);
 
             transform = particle->sprite;
-            transform->tpage_abr = 0x20;
+            transform->tpage_abr = BLEND_ADD;
             transform->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             position_jitter = rand();
@@ -745,7 +726,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             particle_work->face.pad08[1] = particle_work->face.pad12[1] = tile_min;
 
             transform = particle->sprite;
-            transform->scale_x = transform->scale_y = 0x1000;
+            transform->scale_x = transform->scale_y = ONE;
 
             particle_work->corners[0].x = (rand() & 3) - 5;
             particle_work->corners[0].y = (rand() & 3) - 2;
@@ -779,7 +760,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             particle_work->velocity_x = ((rand() & 0x7FFF) - 0x4000) << 5;
             particle_work->velocity_y = ((rand() & 0x7FFF) - 0x4000) << 5;
             particle_work->velocity_z =
-                (((rand() & 0x7FFF) - 0x6000) << 6) + (s32)0xFFFE0000;
+                (((rand() & 0x7FFF) - 0x6000) << 6) + 0xFFFE0000;
             particle_work->accel_z = 0x10000;
 
             transform->color.c.r = transform->color.c.g = transform->color.c.b = brightness;
@@ -793,8 +774,8 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
 
 /* Applies a coordinate update and triggers effects when the queried value is within bounds. */
 void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 raw_upper, s16 lower_bound) {
-    s32 x = raw_x;
-    s32 y = raw_y;
+    s16 x = raw_x;
+    s16 y = raw_y;
     u16 call_x = x;
     u16 call_y = y;
     struct OwnerFollowingWork *source = NODE_BODY(node);
@@ -806,14 +787,14 @@ void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 ra
     s16 query_value;
 
     if (upper < 0x200) {
-        query_x = call_x & 0xFFFF;
-        query_y = call_y & 0xFFFF;
+        query_x = call_x;
+        query_y = call_y;
         shifted_lower = lower_bound << 16;
         lower = shifted_lower >> 16;
         query_value = sample_terrain_surface_height(query_x, query_y, lower);
         if (query_value < upper && query_value >= lower) {
-            raw_x = (s16)x;
-            raw_y = (s16)y;
+            raw_x = x;
+            raw_y = y;
             spawn_randomized_textured_particles(source, raw_x, raw_y, upper);
             initialize_timed_motion_step(6, 12);
             play_sound_if_enabled(0x50B);
@@ -830,8 +811,8 @@ void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_
     s32 lower_limit;
     s16 threshold;
     u16 flags;
-    ObjectPosition *range_data;
-    SpriteFrameState *position_data;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *entry;
     ActorRecord *list_link;
     ActorRecord *head;
@@ -846,16 +827,16 @@ void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_
         lower_limit = lower_bound;
         entry = NODE_HEADER(list_head);
         do {
-            position_data = NODE_HEADER(list_link)->sprite;
-            range_data = entry->position;
-            if ((position_data->tile_x == (match_x & 0xFFFF)) &&
-                (position_data->tile_y == (match_y & 0xFFFF))) {
-                threshold = range_data->z.w.i;
+            sprite = NODE_HEADER(list_link)->sprite;
+            position = entry->position;
+            if ((sprite->tile_x == (match_x & 0xFFFF)) &&
+                (sprite->tile_y == (match_y & 0xFFFF))) {
+                threshold = position->z.w.i;
                 if ((upper_limit >= threshold) && (lower_limit < threshold)) {
                     flags = entry->flags;
                     if (!(flags & NODE_EFFECT_STRUCK)) {
                         entry->flags = flags | NODE_EFFECT_STRUCK;
-                        create_shrinking_entry_particle_effect(entry, range_data);
+                        create_shrinking_entry_particle_effect(entry, position);
                     }
                 }
                 list_link = NODE_BODY(list_link->next_actor_header);
@@ -890,7 +871,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
     offsets = impact_grid_offsets;
 
     impact_effect_update_flag = 1;
-    half_tile = 0x20;
+    half_tile = BLEND_ADD;
     sprite->tpage_abr = half_tile;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     owner = effect_in->owner;
@@ -926,7 +907,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             break;
         case 1:
             effect_in->anim_ticks++;
-            if ((s16)effect_in->anim_ticks & 1) {
+            if (effect_in->anim_ticks & 1) {
                 effect_in->min_index = state;
                 effect_in->max_index = 0xF;
                 effect_in->entry_step = state;
@@ -955,17 +936,17 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             effect_in->rise_speed = rise_speed;
             position->z.v += rise_speed;
             pos_x = position->x.w.i;
-            biased_x = pos_x - 0x20;
+            biased_x = pos_x - TILE_SIZE / 2;
             if (biased_x < 0) {
                 biased_x = pos_x + 0x1F;
             }
             pos_y = position->y.w.i;
-            biased_y = pos_y - 0x20;
+            biased_y = pos_y - TILE_SIZE / 2;
             if (biased_y < 0) {
                 biased_y = pos_y + 0x1F;
             }
-            base_x = (u32)biased_x >> 6;
-            base_y = (u32)biased_y >> 6;
+            base_x = biased_x >> 6;
+            base_y = biased_y >> 6;
 
             column = 0;
             do {
@@ -981,19 +962,19 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
                                   (tile_x = point->x, tile_x = (base_x + tile_x) & 0xFFFF),
                                   (tile_y = base_y + point->y),
                                   position->z.w.i,
-                                  (s16)((u16)position->z.w.i - 0x40));
-                    offset_x = (s16)point->x;
+                                  position->z.w.i - 0x40);
+                    offset_x = point->x;
                     check_height_and_burst(NODE_HEADER(effect_in),
-                                  (s16)((u16)position->x.w.i + (offset_x << 6)),
-                                  (s16)((u16)position->y.w.i + ((s32)((u32)(u16)point->y << 16) >> 10)),
-                                  position->z.w.i, (s16)(position->velocity_z.v >> 16));
+                                  (s16)(position->x.w.i + (offset_x << 6)),
+                                  (s16)(position->y.w.i + ((point->y << 16) >> 10)),
+                                  position->z.w.i, position->velocity_z.v >> 16);
                 }
             } while (++column < 3);
 
             effect_in->move_ticks++;
             if ((s16)effect_in->move_ticks >= 0x28) {
                 D_8002992C = 0;
-                D_80028630 = 0;
+                impact_chain_head_position = 0;
                 /* BYTES: NODE_HEADER(effect_in)->flags changes address calculation vs -2 offset. */
                 *(u16 *)((u8 *)effect_in - 2) |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -1049,7 +1030,7 @@ u16 angle;
     SpriteFrameState *render;
     OwnerFollowingWork *work;
     s32 x_offset;
-    u16 y_offset;
+    s16 y_offset;
     OctantStep *direction;
     ObjectNodeHeader *parent;
     ObjectNodeHeader *node;
@@ -1068,25 +1049,24 @@ u16 angle;
             direction = &direction_offsets.entries[(angle >> 9) & 7];
             x_offset = direction->x;
             position = objects[object_index]->position;
-            position->x.w.i = x + (x_offset << 7);
+            position->x.w.i = x + x_offset * 0x80;
             y_offset = direction->y;
             position->z.w.i = z - 0x90;
-            /* BYTES: y_offset << 7 is stored without the sign extension that the routine performs. */
-            position->y.w.i = y + ((y_offset << 16) >> 9);
+            position->y.w.i = y + y_offset * 0x80;
             render = objects[object_index]->sprite;
             render->angle_z = angle - 0x400;
             render->angle_x = 0x400;
             render->scale_x = render->scale_y = render->offset_x = 0x1000;
             render->source = &owner_following_chain_sources[object_index];
-            render->tpage_abr = 0x20;
-            render->color.word = 0x808080;
+            render->tpage_abr = BLEND_ADD;
+            render->color.word = COLOR_NEUTRAL;
             render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             register_node(objects[object_index], draw_linked_model_chain);
             work = NODE_BODY(objects[object_index]);
             if (object_index != 0) {
                 work->owner = objects[0];
             } else {
-                D_80028630 = position;
+                impact_chain_head_position = position;
             }
             render->offset_x = render->scale_x = render->scale_y = 0;
             work->move_ticks = 0x3C;
@@ -1115,9 +1095,9 @@ void copy_effect_transform(AnimFrame *dst, AnimEntry *src) {
     signed_field = src->m22;
 
     dst->m22 = signed_field;
-    dst->tx = (s32) src->tx;
-    dst->ty = (s32) src->ty;
-    dst->tz = (s32) src->tz;
+    dst->tx = src->tx;
+    dst->ty = src->ty;
+    dst->tz = src->tz;
     if (src->enabled == 0) {
         zero_args[2] = 0;
         zero_args[1] = 0;
@@ -1186,11 +1166,11 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
     visual->scale_y -= 500;
     impact_effect_update_flag = 1;
     effect->anim_ticks++;
-    if (!((s16)effect->anim_ticks & 1)) {
+    if (!(effect->anim_ticks & 1)) {
         advance_sprite_animation_and_textures(visual);
     }
     effect->ticks_left--;
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -1199,7 +1179,7 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
 /* Creates a colored effect at an offset position with velocity toward its base. */
 void create_impact_particle_at_offset(
     ObjectNodeHeader *unused_owner, s32 unused_1, s32 unused_2, s32 unused_3,
-    s32 offset_x, s32 offset_y, s32 offset_z, s32 base_x, s32 base_y, s32 base_z) {
+    s16 offset_x, s16 offset_y, s16 offset_z, s16 base_x, s16 base_y, s16 base_z) {
     s16 color_channel;
     ImpactParticleWork *effect_state;
     SpriteFrameState *sprite;
@@ -1212,7 +1192,7 @@ void create_impact_particle_at_offset(
         effect->update_callback = update_impact_particle_fast_shrink;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
-        sprite->tpage_abr = 0x40;
+        sprite->tpage_abr = BLEND_SUBTRACT;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect->position->x.w.i =
             (base_x + offset_x);
@@ -1222,9 +1202,9 @@ void create_impact_particle_at_offset(
         effect_state->axis_or_base_x = base_x;
         effect_state->base_y = base_y;
         effect_state->base_z = base_z;
-        effect_state->accel_x = (s32) (0 - ((s32) (offset_x << 0x10) >> 7));
-        effect_state->accel_y = (s32) (0 - ((s32) (offset_y << 0x10) >> 7));
-        effect_state->accel_z = (s32) (0 - ((s32) (offset_z << 0x10) >> 7));
+        effect_state->accel_x = 0 - ((offset_x << 0x10) >> 7);
+        effect_state->accel_y = 0 - ((offset_y << 0x10) >> 7);
+        effect_state->accel_z = 0 - ((offset_z << 0x10) >> 7);
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = 0x3000;
         color_channel = random_below_limit(3);
@@ -1257,7 +1237,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 
     switch (effect->spell.phase) {
     case 0:
-        select_nearby_target_and_initialize_slot(NODE_HEADER(primary_actor_record), &view_reference_entity, 8, 0x400);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 0x400);
         rect_xy = 0x010003A0;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         rect[0] = rect_xy;
@@ -1293,30 +1273,26 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 
         effect->elapsed_ticks = timer + 1;
         if ((s16)timer >= 0x52) {
-            u16 *pending_effect_count;
-
             effect_owner = primary_actor_record;
             effect->ticks_left = 0x21;
-            /* The counter occupies the unsigned high half of the action scratch word. */
-            pending_effect_count = (u16 *)&effect_owner->action_data + 1;
-            (*pending_effect_count)--;
+            effect_owner->action_data.halves.high--;
             effect_owner->tail.player.attack_spell_id = effect->spell.spell_id;
             direction = primary_actor_record->facing; effect->spell.phase++;
             effect->elapsed_ticks = 0;
-            effect->direction = (direction >> 9) & 7;
+            effect->direction = FACING_DIRECTION(direction);
         }
 
         particle_index = 0;
-        if ((s16)effect->elapsed_ticks == 0x4A) {
+        if (effect->elapsed_ticks == 0x4A) {
             ObjectPosition *effect_position = &view_reference_entity;
 
-            func_80025CE8((s16)((u16)effect_position->x.w.i),
-                          (s16)((u16)effect_position->y.w.i),
-                          (s16)((u16)effect_position->z.w.i),
+            func_80025CE8(effect_position->x.w.i,
+                          effect_position->y.w.i,
+                          effect_position->z.w.i,
                           primary_actor_record->facing);
         }
 
-        effect->direction = (primary_actor_record->facing >> 9) & 7;
+        effect->direction = FACING_DIRECTION(primary_actor_record->facing);
         position = &view_reference_entity;
         offset_base = offsets.entries;
         do {
@@ -1326,19 +1302,19 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 
             spread_y = (s16)((rand() & 0x7F) - 0x40);
             spread_x = (s16)((rand() & 0x7F) - 0x40);
-            spread_z = (s16)((rand() & 0x7F) - 0x40);
+            spread_z = (rand() & 0x7F) - 0x40;
 
             create_impact_particle_at_offset(NODE_HEADER(effect), effect->direction,
                           0x00C0C0C0, 0x28, spread_y, spread_x, spread_z,
-                          (s16)(((u16)position->x.w.i) + ({
+                          position->x.w.i + ({
                               OctantStep *offset = &offset_base[effect->direction];
                               offset->x;
-                          }) * 128),
-                          (s16)(((u16)position->y.w.i) + ({
+                          }) * 128,
+                          position->y.w.i + ({
                               OctantStep *offset = &offset_base[effect->direction];
-                              (s32)(offset->y << 16) >> 9;
-                          })),
-                          (s16)(((u16)position->z.w.i) - 0x74));
+                              (offset->y << 16) >> 9;
+                          }),
+                          position->z.w.i - 0x74);
             particle_index++;
         } while (particle_index < 2);
 
@@ -1372,10 +1348,10 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 
     case 5:
     {
-        s8 color = colors->view.tint.parts.tint_r;
+        u8 color = colors->view.tint.parts.tint_r;
         s32 dungeon_mode;
 
-        if ((u8)color < 0x80) {
+        if (color < 0x80) {
             colors->view.tint.parts.tint_r += 10;
             colors->view.tint.parts.tint_g += 10;
             colors->view.tint.parts.tint_b += 10;

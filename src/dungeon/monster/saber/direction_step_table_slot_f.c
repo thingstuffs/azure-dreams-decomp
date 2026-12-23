@@ -2,7 +2,7 @@
 
 
 
-const u32 D_8016A884[8] __attribute__((aligned(4))) = {
+const u32 saber_slot_f_direction_steps[8] __attribute__((aligned(4))) = {
     0x00000001,
     0x00010001,
     0x00010000,

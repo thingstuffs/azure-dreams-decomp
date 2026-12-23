@@ -8,7 +8,7 @@
 /* Decrements the countdown, then calls initialize_two_value_adjustment_action and clears the heading when it expires. */
 void start_adjustment_when_timer_ends(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         initialize_two_value_adjustment_action(object, position, sprite);
         object->heading = 0;
     }

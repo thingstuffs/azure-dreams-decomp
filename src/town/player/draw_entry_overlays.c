@@ -112,12 +112,12 @@ s32 draw_entry_overlays(void) {
                     page_offset = page_index;
                 }
                 uv_sum = texture_y - ((rounded_texture_y >> 8) * 0x100) +
-                         ((u8)texture_rect->height);
+                         (u8)texture_rect->height;
                 textured->v3 = uv_sum;
                 {
                     RECT *rect;
                     u32 edge_height;
-                    rect = (RECT *)D_800D04D8;
+                    rect = &player_overlay_draw_rect;
                     quad_x = rect->x;
                     rect_y = rect->y;
                     page_offset = page_index;
@@ -188,7 +188,7 @@ s32 draw_entry_overlays(void) {
                 scratch_y = &SPRITE_SCRATCH->position.vy;
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
-                draw_entry->tpage_abr = 0x40;
+                draw_entry->tpage_abr = BLEND_SUBTRACT;
                 draw_flags = &draw_entry->flags;
                 draw_entry->flags = *draw_flags | 0xC;
                 draw_sprite_parts(0, draw_entry, 0x1F0);
@@ -198,7 +198,7 @@ s32 draw_entry_overlays(void) {
                 scratch_y = &SPRITE_SCRATCH->position.vy;
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
-                draw_entry->tpage_abr = 0x20;
+                draw_entry->tpage_abr = BLEND_ADD;
                 draw_flags = &draw_entry->flags;
                 draw_entry->flags = *draw_flags & 0xFFF3;
                 draw_sprite_parts(0, draw_entry, 0x1F0);

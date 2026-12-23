@@ -24,11 +24,11 @@ void create_returning_sprite_effect(
         node->update_callback = update_shrinking_sprite_effect;
 
         node->position->x.w.i =
-            (u16)origin->position->x.w.i + offset_x;
+            origin->position->x.w.i + offset_x;
         node->position->y.w.i =
-            (u16)origin->position->y.w.i + offset_y;
+            origin->position->y.w.i + offset_y;
         node->position->z.w.i =
-            (u16)origin->position->z.w.i + offset_z - 0x14;
+            origin->position->z.w.i + offset_z - 0x14;
 
         work = NODE_BODY(node);
         work->origin_x = origin->position->x.w.i;
@@ -48,8 +48,8 @@ void create_returning_sprite_effect(
 
         sprite = node->sprite;
         sprite_flags = sprite->flags;
-        sprite->tpage_abr = 0x20;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         work->color.word = effect_value;

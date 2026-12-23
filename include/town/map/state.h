@@ -7,17 +7,16 @@
 #include "shared/town_object.h"
 #include "shared/entity.h"
 
-struct YorozuToggleProp;
+struct TownObjectRecord;
 struct SpriteFrameState;
 struct TownCameraState;
 struct MapSecondaryCallbackState;
-struct TownPropAnimationActor;
 
 /* fill_wrapped_tile_pair.c */
-void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index);
+void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index);
 
 /* cycle_prop_animation_until_done.c */
-void cycle_prop_animation_until_done(struct TownPropAnimationActor *self, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void cycle_prop_animation_until_done(struct TownObjectRecord *self, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* flag_nodes_by_id.c */
 void flag_nodes_by_id(void (*update_callback)());
@@ -35,7 +34,7 @@ void initialize_secondary_view_state(struct MapSecondaryCallbackState *state);
 void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* cycle_prop_animation.c */
-void cycle_prop_animation(struct YorozuToggleProp *prop, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void cycle_prop_animation(struct TownObjectRecord *prop, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_midpoint_tracking.c */
 void initialize_midpoint_tracking(struct TownCameraState *camera);

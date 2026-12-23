@@ -4,6 +4,7 @@
 #include "town/shop.h"
 #include "town/shop/state.h"
 #include "slus.h"
+#include "engine/cd_commands.h"
 #include "town/shop/stat_panel_callbacks_api.h"
 
 /* Initialize an entry with a mode-dependent value offset and a fixed data offset. */
@@ -15,7 +16,7 @@ void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor
         entry_value = value_base + 0x42DB;
     }
     descriptor->sector = entry_value;
-    descriptor->data_word = (s32) (data_base + 0x80800000);
+    descriptor->data_word = data_base + 0x80800000;
 }
 
 /* Returns a mapped code for the object, or its fallback value when the code is zero. */
@@ -37,7 +38,7 @@ s32 get_monster_status_species_code(ActorRecord *actor) {
 void set_monster_status_cd_read_target(ShopFirstCallbackObject *status) {
     status->transfer_data = 0x8002B800;
     fill_cd_read_descriptor(status->slot_index, status->species_code,
-                  &status->read_descriptor, (s32)0x8002B800);
+                  &status->read_descriptor, 0x8002B800);
 }
 
 /* Clear the texture's rectangle with zeroed image data. */
@@ -84,9 +85,9 @@ s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
         clear_monster_status_texture(status->texture);
         status->read_descriptor.sector = 0;
         set_monster_status_cd_read_target(status);
-        status->read_handle = Control_CD(6, &status->read_descriptor, NULL);
+        status->read_handle = Control_CD(CdlReadN, &status->read_descriptor, NULL);
         /* The command stores its callback context in a 32-bit payload word. */
-        status->completion_handle = Control_CD(0xFF, complete_display_transfer, status);
+        status->completion_handle = Control_CD(CD_QUEUE_CALLBACK, complete_display_transfer, status);
         return 1;
     }
     return 0;

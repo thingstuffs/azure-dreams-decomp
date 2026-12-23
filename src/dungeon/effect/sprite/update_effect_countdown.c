@@ -22,7 +22,7 @@ void update_effect_countdown(AnchoredDirectionalObjectBody *body, ObjectPosition
     position->z.w.i = source->z.w.i;
     advance_sprite_animation_and_textures(sprite);
     body->remaining--;
-    if ((s16)body->remaining <= 0) {
+    if (body->remaining <= 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

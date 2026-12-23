@@ -17,10 +17,10 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
     ObjectNodeHeader *base;
     CardDevSlotMenu *slot_state;
 
-    base = (ObjectNodeHeader *)card_dev_slot_object;
+    base = card_dev_slot_object;
     slot_state = NODE_BODY(card_dev_slot_object);
-    if (func_80047FD8(base) == 0) {
-        base = func_8003C714(0, base, 0x42);
+    if (find_active_list_node_80047FD8(base) == 0) {
+        base = initialize_scene_object_in_buffer_8003C714(0, base, 0x42);
         if (base == 0) {
             printf_8007C040(card_slot_assert_format, card_slot_filename, 0x136);
             exit_8007BEF0(1);

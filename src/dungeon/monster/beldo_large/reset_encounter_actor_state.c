@@ -7,6 +7,7 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
 
 
 
@@ -23,10 +24,10 @@ void reset_encounter_actor_state(void)
     sprite = root->sprite;
 
     update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                  (entity->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                  (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     update_actor_status_and_mp(entity);
     unlink_entity_node(entity);
-    beldo_actor_nodes->update_callback = D_8016FC4C;
+    beldo_actor_nodes->update_callback = advance_encounter_actor_effect_phase;
     entity->action_id = 0;
     entity->action_timer = 0;
 }

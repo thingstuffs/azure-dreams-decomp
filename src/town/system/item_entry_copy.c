@@ -11,8 +11,6 @@
 #include "town.h"
 #include "shared/game_state.h"
 #include "shared/item_ids.h"
-typedef struct S_800423C0_Obj S_800423C0_Obj;
-typedef struct S_800423C0_Src S_800423C0_Src;
 
 
 

@@ -7,10 +7,8 @@
 
 /* Copy 128 bytes from the source's offset 0x200 into an entry and mark it active. */
 void card_dev_cache_save_header(s32 entry_index, struct CardDevSaveWork *source) {
-    CardDevSaveSlot *entry;
-    u8 *bytes = (u8 *)source;
+    const u8 *header = (const u8 *)source + 0x200;
 
-    entry = &card_slot_header_cache[entry_index];
-    memcpy(entry, bytes + 0x200, sizeof(*entry));
+    memcpy(&card_slot_header_cache[entry_index], header, sizeof(*card_slot_header_cache));
     card_slot_header_cache[entry_index].marker = 1;
 }

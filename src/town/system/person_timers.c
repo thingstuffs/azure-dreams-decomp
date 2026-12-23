@@ -14,7 +14,7 @@
 /* Decrement the countdown and call apply_object_setup_and_update when it reaches zero or becomes negative. */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         apply_object_setup_and_update(object, position, sprite);
     }
 }
@@ -25,7 +25,7 @@ void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *
 /* Decrements the timer and calls the handler when its signed value is nonpositive. */
 void install_handler_on_timer_expiry(TownObjectRecord *object) {
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         install_object_handler_and_clear_slot_flag(object);
     }
 }

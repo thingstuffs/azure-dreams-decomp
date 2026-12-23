@@ -2,6 +2,6 @@
 
 
 
-const u32 D_8015E8B8[1] __attribute__((aligned(4))) = {
+const u32 picket_slot_d_exclamation_message[1] __attribute__((aligned(4))) = {
     0x00004981
 };

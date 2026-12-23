@@ -5,7 +5,8 @@
 #include "town/scene/collision.h"
 
 /* Each loader installs a list at owner +0x10, then resolves the word
- * at +0x0C until the row tag is 0x80. */
+ * at +0x0C until the row tag is 0x80. The program that loads these scenes owns both records; only the
+ * members named here are read in this source. */
 typedef struct TownSceneListRow {
     u8 unk_00;
     u8 tag;
@@ -47,12 +48,12 @@ extern char devkit_indexed_list_assert_filename[];
 extern TownSceneListRow *devkit_indexed_scene_row_tables[];
 extern s32 devkit_indexed_list_entered_flag;
 extern s32 *devkit_indexed_row_index_lookup_pointer[];
-extern s32 countdown_follow_up_heading_entries[];
-extern s32 scene_group_9_initial_entries[];
-extern s32 scene_group_8_initial_entries[];
-extern s32 offset_target_motion_heading_entries[];
-extern s32 offset_town_position_heading_entries[];
-extern s32 scene_group_28_initial_entries[];
-extern s32 countdown_handler_heading_entries[];
-extern s32 scene_group_4_initial_entries[];
+extern void *countdown_follow_up_heading_entries[];
+extern void *scene_group_9_initial_entries[];
+extern void *scene_group_8_initial_entries[];
+extern void *offset_target_motion_heading_entries[];
+extern void *offset_town_position_heading_entries[];
+extern void *scene_group_28_initial_entries[];
+extern void *countdown_handler_heading_entries[];
+extern void *scene_group_4_initial_entries[];
 #endif

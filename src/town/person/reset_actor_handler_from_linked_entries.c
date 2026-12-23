@@ -10,7 +10,7 @@
  * the step callback with count 32.
  */
 void reset_actor_handler_from_linked_entries(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    s32 *entries = actor->descriptor->entries[6];
+    void **entries = actor->descriptor->entries[6];
 
     initialize_object_entries(actor, sprite, entries);
     object_index_slots[actor->slot].motion_id = 0;

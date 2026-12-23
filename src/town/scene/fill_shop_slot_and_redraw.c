@@ -27,7 +27,7 @@ s32 fill_shop_slot_and_redraw(TownObjectSet *owner, s32 slot_index)
         owner->choices[slot_index].value = &shop_slot_fallback_spawn_entries;
     }
 
-    scene_progress_event_entry->shop_value = value;
+    scene_progress_event_entry->progress.shop_value = value;
     scene_choice_index = value;
     set_flag_from_indexed_entry(owner, slot_index);
     return 0;

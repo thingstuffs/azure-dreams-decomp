@@ -24,7 +24,7 @@
 
 /* Creates a Garuda actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
+void *spawn_garuda_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -34,13 +34,13 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s8 tile_x;
-    s8 tile_y;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
     void *call_a1;
 
     work = 0;
-    tile_x = value_24;
-    tile_y = value_25;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -49,13 +49,13 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = value_0A;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = mask & 3;
-        part_b->tile_y = tile_y;
+        part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = garuda_walk_direction_frames;
-        part_b->tile_x = tile_x;
+        part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -67,7 +67,7 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
             right = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = left;
             work->flags1C = right;
-        } else if ((s16)(mask & ~3) == 0) {
+        } else if ((mask & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 call_a1 = part_a;
                 left = generate_random_value();

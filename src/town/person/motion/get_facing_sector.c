@@ -10,5 +10,5 @@ u32 get_facing_sector(s32 angle) {
 
     angle -= 0x600;
     angle_delta = (g_game_work.view.camera_rotation.parts.viewAngle - angle) & 0xFFF;
-    return (u32)(angle_delta / 1024);
+    return angle_delta / 1024;
 }

@@ -7,7 +7,7 @@
  * Clears the words referenced by the three-, four-, and ten-entry pointer tables, calling
  * noop_release_notification for the first three entries.
  */
-void card_boot_clear_slot_words(CardFileListPanel *panel) {
+void card_boot_clear_slot_words(CardBootSlotDetails *panel) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 3; slot_index++) {

@@ -40,10 +40,10 @@ s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 e
         begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
-    if ((u32)actor <= 0x9FFFFFFFU) {
+    if ((u32)actor < KSEG1_BASE) {
         display_item_status_message(actor, payload, effect_arg);
         kind_flags = entity_action_selectors;
-        if (feed_actor_restore_mp(actor, ((u32)kind_flags[actor->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(actor, (kind_flags[actor->species] >> 6) & 3, 0) == 0) {
             place_actor_item(actor, payload);
             return 1;
         }
@@ -77,7 +77,7 @@ s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 e
         s32 display_mode;
 
         display_mode = 0x10;
-        if ((s16)effect_state > 0) {
+        if (effect_state > 0) {
             display_mode = 0x8010;
         }
         create_actor_value_popup(display_mode, actor, actor->hp_delta, 1);

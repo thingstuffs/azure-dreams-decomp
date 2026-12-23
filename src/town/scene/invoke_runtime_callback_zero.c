@@ -7,5 +7,5 @@
 
 /* Invoke the runtime callback at offset 0x60 with zero. */
 void invoke_runtime_callback_zero(void) {
-    D_00001040[0]->invoke(0);
+    devkit_low_runtime_methods[0]->invoke(0);
 }

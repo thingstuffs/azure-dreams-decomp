@@ -15,20 +15,21 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Validates the actor's direction and state, then initializes its action and animation. */
-s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *flags_base;
     u8 *direction_frames;
     u16 flags;
     ActorRecord *neighbor;
-    u16 relative_height;
+    s16 relative_height;
     s32 result;
 
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
     flags_base = &g_dungeon_status;
     result = 0;
-    if (flags_base->flags & 0x2000) {
+    if (flags_base->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
@@ -38,15 +39,15 @@ s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
     }
 
     flags = flags_base->flags;
-    if (flags & 0x2000) {
+    if (flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0 && (flags & 8) != 0) {
+    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0 && (flags & TURN_PLAYER_STEP) != 0) {
         return -1;
     }
 
     relative_height = -get_actor_height_difference(neighbor, actor);
-    if ((u16)(relative_height + 0x40) >= 0x81U) {
+    if (relative_height < -0x40 || relative_height > 0x40) {
         return result;
     }
     result = 1;
@@ -54,7 +55,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
@@ -62,7 +63,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
     body->action_phase = 0;
     body->action_callback.handler = 0;
     if (body->action_state_flags & 0x8000) {
-        body->action_id = KILLER_STATE_JUMP_ATTACK;
+        body->action_id = KILLER_STATE_GET_SERIOUS;
         if (actor->flags1C & ACTOR_ANGRY) {
             body->action_state_flags |= 0x4000;
         } else {
@@ -80,7 +81,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
 
     direction_frames = killer_direction_frames;
     sprite->frameTable = direction_frames;
-    select_sprite_entry(sprite, direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+    select_sprite_entry(sprite, direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     actor->pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     if ((body->action_state_flags & 0x8000) == 0) {

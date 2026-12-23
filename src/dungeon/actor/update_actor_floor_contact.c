@@ -9,6 +9,7 @@
 
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -25,8 +26,8 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
     u16 entity_flags;
     u16 global_flags = g_dungeon_status.flags;
 
-    if (global_flags & 0x2000) {
-        object_base->movement_queue_state &= 0x7F;
+    if (global_flags & TURN_ACTORS_CHOOSE) {
+        object_base->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -46,18 +47,18 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (object->action_state_flags & 8) {
+    if (object->action_state_flags & ACTION_NO_GRAVITY) {
         object->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += object->fall_ticks * 0x14000;
+        motion->velocity_z.v += object->fall_ticks * FALL_SPEED_PER_TICK;
         object->fall_ticks++;
     }
     object->height_offset.value += motion->velocity_z.v;
 
-    if (!(object->action_state_flags & 4)) {
+    if (!(object->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              (object_base->ground_height) - 0x20);
-        if (floor_height < 0x200) {
+                              (object_base->ground_height) - HEIGHT_STEP);
+        if (floor_height < TERRAIN_NO_FLOOR) {
             if (object->height_offset.parts.high + object_base->ground_height < floor_height) {
                 object->action_state_flags &= 0xFFFF;   /* BYTES: this statement changes nothing; it is kept because the original reads action_state_flags here. */
             } else {
@@ -72,17 +73,17 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
             }
 
             if ((object_base->flags1C) & ACTOR_REFRESH_GROUND) {
-                object_base->flags1C &= ~0x40000000;
+                object_base->flags1C &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(entity->tile_x), tile_center(entity->tile_y),
-                    (object_base->ground_height) - 0x20);
+                    (object_base->ground_height) - HEIGHT_STEP);
                 object->height_offset.parts.high += (object_base->ground_height) - floor_height;
                 object_base->ground_height = floor_height;
             }
         } else {
-            object_base->flags1C &= ~0x08000000;
+            object_base->flags1C &= ~ACTOR_GROUNDED;
         }
     } else {
-        object_base->flags1C &= ~0x08000000;
+        object_base->flags1C &= ~ACTOR_GROUNDED;
     }
 
     motion->z.w.i = (object_base->ground_height)

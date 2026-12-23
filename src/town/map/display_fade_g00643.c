@@ -9,15 +9,15 @@
 /* Advances a timed color fade and sets completion flags when it finishes. */
 void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual)
 {
-    s32 ticks_left;
+    s16 ticks_left;
 
     ticks_left = fade_state->timer - 1;
     fade_state->timer = ticks_left;
 
     switch (fade_state->state) {
     case 0:
-        if ((s16)ticks_left <= 0) {
-            visual->flags = 12;
+        if (ticks_left <= 0) {
+            visual->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             visual->color.word = 0xC0C0C0;
             fade_state->timer = 12;
             fade_state->state++;
@@ -52,7 +52,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
 void decay_timed_display_object(TimedDisplayDecayBody *body)
 {
     s32 state;
-    s32 timer;
+    s16 timer;
     s32 decay_value;
 
     state = body->state;
@@ -60,7 +60,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
     body->timer = timer;
     switch (state) {
     case 0:
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         body->timer = 12;
@@ -71,7 +71,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
     case 1:
         decay_value = body->panel.color;
         if (decay_value > 0) {
-            body->panel.color = decay_value + (s32)0xFFF7FBFC;
+            body->panel.color = decay_value + 0xFFF7FBFC;
         }
         if ((s16)body->timer > 0) {
             return;
@@ -95,10 +95,10 @@ void create_two_text_display_entries(const char *text, s32 position_offset)
 
     layout = text_banner_entry_positions;
     noop_display_setup_hook();
-    layout.text.x += (s32)(position_offset << 16) >> 14;
-    create_positioned_callback_object(&layout.text, D_800BC290,
+    layout.text.x += (position_offset << 16) >> 14;
+    create_positioned_callback_object(&layout.text, fade_timed_color_object,
                   decode_fullwidth_text(banner_decoded_glyph_buffer, text, 0));
-    create_positioned_callback_object(&layout.sprite, D_800BC290, banner_sprite_commands);
+    create_positioned_callback_object(&layout.sprite, fade_timed_color_object, banner_sprite_commands);
 
     display_obj = allocate_flagged_object_node(1);
     if (display_obj != 0) {

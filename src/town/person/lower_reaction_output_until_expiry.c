@@ -8,7 +8,7 @@ void lower_reaction_output_until_expiry(TownObjectRecord *obj, ObjectPosition *p
     u16 timer;
 
     obj->timer--;
-    if ((s16)obj->timer <= 0) {
+    if (obj->timer <= 0) {
         apply_object_setup_and_update(obj, position, sprite);
         obj->heading = obj->origin_heading;
         return;

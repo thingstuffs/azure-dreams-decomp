@@ -12,7 +12,7 @@ void initialize_target_and_handler_table();
 void advance_timed_script_controller(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 check_arg) {
     if (service_script_controller() == 0) {
         player->timer--;
-        if ((s16)player->timer > 0) {
+        if (player->timer > 0) {
             return;
         }
         if (player->direction_frames == flagged_action_direction_frames) {

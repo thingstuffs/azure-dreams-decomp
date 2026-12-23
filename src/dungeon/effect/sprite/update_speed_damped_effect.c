@@ -24,7 +24,7 @@ void update_speed_damped_effect(MotionRecord *motion, ObjectPosition *position)
     }
 
     motion->speed -= 8;
-    if ((s16)motion->speed <= 0) {
+    if (motion->speed <= 0) {
         NODE_MARK_REMOVE(motion);
     }
 }

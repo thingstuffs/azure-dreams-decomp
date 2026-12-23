@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
+#include "town/player.h"
 
 /* Installs the callback in every command with flag 0x20 of each command list. */
 void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback)
@@ -10,7 +11,7 @@ void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallbac
     while (*recordLists != 0) {
         entryIndex = 0;
         do {
-            /* BYTES: the callback flag is tested in the whole first word. */
+            /* BYTES: the callback flag is tested in the whole first word; tested as the member it is loaded as a byte. */
             if (*(u32 *)&(*recordLists)[entryIndex].flags & 0x20) {
                 (*recordLists)[entryIndex].data.callback = callback;
             }

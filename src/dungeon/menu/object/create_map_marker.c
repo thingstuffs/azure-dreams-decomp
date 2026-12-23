@@ -10,7 +10,7 @@
 
 
 /* Creates an object at transformed coordinates and initializes its rendering and state. */
-void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 mode) {
+void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 mode) {
     s32 alloc_flags;
     ObjectPosition *position;
     ObjectNodeHeader *object;
@@ -44,16 +44,16 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
         SetRotMatrix(&SPRITE_SCRATCH->matrix_D0);
         SetTransMatrix(&SPRITE_SCRATCH->matrix_D0);
         scratchpad->vertices[0].vz = 0;
-        scratchpad->vertices[0].vx = x - ((s32)(1 << view_config->shiftX) / 2);
-        scratchpad->vertices[0].vy = y - ((s32)(1 << view_config->shiftY) / 2);
+        scratchpad->vertices[0].vx = x - ((1 << view_config->shiftX) / 2);
+        scratchpad->vertices[0].vy = y - ((1 << view_config->shiftY) / 2);
         RotTransPers(&SPRITE_SCRATCH->vertices[0], (s32 *)&scratchpad->projected_vertices[0],
                       &SPRITE_SCRATCH->depth_cue, &SPRITE_SCRATCH->gte_flag);
         position->x.w.i = scratchpad->projected_vertices[0].x;
         position->y.w.i = scratchpad->projected_vertices[0].y;
         render_data = object->sprite;
-        render_data->flags = 0xC;
+        render_data->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->source = map_marker_sprite_source;
-        render_data->scale_x = render_data->scale_y = 0x2000;
+        render_data->scale_x = render_data->scale_y = ONE * 2;
         state = NODE_BODY(object);
         state->ticks_left = 8;
         state->color.word = initial_value;

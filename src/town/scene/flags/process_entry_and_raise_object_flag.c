@@ -11,7 +11,7 @@ void process_entry_and_raise_object_flag(FallingSceneLabel *label) {
 
     owner = label->owner;
     if (label->state == 0) {
-        func_80058588(*label->value_source, func_80071424(label->text),
+        format_decimal_field_space_padded_80058588(*label->value_source, strlen_80071424(label->text),
             label->text);
         if (owner->flags & 2) {
             u16 *flags = &NODE_HEADER(label)->flags;

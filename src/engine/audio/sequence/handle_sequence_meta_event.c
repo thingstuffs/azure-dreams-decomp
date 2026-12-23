@@ -36,11 +36,11 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
             track->tempo = track->tempo | (read_sequence_byte(track) << 8);
             track->tempo |= read_sequence_byte(track);
         }
-        bpm = 0x03938700U / (u32) track->tempo;
+        bpm = 0x03938700U / track->tempo;
         track->tick_step = bpm;
         track->tempo = bpm;
         event_or_bpm = track->tick_step;
-        timing_value = ((u32) event_or_bpm * 100U) / 115U;
+        timing_value = (event_or_bpm * 100U) / 115U;
         track->tick_step = timing_value;
         timing_value = timing_value < 0x100U;
         if (timing_value == 0) {
@@ -49,11 +49,11 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         timing_value = audio_sequence_timing_division;
         if (timing_value != 0x1E) {
             if (timing_value < 0x1FU ? timing_value == 0x18 : timing_value == 0x3C) {
-                scaled_tempo = (u32) track->tick_step >> 1;
+                scaled_tempo = track->tick_step >> 1;
                 track->tick_step = scaled_tempo;
             }
         } else {
-            scaled_tempo = (u32) track->tick_step >> 2;
+            scaled_tempo = track->tick_step >> 2;
             track->tick_step = scaled_tempo;
         }
         track_index = 0;

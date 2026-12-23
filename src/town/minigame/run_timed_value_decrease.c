@@ -33,7 +33,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
             spawn_person_radial_effects(position);
         }
         sequence->timer--;
-        if ((s16)sequence->timer > 0) {
+        if (sequence->timer > 0) {
             break;
         }
         sequence->state++;

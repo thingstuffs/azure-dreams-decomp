@@ -36,6 +36,6 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     state->render.image = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(owner, state);
-    render_data->color.word = 0x808080;
+    render_data->color.word = COLOR_NEUTRAL;
     select_record_entry_and_value(render_data, &cursor_sprite_source, 0);
 }

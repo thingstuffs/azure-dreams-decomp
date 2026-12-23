@@ -24,15 +24,15 @@ void script_load_indirect_by_variable(MessageWindow *window) {
     addr_bytes = cursor + 1;
     window->cursor = addr_bytes;
     entry_offset <<= 2;
-    base_addr = (u32)cursor[1]
-    + ((u32)addr_bytes[1] << 8)
-    + ((u32)addr_bytes[2] << 16)
+    base_addr = cursor[1]
+    + (addr_bytes[1] << 8)
+    + (addr_bytes[2] << 16)
     + ((u32)addr_bytes[3] << 24);
     window->cursor = cursor + 5;
-    entry = (u8 *)(base_addr + entry_offset);
+    entry = script_address_from_word(base_addr + entry_offset);
     value_addr = entry[0];
-    value_addr += (u32)entry[1] << 8;
-    value_addr += (u32)entry[2] << 16;
+    value_addr += entry[1] << 8;
+    value_addr += entry[2] << 16;
     value_addr += (u32)entry[3] << 24;
-    table->variables[dst_index] = *(u32 *)value_addr;
+    table->variables[dst_index] = *(s32 *)script_address_from_word(value_addr);
 }

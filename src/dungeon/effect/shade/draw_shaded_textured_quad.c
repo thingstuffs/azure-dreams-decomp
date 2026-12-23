@@ -56,7 +56,7 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     poly->r3 = sprite->intensity;
     poly->g3 = sprite->intensity;
     poly->b3 = sprite->intensity;
-    texture_v = ((s16)sprite->timer % 4) << 3;
+    texture_v = (sprite->timer % 4) << 3;
     poly->u0 = 0; poly->v0 = texture_v;
     poly->u1 = 0x3F; poly->v1 = texture_v;
     poly->u2 = 0x3F; poly->v2 = texture_v + 0x3F;

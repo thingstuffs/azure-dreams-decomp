@@ -9,25 +9,24 @@
 #include "dungeon/monster/garuda.h"
 #include "dungeon/system.h"
 
-typedef struct S_80047784 S_80047784;
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/data.h"
 
 
 #line 1 "a"
-/* Step the actor's walk animation: clear its 0x71 busy bit and, when the global 0x2000 mode is off and the ready query says 0, arm GARUDA_STATE_PAIRED_MOVE, point the part at the direction table and advance the shared counters. */
-void begin_garuda_walk(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
+/* Starts to abduct the actor ahead once no activity is pending, and shows the message that says so. */
+void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
     s32 original_value;
     s32 current_value;
     s32 adjusted_value;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) &&
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (has_pending_dungeon_activity(actor) == 0)) {
         u8 *table = garuda_walk_direction_frames;
 
-        body->action_id = GARUDA_STATE_PAIRED_MOVE;
+        body->action_id = GARUDA_STATE_ABDUCT;
         body->action_callback.handler = 0;
         body->action_phase = 0;
         part->frameTable = table;
@@ -41,9 +40,9 @@ void begin_garuda_walk(ActorRecord *body, ObjectPosition *unused_position, Sprit
         original_value = current_value;
         current_value = adjusted_value;
         clear_byte_and_advance(expand_text_control_codes(
-            garuda_walk_text,
-            append_entity_display_text(body->tail.scratch.garuda.partner,
-                expand_text_control_codes(garuda_walk_infix_text, current_value))));
+            garuda_away_text,
+            append_entity_display_text(body->tail.scratch.garuda.target,
+                expand_text_control_codes(garuda_took_text, current_value))));
         display_text_with_fullwidth_adjustment(original_value);
     }
 }

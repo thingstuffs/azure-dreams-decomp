@@ -63,7 +63,7 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry) {
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
-                          (u16)GetTPage(0, 1, 0, 0), 0);
+                          GetTPage(0, 1, 0, 0), 0);
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, mode_packet);
         }

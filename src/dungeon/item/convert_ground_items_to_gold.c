@@ -29,12 +29,8 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
     struct DroppedObjectMotionBody *action_param)
 {
     s32 slot_index;
-    DungeonItemPosition *slot_data;
-    DungeonItemEntry *slot_state;
-    s32 mode;
     u8 *cursor;
     u8 *buffer;
-    void *saved_context;
 
     if (action_type == 0xD) {
         return resolve_item_attack(action, action_param);
@@ -46,41 +42,35 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
         return 0;
     }
 
-    if ((u32)target <= 0x9FFFFFFF) {
+    if ((u32)target < KSEG1_BASE) {
         cursor = get_unused_text_buffer();
         buffer = cursor;
-        saved_context = buffer;
-        cursor = append_item_name_with_value(action, buffer);
+        cursor = append_item_name_with_value(action, cursor);
         cursor = expand_text_control_codes(ground_item_to_gold_middle_text, cursor);
         cursor = append_entity_display_text(target, cursor);
         cursor = expand_text_control_codes(ground_item_to_gold_period, cursor);
         cursor = write_status_prefix_bytes(cursor);
         clear_byte_and_advance(cursor);
-        display_text_with_fullwidth_adjustment(saved_context);
+        display_text_with_fullwidth_adjustment(buffer);
 
-        mode = entity_action_selectors[target->species] & 3;
-        if (feed_actor_restore_mp(target, mode, action) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action) == 0) {
             place_actor_item(target, action);
             return 1;
         }
     } else {
         create_fullscreen_fade(1, 8);
         play_sound_if_enabled(0x80F);
-        slot_index = 0;
-        slot_data = dungeon_ground_item_positions;
-        for (; slot_index < 0x40; slot_index++) {
-            slot_state = &dungeon_ground_items[slot_index];
-            if (slot_state->kind != 0) {
-                slot_state->kind = ITEM_KIND_COIN;
-                slot_state->subtype = ITEM_GOLD_COIN;
-                slot_data->sprite_source_word = lookup_item_category_mapped_value(ITEM_KIND_COIN, ITEM_GOLD_COIN);
-                slot_state->amount = random_dungeon_range_16(0x10, 0x18);
-                slot_state->flags = 1;
+        for (slot_index = 0; slot_index < 0x40; slot_index++) {
+            if (dungeon_ground_items[slot_index].kind != 0) {
+                dungeon_ground_items[slot_index].kind = ITEM_KIND_COIN;
+                dungeon_ground_items[slot_index].subtype = ITEM_GOLD_COIN;
+                dungeon_ground_item_positions[slot_index].sprite_source_word = lookup_item_category_mapped_value(ITEM_KIND_COIN, ITEM_GOLD_COIN);
+                dungeon_ground_items[slot_index].amount = random_dungeon_range_16(0x10, 0x18);
+                dungeon_ground_items[slot_index].flags = 1;
             }
-            slot_data++;
         }
     }
-    (&g_dungeon_status)->activity_counts.parts.pending_action_count--;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     clear_item_slot(action);
     return 1;
 

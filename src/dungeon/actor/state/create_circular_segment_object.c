@@ -24,7 +24,7 @@ void create_circular_segment_object(s16 new_state) {
     state = &loaded_resource_package_index;
     if (*state != new_state) {
         load_indexed_resource_package(new_state);
-        *state = (s8)new_state;
+        *state = new_state;
     }
     obj = allocate_flagged_object_node(0x12);
     if (obj != NULL) {
@@ -34,7 +34,7 @@ void create_circular_segment_object(s16 new_state) {
         color = obj->sprite;
         color->color.c.r = color->color.c.g = color->color.c.b = 0xE0;
         scale = obj->sprite;
-        scale->scale_x = scale->scale_y = 0x1000;
+        scale->scale_x = scale->scale_y = ONE;
         obj->position->x.w.i = 0;
         obj->position->y.w.i = 0;
         obj->position->z.w.i = 0x4000;

@@ -10,21 +10,14 @@
  */
 s32 count_live_item_links(void)
 {
-    SceneCollider *link = town_actor_control.collider.head.next;
+    SceneCollider *link;
     s32 count = 0;
 
-    if (link != &town_actor_control.collider.head) {
-        s32 type = 4;
-        s32 state = -1;
-        SceneCollider *sentinel = &town_actor_control.collider.head;
-
-        do {
-            /* A ring member's body continues as its town object. */
-            if (link->mode == type && ((TownObjectRecord *)link)->state_index != state) {
-                count++;
-            }
-            link = link->next;
-        } while (link != sentinel);
+    for (link = town_actor_control.collider.head.next; link != &town_actor_control.collider.head; link = link->next) {
+        /* A ring member's body continues as its town object. */
+        if (link->mode == 4 && ((TownObjectRecord *)link)->state_index != -1) {
+            count++;
+        }
     }
 
     return count;

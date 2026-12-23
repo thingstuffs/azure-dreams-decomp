@@ -3,6 +3,7 @@
 #include "shared/object_flags.h"
 #include "engine/scene.h"
 #include "dungeon/monster/weadog.h"
+#include "dungeon/effect/mesh.h"
 
 /* Advance position, clamp velocity, and steer acceleration toward the target. */
 /* Clamps the effect's speed on all three axes and steers it toward stored coordinates, reducing
@@ -148,7 +149,7 @@ void create_random_color_offset_effect(
 
     effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
-        effect->update_callback = D_801712C4;
+        effect->update_callback = update_weadog_steered_fading_effect;
 
         effect->position->x.w.i =
             parent->position->x.w.i + offset_x;
@@ -186,7 +187,7 @@ void create_random_color_offset_effect(
 
         effect_data->param_14 = initial_14;
         effect_data->timer = initial_32;
-        register_node(effect, D_80170ED8);
+        register_node(effect, queue_projected_mesh_points_and_texture_packets);
 
         color_high = rand();
         color_mid = rand();

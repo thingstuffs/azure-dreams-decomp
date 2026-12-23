@@ -25,7 +25,7 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body)
     DR_MODE *draw_mode;
     ObjectNodeHeader *next_node;
     s16 start_depth;
-    s32 mean_depth;
+    s16 mean_depth;
     s32 zero;
 
     town = &g_game_work;
@@ -39,16 +39,16 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body)
         endpoint.vy = (u32)body->motion.fixed.y.v >> 16;
         endpoint.vz = (u32)body->motion.fixed.z.v >> 16;
         start_depth = RotTransPers(&endpoint, &line->first_xy, &projection_param, &projection_flags);
-        mean_depth = (start_depth + RotTransPers(((u8 *)body) + 0xC, &line->second_xy, &projection_param,
+        mean_depth = (start_depth + RotTransPers(&body->tail, &line->second_xy, &projection_param,
                                                  &projection_flags)) >> 1;
         zero = 0;
         if ((u16)mean_depth < 0x1E0U) {
-            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)mean_depth], line);
+            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], line);
             render = town->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 0, 0, GetTPage(zero, 1, zero, zero) & 0xFFFF, 0);
-            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)mean_depth], draw_mode);
+            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;
         if (next_node != 0) {

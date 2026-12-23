@@ -10,7 +10,7 @@ void init_graphics_state_fields(ScriptController *controller, s32 mode)
     u8 default_byte;
 
     object_render_cancel_switch = 0;
-    update_text_row_scale(controller, (u8)mode);
+    update_text_row_scale(controller, mode);
     controller->mode = mode;
     controller->reset_requested = 0;
     controller->camera_target_slot = 0;

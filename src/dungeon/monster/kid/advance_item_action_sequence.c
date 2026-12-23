@@ -25,6 +25,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Advances an item action through setup, animation, movement, and cleanup. */
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and
@@ -105,7 +106,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         if (*item_slot != 0) {
             s16 special_test;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             special_test = special_item;
             if (special_test != 0) {
@@ -177,7 +178,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
         body->action_timer = 7;
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             next_state = 0x10;
             body->action_phase = next_state;
@@ -202,11 +203,11 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
 
     case 16:
         target_x = sprite->tile_x << 6;
-        current_x = motion->x.w.i - 0x20;
+        current_x = motion->x.w.i - TILE_SIZE / 2;
 
         motion->velocity_x.v = (target_x - current_x) << 14;
         target_z = sprite->tile_y << 6;
-        current_z = motion->y.w.i - 0x20;
+        current_z = motion->y.w.i - TILE_SIZE / 2;
 
         motion->velocity_y.v = (target_z - current_z) << 14;
         if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&

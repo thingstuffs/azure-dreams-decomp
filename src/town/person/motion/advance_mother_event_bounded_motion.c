@@ -43,28 +43,28 @@ void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPositio
 
     switch (quadrant) {
     case 0:
-        if (((s16)entity->origin_x) + entity->roam_range_x < motion_state->x.w.i) {
-            motion_state->x.w.i = entity->origin_x + ((u16)entity->roam_range_x);
+        if (entity->origin_x + entity->roam_range_x < motion_state->x.w.i) {
+            motion_state->x.w.i = entity->origin_x + entity->roam_range_x;
             initialize_mother_event_actor(entity, motion_state, sprite);
             return;
         }
         break;
     case 1:
-        if (((s16)entity->origin_y) + ((s16)entity->roam_range_y) < motion_state->y.w.i) {
+        if (entity->origin_y + entity->roam_range_y < motion_state->y.w.i) {
             motion_state->y.w.i = entity->origin_y + entity->roam_range_y;
             initialize_mother_event_actor(entity, motion_state, sprite);
             return;
         }
         break;
     case 2:
-        if (motion_state->x.w.i < ((s16)entity->origin_x) - entity->roam_range_x) {
-            motion_state->x.w.i = entity->origin_x - ((u16)entity->roam_range_x);
+        if (motion_state->x.w.i < entity->origin_x - entity->roam_range_x) {
+            motion_state->x.w.i = entity->origin_x - entity->roam_range_x;
             initialize_mother_event_actor(entity, motion_state, sprite);
             return;
         }
         break;
     default:
-        if (motion_state->y.w.i < ((s16)entity->origin_y) - ((s16)entity->roam_range_y)) {
+        if (motion_state->y.w.i < entity->origin_y - entity->roam_range_y) {
             motion_state->y.w.i = entity->origin_y - entity->roam_range_y;
             initialize_mother_event_actor(entity, motion_state, sprite);
             return;

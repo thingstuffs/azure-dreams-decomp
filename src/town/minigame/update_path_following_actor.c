@@ -5,7 +5,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/graphics.h"
 #include "slus.h"
 #include "sdk/libgte.h"
@@ -58,7 +57,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     s32 distance_y;
     s32 distance_x;
     u16 old_state;
-    u16 path_ticks;
+    s16 path_ticks;
     s32 path_flags;
     s16 clamp_value;
     KeimaPath *paths;
@@ -77,10 +76,8 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     fill_eligible_negative_slots(model_base, progress, actor->lane);
     add_motion_deltas_to_position(motion);
     reached_point = 0;
-    motion->x.v = (s32) (motion->x.v
-        + actor->impulse_x);
-    motion->y.v = (s32) (motion->y.v
-        + actor->impulse_y);
+    motion->x.v += actor->impulse_x;
+    motion->y.v += actor->impulse_y;
     offset_x = actor->impulse_x;
     offset_y = actor->impulse_y;
     old_state = actor->state;
@@ -110,14 +107,14 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     case 0x100:
         path_ticks = ++actor->path_ticks;
         if ((actor->speed <= 0x200000) && (waypoint->flags & 2)) {
-            if (((s16) path_ticks % (s16) paths[actor->path_index].effect_period) == 0) {
+            if ((path_ticks % paths[actor->path_index].effect_period) == 0) {
                 spawn_person_radial_effects(motion);
                 actor->speed += 0x80000;
             }
         }
         path_speed = actor->speed;
         if ((path_speed <= 0xFFFFF) && (waypoint->flags & 1)) {
-            actor->speed = (s32) (path_speed + 0x20000);
+            actor->speed = path_speed + 0x20000;
         }
         heading = actor_ref->facing;
         path_heading = waypoint->heading;
@@ -197,7 +194,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             motion->velocity_z.v = -0x140000;
         }
         bias_step = turn_step >> 4;
-        actor_ref->facing = (u16) actor_ref->facing + turn_step;
+        actor_ref->facing += turn_step;
         actor->turn_bias += bias_step;
         actor->waypoint_index += reached_point;
         if ((reached_point != 0) && (waypoint->flags & 0x20)) {
@@ -216,13 +213,13 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     case 0x101: /* states with no per-frame setup */
         break;
     }
-    turn_bias = (s16) actor->turn_bias;
+    turn_bias = actor->turn_bias;
     if (turn_bias > 0) {
         actor->turn_bias--;
     } else if (turn_bias < 0) {
         actor->turn_bias++;
     }
-    damped_bias = (s16) actor->turn_bias;
+    damped_bias = actor->turn_bias;
     if (damped_bias < -9) {
         clamp_value = -9;
         actor->turn_bias = clamp_value;
@@ -233,7 +230,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             actor->turn_bias = clamp_value;
         }
     }
-    abs_bias = (s16) actor->turn_bias;
+    abs_bias = actor->turn_bias;
     if (abs_bias < 0) {
         abs_bias = 0 - abs_bias;
     }
@@ -247,9 +244,9 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     }
     ground_height = query_lowered_transform_position(&ground_probe);
     motion->velocity_x.v =
-        (rcos(actor_ref->facing) * ((s32) actor->speed >> 0xC));
+        rcos(actor_ref->facing) * (actor->speed >> 0xC);
     motion->velocity_y.v =
-        (rsin(actor_ref->facing) * ((s32) actor->speed >> 0xC));
+        rsin(actor_ref->facing) * (actor->speed >> 0xC);
     if (ground_height < motion->z.w.i) {
         motion->z.w.i = ground_height;
         if (motion->velocity_z.v >= 0) {
@@ -258,7 +255,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         if (actor->flags & 1) {
             spawn_person_radial_effects(motion);
         }
-        actor->flags = (s32) (actor->flags & -2);
+        actor->flags &= -2;
     } else {
         actor->flags |= 1;
     }

@@ -13,26 +13,6 @@
 
 
 
-typedef struct S_800C3960_0 S_800C3960_0;
-
-typedef struct {
-    u8 pad0[0x0C];
-    struct CollisionBounds *bounds;
-    u8 pad10[0x40];
-    void (*callback)(void *, void *, void *);
-    u8 pad54[0x10];
-    s16 field64;
-    u8 pad66[0x0A];
-    u8 state70;
-    u8 flags71;
-    s16 field72;
-    s16 facing_sector;
-    u8 pad76[2];
-    s32 **table78;
-} TargetObj;
-
-
-
 
 #include "town/menu.h"
 

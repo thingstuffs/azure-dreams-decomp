@@ -24,9 +24,9 @@ void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_para
     effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
         effect->update_callback = tick_colored_linear_effect;
-        effect->position->x.w.i = (u16)parent->position->x.w.i + offset_x;
-        effect->position->y.w.i = (u16)parent->position->y.w.i + offset_y;
-        effect->position->z.w.i = (u16)parent->position->z.w.i + offset_z;
+        effect->position->x.w.i = parent->position->x.w.i + offset_x;
+        effect->position->y.w.i = parent->position->y.w.i + offset_y;
+        effect->position->z.w.i = parent->position->z.w.i + offset_z;
         effect->sprite->depth_bias = 6;
         effect->position->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) << 4);

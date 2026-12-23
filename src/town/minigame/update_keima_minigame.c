@@ -32,6 +32,7 @@ s32 rsin();
 s32 rcos();
 s32 rand();
 #include "town/shop/display_objects.h"
+#include "shared/game_state.h"
 
 /* Advance the race and its payout. The panel creator receives a fade record
  * here. Its owner points back to the race whose timer, flags and award
@@ -39,7 +40,6 @@ s32 rand();
 void update_race_track_minigame(KeimaState *game) {
     KeimaFadeState dialog_args;
     s32 motion_mode;
-    s32 init_flags;
     s32 x_or_distance;
     s32 one;
     s32 x_step;
@@ -51,9 +51,6 @@ void update_race_track_minigame(KeimaState *game) {
     s32 phase_value;
     s32 scroll;
     s32 collision_value;
-    s32 gold_total;
-    s32 gold_remaining;
-    ObjectNodeHeader *payout_handle;
     s32 winning_mask;
     s32 shuffle_value;
     s32 y_step;
@@ -61,14 +58,10 @@ void update_race_track_minigame(KeimaState *game) {
     ObjectPosition *fall_position;
     ObjectPosition *drop_position;
     s32 initial_speed;
-    s32 payout_amount;
-    s32 payout_carry;
-    s32 *payout_gold;
     s32 settle_timer_signed;
     ObjectNodeHeader *moving_object;
     s32 fall_random;
     s32 drop_random;
-    s32 init_value;
     s32 object_index;
     s32 partner_index;
     s32 bounce_x;
@@ -87,9 +80,6 @@ void update_race_track_minigame(KeimaState *game) {
     ObjectPosition *partner_xy;
     ObjectPosition *object_xy;
     ObjectNodeHeader *fall_object;
-    unsigned long init_slot_address;
-    ObjectPosition **init_slot;
-    unsigned long zone_cursor;
     MinigameSlot *object_slot;
     MinigameSlot *position_slot;
     MinigameSlot *motion_slot;
@@ -120,28 +110,14 @@ void update_race_track_minigame(KeimaState *game) {
             game->angle[object_index + 1] = &object_motion->facing;
         }
         base_object->state = 0;
-        object_index = 3;
-        init_flags = 0x10000000;
-        /* Advance integer cursors so the last decrement cannot form an invalid pointer. */
-        zone_cursor = (unsigned long)game + 3 * sizeof(game->runner_zone[0]);
-        init_slot_address = (unsigned long)&game->rec[3];
-        init_value = 0x04A00000;
-loop_3:
-            init_slot = (ObjectPosition **)init_slot_address;
-            (*init_slot)->x.v = init_flags;
-            object_index -= 1;
-            (*init_slot)->y.v = init_value;
-            init_position = *init_slot;
-            init_slot_address -= sizeof(game->rec[0]);
-            init_value += -0x400000;
-            init_position->velocity_z.v = 0;
-            init_position->velocity_y.v = 0;
-            init_position->velocity_x.v = 0;
+        for (object_index = 3; object_index >= 0; object_index--) {
+            game->rec[object_index]->x.v = 0x10000000;
+            game->rec[object_index]->y.v = (object_index << 22) + 0x03E00000;
+            init_position = game->rec[object_index];
+            init_position->velocity_x.v = init_position->velocity_y.v = init_position->velocity_z.v = 0;
             init_position->z.v = 0;
-            *(s16 *)(zone_cursor + ((unsigned long)game->runner_zone - (unsigned long)game)) = 0;
-            zone_cursor -= sizeof(game->runner_zone[0]);
-        if (object_index >= 0)
-            goto loop_3;
+            game->runner_zone[object_index] = 0;
+        }
         game->stage++;
                         /* fallthrough */
     case 1:
@@ -224,13 +200,13 @@ loop_3:
             for (object_index = 0xA; object_index >= 0; object_index--) {
                 partner_index = rand() % 3;
                 bounce_x = rand() % 3;
-                shuffle_value = ((KeimaPathActor *)(game->node[partner_index] + 1))->path_index;
-                ((KeimaPathActor *)(game->node[partner_index] + 1))->path_index = ((KeimaPathActor *)(game->node[bounce_x] + 1))->path_index;
-                ((KeimaPathActor *)(game->node[bounce_x] + 1))->path_index = shuffle_value;
+                shuffle_value = ((KeimaPathActor *)NODE_BODY(game->node[partner_index]))->path_index;
+                ((KeimaPathActor *)NODE_BODY(game->node[partner_index]))->path_index = ((KeimaPathActor *)NODE_BODY(game->node[bounce_x]))->path_index;
+                ((KeimaPathActor *)NODE_BODY(game->node[bounce_x]))->path_index = shuffle_value;
             }
             SD_Call(0x1702);
             stage = game->stage;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     case 4:
@@ -245,7 +221,7 @@ loop_3:
             }
             object_index = game->finishers[0];
             if (game->finishers[1] < object_index) {
-                game->finishers[0] = (s16) (u16) game->finishers[1];
+                game->finishers[0] = game->finishers[1];
                 game->finishers[1] = object_index;
             }
             one = 1;
@@ -271,9 +247,9 @@ loop_3:
             dialog_args.phase = 0;
             dialog_args.delay = 8;
             dialog_args.owner = game;
-            func_80021120(&D_80022514, &dialog_args);
+            func_80021120(&advance_timed_color_fade, &dialog_args);
             stage = game->stage;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     case 5:
@@ -332,8 +308,7 @@ loop_3:
         game->result_angle_z += 0xA0;
         settle_timer = --game->timer;
         settle_timer_signed = settle_timer << 0x10;
-        game->result_scale = (game->result_scale + ((s32) (0x1EDC
-            - (s16) game->result_scale) >> 1));
+        game->result_scale += (0x1EDC - (s16) game->result_scale) >> 1;
         if (settle_timer_signed <= 0) {
             s32 stage;
 
@@ -359,12 +334,8 @@ loop_3:
             s32 stage;
 
             if (keima_selection_mask != 0) {
-                gold_total = town_money;
-                gold_remaining = keima_payout_remaining;
-                payout_handle = race_track_payout_widget;
-                gold_total += gold_remaining;
-                town_money = gold_total;
-                set_advance_inner_value_callback(payout_handle);
+                GAME_STATE->town_money += keima_payout_remaining;
+                set_advance_inner_value_callback(race_track_payout_widget);
             }
             stage = game->stage;
                                      /* game->stage is read before the timer value is set, to match the original. */
@@ -392,30 +363,21 @@ loop_3:
 
             base_object->state = 4;
             stage = game->stage;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     }
-    if ((u32) ((u16) game->stage - 6) < 3U) {
-        payout_amount = keima_payout_remaining;
-        if (payout_amount >= 0x3E8) {
-            payout_gold = &town_money;
-            payout_carry = *payout_gold;
-            payout_amount -= 0x3E8;
-            keima_payout_remaining = payout_amount;
-            payout_carry += 0x3E8;
-            *payout_gold = payout_carry;
-        } else if (payout_amount >= 0x64) {
-            payout_gold = &town_money;
-            payout_carry = *payout_gold;
-            payout_amount -= 0x64;
-            keima_payout_remaining = payout_amount;
-            payout_carry += 0x64;
-            *payout_gold = payout_carry;
+    if (game->stage >= 6 && game->stage <= 8) {
+        if (keima_payout_remaining >= 0x3E8) {
+            keima_payout_remaining -= 0x3E8;
+            GAME_STATE->town_money += 0x3E8;
+        } else if (keima_payout_remaining >= 0x64) {
+            keima_payout_remaining -= 0x64;
+            GAME_STATE->town_money += 0x64;
         }
     }
-    effect_state = (u16) game->stage;
-    if ((u32) (effect_state - 5) < 5U) {
+    effect_state = game->stage;
+    if (effect_state >= 5 && effect_state <= 9) {
         object_index = (s16) effect_state < 9;
         func_80023E6C(0x50, game->finishers[0], game, object_index);
         func_80023E6C(-0xF0, game->finishers[1], game, object_index);
@@ -450,9 +412,9 @@ object_pairs:
                         pair_value += collision_value;
                         if (pair_value <= 0x3FFFF) {
                             x_step = rcos(*position_slot->angle);
-                            position_slot->rec->velocity_x.v = (s32) (x_step << 6);
+                            position_slot->rec->velocity_x.v = x_step << 6;
                             other_x = rsin(*position_slot->angle);
-                            position_slot->rec->velocity_y.v = (s32) (other_x << 6);
+                            position_slot->rec->velocity_y.v = other_x << 6;
                         }
                         object_velocity = position_slot->rec;
                         partner_xy = game->rec[partner_index];

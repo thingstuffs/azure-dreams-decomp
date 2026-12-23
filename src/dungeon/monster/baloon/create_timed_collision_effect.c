@@ -36,7 +36,7 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render->tpage_abr = 0x60;
+        render->tpage_abr = BLEND_ADD_QUARTER;
         render->depth_bias = 0;
         render->flags |= SPRITE_FLIP_Y;
         position = effect->position;
@@ -45,21 +45,21 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         position->z.w.i = offset_z;
         motion->velocity_z = 0x40000;
         motion->acceleration_z = 0x8000;
-        motion->velocity_x = (s32)((s32)position->x.v >> 1);
-        motion->velocity_y = (s32)((s32)position->y.v >> 1);
+        motion->velocity_x = position->x.v >> 1;
+        motion->velocity_y = position->y.v >> 1;
         if (motion->velocity_x == 0) {
-            motion->velocity_x = (s32)(((rand() & 0x1F) - 0x10) << 0xF);
-            motion->velocity_y = (s32)(((rand() & 0x1F) - 0x10) << 0xF);
+            motion->velocity_x = ((rand() & 0x1F) - 0x10) << 0xF;
+            motion->velocity_y = ((rand() & 0x1F) - 0x10) << 0xF;
         }
-        motion->acceleration_x = (s32)(0 - ((s32)motion->velocity_x >> 4));
-        motion->acceleration_y = (s32)(0 - ((s32)motion->velocity_y >> 4));
-        position->x.w.i = ((u16)(position->x.w.i)) + origin->x.w.i;
-        position->y.w.i = ((u16)(position->y.w.i)) + origin->y.w.i;
-        position->z.w.i = ((u16)(position->z.w.i)) + origin->z.w.i;
+        motion->acceleration_x = 0 - (motion->velocity_x >> 4);
+        motion->acceleration_y = 0 - (motion->velocity_y >> 4);
+        position->x.w.i += origin->x.w.i;
+        position->y.w.i += origin->y.w.i;
+        position->z.w.i += origin->z.w.i;
         sprite = effect->sprite;
         sprite->scale_x = 0xC00;
         sprite->scale_y = 0xC00;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->clut = 0x7DCF;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);

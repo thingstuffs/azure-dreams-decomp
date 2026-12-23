@@ -22,7 +22,7 @@ void create_encounter_overlay(s32 variant)
         part = NODE_BODY(obj);
         part->slide_timer = 0;
         part->variant = variant;
-        obj->update_callback = D_8016F99C;
+        obj->update_callback = animate_encounter_overlay_slide;
         register_node(obj, draw_linked_sprites);
 
         sprite = obj->sprite;
@@ -34,8 +34,8 @@ void create_encounter_overlay(s32 variant)
         coords->z.w.i = 2;
 
         sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 
         if (variant == 0) {
 

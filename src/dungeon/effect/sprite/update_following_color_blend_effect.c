@@ -16,9 +16,7 @@
 
 #include "shared/vec3s.h"
 
-/* In this image the call at 0x800249A8 enters build_offset_transform. */
-extern void draw_ball_effect_points(void *, s16, VECTOR *);
-extern s32 create_random_spin_effect(s16, s16, s16, s16);
+extern ObjectNodeHeader *create_random_spin_effect(s16, s16, s16, s16);
 
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "dungeon/player/actor_sprite_sources.h"
@@ -73,60 +71,60 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     state->target_z,
                     &color.x);
 
-                raw = state->angles[0];
+                raw = state->rotation.vx;
                 first_angle = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                state->angles[0] = first_angle;
-                raw = state->angles[1];
+                state->rotation.vx = first_angle;
+                raw = state->rotation.vy;
                 second_angle = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                state->angles[1] = second_angle;
-                raw = state->angles[2];
-                state->angles[2] = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                raw = (u16)color.x;
+                state->rotation.vy = second_angle;
+                raw = state->rotation.vz;
+                state->rotation.vz = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                raw = color.x;
                 value_4 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
                 color.x = value_4;
-                raw = (u16)color.y;
+                raw = color.y;
                 value_3 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
                 color.y = value_3;
-                raw = (u16)color.z;
+                raw = color.z;
                 value_2 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
                 color.z = value_2;
 
                 diff = color.x;
-                currentValue = (s16)state->angles[0];
+                currentValue = state->rotation.vx;
                 diff -= currentValue;
                 diff = abs(diff);
                 is_close = diff < 0x801;
                 currentValue = (u16)color.x;
                 if (!is_close) {
-                    color.x = (state->angles[0] & 0xF000) | (currentValue & 0xFFF);
+                    color.x = (state->rotation.vx & 0xF000) | (currentValue & 0xFFF);
                 }
 
                 diff = color.y;
-                currentValue = (s16)state->angles[1];
+                currentValue = state->rotation.vy;
                 diff -= currentValue;
                 diff = abs(diff);
                 isClose_3 = diff < 0x801;
                 currentValue = (u16)color.y;
                 if (!isClose_3) {
-                    color.y = (state->angles[1] & 0xF000) | (currentValue & 0xFFF);
+                    color.y = (state->rotation.vy & 0xF000) | (currentValue & 0xFFF);
                 }
 
-                diff = color.z - (s16)state->angles[2];
+                diff = color.z - state->rotation.vz;
                 diff = abs(diff);
                 isClose_2 = diff < 0x801;
 
-                rawValue = (u16)state->angles[2];
+                rawValue = (u16)state->rotation.vz;
                 if (!isClose_2) {
                     newValue = rawValue & 0xF000;
-                    newValue |= ((u16)color.z & 0xFFF);
+                    newValue |= color.z & 0xFFF;
                     color.z = newValue;
                 }
 
-                state->angles[0] += (color.x - (s16)state->angles[0]) >> 2;
-                state->angles[1] += (color.y - (s16)state->angles[1]) >> 2;
-                state->angles[2] += (color.z - (s16)state->angles[2]) >> 2;
+                state->rotation.vx += (color.x - state->rotation.vx) >> 2;
+                state->rotation.vy += (color.y - state->rotation.vy) >> 2;
+                state->rotation.vz += (color.z - state->rotation.vz) >> 2;
 
-                draw_ball_effect_points(&state->angles[0], state->speed, &delta);
+                build_offset_transform(&state->rotation, state->speed, &delta);
                 pos->x.v += delta.vx;
                 pos->y.v += delta.vy;
                 pos->z.v += delta.vz;
@@ -135,8 +133,8 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                 state->steps--;
                 if (state->steps <= 0) {
                     ObjectPosition *base = &view_reference_entity;
-                    color.x = ((u16)(base->x.w.i));
-                    color.y = ((u16)(base->y.w.i));
+                    color.x = base->x.w.i;
+                    color.y = base->y.w.i;
                     color.z = dungeon_actor_ring_anchor->ground_height - 0x50;
                     resolve_record_orientation_or_fallback(
                         actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)],
@@ -171,14 +169,14 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     if (create_random_spin_effect(
                             state->target_x,
                             state->target_y,
-                            (s16)((u16)state->target_z + 0x10),
+                            state->target_z + 0x10,
                             0)) {
                         for (iter = 3; iter >= 2; iter--) {
                             create_random_spin_effect(
                                 state->target_x,
                                 state->target_y,
-                                (s16)((u16)state->target_z + 0x10),
-                                (s16)iter);
+                                state->target_z + 0x10,
+                                iter);
                         }
                         state->steps = 8;
                         state->phase++;
@@ -219,7 +217,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         if (child->color.c.b < sprite->color.c.b) {
             sprite->color.c.b = child->color.c.b;
         }
-        if ((s32)sprite->color.c.r < 0x80 - (state->brightness_bias * 8)) {
+        if (sprite->color.c.r < 0x80 - (state->brightness_bias * 8)) {
             sprite->color.word += 0x00080808;
         }
         return;

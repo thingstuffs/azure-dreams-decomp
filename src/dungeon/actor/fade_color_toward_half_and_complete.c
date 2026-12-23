@@ -16,7 +16,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
 
     case 0:
         effect->frames_left--;
-        if ((s16)effect->frames_left <= 0) {
+        if (effect->frames_left <= 0) {
             effect->frames_left = 0x10;
             effect->phase++;
         }
@@ -29,7 +29,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
         sprite->color.c.b = intensity;
         sprite->color.c.g = intensity;
         effect->frames_left--;
-        if ((s16)effect->frames_left <= 0) {
+        if (effect->frames_left <= 0) {
             NODE_MARK_REMOVE(effect);
         }
         break;

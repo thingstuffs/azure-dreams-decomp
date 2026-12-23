@@ -13,7 +13,7 @@ void card_boot_confirm_selected_slot_deletion(CardSlotMenuState *menu) {
 
     if (card_save_slot_metadata[table_index].marker != 0) {
         s32 *update_data = &menu->dialog_response;
-        menu->saved_callback = D_80025788;
+        menu->saved_callback = card_boot_apply_slot_deletion_response;
         card_boot_show_delete_confirmation(object, update_data);
         NODE_HEADER(menu)->update_callback = card_boot_poll_status_and_dismiss_dialog;
     } else {

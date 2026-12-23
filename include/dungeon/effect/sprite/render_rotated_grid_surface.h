@@ -7,26 +7,10 @@
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"
-typedef struct GridSurfaceProjection {
-    VertexTransformRequest transform;
-    u8 pad_1C[4];
-    s32 perspective;
-    s32 clip_flags;
-} GridSurfaceProjection;
-
-typedef struct GridSurfaceWorkspace {
-    SVECTOR source[16];
-    SVECTOR rotated[16];
-    s32 screen[16][16];
-    GridSurfaceProjection projection;
-} GridSurfaceWorkspace;
-
-/* Address of cell (row, col) of the 16 x 16 grid of 4-byte points. */
-static __inline__ u8 *grid_cell(u8 *grid, s32 row, s32 col)
+/* Index of the position-th entry counted back from the end; position starts at 1. */
+static __inline__ s32 from_end(s32 length, s32 position)
 {
-    grid += row << 6;
-    col <<= 2;
-    return grid + col;
+    return length - position;
 }
 
 /* Build a textured quad grid for each object in the linked list. */

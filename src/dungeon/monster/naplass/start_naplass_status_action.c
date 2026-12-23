@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 
 
 #include "dungeon/player/object/action_state.h"
@@ -18,10 +17,10 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Start the actor's directional animation and update its action state when allowed. */
-void start_naplass_status_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+/* Naplass goes to sleep on purpose, for 4 turns, once no activity is pending. */
+void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         body->action_id = ACTOR_STATE_ASLEEP;
         body->action_callback.handler = 0;
         body->action_phase = 0;

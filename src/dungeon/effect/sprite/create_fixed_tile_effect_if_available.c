@@ -30,10 +30,10 @@ void create_fixed_tile_effect_if_available(void) {
             graphics->y.w.i = 0x820;
             graphics->z.w.i = get_surface_height_at_coordinates(graphics->x.w.i, 0x820);
             animation = object->sprite;
-            animation->scale_x = animation->scale_y = 0x1000;
+            animation->scale_x = animation->scale_y = ONE;
             animation->source = fixed_tile_effect_sprite_commands;
-            animation->tpage_abr = 0x20;
-            animation->flags = 0xC;
+            animation->tpage_abr = BLEND_ADD;
+            animation->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             animation->depth_bias = 6;
         }
     }

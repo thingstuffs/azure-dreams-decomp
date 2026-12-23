@@ -21,8 +21,6 @@
 ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-s32 get_spell_range(s16 entry_index);
 void unlink_node(void *);
 #include "dungeon/effect/sprite/offset_parent.h"
-void D_800249DC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

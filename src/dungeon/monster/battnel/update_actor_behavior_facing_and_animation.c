@@ -30,6 +30,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 /* Update actor behavior, facing, and animation from dungeon state. */
@@ -37,11 +38,11 @@
  * idle frames. */
 void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
-    s32 room_id;
+    s8 room_id;
     u16 direction_aux;
     u32 initial_flags = g_dungeon_status.flags;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_stored_entity_path(body, position, sprite, actor);
         return;
@@ -64,7 +65,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~0x40000;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(body, position, sprite, battnel_frame_set)) {
@@ -72,7 +73,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
@@ -92,7 +93,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
             body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, battnel_hurt_direction_frames)) {
                 return;
@@ -105,7 +106,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
 
-        if ((s16)can_entity_gain_level(actor) != 0) {
+        if (can_entity_gain_level(actor) != 0) {
             process_selected_actor_record(body, position, sprite, actor);
         }
     }
@@ -123,14 +124,14 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if ((s16)check_entity_relation(actor,
+                if (check_entity_relation(actor,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((s16)relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -143,7 +144,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
         case TURN_ACTION_ATTACK - 1:
         case TURN_ACTION_SPECIAL - 1:
-            if ((s16)try_dragon_attack(body, position, sprite, actor) == 0) {
+            if (try_dragon_attack(body, position, sprite, actor) == 0) {
                 begin_dragon_attack(body, position, sprite, actor);
             }
             return;
@@ -189,13 +190,13 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
     }
 
     if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
-        s32 room_index = (s8)room_id;
+        s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((s16)test_neighbor_position_relation(sprite->tile_x,
+                if (test_neighbor_position_relation(sprite->tile_x,
                     sprite->tile_y, reference_tile_object.tile_x,
                     reference_tile_object.tile_y) != 0) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
@@ -207,7 +208,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
@@ -218,7 +219,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         return;
     }
     body->action_data.halves.low--;
-    if ((s16)body->action_data.halves.low > 0) {
+    if (body->action_data.halves.low > 0) {
         return;
     }
     body->action_data.halves.low = -1;

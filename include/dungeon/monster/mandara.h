@@ -49,7 +49,7 @@ void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_
 typedef struct MandaraEntryEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0x9D keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
-    u16 frame;
+    s16 frame;
     u8 pad_98[0x6];
     s16 mode;
     RECT source_rect;
@@ -59,16 +59,13 @@ typedef struct MandaraEntryEffectBody {
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
 void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
-void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16 part_a_value);
+void *create_mandara_actor_with_parts(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
 #include "dungeon/monster/mandara/spawn_api_slot_d.h"
-void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading);
+void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
 
-void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3);
+void *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void D_80158B40(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void D_8015EB40(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void D_8016AB40(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 dungeon_mandara_merry_dance_tail_message[];
 extern u8 mandara_attack_direction_frames[];
@@ -95,7 +92,7 @@ extern u8 mandara_slot_f_direction_frames[];
 extern u8 mandara_slot_f_sleep_direction_frames[];
 extern u8 mandara_spell_direction_frames[];
 
-s32 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
@@ -107,7 +104,7 @@ void update_creature_action_and_animation(struct ActorRecord *, struct ObjectPos
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum MandaraState {
-    MANDARA_STATE_CONFUSION_DANCE = 0x17, /* spinning dance that can confuse */
+    MANDARA_STATE_SPIN = 0x17, /* turn the actor found ahead round and round and try to confuse it */
 };
 
 #endif

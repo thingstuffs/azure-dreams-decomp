@@ -18,6 +18,7 @@
 #include "town/scene.h"
 #include "town/scene/resource.h"
 #include "dungeon/actor.h"
+#include "shared/action_log_codes.h"
 
 
 /* Handles change_map / chg_map_second_house_sel setup and clears the handled runtime flags. */
@@ -64,7 +65,7 @@ void dispatch_town_transition(void)
     } else {
         page = GAME_STATE;
         if (runtime_flags & 2) {
-            page->log.head.flags &= 0xFFFD;
+            page->log.head.flags &= ~LOG_RESTORE;
             if (page->resume_in_dungeon != 0) {
                 set_dungeon_exit_flags(1);
                 page->resume_in_dungeon = 0;

@@ -13,7 +13,7 @@ void create_radial_effect_controller(s32 color) {
     node = allocate_list_node(2, &scene_object_list_anchor.next);
     if (node != 0) {
         g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-        node->update_callback = D_800D7A78;
+        node->update_callback = update_radial_effect;
         state = NODE_BODY(node);
         state->color = color;
     }

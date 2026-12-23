@@ -59,8 +59,8 @@ void initialize_building_scene_assets(void) {
     kind = kind_table[town_map_variant].tile_entry;
     special_scene = 0x21;
     if (kind != special_scene) {
-        if (!scene_below(kind, 0x21) && (s32)kind < 0x29) {
-            scene_offset = (s32)kind < 0x26;
+        if (!scene_below(kind, 0x21) && kind < 0x29) {
+            scene_offset = kind < 0x26;
             if (!scene_offset) {
             building_upload_rect.x = 0x330;
             upload_rect->y = 0x80;

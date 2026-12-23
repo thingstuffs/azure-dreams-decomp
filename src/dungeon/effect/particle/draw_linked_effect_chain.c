@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle/draw_linked_effect_chain.h"
 #include "shared/object_flags.h"
+#include "shared/audio_commands.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/game_work.h"
@@ -185,7 +186,7 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *body)
         break;
     }
     body->prefix.timer3A--;
-    if ((s16)body->prefix.timer3A <= 0) {
+    if (body->prefix.timer3A <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -228,8 +229,8 @@ void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, void *unu
     u16 remainingTicks;
 
     remainingTicks = fadeState->ticks_left - 1;
-    brightness = (s32)((s32)(remainingTicks << 0x10) >> 9) /
-                 (s16)fadeState->duration;
+    brightness = ((remainingTicks << 0x10) >> 9) /
+                 fadeState->duration;
     linked_effect_update_flag[0] = 1;
     fadeState->ticks_left = remainingTicks;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
@@ -278,31 +279,31 @@ void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effec
     effect->timer3A = ticks_left;
     elapsed_ticks = effect->timer3C - ticks_left;
     if (blend_ticks >= elapsed_ticks) {
-        effect->path[0] = (effect->path[6]
-            + ((s32) (effect->path[12] * elapsed_ticks) / blend_ticks));
-        effect->path[1] = (s16) (effect->path[7]
-            + ((s32) (effect->path[13] * (effect->timer3C
-            - effect->timer3A)) / effect->mode3E));
-        effect->path[2] = (s16) (effect->path[8]
-            + ((s32) (effect->path[14] * (effect->timer3C
-            - effect->timer3A)) / effect->mode3E));
-        effect->path[3] = (s16) (effect->path[9]
-            + ((s32) (effect->path[15] * (effect->timer3C
-            - effect->timer3A)) / effect->mode3E));
-        effect->path[4] = (s16) (effect->path[10]
-            + ((s32) (effect->path[16] * (effect->timer3C
-            - effect->timer3A)) / effect->mode3E));
-        effect->path[5] = (s16) (effect->path[11]
-            + ((s32) (effect->path[17] * (effect->timer3C
-            - effect->timer3A)) / effect->mode3E));
+        effect->path[0] = effect->path[6]
+            + (effect->path[12] * elapsed_ticks / blend_ticks);
+        effect->path[1] = effect->path[7]
+            + (effect->path[13] * (effect->timer3C
+            - effect->timer3A) / effect->mode3E);
+        effect->path[2] = effect->path[8]
+            + (effect->path[14] * (effect->timer3C
+            - effect->timer3A) / effect->mode3E);
+        effect->path[3] = effect->path[9]
+            + (effect->path[15] * (effect->timer3C
+            - effect->timer3A) / effect->mode3E);
+        effect->path[4] = effect->path[10]
+            + (effect->path[16] * (effect->timer3C
+            - effect->timer3A) / effect->mode3E);
+        effect->path[5] = effect->path[11]
+            + (effect->path[17] * (effect->timer3C
+            - effect->timer3A) / effect->mode3E);
     }
     for (color_index = 0; color_index < 4; color_index++) {
         effect->colors[color_index].c.r =
-            ((s32) (effect->initial_colors[color_index].c.r * effect->timer3A) / effect->timer3C);
+            effect->initial_colors[color_index].c.r * effect->timer3A / effect->timer3C;
         effect->colors[color_index].c.g =
-            ((s32) (effect->initial_colors[color_index].c.g * effect->timer3A) / effect->timer3C);
+            effect->initial_colors[color_index].c.g * effect->timer3A / effect->timer3C;
         effect->colors[color_index].c.b =
-            ((s32) (effect->initial_colors[color_index].c.b * effect->timer3A) / effect->timer3C);
+            effect->initial_colors[color_index].c.b * effect->timer3A / effect->timer3C;
     }
     if (effect->timer3A <= 0) {
         NODE_MARK_REMOVE(effect);
@@ -317,7 +318,7 @@ void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused,
     u16 ticks_left;
 
     ticks_left = effect->prefix.timer3A - 1;
-    intensity = ((s32)(ticks_left << 16) >> 9) / effect->prefix.timer3C;
+    intensity = ((ticks_left << 16) >> 9) / effect->prefix.timer3C;
     linked_effect_update_flag[0] = 1;
     effect->prefix.timer3A = ticks_left;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
@@ -335,7 +336,7 @@ void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPositi
     u16 angle;
 
     count = work->timer3A - 1;
-    scaled_count = (s32)((s32)(count << 16) >> 9) / work->timer3C;
+    scaled_count = ((count << 16) >> 9) / work->timer3C;
     work->timer3A = count;
     angle = sprite->angle_z;
     linked_effect_update_flag[0] = 1;
@@ -368,7 +369,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
         register_node(node, project_sprite_chain);
 
         part = node->sprite;
-        part->tpage_abr = 0x20;
+        part->tpage_abr = BLEND_ADD;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->angle_z = (rand() & 7) << 9;
         part->depth_bias = 0;
@@ -377,53 +378,43 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
         coords->x.w.i = offset_x;
         coords->y.w.i = offset_y;
         coords->z.w.i = offset_z;
-        coords->x.w.i += (u16)trail->base[0];
-        coords->y.w.i += (u16)trail->base[1];
-        coords->z.w.i += (u16)trail->base[2];
+        coords->x.w.i += trail->base[0];
+        coords->y.w.i += trail->base[1];
+        coords->z.w.i += trail->base[2];
 
         direction = trail->point_index;
         coords->velocity_x.v =
-            (s32)direction_table.entries[direction].x << 20;
+            direction_table.entries[direction].x << 20;
         direction = trail->point_index;
         coords->velocity_y.v =
-            (s32)direction_table.entries[direction].y << 20;
+            direction_table.entries[direction].y << 20;
 
         part = node->sprite;
-        part->scale_x = part->scale_y = 0x800;
-        part->color.c.r = part->color.c.g = part->color.c.b = 0x80;
+        part->scale_x = part->scale_y = ONE / 2;
+        part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(part, directional_sprite_entries, 0);
     }
 }
 
 /* Runs a timed attack visual sequence with particle bursts, linked trails, sound, and completion cleanup. */
 void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data) {
-    s32 interp_work;
     SpriteDirectionSteps points;
     ObjectNodeHeader *task;
     EntityEffectSequenceBody *task_body;
     EntityEffectSequencePrefix *effect;
     SpriteFrameState *sprite;
     ObjectPosition *coord;
-    ObjectPosition *start_origin;
-    ObjectPosition *origin_loop;
-    ObjectPosition *origin_second;
-    ObjectPosition *origin_path;
-    SpritePartTexture *copy_page;
-    ActorRecord *world;
     ActorRecord *focus;
     ObjectPosition *focus_coord;
     s32 spawn_index;
     s32 path_pair;
-    s32 first_path_timer;
     s32 sound_id;
     s32 saved_timer;
     s16 rechecked_timer;
     ActorRecord *start_world;
-    ActorRecord *hit_world;
-    SpritePartTexture *flag_base;
     void (*particle_callback)(EntityEffectSequenceBody *, s32, SpriteFrameState *);
 
-    points = linked_effect_octant_offsets[0];
+    points = *linked_effect_octant_offsets;
 
     entity->age++;
 
@@ -434,27 +425,22 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
     start_world->action_timer = 20;
     linked_effect_chain_count[0] = 6;
     entity->spell.phase++;
-    start_origin = &view_reference_entity;
-    flag_base = linked_effect_target_sprite_commands;
-    entity->base[0] = start_origin->x.w.i;
-    entity->base[1] = start_origin->y.w.i;
-    entity->base[2] = start_origin->z.w.i;
+    entity->base[0] = view_reference_entity.x.w.i;
+    entity->base[1] = view_reference_entity.y.w.i;
+    entity->base[2] = view_reference_entity.z.w.i;
     /* The update flag follows the pair of 12-byte sprite sources. */
-    *(s16 *)(flag_base + 2) = 1;
+    *(s16 *)&linked_effect_target_sprite_commands[2] = 1;
     /* fallthrough */
     case 1:
     if ((*entity->spell.context & 0x80) != 0) {
-        u16 *counter;
         u16 angle;
-        hit_world = primary_actor_record;
         entity->timer = 33;
-        /* The unsigned counter is the upper half of the action scratch word. */
-        counter = (u16 *)&hit_world->action_data + 1;
-        (*counter)--;
-        hit_world->tail.player.attack_spell_id = entity->spell.spell_id;
-        angle = primary_actor_record->facing; entity->spell.phase++;
+        primary_actor_record->action_data.halves.high--;
+        primary_actor_record->tail.player.attack_spell_id = entity->spell.spell_id;
+        angle = primary_actor_record->facing;
+        entity->spell.phase++;
         entity->age = 0;
-        entity->point_index = (angle >> 9) & 7;
+        entity->point_index = FACING_DIRECTION(angle);
         break;
     }
     break;
@@ -469,19 +455,16 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
         if (entity->timer == 18) {
             spawn_index = read_sound_mode_blocking_status(4);
-            sound_id = 0x4300;
+            sound_id = AUDIO_RESUME_CD;
             if (spawn_index != 2) {
-                sound_id = 0x300;
+                sound_id = AUDIO_PLAY_CD_CUE;
             }
             play_sound_if_enabled(sound_id);
         }
 
         if (entity->timer == 24) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
-                spawn_index = 0;
-                particle_callback = fade_and_rotate_effect_sprite;
-                origin_loop = &view_reference_entity;
-                while (spawn_index < 10) {
+                for (spawn_index = 0; spawn_index < 10; spawn_index++) {
                     task = allocate_flagged_object_node(0x212);
                     task_body = NODE_BODY(task);
                     effect = &task_body->prefix;
@@ -489,27 +472,24 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                         effect->timer3A = 20;
                         effect->timer3C = 20;
                         effect->random40 = (func_80069EF8() & 0xFF) + 200;
-                        task->update_callback = particle_callback;
+                        task->update_callback = fade_and_rotate_effect_sprite;
                         register_node(task, project_sprite_chain);
                         sprite = task->sprite;
-                        sprite->tpage_abr = 32;
+                        sprite->tpage_abr = BLEND_ADD;
                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         coord = task->position;
-                        coord->x.w.i = entity->x + origin_loop->x.w.i;
-                        coord->y.w.i = entity->y + origin_loop->y.w.i;
-                        coord->z.w.i = entity->z + origin_loop->z.w.i;
+                        coord->x.w.i = entity->x + view_reference_entity.x.w.i;
+                        coord->y.w.i = entity->y + view_reference_entity.y.w.i;
+                        coord->z.w.i = entity->z + view_reference_entity.z.w.i;
                         sprite = task->sprite;
-                        interp_work = 0x1000;
-                        sprite->scale_x = sprite->scale_y = interp_work;
-                        interp_work = 0x80;
-                        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = interp_work;
+                        sprite->scale_x = sprite->scale_y = ONE;
+                        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                         sprite->angle_x = (func_80069EF8() & 0xF) << 8;
                         sprite->angle_y = (func_80069EF8() & 0xF) << 8;
                         sprite->angle_z = (func_80069EF8() & 0xF) << 8;
-                        task_body->sprite_source[0] = linked_effect_rotating_particle_command[0];
+                        task_body->sprite_source[0] = *linked_effect_rotating_particle_command;
                         sprite->source = task_body->sprite_source;
                     }
-                    spawn_index++;
                 }
             }
         }
@@ -520,25 +500,20 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                 task_body = NODE_BODY(task);
                 effect = &task_body->prefix;
                 if (task != 0) {
-                    s32 burst_size;
-                    u16 burst_flags;
                     effect->timer3A = 20;
                     effect->timer3C = 20;
                     task->update_callback = rotate_and_fade_timed_sprite;
                     register_node(task, project_sprite_chain);
-                    burst_size = 96;
                     sprite = task->sprite;
-                    burst_flags = sprite->flags;
-                    origin_second = &view_reference_entity;
-                    sprite->tpage_abr = burst_size;
-                    sprite->flags = burst_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                    sprite->tpage_abr = BLEND_ADD_QUARTER;
+                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     coord = task->position;
-                    coord->x.w.i = entity->x + origin_second->x.w.i;
-                    coord->y.w.i = entity->y + origin_second->y.w.i;
-                    coord->z.w.i = entity->z + origin_second->z.w.i;
+                    coord->x.w.i = entity->x + view_reference_entity.x.w.i;
+                    coord->y.w.i = entity->y + view_reference_entity.y.w.i;
+                    coord->z.w.i = entity->z + view_reference_entity.z.w.i;
                     sprite = task->sprite;
-                    sprite->scale_x = sprite->scale_y = 0x1000;
-                    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                    sprite->scale_x = sprite->scale_y = ONE;
+                    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                     task_body->sprite_source[0] = linked_effect_task_values[0];
                     sprite->source = task_body->sprite_source;
                 }
@@ -548,12 +523,12 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         if (entity->timer < 10) {
             if (entity->timer < 6) {
                 if (entity->timer != 3) {
-                    s32 second_path_timer;
-                    path_pair = entity->timer == 4;
-                    second_path_timer = 2;
-                    first_path_timer = 4;
-                    if (entity->timer == second_path_timer) {
-                        path_pair = second_path_timer;
+                    path_pair = 0;
+                    if (entity->timer == 4) {
+                        path_pair = 1;
+                    }
+                    if (entity->timer == 2) {
+                        path_pair = 2;
                     }
                     if (entity->timer == 1) {
                         path_pair = 3;
@@ -561,28 +536,23 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
                     if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
                         s32 path_point;
-                        /* Index the first XYZ triple in halfwords. Keep the path
-                         * displacement on the stores and the second point in the
-                         * register reused for interpolation below. */
+                        u32 dim_color;
+                        /* Both cursors count halfwords from the start of the record. */
                         enum { PATH_START = 0x54 / sizeof(s16) };
                         s16 *path_cursor;
-                        LinkedTrailSpellBody *next_entity;
-                        s32 path_half;
-                        u32 dim_color;
-                        path_point = path_pair * 2;
-                        path_cursor = (s16 *)entity + (path_point + path_pair) * 2;
-                        path_point++;
-                        path_half = entity->x / 2;
-                        origin_path = &view_reference_entity;
-                        path_cursor[PATH_START] = path_half + (origin_path->x.w.i - entity->base[0]) / 2;
-                        path_cursor[PATH_START + 1] = entity->y / 2 + (origin_path->y.w.i - entity->base[1]) / 2;
-                        path_cursor[PATH_START + 2] = entity->z / 2 + (origin_path->z.w.i - entity->base[2]) / 2;
-                        next_entity = (LinkedTrailSpellBody *)((u8 *)entity + path_point * 3 * 2);
-                        next_entity->path[0] = entity->x / 4 + (origin_path->x.w.i - entity->base[0]) / 2;
-                        next_entity->path[1] = entity->y / 4 + (origin_path->y.w.i - entity->base[1]) / 2;
-                        next_entity->path[2] = entity->z / 4 + (origin_path->z.w.i - entity->base[2]) / 2;
+                        s16 *next_cursor;
 
-                        if (entity->timer == first_path_timer) {
+                        path_cursor = (s16 *)entity + path_pair * 6;
+                        path_point = path_pair * 2 + 1;
+                        path_cursor[PATH_START] = entity->x / 2 + (view_reference_entity.x.w.i - entity->base[0]) / 2;
+                        path_cursor[PATH_START + 1] = entity->y / 2 + (view_reference_entity.y.w.i - entity->base[1]) / 2;
+                        path_cursor[PATH_START + 2] = entity->z / 2 + (view_reference_entity.z.w.i - entity->base[2]) / 2;
+                        next_cursor = (s16 *)entity + path_point * 3;
+                        next_cursor[PATH_START] = entity->x / 4 + (view_reference_entity.x.w.i - entity->base[0]) / 2;
+                        next_cursor[PATH_START + 1] = entity->y / 4 + (view_reference_entity.y.w.i - entity->base[1]) / 2;
+                        next_cursor[PATH_START + 2] = entity->z / 4 + (view_reference_entity.z.w.i - entity->base[2]) / 2;
+
+                        if (entity->timer == 4) {
                             task = allocate_flagged_object_node(0x212);
                             task_body = NODE_BODY(task);
                             effect = &task_body->prefix;
@@ -592,7 +562,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 task->update_callback = fade_quad_vertex_colors;
                                 register_node(task, draw_linked_effect_chain);
                                 sprite = task->sprite;
-                                sprite->tpage_abr = 32;
+                                sprite->tpage_abr = BLEND_ADD;
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect->path[0] = entity->path[6];
                                 effect->path[1] = entity->path[7];
@@ -611,8 +581,8 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 coord->y.w.i = entity->base[1];
                                 coord->z.w.i = entity->base[2];
                                 sprite = task->sprite;
-                                sprite->scale_x = sprite->scale_y = 0x1000;
-                                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                                sprite->scale_x = sprite->scale_y = ONE;
+                                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                                 task_body->sprite_source[0] = linked_effect_task_values[0];
                                 sprite->source = task_body->sprite_source;
                             }
@@ -639,7 +609,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 task->update_callback = fade_quad_vertex_colors;
                                 register_node(task, draw_linked_effect_chain);
                                 sprite = task->sprite;
-                                sprite->tpage_abr = 32;
+                                sprite->tpage_abr = BLEND_ADD;
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect->path[0] = entity->path[12];
                                 effect->path[1] = entity->path[13];
@@ -658,8 +628,8 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 coord->y.w.i = entity->base[1];
                                 coord->z.w.i = entity->base[2];
                                 sprite = task->sprite;
-                                sprite->scale_x = sprite->scale_y = 0x1000;
-                                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                                sprite->scale_x = sprite->scale_y = ONE;
+                                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                                 task_body->sprite_source[0] = linked_effect_task_values[0];
                                 sprite->source = task_body->sprite_source;
                             }
@@ -687,7 +657,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 task->update_callback = fade_quad_vertex_colors;
                                 register_node(task, draw_linked_effect_chain);
                                 sprite = task->sprite;
-                                sprite->tpage_abr = 32;
+                                sprite->tpage_abr = BLEND_ADD;
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect->path[0] = entity->path[18];
                                 effect->path[1] = entity->path[19];
@@ -706,8 +676,8 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 coord->y.w.i = entity->base[1];
                                 coord->z.w.i = entity->base[2];
                                 sprite = task->sprite;
-                                sprite->scale_x = sprite->scale_y = 0x1000;
-                                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                                sprite->scale_x = sprite->scale_y = ONE;
+                                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                                 task_body->sprite_source[0] = linked_effect_task_values[0];
                                 sprite->source = task_body->sprite_source;
                             }
@@ -732,7 +702,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                     task->update_callback = interpolate_quad_geometry_and_fade_colors;
                                     register_node(task, draw_linked_effect_chain);
                                     sprite = task->sprite;
-                                    sprite->tpage_abr = 32;
+                                    sprite->tpage_abr = BLEND_ADD;
                                     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                     effect->path[0] = entity->path[12];
                                     effect->path[1] = entity->path[13];
@@ -757,9 +727,9 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                     coord->y.w.i = entity->base[1];
                                     coord->z.w.i = entity->base[2];
                                     sprite = task->sprite;
-                                    sprite->scale_x = sprite->scale_y = 0x1000;
+                                    sprite->scale_x = sprite->scale_y = ONE;
                                     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
-                                        0x80;
+                                        COLOR_NEUTRAL_LEVEL;
                                     task_body->sprite_source[0] = linked_effect_task_values[0];
                                     sprite->source = task_body->sprite_source;
                                 }
@@ -784,7 +754,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                         task->update_callback = interpolate_quad_geometry_and_fade_colors;
                                         register_node(task, draw_linked_effect_chain);
                                         sprite = task->sprite;
-                                        sprite->tpage_abr = 32;
+                                        sprite->tpage_abr = BLEND_ADD;
                                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                         effect->path[0] = entity->path[18];
                                         effect->path[1] = entity->path[19];
@@ -809,55 +779,26 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                         coord->y.w.i = entity->base[1];
                                         coord->z.w.i = entity->base[2];
                                         sprite = task->sprite;
-                                        sprite->scale_x = sprite->scale_y = 0x1000;
+                                        sprite->scale_x = sprite->scale_y = ONE;
                                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
-                                            0x80;
+                                            COLOR_NEUTRAL_LEVEL;
                                         task_body->sprite_source[0] = linked_effect_task_values[0];
                                         sprite->source = task_body->sprite_source;
                                     }
 
                                     if (entity->timer == saved_timer) {
-                                        s32 interp_y;
-                                        s32 trail_fraction;
-                                        s32 interp_x;
-                                        s32 interp_z;
-                                        s32 interp_base;
-                                        s32 out_x;
-                                        saved_timer = 0;
-emit_interpolated_trail_sample:
-                                        interp_base = entity->path[18];
-                                        interp_work = entity->path[6] - interp_base;
-                                        trail_fraction = saved_timer << 1;
-                                        interp_x = interp_work * trail_fraction;
-                                        if (interp_x < 0) {
-                                            interp_x += 15;
+                                        s32 fraction;
+                                        s32 trail_x;
+                                        s32 trail_y;
+                                        s32 trail_z;
+
+                                        for (saved_timer = 0; saved_timer < 16; saved_timer++) {
+                                            fraction = saved_timer << 1;
+                                            trail_x = entity->path[18] * 2 + (entity->path[6] - entity->path[18]) * fraction / 16;
+                                            trail_y = entity->path[19] * 2 + (entity->path[7] - entity->path[19]) * fraction / 16;
+                                            trail_z = entity->path[20] * 2 + (entity->path[8] - entity->path[20]) * fraction / 16;
+                                            create_rotating_directional_sprite(entity, position, saved_data, trail_x, trail_y, trail_z);
                                         }
-                                        out_x = interp_base * 2;
-                                        interp_base = entity->path[19];
-                                        interp_work = entity->path[7] - interp_base;
-                                        next_entity = (LinkedTrailSpellBody *)(interp_work * trail_fraction);
-                                        interp_work = interp_x >> 4;
-                                        out_x += interp_work;
-                                        interp_x = interp_base * 2;
-                                        if ((s32)next_entity < 0) {
-                                            next_entity = (LinkedTrailSpellBody *)((u8 *)next_entity + 15);
-                                        }
-                                        interp_base = entity->path[20];
-                                        interp_work = entity->path[8] - interp_base;
-                                        interp_z = interp_work * trail_fraction;
-                                        interp_work = (s32)next_entity >> 4;
-                                        interp_y = interp_x + interp_work;
-                                        interp_work = interp_y;
-                                        interp_base = interp_base * 2;
-                                        if (interp_z < 0) {
-                                            interp_z += 15;
-                                        }
-                                        D_80024C50(entity, position, saved_data,
-                                            (s16)out_x, (s16)interp_work,
-                                            (s16)(interp_base + (interp_z >> 4)));
-                                        saved_timer++;
-                                        if (saved_timer < 16)
-                                            goto emit_interpolated_trail_sample;
                                     }
                                 }
                             }
@@ -867,8 +808,7 @@ emit_interpolated_trail_sample:
             }
         }
 
-        world = primary_actor_record;
-        focus = world->target;
+        focus = primary_actor_record->target;
         if (focus != 0 && entity->timer == 1) {
             task = allocate_flagged_object_node(0x212);
             task_body = NODE_BODY(task);
@@ -887,11 +827,10 @@ emit_interpolated_trail_sample:
                 coord->y.w.i = focus_coord->y.w.i;
                 coord->z.w.i = focus_coord->z.w.i - (entity_height_offsets[focus->species] >> 1);
                 sprite = task->sprite;
-                sprite->scale_x = sprite->scale_y = 0x1000;
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->scale_x = sprite->scale_y = ONE;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 task_body->sprite_source[0] = linked_effect_target_sprite_commands[0];
-                copy_page = linked_effect_target_sprite_commands;
-                task_body->sprite_source[1] = copy_page[1];
+                task_body->sprite_source[1] = linked_effect_target_sprite_commands[1];
                 sprite->source = task_body->sprite_source;
                 break;
             }
@@ -899,7 +838,7 @@ emit_interpolated_trail_sample:
         break;
 
     case 3:
-        if ((D_80082E94 & 0x8000) != 0 || --entity->timer < 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) != 0 || --entity->timer < 0) {
             entity->spell.phase = 4;
         }
         /* fallthrough */

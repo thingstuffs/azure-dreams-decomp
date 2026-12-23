@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 /* Passes the value and line to the handler with its fixed data tables. */
-void *apply_selected_scene_entry(TownObjectSet *set, s32 unused, s32 line)
+void *apply_aunt_house_entry(TownObjectSet *set, s32 unused, s32 line)
 {
     return apply_entry_position(aunt_house_response_entries, aunt_house_flag_conditions, set, line);
 }

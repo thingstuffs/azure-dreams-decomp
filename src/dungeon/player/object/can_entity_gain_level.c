@@ -1,6 +1,4 @@
-#include "dungeon/actor/actor_page.h"
 #include "dungeon/player/familiar_record.h"
-#include "dungeon/actor/actor_page.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/object/experience.h"
@@ -32,6 +30,8 @@
 #include "shared/sys_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/action_log_codes.h"
 #include "shared/dungeon_floor.h"
 /* Checks whether an entity can level up with its current experience. */
 s16 can_entity_gain_level(struct ActorRecord *entity) {
@@ -354,7 +354,7 @@ loop_0:
         apply_entity_effects(actor);
 
         if ((s16)show_message != 0) {
-            if (!(system_update_flags & 1)) {
+            if (!(system_update_flags & LOG_PLAYBACK)) {
                 dungeon_event_pending_flag = 1;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
@@ -373,24 +373,17 @@ loop_0:
             text_end = expand_text_control_codes(fullwidth_period, text_end);
 
             if (actor->species != 0 && ((actor->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
-                u8 *ability_slot;
-                DefEntry *ability_table;
-                slot = 0;
-                ability_table = item_action_definitions;
-                ability_slot = (u8 *)actor;
-                while (slot < 3) {
+                for (slot = 0; slot < 3; slot++) {
                     if (ability_gained[slot] != 0) {
                         text_end = write_text_byte_and_advance(0xA, text_end);
-                        text_end = expand_text_control_codes(ability_table[ability_slot[8]].normal_name, text_end);
+                        text_end = expand_text_control_codes(item_action_definitions[actor->abilities[slot].id].normal_name, text_end);
                         text_end = expand_text_control_codes(dungeon_level_stat_level_infix_message, text_end);
                         text_end = expand_text_control_codes(dungeon_level_increased_tail_message, text_end);
                     }
-                    slot += 1;
-                    ability_slot += 3;
                 }
             }
 
-            if (!(system_update_flags & 1)) {
+            if (!(system_update_flags & LOG_PLAYBACK)) {
                 text_end = write_text_byte_and_advance(0x11, text_end);
                 text_end = write_text_byte_and_advance(0x4C, text_end);
                 text_end = copy_four_text_bytes(familiar_defeat_text, text_end);
@@ -424,7 +417,6 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     s32 upper_stat_2;
     s32 stat_value_2;
     u8 spell_lowered[3];
-    u8 *entity;
     u8 *stat_growth;
     const MonsterInitialStats *initial_stats;
     s32 level;
@@ -647,7 +639,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if ((s16)show_message == 0) {
         return 1;
     }
-    if (!(GAME_STATE->log.head.flags & 1)) {
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         dungeon_event_pending_flag = 1;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
@@ -663,20 +655,18 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     message_end = expand_text_control_codes(fullwidth_period, message_end);
 
     if (body->species != 0 && ((body->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
-        entity = (u8 *)body;
         spell_index = 0;
         do {
             if (spell_lowered[spell_index] != 0) {
                 message_end = write_text_byte_and_advance(0xA, message_end);
-                message_end = expand_text_control_codes(item_action_definitions[entity[8]].normal_name, message_end);
+                message_end = expand_text_control_codes(item_action_definitions[body->abilities[spell_index].id].normal_name, message_end);
                 message_end = expand_text_control_codes(dungeon_level_stat_decrease_level_infix_message, message_end);
                 message_end = expand_text_control_codes(dungeon_level_decreased_tail_message, message_end);
             }
-            entity += 3;
         } while (++spell_index < 3);
     }
 
-    if (!(system_update_flags & 1)) {
+    if (!(system_update_flags & LOG_PLAYBACK)) {
         message_end = write_text_byte_and_advance(0x11, message_end);
         message_end = write_text_byte_and_advance(0x4C, message_end);
         message_end = copy_four_text_bytes(familiar_defeat_text, message_end);
@@ -695,14 +685,14 @@ void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3
 
 /* Store tile coordinates as centered positions in 64-unit tiles. */
 void set_record_integer_tile_center(ObjectPosition *position, s32 tile_x, s32 tile_y) {
-    position->x.w.i = ((s32) (tile_x << 0x10) >> 0xA) + 0x20;
-    position->y.w.i = ((s32) (tile_y << 0x10) >> 0xA) + 0x20;
+    position->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
+    position->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;
 }
 
 
 /* Returns one while camera_transition_timer is active and system_update_flags bit 1 is clear. */
-s32 is_dungeon_action_blocked(void) {
-    if (!(GAME_STATE->log.head.flags & 2) && camera_transition_timer) {
+s16 is_dungeon_action_blocked(void) {
+    if (!(GAME_STATE->log.head.flags & LOG_RESTORE) && camera_transition_timer) {
         return 1;
     }
     return 0;
@@ -717,13 +707,13 @@ s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
         if (current_actor != NULL) {
             return 1;
         }
-        if (((s32)g_dungeon_status.pending_display_owner) != 0) {
+        if ((s32)g_dungeon_status.pending_display_owner != 0) {
             return 1;
         }
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return 1;
         }
-        if (g_dungeon_status.flags & 8) {
+        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return 1;
         }
         g_dungeon_status.active_actor = actor;
@@ -735,8 +725,8 @@ s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
 s16 has_pending_dungeon_activity(ActorRecord *unused_actor) {
     if (g_dungeon_status.active_actor != 0 ||
         g_dungeon_status.pending_display_owner != 0 ||
-        ((s32)(g_dungeon_status.activity_counts.word)) != 0 ||
-        (g_dungeon_status.flags & 0x2008) != 0) {
+        g_dungeon_status.activity_counts.word != 0 ||
+        (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) != 0) {
         return 1;
     }
     return 0;
@@ -786,7 +776,7 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
     }
     if ((other_entity->flags14 & ACTOR_PARTY_MEMBER) &&
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        return (s16)((u16)get_entity_effect_value(entity, STATUS_BRAINWASH)) != 0;
+        return (s16)get_entity_effect_value(entity, STATUS_BRAINWASH) != 0;
     }
     side_differs = (entity->flags1C ^ other_entity->flags1C) & ACTOR_PLAYER_SIDE;
     return side_differs;
@@ -804,7 +794,7 @@ void accumulate_experience_award(ActorRecord *actor, u16 amount)
     }
     actor->pending_experience_high = value >> 8;
     actor->pending_experience_low = value;
-    dungeon_floor_flags |= 0x100000;
+    dungeon_floor_flags |= FLOOR_LEVEL_UP_PENDING;
 }
 
 
@@ -819,7 +809,6 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
 {
     ActorRecord *global_member;
     ActorRecord *member;
-    DungeonActorPage *global_page;
     s32 recipient_count;
     s32 member_index;
     s32 level_delta;
@@ -865,7 +854,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
                         bonus_shift = level_delta < 2 ? 0 : 1;
                         award = experience + (experience >> bonus_shift);
                     }
-                    create_actor_value_popup(0x82, member, (s16)award, 1);
+                    create_actor_value_popup(0x82, member, award, 1);
                     /*
                      * BUG: masking the award to 16 bits wraps EXP above 65535 before the accumulator can
                      * saturate it. Clamp the wide award first.
@@ -876,8 +865,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
                 }
             }
 
-            global_page = (DungeonActorPage *)0x800E0000;
-            global_member = &global_page->player->actor;
+            global_member = dungeon_actor_ring_anchor;
             if (global_member->hp == 0) {
                 return 0;
             }
@@ -898,7 +886,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
              * (adrando.com/guide/bugs.html).
              */
             accumulate_experience_award(global_member, award & 0xFFFF);
-            create_actor_value_popup(0x82, &global_page->player->actor, (s16)award, 1);
+            create_actor_value_popup(0x82, dungeon_actor_ring_anchor, award, 1);
             return award;
         }
 
@@ -987,7 +975,7 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
                 if (node != sentinel) {
                     do {
                         if ((node->species == MONSTER_MANOEVA) &&
-                            (node->action_data.address == (void *)NODE_HEADER(owner_entity))) {
+                            (node->action_data.address == NODE_HEADER(owner_entity))) {
                             incremented_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                             g_dungeon_status.activity_counts.parts.pending_action_count = incremented_count;
                             marked_count = pending_marked_actor_count;
@@ -1007,12 +995,6 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
     }
 }
 
-typedef struct S_800A32A4_1 {
-    u8 pad_00[0x14A8];
-    PlayerRecord *unk_14A8;
-} S_800A32A4_1;
-
-
 /* Detach a record from its slot, preserve its data, and update its count and state. */
 void * detach_record_and_update_slot_state(ActorRecord *actor) {
     s16 update_mode;
@@ -1022,7 +1004,7 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
     s32 slot_index;
     PlayerRecord *player;
     DungeonItemEntry *entry;
-    D_800E3E48_Entry *saved;
+    FamiliarRecord *saved;
 
     update_mode = 0;
     entry = 0;
@@ -1032,15 +1014,15 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
     if (!(actor->flags14 & ACTOR_STAND_IN)) {
         mark_owned_linked_actor_actions(actor);
         for (slot_index = 0; slot_index < 4; slot_index++) {
-            player = ((S_800A32A4_1 *)0x80080000)->unk_14A8;
+            player = (PlayerRecord *)primary_actor_record;
             if (player->actor.tail.player.familiars[slot_index] == actor) {
-                actor->flags14 &= ~0x4000;
+                actor->flags14 &= ~ACTOR_PARTY_MEMBER;
                 player->actor.tail.player.familiars[slot_index] = 0;
-                actor->flags1C |= 0x04000000;
+                actor->flags1C |= ACTOR_OUT_OF_ACTION;
                 actor->flags1C |= ACTOR_PLAYER_AWARE;
                 entry = player->familiar_items[slot_index];
                 entry->flags &= 0xDF;
-                ((S_800A32A4_1 *)0x80080000)->unk_14A8->familiar_items[slot_index] = 0;
+                ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
                 update_mode = 3;
                 record_index = entry->flags & 0x1F;
                 familiar_record_slots[record_index] = saved = &familiar_record_storage[record_index];
@@ -1056,14 +1038,14 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
             if (state_flags & ACTOR_CLASS_ENABLED) {
                 counter_base = &g_dungeon_status;
                 if (counter_base->monster_count != 0) {
-                    counter_base->monster_count = ((u16)counter_base->monster_count) - 1;
+                    counter_base->monster_count--;
                 }
                 update_mode = 2;
             } else {
                 DungeonGlobalStatus *end_counter;
                 end_counter = &g_dungeon_status;
                 if (end_counter->monster_count != 0) {
-                    end_counter->monster_count = ((u16)end_counter->monster_count) - 1;
+                    end_counter->monster_count--;
                 }
                 update_mode = 1;
             }

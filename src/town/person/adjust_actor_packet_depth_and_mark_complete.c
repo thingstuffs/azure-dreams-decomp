@@ -2,7 +2,6 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082E80.h"
 #include "town/person.h"
 
 extern s32 D_800814A0;
@@ -12,7 +11,7 @@ void fade_and_scale_sprite(EffectScaleState *actor, struct ObjectPosition *posit
     u16 *flags;
     sprite->color.word += 0xFFEFEFF0U;
     if (actor->scale_enabled != 0) {
-        depth = (u16)(sprite->scale_y + 0x120);
+        depth = sprite->scale_y + 0x120;
         depth -= sprite->color.c.r >> 3;
         sprite->scale_x = sprite->scale_y = depth;
     }

@@ -23,8 +23,8 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *positio
     s32 distance;
     s32 result;
     /* BYTES: load the origins before the count test and sign-extend them inside it. */
-    u16 raw_x;
-    u16 raw_y;
+    s16 raw_x;
+    s16 raw_y;
 
     best_distance = 0x7FFFFFFF;
     record_index = 0;
@@ -36,8 +36,8 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *positio
     raw_y = rectangle->origin_y;
     record_set = record_index;
     if (count > 0) {
-        base_x = (s16)raw_x;
-        base_y = (s16)raw_y;
+        base_x = raw_x;
+        base_y = raw_y;
         record = records;
         state = GAME_STATE;
         do {

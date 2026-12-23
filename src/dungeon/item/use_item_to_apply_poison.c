@@ -36,7 +36,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32) entity <= 0x9FFFFFFFU) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, action_type);
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
             place_actor_item(entity, item);

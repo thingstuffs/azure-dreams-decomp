@@ -61,7 +61,7 @@ void reset_scene_frame_callback_list(void) {
 /* Registers the state pointer and the default callback copy_camera_position_from_object. */
 void bind_view_triplet_source(void *source)
 {
-    game_view_state_alias.slot[0].position_source = source;
+    game_view_state_alias.slot[0].work.position_source = source;
     game_view_state_alias.slot[0].callback = copy_camera_position_from_object;
 }
 
@@ -83,7 +83,7 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 /* Registers the state pointer and the default callback copy_view_source_position. */
 void bind_global_triplet_source(struct Vec3s *source)
 {
-    game_view_state_alias.slot[0].unk_04 = source;
+    game_view_state_alias.slot[0].work.output = source;
     game_view_state_alias.slot[0].callback = copy_view_source_position;
 }
 
@@ -196,7 +196,7 @@ extern Entry80084960 audio_channel_controls[];
  */
 void scene_save_previous_mode_and_reset_callbacks(void)
 {
-    runtime_dispatch_state.previous_entry = ((signed char)runtime_dispatch_state.current_entry);
+    runtime_dispatch_state.previous_entry = runtime_dispatch_state.current_entry;
     load_scene_resource_and_clear_views();
 }
 

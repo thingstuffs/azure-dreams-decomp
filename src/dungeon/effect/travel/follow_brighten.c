@@ -3,6 +3,7 @@
 #include "dungeon/effect/shade.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "shared/direction.h"
 #include "dungeon/effect/travel_callbacks_api.h"
 
 /* Staged effect travel and impact with timed fading and owner completion tracking. */
@@ -69,19 +70,19 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         color = 0x00808080;
         init_flags = 0x01000340;
         init_size = 0x00200020;
-        effect_params = D_80026484;
-        part->color.unsigned_word = color;
+        effect_params = glow_texture_ellipse_parameters + 0xC;
+        part->color.word = color;
         part->scale_x = part->scale_y = 0x555;
-        part->source = D_80026490;
+        part->source = glow_texture_sprite_commands;
         *(u16 *)&radial_effect_colors = 0;
         path_effect_release_flag = 0;
         particle_quad_count = 0;
-        row_quad_top_color = 0;
-        row_quad_bottom_color = 0;
+        row_quad_top_color.word = 0;
+        row_quad_bottom_color.word = 0;
         owner_flags = owner->facing;
-        *(u16 *)D_80026484 = 0x1010;
+        *(u16 *)(glow_texture_ellipse_parameters + 0xC) = 0x1010;
         ((MovingParameter *)effect_params)->outer_color = 0;
-        self->direction = (owner_flags >> 9) & 7;
+        self->direction = FACING_DIRECTION(owner_flags);
         rect.words[0] = init_flags;
         rect.words[1] = init_size;
         draw_textured_ellipse(effect_params - 12, &rect.rect, 1, 0);
@@ -110,8 +111,8 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         }
         if (!(self->flags & 4)) {
             register_node(NODE_HEADER(self), project_sprite_chain);
-            part->tpage_abr = 32;
-            part->color.c.r = part->color.c.g = part->color.c.b = 128;
+            part->tpage_abr = BLEND_ADD;
+            part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
             part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= 4;
         }
@@ -194,12 +195,12 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             motion->velocity_y.v = limit;
         }
         height_3 = self->height.v;
-        height_step = (((s32)self->target_z << 16) - height_3) >> 4;
+        height_step = ((self->target_z << 16) - height_3) >> 4;
         self->height.v = height_3 + height_step;
         motion_height = motion->z.v;
-        motion_height_step = (((s32)self->target_z << 16) - motion_height) >> 4;
+        motion_height_step = ((self->target_z << 16) - motion_height) >> 4;
         motion->z.v = motion_height + motion_height_step;
-        motion->z.v += rsin((s32)self->frame_count
+        motion->z.v += rsin(self->frame_count
             << 7) << 6;
         create_effect_from_endpoints(motion, part);
         x_2 = motion->x.w.i;
@@ -212,7 +213,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             y_2 += 63;
         }
         self->current_tile.tile.y = y_2 >> 6;
-        if (self->previous_tile.packed == self->current_tile.packed) {
+        if (self->previous_tile.tile.x == self->current_tile.tile.x && self->previous_tile.tile.y == self->current_tile.tile.y) {
             break;
         }
         if (owner->target != 0) {
@@ -285,7 +286,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
     case BLOCKABLE_SPELL_MISS:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        target_height_step = ((s32)self->target_z << 16) -
+        target_height_step = (self->target_z << 16) -
                     motion->z.v;
         target_height_step >>= 4;
         motion->z.v += target_height_step;
@@ -312,7 +313,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
 /* Increment the object and global counters and flag the object after 256 counts. */
 void advance_object_and_global_counters(u16 *object)
 {
-    u16 object_count;
+    s16 object_count;
     s32 counter;
 
     counter = (u16)staged_fade_count;
@@ -320,7 +321,7 @@ void advance_object_and_global_counters(u16 *object)
     counter++;
     object[13] = object_count;
     staged_fade_count = counter;
-    if ((s16)object_count >= 0x101) {
+    if (object_count >= 0x101) {
         object[-1] |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

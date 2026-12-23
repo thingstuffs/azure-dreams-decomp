@@ -25,7 +25,7 @@
 /* Spawn the overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Glacier with default frames at glacier_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
+void *spawn_glacier_actor(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -48,13 +48,13 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
 
         part0 = object->position;
         handler = glacier_direction_frames;
-        part0->z.w.i = spawn_value;
+        part0->z.w.i = spawn_height;
         part1 = object->sprite;
         kind = flags & 3;
-        part1->tile_y = variant;
+        part1->tile_y = tile_y;
         result_copy = result;
         part1->frameTable = handler;
-        part1->tile_x = kind_id;
+        part1->tile_x = tile_x;
 
         if (kind == 1) {
             flags0 = result->flags14;
@@ -70,7 +70,7 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
             flags1 |= ACTOR_PLAYER_SIDE;
             result->flags14 = flags0;
             result->flags1C = flags1;
-        } else if ((s16)(flags & -4) == 0) {
+        } else if ((flags & -4) == 0) {
             if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);

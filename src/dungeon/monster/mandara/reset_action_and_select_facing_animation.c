@@ -12,20 +12,21 @@ typedef struct Ent Ent;
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Reset actor action state and select a facing-dependent animation when status checks pass. */
 void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= 0x7F;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
 
-    if (!(g_dungeon_status.flags & 0x2000) &&
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (try_claim_dungeon_action_slot(actor) == 0) &&
-        (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300),
+        (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH),
          (try_claim_dungeon_action_slot(actor) == 0))) {
         body->action_callback.handler = 0;
         body->action_phase = 0;
 
         if (body->action_state_flags & 0x8000) {
-            body->action_id = MANDARA_STATE_CONFUSION_DANCE;
+            body->action_id = MANDARA_STATE_SPIN;
             actor->accuracy = 0x28;
             actor->attack_bonus = 0x10;
         } else {

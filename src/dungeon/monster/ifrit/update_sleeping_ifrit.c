@@ -51,7 +51,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             DungeonGlobalStatus *system_base;
 
             system_base = &g_dungeon_status;
-            if (system_base->flags & 0x1000) {
+            if (system_base->flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
@@ -61,7 +61,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if (actor->mp == 0) {
-                if (system_base->flags & 0x2008) {
+                if (system_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(body, position, sprite, actor);

@@ -104,6 +104,17 @@
       "map": "bank_1924800_assets",
       "evidence": "docs/evidence/dungeon_ovl_1924800.imports.json"
     },
+    "D_80026820": {
+      "symbol": "D_80026820",
+      "kind": "data",
+      "vma": 2147641376,
+      "foff": 26374176,
+      "view_bytes": 1008,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "bank_1924800_assets",
+      "evidence": "docs/evidence/dungeon_ovl_1924800.imports.json"
+    },
     "D_8006CCD8": {
       "symbol": "D_8006CCD8",
       "kind": "data",
@@ -969,6 +980,23 @@
         "format": "hex"
       },
       "sha256": "01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca",
+      "basis": "Bounded observed field/array view only; one-byte imports are address-only opaque references, without allocation/initialization ownership."
+    },
+    "D_80026820": {
+      "vma": 2147641376,
+      "foff": 26374176,
+      "map": "bank_1924800_assets",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "bytes": {
+        "$retail": {
+          "file": "DUNGEON/DUNGEON.BIN",
+          "offset": 26374176,
+          "length": 1008,
+          "sha256": "a9e080790cc3b9e7a988324b4ec1cc1432a8f43cf897c78318943a0670f171f6"
+        },
+        "format": "hex"
+      },
+      "sha256": "a9e080790cc3b9e7a988324b4ec1cc1432a8f43cf897c78318943a0670f171f6",
       "basis": "Bounded observed field/array view only; one-byte imports are address-only opaque references, without allocation/initialization ownership."
     },
     "D_8006CCD8": {

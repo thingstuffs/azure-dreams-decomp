@@ -15,7 +15,7 @@
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *saved_actor;
     u8 *entry;
-    s32 command;
+    u8 command;
     s32 command_byte;
     ActorRecord *dispatch_actor;
     u8 repeat_count;
@@ -24,7 +24,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
 
     entry = beldo_effect_stream;
     command = entry[1];
-    command_byte = (u8) command;
+    command_byte = command;
     if (command_byte == 0) {
         saved_actor = actor;
         saved_actor->tail.scratch.beldo.script_active = 0;

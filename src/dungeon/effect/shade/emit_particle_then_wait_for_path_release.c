@@ -12,15 +12,15 @@
 /* Advance the effect state, update its ramp and color, and apply its transform. */
 void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
     u16 rising_value;
-    u16 decaying_value;
+    s16 decaying_value;
     void *call_transform;
     s32 base_value;
 
     staged_fade_count++;
-    switch ((s16)effect->phase) {
+    switch (effect->phase) {
     case 0:
         visual->depth_bias += 0x80;
-        if ((s16) visual->depth_bias < 0x101) {
+        if (visual->depth_bias < 0x101) {
             break;
         }
         visual->depth_bias = 0x100;
@@ -28,13 +28,13 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
             call_transform = transform;
             base_value = effect->angle;
             decaying_value = effect->radius;
-            decaying_value = (u16) (decaying_value - ((s16)decaying_value >> 3));
+            decaying_value -= decaying_value >> 3;
             effect->radius = decaying_value;
             rising_value = effect->height_offset;
             rising_value += 0x80;
             effect->height_offset = rising_value;
             create_moving_fading_particle(call_transform, base_value,
-                effect->radius, (s16) rising_value,
+                effect->radius, rising_value,
                 &NODE_HEADER(effect)->next);
         }
         effect->phase++;
@@ -51,14 +51,14 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
         break;
     case 2:
         effect->delay--;
-        if ((s16)effect->delay > 0) {
+        if (effect->delay > 0) {
             break;
         }
         effect->phase++;
     /* fallthrough */
     case 3:
         visual->depth_bias += 0x80;
-        if ((s16) visual->depth_bias >= 0) {
+        if (visual->depth_bias >= 0) {
             NODE_MARK_REMOVE(effect);
         }
         break;

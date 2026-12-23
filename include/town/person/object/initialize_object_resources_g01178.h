@@ -14,14 +14,12 @@ struct TownObjectRecord;
 #include "shared/sprite_frame_state.h"
 
 
-extern s32 camera_chase_heading_entries[];
-extern s32 *camera_chase_animation_lists[];
+extern void *camera_chase_heading_entries[];
+extern void **camera_chase_animation_lists[];
 extern PersonDescriptor camera_chase_descriptor;
 extern TownStateHandler camera_chase_state_handlers[];
 extern TownIndexedHandler camera_chase_script_action_handlers[];
-extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 #include "engine/node/registration.h"
-s32 D_800345B8(u8 *, ObjectPosition *, SpriteFrameState *);
 #include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */

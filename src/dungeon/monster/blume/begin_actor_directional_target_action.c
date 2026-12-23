@@ -12,7 +12,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/blume/directional_action_frames.h"
 
-typedef struct S_80047784 S_80047784;
 
 /* Sparse views for fields not covered by the existing record types. */
 
@@ -20,16 +19,17 @@ typedef struct S_80047784 S_80047784;
 
 
 struct SpriteFrameState;
-void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 #include "shared/gpu_packets.h"
+#include "dungeon/effect/camera_follow.h"
 
 /* Starts an actor action and selects its directional sprite and adjacent target. */
 void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = BLUME_STATE_BRAINWASH;
             body->action_callback.handler = 0;
@@ -40,7 +40,7 @@ void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *po
                           0);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            direction = (actor->facing >> 9) & 7;
+            direction = FACING_DIRECTION(actor->facing);
             actor->target =
                 find_eligible_actor_at_tile_and_height(actor,
                               (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,

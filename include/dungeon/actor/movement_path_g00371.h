@@ -12,9 +12,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/actor_status.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
@@ -33,7 +31,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern u8 actor_action_resume_address;
 extern ActorActionHandler actor_contact_callbacks[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
@@ -41,13 +38,11 @@ extern ActorActionHandler actor_contact_callbacks[];
 /* A second name for D_80082E80 on purpose: with one name, the register that holds its address is reused,
  * while the original forms the address again after the calls. */
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 s32 generate_random_value(void);
 
 struct Dst; struct Elem;
-extern void cycle_map_cell_flags(s16, s16, u16);
 extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
-extern s32 check_movement_clearance_and_height(u32, SpriteFrameState *, ActorRecord *, s16);
+extern s16 check_movement_clearance_and_height(s16, SpriteFrameState *, ActorRecord *, s16);
 
 /* Functions defined in this file. */
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);

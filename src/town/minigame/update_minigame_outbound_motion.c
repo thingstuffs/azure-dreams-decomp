@@ -27,7 +27,7 @@ void update_minigame_outbound_motion(void *object)
     s16 state;
 
     label = object;
-    state = ((s16)label->state);
+    state = label->state;
     machine = label->machine;
 
     switch (state) {
@@ -49,7 +49,7 @@ void update_minigame_outbound_motion(void *object)
     case 1:
         label->y += label->step_y;
         label->y += label->step_y >> 2;
-        if ((u16)(label->y + 8) >= 249) {
+        if (label->y < -8 || label->y > 240) {
             NODE_MARK_REMOVE(label);
         }
         break;

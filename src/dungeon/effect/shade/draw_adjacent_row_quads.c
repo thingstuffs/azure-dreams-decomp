@@ -40,10 +40,6 @@ s32 draw_adjacent_row_quads(void)
 
             do {
                 POLY_G4 *quad;
-                u32 *row_left;
-                u32 *row_right;
-                u32 *next_row_left;
-                u32 *next_row_right;
                 RotatingQuadVertex *next_row;
                 RotatingQuadVertex *next_right_ptr;
                 u32 next_right_xy;
@@ -51,30 +47,29 @@ s32 draw_adjacent_row_quads(void)
                 s32 next_row_index;
                 u16 row_z;
                 u16 next_row_z;
+                u32 *last_corner;
                 EmptyCallArg late_stores;
 
-                row_left = &scratch->vertices[0].xy;
                 row_start = quad_index & ~0xF;
                 quad = scratch->packet_cursor;
-                row_right = &scratch->vertices[1].xy;
-                next_row_left = &scratch->vertices[2].xy;
                 scratch->packet_cursor = quad + 1;
                 scratch->vertices[0].xy = vertex_record->xy.word;
                 scratch->vertices[1].xy = vertices[row_start + ((quad_index + 1) & 0xF)].xy.word;
                 next_row = vertices + 16;
-                next_right_ptr = (RotatingQuadVertex *)(((u32)row_start + (u32)((quad_index + 1) & 0xF)) * 8 + (unsigned long)next_row);
+                /* BYTES: indexing next_row adds the index to the base in the other order. */
+                next_right_ptr = (RotatingQuadVertex *)((row_start + ((quad_index + 1) & 0xF)) * 8 + (unsigned long)next_row);
                 scratch->vertices[2].xy = next_row[quad_index].xy.word;
                 next_right_xy = next_right_ptr->xy.word;
-                next_row_right = &scratch->vertices[3].xy;
                 row_z = vertex_record->z;
                 scratch->vertices[0].z = row_z;
                 scratch->vertices[1].z = row_z;
                 next_row_index = quad_index + 16;
                 next_row_z = vertices[next_row_index].z;
 
+                last_corner = &scratch->vertices[3].xy;
                 /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
                 scratch->ot_index = RotTransPers4(
-                    row_left, row_right, next_row_left, next_row_right,
+                    &scratch->vertices[0].xy, &scratch->vertices[1].xy, &scratch->vertices[2].xy, last_corner,
                     (u32 *)&quad->x0, (u32 *)&quad->x1,
                     (u32 *)&quad->x2, (u32 *)&quad->x3,
                     (u32 *)&scratch->depth_cue, (u32 *)&scratch->gte_flag,
@@ -88,23 +83,23 @@ s32 draw_adjacent_row_quads(void)
                     DR_MODE *draw_mode;
 
                     if ((quad_index % 32) < 16) {
+                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
+                        *(u32 *)&quad->red1 = *&row_quad_top_color.word;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red1 = row_quad_top_color;
+                        *(u32 *)&quad->red0 = row_quad_top_color.word;
+                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
+                        *(u32 *)&quad->red3 = *&row_quad_bottom_color.word;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = row_quad_top_color;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red3 = row_quad_bottom_color;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = row_quad_bottom_color;
+                        *(u32 *)&quad->red2 = row_quad_bottom_color.word;
                     } else {
+                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
+                        *(u32 *)&quad->red3 = *&row_quad_top_color.word;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red3 = row_quad_top_color;
+                        *(u32 *)&quad->red2 = row_quad_top_color.word;
+                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
+                        *(u32 *)&quad->red1 = *&row_quad_bottom_color.word;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = row_quad_top_color;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red1 = row_quad_bottom_color;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = row_quad_bottom_color;
+                        *(u32 *)&quad->red0 = row_quad_bottom_color.word;
                     }
 
                     SetPolyG4(quad);
@@ -114,7 +109,7 @@ s32 draw_adjacent_row_quads(void)
                     draw_mode = scratch->packet_cursor;
                     scratch->packet_cursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, 0,
-                                  (u16)GetTPage(0, 1, 0, 0), 0);
+                                  GetTPage(0, 1, 0, 0), 0);
                     AddPrim(scratch->ordering_table + scratch->ot_index,
                                   draw_mode);
                 }

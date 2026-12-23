@@ -19,6 +19,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "dungeon/player/familiar_record.h"
+#include "shared/actor_status_flags.h"
 
 struct DroppedObjectMotionBody;
 /* Processes an entity action and updates the selected target or reports failure. */
@@ -38,7 +39,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32) entity <= 0x9FFFFFFFU) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, action, action_type);
         if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & 3, 0) == 0) {
             place_actor_item(entity, action);
@@ -58,8 +59,8 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
                 void *update_target;
 
                 update_target = target;
-                target->hp = ((u8) target->max_hp >> 1) + 1;
-                target->flags1C &= 0xFBFFFFFF;
+                target->hp = (target->max_hp >> 1) + 1;
+                target->flags1C &= ~ACTOR_OUT_OF_ACTION;
                 apply_entity_effects(update_target);
                 target_updated = 1;
                 adjust_source_value_and_finalize(target, revive_message);

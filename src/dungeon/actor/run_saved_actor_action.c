@@ -6,6 +6,7 @@
 #include "shared/game_work.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/actor_status_flags.h"
 
 struct Dst;
 struct Elem;
@@ -19,7 +20,7 @@ void run_saved_actor_action(ActorRecord *object, ObjectPosition *unused_position
     object->action_phase = 0;
     object->action_callback.handler = 0;
     if (!(generate_random_value() & 3)) {
-        actor->flags1C &= ~0x620;
+        actor->flags1C &= ~(ACTOR_CONFUSED | ACTOR_ASLEEP | ACTOR_PARALYZED);
     }
     table = actor_alternate_frames;
     animation->frameTable = table;

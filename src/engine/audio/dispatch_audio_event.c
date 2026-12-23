@@ -21,10 +21,10 @@ void dispatch_audio_event(s32 event) {
 
     switch (event_bits & 0xF0) {
     case 0x10:
-        assign_sound_payload_and_release_channel((u16)packed_event);
+        assign_sound_payload_and_release_channel(packed_event);
         break;
     case 0x20:
-        select_marker_table((u16)packed_event);
+        select_marker_table(packed_event);
         break;
     case 0x70:
         if (event_bits & 1) {

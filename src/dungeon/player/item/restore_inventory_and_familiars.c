@@ -20,6 +20,7 @@
 #include "slus.h"
 #include "dungeon/globals.h"
 #include "shared/item_ids.h"
+#include "shared/action_log_codes.h"
 
 
 
@@ -33,8 +34,6 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     u8 rand_x;
     u8 rand_y;
     u16 flag_was_set;
-    GameState *page_base;
-    GameState *save_page;
     void *kind;
     u32 scratch;
     s32 slot_i;
@@ -42,16 +41,12 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     DungeonItemEntry *slot_ptr;
     ActorRecord *spawned;
     GameState *state;
-    u8 item_index;
-    s16 entry_idx;
-    u32 record_index_or_address;
-    s32 ff2;
     s32 sign_shift;
     s32 slot_index;
 
     state = GAME_STATE;
-    flag_was_set = GAME_STATE->log.head.flags & 2;
-    GAME_STATE->log.head.flags |= 2;
+    flag_was_set = GAME_STATE->log.head.flags & LOG_RESTORE;
+    GAME_STATE->log.head.flags |= LOG_RESTORE;
     restore_marked_item_flags();
     restore_actor_stats_from_snapshot(actor, &GAME_STATE->carry.player);
     dungeon->luck_phase = GAME_STATE->carry.player_F8;
@@ -64,32 +59,21 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
             state->item_list[i] = 0;
         }
         familiar_record_storage[i] = state->carry.familiar_records[i];
-        entry_idx = state->carry.familiar_slots[i];
-        if (entry_idx != 0xFF) {
-            record_index_or_address = entry_idx;
-            familiar_record_slots[i] = &familiar_record_storage[record_index_or_address];
+        if (state->carry.familiar_slots[i] != 0xFF) {
+            familiar_record_slots[i] = &familiar_record_storage[state->carry.familiar_slots[i]];
         } else {
             familiar_record_slots[i] = 0;
         }
     }
 
-    save_page = GAME_STATE;
     GAME_STATE->item_list[i] = 0;
-    i = 0;
-    page_base = save_page;
-    ff2 = 0xFF;
-    do {
-        record_index_or_address = i + (unsigned long)page_base;
-        /* BYTES: indexing familiar_items from the page changes the registers and the address sum, and so does a separate address local. */
-        item_index = ((GameState *)record_index_or_address)->carry.familiar_items[0];
-        if (item_index != ff2) {
-            dungeon->familiar_items[i] = &GAME_STATE->items[item_index];
+    for (i = 0; i < 2; i++) {
+        if (GAME_STATE->carry.familiar_items[i] != 0xFF) {
+            dungeon->familiar_items[i] = &GAME_STATE->items[GAME_STATE->carry.familiar_items[i]];
         } else {
             dungeon->familiar_items[i] = 0;
         }
-        i += 1;
-    } while (i < 2);
-
+    }
     if (GAME_STATE->carry.player.f4C != 0xFF) {
         slot_ptr = GAME_STATE->items + GAME_STATE->carry.player.f4C;
     } else {
@@ -119,12 +103,12 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                     scratch -= 1;
                     kind = find_or_retain_sprite_resource_slot(slot_ptr->subtype, 3);
                     if (kind != 0) {
-                        if (find_valid_nearby_position(0, (s16)base_x, (s16)base_y,
+                        if (find_valid_nearby_position(0, base_x, base_y,
                                            &place_x, &place_y) == 0) {
                             do {
-                            } while ((s16)select_dungeon_spawn_tile(&rand_x, &rand_y) < 0);
-                            place_x = (s16)rand_x;
-                            place_y = (s16)rand_y;
+                            } while (select_dungeon_spawn_tile(&rand_x, &rand_y) < 0);
+                            place_x = rand_x;
+                            place_y = rand_y;
                         }
                         spawned = load_monster_code_module(slot_ptr->subtype, kind, 1)(
                             1, place_x, place_y,
@@ -162,7 +146,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
         slot_ptr += 1;
     } while (slot_i < 0x14);
     if (flag_was_set == 0) {
-        GAME_STATE->log.head.flags &= 0xFFFD;
+        GAME_STATE->log.head.flags &= ~LOG_RESTORE;
     }
     call_script(restore_actor_script);
 }

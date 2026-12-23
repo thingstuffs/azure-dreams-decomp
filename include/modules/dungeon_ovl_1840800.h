@@ -11,7 +11,6 @@
 #include "sdk/rand.h"
 struct ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
-s32 get_spell_range(s16);
 void run_ground_trail_projectile(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *);
 void update_flickering_effect_vertices(GroundTrailParticle *);
 s32 draw_jittered_triangle_trails(GroundTrailParticle *);

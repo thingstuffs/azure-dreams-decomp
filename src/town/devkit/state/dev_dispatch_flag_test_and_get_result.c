@@ -7,12 +7,13 @@
 #define OVERFLOW(a) (0)
 
 #include "town/devkit/state.h"
+#include "town/devkit/work_trace_data.h"
 
 /* Runs the flag test, stores and returns its result, and marks flgtst.c line 201. */
 s32 dev_dispatch_flag_test_and_get_result(void) {
     s32 test_result;
     DevkitCachedServiceTable *callback_table;
-    s32 *test_data = D_807013A4;
+    s32 *test_data = &devkit_overlay_work_record.kind;
 
     func_80700BC4(test_data[0]);
     dispatch_entry_flags_80700c54(0);

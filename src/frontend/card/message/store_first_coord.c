@@ -12,7 +12,7 @@ static __inline__ void store_first_coord(
     u32 column_tripled
     ) {
     node->block->fields.x =
-        ((s32)(column_tripled << 1) - (dialog->width / 2) + 0xA2);
+        (column_tripled << 1) - (dialog->width / 2) + 0xA2;
 }
 
 /* Sets the linked record Y halfword to row times 0x11 minus half the object height plus 0x7A. */
@@ -26,18 +26,15 @@ static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDi
 void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 column, s32 mode, s32 row, s32 value)
 {
     u32 column_tripled;
-    u32 saved_value;
     ColorCommand *position;
     CardChoiceDisplayNode *record;
 
-    column_tripled = (u32)column * 3U;
+    column_tripled = column * 3;
     record = dialog->entries[5];
     position = &dialog->command_buffer[22];
     store_first_coord(record, dialog, column_tripled);
     store_second_coord(record, dialog, row);
-    saved_value = (u32)value;
-    saved_value = (saved_value + (u32)row) - (u32)row;
     init_menu_row_entry(dialog, position, mode);
     record->payload.data = position;
-    card_dev_mark_row_entry_range(dialog->entries[row]->payload.data, (s32)saved_value, mode);
+    card_dev_mark_row_entry_range(dialog->entries[row]->payload.data, value, mode);
 }

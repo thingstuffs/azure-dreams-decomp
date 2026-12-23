@@ -10,7 +10,7 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Projects coordinates and processes linked entries whose 0x80 flag is clear. */
-s32 project_and_draw_sprite_node_chain(u8 *first_data, ObjectPosition *first_coords, SpriteFrameState *sprite)
+s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_coords, SpriteFrameState *sprite)
 {
     u8 *node_data = first_data;
     ObjectPosition *coords = first_coords;

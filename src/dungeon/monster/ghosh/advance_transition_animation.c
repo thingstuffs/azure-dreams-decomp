@@ -14,6 +14,8 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
+#include "shared/game_state.h"
+#include "shared/action_log_codes.h"
 
 struct SpriteFrameState;
 
@@ -37,7 +39,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         animation->frameTable = ghosh_attack_direction_frames;
-        select_sprite_entry(animation, ghosh_attack_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(animation, ghosh_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     /* fallthrough */
     case 2:
         body->action_timer++;
@@ -61,11 +63,8 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
                 body->action_callback.handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
-                {
-                    u16 *action_flags = &actor->action_flags;
-                    *action_flags &= 0x7FFF;
-                }
-                system_update_flags |= 8;
+                actor->action_flags &= 0x7FFF;
+                GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
                 queue_pool_service_script(effect);
                 entry_index = 0;
                 actor->pending_turn_updates = 0;

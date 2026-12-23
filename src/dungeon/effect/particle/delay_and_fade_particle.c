@@ -14,6 +14,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_source.h"
 #include "dungeon/actor.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 #include "dungeon/level.h"
 #include "engine/graphics.h"
 #include "sdk/libc.h"
@@ -48,7 +50,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     u32 tile_step_x;
     s32 tile_step_y;
     s32 pixel_step_x;
-    u16 timer;
+    s16 timer;
     u16 flags;
     u32 base_y;
     s16 ground_height;
@@ -71,25 +73,18 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     u8 origin_x;
     s32 pix_y;
     caster_data = owner->effect.caster;
-    magnitude = (u16)caster_data->facing;
-    facing_shift = magnitude >> 8;
+    facing_shift = FACING_DIRECTION(caster_data->facing);
     caster_sprite = NODE_HEADER(caster_data)->sprite;
-    base_y = facing_shift & 0xE;
-    /* The facing mask gives a byte offset into the two halfword tables. */
-    step_x = dir_step_x[base_y >> 1];
-    step_y_table = dir_step_y;
-    base_y = (s32)step_y_table + base_y;
+    step_x = dir_step_x[facing_shift];
+    step_y = dir_step_y[facing_shift];
     timer = owner->ticks_left - 1;
-    base_y = *(s16 *)base_y;
-    step_y = base_y;
-    node_or_sprite = NODE_HEADER(caster_data);
-    caster_node = node_or_sprite;
-    mode = (s16)owner->effect.phase;
+    caster_node = NODE_HEADER(caster_data);
+    mode = owner->effect.phase;
     owner->ticks_left = timer;
 
     switch (mode) {
     case 0:
-        if ((owner->effect.context[0] & 0x80) == 0) {
+        if ((owner->effect.context[0] & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         target = caster_data->target;
@@ -101,12 +96,12 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             off_y = 0;
             off_x = 0;
             do {
-                dx = ((caster_sprite->tile_x + off_x) << 6) + 0x20;
-                facing_shift = ((caster_sprite->tile_y + off_y) << 6) + 0x20;
+                dx = ((caster_sprite->tile_x + off_x) << 6) + TILE_SIZE / 2;
+                facing_shift = ((caster_sprite->tile_y + off_y) << 6) + TILE_SIZE / 2;
                 probe_x = (u16)dx;
                 probe_y = (u16)facing_shift;
-                ground_height = sample_terrain_surface_height(probe_x, probe_y, -0x400);
-                if ((s16)check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->facing,
+                ground_height = sample_terrain_surface_height(probe_x, probe_y, TERRAIN_FROM_TOP);
+                if (check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->facing,
                                        caster_data->target) != 0) {
                     break;
                 }
@@ -120,15 +115,10 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             dx = step_x * tiles_ahead;
             facing_shift = step_y * tiles_ahead;
         } else {
-            binding = NODE_HEADER(target)->sprite;
-            target_sprite = binding;
-            caster_tile_x = caster_sprite->tile_x;
-            base_y = target_sprite->tile_x;
-            facing_shift = target_sprite->tile_y;
-            dx = base_y - caster_tile_x;
-            base_y = caster_sprite->tile_y;
-            facing_shift -= base_y;
-            if (((u16)target_sprite->flags & SPRITE_OFFSCREEN) &&
+            target_sprite = NODE_HEADER(target)->sprite;
+            dx = target_sprite->tile_x - caster_sprite->tile_x;
+            facing_shift = target_sprite->tile_y - caster_sprite->tile_y;
+            if ((target_sprite->flags & SPRITE_OFFSCREEN) &&
                 (sprite->flags & SPRITE_OFFSCREEN)) {
                 owner->effect.phase = 2;
                 owner->ticks_left = 0;
@@ -188,7 +178,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
         ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                             caster_node->position->z.w.i - 0x30);
         motion->z.w.i = ground_height;
-        if (ground_height >= 0x200) {
+        if (ground_height >= TERRAIN_NO_FLOOR) {
             motion->z.w.i = caster_node->position->z.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
@@ -213,8 +203,8 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             spawn_position = binding;
             coordinate = motion->z.v;
             spawn_position->z.v = coordinate;
-            work->scale_x = work->scale_y = 0x1000;
-            work->tpage_abr = 0x60;
+            work->scale_x = work->scale_y = ONE;
+            work->tpage_abr = BLEND_ADD_QUARTER;
             work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             work->frame_entry = countdown_sprite_entries;
             commands = countdown_sprite_entries->source;
@@ -228,7 +218,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             effect_data->fade_step = (rand() & 7) + 0xC;
             effect_data->state = 0;
         }
-        if ((s16)owner->ticks_left <= 0) {
+        if (owner->ticks_left <= 0) {
             if (caster_data->target != 0) {
                 owner->ticks_left = 4;
                 owner->effect.phase++;
@@ -258,9 +248,9 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                     spawn_position = binding;
                     coordinate = motion->z.v;
                     spawn_position->z.v = coordinate;
-                    work->scale_x = 0x2000;
+                    work->scale_x = ONE * 2;
                     work->scale_y = 0x2800;
-                    work->tpage_abr = 0x20;
+                    work->tpage_abr = BLEND_ADD;
                     work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     work->frame_entry = countdown_sprite_entries;
                     commands = countdown_sprite_entries->source;
@@ -292,8 +282,8 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                         obj->position->z.w.i =
                             motion->z.w.i - (rand() & 0x1F);
                         color = 0x800000;
-                        work->scale_x = work->scale_y = 0x800;
-                        work->tpage_abr = 0x60;
+                        work->scale_x = work->scale_y = ONE / 2;
+                        work->tpage_abr = BLEND_ADD_QUARTER;
                         work->frame_entry = particle_anim;
                         work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         commands = particle_anim->source;
@@ -327,7 +317,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
         return;
 
     case 2:
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         if (caster_data->target != 0) {
@@ -345,7 +335,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             owner->particle_flags = flags & 0x7FFF;
             return;
         }
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         g_dungeon_status.active_actor = 0;

@@ -9,7 +9,7 @@
 
 void slide_until_countdown_expires(TownObjectRecord *object, ObjectPosition *position) {
     object->timer--;
-    if ((s16)object->timer < 0) {
+    if (object->timer < 0) {
         NODE_MARK_REMOVE(object);
     } else {
         position->x.v += -0x155555;

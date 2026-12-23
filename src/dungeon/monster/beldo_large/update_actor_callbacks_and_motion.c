@@ -23,6 +23,8 @@
 #include "engine/texture/select_indirect_table_entry_api.h"
 #include "slus.h"
 #include "engine/texture.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/action_log_codes.h"
 
 struct Owner_800A48F0; 
 
@@ -49,14 +51,14 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     s32 height_offset;
 
     if (body->tail.scratch.beldo_large.step == 0 &&
-        !(GAME_STATE->log.head.flags & 1) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+        !(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         body->tail.scratch.beldo_large.step = 1;
         queue_pool_service_script(beldo_first_update_pool_script);
         body->pending_turn_updates = 0;
         body->action_phase = 0;
     }
 
-    if (GAME_STATE->log.head.flags & 8) {
+    if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (slot_entry != NULL) {
@@ -71,13 +73,13 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     } else {
         clear_slots_of_type(actor, STATUS_SPEED);
     }
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         special_callback = body->action_callback.handler;
         if (special_callback == beldo_large_action_resume_address) {
             special_callback(body, motion, sprite, actor);
             return;
         } else {
-            actor->movement_queue_state &= 0x7F;
+            actor->movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
     }
@@ -96,7 +98,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         update_callback(body, motion, sprite, actor);
     }
     beldo_large_callbacks[body->action_id](body, motion, sprite, actor);
-    if ((s16)initial_state != actor->pending_turn_updates) {
+    if (initial_state != actor->pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, actor);
     }
 
@@ -104,7 +106,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (!(status & SPRITE_OFFSCREEN)) {
         u16 frame_status;
         u16 cleared_status;
-        state_bits = (u32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100);
+        state_bits = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
         state_bits = (s32)state_bits >> 9;
         direction = state_bits & 7;
         if (body->sprite_direction != direction) {
@@ -123,9 +125,9 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags = cleared_status | 0x7000;
+            sprite->flags = cleared_status | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
+        apply_monster_koyaw_data(actor->flags1C, &sprite->color);
     } else {
         sprite->flags = (status & SPRITE_ANIM_PAUSED) ?
                                 (status & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (status | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -133,23 +135,23 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
-    if (body->action_state_flags & 8) {
+    if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
     body->height_offset.value += motion->velocity_z.v;
 
-    if (!(body->action_state_flags & 4) &&
+    if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         ((terrain_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                           actor->ground_height - 0x20)),
-         terrain_height < 0x200)) {
+                           actor->ground_height - HEIGHT_STEP)),
+         terrain_height < TERRAIN_NO_FLOOR)) {
         height_offset = body->height_offset.parts.high;
         signed_height = actor->ground_height;
         height = actor->ground_height;
         if (height_offset + signed_height < terrain_height) {
-            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            actor->flags1C &= ~ACTOR_GROUNDED;
         } else {
             if (terrain_height >= signed_height) {
                 body->height_offset.value = 0;
@@ -162,14 +164,14 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         }
         actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_REFRESH_GROUND) {
-            actor->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+            actor->flags1C = actor_flags & ~ACTOR_REFRESH_GROUND;
             terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                   actor->ground_height - 0x20);
+                                   actor->ground_height - HEIGHT_STEP);
             body->height_offset.parts.high += actor->ground_height - terrain_height;
             actor->ground_height = terrain_height;
         }
     } else {
-        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ~ACTOR_GROUNDED;
     }
 
     motion->z.w.i = body->tail.scratch.beldo_large.shake_step +

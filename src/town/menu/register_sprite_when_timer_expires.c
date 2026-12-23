@@ -11,11 +11,11 @@
 
 /* Decrement the countdown and reset the record data and handler when it expires. */
 void register_sprite_when_timer_expires(TownObjectRecord *object) {
-    u16 countdown;
+    s16 countdown;
 
-    countdown = ((u16)object->unk_90) - 1;
+    countdown = object->unk_90 - 1;
     object->unk_90 = countdown;
-    if ((s16)countdown <= 0) {
+    if (countdown <= 0) {
         register_node_if_unregistered(object, project_sprite_chain);
         object->unk_90 = 0xA;
         object->state_callback = unregister_sprite_when_timer_expires;

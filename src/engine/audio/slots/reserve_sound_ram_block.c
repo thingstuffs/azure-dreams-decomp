@@ -15,7 +15,7 @@ s32 reserve_sound_ram_block(u32 addr, s32 size)
     u32 next_addr;
     u8 reserve_index;
 
-    if ((u32)(addr - 0x1010) > 0x7EFEF) {
+    if (addr - 0x1010 > 0x7EFEF) {
         return -1;
     }
     if (addr + size > 0x7FFFF) {

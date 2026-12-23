@@ -1156,6 +1156,86 @@ class PhysicalCensusTests(unittest.TestCase):
                 struct.pack_into('<I', bank, j*size+80, start-j*size+108)
             self.assertEqual(spans(bank, code, entries, witnesses), [])
 
+    def test_monster_image_reads_need_both_calls_and_one_descriptor_in_seven_slots(self):
+        size, sectors, target = 12*2048, 3, 0x80041588
+        start, first = 0x80170800, 7*size
+        source = 0x600
+        lba = census.DUNGEON_LBA + first//2048
+        call = 3 << 26 | (target & 0xfffffff) >> 2
+        data = bytearray(first + (sectors + 1)*2048)
+        code = []
+        for j in range(7):
+            at, address = j*size, start - j*size + source
+            high, low = address + 0x8000 >> 16, address & 0xffff
+            for i, execute in enumerate((0, 1)):
+                # A branch and its delay slot come before the two arguments.
+                struct.pack_into('<6I', data, at + 256 + 64*i, 0x10400008, 0x24040001,
+                                 0x3c040000 | high, 0x24840000 | low, call, 0x24060000 | execute)
+            struct.pack_into('<2I', data, at + source, sectors << 23 | 0x14a000, lba)
+            code.append([at + 128, at + 512])
+
+        def geometry(species, slot):
+            return 0, start - slot*size, (species - 1)*len(data) + slot*size
+
+        def reads(blob, text=code, lists=((first, first + 68, {}, []),)):
+            return census.monster_image_reads(bytes(blob), text, lists, target)
+
+        with patch.object(census, 'normal_geometry', geometry):
+            expected = {1: [first, first + sectors*2048]}
+            self.assertEqual(reads(data), expected)
+            self.assertEqual(reads(data, lists=()), {})
+            # The call and its delay slot must both lie in compiled text.
+            self.assertEqual(reads(data, code[:-1]), {})
+            self.assertEqual(reads(data, code[:-1] + [[code[-1][0], 6*size + 256 + 64 + 20]]), {})
+            last = 6*size
+            for name, pos, value in (('sector', last + source + 4, lba + 1),
+                                     ('count', last + source, sectors + 1 << 23 | 0x14a000),
+                                     ('destination', last + source, sectors << 23 | 0x14a800),
+                                     ('call target', last + 256 + 16, call + 1),
+                                     ('first argument', last + 256 + 12, 0x24840000 | low + 8),
+                                     ('run flag', last + 256 + 20, 0x24060001),
+                                     ('unknown argument', last + 256 + 8, 0x8c440000)):
+                with self.subTest(name):
+                    changed = data.copy()
+                    struct.pack_into('<I', changed, pos, value)
+                    self.assertEqual(reads(changed), {})
+            for value, wanted in ((sectors + 1, expected[1][1] + 2048), (sectors - 1, expected[1][1] - 2048),
+                                  (sectors + 2, None), (0, None)):
+                with self.subTest(count=value):
+                    changed = data.copy()
+                    for j in range(7):
+                        struct.pack_into('<I', changed, j*size + source, value << 23 | 0x14a000)
+                    self.assertEqual(reads(changed), {1: [first, wanted]} if wanted else {})
+
+    def test_monster_image_reader_and_transfer_ends_are_compared(self):
+        address, body = 0x80041588, bytes(range(64))
+        executable = bytearray(0x800 + 128)
+        struct.pack_into('<I', executable, 0x18, address - 16)
+        executable[0x810:0x850] = body
+        retail = bytes(range(256))*2
+        extent = [16, 400]
+        disc = unittest.mock.MagicMock()
+        disc.__enter__.return_value = disc
+        disc.locate.return_value = census.DUNGEON_LBA, len(retail)
+        disc.slice.side_effect = lambda volume, pos, n: retail[pos:pos+n]
+        with (patch.object(census.name_inputs, 'table', return_value={census.IMAGE_READER: f'func_{address:08X}'}),
+              patch.object(census, 'IMAGE_READER_BODY', (64, hashlib.sha256(body).hexdigest())),
+              patch.object(census, 'monster_image_reads', return_value={4: extent}),
+              patch.object(census.scene_read_spans, 'Disc', return_value=disc)):
+            def check(blob, program=executable):
+                return census.checked_image_reads(Path('.'), blob, program, [], [])
+
+            self.assertEqual(check(retail), [extent])
+            for pos in (extent[0], extent[1] - 1):
+                changed = bytearray(retail)
+                changed[pos] ^= 1
+                with self.subTest(pos=pos), self.assertRaisesRegex(ValueError, 'transfer differs'):
+                    check(bytes(changed))
+            changed = executable.copy()
+            changed[0x84f] ^= 1
+            with self.assertRaisesRegex(ValueError, 'checked body'):
+                check(retail, changed)
+
     def test_relocated_factory_needs_all_seven_edits_and_leaves_one_byte_open(self):
         base, size, n = 0x80170800, 24576, 2048
         bank = bytearray(14*size)

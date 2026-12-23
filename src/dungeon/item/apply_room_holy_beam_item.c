@@ -50,7 +50,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
         return 0;
     }
 
-    if ((u32)target <= 0x9FFFFFFF) {
+    if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           entity_action_selectors[target->species] & 3,
@@ -69,7 +69,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
                 return 0;
             }
 
-            (&dungeon_rooms[record_obj->room_index])->flags |= ROOM_HOLY_BEAM;
+            dungeon_rooms[record_obj->room_index].flags |= ROOM_HOLY_BEAM;
             create_view_color_flash(0x20C0C0, 1);
             random_value = get_unused_text_buffer();
             event_value = random_value;

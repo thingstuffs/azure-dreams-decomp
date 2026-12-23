@@ -26,7 +26,7 @@ void set_player_block_value(s32 heading)
     sprite = header->sprite;
     clear_object_velocity(position);
     block->facing = heading & 0xFFF;
-    dispatch_selected_entry_if_nonzero(town_scene_record_handlers, block, sprite);
+    dispatch_selected_entry_if_nonzero(standing_direction_frames, block, sprite);
     init_motion_action_callback(block, position, sprite);
     call_script(player_block_value_script);
 }

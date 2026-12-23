@@ -21,6 +21,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/floor_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Local views retain the signed and packed accesses used by this actor update. */
 
@@ -37,21 +39,21 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     u8 direction_enabled;
     ActorRecord *state_alias = body;
     u16 part_flags;
-    u16 fade_frame;
+    s16 fade_frame;
     u8 *direction_frames;
     s16 sample_height;
     s16 base_height;
     s32 view_direction;
     s32 state_flags;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback;
 
         early_callback = body->action_callback.handler;
         if (early_callback == stealth_behavior_entry) {
             early_callback(body, motion, sprite, body);
         } else {
-            body->movement_queue_state &= 0x7F;
+            body->movement_queue_state &= PATH_LENGTH_MASK;
         }
         return;
     }
@@ -71,11 +73,11 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     }
     stealth_callbacks[body->action_id](body, motion, sprite, body);
 
-    if ((s16)old_mode != body->pending_turn_updates) {
+    if (old_mode != body->pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
-    if ((dungeon_floor_flags & 4) && (body->action_data.halves.low < 0)) {
+    if ((dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE) && (body->action_data.halves.low < 0)) {
         if (body->action_data.halves.high != 0) {
             body->action_data.halves.low = 0;
             body->action_data.halves.high = 0;
@@ -87,8 +89,8 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     if (body->action_data.halves.low >= 0) {
         sprite->color.word += 0x101010;
         fade_frame = body->action_data.halves.low++;
-        if ((s16)fade_frame >= 9) {
-            sprite->color.word = 0x808080;
+        if (fade_frame >= 9) {
+            sprite->color.word = COLOR_NEUTRAL;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             sprite->clut += 0x80;
             body->action_data.halves.low = -1;
@@ -121,7 +123,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
-        apply_monster_koyaw_data(state_alias->flags1C, &sprite->color.word);
+        apply_monster_koyaw_data(state_alias->flags1C, &sprite->color);
     } else {
         if (part_flags & SPRITE_ANIM_PAUSED) {
             sprite->flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -133,21 +135,21 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (body->action_state_flags & 8) {
+    if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
 
     body->height_offset.value += motion->velocity_z.v;
-    if (!(body->action_state_flags & 4)) {
+    if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         sample_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                      state_alias->ground_height - 0x20);
-        if (sample_height < 0x200) {
+                                      state_alias->ground_height - HEIGHT_STEP);
+        if (sample_height < TERRAIN_NO_FLOOR) {
             base_height = state_alias->ground_height;
             if ((body->height_offset.parts.high + base_height) < sample_height) {
-                state_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+                state_alias->flags1C &= ~ACTOR_GROUNDED;
             } else {
                 if (sample_height >= base_height) {
                     body->height_offset.value = 0;
@@ -163,10 +165,10 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             }
             state_flags = state_alias->flags1C;
             if (state_flags & ACTOR_REFRESH_GROUND) {
-                state_alias->flags1C = state_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+                state_alias->flags1C = state_flags & ~ACTOR_REFRESH_GROUND;
                 sample_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                     tile_center(sprite->tile_y),
-                                             state_alias->ground_height - 0x20);
+                                             state_alias->ground_height - HEIGHT_STEP);
                 body->height_offset.parts.high += state_alias->ground_height - sample_height;
                 state_alias->ground_height = sample_height;
             }
@@ -175,7 +177,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             return;
         }
     }
-    state_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+    state_alias->flags1C &= ~ACTOR_GROUNDED;
 
     motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

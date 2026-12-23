@@ -22,13 +22,13 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
         work = NODE_BODY(object);
         work->remaining = 4;
         work->duration = 4;
-        object->update_callback = D_800D6FEC;
+        object->update_callback = update_effect_countdown;
         work->source_position = source_motion;
         sprite = object->sprite;
         *sprite = *source_sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-        sprite->tpage_abr = 0x20;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut = 0xFF80;
         sprite->depth_bias = -6;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

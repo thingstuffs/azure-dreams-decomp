@@ -25,6 +25,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Updates entity actions, facing, and animation from state and terrain. */
 /* Selects Nyuel's movement, attacks, spells, and turn processing, dimming its status sprite when its
@@ -42,7 +43,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
     u16 action_flags;
     u32 idle_mode;
 
-    if (g_dungeon_status.flags & 0x1000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         entity->action_id = ACTOR_STATE_NO_OP;
         advance_grineut_stored_path(entity, position, sprite, actor);
         return;
@@ -72,7 +73,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
         actor->flags1C |= ACTOR_NO_STATUS_TINT;
         return;
     }
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(entity, position, sprite, actor);
             return;
@@ -86,7 +87,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
             }
             entity->action_id = idle_mode;
         }
-        entity->action_state_flags &= 0xFFF3;
+        entity->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(entity, position, sprite, nyuel_frame_set_11) != 0) {
                 return;
@@ -115,7 +116,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                 if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
@@ -134,7 +135,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
         switch (action_id) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if ((s16)check_movement_and_initialize_action(entity, position, sprite, actor) != 0) {
+            if (check_movement_and_initialize_action(entity, position, sprite, actor) != 0) {
                 return;
             }
             start_directional_animation_if_allowed(entity, position, sprite, actor);
@@ -169,7 +170,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
     }
     idle_flags = actor->flags1C;
     if (!(idle_flags & ACTOR_PLAYER_SIDE)) {
-        if (terrain_index < 0 || !(dungeon_rooms[terrain_index].flags & 2)) {
+        if (terrain_index < 0 || !(dungeon_rooms[terrain_index].flags & ROOM_HOLY_BEAM)) {
             if (!(idle_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
@@ -180,7 +181,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
         }
     }
 check_sprite_update:
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

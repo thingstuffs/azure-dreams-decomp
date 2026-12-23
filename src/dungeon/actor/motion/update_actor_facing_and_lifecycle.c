@@ -18,6 +18,7 @@ struct SpriteFrameState;
 
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -34,13 +35,13 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
     s16 target_height;
     u16 old_height;
 
-    if (update_flags & 0x2000) {
+    if (update_flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = body->action_callback.handler;
         if (early_callback == actor_motion_resume_address) {
             early_callback(body, motion, part, body);
             return;
         } else {
-            body->movement_queue_state &= 0x7F;
+            body->movement_queue_state &= PATH_LENGTH_MASK;
         }
         return;
     }
@@ -74,19 +75,21 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + secondary->facing + 0x100) >> 9);
         direction &= 7;
         if (body->sprite_direction != direction) {
+            u8 **frames = body->action_data.address;
+
             select_record_entry_and_value(part,
-                ((void **)body->action_data.address)[direction],
+                frames[direction],
                 part->frame_index);
             body->sprite_direction = direction;
         }
 
         if (dir_sprite_flag[direction] != 0) {
             part->flags |= SPRITE_FLIP_X;
-            apply_monster_koyaw_data(secondary->flags1C, &part->color.c.r);
+            apply_monster_koyaw_data(secondary->flags1C, &part->color);
         } else {
             part->flags &=
                 ~SPRITE_FLIP_X;
-            apply_monster_koyaw_data(secondary->flags1C, &part->color.c.r);
+            apply_monster_koyaw_data(secondary->flags1C, &part->color);
         }
 
         if (!(secondary->flags1C & ACTOR_PARALYZED)) {
@@ -100,15 +103,15 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
 
         if (secondary->flags1C & ACTOR_HOVERING) {
             if (!(part->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                u16 phase = body->action_count++;
-                body->action_work.height += rsin((s16)phase * 0xAA) << 5;
+                s16 phase = body->action_count++;
+                body->action_work.height += rsin(phase * 0xAA) << 5;
             }
 
-            if (!(body->action_state_flags & 8)) {
+            if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 s32 min_height = -0x20;
                 s16 height;
                 sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                    secondary->ground_height - 0x20);
+                    secondary->ground_height - HEIGHT_STEP);
                 height = body->height_offset.parts.high;
                 if (min_height < height) {
                     body->height_offset.parts.high -= 8;
@@ -122,9 +125,9 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
             body->action_count = 0;
             body->action_work.height = 0;
             body->height_offset.value -= height_adjustment;
-            if (!(body->action_state_flags & 8)) {
+            if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 target_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                    secondary->ground_height - 0x20) -
+                    secondary->ground_height - HEIGHT_STEP) -
                     secondary->ground_height;
                 old_height = body->height_offset.parts.high;
                 if (body->height_offset.parts.high < target_height) {
@@ -149,11 +152,11 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
 
     object_flags = secondary->flags1C;
     if (object_flags & ACTOR_REFRESH_GROUND) {
-        adjusted_flags = object_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
+        adjusted_flags = object_flags & ~ACTOR_REFRESH_GROUND;
         secondary->flags1C = adjusted_flags;
         target_height = sample_terrain_surface_height(tile_center(part->tile_x), tile_center(part->tile_y),
-            secondary->ground_height - 0x20);
-        if (target_height < 0x200) {
+            secondary->ground_height - HEIGHT_STEP);
+        if (target_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += secondary->ground_height - target_height;
             secondary->ground_height = target_height;
         }

@@ -8,10 +8,6 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-struct Dst;
-struct Elem;
-
-void func_8002418C(void *object_ref, void *unused, void *state);
 #include "shared/sprite_source.h"
 #include "dungeon/effect/sprite/rising_entries.h"
 
@@ -27,7 +23,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
-        effect->update_callback = &func_8002418C;
+        effect->update_callback = update_growing_sprite_effect;
         sprite = effect->sprite;
         spark = NODE_BODY(effect);
         spark->owner = owner;
@@ -36,7 +32,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         select_record_entry_and_value(sprite, rising_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = 0x1800;
         sprite->clut = 0x7E0B;
-        sprite->tpage_abr |= 0x60;
+        sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags =
             (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
         register_node(effect, project_sprite_chain);

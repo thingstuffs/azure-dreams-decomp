@@ -16,7 +16,6 @@ extern s32 generate_random_value(void);
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;
-extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *object, struct ObjectPosition *attr_a, struct SpriteFrameState *sprite, s32 attr_c);
 
 
 #endif

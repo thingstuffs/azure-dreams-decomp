@@ -22,7 +22,7 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
     DungeonGlobalStatus *flags = &g_dungeon_status;
 
 
-    if (!(flags->flags & 0x1000)) {
+    if (!(flags->flags & TURN_ACTORS_MOVE)) {
         if (actor->mp == 0) {
             body->tail.scratch.common.unk_AC.parts.action_marker = 0;
             begin_actor_flagged_action(body, position, sprite, actor);
@@ -30,7 +30,7 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
         }
 
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
-            if (!(flags->flags & 0x2000)) {
+            if (!(flags->flags & TURN_ACTORS_CHOOSE)) {
                 if (actor->flags1C & ACTOR_PUSH_PENDING) {
                     begin_pushed_actor_move(body, position, sprite, actor);
                     return;
@@ -39,7 +39,7 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
                 if (body->action_id != ACTOR_STATE_NO_OP) {
                     body->action_id = ACTOR_STATE_NO_OP;
                 }
-                body->action_state_flags &= 0xFFF3;
+                body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
                 if ((actor->hp_delta != 0) &&
                     (begin_ready_actor_directional_action(body, position, sprite, 0) != 0)) {
@@ -64,7 +64,7 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
             if (actor->pending_turn_updates <= 0) {
                 return;
             }
-            if (g_dungeon_status.flags & 0x1000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (has_pending_actor_or_turn_action(0) != 0) {

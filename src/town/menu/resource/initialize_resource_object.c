@@ -16,6 +16,6 @@
 void initialize_resource_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = &retire_object_or_animate_sprite;
     object->state_callback = 0;
-    clear_object_status_and_dispatch_target(object, sprite, (int)town_resource_object_sprite_sources, 0);
+    clear_object_status_and_dispatch_target(object, sprite, town_resource_object_sprite_sources, 0);
     register_node_if_unregistered(object, (project_sprite_chain));
 }

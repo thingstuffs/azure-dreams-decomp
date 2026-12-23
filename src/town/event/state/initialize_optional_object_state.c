@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "shared/town_object.h"
-#include "records/Rec_D_80082E80.h"
 #include "town/event/object.h"
 #include "town/event/state.h"
 #include "engine/node.h"

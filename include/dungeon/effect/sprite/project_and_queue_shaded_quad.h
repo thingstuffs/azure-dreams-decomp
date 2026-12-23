@@ -67,7 +67,7 @@ typedef struct ResolvedItemEffect {
     u8 pad_0C[0x72];
     s16 direction;
     u8 pad_80[4];
-    u16 frame;
+    s16 frame;
     s16 complete;
     s16 value;
     u8 pad_8A[0x16];
@@ -81,7 +81,7 @@ typedef struct ResolvedItemEffect {
 /* Directional sprite copy allocated by process_resolved_item_value and advanced by its update slot. */
 typedef struct ResolvedItemProjectile {
     u8 pad_00[0x56];
-    u16 burst_scale;
+    s16 burst_scale;
     s16 phase;
     s16 phase_timer;
     s16 range;
@@ -110,13 +110,9 @@ typedef struct ResolvedItemProjectile {
 /* Update the effect's color cycle, movement, bursts, and destruction. */
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
 
-s32 D_80024670(RadialSparkBody *, ObjectPosition *, SpriteFrameState *);
-void D_800246C4(RadialSparkBody *);
 
-void D_800249FC(PositionedRenderEffectBody *, s32, SpriteFrameState *);
 extern SpritePartTexture positioned_effect_sprite_commands_template;
 
-void D_80024C0C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
 #include "shared/entity.h"
 void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);

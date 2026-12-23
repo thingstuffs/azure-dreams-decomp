@@ -25,10 +25,10 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         if (state != 0) {
             return;
         }
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if ((s16) try_claim_dungeon_action_slot(target) != 0) {
+        if (try_claim_dungeon_action_slot(target) != 0) {
             return;
         }
         tab = floor_objects;
@@ -37,7 +37,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
             restore_player_control_callback(actor, target);
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count--;
-            g_dungeon_status.flags &= 0xFFF7;
+            g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
             return;
         }
         if (!(entry->flags & 0x40)) {
@@ -64,14 +64,14 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         restore_player_control_callback(actor, target);
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.trap_counts.pending_trap_count--;
-        g_dungeon_status.flags &= 0xFFF7;
+        g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
         return;
     } else {
-        s16 result = (s16) call_slot_handler_and_update_status(floor_objects[actor->trap_index].subtype, target, actor->trap_index, 0);
+        s16 result = call_slot_handler_and_update_status(floor_objects[actor->trap_index].subtype, target, actor->trap_index, 0);
         if (result != 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count--;
-            g_dungeon_status.flags &= 0xFFF7;
+            g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
             if (result > 0) {
                 restore_player_control_callback(actor, target);
             }

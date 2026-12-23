@@ -14,8 +14,8 @@
 #include "dungeon/player/state.h"
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
+#include "dungeon/actor/effect.h"
 
-extern s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 
 /* Process an entity's item, deferring the primary entity's handling and cleaning up completed uses. */
@@ -25,7 +25,7 @@ s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) 
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((s32)entity <= 0x9FFFFFFFU) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, use_type);
         if (feed_actor_restore_mp(entity,
                           (entity_action_selectors[entity->species] >> 6) & 3,
@@ -34,7 +34,7 @@ s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) 
             return 1;
         }
     }
-    if (try_apply_action_by_chance(entity, 0x400, 8) != 0) {
+    if (try_apply_sleep_effect(entity, 0x400, 8) != 0) {
         play_sound_if_enabled(0x520);
     }
     clear_item_slot(item);

@@ -17,8 +17,8 @@ s32 count_dev_card_entries_matching_search_path(void) {
     if (card_selected_channel != 0) {
         path_prefix = &dev_card_paths[0] + 1;
     }
-    func_8007BF80(search_path, *path_prefix);
-    func_8007BF50(search_path, dev_card_directory_wildcard);
+    strcpy_8007BF80(search_path, *path_prefix);
+    strcat_8007BF50(search_path, dev_card_directory_wildcard);
     if (firstfile2_8007CAB8(search_path, entry) != 0) {
         do {
             entry_count += 1;

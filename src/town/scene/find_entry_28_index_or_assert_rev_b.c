@@ -15,31 +15,18 @@
 #include "shared/object_node.h"
 
 /* Returns the entry index for a key, asserting at main.c line 54 if absent. */
-s32 find_event_entry_or_assert(s32 *entries, s32 target_key)
+s32 find_event_entry_or_assert(s32 (*entries)[7], s32 target_key)
 {
-    s32 *entry;
     s32 entry_index;
-    s32 key_or_offset;
 
-    entry_index = 0;
-    if (entries[2] != 0) {
-        entry = entries;
-        while (1) {
-            key_or_offset = *entry;
-            if (key_or_offset == target_key)
-                break;
-            entry += 7;
-            entry_index++;
-            if (entry[2] == 0)
-                break;
-        }
-        key_or_offset = entry_index * 8;
-        if (((s32 *)((key_or_offset - entry_index) * 4 + (u8 *)entries))[2] != 0) {
-            return entry_index;
+    for (entry_index = 0; entries[entry_index][2] != 0; entry_index++) {
+        if (entries[entry_index][0] == target_key) {
+            break;
         }
     }
-    town_scene_root->services->callback_168(
-        main_assert_format, main_source_file_name, 0x36);
-    town_scene_root->services->callback_174(1);
+    if (entries[entry_index][2] == 0) {
+        town_scene_root->services->callback_168(main_assert_format, main_source_file_name, 0x36);
+        town_scene_root->services->callback_174(1);
+    }
     return entry_index;
 }

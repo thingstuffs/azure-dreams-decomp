@@ -2,11 +2,12 @@
 #include "engine/graphics.h"
 #include "engine/texture.h"
 #include "slus.h"
+#include "engine/cd_commands.h"
 
 /* Gets the code's bundle, refreshing for code 0x38, and initializes callback state on success. */
 SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
 {
-    s16 code = (s16)packed_code;
+    s16 code = packed_code;
     SpriteBundle *bundle;
 
     if (code == 0x38) {
@@ -16,7 +17,7 @@ SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
     bundle = prepare_uncached_sprite_resource(code);
     if (bundle != 0) {
         *callback_state = 0;
-        Control_CD(0xFF, set_flag_and_return_success, callback_state);
+        Control_CD(CD_QUEUE_CALLBACK, set_flag_and_return_success, callback_state);
     }
     return bundle;
 }

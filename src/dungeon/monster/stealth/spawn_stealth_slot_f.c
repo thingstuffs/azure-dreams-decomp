@@ -47,7 +47,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         } else if (kind >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((s16)(flags & ~3) == 0) {
+        } else if ((flags & ~3) == 0) {
             if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     result->flags1C |= ACTOR_ASLEEP;
@@ -67,7 +67,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         } else {
             object_base = NODE_HEADER(actor);
             actor->action_data.halves.high = 1;
-            part1->tpage_abr = 0x60;
+            part1->tpage_abr = BLEND_ADD_QUARTER;
             part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             part1->clut -= 0x80;
             unlink_node(object_base);

@@ -8,15 +8,15 @@ s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset
 {
     SurfaceQueryScratch sum;
     SurfaceQueryOffset *entry = entries - (-entry_index);
-    s32 result;
+    s16 result;
 
     sum.position.x.v = vector->x + entry->x;
     sum.position.y.v = vector->y + entry->y;
     sum.position.z.v = vector->z + entry->z;
     result = find_greatest_cell_intersection_at(&sum.position);
 
-    if ((s16)result == 0) {
+    if (result == 0) {
         return 0;
     }
-    return (s16)(result - (entry->x / 0x10000));
+    return result - (entry->x / 0x10000);
 }

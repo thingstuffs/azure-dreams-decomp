@@ -26,7 +26,7 @@ typedef struct CreatureState CreatureState;
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Garuda with default frames at garuda_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
+void *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind;
     s32 left;
     ActorRecord *work = NULL;
@@ -34,25 +34,25 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
-    s8 held_a;
-    s8 held_b;
+    s8 saved_tile_x;
+    s8 saved_tile_y;
 
-    held_a = attr_a;
-    held_b = attr_b;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != NULL) {
         actor = NODE_BODY(obj);
         work = actor;
-        obj->update_callback = &func_8014CA78;
+        obj->update_callback = &update_garuda_actor;
         work->species = MONSTER_GARUDA;
         register_node(obj, project_sprite_chain);
         part_a = obj->position;
-        part_a->z.w.i = attr_c;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = held_b;
+        part_b->tile_y = saved_tile_y;
         part_b->frameTable = garuda_slot_a_direction_frames;
-        part_b->tile_x = held_a;
+        part_b->tile_x = saved_tile_x;
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -60,7 +60,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0) {
+            if ((spawn_flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {

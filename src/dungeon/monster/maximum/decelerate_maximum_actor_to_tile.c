@@ -9,11 +9,13 @@
 #include "dungeon/monster/maximum.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
 void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
                    SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 timer;
+    s16 timer;
     s32 direction;
     s32 state;
     s32 move_ticks;
@@ -21,7 +23,7 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
     s32 velocity_y;
 
     timer = (u16)body->action_timer - 1;
-    direction = ((u16)actor->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(actor->movement_facing);
     state = body->action_phase;
     body->action_timer = timer;
 
@@ -73,17 +75,17 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
         body->action_phase++;
         break;
     case ACTOR_RECOIL_DELAY_SETTLE:
-        if ((s16)timer != 0) {
+        if (timer != 0) {
             s32 tile_x;
             s32 origin_x;
             s32 tile_y;
             s32 origin_y;
 
             tile_x = sprite->tile_x << 6;
-            origin_x = motion->x.w.i - 0x20;
+            origin_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = (tile_x - origin_x) << 15;
             tile_y = sprite->tile_y << 6;
-            origin_y = motion->y.w.i - 0x20;
+            origin_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (tile_y - origin_y) << 15;
             if (body->action_timer > 0) {
                 return;
@@ -92,7 +94,7 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7fffffff;
+            g_dungeon_status.pending_display_owner = (s32)g_dungeon_status.pending_display_owner & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.address = maximum_action_continuation_address;
         break;

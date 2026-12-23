@@ -34,7 +34,7 @@ void advance_decaying_effect_state(SpriteDecayState *effect, ObjectPosition *pos
 
     frames_left = --effect->life;
     effect->display.word = effect->faded.word;
-    if ((s16)frames_left <= 0) {
+    if (frames_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

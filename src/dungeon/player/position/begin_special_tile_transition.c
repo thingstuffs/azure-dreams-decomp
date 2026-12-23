@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/transition_slots.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"

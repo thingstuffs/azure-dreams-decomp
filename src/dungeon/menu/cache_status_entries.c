@@ -50,39 +50,27 @@ void reset_status_parts(ShopFirstCallbackObject *state)
 
 /* Lay out both icons during the five-step opening sequence. */
 void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
-    s32 total_width;
-    s32 entry_index;
-    const u8 *lookup;
-    ItemMenuPart **entry_slot;
-    s32 x_offset;
+    s32 total_width = 0;
+    s32 index;
     s32 spacing;
     s32 entry_id;
     ItemMenuPart *entry;
-    ItemMenuPartPosition *position;
 
-    entry_index = (total_width = 0);
-    lookup = menu_opening_icon_order;
-    entry_slot = parts;
-    do {
-        entry = entry_slot[21];
-        /* The indexed offset is the first operand of the address addition. */
-        entry_id = select_display_spacing_table_entry(display_mode, *(const u8 *)(entry_index + (unsigned long)lookup));
-        if ((entry_index == 0) && (display_mode == 4)) {
-            entry_id -= 1;
+    for (index = 0; index < 2; index++) {
+        entry = parts[index + 21];
+        entry_id = select_display_spacing_table_entry(display_mode, menu_opening_icon_order[index]);
+        if (index == 0 && display_mode == 4) {
+            entry_id--;
         }
         entry->handler = read_display_spacing_word(entry_id);
         spacing = read_display_spacing_byte(entry_id);
         if (spacing == 0x10) {
             entry->position->y = 0;
         } else {
-            x_offset = total_width - (entry_index * 8);
-            position = entry->position;
+            entry->position->y = total_width - index * 8;
             total_width += spacing;
-            position->y = x_offset;
         }
-        entry_index += 1;
-        entry_slot++;
-    } while (entry_index < 2);
+    }
     spacing = 0;
     if (total_width != 0) {
         spacing = total_width - 0x14;

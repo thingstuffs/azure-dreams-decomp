@@ -5,8 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "dungeon/player/position.h"
 #include "dungeon/actor/motion.h"
@@ -33,9 +31,9 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, Sprite
                 VIEW_DIRECTION(actor->facing)],
             0);
 
-        tracked_addr = ((s32)g_dungeon_status.pending_display_owner);
+        tracked_addr = (s32)g_dungeon_status.pending_display_owner;
         if (tracked_addr == (u32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = tracked_addr & ~DISPLAY_OWNER_BUSY;
         }
 
         if (actor->hp == 0) {

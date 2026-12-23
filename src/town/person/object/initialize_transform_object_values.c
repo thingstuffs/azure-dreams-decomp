@@ -12,5 +12,5 @@ void initialize_transform_object_values(TownObjectRecord *object, ObjectPosition
     object->roam_range_x = 0x40;
     object->roam_range_y = 0x40;
     init_scene_node_mode_1(&object->collider.head, position, person_transform_defaults[(u8)object->state_index]);
-    object->state_callback = D_800C26C0;
+    object->state_callback = process_checked_transform_object;
 }

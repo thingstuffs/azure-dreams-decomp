@@ -30,15 +30,15 @@ typedef struct PulsingEffectWork {
     u8 pad_08[0x5C];
     s16 phase;
     s16 timer;
-    u16 tick;
-    u16 brightness;
+    s16 tick;
+    s16 brightness;
 } PulsingEffectWork;
 
 void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Tick counter stored in the body of each timed status node. */
 typedef struct TimedStatusObjectBody {
-    u16 tick_count;
+    s16 tick_count;
 } TimedStatusObjectBody;
 
 void advance_timed_object_and_retire(TimedStatusObjectBody *counter);

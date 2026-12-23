@@ -19,7 +19,7 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
     switch (effect->state) {
     case 0:
         effect->delay--;
-        if ((s16)effect->delay <= 0) {
+        if (effect->delay <= 0) {
             flags = effect->panel.flags;
             flags &= 0xFFFD;
             effect->panel.flags = flags; effect->state++;

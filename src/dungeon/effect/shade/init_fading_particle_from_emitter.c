@@ -25,14 +25,14 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     state->source_emitter = emitter;
     register_node(object, project_sprite_chain);
     render_config = object->sprite;
-    render_config->tpage_abr = 0x20;
+    render_config->tpage_abr = BLEND_ADD;
     render_config->flags = render_config->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     object_position = object->position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;
     object_position->z.w.i = position->z.w.i;
     render_data = object->sprite;
-    render_data->scale_x = render_data->scale_y = 0x800;
+    render_data->scale_x = render_data->scale_y = ONE / 2;
     state->color.word = emitter->color;
     source_value = emitter->color;
     flags = render_data->flags;

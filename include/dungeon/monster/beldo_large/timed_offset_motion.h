@@ -9,7 +9,7 @@
  * advance_beldo_large_particle, which moves the particle toward the target until it arrives or the timer ends. */
 typedef struct TimedOffsetMotionBody {
     u8 pad_00[0x18];
-    u16 timer; /* 0x18 */
+    s16 timer; /* 0x18 */
     s16 pad_1A;
     s16 target_x; /* 0x1C */
     s16 target_y; /* 0x1E */

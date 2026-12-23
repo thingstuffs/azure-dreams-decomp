@@ -34,12 +34,12 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
 
     while (tiles->x != 0) {
         if (tiles->height != 0x8000) {
-            x = (s32)tiles->x << 6;
+            x = tiles->x << 6;
             scratch->vertices[0].vx = scratch->vertices[2].vx = x;
             x += 0x40;
             scratch->vertices[1].vx = scratch->vertices[3].vx = x;
 
-            y = (s32)tiles->y << 6;
+            y = tiles->y << 6;
             scratch->vertices[0].vy = scratch->vertices[1].vy = y;
             y += 0x40;
             scratch->vertices[2].vy = scratch->vertices[3].vy = y;
@@ -49,7 +49,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
 
             gte_ldv3(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2]);
             scratch->vertices[3].vz = tiles->height;
-            gte_rtpt_nn();
+            gte_rtpt_b();
             gte_nclip();
             gte_stopz(&scratch->winding);
 
@@ -62,7 +62,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
                 tri_depth = tri_depth * 3;
                 scratch->sort_depth = tri_depth;
 
-                gte_rtps_nn();
+                gte_rtps_b();
                 gte_stszotz(&scratch->depth_offset);
                 depth = ((s32)scratch->sort_depth +
                          scratch->depth_offset) >> 2;

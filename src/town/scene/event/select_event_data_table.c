@@ -16,7 +16,7 @@ u8 *select_event_data_table(s32 unused, s32 selector)
     if (selector == 10) {
         return home_dispatch_selector_nine_ten_data;
     }
-    if ((u32)(selector - 3) < 6U) {
+    if (selector >= 3 && selector <= 8) {
         return home_dispatch_selector_three_to_eight_data;
     }
     if (selector != 2) {

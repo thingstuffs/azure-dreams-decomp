@@ -14,6 +14,6 @@ void initialize_motion_action(TownPlayerRecord *entity, struct ObjectPosition *m
     entity->step_sound_timer = 6;
     store_input_angle(entity);
     accelerate_toward_input_keep_speed(motion);
-    dispatch_selected_entry_if_nonzero(approach_action_handler_table, entity, sprite);
+    dispatch_selected_entry_if_nonzero(walk_direction_frames, entity, sprite);
     entity->action_callback = dispatch_actor_input_actions;
 }

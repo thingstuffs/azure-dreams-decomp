@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/menu_display.h"
-#include "frontend/card/menu_default_words.h"
+#include "frontend/card/menu_defaults.h"
 #include "frontend/card.h"
 
 /* Initialize the state with default configuration blocks and fixed main settings. */
@@ -8,12 +8,12 @@ void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *main_c
     s32 aux_default;
     main_config->words[0] = menu_primitive_defaults[0];
     aux_default = menu_settings_defaults[0];
-    main_config->words[1] = D_8002D694[0];
-    main_config->words[2] = D_8002D698[0];
-    main_config->words[3] = D_8002D69C[0];
+    main_config->words[1] = menu_primitive_defaults[1];
+    main_config->words[2] = menu_primitive_defaults[2];
+    main_config->words[3] = menu_primitive_defaults[3];
     aux_config->words.unk0 = aux_default;
-    aux_config->words.unk4 = D_8002D6A4[0];
-    aux_config->words.unk8 = D_8002D6A8[0];
+    aux_config->words.unk4 = menu_settings_defaults[1];
+    aux_config->words.unk8 = menu_settings_defaults[2];
     node->block = main_config;
     node->vector = aux_config;
     node->draw_commands = 0;

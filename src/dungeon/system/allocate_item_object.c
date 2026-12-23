@@ -11,15 +11,8 @@
 #include "dungeon/menu.h"
 #include "dungeon/data.h"
 
-typedef struct S_80025198_3 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-} S_80025198_3;
-
 /* Allocate and initialize an object, cleaning up if any required resource is missing. */
-void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, DungeonItemEntry *item, s32 setup_arg) {
-    s32 *display_ids;
+void *allocate_item_object(ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, DungeonItemEntry *item, char *item_text) {
     s32 resource_index;
     ItemViewBody *state;
     ObjectNodeHeader *object;
@@ -27,22 +20,19 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, DungeonItem
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
         state = NODE_BODY(object);
-        state->view_context = value_00;
-        state->callback_context = value_10;
-        state->item_category = (s32) item->kind;
-        state->view_mode = value_18;
-        state->item_index = (s32) item->subtype;
-        set_item_data_from_lookup(state, item, (char *)(unsigned long)setup_arg);
+        state->owner = owner;
+        state->callback_context = callback_context;
+        state->item_category = item->kind;
+        state->view_mode = view_mode;
+        state->item_index = item->subtype;
+        set_item_data_from_lookup(state, item, item_text);
         object->update_callback = 0;
         if (runtime_dispatch_state.mode != 1) {
             clear_dungeon_menu_flag();
         }
-        display_ids = &item_panel_display_ids;
-        state->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_display_ids);
-        state->panels[1] = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1,
-            ((S_80025198_3 *)display_ids)->unk_04);
-        state->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1,
-            ((S_80025198_3 *)display_ids)->unk_08);
+        state->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_display_ids[0]);
+        state->panels[1] = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1, item_panel_display_ids[1]);
+        state->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1, item_panel_display_ids[2]);
         state->children[ITEM_VIEW_WINDOW] = create_item_window(object, state->item_category, state->item_text);
         state->children[ITEM_VIEW_MENU] = create_menu_child_object(object, state->item_category);
         state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category, state->item_text);

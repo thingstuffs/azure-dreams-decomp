@@ -20,7 +20,7 @@
 
 
 
-extern s32 get_tile_chebyshev_distance(void *, void *);
+extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state.h"
@@ -35,8 +35,6 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     SpriteFrameState *part_anim;
     DungeonGlobalStatus *global_base;
     ObjectNodeHeader *body;
-    DungeonGlobalStatus *state_zero_counter_base;
-    DungeonGlobalStatus *animate_counter_base;
     s32 actor_flags;
     s32 state;
 
@@ -54,15 +52,14 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         select_sprite_entry(sprite,
             kraken_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
-        state_zero_counter_base = &g_dungeon_status;
         entity->action_timer = 0;
-        state_zero_counter_base->activity_counts.parts.pending_action_count--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         entity->action_phase++;
         return;
     case ACTOR_REST_WAIT:
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             global_base = &g_dungeon_status;
-            if (global_base->flags & 0x1000) {
+            if (global_base->flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->hp_delta != 0) {
@@ -71,7 +68,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 }
             }
             if (actor->mp == 0) {
-                if (global_base->flags & 0x2008) {
+                if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 advance_actor_pending_action(entity, motion, sprite, actor);
@@ -93,7 +90,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             }
 
             entity->action_timer--;
-            if ((s16)entity->action_timer <= 0) {
+            if (entity->action_timer <= 0) {
                 body_part->flags &= 0x7FFF;
                 select_sprite_entry(part_anim, 0x27, 0);
                 entity->action_timer = (rand() & 0xF) + 0x20;
@@ -119,7 +116,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
-                    ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(actor, STATUS_SLEEP);
                     }
@@ -135,11 +132,9 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             actor->flags1C |= ACTOR_HOVERING;
             body_part->flags |= 0x8000;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                animate_counter_base = (u8 *)3;
-                entity->action_timer = (s32)animate_counter_base;
+                entity->action_timer = 3;
                 entity->action_state_flags &= 0xBFFF;
-                animate_counter_base = &g_dungeon_status;
-                animate_counter_base->activity_counts.parts.pending_action_count++;
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
                 entity->action_phase++;
                 return;
             }
@@ -152,11 +147,9 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             actor->flags1C |= ACTOR_HOVERING;
             body_part->flags |= 0x8000;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                animate_counter_base = (u8 *)3;
-                entity->action_timer = (s32)animate_counter_base;
+                entity->action_timer = 3;
                 entity->action_state_flags &= 0xBFFF;
-                animate_counter_base = &g_dungeon_status;
-                animate_counter_base->activity_counts.parts.pending_action_count++;
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
                 entity->action_phase++;
                 return;
             }
@@ -164,7 +157,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         }
     case ACTOR_REST_END:
         entity->action_timer--;
-        if ((s16)entity->action_timer <= 0) {
+        if (entity->action_timer <= 0) {
             entity->action_state_flags |= 0x4000;
             motion->velocity_z.v = -0x80000;
         }

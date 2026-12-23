@@ -8,15 +8,14 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
 
 #include "dungeon/player/object.h"
 #include "dungeon/player/input.h"
 #include "engine/menu.h"
-#include "dungeon/player/menu_action_data.h"
 #include "shared/pad_state.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/action_log_codes.h"
 
 /* Reset movement and dispatch actor actions based on state and input flags. */
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite,
@@ -35,7 +34,7 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *moti
     if (action_state > 0) {
         apply_pending_byte_increase(controller, motion, sprite, actor);
     }
-    if (!(GAME_STATE->log.head.flags & 1) && !(g_dungeon_status.flags & 4) && (((s32)input_state->buttons) & PAD_SQUARE)) {
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && !(g_dungeon_status.flags & TURN_INPUT_HELD) && (input_state->buttons & PAD_SQUARE)) {
         actor->action_param = 2;
         dungeon_menu_action_state.argument = 2;
         begin_player_menu_action(&controller->actor, motion, sprite, &create_animated_selection_menu_owner);

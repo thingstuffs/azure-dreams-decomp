@@ -7,7 +7,7 @@
 
 typedef struct {
     u8 pad_00[0x96];
-    u16 value_96;
+    s16 value_96;
     u8 pad_98[3];
     u8 state_9b;
     u8 pad_9c[0x16];
@@ -35,7 +35,7 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
     case 1:
         counter = ++state->value_96;
         sprite->scale_x = sprite->scale_x + rsin((counter << 16) >> 11);
-        sprite->scale_y = sprite->scale_y - rsin((s16)state->value_96 << 5);
+        sprite->scale_y -= rsin(state->value_96 << 5);
         state->value_b2--;
         if ((s16)state->value_b2 <= 0) {
             state->state_9b++;
@@ -43,12 +43,12 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
         return;
     case 2:
         state->value_96--;
-        if ((s16)state->value_96 <= 0) {
+        if (state->value_96 <= 0) {
             state->value_96 = 1;
         }
-        sprite->scale_x = sprite->scale_x - rsin((s16)state->value_96 << 5) * 2;
-        sprite->scale_y = sprite->scale_y + rsin((s16)state->value_96 << 5) * 4;
-        position->velocity_z.v += (s32)0xfffe0000;
+        sprite->scale_x -= rsin(state->value_96 << 5) * 2;
+        sprite->scale_y += rsin(state->value_96 << 5) * 4;
+        position->velocity_z.v += 0xfffe0000;
         shade = sprite->color.c.b - 4;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         if ((s16)sprite->scale_x <= 0) {

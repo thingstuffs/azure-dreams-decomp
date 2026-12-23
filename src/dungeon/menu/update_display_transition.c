@@ -40,7 +40,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         stage = transition->turn_stage;
         switch (stage) {
         case DISPLAY_TURN_FIRST_QUARTER:
-            if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 1) {
+            if (((node->vector->position.rotation_x >> 0xA) & 3) == 1) {
                 SD_Call(0x504);
                 flag_or_delay = transition->label_pending;
                 stage = transition->turn_stage;
@@ -54,13 +54,13 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
             }
         /* fallthrough */
         case DISPLAY_TURN_SECOND_QUARTER:
-            if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 2) {
+            if (((node->vector->position.rotation_x >> 0xA) & 3) == 2) {
                 transition->turn_delay = 0x10;
                 transition->turn_stage++;
             }
             break;
         case DISPLAY_TURN_THIRD_QUARTER:
-            if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 3) {
+            if (((node->vector->position.rotation_x >> 0xA) & 3) == 3) {
                 SD_Call(0x504);
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
                 transition->label_shown ^= 1;
@@ -122,7 +122,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
                     paired_color_reset->color.b = neutral_shade;
             }
         } else {
-            transition->turn_delay = (s32) (flag_or_delay - 1);
+            transition->turn_delay = flag_or_delay - 1;
         }
     }
     if (transition->label_shown == 0) {

@@ -14,7 +14,7 @@ void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPositio
     s32 y_speed;
     u32 phase;
 
-    phase = (u16)effect->remaining_ticks & 7;
+    phase = effect->remaining_ticks & 7;
     switch (phase) {
     case 1:
     case 2:
@@ -24,7 +24,7 @@ void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPositio
     case 0:
     case 4:
         motion->velocity_x.v = (((rand() & 0x3FFF) - 0x2000) << 5);
-        y_speed = (s32) (((rand() & 0x3FFF) - 0x2000) << 5);
+        y_speed = ((rand() & 0x3FFF) - 0x2000) << 5;
         motion->velocity_y.v = y_speed;
         break;
     case 3:
@@ -32,14 +32,14 @@ void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPositio
         motion->velocity_x.v = motion->velocity_y.v = 0;
         break;
     }
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
-    sprite->color.c.r = (s32) (effect->color.c.r * effect->remaining_ticks) / effect->initial_ticks;
-    sprite->color.c.g = (s32) (effect->color.c.g * effect->remaining_ticks) / effect->initial_ticks;
-    sprite->color.c.b = (s32) (effect->color.c.b * effect->remaining_ticks) / effect->initial_ticks;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    sprite->color.c.r = effect->color.c.r * effect->remaining_ticks / effect->initial_ticks;
+    sprite->color.c.g = effect->color.c.g * effect->remaining_ticks / effect->initial_ticks;
+    sprite->color.c.b = effect->color.c.b * effect->remaining_ticks / effect->initial_ticks;
     effect->remaining_ticks--;
-    if ((s16)effect->remaining_ticks <= 0) {
+    if (effect->remaining_ticks <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

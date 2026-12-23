@@ -62,7 +62,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     if ((actor_callback != update_actor_surface_motion) &&
         (actor_callback != update_actor_slots_and_output) &&
         (actor_callback != update_actor_with_controlled_motion)) {
-        actor_value = actor->animation_tables.as_pv;
+        actor_value = actor->animation_tables.bands;
         if (actor_value != 0) {
             sprite->source = actor_value->sources[0];
         }

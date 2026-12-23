@@ -21,12 +21,12 @@ ColorCommand *build_tinted_gradient_rect(ColorCommand *command, const RECT *rect
     memcpy(&edge, gradient_rectangle_edge_color, sizeof(edge));
     memcpy(&center, gradient_rectangle_center_color, sizeof(center));
     bzero(command, 0x14);
-    if ((tint->word & 0xFFFFFF) != 0x808080) {
+    if ((tint->word & 0xFFFFFF) != COLOR_NEUTRAL) {
         edge.r = (edge.r * tint->c.r) >> 7;
         edge.g = (edge.g * tint->c.g) >> 7;
         edge.b = (edge.b * tint->c.b) >> 7;
     }
-    if ((tint->word & 0xFFFFFF) != 0x808080) {
+    if ((tint->word & 0xFFFFFF) != COLOR_NEUTRAL) {
         center.c.r = (center.c.r * tint->c.r) >> 7;
         center.c.g = (center.c.g * tint->c.g) >> 7;
         center.c.b = (center.c.b * tint->c.b) >> 7;

@@ -17,8 +17,8 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     s32 rebound_velocity;
     s32 half_speed;
     s32 update_value;
-    u16 fade_in_ticks;
-    u16 fade_out_ticks;
+    s16 fade_in_ticks;
+    s16 fade_out_ticks;
     u8 fade_out_brightness;
     u8 fade_in_brightness;
     u8 next_brightness;
@@ -34,13 +34,11 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     }
     anchor = effect->anchor_position;
     if (anchor != NULL) {
-        motion->x.w.i = ((u16)motion->x.w.i - (effect->anchor_x - anchor->x.w.i));
+        motion->x.w.i -= effect->anchor_x - anchor->x.w.i;
         effect->anchor_x = effect->anchor_position->x.w.i;
-        motion->y.w.i = ((u16)motion->y.w.i - (effect->anchor_y
-            - effect->anchor_position->y.w.i));
+        motion->y.w.i -= effect->anchor_y - effect->anchor_position->y.w.i;
         effect->anchor_y = effect->anchor_position->y.w.i;
-        motion->z.w.i = ((u16)motion->z.w.i - (effect->anchor_z
-            - effect->anchor_position->z.w.i));
+        motion->z.w.i -= effect->anchor_z - effect->anchor_position->z.w.i;
         effect->anchor_z = effect->anchor_position->z.w.i;
     }
     switch (effect->phase) {
@@ -48,16 +46,16 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         motion->velocity_z.v = 0x200000;
         motion->z.w.i -= 0x40;
         effect->bounce_velocity.at00.v = 0x200000;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         register_node(NODE_HEADER(effect), attached_fade_draw_address);
         effect->phase_ticks = 0x10;
         effect->phase++;
     /* fallthrough */
     case 1:
         fade_in_ticks = --effect->phase_ticks;
-        if ((s16) fade_in_ticks > 0) {
+        if (fade_in_ticks > 0) {
             fade_in_brightness = sprite->color.c.b;
-            next_brightness = fade_in_brightness + ((s32) (0x80 - fade_in_brightness) / (s16) fade_in_ticks);
+            next_brightness = fade_in_brightness + ((0x80 - fade_in_brightness) / fade_in_ticks);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_brightness;
         } else {
             effect->phase++;
@@ -65,7 +63,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         break;
     case 3:
         effect->phase_ticks--;
-        if ((s16)effect->phase_ticks <= 0) {
+        if (effect->phase_ticks <= 0) {
             update_value = 8;
             effect->phase_ticks = update_value;
             effect->phase++;
@@ -73,9 +71,9 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         break;
     case 4:
         fade_out_ticks = --effect->phase_ticks;
-        if ((s16) fade_out_ticks > 0) {
+        if (fade_out_ticks > 0) {
             fade_out_brightness = sprite->color.c.b;
-            next_brightness = fade_out_brightness + ((s32) (0 - fade_out_brightness) / (s16) fade_out_ticks);
+            next_brightness = fade_out_brightness + ((0 - fade_out_brightness) / fade_out_ticks);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_brightness;
         } else {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -86,9 +84,9 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     default:
         break;
     }
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->z.v += motion->velocity_z.v;
     effect->frame_count++;
-    if ((s16)effect->frame_count & 1) {
+    if (effect->frame_count & 1) {
         velocity = motion->velocity_z.v;
         update_value = velocity >> 1;
         half_speed = velocity >> 0x11;
@@ -97,7 +95,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         }
         motion->velocity_z.v = update_value;
         if (half_speed < 2) {
-            rebound_velocity = 0 - ((s32) effect->bounce_velocity.at00.v >> 1);
+            rebound_velocity = 0 - (effect->bounce_velocity.at00.v >> 1);
             effect->bounce_velocity.at00.v = rebound_velocity;
             motion->velocity_z.v = rebound_velocity;
             rebound_speed = effect->bounce_velocity.at02.v;

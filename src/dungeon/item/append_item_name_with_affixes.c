@@ -5,6 +5,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "shared/item_ids.h"
 /* Applies eligible type-based adjustments before and after processing an entry. */
 u8 *append_item_name_with_affixes(DungeonItemEntry *item, u8 *text) {
     u8 pre_type;
@@ -13,7 +14,7 @@ u8 *append_item_name_with_affixes(DungeonItemEntry *item, u8 *text) {
     if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
         pre_type = item->kind;
         pre_adjustment = item_type_text_prefixes[pre_type];
-        if (pre_adjustment && (pre_type != 15 || item->subtype < 14)) {
+        if (pre_adjustment && (pre_type != ITEM_KIND_SWORD || item->subtype < 14)) {
             text = expand_text_control_codes(pre_adjustment, text);
         }
     }
@@ -22,7 +23,7 @@ u8 *append_item_name_with_affixes(DungeonItemEntry *item, u8 *text) {
         post_type = item->kind;
         post_adjustment = item_type_text_suffixes[post_type];
         if (post_adjustment) {
-            if (post_type == 15 && item->subtype >= 14) {
+            if (post_type == ITEM_KIND_SWORD && item->subtype >= 14) {
                 return result;
             }
             result = expand_text_control_codes(post_adjustment, result);

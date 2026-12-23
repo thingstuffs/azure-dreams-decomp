@@ -10,11 +10,12 @@ struct ObjectPosition;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 
@@ -30,9 +31,9 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         spawn_manoeva_particle_burst(motion, sprite);
         apply_clamped_actor_value_delta(actor);
         motion->velocity_x.v =
-            -dir_step_x[(actor->movement_facing >> 9) & 7] << 15;
+            -dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[(actor->movement_facing >> 9) & 7] << 15;
+            -dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 15;
         body->action_phase++;
 
         if (actor->hp == 0) {
@@ -66,7 +67,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
         body->tail.scratch.manoeva.timer--;
-        if ((s16)body->tail.scratch.manoeva.timer == 0) {
+        if (body->tail.scratch.manoeva.timer == 0) {
             create_knockback_travel_object(body, motion, sprite, actor);
         }
 
@@ -93,21 +94,21 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             s32 sub, m;
             m = sprite->tile_x;
             m <<= 6;
-            sub = motion->x.w.i - 0x20;
+            sub = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((m - sub) << 15) / timer;
-            sub = motion->y.w.i - 0x20;
+            sub = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - sub) << 15) /
                 body->action_timer;
         }
 
         body->tail.scratch.manoeva.timer--;
-        if ((s16)body->tail.scratch.manoeva.timer == 0) {
+        if (body->tail.scratch.manoeva.timer == 0) {
             create_knockback_travel_object(body, motion, sprite, actor);
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -115,9 +116,9 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
 
-        value = ((s32)g_dungeon_status.pending_display_owner);
+        value = (s32)g_dungeon_status.pending_display_owner;
         if (value == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = value & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = value & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = manoeva_action_resume_address;
     }

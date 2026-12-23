@@ -20,7 +20,7 @@ void init_menu_panel(AnimatedMenuPanelBody *panel, s32 config_id, s32 resource_i
     if (requested_size == -1) {
         resolved_size = read_terminal_tagged_entry_value(label) + 0x20;
     }
-    init_menu_record_from_template(panel, panel->template_buffer, resolved_size & 0xFFFF, panel->flags & 1);
+    init_menu_record_from_template(panel, panel->template_buffer, resolved_size, panel->flags & 1);
     panel->background = panel->template_buffer;
-    init_menu_panel_blocks(panel, x, y, (s16) resolved_size);
+    init_menu_panel_blocks(panel, x, y, resolved_size);
 }

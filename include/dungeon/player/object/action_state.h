@@ -8,7 +8,7 @@
 struct EntityRec;
 
 /* Dungeon action blocking predicate. */
-s32 is_dungeon_action_blocked(void);
+s16 is_dungeon_action_blocked(void);
 s16 has_active_actor_or_pending_action(ActorRecord *body);
 
 s16 try_claim_dungeon_action_slot(ActorRecord *actor);

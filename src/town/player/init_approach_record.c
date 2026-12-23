@@ -11,7 +11,7 @@
 /* Initialize the record and set its handler and initial value. */
 void init_approach_record(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity((position));
-    dispatch_selected_entry_if_nonzero(approach_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(walk_direction_frames, player, sprite);
     /* step_y_toward_fixed_target returns a value, which the action slot ignores */
     player->sub_callback = (void (*)())step_y_toward_fixed_target;
     player->facing = 0x800;

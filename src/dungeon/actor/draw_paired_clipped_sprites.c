@@ -31,7 +31,7 @@ void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_act
         }
         sprite = *node_slot;
         saved_value = sprite->color.word;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         object = right_actor;
         if (x_offset == 0) {
             object = left_actor;

@@ -8,7 +8,6 @@ extern u8 town_map_countdown_ticks[];
 extern u8 town_map_status;
 extern u8 town_resource_command[12];
 
-extern u8 D_80037714;
 #include "town/map/body.h"
 extern const WindowParameters *town_map_window_parameters[];
 extern TownMapUpdate town_map_next_updates[];

@@ -15,7 +15,6 @@ struct SpriteFrameState;
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dir_step.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
@@ -29,7 +28,6 @@ extern s16 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord
 extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "engine/graphics/sprite_animation.h"
-extern s16 get_surface_height_at_record(void *);
 #include "dungeon/effect/fading_motion_helpers.h"
 void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *origin);

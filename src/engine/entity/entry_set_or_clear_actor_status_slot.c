@@ -8,6 +8,7 @@
 #include "shared/sys_flags.h"
 #include "engine/entity.h"
 #include "engine/util.h"
+#include "shared/action_log_codes.h"
 
 
 /* Remove type 0x1B and replay the remaining slots with global flag bit 1 set. */
@@ -19,7 +20,7 @@ void replay_actor_status_slots(ActorRecord *actor)
     u16 saved_flags;
 
     saved_flags = GAME_STATE->log.head.flags;
-    GAME_STATE->log.head.flags = saved_flags | 2;
+    GAME_STATE->log.head.flags = saved_flags | LOG_RESTORE;
     take_status_slot_value(actor, initial_type);
     slot_index = 0;
 

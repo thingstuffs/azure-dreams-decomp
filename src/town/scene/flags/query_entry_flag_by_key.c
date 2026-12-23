@@ -11,7 +11,6 @@
 /* Look up an entry and query its associated flag. */
 void query_entry_flag_by_key(ScenePositionEntry *entries, TownObjectSet *set, s32 entry_key) {
     s16 selector = entries[find_entry_index_or_assert(entries, entry_key)].selector;
-    FlagTestTargetPair16 *pairs = (FlagTestTargetPair16 *)set->flag_dependencies;
 
-    test_object_bitmap_bit(pairs[selector].target_flag);
+    test_object_bitmap_bit(((FlagTestTargetPair16 *)set->flag_dependencies)[selector].target_flag);
 }

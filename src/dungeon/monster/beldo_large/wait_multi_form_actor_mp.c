@@ -67,7 +67,7 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_phase++;
             return;
         }
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (actor->hp_delta != 0) {

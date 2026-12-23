@@ -7,26 +7,14 @@
 void animate_selection_menu_entry_spacing(AnimatedSelectionMenuBody *obj)
 {
     s32 spacing = obj->spacing;
-    s32 value;
     s32 index;
-    AnimatedSelectionEntry **entry;
-    if (spacing >= 0x21) {
+
+    if (spacing > 0x20) {
         spacing = 0x20;
         obj->animate = noop_selection_menu_animation_idle;
-        index = 0;
-    } else {
-        index = 0;
     }
-    if (obj->count > 0) {
-        value = 0x18;
-        entry = (AnimatedSelectionEntry **)obj;
-        do {
-            entry[1]->display->block->fields.x = value;
-            entry++;
-            index++;
-            value += spacing;
-        }
-        while (index < obj->count);
+    for (index = 0; index < obj->count; index++) {
+        obj->entries[index]->display->block->fields.x = index * spacing + 0x18;
     }
     obj->spacing = spacing + ((0x28 - spacing) >> 3);
 }

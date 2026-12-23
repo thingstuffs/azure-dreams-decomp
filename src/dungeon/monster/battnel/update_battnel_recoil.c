@@ -5,7 +5,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 
@@ -14,6 +13,7 @@
 #include "dungeon/monster/battnel.h"
 #include "engine/graphics.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Apply directional movement, slow it down, and return the actor to its tile center. */
 void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -29,7 +29,7 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     s32 offset_y;
     s32 actor_ref;
 
-    direction = (actor->movement_facing >> 9) & 7;
+    direction = FACING_DIRECTION(actor->movement_facing);
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
@@ -89,15 +89,15 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
             target_x = sprite->tile_x << 6;
-            offset_x = motion->x.w.i - 0x20;
+            offset_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = (target_x - offset_x) << 0x10 >> 1;
             target_y = sprite->tile_y << 6;
-            offset_y = motion->y.w.i - 0x20;
+            offset_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (target_y - offset_y) << 0x10 >> 1;
         }
 
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
 
@@ -109,9 +109,9 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             battnel_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
-        actor_ref = ((s32)g_dungeon_status.pending_display_owner);
+        actor_ref = (s32)g_dungeon_status.pending_display_owner;
         if (actor_ref == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = actor_ref & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = actor_ref & ~DISPLAY_OWNER_BUSY;
         }
         body->action_callback.handler = battnel_action_resume_address;
         return;

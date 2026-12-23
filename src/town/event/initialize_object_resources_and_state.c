@@ -13,7 +13,7 @@
  */
 void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     sprite->source = town_resource_sprite_source;
-    object->animation_tables.as_pv = town_resource_animation_tables;
+    object->animation_tables.bands = &town_resource_animation_tables;
     init_scene_list_node(&object->collider.head, position, &town_object_resource_table);
     initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
 }

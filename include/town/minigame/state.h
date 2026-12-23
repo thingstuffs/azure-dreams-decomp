@@ -12,15 +12,15 @@ struct ObjectPosition;
 struct LitMeshSprite;
 struct SlotMachineBody;
 
-/* The fixed effect creator writes setup_value and installs the interaction callback. */
+/* The fixed effect creator sets the interaction script and installs the interaction callback. */
 typedef struct FixedInteractionEffectBody {
     /* 0x00 */ SceneCollider scene;
     /* 0x18 */ u8 pad_18[0x30];
-    /* 0x48 */ s32 setup_value;
+    /* 0x48 */ const u8 *interaction_script;
     /* 0x4C */ u8 pad_4C[0x1C];
     /* 0x68 */ s16 state;
     /* 0x6A */ u8 pad_6A[2];
-    /* 0x6C */ u16 counter;
+    /* 0x6C */ s16 counter;
 } FixedInteractionEffectBody;
 
 /* Body shared by the zero-state text callback and its creator. */
@@ -37,7 +37,7 @@ typedef struct TextEntryObject {
     /* 0x1A */ s16 clut;
 } TextEntryObject;
 
-/* Left Tako label created with D_80026B78 as its update callback. */
+/* Left Tako label created with retire_scene_label_after_exit_flag as its update callback. */
 typedef struct TakoLabelBody {
     /* 0x00 */ s16 state;
     /* 0x02 */ u8 pad_02[2];
@@ -53,7 +53,7 @@ typedef struct TakoLabelBody {
 
 /* advance_actor_state_nearby_activation.c */
 struct TownObjectRecord;
-void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, s32 *position, s32 check_param, s32 check_mode);
+void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, s32 check_param, s32 check_mode);
 
 /* advance_interaction_state_animating_cursor.c */
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);

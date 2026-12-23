@@ -3,7 +3,7 @@
 #include "engine/audio.h"
 #include "slus.h"
 /* Combines the active audio voice masks and passes them to SpuSetKey with selector 0. */
-void key_off_active_voices(s32 unused) {
+void key_off_active_voices(s16 unused) {
     s32 flags;
     s32 flag_index;
 

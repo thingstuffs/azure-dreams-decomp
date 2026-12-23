@@ -12,7 +12,6 @@ struct ObjectPosition;
 
 
 struct TownRectangle;
-struct S_800935BC_0;
 struct TownObjectRecord;
 
 /* Script command for the player sound effect. */
@@ -21,7 +20,6 @@ void invoke_callback_280_c_1(s32 unused_0, s32 unused_1, s32 unused_2, s32 unuse
 /* get_linked_record_field.c */
 s32 get_town_state_count(void);
 
-struct S_8009A18C_1;
 
 void tick_player_countdown(struct TownPlayerRecord *player, struct ObjectPosition *position);
 void initialize_player_data_reference(struct TownPlayerRecord *player, struct ObjectPosition *position);
@@ -129,7 +127,6 @@ void tick_countdown_and_reset_value(TownPlayerRecord *player, ObjectPosition *va
 
 void update_falling_actor_and_handle_ground(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 /* A placed copy of update_falling_actor_and_handle_ground, installed by address. */
-void D_8009AB74(TownPlayerRecord *context, ObjectPosition *actor, struct SpriteFrameState *sprite);
 
 void initialize_record_with_update_parameters(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -151,7 +148,9 @@ void initialize_shared_scene_data(struct TownPlayerRecord *out_ptr, ObjectPositi
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector);
 void update_ground_countdown_unless_busy(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-extern u8 D_800D04D8[];
+extern struct RECT player_overlay_draw_rect;
+/* The collider face tested for each eighth of the facing angle; the diagonals hold -1. */
+extern s32 D_800D0484[8];
 extern s32 D_80110EC0;
 
 extern u8 player_block_value_script[];
@@ -169,4 +168,6 @@ s16 call_callee_8008_c_610_global_800_d_0418_parameter(struct IntVector3 *, s32)
 s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(struct IntVector3 *, s32);
 
 void update_actor_movement_actions(struct TownPlayerRecord *action, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback);
+
 #endif

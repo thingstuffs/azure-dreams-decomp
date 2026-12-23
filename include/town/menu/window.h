@@ -11,7 +11,6 @@
 struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/town_object.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -25,6 +24,7 @@ struct SpriteFrameState;
 #include "town/scene/resource.h"
 #include "shared/town_pointees.h"
 #include "shared/town_services.h"
+#include "shared/town_scene_image.h"
 
 typedef struct TownScriptBuffer {
     TownResourceContext *state;
@@ -42,9 +42,8 @@ typedef struct TownWindowRectangle {
     u16 height;
 } TownWindowRectangle;
 
-typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
-
-#define TOWN_SYSTEM_SCRATCH ((TownScriptBuffer *)0x80016000U)
+/* The loaded town scene image: its first word receives the root pointer, its script text follows. */
+#define LOADED_SCENE_IMAGE ((TownScriptBuffer *)LOADED_IMAGE_BASE)
 
 void update_entry_builder(void);
 void update_script_entry_lists(void);
@@ -107,8 +106,8 @@ extern struct CollisionBounds item_object_bounds;
 extern struct CollisionBounds tall_item_object_bounds;
 extern TownStateHandler item_object_state_handlers[];
 extern TownStateHandler alternate_item_object_state_handlers[];
-extern TownWindowItemRecord *town_target_record;
-extern s32 item_kind_script_words[];
+extern TownObjectRecord *town_target_record;
+extern s32 item_subtype_script_words[];
 #include "town/data.h"
 extern void *monster_status_window;
 /* Each window opener returns the allocated node. Closing sets its removal flag. */

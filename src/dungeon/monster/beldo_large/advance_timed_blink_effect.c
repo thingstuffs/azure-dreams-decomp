@@ -13,7 +13,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
     u16 dim_shade;
     u16 frame;
 
-    switch ((u32) state_data->phase) {
+    switch (state_data->phase) {
     case 1:
         frame = ++state_data->frame;
         if (!(frame & 3)) {
@@ -30,17 +30,17 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
-        if ((s16) state_data->frame == 0x28) {
+        if (state_data->frame == 0x28) {
             encounter_blink_update_flag = 1;
         }
-        if ((s16) state_data->frame >= 0x28) {
+        if (state_data->frame >= 0x28) {
             state_data->phase++;
             return;
         }
         break;
     case 2:
         state_data->frame++;
-        if (!((s16)state_data->frame & 3)) {
+        if (!(state_data->frame & 3)) {
             play_sound_if_enabled(0x818);
         }
         if (!(state_data->frame & 7)) {
@@ -53,10 +53,10 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
-        if ((s16) state_data->frame >= 0x3C) {
+        if (state_data->frame >= 0x3C) {
             state_data->frame = 0;
             state_data->phase++;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             return;
         }
         break;

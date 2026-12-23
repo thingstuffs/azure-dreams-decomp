@@ -31,47 +31,47 @@ void animate_image_strips_signal_completion(MinigameImageAnimationObject *callba
     if ((callback->timer >> 1) & 1) {
         image = town_hud_two_phase_strip_backup_second_half_alias;
         rect.x = 0x40;
-        func_8006E854(&rect, image);
+        LoadImage_8006E854(&rect, image);
         rect.x = 0x50;
-        func_8006E854(&rect, image - 0x20);
+        LoadImage_8006E854(&rect, image - 0x20);
     } else {
         image = town_hud_two_phase_strip_backup;
         rect.x = 0x40;
-        func_8006E854(&rect, image);
+        LoadImage_8006E854(&rect, image);
         rect.x = 0x50;
-        func_8006E854(&rect, image + 0x20);
+        LoadImage_8006E854(&rect, image + 0x20);
     }
 
     rect.y = 0x1F8;
-    phase = (s16)callback->timer % 3;
+    phase = callback->timer % 3;
     switch (phase) {
     case 0:
         image = town_hud_image_data_third_segment_alias;
         rect.x = 0xC0;
-        func_8006E854(&rect, image);
+        LoadImage_8006E854(&rect, image);
         rect.x = 0xD0;
         rect.w = 0x20;
-        func_8006E854(&rect, image - 0x40);
+        LoadImage_8006E854(&rect, image - 0x40);
         break;
     case 1:
         rect.x = 0xE0;
-        func_8006E854(&rect, town_hud_image_data);
+        LoadImage_8006E854(&rect, town_hud_image_data);
         image = town_hud_image_data;
         rect.x = 0xC0;
         rect.w = 0x20;
-        func_8006E854(&rect, image + 0x20);
+        LoadImage_8006E854(&rect, image + 0x20);
         break;
     case 2:
         rect.x = 0xC0;
         rect.w = 0x30;
-        func_8006E854(&rect, town_hud_image_data);
+        LoadImage_8006E854(&rect, town_hud_image_data);
         break;
     default:
         break;
     }
 
     timer = --callback->timer;
-    if ((s16)timer <= 0) {
+    if (timer <= 0) {
         u16 *flags = &NODE_HEADER(callback)->flags;
 
         *flags |= 0x8000;

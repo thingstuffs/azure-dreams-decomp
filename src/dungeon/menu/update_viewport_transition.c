@@ -68,10 +68,10 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
     case VIEWPORT_RESET:
         if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_HOLD)) {
             transition->idle_frames++;
-            if ((s16)transition->idle_frames == 0x1F) {
+            if (transition->idle_frames == 0x1F) {
                 dungeon_floor_flags |= 0x01000000;
                 create_fullscreen_grayscale_ramp(0);
-            } else if ((s16)transition->idle_frames >= 0x20) {
+            } else if (transition->idle_frames >= 0x20) {
                 transition->idle_frames = 0x20;
             }
         }
@@ -96,7 +96,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             center->y.w.i = 0x78;
             sprite->scale_x = sprite->scale_y = 0x3000;
             sprite->offset_y = sprite->offset_x = 0x20;
-            sprite->color.word = 0x808080;
+            sprite->color.word = COLOR_NEUTRAL;
             transition->view_width = 0x140;
             transition->view_height = 0xE0;
             transition->view_x = 0;
@@ -116,7 +116,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         if (transition->frames_left > 0) {
             break;
         }
-        flags_mask = FLOOR_MAP_VIEW_HOLD_CLEAR_MASK;
+        flags_mask = ~FLOOR_MAP_VIEW_HOLD;
         shared_flags = 8;
         flags_page = (DungeonActorPage *)0x800E0000;
         transition->frames_left = shared_flags;
@@ -170,7 +170,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         if (!(input->buttons & PAD_SELECT)) {
             break;
         }
-        if ((s16)has_pending_actor_or_turn_action(0) != 0) {
+        if (has_pending_actor_or_turn_action(0) != 0) {
             break;
         }
         clear_pending_action_event();

@@ -26,7 +26,7 @@ typedef struct GymPhaseSpriteBody {
     GymState *controller;
     SceneCollider scene_node;
     u8 pad_1C[0x30];
-    s32 *shared_data;
+    const u8 *interaction_script;
 } GymPhaseSpriteBody;
 
 typedef struct GymScoreObject {
@@ -39,7 +39,7 @@ typedef struct GymScoreObject {
 
 void update_gym_minigame(GymState *state_obj);
 
-extern s32 gym_phase_sprite_shared_data;
+extern const u8 gym_empty_interaction_script[];
 extern CollisionBounds gym_phase_sprite_collision_bounds;
 extern s16 gym_view_reference_x;
 extern char *gym_score_text_buffer_pointers[2];

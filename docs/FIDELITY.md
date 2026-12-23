@@ -1,8 +1,8 @@
 # Fidelity limitations
 
 Matching bytes and recovering natural source are separate goals. A function
-can match while relying on register pins, pseudo-calls, assembler rewrites or
-a model of an unavailable compiler. The [quality levels](PLAN.md) and
+can match while relying on register pins, pseudo-calls or assembler rewrites.
+The [quality levels](PLAN.md) and
 [generated status](../STATUS.md) keep these dependencies visible.
 
 ## What to examine
@@ -25,12 +25,22 @@ passes the relevant retail gate.
 
 `ledger/split_fingerprint_rows.jsonl` records compiler address-formation evidence;
 `ledger/maspsx_dependence.jsonl` records compatibility dependencies. The evaluator
-distinguishes source-driven imitation (an L4 blocker) from an accepted model of
-an unavailable historical compiler (an L5 blocker). These are not permissions
-to call all exact rows fully reconstructed.
+distinguishes source-driven imitation (an L4 blocker) from dependence on a model
+of the toolchain (an L5 blocker). The dependence record has no open row now.
+These are not permissions to call all exact rows fully reconstructed.
 
-The [compiler investigation](evidence/fidelity_lost_compiler_case.md) explains
-the accepted model and the evidence limits. The
+Three compilers build the registered rows:
+
+| Recipe | What it is | Evidence |
+|---|---|---|
+| `2.7.2-cdk` (nearly all game code) | The compiler of the PlayStation SDK 4.1, `cygnus-2.7.2-970404` | On 96 of 96 sampled units the free build writes the same text as Sony's own binary, at `-O1`, `-G0` and `-G8` |
+| `2.7.2` (parts of the executable and some tools) | The compiler of the SDK 4.0 | Same text as Sony's own binary on 57 of 57 sampled units |
+| `2.6.3` (mostly the memory card tool, development tools and minigames) | Best candidate, not verified | We hold no original binary of this version. The nearest one we hold, 2.6.0, fits 46 of the 48 functions that need 2.6.3 |
+
+The samples tell the two verified compilers apart: exchanging them gives the
+same text on only 8 of 96 and 6 of 57 units. An
+[earlier case](evidence/fidelity_lost_compiler_case.md) for a later compiler
+that nobody holds is closed: no registered row needs one. The
 [small-data production transition](evidence/gp_partition_only/production_transition/README.md)
 records the completed correction that superseded earlier pending plans.
 Neither result proves that every remaining compatibility pass can be removed.

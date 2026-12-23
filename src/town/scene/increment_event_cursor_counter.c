@@ -13,5 +13,5 @@ void increment_event_cursor_counter(void) {
     TownProgressEntry *counter_record;
 
     counter_record = &town_scene_root->event_data[TOWN_EVENT_CURSOR_ENTRY];
-    counter_record->event_countdown++;
+    counter_record->progress.event_countdown++;
 }

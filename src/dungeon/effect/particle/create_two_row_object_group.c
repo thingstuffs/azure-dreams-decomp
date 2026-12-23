@@ -12,13 +12,13 @@
 #include "slus.h"
 #include "dungeon/level.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "engine/graphics.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte_matrix.h"
 
 
@@ -82,7 +82,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
         depth = (depth >> 2) - 8;
 
         if ((u32)depth < 0x1E0U) {
-            scratch = 0xFF - ((s16)quad_data->unk_02);
+            scratch = 0xFF - (s16)quad_data->unk_02;
             packet->colorCode = *(s32 *)&quad_data->color;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
@@ -90,7 +90,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
             packet->tpage = quad_data->unk_04;
             packet->clut = quad_data->unk_06;
 
-            tile_index = (s16)(((s16)quad_data->unk_02) % 8);
+            tile_index = (s16)quad_data->unk_02 % 8;
             scratch = tile_index;
 
             u_offset = (tile_index % 4) << 5;
@@ -159,7 +159,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     work.source_vertices = work.vertices;
     work.vertices[1].vz = 0;
     work.vertex_count = 2;
-    phase_value = ((u16)effect_data->angle);
+    phase_value = (u16)effect_data->angle;
     work.rot_xy = 0;
     work.trans_z_word = 0;
     work.trans_xy = 0;
@@ -324,12 +324,12 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             object->position->velocity_z.v = height_delta / divisor;
 
             node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            node->scale_x = 0x1000;
+            node->scale_x = ONE;
             node->scale_y = 0x200;
             if (rand() & 1) {
                 node->flags |= SPRITE_FLIP_X;
             }
-            node->tpage_abr = 0x60;
+            node->tpage_abr = BLEND_ADD_QUARTER;
             node->color.word = 0xC06060;
             node->frame_entry = link;
             link_value = link->source;
@@ -344,7 +344,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     }
 
     owner->ticks_left--;
-    if ((s16)owner->ticks_left <= 0) {
+    if (owner->ticks_left <= 0) {
         NODE_MARK_REMOVE(owner);
     }
 
@@ -358,7 +358,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
 /* Updates a timed effect's animation and motion, marking it for removal when finished. */
 void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 phase;
-    s32 ticks_left;
+    s16 ticks_left;
 
     phase = effect->phase;
     ticks_left = effect->ticks_left - 1;
@@ -387,7 +387,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
         break;
 
     case 2:
-        if ((s16)ticks_left <= 0) {
+        if (ticks_left <= 0) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -395,8 +395,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
     }
 
     if (effect->phase != 0) {
-        motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z.v);
+        motion->z.v += motion->velocity_z.v;
         advance_sprite_animation_and_textures(visual);
     }
 }
@@ -416,7 +415,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
 
     group_step = 3;
     callback = advance_jittered_effect_modes;
-    scale = 0x1000;
+    scale = ONE;
     do {
         effects_left = 3;
         do {
@@ -433,7 +432,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 visual_flags = source_visual->flags;
                 visual->flags = visual_flags;
                 source_offset = source_visual->clut;
-                visual->color.word = 0x808080;
+                visual->color.word = COLOR_NEUTRAL;
                 visual->flags = visual_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 visual->clut =
                     (source_offset - 0x80);
@@ -464,7 +463,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition
 
     switch (body->mode) {
     case 0:
-        sprite->tpage_abr = 0x60;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->color.word = 0x00303030;
         body->mode += 1;
         return;
@@ -477,7 +476,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition
     case 2:
         advance_sprite_animation_and_textures(sprite);
         body->ticks_left--;
-        if ((s16)body->ticks_left <= 0) {
+        if (body->ticks_left <= 0) {
             NODE_HEADER(body)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -522,25 +521,21 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
     s32 delta_y;
     s32 delta_z;
     s32 z_phase;
-    s32 address_mask;
-    GpuContext **context_slot;
-    context_slot = &g_game_work.draw_buffer;
-    address_mask = 0x00FFFFFF;
+    GameWork *work = &g_game_work;
     for (;;) {
-        s32 left_x = (-body->width) >> 1;
+        s32 left_x = -body->width >> 1;
         s32 near_z;
         s32 right_x;
         s32 far_z;
         s32 color;
         s32 offset_phase;
         ViperTrailBody *current_item;
-        ObjectNodeHeader *next_node;
         local_vertices[0].vx = local_vertices[1].vx = left_x;
-        near_z = (-body->height) >> 1;
+        near_z = -body->height >> 1;
         local_vertices[0].vz = local_vertices[2].vz = near_z;
-        right_x = left_x + ((u16) body->width);
+        right_x = left_x + (u16) body->width;
         local_vertices[2].vx = local_vertices[3].vx = right_x;
-        far_z = near_z + ((u16) body->height);
+        far_z = near_z + (u16) body->height;
         local_vertices[1].vz = local_vertices[3].vz = far_z;
         local_vertices[0].vy = local_vertices[1].vy = local_vertices[2].vy = local_vertices[3].vy =
             0;
@@ -553,82 +548,48 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
         delta_y = body->y1 - body->y0;
         delta_z = body->z1 - body->z0;
         if (body->count >= 0) {
-            accum_z = 0;
-            accum_y = accum_z;
-            accum_x = accum_y;
+            accum_x = accum_y = accum_z = 0;
             do {
-                GpuContext *context_2;
                 PolyFT4 *primitive;
                 s32 ordering_index;
-                s32 wave_value;
-                u8 u_start;
-                u8 u_end;
-                u8 v_start;
-                u8 v_end;
-                wave_value = rsin(offset_phase);
-                transform.point.vx = (wave_value * current_item->horizontal.amplitude) >> 12;
+                transform.point.vx = (rsin(offset_phase) * current_item->horizontal.amplitude) >> 12;
                 transform.point.vy = transform.point.vz = 0;
                 transform.request.source = &transform.point;
                 transform.request.destination = &transform.point;
                 transform.request.rotation.vz = current_item->facing;
                 transform.request.translation.vx = current_item->x0 + (accum_x / current_item->count);
                 transform.request.translation.vy = current_item->y0 + (accum_y / current_item->count);
-                wave_value = rsin(z_phase);
                 transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->count))
-                    + ((wave_value * current_item->vertical.amplitude) >> 12);
+                    + ((rsin(z_phase) * current_item->vertical.amplitude) >> 12);
                 transform.request.count = 1;
                 transform.request.rotation_mode = 0;
                 transform_rotated_vertices(&transform.request);
-                quad_vertices[1].vx = transform.point.vx - (((s16) current_item->width) >> 1);
-                quad_vertices[0].vx = quad_vertices[1].vx;
-                quad_vertices[3].vx = quad_vertices[0].vx + current_item->width;
-                quad_vertices[2].vx = quad_vertices[3].vx;
-                quad_vertices[2].vz = transform.point.vz - (((s16) current_item->height) >> 1);
-                quad_vertices[0].vz = quad_vertices[2].vz;
-                quad_vertices[3].vz = quad_vertices[2].vz + current_item->height;
-                quad_vertices[1].vz = quad_vertices[3].vz;
-                quad_vertices[3].vy = transform.point.vy;
-                quad_vertices[2].vy = quad_vertices[3].vy;
-                quad_vertices[1].vy = quad_vertices[2].vy;
-                quad_vertices[0].vy = quad_vertices[1].vy;
+                quad_vertices[0].vx = quad_vertices[1].vx = transform.point.vx - (current_item->width >> 1);
+                quad_vertices[2].vx = quad_vertices[3].vx = quad_vertices[0].vx + current_item->width;
+                quad_vertices[0].vz = quad_vertices[2].vz = transform.point.vz - (current_item->height >> 1);
+                quad_vertices[1].vz = quad_vertices[3].vz = quad_vertices[2].vz + current_item->height;
+                quad_vertices[0].vy = quad_vertices[1].vy = quad_vertices[2].vy = quad_vertices[3].vy = transform.point.vy;
                 z_phase += current_item->vertical.phase_step;
-                context_2 = *context_slot;
-                primitive = context_2->packetCursor;
+                primitive = work->draw_buffer->packetCursor;
                 offset_phase += current_item->horizontal.phase_step;
-                /* The renderer reserves 0x34 bytes for each 0x28-byte quad. */
-                context_2->packetCursor = (u8 *)primitive + 0x34;
+                /* The renderer reserves room for a POLY_GT4 per quad. */
+                work->draw_buffer->packetCursor = (POLY_GT4 *)primitive + 1;
                 ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1],
                     &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
                     &projection_scratch, &projection_scratch) - 8;
-                if (((u32) ordering_index) < 0x1E0) {
-                    GpuContext *context;
-                    GpuContext *ordering_context;
-                    u32 chain_tag;
-
+                if ((u32)ordering_index < 0x1E0) {
                     primitive->colorCode = color;
                     SetPolyFT4((struct POLY_FT4 *)primitive);
                     SetSemiTrans(primitive, 1);
                     primitive->tpage = current_item->tpage;
                     primitive->clut = current_item->clut;
-                    u_start = current_item->u0;
-                    primitive->u0 = primitive->u1 = u_start;
-                    u_end = current_item->u0 + current_item->du;
-                    primitive->u2 = primitive->u3 = u_end;
-                    v_start = current_item->v0;
-                    primitive->v0 = primitive->v2 = v_start;
-                    v_end = current_item->v0 + current_item->dv;
-                    primitive->v1 = primitive->v3 = v_end;
-                    context = *context_slot;
-                    chain_tag = (primitive->tag & 0xFF000000) |
-                        ((&context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & address_mask);
-                    *(u32 *)&primitive->tag = chain_tag; /* BYTES: Writing the tag directly changes the link update. */
-                    draw_context = *context_slot;
-                    ordering_context = draw_context;
-                    (&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] =
-                        ((&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & 0xFF000000)
-                        | (((u32) primitive) & address_mask);
+                    primitive->u0 = primitive->u1 = current_item->u0;
+                    primitive->u2 = primitive->u3 = current_item->u0 + current_item->du;
+                    primitive->v0 = primitive->v2 = current_item->v0;
+                    primitive->v1 = primitive->v3 = current_item->v0 + current_item->dv;
+                    addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ordering_index], primitive);
                 }
-                if (color > 0x80807) {
+                if (color >= 0x80808) {
                     color -= 0x80808;
                 }
                 accum_z += delta_z;
@@ -638,11 +599,10 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
             }
             while (quad_index <= current_item->count);
         }
-        next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (NODE_HEADER(body)->chain_next == NULL) {
             break;
         }
-        body = NODE_BODY(next_node);
+        body = NODE_BODY(NODE_HEADER(body)->chain_next);
     }
 
     return 0;

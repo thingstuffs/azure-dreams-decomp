@@ -44,13 +44,13 @@ typedef struct Menu {
     /* 0x0A */ s16 timer;
     /* 0x0C */ s16 row;
     /* 0x0E */ s16 color_channels[3];
-    /* 0x14 */ u16 shade;
+    /* 0x14 */ s16 shade;
     /* 0x16 */ u16 flags;
 } SettingsScreenBody;
 
 /* The settings screen copies each 0x30-byte label into its callback node. */
 typedef struct ColorEffect {
-    s16 state;
+    u16 state;
     u16 timer;
     s32 text;
     u8 pad_08[4];

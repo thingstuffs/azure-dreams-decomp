@@ -25,7 +25,7 @@ void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *mot
         add_vertical_gravity(motion);
     }
 
-    if (((u32)input->pressed_buttons) & PAD_CROSS) {
+    if (input->pressed_buttons & PAD_CROSS) {
         init_sound_threshold_action(player, motion, sprite);
         return;
     }

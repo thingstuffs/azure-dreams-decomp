@@ -15,7 +15,7 @@ void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_positi
     body->action_id = PLAYER_STATE_WAKE_MONSTERS;
     body->action_phase = 0;
     body->action_callback.handler = NULL;
-    body->action_work.player.input_flags = flags & 0xFEFF;
+    body->action_work.player.input_flags = flags & ~PLAYER_WAKE_DUE;
     clear_player_linked_action_flags();
 
     g_dungeon_status.movement_frames_left = g_dungeon_status.movement_frames_left * 2;

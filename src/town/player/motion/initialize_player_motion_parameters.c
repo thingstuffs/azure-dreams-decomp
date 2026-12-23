@@ -13,6 +13,6 @@
 
 /* Initialize the record from linked data and apply its update parameters. */
 void initialize_player_motion_parameters(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player->handler_entries[9], player, sprite);
+    dispatch_selected_entry_if_nonzero(player->direction_frame_sets[9], player, sprite);
     set_player_travel_timing(player, position, sprite);
 }

@@ -11,8 +11,6 @@
 
 
 
-extern void func_80025B5C();
-
 extern int D_800814A0;
 
 /* Create 18 linked objects at the given position and angle, marking them for cleanup on failure. */
@@ -40,10 +38,10 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             node->angle_x = 0x400;
             node->angle_z = angle + 0x400;
             node->offset_x = 0x1000;
-            node->scale_y = 0x1000;
-            node->scale_x = 0x1000;
+            node->scale_y = ONE;
+            node->scale_x = ONE;
             node->source = &linked_object_chain_sprite_sources[i];
-            node->tpage_abr = 0x20;
+            node->tpage_abr = BLEND_ADD;
             node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             object_state = NODE_BODY(objects[i]);
             if (i != 0) {
@@ -61,6 +59,6 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             return NULL;
         }
     }
-    func_80025B5C(objects[0], angle);
+    create_owner_positioned_sprite(objects[0], angle);
     return objects[0];
 }

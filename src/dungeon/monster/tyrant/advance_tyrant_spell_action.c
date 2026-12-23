@@ -84,7 +84,7 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, Spri
         }
 
         if (*animation != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             reuse_test = reuse_target;
             if (reuse_test != 0) {
                 target_root = primary_actor_record;
@@ -102,13 +102,13 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, Spri
                 actor->target_tile_x = abs_x;
                 actor->target_tile_y = abs_y;
             }
-            position[0] = ((u16)motion->x.w.i);
-            position[1] = ((u16)motion->y.w.i);
-            position[2] = ((u16)motion->z.w.i);
+            position[0] = motion->x.w.i;
+            position[1] = motion->y.w.i;
+            position[2] = motion->z.w.i;
             if (create_actor_spell_effect(actor, animation, reuse_target, &body->action_state_flags) != 0) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
-                create_two_row_object_group(position, (s16)((*animation - 1) % 3));
+                create_two_row_object_group(position, (*animation - 1) % 3);
                 body->action_phase++;
                 return;
             }
@@ -140,7 +140,7 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, Spri
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 3;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
         if (body->action_timer <= 0) {

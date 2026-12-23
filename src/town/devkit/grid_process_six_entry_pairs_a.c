@@ -5,12 +5,10 @@
 
 /* Process six pairs of 16-bit table entries starting at byte offset four. */
 void grid_process_six_entry_pairs_a(void) {
-    s32 byte_offset;
-    u16 second_entry;
+    s32 pair;
 
-    for (byte_offset = 4; byte_offset < 0x1C; byte_offset += 4) {
-        clear_indexed_flag_bit_unless(*(u16 *)(D_807009B8 + byte_offset));
-        second_entry = *(u16 *)(D_807009BA + byte_offset);
-        clear_indexed_flag_bit_unless(second_entry);
+    for (pair = 1; pair < 7; pair++) {
+        clear_indexed_flag_bit_unless(devkit_flag_id_pairs[pair][0]);
+        clear_indexed_flag_bit_unless(devkit_flag_id_pairs[pair][1]);
     }
 }

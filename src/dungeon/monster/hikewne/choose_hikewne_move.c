@@ -18,7 +18,6 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/room_flags.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/item.h"
 #include "dungeon/item/state.h"
@@ -29,6 +28,9 @@
 extern s16 check_directional_move_and_terrain(s16, void *, void *, s32);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/actor/awareness.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -46,9 +48,9 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 step_offset;
     ActorRecord *blocker;
 
-    if ((dungeon_flags & 0x4000) || (s8)actor_data->movement_queue_state >= 0) {
+    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
         if (actor_data->ai_mode >= 2 ||
-            (s16)try_hikewne_attack(body, position, sprite, actor_data) == 0) {
+            try_hikewne_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
         }
@@ -57,11 +59,11 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         return;
     }
-    if (!(dungeon_flags & 0x2000)) {
+    if (!(dungeon_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
-    update_actor_proximity_flag(sprite, actor_data, 3, 6, &body->route_room);
+    update_actor_proximity_flag(sprite, actor_data, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
     actor_flags = actor_data->flags1C;
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
@@ -73,7 +75,7 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     blocker_sprite->tile_x, blocker_sprite->tile_y,
                     &body->action_state_flags);
                 actor_data->facing = target_angle;
-                actor_data->movement_queue_state &= 0x7F;
+                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
             if (!(actor_data->flags14 & ACTOR_CONFUSION_ROLLED)) {
@@ -82,7 +84,7 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
         } else {
             if (probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y, actor_data->facing) != 0) {
-                actor_data->movement_queue_state &= 0x7F;
+                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
@@ -94,22 +96,22 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 s32 target_y;
                 u16 *turn_data;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_x[(((actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_y[(((actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
-                    actor_data->movement_queue_state &= 0x7F;
+                    actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
 
                 turn_data = &body->action_state_flags;
                 target_angle = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    (s16)target_x, (s16)target_y, turn_data);
+                    target_x, target_y, turn_data);
                 actor_data->facing = target_angle;
-                if (check_directional_move_and_terrain(target_angle, sprite, actor_data, 0x20) <= 0) {
+                if (check_directional_move_and_terrain(target_angle, sprite, actor_data, HEIGHT_STEP) <= MOVE_BLOCKED) {
                     actor_data->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, turn_data);
@@ -132,12 +134,12 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         blocker = probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y, actor_data->facing);
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
-            (s16)get_actor_height_difference(blocker, actor_data) < 0x81) {
+            get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,
                     sprite->tile_x, sprite->tile_y,
-                    (s16)(actor_data->ground_height - 0x20)) != 0) {
-                actor_data->movement_queue_state &= 0x7F;
+                    actor_data->ground_height - HEIGHT_STEP) != 0) {
+                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
@@ -155,8 +157,8 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                             (actor_data->facing >> 9) & 0xFFFF,
                             sprite->tile_x,
                                 sprite->tile_y,
-                            (s16)(actor_data->ground_height - 0x20)) != 0) {
-                        actor_data->movement_queue_state &= 0x7F;
+                            actor_data->ground_height - HEIGHT_STEP) != 0) {
+                        actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
                     }
                 }
@@ -173,44 +175,44 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     for (; turn_index < 8; turn_index++) {
         turn_flags = body->action_state_flags;
         facing_or_flags = actor_data->facing;
-        if (turn_flags & 2) {
+        if (turn_flags & ACTION_FACING_ROUNDED_UP) {
             trial_angle = facing_or_flags - turn_table[turn_index];
         } else {
             trial_angle = facing_or_flags + turn_table[turn_index];
         }
 
-        if (check_directional_move_and_terrain(trial_angle, sprite, actor_data, 0x20) > 0) {
+        if (check_directional_move_and_terrain(trial_angle, sprite, actor_data, HEIGHT_STEP) > MOVE_BLOCKED) {
             short *x_step;
 
             if (turn_index >= 3) {
                 detour_check = limit_detour;
                 if (detour_check != 0) {
-                    actor_data->movement_queue_state &= 0x7F;
+                    actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
             }
 
             actor_data->facing = trial_angle;
             /* remember the cell in the actor's trail of visited cells */
-            actor_data->path_x[actor_data->movement_queue_state & 0x7F] =
+            actor_data->path_x[actor_data->movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_x;
-            actor_data->path_y[actor_data->movement_queue_state & 0x7F] =
+            actor_data->path_y[actor_data->movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_y;
             actor_data->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
                 sprite->tile_x, sprite->tile_y,
-                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
             x_step = dir_step_x;
-            step_offset = (actor_data->facing >> 9) & 7;
+            step_offset = FACING_DIRECTION(actor_data->facing);
             x_step += step_offset;
             sprite->tile_x += *x_step;
             sprite->tile_y += dir_step_y[step_offset];
 
             cycle_map_cell_flags(
                 sprite->tile_x, sprite->tile_y,
-                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
 
@@ -225,7 +227,7 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 
     if (turn_index >= 8) {
         s32 progress = actor_data->movement_queue_state;
-        progress &= 0x7F;
+        progress &= PATH_LENGTH_MASK;
         actor_data->movement_queue_state = progress;
         facing_or_flags = actor_data->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
         actor_data->action_flags = facing_or_flags;
@@ -238,13 +240,13 @@ void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     actor_data->pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_data->pending_turn_updates == 0) {
-        actor_data->movement_queue_state &= 0x7F;
+        actor_data->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
     turn_index = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-        actor_data->ground_height - 0x20);
-    if (turn_index < 0x200) {
+        actor_data->ground_height - HEIGHT_STEP);
+    if (turn_index < TERRAIN_NO_FLOOR) {
         actor_data->ground_height = turn_index;
     }
 }

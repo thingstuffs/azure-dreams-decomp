@@ -7,7 +7,7 @@
 #include "town.h"
 
 /* Initialize the shared data, store the mode-2 callback result and return it to the calling script. */
-s32 register_shared_data(void) {
+struct ObjectNodeHeader *register_shared_data(void) {
 
     init_scene_entry_table_defaults(&weapon_shop_registered_scene_entries);
 

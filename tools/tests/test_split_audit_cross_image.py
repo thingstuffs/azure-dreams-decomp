@@ -40,8 +40,8 @@ all; the handful that do read baserom/slus_006.14 or config/slus_006.14.yaml ski
 import os, sys, unittest
 
 _TOOLS = os.path.join(os.path.dirname(__file__), "..")
-sys.path.insert(0, _TOOLS)
 sys.path.insert(0, os.path.join(_TOOLS, "gate"))
+sys.path.insert(0, _TOOLS)
 import split_audit as SA  # noqa: E402
 import levels as L  # noqa: E402
 

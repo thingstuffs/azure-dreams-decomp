@@ -5,7 +5,7 @@
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
 /* Probe for an eligible actor at the directional neighbor and current height. */
-void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction) {
+ActorRecord *probe_directional_neighbor(ActorRecord *entity, s32 x, s32 y, u32 direction) {
     ActorRecord *actor = entity;
     s32 direction_bits;
     s32 direction_offset;

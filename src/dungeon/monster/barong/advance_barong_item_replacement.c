@@ -132,7 +132,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = 0;
         body->action_phase++;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->frameTable = barong_item_replacement_restored_scale_frames;
         select_sprite_entry(sprite,
             barong_item_replacement_restored_scale_frames[VIEW_DIRECTION(actor->facing)],
@@ -163,7 +163,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         select_sprite_entry(sprite,
             barong_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
-        spend_actor_mp(actor, 0x1000);
+        spend_actor_mp(actor, MP_POINTS(16));
         body->action_callback.handler = barong_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

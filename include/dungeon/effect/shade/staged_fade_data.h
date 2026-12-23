@@ -11,8 +11,8 @@ extern s16 staged_fade_count;
 extern s16 path_effect_release_flag;
 
 #include "shared/sprite_part_command.h"
-extern SpritePartCommand D_80026490[];
-/* Ellipse drawn into the glow texture; its two colour bytes at +0x0C fade with the effect. */
-extern u8 D_80026478[];
+extern SpritePartCommand glow_texture_sprite_commands[];
+/* Ellipse drawn into the glow texture; its radii are the bytes at +8 and +9, the color of its center is at +0x0C. */
+extern u8 glow_texture_ellipse_parameters[];
 
 #endif

@@ -11,7 +11,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -28,6 +27,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 
 /* Updates a dungeon actor's state, animation, and facing direction. */
@@ -37,7 +37,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
     u16 action_state;
     u32 dungeon_flags = g_dungeon_status.flags;
 
-    if (dungeon_flags & 0x1000) {
+    if (dungeon_flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_stored_actor_path(actor, position, sprite, entity);
         return;
@@ -63,7 +63,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
             actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = ACTOR_REST_WAIT;
             actor->action_callback.handler = 0;
-            entity->flags1C &= ~0x40000;
+            entity->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(actor, position, sprite, kid_frame_set_3) != 0) {
@@ -71,7 +71,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
@@ -93,7 +93,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
         }
 
         entity->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= 0xFFF7;
+        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (entity->hp_delta != 0) {
             if (begin_ready_actor_directional_action(actor, position, sprite, kid_hurt_direction_frames) != 0) {
@@ -128,7 +128,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                 if (check_entity_relation(entity,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -202,7 +202,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
     if (!(entity->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
-        if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
+        if ((room_index < 0) || !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(

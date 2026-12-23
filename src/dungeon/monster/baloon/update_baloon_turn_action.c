@@ -26,6 +26,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Update actor movement, animation, and action handling for the dungeon turn. */
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -34,9 +35,9 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     u16 action_state;
     u32 initial_flags = g_dungeon_status.flags;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_baloon_along_path(body, (s32)position, sprite, actor);
+        advance_baloon_along_path(body, position, sprite, actor);
         return;
     }
 
@@ -68,7 +69,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         u8 current_state;
         u32 idle_state;
         void *current_anim;
@@ -98,7 +99,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         actor->flags1C |= ACTOR_HOVERING;
-        body->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, baloon_hurt_direction_frames) != 0) {
@@ -133,7 +134,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
         if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-                if (g_dungeon_status.flags & 0x2000) {
+                if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                     ObjectNodeHeader *previous_node;
                     ActorRecord *previous_actor;
 
@@ -158,7 +159,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_state) {
             case TURN_ACTION_ATTACK:
-                if ((s16)try_baloon_attack(body, position, sprite, actor) != 0) {
+                if (try_baloon_attack(body, position, sprite, actor) != 0) {
                     return;
                 }
                 begin_baloon_attack(body, position, sprite, actor);
@@ -222,7 +223,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
-        if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
+        if ((room_index < 0) || !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(

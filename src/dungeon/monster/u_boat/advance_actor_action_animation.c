@@ -41,7 +41,7 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         return;
 
     case ACTOR_REST_WAIT:
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (actor->hp_delta != 0) {

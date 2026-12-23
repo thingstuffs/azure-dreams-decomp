@@ -7,6 +7,7 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/travel.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/actor.h"
 
 void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = advance_target_travel_effect;
@@ -40,7 +41,7 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
     s32 rand_value;
     s32 rounded_random;
     s32 z_upper;
-    s32 scale;
+    u16 scale;
     s32 brightness;
     effect->owner->active_children++;
     effect->elapsed_ticks++;
@@ -81,7 +82,7 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
 
     case 2:
         rand_value = rand();
-        z_upper = ((u16)position->z.w.i) - 1;
+        z_upper = (u16)position->z.w.i - 1;
         rounded_random = rand_value;
         position->z.w.i = z_upper - (rand_value % 4);
 
@@ -89,13 +90,13 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
         scale = sprite->scale_y + 0x100;
         sprite->scale_x = sprite->scale_y = scale;
         sprite->color.c.r = sprite->color.c.g = brightness;
-        if (((u16) scale) < 0x1801U) {
+        if (scale < 0x1801) {
             break;
         }
         effect->phase++;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->tpage_abr |= 0x20;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->tpage_abr |= BLEND_ADD;
         select_record_entry_and_value(sprite, &fading_sprite_entries, 0);
         return;
 
@@ -186,7 +187,7 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
         sprite->clut = 0x7E06;
         sprite->source = randomized_target_effect_sprite_source;
         sprite->flags |= SPRITE_OWN_CLUT;
-        sprite->tpage_abr |= 0x60;
+        sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = obj->position;
@@ -220,8 +221,8 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     case 0:
         effect->phase_ticks = 0;
         effect->spell.phase++;
-        effect->direction = (source->facing >> 9) & 7;
-        sprite->color.word = 0x808080;
+        effect->direction = FACING_DIRECTION(source->facing);
+        sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
     case 1:
         source_record = NODE_HEADER(source);
@@ -308,22 +309,22 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
                     break;
                 }
                 floor_height = sample_terrain_surface_height(tile_center(grid_x
-                    + dir_step_x[(s16)effect->direction]), tile_center(grid_y
-                    + dir_step_y[(s16)effect->direction]), source->ground_height - 32);
-                if (floor_height >= 513 ||
+                    + dir_step_x[effect->direction]), tile_center(grid_y
+                    + dir_step_y[effect->direction]), source->ground_height - HEIGHT_STEP);
+                if (floor_height > TERRAIN_NO_FLOOR ||
                     (s16)(floor_height - source->ground_height) < -63) {
                     break;
                 }
                 index++;
-                path_x += dir_step_x[(s16)effect->direction];
-                path_y += dir_step_y[(s16)effect->direction];
+                path_x += dir_step_x[effect->direction];
+                path_y += dir_step_y[effect->direction];
                 saved_y = path_y;
                 last_x = path_x;
             }
             destination = &fallback;
-            dest_x = ((last_x << 16) >> 10) + ((dir_step_x[(s16)effect->direction] + 1) << 5);
+            dest_x = ((last_x << 16) >> 10) + ((dir_step_x[effect->direction] + 1) << 5);
             destination->x.w.i = dest_x;
-            dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16)effect->direction] + 1) << 5);
+            dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[effect->direction] + 1) << 5);
             destination->y.w.i = dest_y;
             destination->z.w.i = motion->z.w.i + 32;
             offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
@@ -350,7 +351,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         effect->phase_ticks = 0;
         break;
     case 3:
-        if ((s16)effect->phase_ticks < 0x28) {
+        if (effect->phase_ticks < 0x28) {
             break;
         }
         apply_large_random_value_gain(source->target, effect->spell.variant, source);
@@ -369,7 +370,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if ((s16)effect->phase_ticks < effect->travel_ticks) {
+        if (effect->phase_ticks < effect->travel_ticks) {
             break;
         }
         effect->phase_ticks = 0;
@@ -379,14 +380,14 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if ((s16)effect->phase_ticks < effect->travel_ticks) {
+        if (effect->phase_ticks < effect->travel_ticks) {
             break;
         }
         effect->phase_ticks = 0;
         effect->spell.phase++;
         break;
     case 6:
-        if ((s16)effect->phase_ticks < 0x28) {
+        if (effect->phase_ticks < 0x28) {
             break;
         }
         effect->spell.phase = 4;

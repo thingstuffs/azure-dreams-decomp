@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 /* Passes the value and line to the handler with its fixed strings. */
-void *apply_selected_scene_entry(TownObjectSet *set, s32 unused, s32 line)
+void *apply_pop_house_entry(TownObjectSet *set, s32 unused, s32 line)
 {
     (void)unused;
     return apply_entry_position(pop_house_selected_position_entries, pop_house_entry_required_flags, set, line);

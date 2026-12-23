@@ -9,17 +9,19 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node_flags.h"
+#include "shared/monster_ids.h"
 #include "dungeon/level.h"
 
 /* Copies linked object data and transfers or releases its state. */
 void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *linked_object;
     ActorRecord *linked_state;
+    ActorRecord *current_state;
     SpriteFrameState *source_object;
     PlayerRecord *state_slot;
     ActorRecord *state_table;
     u8 *kind_entry;
-    s32 call_result;
+    s16 call_result;
     u8 kind_unlisted;
     u8 can_release;
     s32 state_kind;
@@ -35,7 +37,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
 
     linked_object = body->action_data.address;
     if (linked_object->flags & NODE_REMOVE) {
-        if ((linked_state->species == 0x1E) && (linked_state->hp != 0)) {
+        if ((linked_state->species == MONSTER_MANOEVA) && (linked_state->hp != 0)) {
             actor->pending_turn_updates = 1;
         }
         /* BUG: A missing slot returns -1. Both stores use it unchecked, writing before their arrays. */
@@ -43,8 +45,8 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
             call_result = find_linked_object_slot_index(linked_state);
             state_table = dungeon_actor_ring_anchor;
             state_slot = (PlayerRecord *)state_table;
-            state_slot->actor.tail.player.familiars[(s16)call_result] = actor;
-            state_slot->menu_alternate[(s16)call_result] = 0;
+            state_slot->actor.tail.player.familiars[call_result] = actor;
+            state_slot->menu_alternate[call_result] = 0;
             if (state_table->target == linked_state) {
                 state_table->target = actor;
             }
@@ -57,7 +59,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        if ((linked_state->species != 0x1E) && (linked_state->hp == 0)) {
+        if ((linked_state->species != MONSTER_MANOEVA) && (linked_state->hp == 0)) {
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
 
@@ -66,10 +68,10 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
         copy_entity_record(actor, linked_state);
         actor->flags14 &= ~ACTOR_STAND_IN;
         call_result = get_entity_effect_value(actor, STATUS_SLEEP);
-        if ((s16)call_result != 0) {
+        if (call_result != 0) {
             actor->flags1C |= ACTOR_ASLEEP;
         } else {
-            actor->flags1C &= ~0x200;
+            actor->flags1C &= ~ACTOR_ASLEEP;
         }
 
         actor->species = 0x1E;
@@ -81,12 +83,13 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     }
 
     if ((((s8)linked_state->species - 1) < 0) ||
-        (linked_state->species == 0x1E) ||
+        (linked_state->species == MONSTER_MANOEVA) ||
         (body->action_phase != 0)) {
         return;
     }
 
-    state_kind = ((ActorRecord *)NODE_BODY(linked_object))->species;
+    current_state = NODE_BODY(linked_object);
+    state_kind = current_state->species;
     kind_byte = state_kind;
     kind_entry = find_monster_entry_by_type_and_id(kind_byte, 1);
     if (kind_entry == 0) {
@@ -116,14 +119,11 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     body->action_phase++;
 }
 
-/*
- * Starts Manoeva's directional action when dungeon activity permits, marks its state, and
- * increments the activity count.
- */
-void begin_manoeva_action_23(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *entity) {
+/* Starts Manoeva's transformation once no activity is pending. */
+void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *entity) {
 
-    if (g_dungeon_status.flags & 0x2000) {
-        entity->movement_queue_state &= 0x7F;
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+        entity->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -132,9 +132,9 @@ void begin_manoeva_action_23(ActorRecord *body, ObjectPosition *unused_position,
         body->action_id = MANOEVA_STATE_TRANSFORM;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        animation->frameTable = manoeva_action_23_direction_frames;
+        animation->frameTable = manoeva_transform_direction_frames;
 
-        select_sprite_entry(animation, manoeva_action_23_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
+        select_sprite_entry(animation, manoeva_transform_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
 
         body->action_timer = 0;
         entity->flags1C |= ACTOR_NO_STATUS_TINT;

@@ -68,7 +68,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 entity->flags1C &= ~ACTOR_ASLEEP;
                 entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
-                sprite->color.word = 0x808080;
+                sprite->color.word = COLOR_NEUTRAL;
                 body->action_callback.address = maximum_action_continuation_address;
                 return;
             }
@@ -77,7 +77,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
             return;
         }
 
-        if (g_dungeon_status.flags & 0x1000) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (entity->hp_delta != 0) {
@@ -86,7 +86,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
             }
         }
         if (entity->mp == 0) {
-            if (g_dungeon_status.flags & 0x2008) {
+            if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             advance_actor_pending_action(body, position, sprite, entity);
@@ -140,7 +140,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         if (sprite->flags & SPRITE_OFFSCREEN) {
             entity->flags1C &= ~ACTOR_ASLEEP;
             entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
-            sprite->color.word = 0x808080;
+            sprite->color.word = COLOR_NEUTRAL;
             body->action_callback.address = maximum_action_continuation_address;
             return;
         }
@@ -158,7 +158,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         entity->flags1C &= ~ACTOR_ASLEEP;
         body->action_callback.address = maximum_action_continuation_address;
 

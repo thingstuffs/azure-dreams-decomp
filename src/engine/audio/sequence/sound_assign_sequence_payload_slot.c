@@ -3,7 +3,7 @@
 #include "engine/audio/sequence.h"
 
 /* Reports the low-byte event code and forwards an index for events 0x11, 0x12, 0x14 and 0x18. */
-void assign_sound_payload_and_release_channel(s32 event)
+void assign_sound_payload_and_release_channel(u16 event)
 {
     s32 event_code = event & 0xFF;
     s32 event_index;

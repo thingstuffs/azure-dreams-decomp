@@ -12,6 +12,7 @@
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
+#include "engine/graphics/sprite_scratch.h"
 
 /* Project depth-sliced quads and link visible packets into the ordering table. */
 void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
@@ -49,7 +50,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
         depth_edges[coord_index] = ((&geometry->unk_54)[coord_index]);
     }
 
-    abs_depth_span = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
+    abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);
     if (abs_depth_span >= 0x11) {
         do {
             scratch->vertices[0].vx = (geometry->x[0]);
@@ -77,14 +78,10 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < 0x1E0) {
-                if ((((u16)(packet->x0 + 0x20) < 0x181) &&
-                     ((u16)(packet->y0 + 0x20) < 0x121)) |
-                    (((u16)(packet->x1 + 0x20) < 0x181) &&
-                     ((u16)(packet->y1 + 0x20) < 0x121)) |
-                    (((u16)(packet->x2 + 0x20) < 0x181) &&
-                     ((u16)(packet->y2 + 0x20) < 0x121)) |
-                    (((u16)(packet->x3 + 0x20) < 0x181) &&
-                     ((u16)(packet->y3 + 0x20) < 0x121))) {
+                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                     render_state->flags &= ~SPRITE_OFFSCREEN;
                     /* BYTES: The RGB value and command byte are written together. Separate members write four bytes individually. */
                     *(u32 *)&packet->red = render_state->color.word;
@@ -93,7 +90,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                     addPrim(&scratch->ordering_table[scratch->ot_index], packet);
                 }
             }
-            abs_depth_span = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
+            abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);
         } while (abs_depth_span >= 0x11);
     }
 
@@ -121,14 +118,10 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
         scratch->ot_index = ot_index;
 
         if ((u32)ot_index < 0x1E0) {
-            if ((((u16)(packet->x0 + 0x20) < 0x181) &&
-                 ((u16)(packet->y0 + 0x20) < 0x121)) |
-                (((u16)(packet->x1 + 0x20) < 0x181) &&
-                 ((u16)(packet->y1 + 0x20) < 0x121)) |
-                (((u16)(packet->x2 + 0x20) < 0x181) &&
-                 ((u16)(packet->y2 + 0x20) < 0x121)) |
-                (((u16)(packet->x3 + 0x20) < 0x181) &&
-                 ((u16)(packet->y3 + 0x20) < 0x121))) {
+            if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                 render_state->flags &= ~SPRITE_OFFSCREEN;
                 /* BYTES: The RGB value and command byte are written together. Separate members write four bytes individually. */
                 *(u32 *)&packet->red = render_state->color.word;

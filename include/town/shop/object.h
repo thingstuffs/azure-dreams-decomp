@@ -14,7 +14,6 @@ struct ItemMenuTransition;
 struct AlternateStorageOwner;
 struct StorageMenuObject;
 struct S_800B1730_0;
-struct S_800B2CE8_0;
 
 /* Two words passed to the CD read command. */
 typedef struct MonsterStatusCdDescriptor {
@@ -33,7 +32,7 @@ typedef struct ShopFirstCallbackObject {
     /* 0x10 */ s32 palette_index;
     /* 0x14 */ SpritePartCommand *texture; /* third argument forwarded by the display-entry setup */
     /* 0x18 */ u8 pad_18[0x48];
-    /* 0x60 */ MenuDisplayBlock display_template;
+    /* 0x60 */ StorageDisplayBlock display_template;
     /* 0x70 */ ItemMenuDisplayPosition display_position;
     /* 0x7C */ ItemMenuDisplayPosition resource_position;
     /* 0x88 */ ItemMenuPart display;

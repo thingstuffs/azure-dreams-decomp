@@ -67,7 +67,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     /* The projection matrix address is held in the part cursor until the part list starts: a local of its own
      * for the matrix changes the compiled unit. */
     render_data = (SpritePartCommand *)&sprite_projection_matrix;
-    ((MATRIX *)render_data)->t[2] = (s32)depth_scaled;
+    ((MATRIX *)render_data)->t[2] = depth_scaled;
     scratch_page->ot_index = ot_index;
     if (ot_index < 0x1D6U) {
         PushMatrix();
@@ -85,7 +85,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         view_y_angle = (u16)scratch_page->scale.vy;
         scratch_page->angles.vx = field_value;
         coord_offset = sprite->angle_z;
-        coord_value = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z);
+        coord_value = (u16)render_state->view.view_rotation_offset.view_rotation_offset_z;
         coord_offset -= view_y_angle;
         coord_value += coord_offset;
         scratch_page->angles.vz = coord_value;
@@ -212,7 +212,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                         sprite->color.c.code &= ~2;
                     }
                 }
-                packet->unk_04 = (s32)sprite->color.word;
+                packet->unk_04 = sprite->color.word;
                 addPrim(&scratch_page->ordering_table[scratch_page->ot_index], packet);
                 packet++;
             }

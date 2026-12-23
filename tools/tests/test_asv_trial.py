@@ -19,7 +19,7 @@ TAIL = "\tj\t$31\n\t.end\tf\n"
 # one construct per version-gated behaviour
 SLTU = HEAD + "\tsltu\t$2,$4,-5\n" + TAIL                                        # sltu_at      (2.60)
 COMM = "\t.comm\tD_c,8\n" + HEAD + "\tlw\t$2,0($4)\n\tsw\t$2,D_c+4\n" + TAIL     # gp_allow_offset (2.7x)
-LA = "\t.extern\tD_e, 4\n" + HEAD + "\tla\t$5,D_e\n\tsw\t$0,D_e\n" + TAIL         # gp_allow_la  (2.8x)
+LA = "\t.comm\tD_e,4\n" + HEAD + "\tla\t$5,D_e\n\tsw\t$0,D_e\n" + TAIL         # gp_allow_la  (2.8x)
 
 
 class VersionTable(unittest.TestCase):

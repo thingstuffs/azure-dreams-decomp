@@ -26,13 +26,13 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     ObjectNodeHeader *owner;
 
     effect->brightness++;
-    if ((s16)effect->brightness >= 0x41) {
+    if (effect->brightness >= 0x41) {
         effect->brightness = 0x40;
     }
 
-    pulse_boost = ((s16)effect->brightness) * 2;
+    pulse_boost = effect->brightness * 2;
     pulse_boost *= effect->pulse_tick & 1;
-    brightness = (u8)effect->brightness + pulse_boost;
+    brightness = effect->brightness + pulse_boost;
     sprite->color.c.r = brightness;
     sprite->color.c.b = brightness;
     sprite->color.c.g = brightness;
@@ -41,7 +41,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     effect->pulse_tick++;
     if (phase == 0) {
         effect->height_offset -= 8;
-        if ((s16)effect->height_offset < -0x80) {
+        if (effect->height_offset < -0x80) {
             effect->height_offset = -0x80;
         }
 
@@ -49,13 +49,13 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
             (effect->start_z.w.i + effect->height_offset);
 
         old_scale = sprite->scale_x;
-        grow_frames = ((s16)effect->scale_ticks);
-        grown_scale = old_scale + ((0x1000 - old_scale) / grow_frames);
+        grow_frames = effect->scale_ticks;
+        grown_scale = old_scale + ((ONE - old_scale) / grow_frames);
         sprite->scale_x = grown_scale;
         sprite->scale_y = grown_scale;
 
         effect->scale_ticks--;
-        if ((s16)effect->scale_ticks > 0) {
+        if (effect->scale_ticks > 0) {
             return;
         }
 
@@ -66,7 +66,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
         if (g_dungeon_status.pending_display_owner != 0) {
             return;
         }
-        if (g_dungeon_status.flags & 8) {
+        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return;
         }
 
@@ -90,14 +90,14 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     }
 
     shrunk_scale = sprite->scale_x;
-    shrink_frames = ((s16)effect->scale_ticks);
+    shrink_frames = effect->scale_ticks;
     scale_step = shrunk_scale / shrink_frames;
     shrunk_scale -= scale_step;
     sprite->scale_x = shrunk_scale;
     sprite->scale_y = shrunk_scale;
 
     effect->scale_ticks--;
-    if ((s16)effect->scale_ticks > 0) {
+    if (effect->scale_ticks > 0) {
         return;
     }
 

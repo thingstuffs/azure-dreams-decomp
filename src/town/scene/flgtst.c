@@ -6,11 +6,19 @@
 #include "engine/message/data.h"
 #include "engine/message.h"
 #include "shared/game_state.h"
+#include "shared/town_scene_image.h"
 
 
+
+struct SceneFlagTestCall;
+
+/* The loaded image as flgtst calls it: its first word is the address of the routine that takes the packet. */
+typedef struct SceneFlagTestImage {
+    void (*run)(struct SceneFlagTestCall *call);
+} SceneFlagTestImage;
 
 typedef struct SceneFlagTestCall {
-    s32 handler;
+    SceneFlagTestImage *image;
     s32 descriptor;
     s32 pad8;
     s32 padC;
@@ -27,14 +35,12 @@ typedef struct SceneFlagTestCall {
     s32 handler_arg3;
 } SceneFlagTestCall;
 
-typedef void (*PacketHandler)(SceneFlagTestCall *);
-
 /* flgtst: dispatches a packet containing the handler arguments and current global state. */
 void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_arg3) {
     SceneFlagTestCall packet;
     ScriptController *controller = &runtime_script_state;
 
-    packet.handler = 0x80016000;
+    packet.image = (SceneFlagTestImage *)LOADED_IMAGE_BASE;
     packet.descriptor = (unsigned long)GAME_STATE->event_flags;
     packet.variables = controller->variables;
     packet.data0 = (s32)scene_flag_test_packet_data;
@@ -46,5 +52,5 @@ void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_ar
     packet.data1 = (s32)town_object_callbacks;
     packet.service_handlers = controller->service_handlers;
     packet.variable_addresses = controller->variable_addresses;
-    (*(PacketHandler *)0x80016000)(&packet);
+    packet.image->run(&packet);
 }

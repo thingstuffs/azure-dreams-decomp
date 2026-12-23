@@ -11,6 +11,7 @@
 
 
 #include "engine/menu.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Creates a linked object and initializes its position and rendering state. */
@@ -45,13 +46,13 @@ void create_linked_object_position(void)
         object_pos->y.w.i -= 0x140;
         object_pos->velocity_z.w.i = source_z; object_pos->z.w.i -= 0x20;
         render_state = object->sprite;
-        render_state->scale_x = render_state->scale_y = 0x1000;
+        render_state->scale_x = render_state->scale_y = ONE;
         render_state->depth_bias = 6;
         object_data->tile_x =
-            (source_pos->x.w.i - 0x20) / 0x40;
+            (source_pos->x.w.i - TILE_SIZE / 2) / 0x40;
         object_data->tile_y =
-            (source_pos->y.w.i - 0x20) / 0x40;
-        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
+            (source_pos->y.w.i - TILE_SIZE / 2) / 0x40;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_state->source = item_effect_descriptor;
         beldo_linked_item_effect_object = object;
     }

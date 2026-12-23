@@ -20,15 +20,9 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     POLY_GT4 *packet;
     s16 vertex_x;
     s16 vertex_y;
-    s32 first_three_visible;
-    s32 first_pair_visible;
     s32 color;
     s32 u_end;
     s32 v_end;
-    s32 vertex_2_visible;
-    s32 vertex_0_visible;
-    s32 vertex_1_visible;
-    s32 vertex_3_visible;
     u32 depth;
     u16 sprite_flags;
     u8 part_command;
@@ -98,33 +92,10 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                                    &scratch->depth_cue, &scratch->gte_flag) - depth_bias) - 6;
             scratch->sort_depth = depth;
             if (depth < 0x1E0U) {
-                vertex_0_visible = 0;
-                if ((u32)((packet->x0 + 0x20) & 0xFFFF) < 0x181U) {
-                    u32 screen_y;
-                    screen_y = (u32)((packet->y0 + 0x20) & 0xFFFF);
-                    vertex_0_visible = screen_y < 0x121U;
-                }
-                vertex_1_visible = 0;
-                if ((u32)((packet->x1 + 0x20) & 0xFFFF) < 0x181U) {
-                    u32 screen_y;
-                    screen_y = (u32)((packet->y1 + 0x20) & 0xFFFF);
-                    vertex_1_visible = screen_y < 0x121U;
-                }
-                vertex_2_visible = 0;
-                first_pair_visible = vertex_0_visible | vertex_1_visible;
-                if ((u32)((packet->x2 + 0x20) & 0xFFFF) < 0x181U) {
-                    u32 screen_y;
-                    screen_y = (u32)((packet->y2 + 0x20) & 0xFFFF);
-                    vertex_2_visible = screen_y < 0x121U;
-                }
-                vertex_3_visible = 0;
-                first_three_visible = first_pair_visible | vertex_2_visible;
-                if ((u32)((packet->x3 + 0x20) & 0xFFFF) < 0x181U) {
-                    u32 screen_y;
-                    screen_y = (u32)((packet->y3 + 0x20) & 0xFFFF);
-                    vertex_3_visible = screen_y < 0x121U;
-                }
-                if ((first_three_visible | vertex_3_visible) != 0) {
+                if (SPRITE_ON_SCREEN(packet->x0, packet->y0)
+                    | SPRITE_ON_SCREEN(packet->x1, packet->y1)
+                    | SPRITE_ON_SCREEN(packet->x2, packet->y2)
+                    | SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                     s32 tpage_base;
                     s32 tpage;
 
@@ -165,11 +136,11 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                     *(s16 *)&packet->u3 = scratch->uv_v_extent
                         + scratch->uv_u_extent;
-                    if ((s16)packet->x0 > (s16)packet->x3) {
+                    if (packet->x0 > packet->x3) {
                         packet->u1--;
                         packet->u3--;
                     }
-                    if ((s16)packet->y0 > (s16)packet->y3) {
+                    if (packet->y0 > packet->y3) {
                         packet->v2--;
                         packet->v3--;
                     }

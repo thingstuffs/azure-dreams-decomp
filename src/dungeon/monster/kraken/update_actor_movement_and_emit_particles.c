@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/actor_action.h"
 #include "shared/dungeon_projectile_views.h"
@@ -19,6 +18,7 @@
 #include "sdk/libc.h"
 #include "dungeon/monster/kraken_frames.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -42,7 +42,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
 
     if (actor->action_phase == ACTOR_RECOIL_SLIDE) {
         particle_or_dir_index = 6;
-        particle_update = D_8017406C;
+        particle_update = update_linear_motion_effect;
         while (particle_or_dir_index >= 0) {
             particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (particle != 0) {
@@ -52,11 +52,11 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                 particle->update_callback = particle_update;
 
                 particle->position->x.w.i =
-                    ((u16) motion->x.w.i) + (rand() & 0xF) - 8;
+                    motion->x.w.i + (rand() & 0xF) - 8;
                 particle->position->y.w.i =
-                    ((u16) motion->y.w.i) + (rand() & 0xF) - 8;
+                    motion->y.w.i + (rand() & 0xF) - 8;
                 particle->position->z.w.i =
-                    ((u16) motion->z.w.i) + (rand() & 0xF) - 8;
+                    motion->z.w.i + (rand() & 0xF) - 8;
 
                 particle->position->velocity_x.v =
                     ((rand() & 0xFF) - 0x80) << 10;
@@ -71,16 +71,16 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                 particle_sprite->animation_resource = sprite_flags;
                 particle_sprite->flags = component_work;
                 clut = sprite->clut;
-                particle_sprite->tpage_abr = 0x20;
+                particle_sprite->tpage_abr = BLEND_ADD;
                 particle_sprite->clut = clut - 0x80;
                 select_sprite_entry(particle_sprite, 0x2D, 0);
-                particle_sprite->color.word = 0x808080;
+                particle_sprite->color.word = COLOR_NEUTRAL;
             }
             particle_or_dir_index--;
         }
     }
 
-    particle_or_dir_index = (entity->movement_facing >> 9) & 7;
+    particle_or_dir_index = FACING_DIRECTION(entity->movement_facing);
     switch (actor->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
@@ -139,7 +139,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             speed_work = sprite->tile_x;
             component_work = motion->x.w.i;
             speed_work <<= 6;
-            component_work -= 0x20;
+            component_work -= TILE_SIZE / 2;
             speed_work -= component_work;
             speed_work <<= 15;
             speed_work >>= 1;
@@ -148,7 +148,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             speed_work = sprite->tile_y;
             component_work = motion->y.w.i;
             speed_work <<= 6;
-            component_work -= 0x20;
+            component_work -= TILE_SIZE / 2;
             speed_work -= component_work;
             speed_work <<= 15;
             component_work = motion->velocity_x.v;
@@ -162,7 +162,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             motion->velocity_y.v = speed_work;
         }
         actor->action_timer--;
-        if ((s16)actor->action_timer <= 0) {
+        if (actor->action_timer <= 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = kraken_frame_set_1;
@@ -170,7 +170,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                           kraken_frame_set_1[VIEW_DIRECTION(entity->facing)],
                           0);
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-                *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+                *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
             }
             actor->action_callback.address = kraken_action_resume_address;
         }

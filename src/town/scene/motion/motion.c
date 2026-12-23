@@ -8,7 +8,7 @@
 /* Step the record's two-state timer, raising the finished bit when it runs out. */
 void play_timed_sound_sequence(TimedSoundObject *object) {
     s16 state;
-    u16 timer;
+    s16 timer;
 
     state = object->state;
     if (state != 0) {
@@ -16,14 +16,14 @@ void play_timed_sound_sequence(TimedSoundObject *object) {
             return;
         }
     } else {
-        func_80058F88(0x603);
+        SD_Call_80058F88(0x603);
         object->state++;
     }
     timer = --object->timer;
-    if ((timer << 0x10) <= 0) {
+    if (timer <= 0) {
         u16 *flags;
 
-        func_80058F88(0x1603);
+        SD_Call_80058F88(0x1603);
         flags = &NODE_HEADER(object)->flags;
         *flags |= 0x8000;
         scene_object_flags |= 0x8000;

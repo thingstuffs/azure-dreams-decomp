@@ -27,7 +27,7 @@ void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, 
         wide_texture_pack_x += wide_texture_pack_column_width;
     }
 
-    unsigned_width = (u32)width_words;
+    unsigned_width = width_words;
 
     if ((wide_texture_pack_x + width_words) >= 0x40) {
         if (wide_texture_pack_column_width) {
@@ -41,13 +41,13 @@ void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, 
         }
     }
     if (wide_texture_pack_column_width < unsigned_width) {
-        wide_texture_pack_column_width = (u16)width_words;
+        wide_texture_pack_column_width = width_words;
     }
 
     rect.x = wide_texture_pack_x + ((part->tpage << 6) & 0x3C0);
     rect.y = wide_texture_pack_y + ((part->tpage << 4) & 0x100);
 
-    part->data.texture.u0 = (u8)wide_texture_pack_x << 2;
+    part->data.texture.u0 = wide_texture_pack_x << 2;
     part->data.texture.v0 = wide_texture_pack_y;
     wide_texture_pack_y += rect.h;
 

@@ -1,5 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/linked_point_packet.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
@@ -17,7 +18,6 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
@@ -48,8 +48,8 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
     LinkedPointScratch *scratch;
     GpuContext *render_state;
     GpuContext *final_state;
-    PointPacket *packet_end;
-    PointPacket *packet;
+    LinkedPointPacket *packet_end;
+    LinkedPointPacket *packet;
     PointRecord *node;
     ObjectPosition *coords;
     ObjectNodeHeader *prev_entry;
@@ -73,7 +73,7 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
         scratch->z = coords->z.w.i;
         scratch->cursor = packet + 1;
 
-        depth_index = RotTransPers(scratch, &packet->data, &scratch->xy,
+        depth_index = RotTransPers(scratch, &packet->point.data, &scratch->xy,
                              &scratch->depth);
         scratch->index = depth_index;
 
@@ -83,14 +83,14 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             s32 blend_mode;
             u32 page_x;
             s32 opcode;
-            PointPacket *mode_packet;
+            LinkedPointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling. */
-            packet->r = packet->r * node->brightness / 256;
+            *(u32 *)&packet->point.r = node->color; /* BYTES: Channel stores change brightness scaling. */
+            packet->point.r = packet->point.r * node->brightness / 256;
 
-            packet->g = packet->g * node->brightness / 256;
+            packet->point.g = packet->point.g * node->brightness / 256;
 
-            color_or_tpage = packet->b * node->brightness;
+            color_or_tpage = packet->point.b * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
                 texture_depth = 0;
@@ -98,21 +98,21 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
                 texture_depth = 0;
             }
             blend_mode = 1;
-            packet->b = color_or_tpage >> 8;
-            setlen(packet, 2);
+            packet->point.b = color_or_tpage >> 8;
+            setlen(&packet->point, 2);
             opcode = 0x6A;
             page_x = texture_depth;
-            packet->code = opcode;
+            packet->point.code = opcode;
 
 
-            addPrim(&scratch->ot[scratch->index], packet);
+            addPrim(&scratch->ot[scratch->index], &packet->point);
 
             mode_packet = scratch->cursor;
             scratch->cursor = mode_packet + 1;
             color_or_tpage = GetTPage(texture_depth, blend_mode, page_x, texture_depth);
-            SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
+            SetDrawMode(&mode_packet->mode, 0, 0, color_or_tpage, 0);
 
-            addPrim(&scratch->ot[scratch->index], mode_packet);
+            addPrim(&scratch->ot[scratch->index], &mode_packet->mode);
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
@@ -243,7 +243,7 @@ void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *po
     sprite->scale_y += 0x80;
 
     body->remaining--;
-    if ((s16)body->remaining <= 0) {
+    if (body->remaining <= 0) {
         NODE_MARK_REMOVE(body);
     }
 
@@ -255,13 +255,13 @@ void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *po
 /* Decrement the record counter and set completion flags when it reaches zero. */
 void tick_route_effect_countdown(ChasingStarEffectBody *body)
 {
-    u16 counter;
+    s16 counter;
 
     counter = body->remaining;
     linked_point_effect_updated[0] = 1;
     counter--;
     body->remaining = counter;
-    if ((counter << 16) <= 0) {
+    if (counter <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -299,8 +299,8 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectP
     }
     position->z.v += body->velocity_z;
     body->velocity_z += body->accel_z;
-    body->velocity_x = (s32) ((body->velocity_x * 0x60) / 100);
-    body->velocity_y = (s32) ((body->velocity_y * 0x60) / 100);
+    body->velocity_x = (body->velocity_x * 0x60) / 100;
+    body->velocity_y = (body->velocity_y * 0x60) / 100;
     current_z = position->z.w.i;
     x = position->x.w.i;
     y = position->y.w.i;
@@ -312,24 +312,24 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectP
         position->z.w.frac = 0;
         if (body->hit_ground == 0) {
             body->hit_ground = 1;
-            body->velocity_x = (s32) ((((rand() & 0x7F) << 0xB) + (-0x20000)) * 3);
-            body->velocity_y = (s32) ((((rand() & 0x7F) << 0xB) + (-0x20000)) * 3);
+            body->velocity_x = (((rand() & 0x7F) << 0xB) + (-0x20000)) * 3;
+            body->velocity_y = (((rand() & 0x7F) << 0xB) + (-0x20000)) * 3;
         }
     }
     body->frame_count++;
-    if (!((s16)body->frame_count & 3)) {
+    if (!(body->frame_count & 3)) {
         advance_sprite_animation_and_textures(sprite);
     }
     sprite->scale_x += 0x64;
-    if ((u32) ((s16)sprite->scale_x & 0xFFFF) >= 0x1001U) {
-        sprite->scale_x = 0x1000;
+    if (sprite->scale_x >= 0x1001) {
+        sprite->scale_x = ONE;
     }
     sprite->scale_y += 0x64;
-    if ((u32) ((s16)sprite->scale_y & 0xFFFF) >= 0x1001U) {
-        sprite->scale_y = 0x1000;
+    if (sprite->scale_y >= 0x1001) {
+        sprite->scale_y = ONE;
     }
     body->ticks_left--;
-    if ((s16)body->ticks_left <= 0) {
+    if (body->ticks_left <= 0) {
         NODE_MARK_REMOVE(body);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -378,8 +378,8 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             s32 d_5;
             s32 aw_6;
             s32 d_6;
-            u16 a2v;
-            u16 a1v;
+            s16 a2v;
+            s16 a1v;
             star = NODE_HEADER(star_body->target)->position;
             if (pos->z.v < star->z.v - 0x800000) {
                 star_body->velocity_z /= 2;
@@ -416,12 +416,12 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             if (star_body->target_tile_x != star_body->caster_tile_x) {
                 s32 v = star_body->velocity_x;
                 if (v > 0) {
-                    if ((s16)a1v <= (s16)a2v) {
+                    if (a1v <= a2v) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
                 } else if (v < 0) {
-                    if ((s16)a2v <= (s16)a1v) {
+                    if (a2v <= a1v) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
@@ -443,12 +443,12 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             if (star_body->target_tile_y != star_body->caster_tile_y) {
                 s32 v = star_body->velocity_y;
                 if (v > 0) {
-                    if ((s16)a1v <= (s16)a2v) {
+                    if (a1v <= a2v) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
                 } else if (v < 0) {
-                    if ((s16)a2v <= (s16)a1v) {
+                    if (a2v <= a1v) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
@@ -461,7 +461,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 a2v = pos->y.w.i;
                 a1v = star->y.w.i;
             }
-            aw_2 = abs((s16)a2v - (s16)a1v);
+            aw_2 = abs(a2v - a1v);
             if (aw_2 >= 0xC1) {
                 pos->z.v += star_body->velocity_z;
             } else if (aw_2 >= 4) {
@@ -504,7 +504,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr = 0x60;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_FLIP_Y;
         motion = obj->position;
         motion->x.w.i = pos->x.w.i + ((rand() & 0x1F) - 0x10);
@@ -513,8 +513,8 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         child->velocity_z = rand() + 0x30000;
         child->accel_z = 0x6000;
         sprite = obj->sprite;
-        sprite->scale_y = sprite->scale_x = 0x800;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_y = sprite->scale_x = ONE / 2;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->clut = 0x7DCF;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
@@ -539,9 +539,9 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 motion->y.w.i = star->y.w.i + ((rand() & 0x1F) - 0x10);
                 motion->z.w.i = star->z.w.i - (u8)((rand() & 0x3F) + 0x20);
                 sprite = obj->sprite;
-                sprite->scale_y = sprite->scale_x = 0x800;
+                sprite->scale_y = sprite->scale_x = ONE / 2;
                 growing->velocity_z = rand() - 0x20000;
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = 0x7DC0;
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
@@ -576,14 +576,14 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        sprite->tpage_abr = 0x60;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         motion = obj->position;
         motion->x.w.i = pos->x.w.i;
         motion->y.w.i = pos->y.w.i;
         motion->z.w.i = pos->z.w.i;
         sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->depth_bias = -1;
         sprite->color.c.r = gfx->color.c.r;
         sprite->color.c.g = gfx->color.c.g;
@@ -599,14 +599,14 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        sprite->tpage_abr = 0x60;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         motion = obj->position;
         motion->x.w.i = pos->x.w.i;
         motion->y.w.i = pos->y.w.i;
         motion->z.w.i = pos->z.w.i;
         sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         sprite->depth_bias = -2;
         sprite->color.c.r = gfx->color.c.r;
         sprite->color.c.g = gfx->color.c.g;
@@ -643,13 +643,13 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
     source = header->position;
     switch (state_index) {
     case 0:
-        sprite->color.word = 0x00808080;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
         flags = (u16)entity->facing;
         linked_point_effect_updated[0] = 1;
-        next_state = ((u16)(body->spell.phase));
-        variant_bits = (flags >> 9) & 7;
+        next_state = body->spell.phase;
+        variant_bits = FACING_DIRECTION(flags);
         next_state++;
         body->direction = variant_bits;
         body->spell.phase = next_state;
@@ -692,11 +692,11 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
 
         spawn = allocate_flagged_object_node(0x12);
         if (spawn != 0) {
-            offset_x = offsets.entries[(s16)body->direction].x;
+            offset_x = offsets.entries[body->direction].x;
             offset_x <<= 16;
             data = NODE_BODY(spawn);
             data->velocity_x = offset_x;
-            offset_y = offsets.entries[(s16)body->direction].y;
+            offset_y = offsets.entries[body->direction].y;
             data->caster = entity;
             data->velocity_y = offset_y << 16;
             data->target = entity->target;
@@ -705,8 +705,8 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
             data->direction = body->direction;
 
             room = NODE_HEADER(entity)->sprite;
-            body->next_tile_x = room->tile_x + (u8)dir_step_x[(s16)body->direction];
-            body->next_tile_y = room->tile_y + (u8)dir_step_y[((s16)body->direction)];
+            body->next_tile_x = room->tile_x + dir_step_x[body->direction];
+            body->next_tile_y = room->tile_y + dir_step_y[body->direction];
 
             if (entity->target != 0) {
                 s32 target_coord;
@@ -717,12 +717,12 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
                 data->caster_tile_y = room->tile_y;
                 data->has_target = 1;
 
-                tile_delta = (s8)entity->target_tile_x;
+                tile_delta = entity->target_tile_x;
                 target_coord = room->tile_x;
                 if (tile_delta != target_coord) {
                     tile_delta -= target_coord;
                 } else {
-                    tile_delta = (s8)entity->target_tile_y;
+                    tile_delta = entity->target_tile_y;
                     target_coord = room->tile_y;
                     tile_delta -= target_coord;
                 }
@@ -756,8 +756,8 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
             spawn_position->y.v = position->y.v;
             spawn_position->z.v = position->z.v;
             sprite = spawn->sprite;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
-            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            sprite->scale_x = sprite->scale_y = ONE;
             data->sprite_template = chasing_star_sprite_commands_template;
             sprite->source = &data->sprite_template;
             body->star = spawn;
@@ -793,7 +793,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
         s32 pending;
         s32 ticks;
 
-        ticks = ((u16)(body->cleanup_ticks));
+        ticks = body->cleanup_ticks;
         body->cleanup_ticks = ticks + 1;
         if ((s16)(ticks + 1) >= 11) {
             pending = linked_point_effect_updated[0];

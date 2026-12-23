@@ -23,6 +23,7 @@
 
 #include "dungeon/level/floor_object_positions.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/floor_flags.h"
 
 
 struct DroppedObjectMotionBody;
@@ -55,13 +56,13 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32) target <= 0x9FFFFFFFU) {
+    if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, effect_arg);
         if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, effect_arg) == 0) {
             place_actor_item(target, effect_arg);
             return 1;
         }
-    } else if (dungeon_floor_flags & 0x20000000) {
+    } else if (dungeon_floor_flags & FLOOR_CAN_FLATTEN) {
         create_fullscreen_fade(1, 8);
         play_sound_if_enabled(0x80F);
         entity = dungeon_actor_ring_anchor;

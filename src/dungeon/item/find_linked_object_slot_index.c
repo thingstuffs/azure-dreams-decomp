@@ -14,7 +14,7 @@ s32 find_linked_object_slot_index(ActorRecord *target_value) {
             slot++;
             continue;
         }
-        match_index = (s16)slot;
+        match_index = slot;
         return match_index;
     } while (slot < 4);
     return -1;

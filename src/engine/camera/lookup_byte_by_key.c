@@ -3,7 +3,7 @@
 #include "engine/util.h"
 
 /* Converts fullwidth alphanumerics to ASCII, delegating other character codes. */
-s32 map_fullwidth_character_to_glyph_byte(s32 char_code)
+u8 map_fullwidth_character_to_glyph_byte(s32 char_code)
 {
     s32 code;
     s32 letter_code;

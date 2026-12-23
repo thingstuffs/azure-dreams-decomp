@@ -9,7 +9,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/cd.h"
@@ -31,8 +30,8 @@
 void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 *spell;
-    s32 on_player;
-    s32 i;
+    s16 on_player;
+    u16 i;
     s32 saved_motion;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *node;
@@ -84,8 +83,8 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             }
         }
         if (*spell != 0) {
-            body->action_state_flags &= 0xFF7F;
-            if ((s16)on_player != 0) {
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
+            if (on_player != 0) {
                 actor->target = primary_actor_record;
                 target_sprite = NODE_HEADER(actor->target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
@@ -146,9 +145,9 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer >= 7) {
-            for (i = 0; (u16)i < 5; i++) {
-                create_parent_return_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, (s16)((rand() & 0x7F) - 0x40),
-                                            (s16)((rand() & 0x7F) - 0x40), (s16)((rand() & 0x7F) - 0x40));
+            for (i = 0; i < 5; i++) {
+                create_parent_return_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, (rand() & 0x7F) - 0x40,
+                                            (rand() & 0x7F) - 0x40, (rand() & 0x7F) - 0x40);
             }
         }
         if (!(body->action_timer & 1) || body->action_timer < 0x13) {
@@ -161,7 +160,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         fade = NODE_BODY(node);
         fade->ticks_left = 0x19;
         fade->duration = 0x19;
-        node->update_callback = D_80171080;
+        node->update_callback = update_shrinking_fading_death_effect;
         register_node(node, project_sprite_chain);
         fade_position = node->position;
         fade_position->x.w.i = motion->x.w.i;
@@ -170,7 +169,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         fade_sprite = node->sprite;
         fade->sprite_source = death_spell_effect_sprite_source;
         fade_sprite->source = &fade->sprite_source;
-        fade_sprite->tpage_abr = 0x40;
+        fade_sprite->tpage_abr = BLEND_SUBTRACT;
         fade_sprite->scale_x = fade_sprite->scale_y = 0x32C8;
         fade_sprite->depth_bias = 0x64;
         fade_sprite->color.word = 0;
@@ -181,9 +180,9 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
-            for (i = 0; (u16)i < 20; i++) {
+            for (i = 0; i < 20; i++) {
                 spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, 0, 0, 0);
             }
         }

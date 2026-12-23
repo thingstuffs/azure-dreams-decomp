@@ -1,6 +1,5 @@
 #include "common.h"
 #include "frontend/card/menu_defaults.h"
-#include "frontend/card/menu_default_words.h"
 #include "frontend/card.h"
 
 /* Initialize entry pointers, per-entry defaults, and shared data. */
@@ -24,6 +23,6 @@ void card_background_init_entry_tables(CardBackgroundBody *background, s32 entry
         } while (entry_index < entry_count);
     }
     background->settings[0] = menu_settings_defaults[0];
-    background->settings[1] = D_8002D6A4[0];
-    background->settings[2] = D_8002D6A8[0];
+    background->settings[1] = menu_settings_defaults[1];
+    background->settings[2] = menu_settings_defaults[2];
 }

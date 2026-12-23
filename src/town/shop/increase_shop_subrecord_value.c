@@ -10,7 +10,7 @@ void increase_shop_subrecord_value(ShopWindow *window) {
 
     window->links.display->ramp += 0x200;
     updated_display = window->links.display;
-    if ((s16) updated_display->ramp >= 0x1000) {
+    if (updated_display->ramp >= 0x1000) {
         updated_display->ramp = 0x1000;
         NODE_HEADER(window)->update_callback = &fade_shop_change_indicators;
     }

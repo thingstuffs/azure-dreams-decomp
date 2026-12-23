@@ -56,7 +56,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
             } else {
                 target_color = 0x20;
             }
-            sprite->color.c.g = ((s32)(color + ((s32)((target_color - color) / fade_frames))));
+            sprite->color.c.g = color + (target_color - color) / fade_frames;
             frames_left = --effect->stage_ticks;
             if ((s16)frames_left > 0) {
                 return;
@@ -70,7 +70,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
         {
             u16 frames_left;
 
-            position->velocity_z.w.i += (s16)effect->rise_step >> 1;
+            position->velocity_z.w.i += effect->rise_step >> 1;
             effect->rise_step++;
             frames_left = --effect->stage_ticks;
             if ((s16)frames_left > 0) {
@@ -90,7 +90,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
-                glow = D_80026478;
+                glow = glow_texture_ellipse_parameters;
                 glow_color = glow[0xC];
                 color_step = (0x14 - glow_color) / effect->stage_ticks;
                 draw_params.words[0] = 0x01000340;
@@ -101,7 +101,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
             }
             frames_left = --effect->stage_ticks;
-            if ((frames_left << 16) > 0) {
+            if ((s16)frames_left > 0) {
                 return;
             }
             effect->stage_ticks = 8;
@@ -131,7 +131,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
-                glow = D_80026478;
+                glow = glow_texture_ellipse_parameters;
                 glow_color = glow[0xC];
                 color_step = (0x10 - glow_color) /
                     effect->stage_ticks;
@@ -149,7 +149,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 fast_color -= fade_step;
                 sprite->color.c.g = fast_color;
                 effect->stage_ticks--;
-                if ((s16)effect->stage_ticks >= 7) {
+                if (effect->stage_ticks >= 7) {
                     return;
                 }
             } else {
@@ -159,7 +159,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 slow_color -= fade_step;
                 sprite->color.c.g = slow_color;
                 effect->stage_ticks--;
-                if ((s16)effect->stage_ticks > 0) {
+                if (effect->stage_ticks > 0) {
                     return;
                 }
             }

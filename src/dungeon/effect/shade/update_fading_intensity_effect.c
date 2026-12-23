@@ -24,7 +24,7 @@ void update_fading_intensity_effect(MotionCopyQuadBody *obj)
         obj->intensity = -0x80 - ((timer - 0x20) * 8);
     }
 
-    switch ((s16)obj->timer % 4) {
+    switch (obj->timer % 4) {
     case 0:
         obj->clut = 0x7DCF;
         break;

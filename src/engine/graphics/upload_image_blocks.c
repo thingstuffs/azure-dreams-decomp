@@ -18,7 +18,7 @@ void upload_tile_image_blocks(u16 *image, s32 tile_id, s32 num_blocks) {
         s32 y;
         s32 x;
 
-        rect = (RECT *)&sound_idle_vsync_frame_alias[4];
+        rect = (RECT *)&image_block_upload_x;
         tile = tile_id & 0xFFFF;
         tile_y_bits = tile << 4;
 loop_0:

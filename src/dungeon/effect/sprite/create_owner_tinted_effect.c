@@ -9,7 +9,6 @@
 #include "dungeon/data.h"
 
 
-void D_800254E0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 
 
@@ -30,16 +29,16 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origi
         void *call_obj;
 
         state = NODE_BODY(object);
-        object->update_callback = D_800254E0;
+        object->update_callback = update_owner_tinted_spinning_effect;
         state->owner = owner;
         state->elapsed_ticks = 0;
         state->lifetime = owner->duration;
         render = object->sprite;
-        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+        render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->clut = 0x7E01;
         render->source = tinted_sprite_entries;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render->tpage_abr |= 0x20;
+        render->tpage_abr |= BLEND_ADD;
         render->flags |= SPRITE_OWN_CLUT;
 
         render->angle_z = rand() % 0x1000;

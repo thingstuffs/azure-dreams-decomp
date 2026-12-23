@@ -25,14 +25,14 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
 {
     TownEffect *source_object = pickup->owner;
     TownRewardValues reward_units = pickup_denomination_reward_units;
-    s32 timer;
+    s16 timer;
     s32 reward = 1;
 
     if (source_object->flags & 8) {
         pickup->kind = PICKUP_RETIRE;
     }
 
-    switch ((u32)pickup->kind) {
+    switch (pickup->kind) {
 
     case PICKUP_SHOW_COUNT:
     {
@@ -88,7 +88,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += 0x30000;
         timer = --pickup->timer;
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         SD_Call(0x501);
@@ -119,7 +119,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
             pickup->kind = PICKUP_RETIRE;
         }
         timer = --pickup->timer;
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         pickup->timer = 180;
@@ -142,7 +142,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
             pickup->kind = PICKUP_RETIRE;
         }
         timer = --pickup->timer;
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         pickup->timer = 31;
@@ -163,7 +163,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
             pickup->kind = PICKUP_RETIRE;
         }
         timer = --pickup->timer;
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             return;
         }
         pickup->kind = PICKUP_RETIRE;

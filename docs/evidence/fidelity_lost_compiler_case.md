@@ -1,4 +1,20 @@
-# The Azure Dreams production compiler: it existed, and no one holds it
+# Closed: the case for a lost production compiler
+
+**Closed and superseded, 2026-12-23.** The claim below was that part of the game came from a compiler dated after July 1997
+that nobody holds. It rested on functions that matched only at 2.8-era recipes. All of them match today with a compiler we
+hold, and no registered row uses a 2.8-era recipe. What is known now:
+
+- **Main compiler (`2.7.2-cdk`):** the free build writes the same text as the compiler of the PlayStation SDK 4.1,
+  `cygnus-2.7.2-970404 SN32.3.7.0004` (dated 1997-08-22), on 96 of 96 sampled units, including `-O1`, `-G0` and `-G8` units.
+- **`2.7.2`:** the same text as the compiler of the SDK 4.0, `2.7.2.SN32.3.7.0002`, on 57 of 57 sampled units.
+- **The test tells them apart:** the two original compilers exchanged give the same text on 8 of 96 and 6 of 57 units.
+- **`2.6.3`:** the best candidate for the code that needs it. No original binary of that version is held; the original 2.6.0
+  fits 46 of 48 functions that need it.
+- **Dates:** the game's files are dated 1998-03-06. The SDK 4.3 compiler (2.8.1, June 1998) is later than the game.
+
+The rest of this file is the case as it was argued on 2026-09-24. It is kept as a record; do not cite it for the present build.
+
+## The case as argued: it existed, and no one holds it
 
 Status: evidence case, 2026-09-24 (round 77, fidelity plan). Owner direction: "I'm starting to lean towards it existed but no
 one has it. So build the evidence and cite it ... if we need a patched compiler for this one epilogue fix then we move with that,

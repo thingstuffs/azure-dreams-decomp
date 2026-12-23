@@ -121,4 +121,7 @@ typedef struct PointListScratch {
 } PointListScratch;
 #define POINT_LIST_SCRATCH ((PointListScratch *)0x1F800000)
 
+/* A projected corner counts as on screen up to 32 dots outside the 320 x 224 picture. */
+#define SPRITE_ON_SCREEN(x, y) (((x) >= -0x20 && (x) <= 0x160) && ((y) >= -0x20 && (y) <= 0x100))
+
 #endif

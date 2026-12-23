@@ -72,7 +72,7 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
     }
 
     obj->timer -= 8;
-    if ((s16)obj->timer <= 0) {
+    if (obj->timer <= 0) {
         NODE_HEADER(obj)->flags |= NODE_REMOVE;
         D_800814A0.value |= OBJECT_REMOVE_PENDING;
     }

@@ -58,9 +58,9 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
         object->position->y.v = 0x01E00000;
         object->position->z.v = 0x00200000;
         object_part->sequence = root_part;
-        object_data->scale_x = object_data->scale_y = 0x1000;
+        object_data->scale_x = object_data->scale_y = ONE;
         select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
-        object_data->color.word = 0x00808080;
+        object_data->color.word = COLOR_NEUTRAL;
         init_scene_node_mode_2(&object_part->scene, object->position, &snowball_actor_collision_bounds);
     }
 
@@ -90,7 +90,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.delay = 0x10;
     draw.linked = root_part;
     draw.panel.flags |= 3;
-    create_menu_line_object(D_8002017C, draw_ptr);
+    create_menu_line_object(fade_delayed_scene_tile_on_completion, draw_ptr);
 
     draw.panel.x = 0x7A;
     draw.panel.y = 0x40;
@@ -102,7 +102,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.delay = 0x10;
     draw.linked = root_part;
     draw.panel.flags |= 0xFFFD;
-    create_menu_line_object(D_80020260, draw_ptr);
+    create_menu_line_object(fade_scene_tile_across_terminal_phase, draw_ptr);
 
     draw.panel.y = 0xA2;
     draw.panel.width = 1;
@@ -113,14 +113,14 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.linked = root_part;
     for (index = 8; index >= 0; index--) {
         draw.panel.x = 0x60 + index * 0x10;
-        create_menu_line_object(D_80020360, &draw);
+        create_menu_line_object(show_delayed_scene_tile_until_complete, &draw);
     }
 
     draw.panel.x = 0x32;
     draw.panel.y = 0xB0;
     draw.panel.width = 0xDC;
     draw.panel.height = 1;
-    create_menu_line_object(D_80020360, &draw);
+    create_menu_line_object(show_delayed_scene_tile_until_complete, &draw);
 
     tile.color = 0x808080;
     tile.x = 0x34;

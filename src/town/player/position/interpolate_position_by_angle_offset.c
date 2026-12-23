@@ -9,7 +9,7 @@ void interpolate_position_by_angle_offset(TownPlayerRecord *motion, ObjectPositi
     s32 old_y;
 
     motion->timer--;
-    if ((s16)motion->timer > 0) {
+    if (motion->timer > 0) {
         position->x.v =
             ((rsin(motion->facing) << 9)
              + (motion->move_target_x << 0x10)

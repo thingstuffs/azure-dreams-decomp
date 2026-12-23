@@ -39,8 +39,8 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     object->update_callback = &call_owner_callback;
     object_state->unk_90 = 2;
     set_bounce_velocity(object_state, position, render_state);
-    render_state->scale_x = render_state->scale_y = 0x1000;
-    render_state->color.word = 0x808080;
+    render_state->scale_x = render_state->scale_y = ONE;
+    render_state->color.word = COLOR_NEUTRAL;
     select_record_entry_and_value(render_state, &falling_object_sprite_sources, 0);
     register_node_if_unregistered(object_state, project_sprite_chain);
     return object;

@@ -4,11 +4,11 @@
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
 #include "town/scene/object/menu_visual_data.h"
-#define AZ_FOREIGN_LOCAL_FUNC_80050BFC
+#define AZ_FOREIGN_LOCAL_SET_RESIDENT_BIT_80050BFC
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_FUNC_80050BFC
+#undef AZ_FOREIGN_LOCAL_SET_RESIDENT_BIT_80050BFC
 
-extern void func_80050BFC(s32, void *); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
+extern void set_resident_bit_80050BFC(s32, void *); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 /* Build the title-screen menu: the cursor object plus the two rows of three entries, linked to the shared anchor. */
 s32 create_title_menu_cursor(void)
@@ -23,27 +23,27 @@ s32 create_title_menu_cursor(void)
     s32 i;
     s32 y_second;
 
-    func_80050BFC(0x552, &falling_scene_counter_label_texts);
-    func_8003F8A8(7);
+    set_resident_bit_80050BFC(0x552, &falling_scene_counter_label_texts);
+    load_default_object_palette_8003F8A8(7);
     func_800351A8(0x3E, 0);
 
-    object = func_800374FC(0x136, &scene_object_factory_data);
+    object = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
     i = 2;
     if (object != 0) {
         anchor = NODE_BODY(object);
-        object->update_callback = D_8052B5A4;
+        object->update_callback = run_menu_entry_animation;
         anchor->count = 0x1E;
-        anchor->phase = func_80071494() & 3;
+        anchor->phase = rand_80071494() & 3;
         anchor->flags |= 4;
     }
 
     shared_part_y = 0xD0;
     do {
-        object = func_800374FC(1, &scene_object_factory_data);
+        object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = D_8052BAAC;
-            func_8003BC18(object, menu_entry_draw_callback_address);
+            object->update_callback = raise_object_flag_when_linked_flag_2;
+            register_node_8003BC18(object, menu_entry_draw_callback_address);
             label->y = 0xB4;
             label->blend_mode = 3;
             label->clut = 0x7C80;
@@ -59,11 +59,11 @@ s32 create_title_menu_cursor(void)
     i = 2;
     y_second = 0xD8;
     while (i >= 0) {
-        object = func_800374FC(1, &scene_object_factory_data);
+        object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = D_8052BB00;
-            func_8003BC18(object, menu_entry_draw_callback_address);
+            object->update_callback = process_entry_and_raise_object_flag;
+            register_node_8003BC18(object, menu_entry_draw_callback_address);
             label->y = 0xC4;
             label->blend_mode = 3;
             label->clut = 0x7C80;
@@ -91,12 +91,12 @@ s32 create_title_menu_cursor(void)
     i = 2;
     shared_part_y = 0xCC;
     while (i >= 0) {
-        object = func_800374FC(1, &scene_object_factory_data);
+        object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         i--;
         if (object != 0) {
             panel = NODE_BODY(object);
-            object->update_callback = D_8052BB98;
-            func_8003BC18(object, menu_cursor_object_template);
+            object->update_callback = fade_scene_color_after_linked_flag;
+            register_node_8003BC18(object, menu_cursor_object_template);
             panel->y = 0xB0;
             panel->width = 0x50;
             panel->height = 0x20;

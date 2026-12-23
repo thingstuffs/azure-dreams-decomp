@@ -31,6 +31,8 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/map_cell_flags.h"
+#include "shared/monster_ids.h"
 
 /* Handles entity removal, displays its message, and updates dungeon state. */
 s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 reason)
@@ -56,13 +58,13 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
         return 0;
     }
 
-    if ((u32)entity <= 0x9FFFFFFF) {
+    if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, reason);
     }
 
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         text_buffer = get_unused_text_buffer();
-        if ((u32)(entity->species - 3) < 0x2B) {
+        if (entity->species >= 3 && entity->species <= 0x2D) {
             text_end = append_entity_display_text(entity, text_buffer);
             text_end = expand_text_control_codes(egg_reversion_message, text_end);
         } else {
@@ -76,12 +78,12 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     }
 
     entity_type = entity->species;
-    if ((u32)(entity_type - 3) < 0x2B) {
+    if (entity_type >= 3 && entity_type <= 0x2D) {
         spawn_data.subtype = entity_type;
         spawn_type = entity->species;
-        if ((spawn_type == 3) || (spawn_type == 5) || (spawn_type == 7) ||
-            (spawn_type == 9) || (spawn_type == 0xB) || (spawn_type == 0xD) ||
-            (spawn_type == 0xF) || (spawn_type == 0x11) || (spawn_type == 0x13)) {
+        if ((spawn_type == MONSTER_DRAGON) || (spawn_type == MONSTER_IFRIT) || (spawn_type == MONSTER_GRINEUT) ||
+            (spawn_type == MONSTER_SABER) || (spawn_type == MONSTER_ASHRA) || (spawn_type == MONSTER_BATTNEL) ||
+            (spawn_type == MONSTER_DEATH) || (spawn_type == MONSTER_UNIVERN) || (spawn_type == MONSTER_METAL)) {
             spawn_data.subtype++;
         }
         spawn_data.kind = ITEM_KIND_EGG;
@@ -98,7 +100,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
 
         spawn_type = (s32)g_dungeon_status.pending_display_owner;
         if (spawn_type == (s32)NODE_HEADER(entity)) {
-            cleared_selection = spawn_type & 0x7FFFFFFF;
+            cleared_selection = spawn_type & ~DISPLAY_OWNER_BUSY;
             g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)cleared_selection;
         }
 
@@ -116,9 +118,9 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
             map_position = NODE_HEADER(entity)->sprite;
             tile_x = map_position->tile_x;
             tile_y = map_position->tile_y;
-            tile_mask = 0x3000;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (entity->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_mask = 0x300;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /*
              * BUG: a lifted familiar shares Koh's tile. Roche removes the familiar but this clear also removes

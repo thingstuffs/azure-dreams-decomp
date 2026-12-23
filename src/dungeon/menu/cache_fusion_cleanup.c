@@ -43,7 +43,7 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
                 drain_cd_command_queue();
                 if (merge_creature_abilities_and_state(primary_actor_record->tail.player.familiars[0],
                                                        primary_actor_record->tail.player.familiars[1],
-                                                       menu->actor_preview) == 0) {
+                                                       (ActorRecord *)menu->actor_preview) == 0) {
                     node->update_callback = check_fusion_close_signal;
                     show_fusion_invalid_pair();
                     break;

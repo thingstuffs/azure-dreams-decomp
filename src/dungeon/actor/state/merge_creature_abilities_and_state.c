@@ -29,11 +29,10 @@ void copy_entity_record();
 
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Merges two creatures' abilities and state, optionally copying the result and removing the donor. */
-void *merge_creature_abilities_and_state(void *first, void *second, void *destination) {
-    void *copy_target;
-    void *second_creature;
+ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord *second, ActorRecord *destination) {
     u8 used[2][3]; /* ability slots already merged: the result's, then the donor's */
     ActorAbility merged[3];
     u16 merged_element;
@@ -41,75 +40,54 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
     s32 element_mask;
     u8 *clear_donor_seen;
     u8 *clear_result_seen;
-    D_800E3E48_Entry *fallback;
     ActorAbility *clear_abilities;
     ActorAbility *abilities;
-    u8 *result_seen;
-    DefEntry *definitions;
+    u8 (*seen_rows)[3];
     u8 *seen;
-    D_800E3E48_Entry *other_data;
     s16 result_primary;
     s16 donor_primary;
     ActorAbility *merge_out;
-    s32 result_match;
+    s16 result_match;
     s16 other_match;
     s16 ability_count;
     s16 source_side;
-    s32 match_index;
-    u16 next_clear;
+    s16 next_clear;
     s32 donor_traits;
-    s32 ability_offset;
     s32 clear_shifted;
     s32 clear_slot;
     s32 ability_index;
-    s32 allowed_elements;
-    s32 slot_index;
-    s32 slot_flags;
+    s16 slot_index;
     s32 owner_action;
     s32 scan_index;
-
-    u8 *ability_data;
     ActorAbility *matched_output;
-    DungeonItemEntry **slot_item;
-    PlayerRecord *slot_base;
-    u8 donor_owner;
-    u8 room_x;
-    u8 room_y;
-    u8 merge_key;
     ActorAbility *merged_entry;
     SpriteFrameState *donor_position;
-    s32 result_index;
     ActorAbility *fallback_output;
     DungeonItemEntry *donor_runtime;
     ActorAbility *clear_entry;
-    D_800E3E48_Entry *source;
-    void *other;
-    D_800E3E48_Entry *result;
+    ActorRecord *source;
+    ActorRecord *other;
+    ActorRecord *result;
     ActorRecord *donor;
-    void *first_creature = first;
-    D_800E3E48_Entry *key_source;
-    void *level_source;
 
-    second_creature = second;
     ability_limit = 2;
-    result = select_object_by_flags_and_keys(first_creature, second_creature, &merged_element);
+    result = select_object_by_flags_and_keys(first, second, &merged_element);
     if (result == 0) {
         return 0;
     }
-    copy_target = destination;
-    if (copy_target != 0) {
-        copy_entity_record(copy_target, result);
-        if (first_creature == result) {
-            first_creature = destination;
-            result = first_creature;
+    if (destination != 0) {
+        copy_entity_record(destination, result);
+        if (first == result) {
+            first = destination;
+            result = first;
         } else {
-            second_creature = destination;
-            result = second_creature;
+            second = destination;
+            result = second;
         }
     }
-    donor = second_creature;
-    if (first_creature != result) {
-        donor = first_creature;
+    donor = second;
+    if (first != result) {
+        donor = first;
     }
     ability_count = 2;
     clear_abilities = merged;
@@ -130,12 +108,12 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
         clear_entry->stored_level = 0;
         clear_donor_seen[clear_slot] = 0;
         clear_result_seen[clear_slot] = 0;
-    } while ((s16) next_clear >= 0);
+    } while (next_clear >= 0);
     ability_count = 0;
     result_primary = find_matching_initial_stat_slot(result);
     if (result_primary >= 0) {
         used[0][result_primary] = 1;
-        element_mask = (s16) find_slot_by_item_group(donor, result->abilities[result_primary].id);
+        element_mask = find_slot_by_item_group(donor, result->abilities[result_primary].id);
         if (element_mask >= 0) {
             used[1][element_mask] = 1;
         }
@@ -149,23 +127,19 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
         }
         ability_count += 1;
     }
-merge_donor_primary:
     donor_primary = find_matching_initial_stat_slot(donor);
     if (donor_primary >= 0) {
         if (used[1][donor_primary] == 0) {
-            result_match = find_slot_by_item_group((ActorRecord *)result, donor->abilities[donor_primary].id);
-            if ((s16)result_match >= 0) {
-                used[0][(s16)result_match] = 1;
+            result_match = find_slot_by_item_group(result, donor->abilities[donor_primary].id);
+            if (result_match >= 0) {
+                used[0][result_match] = 1;
             }
             used[1][donor_primary] = 1;
-            if ((s16)result_match >= 0) {
-                result_index = (s16)result_match;
-            }
-            if ((s16)result_match >= 0 &&
+            if (result_match >= 0 &&
                 donor->abilities[donor_primary].stored_level
-                    < result->abilities[result_index].stored_level) {
-                merged[ability_count].id = result->abilities[result_index].id;
-                merged[ability_count].stored_level = result->abilities[result_index].stored_level;
+                    < result->abilities[result_match].stored_level) {
+                merged[ability_count].id = result->abilities[result_match].id;
+                merged[ability_count].stored_level = result->abilities[result_match].stored_level;
             } else {
                 merged[ability_count].id = donor->abilities[donor_primary].id;
                 merged[ability_count].stored_level = donor->abilities[donor_primary].stored_level;
@@ -178,118 +152,62 @@ merge_donor_primary:
     }
     source_side = 0;
     scan_index = 0;
-    result_seen = used[0];
+    seen_rows = used;
     merge_out = merged;
     for (; scan_index < 6; scan_index++) {
-        if ((s16)ability_count >= (s32) ability_limit) {
+        if (ability_count >= ability_limit) {
             break;
         }
-        source = (D_800E3E48_Entry *)donor;
-        if (source_side == 0) {
-            source = result;
-        }
+        source = source_side == 0 ? result : donor;
         ability_index = scan_index >> 1;
-        ability_offset = ability_index * 3;
-        if ((source->abilities[ability_index].id != 0)
-            && ((result_seen + source_side * 3)[ability_index] == 0)) {
+        if (source->abilities[ability_index].id != 0
+            && seen_rows[source_side][ability_index] == 0) {
             u8 *visited_row;
             s32 visited_index;
 
-            other = donor;
-            if (source_side != 0) {
-                other = result;
-            }
-            key_source = (D_800E3E48_Entry *)donor;
-            if (source_side == 0) {
-                key_source = result;
-            }
-            merge_key = key_source->abilities[ability_index].id;
-            other_match = find_slot_by_item_group((ActorRecord *)other, merge_key);
+            other = source_side != 0 ? result : donor;
+            other_match = find_slot_by_item_group(other,
+                (source_side == 0 ? result : donor)->abilities[ability_index].id);
             if (other_match >= 0) {
-                seen = result_seen;
-                if (source_side == 0) {
-                    seen = used[1];
-                }
+                seen = source_side == 0 ? used[1] : seen_rows[0];
                 seen[other_match] = 1;
-                level_source = donor;
-                if (source_side == 0) {
-                    level_source = result;
-                }
-                other_data = (D_800E3E48_Entry *)donor;
-
-                ability_data = level_source + ability_offset;
-                if (source_side != 0) {
-                    other_data = result;
-                }
-                match_index = other_match;
             }
-            if (other_match >= 0 &&
-                (u8) ((ActorAbility *)((ability_data) + 8))->stored_level
-                    < (u8) other_data->abilities[match_index].stored_level) {
-                other_data = (D_800E3E48_Entry *)donor;
-                matched_output = &merge_out[(s16)ability_count];
-                if (source_side != 0) {
-                    other_data = result;
-                }
-                matched_output->id = other_data->abilities[match_index].id;
-                other_data = (D_800E3E48_Entry *)donor;
-                if (source_side != 0) {
-                    other_data = result;
-                }
-                matched_output->stored_level = other_data->abilities[match_index].stored_level;
+            if (other_match >= 0 && (source_side == 0 ? result : donor)->abilities[scan_index >> 1].stored_level
+                    < (source_side != 0 ? result : donor)->abilities[other_match].stored_level) {
+                matched_output = &merge_out[ability_count];
+                matched_output->id = (source_side != 0 ? result : donor)->abilities[other_match].id;
+                matched_output->stored_level = (source_side != 0 ? result : donor)->abilities[other_match].stored_level;
             } else {
-                s32 fallback_index;
-                D_800E3E48_Entry *fallback_source;
-                D_800E3E48_Entry *second_source;
-
-                fallback_output = &merge_out[(s16)ability_count];
-                fallback = (D_800E3E48_Entry *)donor;
-                if (source_side == 0) {
-                    fallback = result;
-                }
-                fallback_index = scan_index >> 1;
-
-                fallback_source = fallback;
-
-                fallback_output->id = fallback_source->abilities[fallback_index].id;
-                second_source = (D_800E3E48_Entry *)donor;
-                if (source_side == 0) {
-                    second_source = result;
-                }
-
-                fallback_output->stored_level = second_source->abilities[fallback_index].stored_level;
+                fallback_output = &merge_out[ability_count];
+                fallback_output->id = (source_side == 0 ? result : donor)->abilities[scan_index >> 1].id;
+                fallback_output->stored_level = (source_side == 0 ? result : donor)->abilities[scan_index >> 1].stored_level;
             }
-            merged_entry = &merge_out[(s16)ability_count];
+            merged_entry = &merge_out[ability_count];
             if (merged_entry->id == 0x2E) {
                 merged_entry->id = 0;
                 merged_entry->stored_level = 0;
             }
             ability_count += 1;
-            visited_row = (u8 *) ((source_side * 3) + (unsigned long)result_seen);
+            visited_row = (u8 *)(source_side * 3 + (unsigned long)seen_rows);
             visited_index = scan_index >> 1;
             visited_row[visited_index] = 1;
         }
         source_side ^= 1;
     }
-    if ((s16)ability_count == 0) {
+    if (ability_count == 0) {
         merged[0].id = species_default_ability[result->species];
         merged[0].stored_level = 1;
     }
-    scan_index = 2;
-    definitions = item_action_definitions;
     abilities = merged;
-    for (; scan_index >= 0; scan_index--) {
-        s32 ability_id = abilities[scan_index].id;
-        if (ability_id != 0) {
-            u8 ability = ability_id;
-            allowed_elements = result->flags14;
-            if (!(definitions[ability].element_flags & 7 & allowed_elements)) {
-                if (allowed_elements & 1) {
-                    abilities[scan_index].id = (ability - 1) / 3 * 3 + 1;
-                } else if (allowed_elements & 2) {
-                    abilities[scan_index].id = (ability - 1) / 3 * 3 + 2;
-                } else if (allowed_elements & 4) {
-                    abilities[scan_index].id = (ability - 1) / 3 * 3 + 3;
+    for (scan_index = 2; scan_index >= 0; scan_index--) {
+        if (abilities[scan_index].id != 0) {
+            if (!(item_action_definitions[abilities[scan_index].id].element_flags & 7 & result->flags14)) {
+                if (result->flags14 & ACTOR_ELEMENT_FIRE) {
+                    abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 1;
+                } else if (result->flags14 & ACTOR_ELEMENT_WATER) {
+                    abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 2;
+                } else if (result->flags14 & ACTOR_ELEMENT_WIND) {
+                    abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 3;
                 }
             }
         }
@@ -307,8 +225,8 @@ merge_donor_primary:
      * BUG: the MP sum is truncated to 16 bits before halving. A sum of 256 MP or more loses 128 MP from
      * the average; the sum should be halved before narrowing.
      */
-    *(u16 *)&result->mp_fraction = (u16) ((u32) ((*(u16 *)&result->mp_fraction
-        + *(u16 *)&donor->mp_fraction) & 0xFFFF) >> 1);
+    /* BYTES: The 8.8 MP value is read and written as one halfword; the two byte members change the code. */
+    *(u16 *)&result->mp_fraction = (u16)(*(u16 *)&result->mp_fraction + *(u16 *)&donor->mp_fraction) >> 1;
     if (result->max_mp < result->mp) {
         result->mp = result->max_mp;
     }
@@ -317,7 +235,7 @@ merge_donor_primary:
         result->flags1C &= ~ACTOR_MP_EMPTY;
     }
     if (destination == 0) {
-        update_owner_class_bits((ActorRecord *)result);
+        update_owner_class_bits(result);
     }
     if ((result->carried_item.kind != 0) && !(result->carried_item.flags & 0x20)) {
         *(s32 *)&result->carried_item = 0;
@@ -326,13 +244,10 @@ merge_donor_primary:
     if (result->town_monster_slot < 0x40U) {
         owner_action = (donor->town_monster_slot < 0x40U) * 2;
     } else {
-        donor_owner = donor->town_monster_slot;
-        if (donor_owner < 0x40U) {
+        if (donor->town_monster_slot < 0x40U) {
+            result->town_monster_slot = donor->town_monster_slot;
+            result->unk_44 = 1;
             owner_action = 1;
-
-            result->town_monster_slot = donor_owner;
-            slot_index = owner_action;
-            result->unk_44 = slot_index;
         }
     }
     if (destination == 0) {
@@ -345,25 +260,19 @@ merge_donor_primary:
          */
         decrement_monster_entry_count(donor->species, 3);
         slot_index = find_linked_object_slot_index(donor);
-        slot_base = (PlayerRecord *)primary_actor_record;
-        slot_item = &slot_base->familiar_items[(s16)slot_index];
-
-        slot_flags = donor->flags1C & ACTOR_PLAYER_SIDE;
+        donor_runtime = ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index];
         donor_position = NODE_HEADER(donor)->sprite;
-        donor_runtime = *slot_item;
-        room_x = donor_position->tile_x;
-        room_y = donor_position->tile_y;
-        update_map_cell_flags_with_item_limit(room_x, room_y, slot_flags != 0 ? 0x300 : 0x3000);
+        update_map_cell_flags_with_item_limit(donor_position->tile_x, donor_position->tile_y,
+                                              donor->flags1C & ACTOR_PLAYER_SIDE ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(donor);
         if (owner_action == 1) {
-
             GAME_STATE->town_monster_entries[donor->town_monster_slot].subtype = result->species;
             donor->town_monster_slot = 0xFF;
         } else if (owner_action == 2) {
             *(s32 *)&GAME_STATE->town_monster_entries[donor->town_monster_slot] = 0;
         }
         slot_index = find_linked_object_slot_index(donor);
-        ((PlayerRecord *)primary_actor_record)->familiar_items[(s16)slot_index] = 0;
+        ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
         zero_words(&familiar_record_storage[donor_runtime->flags & 0x1F], 0x23);
         familiar_record_slots[donor_runtime->flags & 0x1F] = 0;
         clear_item_slot(donor_runtime);

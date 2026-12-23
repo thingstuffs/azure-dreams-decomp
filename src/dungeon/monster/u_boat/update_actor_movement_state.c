@@ -18,7 +18,7 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
     void *actor = actor_arg;
 
     if (update_actor_movement_to_tile(body, motion, action_data, actor_arg) != 0) {
-        if (body->tail.scratch.u_boat.aura_active == 0) {
+        if (body->tail.scratch.u_boat.submerged == 0) {
             spend_actor_mp(actor, 4);
             advance_status_timers(actor);
             if (check_actor_floor_trap(action_data, actor) <= 0) {
@@ -31,9 +31,9 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_callback.handler = update_actor_turn_and_action;
     }
 
-    if (g_dungeon_status.flags & 0x80) {
+    if (g_dungeon_status.flags & TURN_FAST) {
         body->height_offset.parts.high = -0x20;
-        if (body->tail.scratch.u_boat.aura_active != 0) {
+        if (body->tail.scratch.u_boat.submerged != 0) {
             body->height_offset.parts.high = 0;
         }
     }

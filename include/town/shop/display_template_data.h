@@ -27,6 +27,15 @@ typedef struct {
     ShopDisplayTemplateBlock end;
 } ShopDisplayLongList;
 
+/* The strips a storage menu builds for its five commands: 0x48 bytes are kept for each. */
+typedef struct StorageMenuStrips {
+    /* 0x00 */ ShopDisplayShortList short_list; /* the frame of each command (parts 0 to 4) */
+    /* 0x24 */ u8 pad_24[0x24];
+    /* 0x48 */ ShopDisplayLongList long_list; /* part 30 */
+    /* 0x84 */ u8 pad_84[0xC];
+    /* 0x90 */ SpritePartTexture part_31[6]; /* filled by func_800B426C */
+} StorageMenuStrips;
+
 extern ShopDisplayPair shop_short_strip_sprite_commands;
 extern ShopDisplayQuad shop_long_strip_sprite_commands;
 

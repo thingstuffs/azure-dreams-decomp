@@ -3,7 +3,7 @@
 #include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
-/* Forwards the input value with 0xD and two zero arguments to card_boot_create_or_reset_message_dialog. */
-void card_boot_show_format_success_notice(ObjectNodeHeader *input_value) {
-    card_boot_create_or_reset_message_dialog(input_value, 0xd, 0, NULL);
+/* Open message 13 for the owner and wait for a button. */
+void card_boot_show_format_success_notice(ObjectNodeHeader *owner) {
+    card_boot_create_or_reset_message_dialog(owner, 0xd, 0, NULL);
 }

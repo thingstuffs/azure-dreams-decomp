@@ -18,7 +18,7 @@ void initialize_entry_object_and_play_sound(TownPlayerRecord *player, ObjectPosi
     dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, player, sprite);
     entries = object_index_slots;
     entries[1].motion_id = 0;
-    entry_value = town_facing_angles[(s8)entries[player->slot].motion_param];
+    entry_value = town_facing_angles[entries[player->slot].motion_param];
     player->sub_callback = move_entity_in_current_direction;
     player->timer = 3;
     player->facing = entry_value;

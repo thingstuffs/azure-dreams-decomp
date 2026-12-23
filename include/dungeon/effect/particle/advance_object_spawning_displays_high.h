@@ -35,7 +35,6 @@ typedef struct PackedSpriteEffectBody {
     u8 pad_2C[0x46];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } PackedSpriteEffectBody;
-void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 tint_particle_effect_updated;
 extern SpritePartTexture tint_particle_sprite_data;
 

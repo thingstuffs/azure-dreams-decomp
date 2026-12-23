@@ -2,7 +2,7 @@
 
 
 
-const u32 D_8016A868[6] __attribute__((aligned(4))) = {
+const u32 zu_slot_f_timed_effect_scale_x_steps[6] __attribute__((aligned(4))) = {
     0x0C001000,
     0x18001000,
     0x00001400,

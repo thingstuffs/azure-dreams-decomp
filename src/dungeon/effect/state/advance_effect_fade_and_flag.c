@@ -3,7 +3,6 @@
 #include "dungeon/effect/state.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "slus.h"
 
 
@@ -27,7 +26,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     effect->acceleration_step++;
     velocity_y = motion->velocity_y.v;
     velocity_z = motion->velocity_z.v;
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->x.v += motion->velocity_x.v;
     motion->y.v += velocity_y;
     motion->z.v += velocity_z;
     advance_sprite_animation_and_textures(sprite);
@@ -35,7 +34,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     if (red != 0) {
         faded_red = red - effect->red_step;
         sprite->color.c.r = faded_red;
-        if ((u32) (faded_red & 0xFF) >= 0x81U) {
+        if (faded_red >= 0x81) {
             sprite->color.c.r = 0x80;
         }
     }
@@ -43,7 +42,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     if (green != 0) {
         faded_green = green - effect->green_step;
         sprite->color.c.g = faded_green;
-        if ((u32) (faded_green & 0xFF) >= 0x81U) {
+        if (faded_green >= 0x81) {
             sprite->color.c.g = 0x80;
         }
     }
@@ -51,12 +50,12 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     if (blue != 0) {
         faded_blue = blue - effect->blue_step;
         sprite->color.c.b = faded_blue;
-        if ((u32) (faded_blue & 0xFF) >= 0x81U) {
+        if (faded_blue >= 0x81) {
             sprite->color.c.b = 0x80;
         }
     }
     effect->lifetime--;
-    if ((s16)effect->lifetime <= 0) {
+    if (effect->lifetime <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

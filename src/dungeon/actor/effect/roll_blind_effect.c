@@ -22,7 +22,7 @@ s32 roll_blind_effect(ActorRecord *actor, s16 limit, s16 byte_input) {
         roll = 0;
     }
     if (roll < limit || limit == 0xFF) {
-        roll = (s16)set_or_clear_actor_status_slot(actor, STATUS_BLIND, byte_value);
+        roll = set_or_clear_actor_status_slot(actor, STATUS_BLIND, byte_value);
         if (roll >= 0) {
             return 1;
         }

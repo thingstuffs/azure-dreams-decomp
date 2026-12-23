@@ -6,10 +6,7 @@
 
 /* Call func_80000B40 when the selected entry has bit 0 set. */
 void post_code_107_if_entry_bit_0(s32 row, s32 column) {
-    s32 entry_offset;
-
-    entry_offset = (column * 8) + (row << 4);
-    if (*(s32 *)&D_00000DC4[entry_offset] & 1) {
+    if (D_00000DC4[row][column].flags & 1) {
         func_80000B40(0x107);
     }
 }

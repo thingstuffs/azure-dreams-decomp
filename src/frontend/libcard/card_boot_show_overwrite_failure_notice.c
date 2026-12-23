@@ -3,7 +3,7 @@
 #include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
-/* Starts mode 8 for the owner with no additional parameters. */
+/* Open message 8 for the owner and wait for a button. */
 void card_boot_show_overwrite_failure_notice(ObjectNodeHeader *owner) {
     card_boot_create_or_reset_message_dialog(owner, 8, 0, 0);
 }

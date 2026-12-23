@@ -13,11 +13,11 @@
 typedef struct RotatingFadeBody {
     /* PAD: Bytes 0x04-0x09, 0x10-0x4B keep the body layout. Nothing uses them after the node is cleared. */
     s16 phase;
-    u16 timer;
+    s16 timer;
     u8 pad_04[6];
     s16 radius;
     s16 angle;
-    u16 angular_step;
+    s16 angular_step;
     u8 pad_10[0x3C];
     s32 center_x;
     s32 center_y;
@@ -48,7 +48,6 @@ typedef struct MovingColorWork {
 } MovingColorWork;
 
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display);
-s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start_coords);
 void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite);
 void lift_attached_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *position);
 void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorRecord *actor);

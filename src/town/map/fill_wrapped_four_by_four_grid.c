@@ -5,7 +5,7 @@
 
 
 /* Writes values 1 through 16 in row order into a wrapped 4x4 grid region. */
-void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s32 unused_value) {
+void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value) {
     s16 cell_value;
     s32 y;
     s32 x;
@@ -32,7 +32,7 @@ void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s32 unused_value) 
                 wrapped_y = y & grid->maskY;
                 cell_value += (y - start_y) * 4;
                 y += 1;
-                cells[(s16)(((u16)grid->maskX & x) + (wrapped_y << grid->shiftX))] = cell_value;
+                cells[(s16)((grid->maskX & x) + (wrapped_y << grid->shiftX))] = cell_value;
             }
             x += 1;
         } while (x < x_limit);

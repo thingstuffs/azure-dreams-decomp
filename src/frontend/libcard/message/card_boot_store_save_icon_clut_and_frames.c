@@ -14,7 +14,7 @@ void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_i
     descriptor = card_boot_save_icon_frame_rect;
     save->icon_clut = card_boot_save_icon_palettes[record_index];
     entry_index = 0;
-    entry = (u32 *)(unsigned long)0x80010080;
+    entry = CARD_SAVE_IMAGE->icon_frames[0];
     descriptor.y += record_index * 0x10;
     do {
         StoreImage(&descriptor, entry);

@@ -7,7 +7,8 @@ typedef struct CardSaveSlot {
     s32 marker; /* zero for a vacant slot; set after copying a cached header */
     s32 checksum;
     s16 load_marker; /* cleared with the save image's load marker */
-    u8 pad_0A[0x12];
+    u8 pad_0A[2];
+    char title[0x10];
     u32 play_frames;
     u8 pad_20[4];
     s32 unk_24;

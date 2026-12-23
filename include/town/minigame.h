@@ -23,7 +23,7 @@ typedef struct BouncingPickupAfterHitObject {
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
-    /* 0x50 */ void *payout_callback;
+    /* 0x50 */ const u8 *interaction_script;
     /* 0x54 */ s16 denomination;
 } BouncingPickupAfterHitObject;
 
@@ -32,14 +32,14 @@ typedef struct TimedSoundObject {
     /* PAD: Bytes 0x00-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     /* 0x00 */ u8 pad_00[0x50];
     /* 0x50 */ s16 state;
-    /* 0x52 */ u16 timer;
+    /* 0x52 */ s16 timer;
 } TimedSoundObject;
 
 /* State and countdown for the slot-machine image animation. */
 typedef struct MinigameImageAnimationObject {
     /* 0x00 */ u8 pad_00[0x5C];
     /* 0x5C */ s16 state;
-    /* 0x5E */ u16 timer;
+    /* 0x5E */ s16 timer;
 } MinigameImageAnimationObject;
 
 /* Per-column scroll state and position for the minigame display children. */
@@ -50,7 +50,7 @@ typedef struct MinigameDisplayObjectsBody {
     /* 0x08 */ s16 column;
     /* 0x0A */ s16 column_offset;
     /* 0x0C */ s16 step;
-    /* 0x0E */ u16 scroll_offset;
+    /* 0x0E */ s16 scroll_offset;
 } MinigameDisplayObjectsBody;
 
 typedef struct MinigameGaugeBody {
@@ -59,7 +59,7 @@ typedef struct MinigameGaugeBody {
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
-    /* 0x50 */ u8 *mode_data;
+    /* 0x50 */ const u8 *interaction_script;
 } MinigameGaugeBody;
 
 struct TakoChildNode;
@@ -111,7 +111,7 @@ typedef struct TimedValueDecreaseObject {
     /* 0x00 */ struct KeimaState *owner;
     /* 0x04 */ u8 pad_04[0x14];
     /* 0x18 */ s16 state;
-    /* 0x1A */ u16 timer;
+    /* 0x1A */ s16 timer;
 } TimedValueDecreaseObject;
 
 /* Body of a betting-column object: update_betting_effect allocates the node (allocate_list_node(0x112, ...)),
@@ -140,10 +140,9 @@ void create_minigame_display_objects(void);
 /* Callback entry points. */
 struct PairedIndicators;
 s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators);
-void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, SpriteFrameState *visual);
+void fade_falling_particle_until_done(void *effect, ObjectPosition *motion, SpriteFrameState *visual);
 struct GymMeshWork;
 struct LitMeshSprite;
-void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused_position, struct LitMeshSprite *sprite);
 void rotate_gym_mesh_y(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void rotate_gym_mesh_x(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void tick_scene_value_text(TownCollectionText *message);
@@ -153,7 +152,6 @@ struct GymSpriteObject;
 void update_linked_four_column_number(struct GymSpriteObject *sprite_object);
 void update_minigame_image_animation(MinigameImageAnimationObject *anim);
 void update_minigame_scroll(MinigameDisplayObjectsBody *scroll);
-void update_tako_minigame(TakoMinigameState *minigame);
 void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */
@@ -177,7 +175,6 @@ void update_directional_record(struct KeimaPathActor *orientation, struct KeimaP
 void create_timed_sound(s16 timer);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
-s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry);
 
 struct ObjectStatePositionObject;
 void update_proximity_triggered_object(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
@@ -217,42 +214,21 @@ typedef struct MoleColumnTexts {
 extern MoleColumnTexts mogura_counter_label_texts;
 extern TownRewardValues bouncing_pickup_after_hit_reward_units;
 
-void D_8002017C(SceneTileObject *);
-void D_80020260(SceneTileObject *);
-void D_80020360(SceneTileObject *);
-void D_80020468(struct SceneTileObject *);
 struct KeimaSelectionMenu;
-void D_80020900(struct KeimaSelectionMenu *);
-void D_800218E4(struct KeimaState *);
-void D_800223E8(MinigameTextValueObject *);
-void D_8002241C(struct TownCollectionLine *);
-void D_80022454(struct TownCollectionLine *);
-void D_80022698(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
-void D_80022768(SlotMachineBody *, struct ObjectPosition *);
-void D_80022B80(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80022F60(struct GymState *);
+struct MinigameTextValueObject;
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_minigame_text_value(struct MinigameTextValueObject *text_value, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_snowball_target(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
 struct KeimaExitState;
-void D_80022FD8(struct KeimaExitState *);
-void D_80023260(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
-void D_80023404(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80023A00(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
-void D_80023C80(SceneTileObject *);
-void D_80023DE0(MinigameGaugeBody *, ObjectPosition *, struct LitMeshSprite *);
-void D_80023EB0(struct PairedIndicators *);
-void D_80024070(GymSpriteObject *);
-void D_800240B0(struct GymPhaseSpriteBody *, struct ObjectPosition *, SpriteFrameState *);
-void D_80024334(struct IndicatorChild *, ObjectPosition *, SpriteFrameState *);
-void D_800243D8(MoleGameController *);
-void D_80024954(struct TownTextSpriteInit *);
-void D_800249A0(TownTextSpriteInit *);
-void D_80024A30(struct SceneTileObject *, s32, s32, s32);
+void format_inactive_entry_value(struct KeimaExitState *);
+void update_keima_view_actor_facing_and_frames(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
+void update_minigame_rise_decay(MinigameGaugeBody *, ObjectPosition *, struct LitMeshSprite *);
+void update_minigame_child_positions(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void fade_scene_tile_after_completion_flag(struct SceneTileObject *, s32, s32, s32);
 struct TakoChildBody;
-void D_8002582C(struct TakoChildBody *, ObjectPosition *, SpriteFrameState *);
-void D_80025BC8(TakoMinigameState *);
-void D_8002614C(struct TakoProjectileBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_80026B78(TakoLabelBody *);
-void D_80026BC4(TextEntryObject *);
-void D_80026C54(SceneTileObject *);
+void update_tako_target(struct TakoChildBody *, ObjectPosition *, SpriteFrameState *);
+void update_tako_minigame(TakoMinigameState *);
 extern ObjectNodeHeader *race_track_payout_widget;
 
 /* Scale tables read along the minigame movement path. */
@@ -261,7 +237,7 @@ typedef struct HalfTable {
 } HalfTable;
 
 struct KeimaFadeState;
-void D_80022514(struct KeimaFadeState *);
+void advance_timed_color_fade(struct KeimaFadeState *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 extern u8 snowball_target_rebound_frames_a[0x28];
 extern u8 snowball_target_rebound_frames_b[0x68];
 extern u8 snowball_target_terminal_hit_frames[0x40];
@@ -273,7 +249,7 @@ extern HalfTable mogura_hit_scale_y_table;
 struct TownCollectionLine;
 
 /* Linked copy of draw_translucent_gradient_line_list. */
-s32 D_8002222C(struct TownCollectionLine *);
+s32 draw_translucent_gradient_line_list(struct TownCollectionLine *);
 
 /* TakoProjectileBody.phase. */
 enum TakoProjectilePhase {

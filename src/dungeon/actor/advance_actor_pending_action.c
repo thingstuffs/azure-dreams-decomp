@@ -9,8 +9,8 @@
 /* Update actor state and dungeon count, or dispatch special handling. */
 s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
-    actor->movement_queue_state &= 0x7F;
-    if (g_dungeon_status.flags & 0x2008) {
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
         actor_state->action_id = ACTOR_STATE_NO_OP;
         return 0;
     }
@@ -24,7 +24,7 @@ s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *posit
     actor_state->action_id = ACTOR_STATE_OUT_OF_MP;
     actor_state->action_phase = 0;
     actor_state->action_callback.handler = 0;
-    actor_state->action_state_flags &= 0xFFF7;
+    actor_state->action_state_flags &= ~ACTION_NO_GRAVITY;
     *(s16 *)&actor->mp_fraction = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     actor->flags1C = (actor->flags1C | ACTOR_MP_EMPTY) & ~ACTOR_HOVERING;

@@ -48,7 +48,7 @@ typedef struct OrbitingTeleportEffectBody {
  * its installed update callback. */
 typedef struct PairedParticleEmitterState {
     u8 pad_00[2];
-    u16 count;
+    s16 count;
     u8 pad_04[0x18];
     ObjectPosition *data;
     u16 source_x;

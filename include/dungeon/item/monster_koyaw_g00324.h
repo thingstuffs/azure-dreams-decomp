@@ -5,6 +5,7 @@
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/game_work.h"
+#include "shared/sprite_frame_state.h"
 
 extern CVECTOR neutral_status_tint_color;
 extern CVECTOR confused_status_tint_color;
@@ -14,6 +15,6 @@ extern CVECTOR blind_status_tint_color;
 extern CVECTOR paralyzed_status_tint_color;
 
 /* Functions defined in this file. */
-void compute_pulsing_tint_offsets(const CVECTOR *src, s8 *dst);
+void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color);
 
 #endif

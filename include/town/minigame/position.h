@@ -19,7 +19,7 @@ typedef struct SpinPhaseWork {
     /* 0x08 */ s32 previous_y;
     /* 0x0C */ SceneCollider scene;
     /* 0x24 */ u8 pad_24[0x30];
-    /* 0x54 */ void *callback_data;
+    /* 0x54 */ const u8 *interaction_script;
     /* 0x58 */ ObjectPosition target; /* the position handed to init_scene_node_mode_3 */
     /* 0x70 */ s16 phase;
     /* 0x72 */ u16 phase_value;
@@ -33,7 +33,7 @@ typedef struct SpinPhaseWork {
  * the delay, check the linked object's status and fade the color before marking the node for removal. */
 typedef struct SceneTileObject {
     /* 0x00 */ s16 state; /* callback phase; stepped both as s16 and u16 in retail */
-    /* 0x02 */ u16 delay; /* frames before the tile is shown (state 0) */
+    /* 0x02 */ s16 delay; /* frames before the tile is shown (state 0) */
     /* 0x04 */ void *linked; /* object whose status bits end the current phase */
     MenuLinePanel panel;
     u8 pad_18[0x10]; /* create_menu_line_object copies all 0x28 bytes */

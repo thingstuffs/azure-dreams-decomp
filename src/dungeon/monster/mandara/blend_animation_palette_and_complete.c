@@ -21,7 +21,7 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     s16 color;
 
     effect->frame++;
-    if (effect->duration < (s16)effect->frame) {
+    if (effect->duration < effect->frame) {
         NODE_MARK_REMOVE(effect);
         return;
     }

@@ -10,12 +10,12 @@ void initialize_scene_slot_36(TownObjectRecord *object, ObjectPosition *unused_p
 }
 
 /*
- * Configures scene slot 26 with the four local tables, stores 0x2C0 in render halfword 9, and
- * clears flag 0x100 in halfword 10.
+ * Registers the object in scene slot 26 with shared tables, sets the sprite palette to 0x2C0 and
+ * clears SPRITE_OWN_CLUT.
  */
 void configure_actor_slot_26_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x1A, town_slots_26_36_state_handlers, town_slots_26_36_indexed_handlers, town_slots_26_36_animation_tables,
                   town_slots_26_36_descriptor);
     sprite->clut = 0x2C0;
-    sprite->flags &= ~0x100;
+    sprite->flags &= ~SPRITE_OWN_CLUT;
 }

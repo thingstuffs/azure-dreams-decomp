@@ -8,10 +8,10 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-   /* *(u8 **)D_80083160 in draw_gouraud_textured_ribbon_quad */
 
 
 #include "sdk/libgte_matrix.h"
+#include "engine/graphics/sprite_scratch.h"
 
 /* Transform a textured quad and add it to the ordering table if visible. */
 void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
@@ -54,18 +54,18 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     packet = draw_context->packetCursor;
     draw_context->packetCursor = packet + 1;
 
-    scratch->vertices[0].vx = quad->start[0][0];
-    scratch->vertices[1].vx = quad->start[1][0];
-    scratch->vertices[2].vx = quad->end[0][0];
-    scratch->vertices[3].vx = quad->end[1][0];
-    scratch->vertices[0].vy = quad->start[0][1];
-    scratch->vertices[1].vy = quad->start[1][1];
-    scratch->vertices[2].vy = quad->end[0][1];
-    scratch->vertices[3].vy = quad->end[1][1];
-    scratch->vertices[0].vz = quad->start[0][2];
-    scratch->vertices[1].vz = quad->start[1][2];
-    scratch->vertices[2].vz = quad->end[0][2];
-    scratch->vertices[3].vz = quad->end[1][2];
+    scratch->vertices[0].vx = quad->vertices[0][0];
+    scratch->vertices[1].vx = quad->vertices[1][0];
+    scratch->vertices[2].vx = quad->vertices[2][0];
+    scratch->vertices[3].vx = quad->vertices[3][0];
+    scratch->vertices[0].vy = quad->vertices[0][1];
+    scratch->vertices[1].vy = quad->vertices[1][1];
+    scratch->vertices[2].vy = quad->vertices[2][1];
+    scratch->vertices[3].vy = quad->vertices[3][1];
+    scratch->vertices[0].vz = quad->vertices[0][2];
+    scratch->vertices[1].vz = quad->vertices[1][2];
+    scratch->vertices[2].vz = quad->vertices[2][2];
+    scratch->vertices[3].vz = quad->vertices[3][2];
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
@@ -75,14 +75,10 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < 0x1E0) {
-        if ((((u16)(packet->x0 + 0x20) < 0x181) &&
-             ((u16)(packet->y0 + 0x20) < 0x121)) |
-            (((u16)(packet->x1 + 0x20) < 0x181) &&
-             ((u16)(packet->y1 + 0x20) < 0x121)) |
-            (((u16)(packet->x2 + 0x20) < 0x181) &&
-             ((u16)(packet->y2 + 0x20) < 0x121)) |
-            (((u16)(packet->x3 + 0x20) < 0x181) &&
-             ((u16)(packet->y3 + 0x20) < 0x121))) {
+        if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+            SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+            SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+            SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
 
             scratch->uv_u_extent += scratch->uv_u_start;
@@ -126,23 +122,23 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             *(u16 *)&packet->u3 = scratch->uv_v_extent +
                                        scratch->uv_u_extent;
 
-            if ((s16)packet->x0 > (s16)packet->x3) {
+            if (packet->x0 > packet->x3) {
                 packet->u1--;
                 packet->u3--;
             }
-            if ((s16)packet->y0 > (s16)packet->y3) {
+            if (packet->y0 > packet->y3) {
                 packet->v2--;
                 packet->v3--;
             }
 
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r0 = quad->colors[0].unsigned_word;
+            *(u32 *)&packet->r0 = quad->colors[0].word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r1 = quad->colors[1].unsigned_word;
+            *(u32 *)&packet->r1 = quad->colors[1].word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r2 = quad->colors[2].unsigned_word;
+            *(u32 *)&packet->r2 = quad->colors[2].word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r3 = quad->colors[3].unsigned_word;
+            *(u32 *)&packet->r3 = quad->colors[3].word;
 
             SetPolyGT4(packet);
 

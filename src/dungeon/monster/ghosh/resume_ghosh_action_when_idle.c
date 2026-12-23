@@ -15,10 +15,10 @@ void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_pos
     body->action_phase = count;
 
     if (count == 1) {
-        s32 state_code = ((s32)g_dungeon_status.pending_display_owner);
+        s32 state_code = (s32)g_dungeon_status.pending_display_owner;
 
         if (state_code == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = state_code & 0x7FFFFFFF;
+            g_dungeon_status.pending_display_owner = state_code & ~DISPLAY_OWNER_BUSY;
             return;
         }
     } else if (count >= 5) {

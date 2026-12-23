@@ -19,6 +19,8 @@
 
 
 #include "shared/gpu_packets.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/action_log_codes.h"
 
 /* Move toward the target tile, process matching list entries, and advance the effect state. */
 void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -36,11 +38,11 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
     move_frames = g_dungeon_status.movement_frames_left;
     if (move_frames != 0) {
         target_pos = sprite->tile_x << 6;
-        tile_origin = motion->x.w.i - 0x20;
+        tile_origin = motion->x.w.i - TILE_SIZE / 2;
         motion->velocity_x.v =
             ((target_pos - tile_origin) << 16) / move_frames;
         tile_origin = motion->y.w.i;
-        tile_origin -= 0x20;
+        tile_origin -= TILE_SIZE / 2;
         target_pos = sprite->tile_y << 6;
         motion->velocity_y.v =
             ((target_pos - tile_origin) << 16) / g_dungeon_status.movement_frames_left;
@@ -76,7 +78,7 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
         }
 
         found_match = 0;
-        if (!(GAME_STATE->log.head.flags & 8)) {
+        if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
             void *message;
 
             node = NODE_BODY(actor->next_actor_header);

@@ -12,6 +12,6 @@ s32 check_progress_against_callback(void) {
 
     queryArgs[1] = 0x17;
     queryArgs[0] = 5;
-    return (u32)town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].value
+    return (u32)town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.value
         >= town_scene_root->services->get_item_buy_money(queryArgs);
 }

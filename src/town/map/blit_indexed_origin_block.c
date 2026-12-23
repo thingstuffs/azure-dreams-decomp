@@ -8,7 +8,7 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16
     s16 row;
     u16 *src;
     u16 height;
-    u16 width;
+    s16 width;
     u16 value;
     u16 origin_y;
 
@@ -22,7 +22,7 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16
     dst_y -= origin_y;
     while ((row << 0x10) < (height << 0x10)) {
         col = 0;
-        while (col < (s16)width) {
+        while (col < width) {
             value = *src;
             if (value != 0) {
                 dst[((row + (s16)dst_y) << 7) + col + (s16)dst_x] = value;

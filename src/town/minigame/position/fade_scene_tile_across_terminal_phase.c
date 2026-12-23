@@ -36,7 +36,7 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
         effect->state++;
         break;
     case 2:
-        faded_color = effect->panel.color + (s32)0xFFF7F7F8;
+        faded_color = effect->panel.color + 0xFFF7F7F8;
         effect->panel.color = faded_color;
         if (faded_color <= 0x80808) {
             NODE_MARK_REMOVE(effect);

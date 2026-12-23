@@ -10,7 +10,7 @@ struct ShopFirstCallbackObject;
 extern SpritePartCommand *shop_monster_type_sprite_commands[4];
 
 
-void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display,
+void initialize_positioned_display_templates(ItemMenuPart *owner, StorageDisplayBlock *display,
                                              ItemMenuDisplayPosition *vector, s32 x, s32 y, s32 z);
 extern void reset_monster_status_links(struct ShopFirstCallbackObject *status);
 

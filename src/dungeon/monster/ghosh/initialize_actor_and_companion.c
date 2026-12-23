@@ -25,14 +25,14 @@ struct ObjectNodeHeader;
  * Creates Ghosh and its companion one tile to the right, stores both nodes, and retains the
  * companion's resources.
  */
-void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_25, s32 config_0a)
+void *initialize_actor_and_companion(s16 mode_flags, s32 tile_x, s32 tile_y, s32 spawn_height)
 {
     s32 spawn_mode;
-    s32 spawn_config_24;
-    s32 spawn_config_25;
+    s32 companion_tile_x;
+    s32 companion_tile_y;
     ActorRecord *work_copy;
-    s32 tile_x;
-    s16 tile_y;
+    s32 saved_tile_x;
+    s16 saved_tile_y;
     ObjectNodeHeader *object;
     ActorRecord *work;
     ObjectPosition *part_a;
@@ -40,13 +40,13 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
     u8 *callback;
     ActorRecord *spawned;
     s32 mode_kind;
-    u16 saved_config_0a;
+    u16 saved_height;
 
     work = 0;
-    tile_x = config_24;
-    tile_y = config_25;
+    saved_tile_x = tile_x;
+    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    saved_config_0a = config_0a;
+    saved_height = spawn_height;
     if (object != 0) {
         work = NODE_BODY(object);
         ghosh_actor_node = object;
@@ -57,13 +57,13 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
         callback = ghosh_frame_set_3;
         part_a = object->position;
         work_copy = work;
-        part_a->z.w.i = config_0a;
+        part_a->z.w.i = spawn_height;
         part_b = object->sprite;
         mode_kind = mode_flags & 3;
         part_b->frameTable = callback;
-        part_b->tile_x = tile_x;
+        part_b->tile_x = saved_tile_x;
 
-        part_b->tile_y = tile_y;
+        part_b->tile_y = saved_tile_y;
         if (mode_kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -72,7 +72,7 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
             work->flags1C |= ACTOR_PLAYER_SIDE;
         }
 
-        initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)mode_flags);
+        initialize_actor_sprite_and_animation(object, part_a, part_b, mode_flags);
 
         work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
@@ -89,11 +89,11 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
         work->carried_item.flags = 1;
     }
 
-    spawn_mode = (s16)mode_flags;
-    spawn_config_24 = (s16)(tile_x + 1);
-    config_25 = (s32)((u32)tile_y << 16);
-    spawn_config_25 = config_25 >> 16;
-    spawned = allocate_boss_actor(spawn_mode, spawn_config_24, spawn_config_25, (s16)saved_config_0a);
+    spawn_mode = mode_flags;
+    companion_tile_x = saved_tile_x + 1;
+    tile_y = saved_tile_y << 16;
+    companion_tile_y = tile_y >> 16;
+    spawned = allocate_boss_actor(spawn_mode, companion_tile_x, companion_tile_y, saved_height);
     retain_spawn_resource(spawned->species, 1);
     func_80042640(spawned, spawned->species);
     spawned->town_monster_slot = 0xFF;

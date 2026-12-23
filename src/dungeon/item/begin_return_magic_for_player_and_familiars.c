@@ -23,7 +23,7 @@ s32 begin_return_magic_for_player_and_familiars(void)
         object = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
         if (object != 0) {
             create_orbiting_teleport_effect(object, actor_event_values[get_entity_class(object)],
-                          (s16)slot_index, 0);
+                          slot_index, 0);
         }
     }
 

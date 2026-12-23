@@ -25,7 +25,7 @@ typedef struct StarSequenceBody {
 /* Body of an edge node allocated by initialize_star_effect_sequence. */
 typedef struct StarEdgeEffectBody {
     u8 pad_00[0x2];
-    u16 remaining_ticks;
+    s16 remaining_ticks;
     u8 pad_04[0x1A];
     s16 end_x;
     s16 tip_x;

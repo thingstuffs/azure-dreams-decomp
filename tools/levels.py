@@ -382,8 +382,8 @@ def audit_gate(row_id, targets, split_idx):
 #   imitates the right one.  Clears by itself when the row moves to a splitting cell.
 # maspsx_pass (blocks L4): the row is retail-exact only through a maspsx rewrite genuine ASPSX does not make, driven
 #   by the source (cdk-imitating la passes, jal->j and marked-slot rewrites) - ledger/maspsx_dependence.jsonl.
-# maspsx_dependent (blocks L5): exact only through the toolchain MODEL, not a fault of the row's C - the pre-July-1997
-#   cc1 epilogue rules, the small-extern $gp model, the pre-2.56 ASPSX dials (docs/evidence/fidelity_step1*_*.md).
+# maspsx_dependent (blocks L5): exact only through a model of the toolchain, not a fault of the row's C.  No row carries
+#   the mark now: the compilers are known (docs/FIDELITY.md) and the case for a lost one is closed.
 _FID = None
 SPLITTING_CELLS = ("2.7.2-cdk", "2.8.0", "2.8.1", "2.91.66", "2.95.2")   # = tools/fidelity/split_fingerprint.SPLIT_CELLS
 

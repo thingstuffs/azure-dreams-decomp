@@ -40,9 +40,9 @@ void init_dungeon_view(void) {
     upper_draw_context[0].draw.r0 = 0;
     upper_draw_context[0].draw.g0 = 0;
     upper_draw_context[0].draw.b0 = 0;
-    lower_draw_context.red = 0;
-    lower_draw_context.green = 0;
-    lower_draw_context.blue = 0;
+    (&upper_draw_context[1].draw)->r0 = 0;
+    (&upper_draw_context[1].draw)->g0 = 0;
+    (&upper_draw_context[1].draw)->b0 = 0;
     SetGeomOffset(0xA0, 0x78);
 
     render_data->view.clip_x = -0xBC;

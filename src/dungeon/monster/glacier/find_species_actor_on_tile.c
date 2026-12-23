@@ -23,7 +23,7 @@ ObjectNodeHeader *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 k
             (node_data->tile_y == key_b) &&
             (node_value = body->ground_height, node_value <= range_center + 0x20) &&
             (node_value >= range_center - 0x20) &&
-            ((u32)(body->species - 0x33) < 4)) {
+            (body->species >= 0x33 && body->species <= 0x36)) {
             return entry;
         }
         body = NODE_BODY(body->next_actor_header);

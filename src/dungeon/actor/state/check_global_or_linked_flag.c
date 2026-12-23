@@ -4,10 +4,11 @@
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/level/floor_flags.h"
 
 /* Tests the global override or flag 0x20000 on the actor or its linked actors. */
 s32 check_global_or_linked_flag_20000(ActorRecord *actor) {
-    if (dungeon_floor_flags & 0x10000000) {
+    if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return 1;
     }
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {

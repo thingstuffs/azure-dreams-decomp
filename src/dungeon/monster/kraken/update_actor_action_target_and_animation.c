@@ -11,7 +11,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/object_links.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/cd.h"
@@ -99,7 +98,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
         if (*entry != 0) {
             s32 special_check;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             special_check = is_special;
             if (special_check != 0) {
@@ -169,12 +168,12 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
         body->action_timer--;
-        if ((s16)body->action_timer > 0) {
+        if (body->action_timer > 0) {
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
-        body->action_state_flags |= 0x80;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

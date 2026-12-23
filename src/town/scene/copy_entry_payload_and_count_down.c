@@ -11,7 +11,7 @@ void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, Object
     u16 remaining;
     ObjectPosition *payload;
 
-    func_8003EA54(sprite);
+    advance_sprite_animation_and_textures_8003EA54(sprite);
     payload = follower->motion;
     *position = *payload;
 

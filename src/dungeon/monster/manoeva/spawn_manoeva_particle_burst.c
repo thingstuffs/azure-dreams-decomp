@@ -29,9 +29,9 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             particle->update_callback = update_manoeva_particle_burst;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
-            sprite->scale_x = sprite->scale_y = 0x800;
-            sprite->color.word = 0x808080;
-            sprite->tpage_abr = 0x20;
+            sprite->scale_x = sprite->scale_y = ONE / 2;
+            sprite->color.word = COLOR_NEUTRAL;
+            sprite->tpage_abr = BLEND_ADD;
             image = source_sprite->animation_resource;
             sprite->animation_resource = image;
             sprite_flags = sprite->flags;

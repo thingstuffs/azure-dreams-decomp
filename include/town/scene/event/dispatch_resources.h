@@ -6,7 +6,7 @@
 
 extern s32 scene_dispatch_step_resource;
 extern s32 bar_top_reset_response;
-extern s32 scene_pending_event_reset_data;
+extern TownObjectSet scene_pending_event_reset_data[];
 extern s32 sbs48_pad15_next_data;
 extern s32 vivian_outing_entry_data;
 extern u8 vivian_outing_default_script[];

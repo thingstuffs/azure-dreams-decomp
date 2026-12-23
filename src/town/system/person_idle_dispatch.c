@@ -20,12 +20,12 @@ void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteF
 
 
 /* Clear the object status byte and dispatch the target update using its mode byte. */
-void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, int value, s16 flags) {
+void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index) {
     object->animation_hold = 0;
     if (object->shared_animation == 0) {
-        select_record_entry_and_value(sprite, value, flags);
+        select_record_entry_and_value(sprite, source, frame_index);
         return;
     } else {
-        select_sprite_entry(sprite, value, flags);
+        select_sprite_entry(sprite, (s32)source, frame_index); /* a shared animation passes its table number here */
     }
 }

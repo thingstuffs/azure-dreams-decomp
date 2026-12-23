@@ -3,21 +3,20 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_floor.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/direction.h"
 
-/* Updates movement, turning, position history, and timed stop states. */
-/* Steers around obstacles while recording positions; stops on repeated positions, timeout, or the sprite
- * flag. */
-void update_actor_movement_history(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+/* Moves the scouting U-Boat to a wall and then along the walls. The trip ends when a position repeats, after 300
+ * ticks or off screen; then the floor map is shown, as use_item_to_reveal_floor_map does. */
+void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    UBoatAuraEffectBody *aura;
-    s32 direction = ((u16)actor->facing >> 9) & 7;
+    UBoatDarkSpotBody *spot;
+    s32 direction = FACING_DIRECTION(actor->facing);
     unsigned long history_load;
     ObjectNodeHeader *history_node;
     signed short history_x;
@@ -34,7 +33,7 @@ void update_actor_movement_history(ActorRecord *body, ObjectPosition *position, 
                     body->tail.scratch.u_boat.phase = 2;
                     break;
                 }
-                if ((u16)body->tail.scratch.u_boat.mode >= 7) {
+                if (body->tail.scratch.u_boat.mode >= 7) {
                     if (!(actor->facing & 0x3FF)) {
                         body->tail.scratch.u_boat.step = 1;
                         body->tail.scratch.u_boat.substep = 0;
@@ -46,10 +45,10 @@ void update_actor_movement_history(ActorRecord *body, ObjectPosition *position, 
                     body->tail.scratch.u_boat.step = body->tail.scratch.u_boat.substep = 0;
                     body->tail.scratch.u_boat.phase++;
                     if (body->tail.scratch.u_boat.effect != NULL) {
-                        aura = NODE_BODY(body->tail.scratch.u_boat.effect);
-                        aura->history[0].x = position->x.w.i;
-                        aura->history[0].y = position->y.w.i;
-                        aura->history[1].x = aura->history[1].y = 0;
+                        spot = NODE_BODY(body->tail.scratch.u_boat.effect);
+                        spot->history[0].x = position->x.w.i;
+                        spot->history[0].y = position->y.w.i;
+                        spot->history[1].x = spot->history[1].y = 0;
                     }
                     break;
                 }
@@ -61,8 +60,8 @@ void update_actor_movement_history(ActorRecord *body, ObjectPosition *position, 
                 }
                 break;
             case 2:
-                actor->facing += 0x200;
-                if (actor->facing >= 0x1000) {
+                actor->facing += ANGLE_STEP;
+                if (actor->facing >= ANGLE_FULL_TURN) {
                     actor->facing = 0;
                 }
                 body->tail.scratch.u_boat.substep = 1;
@@ -108,22 +107,23 @@ void update_actor_movement_history(ActorRecord *body, ObjectPosition *position, 
                 goto finish;
             }
             if (body->tail.scratch.u_boat.effect != NULL) {
-                aura = NODE_BODY(body->tail.scratch.u_boat.effect);
-                if ((aura->history[1].x != 0 || aura->history[1].y != 0) && aura->history[0].x == position->x.w.i &&
-                    aura->history[0].y == position->y.w.i) {
+                spot = NODE_BODY(body->tail.scratch.u_boat.effect);
+                if ((spot->history[1].x != 0 || spot->history[1].y != 0) && spot->history[0].x == position->x.w.i &&
+                    spot->history[0].y == position->y.w.i) {
                     body->tail.scratch.u_boat.phase = 3;
                     body->tail.scratch.u_boat.step = 0;
                     goto finish;
                 }
+                /* BYTES: one local holds the node address, then the second coordinate; two locals change the code. */
                 history_load = (unsigned long)body->tail.scratch.u_boat.effect;
                 if (history_load != 0) {
                     history_node = (ObjectNodeHeader *)history_load;
-                    aura = NODE_BODY(history_node);
-                    history_x = aura->history[1].x;
-                    if (history_x != 0 || (history_load = aura->history[1].y) != 0) {
-                        aura = NODE_BODY(history_node);
+                    spot = NODE_BODY(history_node);
+                    history_x = spot->history[1].x;
+                    if (history_x != 0 || (history_load = spot->history[1].y) != 0) {
+                        spot = NODE_BODY(history_node);
                         for (i = 2; i < 6; i++) {
-                            if (history_x == aura->history[i].x && aura->history[1].y == aura->history[i].y) {
+                            if (history_x == spot->history[i].x && spot->history[1].y == spot->history[i].y) {
                                 body->tail.scratch.u_boat.phase = 3;
                                 body->tail.scratch.u_boat.step = 0;
                                 goto finish;
@@ -146,8 +146,8 @@ state1_call:
             case 1:
                 switch (body->tail.scratch.u_boat.substep) {
                 case 0:
-                    actor->facing += 0x200;
-                    if (actor->facing >= 0x1000) {
+                    actor->facing += ANGLE_STEP;
+                    if (actor->facing >= ANGLE_FULL_TURN) {
                         actor->facing = 0;
                     }
                     body->action_timer = 0;
@@ -159,8 +159,8 @@ state1_call:
                     }
                     if (actor->facing & 0x3FF) {
                         body->tail.scratch.u_boat.substep = 0;
-                        actor->facing += 0x200;
-                        if (actor->facing >= 0x1000) {
+                        actor->facing += ANGLE_STEP;
+                        if (actor->facing >= ANGLE_FULL_TURN) {
                             actor->facing = 0;
                         }
                         body->action_timer = 0;
@@ -188,15 +188,15 @@ state1_case2:
                     }
                     node = body->tail.scratch.u_boat.effect;
                     if (node != NULL) {
-                        aura = NODE_BODY(node);
+                        spot = NODE_BODY(node);
                         for (i = 5; i >= 2; i--) {
-                            aura->history[i].x = aura->history[i - 1].x;
-                            aura->history[i].y = aura->history[i - 1].y;
+                            spot->history[i].x = spot->history[i - 1].x;
+                            spot->history[i].y = spot->history[i - 1].y;
                         }
-                        aura->history[1].x = position->x.w.i;
-                        aura->history[1].y = position->y.w.i;
+                        spot->history[1].x = position->x.w.i;
+                        spot->history[1].y = position->y.w.i;
                     }
-                    saved_facing = actor->facing; actor->facing -= 0x400;
+                    saved_facing = actor->facing; actor->facing -= ANGLE_QUARTER_TURN;
                     if (actor->facing < 0) {
                         actor->facing = saved_facing + 0xC00;
                     }
@@ -217,7 +217,7 @@ state1_case2:
                 switch (body->tail.scratch.u_boat.substep) {
                 case 0:
 state1_minus_angle:
-                    facing = actor->facing; actor->facing -= 0x200;
+                    facing = actor->facing; actor->facing -= ANGLE_STEP;
                     if (actor->facing < 0) {
                         actor->facing = facing + 0xE00;
                     }
@@ -294,5 +294,5 @@ finish:
         }
     }
     actor->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                                          (u16)position->z.w.i - 0x20);
+                                                          position->z.w.i - 0x20);
 }

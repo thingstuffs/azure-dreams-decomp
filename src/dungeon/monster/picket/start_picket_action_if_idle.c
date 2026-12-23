@@ -10,13 +10,13 @@
 #include "dungeon/data.h"
 struct SpriteFrameState;
 
-/* Clears the state flag and, when allowed, resets the entity and selects a directional object value. */
-void start_picket_action_if_idle(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Starts to throw up the carried item once no activity is pending. */
+void begin_picket_throw_up(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *flags = &g_dungeon_status;
 
-    actor->movement_queue_state &= 0x7F;
-    if (!(flags->flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
-        entity->action_id = PICKET_STATE_SHOW_ITEM;
+    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(flags->flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
+        entity->action_id = PICKET_STATE_THROW_UP;
         entity->action_callback.handler = 0;
         entity->action_phase = 0;
         sprite->frameTable = picket_frame_set_4;

@@ -5,7 +5,7 @@
 /* The callback receives slot +4. The position pointer is at slot +0x24. */
 void copy_camera_position_from_object(void *slot_work)
 {
-    CameraPositionWork *object = slot_work;
+    ViewSlotWork *object = slot_work;
     ObjectPosition *source = object->position_source;
 
     g_game_work.view.camera_position.camera_position_x = source->x.w.i;

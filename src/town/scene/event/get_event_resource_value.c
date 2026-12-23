@@ -1,8 +1,8 @@
 #include "common.h"
 #include "town/scene/event.h"
 
-extern s32 D_8001E958;
-/* Returns the value of D_8001E958. */
+extern s32 home_selected_event_in_ending;
+/* Returns the value of home_selected_event_in_ending. */
 s32 get_event_resource_value(void) {
-    return D_8001E958;
+    return home_selected_event_in_ending;
 }

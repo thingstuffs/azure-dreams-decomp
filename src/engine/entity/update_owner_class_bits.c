@@ -11,7 +11,7 @@ void update_owner_class_bits(ActorRecord *entity)
 {
     u8 type_id = entity->species;
 
-    if ((u32)(type_id - 3) < 0x2B) {
+    if (type_id >= 3 && type_id <= 0x2D) {
         SpriteFrameState *owner = NODE_HEADER(entity)->sprite;
         s32 masked_status = owner->clut & 0xFFC0;
 

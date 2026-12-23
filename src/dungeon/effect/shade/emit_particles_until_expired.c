@@ -36,7 +36,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
         (parent->position->z.w.i +
               emitter->offset_z);
     emitter->age++;
-    if ((s16)emitter->age < 0x14) {
+    if (emitter->age < 0x14) {
         for (particle_index = 0; particle_index < 4; particle_index++) {
             particle = allocate_flagged_object_node(0x212);
             if (particle != NULL) {
@@ -52,14 +52,12 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
                     ((rand() & 0x7FFF) - 0x4000) << 7;
                 particle_motion->velocity_z.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;
-                particle_motion->z.w.i =
-                    (u16)particle_motion->z.w.i -
-                    (entity_height_offsets[emitter->source->height_index] >> 1);
+                particle_motion->z.w.i -= entity_height_offsets[emitter->source->height_index] >> 1;
             }
         }
     }
     emitter->lifetime--;
-    if ((s16)emitter->lifetime <= 0) {
+    if (emitter->lifetime <= 0) {
         NODE_HEADER(emitter)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;

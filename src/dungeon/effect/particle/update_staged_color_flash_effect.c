@@ -13,6 +13,7 @@
 
 #include "shared/dungeon_sprite_data.h"
 #include "shared/game_work.h"
+#include "dungeon/actor/ability_eligibility.h"
 /* The module's entry pointer. The state table of its switch comes after it. */
 void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = run_fading_target_projectile;
 
@@ -67,8 +68,8 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                         motion->z.v + (((rand() & 0x1FF) - 255) << 10);
 
                     flags = sprite->flags;
-                    sprite->scale_x = sprite->scale_y = 0x1000;
-                    sprite->tpage_abr = 0x40;
+                    sprite->scale_x = sprite->scale_y = ONE;
+                    sprite->tpage_abr = BLEND_SUBTRACT;
                     sprite->frame_entry = sprite_page;
                     sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     texture_page = sprite_page->source;
@@ -98,7 +99,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             owner_sprite->tile_x,
             owner_sprite->tile_y,
             owner->facing,
-            (s16)get_spell_range(9));
+            get_spell_range(9));
         owner->target = target;
         if (target == 0) {
             owner->target_tile_x = owner_sprite->tile_x;
@@ -137,15 +138,15 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         target_x = owner->target_tile_x;
         motion->velocity_x.w.i =
             delta_axis(target_x, motion->x.w.i);
-        motion->velocity_x.v /= (s16)effect->wait_ticks;
+        motion->velocity_x.v /= effect->wait_ticks;
         target_x = owner->target_tile_y;
         motion->velocity_y.w.i =
             delta_axis(target_x, motion->y.w.i);
-        motion->velocity_y.v /= (s16)effect->wait_ticks;
+        motion->velocity_y.v /= effect->wait_ticks;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner_start->position->z.w.i - 48) -
             ((u16)motion->z.w.i + 176);
-        motion->velocity_z.v /= (s16)effect->wait_ticks;
+        motion->velocity_z.v /= effect->wait_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect->spell.phase++;
         return;
@@ -156,7 +157,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         effect->wait_ticks--;
-        if ((s16)effect->wait_ticks > 0) {
+        if (effect->wait_ticks > 0) {
             return;
         }
         target_timer = 12;
@@ -166,7 +167,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     case 2:
     {
         effect->wait_ticks--;
-        if ((s16)effect->wait_ticks > 0) {
+        if (effect->wait_ticks > 0) {
             return;
         }
         if (owner->target == 0) {
@@ -195,7 +196,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 burst_data->phase = 0;
             }
         }
-        if ((s16)effect->wait_ticks == 7 &&
+        if (effect->wait_ticks == 7 &&
             owner->target != 0) {
             apply_attack_power_and_element_effects(
                 owner->target,
@@ -226,8 +227,8 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 spawned->position->velocity_y.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_z.w.i = -(rand() & 7);
                 flags = sprite->flags;
-                sprite->scale_x = sprite->scale_y = 0x1000;
-                sprite->tpage_abr = 0x60;
+                sprite->scale_x = sprite->scale_y = ONE;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->frame_entry = fading_sprite_entries;
                 sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 texture_page = fading_sprite_entries->source;
@@ -242,7 +243,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             }
         }
         effect->wait_ticks--;
-        if ((s16)effect->wait_ticks > 0) {
+        if (effect->wait_ticks > 0) {
             return;
         }
         timer_reset = 8;
@@ -251,7 +252,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
 
     case 4:
         effect->wait_ticks--;
-        if ((s16)effect->wait_ticks > 0) {
+        if (effect->wait_ticks > 0) {
             return;
         }
         effect->spell.phase++;
@@ -274,216 +275,131 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
  * 0x00202020 from all five. After the color countdown and a three-count delay, marks the effect
  * and global object flags for removal.
  */
-void update_staged_color_flash_effect(s32 effect_or_count) {
-    /* UNION: The initialized effect local holds the particle pointer used for each stage. */
-    union { StagedColorFlashBody *v; } effect = {0};
+void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
     s32 i;
-    u16 saved;
-    u32 position;
-    u32 step;
-    s32 state;
-    void *page;
-    FadingProjectileSpellBody *owner;
+    s32 elapsed;
 
-    effect.v = (StagedColorFlashBody *)effect_or_count;
-    page = effect.v->owner;
-    owner = page;
-    owner->flags |= 0x8000;
-    position = (u16)effect.v->position.vx;
-    step = effect.v->step_x;
-    effect_or_count = (u16)effect.v->ticks;
-    position += step;
-    effect.v->position.vx = position;
-    position = (u16)effect.v->position.vy;
-    step = effect.v->step_y;
-    saved = effect.v->phase;
-    position += step;
-    state = (s16)effect.v->phase;
-    effect_or_count -= 1;
-    effect.v->ticks = effect_or_count;
-    effect.v->position.vy = position;
-    switch (state) {
+    effect->owner->flags |= 0x8000;
+    effect->position.vx += effect->step_x;
+    effect->position.vy += effect->step_y;
+    effect->ticks--;
+    switch (effect->phase) {
     case 0:
-        effect_or_count = 7 - (s16)effect_or_count;
-        if (effect_or_count < 5) {
-            effect.v->colors[effect_or_count] = 0x00808080;
+        elapsed = 7 - effect->ticks;
+        if (elapsed < 5) {
+            effect->colors[elapsed] = 0x808080;
         } else {
             for (i = 4; i >= 0; i--) {
-                effect.v->colors[i] += 0xFFDFDFE0;
+                effect->colors[i] -= 0x202020;
             }
         }
-        if (effect.v->ticks > 0) {
+        if (effect->ticks > 0) {
             return;
         }
-        effect.v->ticks = 3;
-        effect.v->phase += 1;
+        effect->ticks = 3;
+        effect->phase++;
         return;
     case 1:
-        if ((s16)effect_or_count > 0) {
+        if (effect->ticks > 0) {
             return;
         }
-        effect.v->phase = saved + 1;
+        effect->phase++;
         return;
     case 2:
-        NODE_HEADER(effect.v)->flags |= NODE_REMOVE;
-        /* BYTES: Keep the page displacement for the object flag block. */
-        page = (u8 *)0x80080000;
-        ((ObjectFlagBlock *)((u8 *)page + 0x14A0))->flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
 
 /* Draw textured quads with randomized texture and horizontal jitter for each linked effect node. */
-s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
 {
-    u32 uv_choices[4];
+    GameWork *work = &g_game_work;
+    u32 u_choices[2] = {0xA0, 0x80};
+    u32 v_choices[2] = {0, 0x20};
     SVECTOR world_pos;
-    VerticalSpriteProjection projection;
-    StagedColorFlashBody *node;
-    StagedColorFlashBody *effect_node;
-    ObjectNodeHeader *next_link;
-    GameWork *render_state;
-    GpuContext *alloc_ctx;
-    GpuContext *alloc_ctx_2;
-    GpuContext *ot_entry;
+    SignedPair16 points[2];
+    s32 scratch;
     POLY_FT4 *prim;
-    SignedPair16 *screen_base;
-    SignedPair16 *screen_pos;
-    /* The projection scratch address and the height reuse one register. */
-    void *scratch_or_height;
-    s32 index_or_jitter;
-    s32 depth_bucket;
-    u16 half_width;
-    u16 jitter_half_width;
-    s32 tex_value;
-    s32 tex_u_start;
-    s32 tex_u_end;
-    s32 random_value;
-    u16 ot_or_coord;
-    u16 vertex_x;
-    u16 base_y;
-    u16 tip_y;
+    ObjectNodeHeader *next;
+    StagedColorFlashBody *effect;
+    s32 height;
+    s32 u;
+    s32 v;
+    s32 depth;
+    s32 i;
 
-    u32 tag_mask;
-    node = first_node;
-    render_state = &g_game_work;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        uv_choices[0] = 0xA0;
-        uv_choices[1] = 0x80;
-    } while (0);
-    screen_base = &projection.endpoints[0];
-    uv_choices[2] = 0;
-    uv_choices[3] = 0x20;
+    for (;;) {
+        u16 glow_x;
+        u16 glow_half_width;
 
-    do {
-        u32 ot_tag_2;
-
-        effect_node = node;
-        world_pos = node->position;
-        index_or_jitter = 0;
-        scratch_or_height = &projection.work.word;
-        screen_pos = screen_base;
-        while (index_or_jitter < 2) {
-            depth_bucket = RotTransPers(&world_pos, (s32 *)screen_pos, scratch_or_height, scratch_or_height) - 8;
-            screen_pos++;
-            index_or_jitter++;
+        effect = node;
+        world_pos = effect->position;
+        for (i = 0; i < 2; i++) {
+            depth = RotTransPers(&world_pos, (s32 *)&points[i], &scratch, &scratch) - 8;
             world_pos.vz += 0xB0;
         }
+        height = points[0].y - points[1].y;
 
-        scratch_or_height = (void *)(projection.endpoints[0].y - projection.endpoints[1].y);
+        if ((u32)depth < 0x1E0) {
+            u16 x;
+            u16 half_width;
+            u8 frame;
 
-        if ((u32)depth_bucket < 0x1E0) {
-            u32 ot_tag;
-
-            alloc_ctx = render_state->draw_buffer;
-            prim = alloc_ctx->packetCursor;
-            alloc_ctx->packetCursor = (u8 *)prim + 0x34;
-            /* BYTES: Copy the full color word before setting the primitive header. */
+            prim = work->draw_buffer->packetCursor;
+            work->draw_buffer->packetCursor = (POLY_GT4 *)prim + 1;
             *(u32 *)&prim->r0 = 0x00808080;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
             prim->tpage = GetTPage(0, 0, 0x2C0, 0x100);
             prim->clut = GetClut(0xA0, 0x1F7);
-
-            projection.work.word = (s32)scratch_or_height / 6;
-            vertex_x = projection.endpoints[0].x;
-            half_width = projection.work.half;
-            vertex_x += half_width;
-            prim->x0 = prim->x1 = vertex_x;
-            vertex_x = projection.endpoints[0].x - half_width;
-            prim->x2 = prim->x3 = vertex_x;
-            base_y = projection.endpoints[0].y;
-            prim->y0 = prim->y2 = base_y;
-            tip_y = projection.endpoints[1].y;
-            prim->y1 = prim->y3 = tip_y;
-
-            tex_value = 7 - effect_node->ticks;
-            projection.work.word = tex_value;
-            ot_entry = (GpuContext *)(depth_bucket * 4);
-            tex_u_end = (projection.work.byte & 3) << 5;
-            tex_u_start = tex_u_end - 0x80;
-            tex_u_end -= 0x61;
-            prim->u0 = prim->u2 = tex_u_start;
-            prim->u1 = prim->u3 = tex_u_end;
-            tex_value = projection.work.word >> 2;
-            tex_value <<= 5;
-            prim->v2 = prim->v3 = tex_value;
-            prim->v1 = tex_value + 0x1F;
-            prim->v0 = tex_value + 0x1F;
-            tag_mask = 0xFF000000;
-            setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
-            ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
-            ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
-            ot_tag &= tag_mask;
-            ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
+            scratch = height / 6;
+            x = points[0].x;
+            half_width = scratch;
+            prim->x0 = prim->x1 = x + half_width;
+            prim->x2 = prim->x3 = points[0].x - half_width;
+            prim->y0 = prim->y2 = points[0].y;
+            prim->y1 = prim->y3 = points[1].y;
+            scratch = 7 - effect->ticks;
+            frame = scratch;
+            u = (frame & 3) << 5;
+            prim->u0 = prim->u2 = u - 0x80;
+            prim->u1 = prim->u3 = u - 0x61;
+            v = scratch >> 2 << 5;
+            prim->v2 = prim->v3 = v;
+            prim->v0 = prim->v1 = v + 0x1F;
+            addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], prim);
         }
 
-        alloc_ctx_2 = render_state->draw_buffer;
-        prim = alloc_ctx_2->packetCursor;
-        alloc_ctx_2->packetCursor = (u8 *)prim + 0x34;
-        /* BYTES: Copy the full color word before setting the primitive header. */
+        prim = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = (POLY_GT4 *)prim + 1;
         *(u32 *)&prim->r0 = 0x00161616;
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
         prim->tpage = GetTPage(0, 3, 0x2C0, 0x100);
         prim->clut = GetClut((rand() & 0xF) << 4, 0x1F8);
+        i = rand() & 1;
+        prim->u0 = prim->u2 = u_choices[i];
+        prim->u1 = prim->u3 = u_choices[i] + 0x5F;
+        prim->v0 = prim->v1 = v_choices[i] + 0x20;
+        prim->v2 = prim->v3 = v_choices[i];
+        i = rand() % 64 - 0x20;
+        i = (i >> 1) + (i >> 2);
+        scratch = height / 6;
+        glow_x = points[0].x;
+        glow_half_width = scratch;
+        prim->x0 = prim->x1 = glow_x + glow_half_width + i;
+        prim->x2 = prim->x3 = points[0].x - glow_half_width + i * 2;
+        prim->y0 = prim->y2 = points[0].y;
+        prim->y1 = prim->y3 = points[1].y;
+        addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], prim);
 
-        index_or_jitter = rand() & 1;
-        tex_value = (u8)uv_choices[index_or_jitter];
-        prim->u0 = prim->u2 = tex_value;
-        tex_value = (u8)uv_choices[index_or_jitter] + 0x5F;
-        prim->u1 = prim->u3 = tex_value;
-        tex_value = (u8)uv_choices[index_or_jitter + 2] + 0x20;
-        prim->v0 = prim->v1 = tex_value;
-        tex_value = (u8)uv_choices[index_or_jitter + 2];
-        prim->v2 = prim->v3 = tex_value;
-
-        random_value = rand();
-        index_or_jitter = (random_value % 64) - 0x20;
-        projection.work.word = (s32)scratch_or_height / 6;
-        index_or_jitter = (index_or_jitter >> 1) + (index_or_jitter >> 2);
-        ot_or_coord = projection.endpoints[0].x;
-        jitter_half_width = projection.work.half;
-        vertex_x = ot_or_coord + jitter_half_width + index_or_jitter;
-        prim->x0 = prim->x1 = vertex_x;
-        vertex_x = projection.endpoints[0].x - jitter_half_width + index_or_jitter * 2;
-        prim->x2 = prim->x3 = vertex_x;
-        base_y = projection.endpoints[0].y;
-        ot_entry = (GpuContext *)(depth_bucket * 4);
-        prim->y0 = prim->y2 = base_y;
-        tip_y = projection.endpoints[1].y;
-        prim->y1 = prim->y3 = tip_y;
-
-        tag_mask = 0xFF000000;
-        setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
-        ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
-        ot_tag_2 = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
-        ot_tag_2 &= tag_mask;
-        ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag_2 | ((u32)prim & 0xFFFFFF);
-
-    } while (((next_link = NODE_HEADER(node)->chain_next) != 0) && ((node = NODE_BODY(next_link)), 1));
-
+        next = NODE_HEADER(node)->chain_next;
+        if (next == 0) {
+            break;
+        }
+        node = NODE_BODY(next);
+    }
     return 0;
 }
 
@@ -504,10 +420,10 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    switch ((s16)effect->state) {
+    switch (effect->state) {
     case 0:
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->state++;
         }

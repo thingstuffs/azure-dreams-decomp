@@ -26,7 +26,7 @@ void draw_segmented_motion_lines(FlashLineBody *body,
     s32 length, segments, index, next;
     s32 color;
     u16 draw_page;
-    u16 saved_depth_bias = depth_bias;
+    s16 saved_depth_bias = depth_bias;
 
     scratch->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->rotation.t[0] = position->x.w.i;
@@ -62,7 +62,7 @@ void draw_segmented_motion_lines(FlashLineBody *body,
         scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1],
             &scratch->point[2], &scratch->point[3], (s32 *)&line->x0, (s32 *)&line->x1,
             (s32 *)&line->x0, (s32 *)&line->x1, &scratch->projection,
-            &scratch->projection_flags) - (s16)saved_depth_bias - 6;
+            &scratch->projection_flags) - saved_depth_bias - 6;
         if (scratch->flags & 8) {
             if (scratch->flags & 4) sprite->color.c.code |= 2;
             else sprite->color.c.code &= 0xFD;

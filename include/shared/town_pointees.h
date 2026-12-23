@@ -1,6 +1,8 @@
 #ifndef SHARED_TOWN_POINTEES_H
 #define SHARED_TOWN_POINTEES_H
 
+#include "shared/town_event_state.h"
+
 /* Observed TOWN root pointees. Sizes below describe accessed layout only;
  * allocation ends and identities of nested pointers remain unproved.
  * Position +04/+08 are advanced by +10/+14 in the movement update; setters,
@@ -42,16 +44,30 @@ typedef struct TownResourceLinks {
     /* 0x74 */ struct MapRuntimeState *map_state; /* 0x8006ADBC = map_runtime_state; the Mia scene tests the map left */
 } TownResourceLinks;
 
-/* The scene root points to eight-byte progress entries. Some scenes use
- * the first word for a choice or total. Others use individual bytes
- * (TownEntryStatus) or install a callback there. Entry 34 has the
- * active flag at the same offset as an indexed state byte. */
-typedef struct TownProgressEntry {
-    int value;
+/* The saved game keeps one eight-byte progress entry per town scene, by scene entry index. Each scene lays out
+ * its own entry; entries 13, 22 and 34 are also read by their number from other scenes. */
+typedef struct TownProgressRecord {
+    int value; /* a choice, a total or a charge */
     unsigned char state;
     unsigned char shop_value; /* entry 1: the shop entry fill_shop_slot_and_redraw shows; its position is in state */
     unsigned char event_index; /* selector modulo seven at entry 13 */
     unsigned char event_countdown;
+} TownProgressRecord;
+
+/* The library and theater scenes count in single bytes. */
+typedef struct TownEntryStatus {
+    unsigned char ready_count; /* Library answers counted for the entry; at two the entry is consumed and cleared. */
+    unsigned char countdown; /* theater */
+    unsigned char counter; /* Library action sets two and clears its script flag at zero. */
+    unsigned char pad_03[5];
+} TownEntryStatus;
+
+typedef union TownProgressEntry {
+    TownProgressRecord progress;
+    TownEntryStatus status;
+    TownEventState event; /* entry 1 while the home event script runs: town_event_state points to it */
+    unsigned char toggle; /* home bath: which of its two default scripts comes next */
+    void (*next_step)(void); /* birth scene: the step the next visit starts with */
 } TownProgressEntry;
 
 enum {

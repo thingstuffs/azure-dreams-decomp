@@ -19,11 +19,11 @@ typedef struct {
 } OffsetPalettedSpriteBody;
 typedef struct MotionState {
     unsigned char pad_00[2];
-    u16 frames_left;
+    s16 frames_left;
     unsigned char pad_04[20];
     s16 mode;
     s16 period;
-    u16 tick;
+    s16 tick;
     unsigned char pad_1E[0x3a];
     s32 x;
     s32 y;
@@ -52,7 +52,6 @@ typedef struct ProjectileBurstImpactBody {
     s8 next_tile_y;
 } ProjectileBurstImpactBody;
 
-void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 textured_effect_update_flag;
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
@@ -61,11 +60,11 @@ void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *p
 void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *position);
 void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void cycle_moving_effect_phase(struct CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite);
-void create_cycling_offset_particle(ObjectNodeHeader *source, s32 offset_x, s32 offset_y, s32 offset_z, s16 effect_value);
+void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 offset_y, s16 offset_z, s16 effect_value);
 /* Lifetime counter for the spawned projectile impact sprite. */
 typedef struct TimedSpriteImpactBody {
     u8 pad_00[0x2];
-    u16 timer;
+    s16 timer;
 } TimedSpriteImpactBody;
 void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
@@ -73,7 +72,7 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unuse
 typedef struct CyclingOffsetParticleBody {
     /* PAD: Bytes 0x00-0x01, 0x04-0x1B, 0x2C-0x5F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2];
-    u16 frames_left;
+    s16 frames_left;
     u8 pad_04[0x18];
     s16 phase_ticks;
     s16 phase;

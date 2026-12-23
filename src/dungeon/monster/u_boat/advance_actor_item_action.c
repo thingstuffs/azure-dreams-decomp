@@ -15,7 +15,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/data.h"
@@ -90,7 +89,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             s32 use_player_test;
             ActorRecord *linked_actor;
 
-            actor_state->action_state_flags &= 0xFF7F;
+            actor_state->action_state_flags &= ~ACTION_SPELL_RELEASED;
             use_player_test = use_player;
             if (use_player_test != 0) {
                 SpriteFrameState *linked_sprite;
@@ -158,7 +157,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
     case ACTOR_HELD_SPELL_RELEASE:
     {
         actor_state->action_timer++;
-        if ((s16)actor_state->action_timer == 3) {
+        if (actor_state->action_timer == 3) {
             ObjectNodeHeader *effect;
 
             effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -173,14 +172,14 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
                 effect_state = NODE_BODY(effect);
                 effect_state->ticks_remaining = 0x10;
-                effect->update_callback = D_800D58D8;
+                effect->update_callback = update_facing_and_spawn_expired_effect;
                 effect_state->reference_position = motion;
                 effect_state->direction_index = actor->facing;
                 effect_sprite = effect->sprite;
                 *effect_sprite = *sprite;
-                effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+                effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                 effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b =
-                    0x80;
+                    COLOR_NEUTRAL_LEVEL;
                 register_node(effect, project_sprite_chain);
 
                 anim_table = u_boat_item_action_effect_direction_frames;
@@ -193,13 +192,13 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 height_offsets = view_direction_depth_biases;
                 effect_sprite->depth_bias = -(height_offsets[direction_index] * 4);
                 effect_state->direction_index =
-                    (actor_state->facing >> 9) & 7;
+                    FACING_DIRECTION(actor_state->facing);
                 effect_state->facing_angle = actor_state->facing;
 
                 effect_pos = effect->position;
-                effect_pos->x.w.i = ((u16)motion->x.w.i);
-                effect_pos->y.w.i = ((u16)motion->y.w.i);
-                effect_pos->z.w.i = ((u16)motion->z.w.i);
+                effect_pos->x.w.i = motion->x.w.i;
+                effect_pos->y.w.i = motion->y.w.i;
+                effect_pos->z.w.i = motion->z.w.i;
             }
         }
 
@@ -218,7 +217,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
         if (actor_state->action_timer == 0x13 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            actor_state->action_state_flags |= 0x80;
+            actor_state->action_state_flags |= ACTION_SPELL_RELEASED;
             play_sound_if_enabled(0x81B);
         }
 

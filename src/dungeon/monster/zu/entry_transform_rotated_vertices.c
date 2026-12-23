@@ -143,7 +143,7 @@ project_endpoint:
     if (depth < 0x1E0U) {
         GpuContext *entry;
 
-        half_width = (u32) max_xy << 16;
+        half_width = max_xy << 16;
         half_width >>= 16;
         half_width += (s16) min_xy;
         half_width >>= 1;
@@ -158,14 +158,14 @@ project_endpoint:
                 color = effect->shade;
                 quad->color2 = quad->color3 = 0;
                 quad->color0 = quad->color1 = color;
-                center_x = (u16) screen.z;
+                center_x = screen.z;
                 quad->x2 = quad->x3 = max_xy;
                 quad->x0 = quad->x1 = center_x;
             } else {
                 quad->color0 = quad->color1 = 0;
                 color = effect->shade;
                 quad->color2 = quad->color3 = color;
-                center_x = (u16) screen.z;
+                center_x = screen.z;
                 quad->x0 = quad->x1 = min_xy;
                 quad->x2 = quad->x3 = center_x;
             }
@@ -192,10 +192,10 @@ project_endpoint:
             ((GpuContext *)ot_entry_address)->orderTag[16] = color;
         } while (side >= 0);
         draw_mode = gw->draw_buffer->packetCursor;
-        gw->draw_buffer->packetCursor = (s8 *)draw_mode + 0xC;
+        gw->draw_buffer->packetCursor = draw_mode + 3;
         SetDrawMode(draw_mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
         mode_ot_offset = depth * 4;
-        link = GPU_TAG_LINK(((GpuContext *)(mode_ot_offset + (long)gw->draw_buffer))->orderTag[16], address_mask);
+        link = GPU_TAG_LINK((&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth], address_mask);
         GPU_SET_TAG_LINK(*draw_mode, link, address_mask);
         ot_entry_address = mode_ot_offset + (s32)gw->draw_buffer;
         entry = (GpuContext *)ot_entry_address;

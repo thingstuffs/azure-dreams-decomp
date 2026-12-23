@@ -24,7 +24,7 @@ void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj 
     initial_dx = timer;
     initial_dy = timer;
     object->timer--;
-    if ((s16)object->timer > 0) {
+    if (object->timer > 0) {
         target->x += target->step_x;
         target->y += target->step_y;
     } else {

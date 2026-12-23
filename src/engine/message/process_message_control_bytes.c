@@ -6,7 +6,6 @@
 /* Processes stream control bytes until the next data byte. */
 void process_message_control_bytes(MessageWindow *window) {
     ScriptController *controller;
-    u32 target_ptr_addr;
     s8 signed_opcode;
     u8 opcode;
     u8 *command_ptr;
@@ -17,7 +16,7 @@ void process_message_control_bytes(MessageWindow *window) {
     controller = window->controller;
     while ((u8)(opcode + 3) < 3U || opcode == 0) {
         command_ptr = window->cursor;
-        signed_opcode = (s8)*command_ptr;
+        signed_opcode = *command_ptr;
         if (signed_opcode == -3) {
             *window->returns.next = command_ptr + 2;
             decimal_operand = window->cursor;
@@ -38,9 +37,7 @@ void process_message_control_bytes(MessageWindow *window) {
             operand_ptr = command_ptr + 1;
             window->returns.next++;
             window->cursor = operand_ptr;
-            target_ptr_addr = (u32)command_ptr[1] + ((u32)operand_ptr[1] << 8) +
-                              ((u32)operand_ptr[2] << 16) + ((u32)operand_ptr[3] << 24);
-            window->cursor = *(u8 **)target_ptr_addr;
+            window->cursor = *(u8 **)read_script_address(operand_ptr);
         } else {
             script_return(window);
         }

@@ -7,7 +7,7 @@
 
 /* Initialize the object from its source and position, then configure its display state. */
 void initialize_source_position_object(EmitterParticleNode *node, TimedParticleEmitter *emitter,
-                                       ObjectPosition *position, s32 unused)
+                                       ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     SpriteFrameState *display_flags;
     SpriteFrameState *display_state;
@@ -17,14 +17,14 @@ void initialize_source_position_object(EmitterParticleNode *node, TimedParticleE
     node->body.source_emitter = emitter;
     func_70040A18(node, &D_8004136C);
     display_flags = node->header.sprite;
-    display_flags->tpage_abr = 0x20;
+    display_flags->tpage_abr = BLEND_ADD;
     display_flags->flags = display_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     object_position = node->header.position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;
     object_position->z.w.i = position->z.w.i;
     display_state = node->header.sprite;
-    display_state->scale_x = display_state->scale_y = 0x800;
+    display_state->scale_x = display_state->scale_y = ONE / 2;
     node->body.color.word = emitter->color;
     source_value = emitter->color;
     display_state->clut = 0x7DCF;

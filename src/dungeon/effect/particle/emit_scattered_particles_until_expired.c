@@ -5,7 +5,7 @@
 #include "dungeon/data.h"
 
 /* Emit scattered particles and mark the entity for removal when its timer expires. */
-void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPosition *origin, s32 spawn_arg) {
+void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 particle_index;
     ObjectNodeHeader *header;
     EmitterParticleNode *particle;
@@ -16,7 +16,7 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
     origin->y.w.i = header->position->y.w.i + self->offset_y;
     origin->z.w.i = header->position->z.w.i + self->offset_z;
     self->age++;
-    if ((s16)self->age < 20) {
+    if (self->age < 20) {
         particle_index = 0;
         while (particle_index < 4) {
             particle = func_7003CF18(0x212);
@@ -27,7 +27,7 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
                 s32 random_y;
                 s32 base_y;
 
-                func_7010D810(particle, self, origin, spawn_arg);
+                func_7010D810(particle, self, origin, sprite);
                 particle->body.remaining_ticks = 32;
                 particle->body.initial_ticks = 32;
                 particle->header.update_callback = func_8010D440;
@@ -44,7 +44,7 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
         }
     }
     self->lifetime--;
-    if ((s16)self->lifetime <= 0) {
+    if (self->lifetime <= 0) {
         u16 *global_count = emitted_effect_counter;
         u16 remaining_count;
 

@@ -23,16 +23,16 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
         if (object != 0) {
             SnowballTargetBody *target = NODE_BODY(object);
 
-            object->update_callback = D_80022698;
+            object->update_callback = update_snowball_target;
             register_node(object, project_sprite_chain);
             target->sequence = owner;
             image = object->position;
             object_data = object->sprite;
             image->x.w.i = snowball_target_spawn_positions[owner->round_index][slot_index].x;
             image->y.w.i = snowball_target_spawn_positions[owner->round_index][slot_index].y;
-            object_data->tpage_abr = 0x60;
+            object_data->tpage_abr = BLEND_ADD_QUARTER;
             object_data->color.word = 0;
-            object_data->scale_x = object_data->scale_y = 0x1000;
+            object_data->scale_x = object_data->scale_y = ONE;
             object_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             select_record_entry_and_value(object_data, snowball_target_sprite_sources, 0);
         }

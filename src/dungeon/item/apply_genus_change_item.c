@@ -38,7 +38,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
         begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32)target <= 0x9FFFFFFF) {
+    if ((u32)target < KSEG1_BASE) {
         ObjectNodeHeader *effect_target;
         s32 color_mask;
         s32 effect_code;

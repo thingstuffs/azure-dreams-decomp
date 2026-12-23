@@ -3,7 +3,7 @@
 #include "slus/jtbl_8005EDA0.h"
 
 /* Dispatches a mode-selected command containing two values scaled by 256. */
-void set_spu_cd_or_ext_volume(s32 mode, s32 value_1, s32 value_2)
+void set_spu_cd_or_ext_volume(s32 mode, s16 value_1, s16 value_2)
 {
     SpuCommonAttr command;
     s32 scaled_left = (value_1 << 16) >> 8;

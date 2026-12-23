@@ -27,7 +27,7 @@ void update_ground_countdown_action(TownPlayerRecord *player, ObjectPosition *po
     }
 
     player->timer--;
-    if ((s16)player->timer < 0) {
+    if (player->timer < 0) {
         initialize_timed_scene_action(player, position, sprite);
     }
 }

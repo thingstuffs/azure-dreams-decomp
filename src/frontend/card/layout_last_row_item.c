@@ -10,6 +10,7 @@ void layout_last_row_item(CardDevDialogDisplay *dialog) {
     s32 resolved_b;
     s32 resolved_c;
     s32 table_index = dialog->layout_index;
+    /* BYTES: D_80408ADD is card_dev_dialog_layouts + 1; bytes 1 and 2 of the row taken from the array need a larger frame. */
     s32 last_index = D_80408ADD[table_index][0] - 1;
 
     if (D_80408ADD[table_index][1] != 0) {

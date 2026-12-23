@@ -3,6 +3,7 @@
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 #include "engine/object.h"
+#include "shared/item_ids.h"
 #include "shared/game_state.h"
 
 /* Run setup, assign the retrieved object handler when present, and return -1. */
@@ -26,7 +27,7 @@ void dispatch_paired_table_values(void)
         do {
             entry_kind = GAME_STATE->town_monster_entries[i].kind;
             if (entry_kind != 0) {
-                if (entry_kind == 0x13 && GAME_STATE->town_monsters[i].unk_44 != 0) {
+                if (entry_kind == ITEM_KIND_FAMILIAR && GAME_STATE->town_monsters[i].unk_44 != 0) {
                     clear_resident_bitmap_bit(paired_scene_flag_ids[i]);
                     set_resident_bitmap_bit(scene_resident_flag_ids[i]);
                 } else {

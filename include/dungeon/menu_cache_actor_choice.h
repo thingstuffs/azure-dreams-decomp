@@ -9,7 +9,7 @@
 typedef struct CachedActorChoice {
     void (*animate)(struct CachedActorChoice *choice);
     AnimatedSelectionEntry *entries[2];
-    void *actors[2];
+    ActorRecord *actors[2];
     s32 choice_mode;
     s32 actor_count;
     s32 transition_frames;
@@ -47,7 +47,7 @@ typedef struct CachedFamiliarBehaviorPanel {
     u8 highlight[5];
     u8 pad_39[3];
     CachedFamiliarBehaviorPackets *packets;
-    ItemMenuDisplayBlock display;
+    StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
@@ -64,7 +64,7 @@ typedef struct CachedPartyChoice {
     s32 focus_column;
     s32 pending_delta;
     AnimatedSelectionEntry *entries[2];
-    void *actors[2];
+    ActorRecord *actors[2];
     s32 actor_count;
     s32 transition_frames;
     s32 transition_tick;
@@ -76,7 +76,7 @@ typedef struct CachedPartyChoice {
     ObjectNodeHeader *owner;
 } CachedPartyChoice;
 
-static inline void fill_cached_choice_actors(void **actors, s32 *count)
+static inline void fill_cached_choice_actors(ActorRecord **actors, s32 *count)
 {
     *count = list_menu_linked_actor_records(actors);
 }
@@ -170,7 +170,7 @@ ObjectNodeHeader *create_fusion_actor_selector(ObjectNodeHeader *owner, s32 acto
 void poll_cached_actor_message_cancel(CachedActorMessage *message);
 void start_cached_actor_message_transition(CachedActorMessage *message);
 void poll_cached_actor_message_switch(CachedActorMessage *message);
-ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner, s32 unused_argument);
 
 void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel);
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel);
@@ -186,7 +186,7 @@ void advance_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel);
 void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel);
 void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
                                                   ItemMenuDisplayLinks *links,
-                                                  ItemMenuDisplayBlock *display,
+                                                  StorageDisplayBlock *display,
                                                   ItemMenuDisplayPosition *position);
 void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 mode);
 void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel);

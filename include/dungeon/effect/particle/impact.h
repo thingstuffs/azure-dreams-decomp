@@ -17,8 +17,6 @@ struct ObjectPosition;
 #include "sdk/libgte.h"
 #include "dungeon/effect/motion.h"
 extern const SpriteDirectionSteps impact_direction_steps;
-struct S_80024BF4_1;
-struct S_80024BF4_2;
 struct ImpactParticleWork;
 
 /* Timers and facing selected by the impact spell while spawning particles. */
@@ -29,7 +27,7 @@ typedef struct ImpactFadeSpell {
     u8 pad_1E[6];
     s16 direction;
     u8 pad_26[2];
-    u16 elapsed_ticks;
+    s16 elapsed_ticks;
     u16 unk_2A;
 } ImpactFadeSpell;
 
@@ -61,11 +59,11 @@ s32 func_80025CE8(s32, s32, s32, s32);
 void copy_effect_transform(AnimFrame *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
-void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s32,s32,s32,s32,s32,s32);
+void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s16,s16,s16,s16,s16,s16);
 void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect);
 #include "engine/node/registration.h"
 extern s16 impact_effect_update_flag;
-extern ObjectPosition *D_80028630;
+extern ObjectPosition *impact_chain_head_position;
 
 /* The nine adjacent tiles checked by the first link of the impact chain. */
 typedef struct ImpactGrid {
@@ -79,8 +77,8 @@ typedef struct ImpactParticleWork {
     u8 pad_00[0xC];
     SpriteColor colors[4];
     u8 pad_1C[0xC];
-    u16 ticks_left;
-    u16 anim_ticks;
+    s16 ticks_left;
+    s16 anim_ticks;
     s16 axis_or_base_x; /* rotating particles select X or Z, fast shrinking particles store the origin */
     s16 base_y;
     s16 base_z;

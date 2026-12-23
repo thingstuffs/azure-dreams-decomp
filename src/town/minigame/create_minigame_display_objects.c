@@ -16,7 +16,7 @@
 #include "engine/node/registration.h"
 
 
-extern u8 D_80020224[];
+extern const u8 slot_machine_empty_interaction_script[];
 
 
 /* Creates parent and child display objects and uploads their graphics data. */
@@ -28,7 +28,7 @@ void create_minigame_display_objects(void)
     PairedIndicators *indicator;
     MinigameDisplayObjectsBody *reel;
     SlotMachineBody *parent_state;
-    u8 *callback;
+    const u8 *interaction_script;
     ObjectPosition *prim;
     SpriteFrameState *draw_state;
     MinigameGaugeBody *gauge;
@@ -36,7 +36,7 @@ void create_minigame_display_objects(void)
     u32 neutral_color;
 
     parent_state = NULL;
-    callback = D_80020224;
+    interaction_script = slot_machine_empty_interaction_script;
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
     initialize_minigame_display(slot_machine_banner_glyph_buffer);
@@ -46,15 +46,15 @@ void create_minigame_display_objects(void)
     if (node != NULL) {
         parent_state = NODE_BODY(node);
         prim = node->position;
-        node->update_callback = D_80022768;
+        node->update_callback = process_slot_machine_state;
         prim->x.v = 0x04600000;
         prim->y.v = 0x03600000;
-        parent_state->mode_data = callback;
+        parent_state->interaction_script = interaction_script;
         init_scene_node_mode_3(&parent_state->scene, prim, slot_machine_trigger_bounds);
     }
 
     child_index = 2;
-    child_script = D_80023404;
+    child_script = update_minigame_scroll;
     do {
         node = allocate_flagged_object_node(2);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
@@ -74,12 +74,12 @@ void create_minigame_display_objects(void)
         gauge = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
         neutral_color = 0x00808080;
-        node->update_callback = D_80023DE0;
+        node->update_callback = update_minigame_rise_decay;
         prim = node->position;
         draw_state = node->sprite;
         gauge->machine = parent_state;
-        draw_state->scale_x = 0x1000;
-        draw_state->scale_y = 0x1000;
+        draw_state->scale_x = ONE;
+        draw_state->scale_y = ONE;
         draw_state->offset_x = 0x1000;
         draw_state->source = 0x2C;
         draw_state->clut = 0;
@@ -96,7 +96,7 @@ void create_minigame_display_objects(void)
         prim->x.v = 0x04400000;
         prim->y.v = 0x02C00000;
         prim->z.v = 0;
-        gauge->mode_data = callback;
+        gauge->interaction_script = interaction_script;
         init_scene_node_mode_3(&gauge->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
@@ -106,7 +106,7 @@ void create_minigame_display_objects(void)
             indicator = NODE_BODY(node);
             register_node(node, draw_depth_sorted_line_nodes);
             indicator->owner = parent_state;
-            node->update_callback = D_80023EB0;
+            node->update_callback = update_minigame_child_positions;
             indicator->kind = child_index;
             switch (child_index) {
             case 0:

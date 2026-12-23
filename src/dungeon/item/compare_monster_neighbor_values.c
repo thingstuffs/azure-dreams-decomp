@@ -37,11 +37,11 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) 
         if (distance_y < 2) {
             detail_out = distance_x + distance_y;
             if (detail_out != 0) {
-                query_x = src_x_bits & 0xFFFF;
-                query_y = src_y_bits & 0xFFFF;
+                query_x = src_x_bits;
+                query_y = src_y_bits;
                 src_value = find_active_rect_containing_point(query_x, query_y);
-                query_x = dst_x_bits & 0xFFFF;
-                query_y = dst_y_bits & 0xFFFF;
+                query_x = dst_x_bits;
+                query_y = dst_y_bits;
                 dst_value = find_active_rect_containing_point(query_x, query_y);
                 if ((src_value << 0x10) == (dst_value << 0x10)) {
                     return 1;
@@ -49,7 +49,7 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) 
                 query_x = signed_src_x;
                 query_y = signed_src_y;
                 relation_flags = (s16)get_rounded_facing_and_rounding_flag(query_x, query_y, signed_dst_x, signed_dst_y, &relation_detail) >> 9;
-                relation_detail = (s16) relation_flags;
+                relation_detail = relation_flags;
                 allowed = 1;
                 if (!(relation_flags & 1)) {
                     return allowed;

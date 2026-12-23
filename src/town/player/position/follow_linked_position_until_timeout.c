@@ -15,7 +15,7 @@ void follow_linked_position_until_timeout(TownPlayerRecord *player, ObjectPositi
     position->y.v = town_actor_control.collider.head.selected->position->y.v;
     position->z.v = town_actor_control.collider.head.selected->position->z.v;
     player->timer--;
-    if ((s16)player->timer < 0) {
+    if (player->timer < 0) {
         init_target_tile_action(player, position, sprite);
     }
 }

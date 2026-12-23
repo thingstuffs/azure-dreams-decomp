@@ -88,9 +88,9 @@ src/dungeon/monster/ghosh/teardown_boss_secondary_state.c	teardown_boss_secondar
 src/dungeon/monster/ghosh/update_ghosh_recoil.c	update_ghosh_recoil	bytes-20261221-m24	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/ghosh/update_main_actor_action_and_facing.c	update_main_actor_action_and_facing	bytes-20261221-m27	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/glacier/advance_attack_animation.c	advance_attack_animation	bytes-20261221-m26	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/update_pushing_effect.c	update_pushing_effect	bytes-20261221-m36	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/update_pushing_effect.c	update_pushing_effect	bytes-20261221-m37	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/golem/scan_forward_tiles_for_target.c	scan_forward_tiles_for_target	bytes-20261221-m33	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
+src/dungeon/monster/glacier/update_pushing_effect.c	update_glacier_ice	bytes-20261221-m36	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
+src/dungeon/monster/glacier/update_pushing_effect.c	update_glacier_ice	bytes-20261221-m37	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
+src/dungeon/monster/golem/scan_forward_tiles_for_target.c	begin_golem_charged_punch	bytes-20261221-m33	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
 src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_attack	bytes-20261221-m34	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
 src/dungeon/monster/kewne/try_kewne_attack.c	try_kewne_attack	bytes-20261220-681	BYTES: Loading the named angle changes the frame selection code.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-603 bytes-20261220-604	BYTES: Separate channel and command stores change the rectangle setup.
@@ -98,17 +98,10 @@ src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effec
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-606 bytes-20261220-611	BYTES: Reading the dimensions separately changes the size transfer.
 src/dungeon/monster/kewne_uncached/update_jump_movement_and_landing.c	update_jump_movement_and_landing	bytes-20261221-m28	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/kewne_uncached/update_jump_movement_and_landing.c	update_jump_movement_and_landing	bytes-20261221-m29	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/kid/update_staged_actor_movement.c	update_staged_actor_movement	bytes-20261221-m35	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/nyuel/spawn_nyuel.c	spawn_nyuel	bytes-20261220-623 bytes-20261220-637	BYTES: Naming the callback changes the code for the shared stores.
-src/dungeon/monster/nyuel/spawn_nyuel.c	spawn_nyuel	bytes-20261220-623 bytes-20261220-638	BYTES: Naming the callback changes the code for the shared stores.
 src/dungeon/monster/picket/move_eligible_item.c	move_eligible_item	bytes-20261221-m46	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/picket/pick_up_adjacent_item.c	pick_up_adjacent_item	bytes-20261221-m45	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/picket/update_picket_dash_and_retreat.c	update_picket_dash_and_retreat	bytes-20261221-m43	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/picket/update_picket_dash_and_retreat.c	update_picket_dash_and_retreat	bytes-20261221-m44	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/select_directional_object_effect_tables.c	select_directional_object_effect_tables	bytes-20261221-m18	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/select_kind_display_entry.c	select_kind_display_entry	bytes-20261221-m19	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/troll_flash_effects.c	create_actor_entity	bytes-20261221-m13	BYTES: The cast keeps this store relative to the actor body.
-src/dungeon/monster/troll/troll_flash_effects.c	create_actor_entity	bytes-20261221-m21	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m39	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m40	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m41	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
@@ -119,7 +112,7 @@ src/dungeon/monster/troll/update_kind_directional_tables.c	update_kind_direction
 src/dungeon/monster/troll/update_kind_to_direction_tables.c	update_kind_13_to_15_direction_tables	bytes-20261221-m16	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/update_troll_behavior.c	update_troll_behavior	bytes-20261221-m22	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/update_troll_kind_frames.c	update_troll_kind_frames	bytes-20261221-m17	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/u_boat/complete_actor_action.c	complete_actor_action	bytes-20261220-682	BYTES: Naming the floor flags changes the actor update code.
+src/dungeon/monster/u_boat/complete_actor_action.c	begin_u_boat_scouting	bytes-20261220-682	BYTES: Naming the floor flags changes the actor update code.
 src/dungeon/monster/u_boat/prepare_actor_directional_action.c	prepare_actor_directional_action	bytes-20261220-661 bytes-20261220-662	BYTES: The actor and halfword views both change the flags update.
 src/dungeon/monster/weadog/update_flight_landing_and_fall.c	update_flight_landing_and_fall	bytes-20261221-m32	BYTES: the offset is added to the table address by hand; indexing the table does not match.
 src/dungeon/monster/weadog/update_weadog_flight.c	advance_item_flight_to_floor	bytes-20261221-m31	BYTES: the offset is added to the table address by hand; indexing the table does not match.
@@ -168,10 +161,9 @@ src/town/scene/event/give_and_equip_event15_kewne.c	give_and_equip_event15_kewne
 src/town/scene/event_selection_g00721.c	start_event_or_init_selection	bytes-20261220-650	BYTES: Reading the named root member changes the script store.
 src/town/scene/flags/dispatch_flag_test_state.c	dispatch_flag_test_state	bytes-20261220-651	BYTES: Indexing the table directly changes the address calculation.
 src/town/scene/object/create_collection_center_group.c	create_collection_center_group	bytes-20261220-652	BYTES: Removing the one-trip loop reschedules the rectangle copy.
-src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-654	BYTES: A direct state store changes the order around the scene total update.
-src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-655	BYTES: A direct state store changes the order around the scene total update.
-src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-656	BYTES: A direct state store changes the order around the scene total update.
+src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-654	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
+src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-655	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
+src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-656	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/scene/process_town_records.c	flag_dependency_at	bytes-20261220-657	BYTES: Indexing a typed dependency table changes the address calculation.
-src/town/scene/update_betting_game.c	update_betting_game	bytes-20261220-653	BYTES: Removing the one-trip loop reschedules the count update.
 src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	B20-204a	BYTES: Updating the color with a word mask changes the shade store.
 src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	B20-206a	BYTES: Updating the color with a word mask changes the shade store.

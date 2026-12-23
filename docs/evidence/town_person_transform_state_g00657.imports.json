@@ -19,7 +19,6 @@
   ],
   "view_bytes_method": {
     "D_8006ADBC": "sizeof",
-    "D_800C2A10": "sizeof",
     "D_800D4FB8": "sizeof",
     "D_800FE4A6": "sizeof"
   },

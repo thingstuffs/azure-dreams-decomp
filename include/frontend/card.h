@@ -29,24 +29,12 @@ struct SettingsOwnerLinkedBody;
 struct SpriteFrameState;
 struct Menu;
 struct CardDevSaveMenuBody;
-struct S_8001B974_0;
-struct S_8001B974_1;
-struct S_8001B974_2;
 struct CardDevDialogDisplay;
 struct CardDevSlotDetails;
 struct CardDevSlotScreenBody;
 struct CardDisplayNode;
 struct CardDevMenuEntry;
-struct S_8001CD7C_0;
-struct S_8001CDA0_0;
-struct S_8001CDA0_1;
-struct S_8001CDA0_2;
-struct S_8001D668_0;
 struct S_8001EC4C_0;
-struct S_8001F568_0;
-struct S_8001FF0C_0;
-struct S_80020D0C_0;
-struct S_80021394_0;
 struct ObjectNodeHeader;
 
 typedef struct MainPacket12 {
@@ -119,7 +107,7 @@ void *card_background_init_prims(EllipseFanCommand *fan);
 void *card_background_init_selected_prims(EllipseFanCommand *fan);
 
 /* card_background_layout_entries.c */
-void card_background_layout_entries(struct CardBackgroundBody *owner);
+void card_background_layout_entries(struct CardBackgroundBody *background);
 
 /* card_background_set_word.c */
 void card_background_set_word(struct CardBackgroundBody *background, struct ObjectNodeHeader *owner);
@@ -277,7 +265,7 @@ void card_dev_layout_title_entries(CardDevMenu10 *window);
 void card_dev_layout_two_rows(CardDevSlotMenu *panel);
 
 /* card_dev_layout_two_rows_callbacks.c */
-void card_dev_layout_two_rows_callbacks(CardDevSlotMenu *owner);
+void card_dev_layout_two_rows_callbacks(CardDevSlotMenu *menu);
 
 /* card_dev_load_forward_object_value.c */
 void card_dev_load_forward_object_value(CardDevLoadSlotScreen *screen, struct ObjectNodeHeader *request);
@@ -293,7 +281,7 @@ void card_dev_load_wait_countdown(CardDevLoadSlotScreen *screen);
 
 
 /* card_dev_no_op_save.c */
-void card_dev_no_op_save(s32 unused_event);
+void card_dev_no_op_save(struct CardDevSaveWork *save);
 
 /* card_dev_open_events.c */
 void card_dev_open_events(void);
@@ -367,7 +355,7 @@ void card_dev_show_delete_failure_notice(struct ObjectNodeHeader *owner);
 void card_dev_show_format_confirmation(struct ObjectNodeHeader *owner, s32 *answer_slot);
 
 /* card_dev_show_format_failure_notice.c */
-void card_dev_show_format_failure_notice(struct ObjectNodeHeader *input);
+void card_dev_show_format_failure_notice(struct ObjectNodeHeader *owner);
 
 /* card_dev_show_format_success_notice.c */
 void card_dev_show_format_success_notice(struct ObjectNodeHeader *owner);
@@ -389,7 +377,7 @@ void card_dev_show_insufficient_space_overwrite_advice(struct ObjectNodeHeader *
 void card_dev_show_load_failure_notice(struct ObjectNodeHeader *owner);
 
 /* card_dev_show_loading_progress.c */
-void card_dev_show_loading_progress(struct ObjectNodeHeader *context, s32 *result_slot);
+void card_dev_show_loading_progress(struct ObjectNodeHeader *owner, s32 *result_slot);
 
 /* card_dev_show_no_memory_card_notice.c */
 void card_dev_show_no_memory_card_notice(struct ObjectNodeHeader *owner);
@@ -447,7 +435,7 @@ s32 card_dev_write_file_units_128(const char *filename, void *buffer, s32 block_
 /* card_dev_write_save_via_temporary_path.c */
 s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork *request_id);
 /* Devkit server calls to the same row at 0x80402084. */
-s32 process_entry_with_table_value(s32 entry_id, s32 request_id);
+s32 process_entry_with_table_value(s32 entry_id, struct CardDevSaveWork *save);
 
 /* card_devkit_set_window_saved_marker.c */
 void card_devkit_set_window_saved_marker(CardDevSlotWindow *panel, s32 flag);
@@ -557,7 +545,7 @@ ColorCommand *init_menu_row_entry(CardDevDialogDisplay *unused_dialog, ColorComm
 void mark_node_for_removal(unsigned short *data);
 
 /* no_op_card_hook.c */
-void no_op_card_hook(s32 value);
+void no_op_card_hook(struct CardSaveImage *save);
 
 /* The selected initializer receives the whole node. Its update receives the body at +0x20. */
 typedef struct CardDevLinkedValue {
@@ -611,14 +599,12 @@ void card_boot_close_events(void);
 struct SettingsSyncObjectBody;
 void sync_settings_object_with_child(struct SettingsSyncObjectBody *body);
 
-extern s32 card_ui_dirty_flags_store_alias[];
 extern s32 card_dev_saved_slot_marker_commands[];
 
 void card_dev_initialize_option_panel(CardBackgroundBody *background, ObjectNodeHeader *owner);
 
 
 extern s32 card_dev_saved_slot_marker_commands[];
-extern s32 card_ui_dirty_flags_store_alias[];
 
 extern u8 card_save_screen_initial_data[0x1C];
 

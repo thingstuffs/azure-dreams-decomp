@@ -4,7 +4,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/monster/ghosh.h"
 #include "slus.h"
 
@@ -19,13 +18,13 @@ void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, Obje
     position->y.v = position->y.v + effect->velocity_y;
     position->z.v = position->z.v + effect->velocity_z;
     effect->animation_ticks++;
-    if (!((s16)effect->animation_ticks & 1)) {
+    if (!(effect->animation_ticks & 1)) {
         advance_sprite_animation_and_textures(animation);
     }
     animation->scale_x += 0x28;
     animation->scale_y += 0x28;
     effect->remaining_ticks--;
-    if ((s16)effect->remaining_ticks <= 0) {
+    if (effect->remaining_ticks <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -16,6 +16,6 @@ extern ScenePositionEntry library_request_flag_response_entries[];
 extern ScenePositionEntry library_counter_response_entries[];
 extern u8 library_flagged_entry_script[];
 extern u8 library_fixed_script[];
-extern u8 library_repeat_entry_script[];
+extern u8 library_pad16_shared_response[];
 
 #endif

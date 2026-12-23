@@ -17,6 +17,7 @@ struct ObjectNodeHeader;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/tile.h"
 
 
 /* Create a dungeon object at the given tile and initialize its sprite and tile flags. */
@@ -38,7 +39,7 @@ void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 h
     if (object != NULL) {
         state = NODE_BODY(object);
         state->species = MONSTER_WALL_OF_ICE;
-        if (((s16) object_kind) == 1) {
+        if (object_kind == 1) {
             state->flags14 |= ACTOR_CLASS_ENABLED;
             state->flags1C |= ACTOR_PLAYER_SIDE;
         }
@@ -47,7 +48,7 @@ void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 h
         position->z.w.i = height;
         sprite = object->sprite;
         sprite->source = &actor_tile_sprite_source;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = 0x1400;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
@@ -61,14 +62,14 @@ void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 h
         insert_node_before_primary_actor(object);
         flag_tile_x = sprite->tile_x;
         flag_tile_y = sprite->tile_y;
-        tile_flags = 0x3000;
+        tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
         if (state->flags1C & ACTOR_PLAYER_SIDE) {
-            tile_flags = 0x300;
+            tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(flag_tile_x, flag_tile_y, tile_flags);
         state->action_id = ACTOR_STATE_NO_OP;
         state->route_room = -1;
-        state->flags1C = (s32) (state->flags1C | (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP));
+        state->flags1C |= ACTOR_REFRESH_GROUND | ACTOR_ASLEEP;
     }
     return state;
 }

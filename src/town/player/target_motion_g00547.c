@@ -8,7 +8,7 @@
 void move_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion) {
     motion->velocity_z.v = (player_target_position[2] - motion->z.v) / 2;
     player->timer--;
-    if ((s16) player->timer < 0) {
+    if (player->timer < 0) {
         motion->z.v = player_target_position[2];
         clear_object_velocity(motion);
         player->timer = 0xA;
@@ -25,11 +25,11 @@ void approach_player_target_position(TownPlayerRecord *player, ObjectPosition *m
     motion->velocity_y.v =
         (player_target_position[1] - motion->y.v) / 2;
     player->timer--;
-    if ((s16)player->timer < 0) {
+    if (player->timer < 0) {
         motion->x.v = player_target_position[0];
         motion->y.v = player_target_position[1];
         clear_object_velocity(motion);
-        player->sub_callback = &D_8009AB74;
+        player->sub_callback = update_falling_actor_and_handle_ground;
         player->facing = 0;
     }
 }

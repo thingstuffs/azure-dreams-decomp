@@ -22,12 +22,12 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
     create_gray_sprite_user_object(NODE_HEADER(object));
     create_resource_display_object(0);
     create_resource_display_object(1);
-    display_state->scale_x = display_state->scale_y = 0x800;
+    display_state->scale_x = display_state->scale_y = ONE / 2;
     position->y.v = 0x04300000;
     view_reference_entity.x.v = position->x.v;
     shared_position = &view_reference_entity;
-    shared_position->y.v = (s32) position->y.v;
-    shared_position->z.v = (s32) position->z.v;
+    shared_position->y.v = position->y.v;
+    shared_position->z.v = position->z.v;
     copy_object_position_and_velocity(&town_position_reference_state, shared_position);
 }
 
@@ -86,7 +86,7 @@ void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion,
 /* Clear the actor table flag, install its handler, and initialize state values. */
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion) {
     object_index_slots[actor->slot].motion_id = 0;
-    actor->handler = D_800C5100;
+    actor->handler = accelerate_to_lower_limit;
     motion->velocity_y.v = 0x80000;
     motion->velocity_z.v = 0x40000;
 }
@@ -118,11 +118,11 @@ void *create_gray_sprite_user_object(ObjectNodeHeader *owner)
         part->frame_index = 0;
         part->frame_ticks = 0;
         part->depth_bias = -0x10;
-        register_node(object, D_800345B8);
+        register_node(object, draw_sprites_with_dimmed_copies);
         return_object = object;
         flags = part->flags;
-        part->tpage_abr = 0x20;
-        part->flags = flags | 0x1C;
+        part->tpage_abr = BLEND_ADD;
+        part->flags = flags | (SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         return return_object;
     }
 }

@@ -8,7 +8,7 @@
 #include "shared/entity.h"
 
 /* Create an object at the supplied position and initialize its callback and display data. */
-void create_positioned_callback_object(SignedPair16 *position, void *callback, void *source)
+void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), void *source)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *field_base;
@@ -22,12 +22,12 @@ void create_positioned_callback_object(SignedPair16 *position, void *callback, v
         object->position->x.w.i = position->x;
         object->position->y.w.i = position->y;
         register_node(object, draw_linked_sprites);
-        neutral_color = 0x808080;
+        neutral_color = COLOR_NEUTRAL;
         body->timer = 0x1E;
         field_base = object->sprite;
-        field_base->scale_x = field_base->scale_y = 0x1000;
+        field_base->scale_x = field_base->scale_y = ONE;
         field_base->source = source;
         field_base->color.word = neutral_color;
-        field_base->tpage_abr = 0x60;
+        field_base->tpage_abr = BLEND_ADD_QUARTER;
     }
 }

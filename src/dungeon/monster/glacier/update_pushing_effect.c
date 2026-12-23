@@ -19,21 +19,16 @@
 
 
 
-typedef struct S_func_810332A4_8 {
-    u8 unk_00;
-    u8 pad_01[1];
-    u8 unk_02;
-} S_func_810332A4_8;
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/tile.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
-/* Update a moving effect, its pushed objects, and its collision and end animations. */
-/* Moves an effect and pushed actors along tiles, checks terrain and occupants, and applies damage when
- * blocked. */
-void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+/* Moves the ice and the actors it pushes along the tiles, checks terrain and occupants, and deals damage when the way
+ * is blocked. */
+void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u16 collision_flags;
     ActorRecord *owner;
@@ -42,9 +37,6 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
     SpriteFrameState *display;
     ObjectPosition *transform;
     s32 blocked;
-    s32 step_x;
-    u8 next_tile;
-    s32 collision_coord;
     s32 coord_base;
     s32 floor_y;
     ActorRecord *object_data;
@@ -57,11 +49,11 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
 
     effect_owner = effect->owner;
     owner = effect_owner;
-    switch (((s16)effect->phase)) {
+    switch (effect->phase) {
     case 0:
         effect->timer++;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = ((s16)effect->timer << 7) / 10;
-        if ((s16)effect->timer < 10) {
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = (effect->timer << 7) / 10;
+        if (effect->timer < 10) {
             return;
         }
         effect->timer = 0;
@@ -70,7 +62,7 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
 
     case 1:
         effect->timer++;
-        if ((s16)effect->timer < 30) {
+        if (effect->timer < 30) {
             return;
         }
         effect->phase++;
@@ -86,19 +78,12 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                 effect->unk_26 = 0;
                 get_offset_map_cell_value_and_flags(effect->tile_x, effect->tile_y,
                               effect->direction, &collision_flags);
-                if (collision_flags & 0x8400) {
+                if (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) {
                     effect->unk_26 = 1;
                 }
                 effect->tile_x += glacier_direction_offsets[effect->direction].x;
-                collision_coord = effect->direction << 2;
-                collision_coord += (s32)glacier_direction_offsets; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-                next_tile = effect->tile_y;
-                next_tile += ((S_func_810332A4_8 *)collision_coord)->unk_02; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-                effect->tile_y = next_tile;
-                step_x = effect->tile_x;
-                step_x <<= 6;
-                step_x += 0x20;
-                coord_base = step_x;
+                effect->tile_y += glacier_direction_offsets[effect->direction].y;
+                coord_base = (effect->tile_x << 6) + 0x20;
                 object_y = (effect->tile_y << 6) + 0x20;
                 if (effect->unk_26 == 0) {
                     if (check_left_tile_and_center_height(coord_base, object_y,
@@ -115,7 +100,7 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                     if (effect->unk_26 == 0) {
                         floor_height = sample_terrain_surface_height(coord_base, object_y,
                                               motion->z.w.i - 0x20);
-                        if (floor_height >= 0x200) {
+                        if (floor_height >= TERRAIN_NO_FLOOR) {
                             effect->unk_26 = 1;
                         } else if (floor_height > motion->z.w.i + 0x20) {
                             effect->unk_26 = 1;
@@ -136,10 +121,10 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                     object_data = NODE_BODY(object);
                     display = object->sprite;
                     transform = object->position;
-                    object_data->flags14 &= 0xFFEFFFFF;
+                    object_data->flags14 &= ~ACTOR_MOTION_HELD;
                     set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
                     cycle_map_cell_flags(display->tile_x, display->tile_y,
-                                  (object_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                                  (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                     refresh_actor_proximity_state(object_data);
                     return;
                 }
@@ -158,7 +143,7 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                     display = object->sprite;
                     object_data->flags14 |= ACTOR_MOTION_HELD;
                     update_map_cell_flags_with_item_limit(display->tile_x, display->tile_y,
-                                  (object_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                                  (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                 }
             }
         }
@@ -167,15 +152,15 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
             display = object->sprite;
             transform = object->position;
             object_data = NODE_BODY(object);
-            if ((display->tile_x << 6) + 0x20 == transform->x.w.i) {
-                if ((display->tile_y << 6) + 0x20 == transform->y.w.i) {
+            if ((display->tile_x << 6) + TILE_SIZE / 2 == transform->x.w.i) {
+                if ((display->tile_y << 6) + TILE_SIZE / 2 == transform->y.w.i) {
                     get_offset_map_cell_value_and_flags(display->tile_x, display->tile_y,
                                   effect->direction, &collision_flags);
-                    blocked = (collision_flags & 0x8400) != 0;
+                    blocked = (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) != 0;
                     display->tile_x += glacier_direction_offsets[effect->direction].x;
                     display->tile_y += glacier_direction_offsets[effect->direction].y;
-                    coord_base = (display->tile_x << 6) + 0x20;
-                    object_y = (display->tile_y << 6) + 0x20;
+                    coord_base = (display->tile_x << 6) + TILE_SIZE / 2;
+                    object_y = (display->tile_y << 6) + TILE_SIZE / 2;
 
                     if (!blocked) {
                         if (check_left_tile_and_center_height(coord_base, object_y,
@@ -192,8 +177,8 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                     }
                     if (!blocked) {
                         floor_height = sample_terrain_surface_height(coord_base, object_y,
-                                              object_data->ground_height - 0x20);
-                        if (floor_height >= 0x200) {
+                                              object_data->ground_height - HEIGHT_STEP);
+                        if (floor_height >= TERRAIN_NO_FLOOR) {
                             blocked = 1;
                         } else if (floor_height > object_data->ground_height + 0x20) {
                             blocked = 1;
@@ -207,14 +192,14 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                         blocked = 1;
                     }
                     if (blocked == 1) {
-                        object_data->flags14 &= 0xFFEFFFFF;
+                        object_data->flags14 &= ~ACTOR_MOTION_HELD;
                         display->tile_x -=
                             glacier_direction_offsets[effect->direction].x;
                         display->tile_y -=
                             glacier_direction_offsets[effect->direction].y;
                         set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
                         cycle_map_cell_flags(display->tile_x, display->tile_y,
-                                      (object_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                                      (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(object_data);
                         effect->phase = 10;
                         effect->timer = 0;
@@ -231,18 +216,18 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                         object_data = NODE_BODY(object);
                         display = object->sprite;
                         transform = object->position;
-                        object_data->flags14 &= 0xFFEFFFFF;
+                        object_data->flags14 &= ~ACTOR_MOTION_HELD;
                         set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
                         cycle_map_cell_flags(display->tile_x, display->tile_y,
-                                      (object_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                                      (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(object_data);
                         return;
                     }
                 }
             }
-            if ((display->tile_x - glacier_direction_offsets[effect->direction].x) * 64 + 0x20 !=
+            if ((display->tile_x - glacier_direction_offsets[effect->direction].x) * 64 + TILE_SIZE / 2 !=
                 transform->x.w.i ||
-                (display->tile_y - glacier_direction_offsets[effect->direction].y) * 64 + 0x20 !=
+                (display->tile_y - glacier_direction_offsets[effect->direction].y) * 64 + TILE_SIZE / 2 !=
                 transform->y.w.i) {
                 floor_height = sample_terrain_surface_height(tile_center(display->tile_x),
                     tile_center(display->tile_y),
@@ -264,8 +249,8 @@ secondary_object:
             display = object->sprite;
             transform = object->position;
             object_data = NODE_BODY(object);
-            if ((display->tile_x << 6) + 0x20 == transform->x.w.i &&
-                (display->tile_y << 6) + 0x20 == transform->y.w.i) {
+            if ((display->tile_x << 6) + TILE_SIZE / 2 == transform->x.w.i &&
+                (display->tile_y << 6) + TILE_SIZE / 2 == transform->y.w.i) {
                 display->tile_x +=
                     glacier_direction_offsets[effect->direction].x;
                 display->tile_y +=
@@ -324,7 +309,7 @@ secondary_object:
     /* fallthrough */
     case 11:
         effect->timer++;
-        if ((s16)effect->timer < 10) {
+        if (effect->timer < 10) {
             return;
         }
         effect->timer = 0;

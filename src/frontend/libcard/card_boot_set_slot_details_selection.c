@@ -6,7 +6,7 @@
 
 /* Stores two object values and runs the associated update routines. */
 void card_boot_set_slot_details_selection(ObjectNodeHeader *object, s32 value_7c, s32 value_80) {
-    CardFileListPanel *object_data;
+    CardBootSlotDetails *object_data;
 
     if (object != 0) {
         object_data = NODE_BODY(object);

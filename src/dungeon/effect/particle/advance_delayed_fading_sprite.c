@@ -5,6 +5,8 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 #include "shared/audio_commands.h"
+#include "dungeon/level/movement_limits.h"
+#include "dungeon/actor/ability_eligibility.h"
 /* Targeted effect movement, delayed sprite fading, and accelerating particle emission. */
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -55,17 +57,17 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 child_data = particle->sprite;
                 particle->update_callback = advance_delayed_fading_sprite;
 
-                particle->position->x.v = (u32)motion->x.v +
+                particle->position->x.v = motion->x.v +
                     (((rand() & 0x1ff) - 255) << 13);
-                particle->position->y.v = (u32)motion->y.v +
+                particle->position->y.v = motion->y.v +
                     (((rand() & 0x1ff) - 255) << 13);
                 color = 0xf00000;
-                particle->position->z.v = (u32)motion->z.v +
+                particle->position->z.v = motion->z.v +
                     (((rand() & 0x1ff) - 255) << 11);
 
                 child_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                child_data->scale_x = child_data->scale_y = 0x1000;
-                child_data->tpage_abr = 0x60;
+                child_data->scale_x = child_data->scale_y = ONE;
+                child_data->tpage_abr = BLEND_ADD_QUARTER;
                 child_data->frame_entry = particle_texture;
                 child_data->source = particle_texture->source;
                 color |= 0x8080;
@@ -89,7 +91,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         if ((*animation & 0x80) == 0)
             return;
         if ((owner->target = scan_actor_along_heading( owner, owner_record->tile_x, owner_record->tile_y,
-            owner->facing, (s16)get_spell_range(8))) == 0) {
+            owner->facing, get_spell_range(8))) == 0) {
             owner->target_tile_x = owner_record->tile_x;
             owner->target_tile_y = owner_record->tile_y;
         } else {
@@ -105,9 +107,9 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->y.w.i = owner_object->position->y.w.i + origin_offset.vy;
         motion->z.w.i = owner_object->position->z.w.i + origin_offset.vz;
         self->timer = 8;
-        motion->velocity_x.w.i = (owner->target_tile_x * 64) - ((u16)motion->x.w.i - 32);
+        motion->velocity_x.w.i = (owner->target_tile_x * 64) - ((u16)motion->x.w.i - TILE_SIZE / 2);
         motion->velocity_x.v /= self->timer;
-        motion->velocity_y.w.i = (owner->target_tile_y * 64) - ((u16)motion->y.w.i - 32);
+        motion->velocity_y.w.i = (owner->target_tile_y * 64) - ((u16)motion->y.w.i - TILE_SIZE / 2);
         motion->velocity_y.v /= self->timer;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner_object->position->z.w.i - 48) -
@@ -122,7 +124,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         self->timer--;
-        if ((s16)self->timer > 0)
+        if (self->timer > 0)
             return;
         self->timer = 12;
         self->state++;
@@ -130,7 +132,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
 
     case 2:
         self->timer--;
-        if ((s16)self->timer > 0)
+        if (self->timer > 0)
             return;
         if (owner->target == 0) {
             self->timer = 8;
@@ -156,7 +158,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 spawn_coord -= 510;
                 spawn_coord <<= 13;
                 spawn_coord >>= 1;
-                spawn_coord += (u32)motion->x.v;
+                spawn_coord += motion->x.v;
                 particle->position->x.v = spawn_coord;
 
                 spawn_coord = rand();
@@ -166,14 +168,14 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 spawn_coord -= 510;
                 spawn_coord <<= 13;
                 spawn_coord >>= 1;
-                spawn_coord += (u32)motion->y.v;
+                spawn_coord += motion->y.v;
                 particle->position->y.v = spawn_coord;
 
-                particle->position->z.v = (u32)motion->z.v + 0x100000;
+                particle->position->z.v = motion->z.v + 0x100000;
                 particle->position->velocity_z.v = 0x40000;
 
                 child_data->scale_x = child_data->scale_y = 0xa00;
-                child_data->tpage_abr = 0x20;
+                child_data->tpage_abr = BLEND_ADD;
                 child_data->frame_entry = landing_sprite_entries;
                 child_data->flags |= SPRITE_FLIP_Y | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS;
                 child_data->source = landing_sprite_entries[0].source;
@@ -187,14 +189,14 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
             }
         }
         self->timer--;
-        if ((s16)self->timer > 0)
+        if (self->timer > 0)
             return;
         self->timer = 13; self->state++;
         return;
 
     case 4:
         self->timer--;
-        if ((s16)self->timer > 0)
+        if (self->timer > 0)
             return;
         if (owner->target != 0) {
             apply_attack_power_and_element_effects(owner->target, 10, self->variant, 2,
@@ -229,7 +231,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
     switch (effect->phase) {
     case 0:
         effect->timer--;
-        if ((s16)effect->timer <= 0) {
+        if (effect->timer <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase += 1;
         }
@@ -245,7 +247,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
             sprite->frame_ticks = 0;
         }
 
-        if ((s32)sprite->color.c.r <= effect->fade_step) {
+        if (sprite->color.c.r <= effect->fade_step) {
             sprite->color.word = 0;
             NODE_MARK_REMOVE(effect);
             return;
@@ -283,11 +285,11 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
     switch (phase) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
-        if ((u8) sprite->color.c.r < 0x81U) {
+        if (sprite->color.c.r < 0x81) {
             bright_level = sprite->color.c.b + 0x20;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = bright_level;
         }
-        if ((s16) effect->timer <= 0) {
+        if (effect->timer <= 0) {
             effect->timer = 0x10;
             effect->phase++;
             return;
@@ -298,7 +300,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
         motion->velocity_z.v = z_velocity;
         motion->z.v += z_velocity;
         count_or_step = 0x14;
-        if ((s16) effect->timer <= 0) {
+        if (effect->timer <= 0) {
             particle_data = advance_delayed_fading_sprite;
             effect->phase++;
             do {
@@ -306,10 +308,10 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                 if (particle != NULL) {
                     particle->update_callback = particle_data;
                     particle_sprite = particle->sprite;
-                    particle->position->x.v = (s32) motion->x.v;
-                    particle->position->y.v = (s32) motion->y.v;
+                    particle->position->x.v = motion->x.v;
+                    particle->position->y.v = motion->y.v;
                     random = rand();
-                    particle->position->z.v = (s32) (motion->z.v + ((random & 0x1F) << 0x10));
+                    particle->position->z.v = motion->z.v + ((random & 0x1F) << 0x10);
                     random = rand();
                     particle->position->velocity_x.v =
                         (((random & 0xFFF) - 0x7FF) << 8);
@@ -317,8 +319,8 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     color = 0x800000;
                     particle->position->velocity_y.v =
                         (((random & 0xFFF) - 0x7FF) << 8);
-                    particle_sprite->scale_x = particle_sprite->scale_y = 0x1000;
-                    particle_sprite->tpage_abr = 0x20;
+                    particle_sprite->scale_x = particle_sprite->scale_y = ONE;
+                    particle_sprite->tpage_abr = BLEND_ADD;
                     particle_sprite->frame_entry = fading_sprite_entries;
                     particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     particle_source = fading_sprite_entries->source;
@@ -340,7 +342,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
         return;
     case 2:
         count_or_step = 0x10;
-        if (count_or_step >= (s32) sprite->color.c.r) {
+        if (count_or_step >= sprite->color.c.r) {
             sprite->color.word = 0;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

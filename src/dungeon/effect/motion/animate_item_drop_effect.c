@@ -27,12 +27,12 @@ void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, 
         motion->velocity_z.v = velocity;
         motion->z.v += velocity;
         scale = display->scale_x;
-        if (scale < 0x1000) {
+        if (scale < ONE) {
             display->scale_x = scale + 0x50;
             display->scale_y += 0x50;
         }
         body->frames_left--;
-        if ((s16)body->frames_left != 0) {
+        if (body->frames_left != 0) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -41,7 +41,7 @@ void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, 
     case 2:
         place_item_at_valid_floor_position(body->grid_x,
                       body->grid_y,
-                      (s16)(((u16) motion->z.w.i) - 0x20),
+                      motion->z.w.i - 0x20,
                       item_effect_descriptor,
                       &body->item);
         NODE_MARK_REMOVE(body);

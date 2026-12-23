@@ -9,7 +9,7 @@
 typedef struct GlacierProjectedDepthBody {
     /* PAD: Bytes 0x00-0x1B, 0x1E-0x27 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1C];
-    u16 facing;
+    s16 facing;
     u8 pad_1E[0xA];
     ObjectPosition *reference_position;
 } GlacierProjectedDepthBody;
@@ -19,8 +19,6 @@ struct ObjectPosition;
 void initialize_depth_sprite_object(struct ObjectNodeHeader *object, void *state_value, struct ObjectPosition *origin);
 
 struct SpriteFrameState;
-void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position,
-                                    struct SpriteFrameState *sprite);
-void D_80170A0C(GlacierProjectedDepthBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

@@ -20,7 +20,7 @@ typedef struct WavingSegmentEffectBody {
     /* 0x1E */ s16 origin_y;
     /* 0x20 */ s16 origin_z;
     /* 0x22 */ u8 pad_22[0xE];
-    /* 0x30 */ u16 ticks_left;
+    /* 0x30 */ s16 ticks_left;
     /* 0x32 */ u8 pad_32[0x2];
     /* 0x34 */ u16 elapsed_ticks;
     /* 0x36 */ s16 angle;

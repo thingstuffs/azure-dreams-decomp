@@ -25,7 +25,7 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
 
     switch (player->actor.action_phase) {
     case PLAYER_LANDING_TOUCH_DOWN:
-        if (!(player->actor.action_work.player.input_flags & 0x10)) {
+        if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -36,10 +36,10 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
                 saved_status = *(s32 *)&held_item_record;
                 object_flags = linked_object->flags1C;
                 *(s32 *)&held_item_record = 0;
-                linked_object->flags1C = object_flags & ACTOR_LIFTED_CLEAR_MASK;
+                linked_object->flags1C = object_flags & ~ACTOR_LIFTED;
                 entity_flags = entity->flags1C;
                 saved_held_item_word = saved_status;
-                entity->flags1C = entity_flags & ACTOR_CARRYING_CLEAR_MASK;
+                entity->flags1C = entity_flags & ~ACTOR_CARRYING;
             }
             state_or_ticks = 0xC;
             player->actor.action_timer = state_or_ticks;
@@ -63,7 +63,7 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
 
     case PLAYER_LANDING_RECOVER:
         player->actor.action_timer--;
-        if ((s16)player->actor.action_timer > 0) {
+        if (player->actor.action_timer > 0) {
             return;
         }
         sprite_flags = sprite->flags;

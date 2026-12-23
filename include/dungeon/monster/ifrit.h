@@ -11,7 +11,7 @@ struct ActorImpactEffectBody;
 typedef struct ActorImpactEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0xA3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
-    u16 lifetime;
+    s16 lifetime;
     u8 pad_98[0xC];
     s32 color_step;
 } ActorImpactEffectBody;
@@ -47,8 +47,6 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
 extern u8 ifrit_attack_direction_frames[];
 extern u8 ifrit_defeat_direction_frames[];
 extern u8 ifrit_item_use_direction_frames[];
-void D_80170A58(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-extern u8 D_801741A4[];
 void ifrit_action_resume_address(ActorRecord *body, ObjectPosition *position,
                                  SpriteFrameState *sprite, ActorRecord *actor);
 void ifrit_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -61,10 +59,10 @@ extern u8 ifrit_slot_d_sleep_direction_frames[];
 extern u8 ifrit_slot_f_direction_frames[];
 extern u8 ifrit_slot_f_sleep_direction_frames[];
 
-void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
+void *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void *queue_linked_point_packets(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
-void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value_25_input, s16 value_0A_input);
-void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_input, s16 value_0A_input);
+void *queue_linked_point_packets(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void *queue_projected_point_primitives_2(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height);
+void *build_projected_tile_packets(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

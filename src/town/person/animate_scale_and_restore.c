@@ -14,13 +14,13 @@ void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *positio
 
     frames_left = --object->timer;
     if (frames_left <= 0) {
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         apply_object_setup_and_update(object, position, sprite);
         return;
     }
     shrink_value = rsin(frames_left * 0x199);
     shrink_amount = (shrink_value / 4);
-    sprite->scale_x = 0x1000 - shrink_amount;
+    sprite->scale_x = ONE - shrink_amount;
     grow_value = rsin(object->timer * 0x199);
     sprite->scale_y = (grow_value / 4) + 0x1000;
 }

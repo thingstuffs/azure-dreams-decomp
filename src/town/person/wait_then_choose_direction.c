@@ -10,7 +10,7 @@
 void wait_then_choose_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_arg) {
     if (select_object_setup_path(entity, motion, sprite) == 0) {
         entity->timer--;
-        if ((s16)entity->timer <= 0) {
+        if (entity->timer <= 0) {
             choose_random_movement_direction(entity, motion, sprite);
         }
     }

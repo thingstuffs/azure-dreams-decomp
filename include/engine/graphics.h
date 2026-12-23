@@ -32,7 +32,6 @@ struct CardDisplayNode;
 struct DispatchVramRow;
 struct SpritePartCommand;
 struct SpriteBundle;
-struct S_80047784;
 struct POLY_FT4;
 struct POLY_GT4;
 struct MenuSelectionBody;
@@ -286,7 +285,7 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void update_record_chain_status_bit(u8 *record, s32 set_status_bit);
 
 /* update_vsync_frame_id.c */
-s32 update_vsync_frame_id(s32 id_mode);
+s32 service_sound_on_vsync_elapsed_change(s32 id_mode);
 
 /* upload_dispatch_entry_vram_rows.c */
 void upload_dispatch_entry_vram_rows(u16 entry_index);
@@ -313,7 +312,7 @@ void upload_vram_entry_array(struct DispatchVramRow *entries);
 void upload_vram_row_and_cache(void *colors, s32 vram_addr, s32 block_count, s32 skip_flags);
 
 /* Data declarations. */
-extern u16 cached_vsync_frame_id;
+extern u16 cached_vsync_elapsed;
 extern s16 image_block_upload_x;
 extern s16 image_block_upload_y;
 #include "engine/texture/packing_state.h"

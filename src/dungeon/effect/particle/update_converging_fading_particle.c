@@ -14,14 +14,12 @@ void update_converging_fading_particle(ConvergingFadeBody *effect, ObjectPositio
     s32 target_dy;
     s32 scaled_blue;
 
-    position->x.v = (s32) (position->x.v
-        + effect->velocity_x);
-    position->y.v = (s32) (position->y.v
-        + effect->velocity_y);
-    position->z.v = (s32) (position->z.v + effect->velocity_z);
-    effect->velocity_x = (s32) (effect->velocity_x + effect->acceleration_x);
-    effect->velocity_y = (s32) (effect->velocity_y + effect->acceleration_y);
-    effect->velocity_z = (s32) (effect->velocity_z + effect->acceleration_z);
+    position->x.v += effect->velocity_x;
+    position->y.v += effect->velocity_y;
+    position->z.v += effect->velocity_z;
+    effect->velocity_x += effect->acceleration_x;
+    effect->velocity_y += effect->acceleration_y;
+    effect->velocity_z += effect->acceleration_z;
     target_dx = abs(effect->target_x - position->x.w.i);
     if (target_dx < 0x10) {
         target_dy = abs(effect->target_y - position->y.w.i);
@@ -36,10 +34,10 @@ void update_converging_fading_particle(ConvergingFadeBody *effect, ObjectPositio
     effect->color.c.g = scaled_green / 256;
     scaled_blue = effect->base_color.c.b * effect->fade_level;
     effect->color.c.b = scaled_blue / 256;
-    fade_level = (u16) effect->fade_level - 8;
+    fade_level = effect->fade_level - 8;
     effect->fade_level = fade_level;
-    effect->draw_color = (s32) effect->color.word;
-    if ((s16)fade_level <= 0) {
+    effect->draw_color = effect->color.word;
+    if (fade_level <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

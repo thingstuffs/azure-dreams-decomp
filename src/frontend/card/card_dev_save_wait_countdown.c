@@ -8,6 +8,6 @@
 void card_dev_save_wait_countdown(CardSaveOperationBody *menu) {
     menu->countdown--;
     if (menu->countdown < 0) {
-        NODE_HEADER(menu)->update_callback = &D_80405CB8;
+        NODE_HEADER(menu)->update_callback = &finish_save_slot_check;
     }
 }

@@ -2,6 +2,9 @@
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
+#include "shared/entity.h"
 #include "dungeon/effect/sprite/ribbon_entries.h"
 /* Targeted effect movement, particle spawning, sprite growth, and fading. */
 #include "shared/sprite_frame_state.h"
@@ -54,11 +57,11 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     actor_header = NODE_HEADER(actor);
     switch (phase) {
     case 0:
-    if ((effect_state->spell.context[0] & 0x80) == 0) {
+    if ((effect_state->spell.context[0] & ACTION_SPELL_RELEASED) == 0) {
         break;
     }
 
-    height = (s16)get_spell_range(0x22);
+    height = get_spell_range(0x22);
     target_actor = scan_actor_along_heading(actor,
         actor_data->tile_x,
         actor_data->tile_y,
@@ -79,12 +82,12 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     effect_state->ticks_left = 8;
     tile_coord = actor->target_tile_x;
     motion->velocity_x.w.i =
-        (tile_coord << 6) - ((u16)motion->x.w.i - 0x20);
+        (tile_coord << 6) - ((u16)motion->x.w.i - TILE_SIZE / 2);
     motion->velocity_x.v = motion->velocity_x.v /
         effect_state->ticks_left;
     tile_coord = actor->target_tile_y;
     motion->velocity_y.w.i =
-        (tile_coord << 6) - ((u16)motion->y.w.i - 0x20);
+        (tile_coord << 6) - ((u16)motion->y.w.i - TILE_SIZE / 2);
     motion->velocity_y.v = motion->velocity_y.v /
         effect_state->ticks_left;
     motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
@@ -140,7 +143,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
             burst_obj->position->z.v =
                 motion->z.v - 0x100000;
             prim->scale_y = 0xC00;
-            prim->tpage_abr = 0x60;
+            prim->tpage_abr = BLEND_ADD_QUARTER;
 
             prim_flags = prim->flags;
             prim_color = 0x00C0C000;
@@ -209,7 +212,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     }
     if (actor->target != 0 &&
         try_trigger_target_record_effect(actor->target, 1, actor) == 0 &&
-        (actor->target->flags14 & 4) != 0) {
+        (actor->target->flags14 & ACTOR_ELEMENT_WIND) != 0) {
         try_apply_paralysis_effect(
             actor->target,
             current_spell_effect_variant == 0xFF ? 0xFF : 0x10,
@@ -228,7 +231,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     break;
 
     case 5:
-    if ((s16)effect_state->child_flags & (u16)0x8000) {
+    if ((s16)effect_state->child_flags & 0x8000) {
         effect_state->child_flags &= 0x7FFF;
     } else {
         if (effect_state->ticks_left <= 0) {
@@ -260,14 +263,14 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
             sprite->scale_x = 0xC00;
             sprite->scale_y = 0x1800;
             owner->scale_reset_state = 0;
-            sprite->color.word = 0x808080;
+            sprite->color.word = COLOR_NEUTRAL;
         }
         if ((s16)owner->timer <= 0) {
             owner->state++;
         }
         break;
     case 1:
-        if ((u8)((u32)(sprite->color.word)) < 9) {
+        if ((u8)sprite->color.word < 9) {
             sprite->color.word = 0;
             NODE_MARK_REMOVE(owner);
         } else {
@@ -299,7 +302,7 @@ void ramp_progress_value_over_countdown(GrowingTargetRipple *ripple) {
     }
 
     ripple->ticks_left--;
-    if ((s16)ripple->ticks_left <= 0) {
+    if (ripple->ticks_left <= 0) {
         NODE_HEADER(ripple)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

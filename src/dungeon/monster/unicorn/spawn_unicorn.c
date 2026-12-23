@@ -11,6 +11,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/dragon.h"
 
 /* The update callback is the shared dragon code at this bank's own address;
  * its canonical name sits at 0x80170A28 and the home bank does not rebind it. */
@@ -37,7 +38,7 @@ void *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = D_80170A50;
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_UNICORN;
         register_node(obj, project_sprite_chain);
         position = obj->position;
@@ -59,7 +60,7 @@ void *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;

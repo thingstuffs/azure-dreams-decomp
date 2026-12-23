@@ -29,7 +29,7 @@ void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2,
         object->update_callback = advance_timed_blink_effect;
         *render_data = *source_data;
         render_data->flags =
-            (render_data->flags & ~SPRITE_HIDDEN) | 0x400;
+            (render_data->flags & ~SPRITE_HIDDEN) | SPRITE_DOUBLE_OFFSETS;
         register_node(object, project_sprite_chain);
         data_index = *(&encounter_overlay_work[0x3A80]);
         render_data->frameTable = encounter_overlay_work + 0x3A80;
@@ -37,11 +37,11 @@ void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2,
         render_data->depth_bias = 6;
         render_data->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = object->position;
-        position->x.w.i = ((u16)view_reference_entity.x.w.i);
-        position->y.w.i = ((u16)view_reference_entity.y.w.i) - 0x400;
-        position->z.w.i = ((u16)view_reference_entity.z.w.i);
-        render_data->scale_x = render_data->scale_y = 0x1000;
-        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+        position->x.w.i = view_reference_entity.x.w.i;
+        position->y.w.i = view_reference_entity.y.w.i - 0x400;
+        position->z.w.i = view_reference_entity.z.w.i;
+        render_data->scale_x = render_data->scale_y = ONE;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         secondary_encounter_object = object;
     }
 }

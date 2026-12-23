@@ -32,7 +32,7 @@ s32 dispatch_sequence_event(SequenceTrack *stream)
         status = input_byte;
         stream->using_running_status = 0;
     }
-    status_group = (u32)status;
+    status_group = status;
     status_group >>= 4;
     data_count = audio_event_data_counts[status_group & 0xF];
     if (data_count != 0) {

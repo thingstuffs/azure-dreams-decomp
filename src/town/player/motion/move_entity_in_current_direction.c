@@ -12,7 +12,7 @@ void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPositi
 
     position->z.w.i = query_lowered_transform_position(position);
     move_state->timer--;
-    if ((s16)move_state->timer < 0) {
+    if (move_state->timer < 0) {
         initialize_target_and_handler_table(move_state, position, sprite);
         return;
     }

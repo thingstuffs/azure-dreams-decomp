@@ -5,7 +5,7 @@
 /* Releases the selected channel and sets its secondary status flag. */
 void release_sound_channel_and_mark_pending(s16 channel)
 {
-    if ((s16)channel == 0 && (sound_playback_state.flags00 & 0x100)) {
+    if (channel == 0 && (sound_playback_state.flags00 & 0x100)) {
         handle_sequence_control_code(0x71);
     }
     release_enabled_sound_channel(channel);

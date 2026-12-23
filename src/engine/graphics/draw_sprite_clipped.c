@@ -17,13 +17,10 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
     s32 translation;
     void (*callback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
     s32 x;
-    s32 matrix_yy;
+    s16 matrix_yy;
     s32 matrix_xx;
     POLY_FT4 *packet;
     s32 depth;
-    s32 visible_0;
-    s32 visible_1;
-    s32 any_visible;
     s32 visible_3;
     SpritePartCommand *entry;
     SpriteQuadScratch *scratchpad;
@@ -97,24 +94,24 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
         if ((entry->flags ^ scratchpad->sprite_flags) & 1) {
             sx = -entry->offset_x - scratchpad->extent_x;
             scratchpad->vertices[0].vx = scratchpad->vertices[2].vx = sx;
-            ex = sx - (u16)scratchpad->uv_u_extent;
+            ex = sx - scratchpad->uv_u_extent;
             scratchpad->vertices[1].vx = scratchpad->vertices[3].vx = ex;
         } else {
             sx = entry->offset_x - scratchpad->extent_x;
             scratchpad->vertices[0].vx = scratchpad->vertices[2].vx = sx;
-            ex = sx + (u16)scratchpad->uv_u_extent;
+            ex = sx + scratchpad->uv_u_extent;
             scratchpad->vertices[1].vx = scratchpad->vertices[3].vx = ex;
         }
 
         if ((entry->flags ^ scratchpad->sprite_flags) & 2) {
             sy = -entry->offset_y - scratchpad->extent_y;
             scratchpad->vertices[0].vy = scratchpad->vertices[1].vy = sy;
-            ey = sy - (u16)scratchpad->uv_v_extent;
+            ey = sy - scratchpad->uv_v_extent;
             scratchpad->vertices[2].vy = scratchpad->vertices[3].vy = ey;
         } else {
             sy = entry->offset_y - scratchpad->extent_y;
             scratchpad->vertices[0].vy = scratchpad->vertices[1].vy = sy;
-            ey = sy + (u16)scratchpad->uv_v_extent;
+            ey = sy + scratchpad->uv_v_extent;
             scratchpad->vertices[2].vy = scratchpad->vertices[3].vy = ey;
         }
 
@@ -127,34 +124,14 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
         scratchpad->sort_depth = depth;
 
         if ((u32)depth < 0x1E0U) {
-            visible_0 = 0;
-            if ((u32)(((u16)packet->x0 + 0x20) & 0xFFFF) < 0x181U) {
-                u32 clip_y = ((u16)packet->y0 + 0x20) & 0xFFFF;
-                visible_0 = clip_y < 0x121U;
-            }
-            visible_1 = 0;
-            if ((u32)(((u16)packet->x1 + 0x20) & 0xFFFF) < 0x181U) {
-                u32 clip_y = ((u16)packet->y1 + 0x20) & 0xFFFF;
-                visible_1 = clip_y < 0x121U;
-            }
-            visible_2 = 0;
-            visible_0 |= visible_1;
-            if ((u32)(((u16)packet->x2 + 0x20) & 0xFFFF) < 0x181U) {
-                u32 clip_y = ((u16)packet->y2 + 0x20) & 0xFFFF;
-                visible_2 = clip_y < 0x121U;
-            }
-            visible_3 = 0;
-            any_visible = visible_0 | visible_2;
-            if ((u32)(((u16)packet->x3 + 0x20) & 0xFFFF) < 0x181U) {
-                u32 clip_y = ((u16)packet->y3 + 0x20) & 0xFFFF;
-                visible_3 = clip_y < 0x121U;
-            }
-
-            if (any_visible | visible_3) {
+            if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                 u16 tpage;
 
                 setlen(packet, 9);
-                sprite->flags &= 0x7FFF;
+                sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratchpad->uv_u_extent += scratchpad->uv_u_start;
                 scratchpad->uv_v_extent += scratchpad->uv_v_start;
@@ -168,25 +145,25 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                 }
 
                 /* BYTES: Separate U and V stores change the clipped quad. */
-                *(u16 *)&packet->u0 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_start;
+                *(u16 *)&packet->u0 = scratchpad->uv_v_start + scratchpad->uv_u_start;
                 /* BYTES: Separate U and V stores change the clipped quad. */
-                *(u16 *)&packet->u1 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_extent;
+                *(u16 *)&packet->u1 = scratchpad->uv_v_start + scratchpad->uv_u_extent;
                 visible_3 = sprite->tpage_abr;
                 if (visible_3 != 0) {
                     tpage = visible_3 + (entry->tpage & 0xFF9F);
                     packet->tpage = tpage;
                     /* BYTES: Separate U and V stores change the clipped quad. */
-                    *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
+                    *(u16 *)&packet->u2 = scratchpad->uv_v_extent + scratchpad->uv_u_start;
                     /* BYTES: Separate U and V stores change the clipped quad. */
-                    *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
+                    *(u16 *)&packet->u3 = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
                     matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                 } else {
                     tpage = entry->tpage;
                     packet->tpage = tpage;
                     /* BYTES: Separate U and V stores change the clipped quad. */
-                    *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
+                    *(u16 *)&packet->u2 = scratchpad->uv_v_extent + scratchpad->uv_u_start;
                     /* BYTES: Separate U and V stores change the clipped quad. */
-                    *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
+                    *(u16 *)&packet->u3 = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
                     matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                 }
                 if (((matrix_xx << 16) >> 16) >= 0x1800) {
@@ -196,7 +173,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                 } else {
                     matrix_yy = (u16)scratchpad->matrix_50.m[1][1];
                 }
-                if (((s16)matrix_yy) >= 0x1800) {
+                if (matrix_yy >= 0x1800) {
                     uv_edge = packet->v3; packet->v3 += 0xFF;
                     packet->v2 = uv_edge;
                 }

@@ -4,12 +4,11 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/particle.h"
 
 /* Scale effect channels by remaining lifetime, randomize flags, and mark expiration. */
-void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *sprite) {
+void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 selected_channel;
     s32 channel_1_scale;
     s32 channel_2_scale;
@@ -29,9 +28,9 @@ void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *u
     if (selected_channel == 2) {
         channel_2_scale = 0x50;
     }
-    sprite->color.c.r = (s32) (channel_0_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks;
-    sprite->color.c.g = (s32) (channel_1_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks;
-    sprite->color.c.b = (s32) (channel_2_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks;
+    sprite->color.c.r = channel_0_scale * effect_data->ticks_remaining / effect_data->total_ticks;
+    sprite->color.c.g = channel_1_scale * effect_data->ticks_remaining / effect_data->total_ticks;
+    sprite->color.c.b = channel_2_scale * effect_data->ticks_remaining / effect_data->total_ticks;
     effect_data->ticks_remaining--;
     if (rand() & 1) {
         sprite->flags |= SPRITE_FLIP_X;

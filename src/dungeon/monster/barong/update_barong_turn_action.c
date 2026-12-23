@@ -11,7 +11,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
@@ -30,15 +29,16 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/barong_frames.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/room_flags.h"
 
 /* Updates a dungeon actor's behavior, facing, and directional animation. */
 void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
-    s32 room_id;
+    s8 room_id;
     u16 distance;
     u32 initial_flags = g_dungeon_status.flags;
 
-    if (initial_flags & 0x1000) {
+    if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
         advance_grineut_stored_path(body, position, sprite, actor);
         return;
@@ -62,7 +62,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~0x40000;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(body, position, sprite, barong_frame_set_5)) {
@@ -70,7 +70,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
     }
 
-    if (!(g_dungeon_status.flags & 0x2000)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
@@ -91,7 +91,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             body->action_id = idle_state;
         }
 
-        body->action_state_flags &= 0xFFF3;
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, barong_frame_set_4)) {
                 return;
@@ -136,7 +136,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (g_dungeon_status.flags & 0x2000) {
+            if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
                 if (check_entity_relation(actor,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -202,10 +202,10 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
     } else if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
-        s32 room_index = (s8)room_id;
+        s32 room_index = room_id;
 
         if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & 2)) {
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (test_neighbor_position_relation(
@@ -220,7 +220,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
     }
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {

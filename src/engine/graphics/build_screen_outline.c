@@ -66,7 +66,7 @@ void build_screen_outline(
         for (corner_index = 3; corner_index >= 0; corner_index--) {
             cos_angle = rcos(angle);
             sin_angle = rsin(angle);
-            angle += 0x400;
+            angle += ANGLE_QUARTER_TURN;
             points[corner_index].vx =
                 center.vx + (cos_angle >> 3) + (cos_angle >> 4);
             points[corner_index].vy =

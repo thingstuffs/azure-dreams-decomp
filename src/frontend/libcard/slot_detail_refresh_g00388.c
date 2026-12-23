@@ -8,7 +8,7 @@
 
 
 /* Builds status text and assigns it to two or three display nodes. */
-void card_boot_format_empty_slot_guidance(CardFileListPanel *panel)
+void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
 {
     char text_buf[0x40];
     char number_buf[0x10];
@@ -64,7 +64,7 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *panel)
             node_kind = 0xA9;
             node_value = 0x110;
             do {
-                CardFileListEntry *node;
+                CardBootSlotDetailsEntry *node;
 
                 node = panel->pointers[4 + entry_index];
                 node->display.payload.data = panel->text_buffers[entry_index];
@@ -78,11 +78,11 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *panel)
 }
 
 /* Initialize two resource buffers and assign them to vertically spaced entries. */
-void card_boot_format_default_empty_slot_guidance(CardFileListPanel *panel) {
+void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
     s32 entry_index;
     s16 x;
     s16 y;
-    CardFileListEntry *entry;
+    CardBootSlotDetailsEntry *entry;
     MenuDisplayBlock *position;
 
     decode_fullwidth_text(panel->text_buffers[0], card_empty_slot_guidance_lines[0], 1);
@@ -102,7 +102,7 @@ void card_boot_format_default_empty_slot_guidance(CardFileListPanel *panel) {
 }
 
 /* Dispatch to a handler based on the object's table entry and state. */
-void card_boot_refresh_slot_details(CardFileListPanel *panel)
+void card_boot_refresh_slot_details(CardBootSlotDetails *panel)
 {
     CardSaveSlot *entry_table;
     s32 state;

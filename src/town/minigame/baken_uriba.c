@@ -1,4 +1,5 @@
 #include "town/minigame/keima.h"
+#include "town/minigame/state.h"
 #include "town/minigame/dispatch.h"
 #include "shared/object_node.h"
 #include "engine/text.h"
@@ -39,7 +40,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     allocation = allocate_list_node(1, &scene_object_list_anchor.next);
     if (allocation != 0) {
         menu = NODE_BODY(allocation);
-        allocation->update_callback = D_80020900;
+        allocation->update_callback = update_race_track_selection_menu;
     }
 
     screen.label.x = 0x14;
@@ -51,14 +52,14 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.label.text = race_track_payout_grid_heading_message;
     screen.label.state = 0;
     screen.label.owner = menu;
-    func_800201C8(betting_ticket_text, &screen.label);
+    func_800201C8(retire_text_when_linked_removed, &screen.label);
 
     grid_index = 2;
     header_screen = &screen;
     while (grid_index >= 0) {
         screen.label.x = (grid_index * 0x28) + 0x48;
         screen.label.text = header_screen->headings.labels[grid_index];
-        func_800201C8(betting_ticket_text, &header_screen->label);
+        func_800201C8(retire_text_when_linked_removed, &header_screen->label);
         grid_index--;
     }
 
@@ -66,7 +67,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.label.y = (grid_index * 0x10) + 0x24;
         screen.label.text = screen.headings.labels[grid_index + 1];
-        func_800201C8(betting_ticket_text, &screen.label);
+        func_800201C8(retire_text_when_linked_removed, &screen.label);
     }
 
     screen.box.panel.x = 0x10;
@@ -78,7 +79,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.color = 0x00606060;
     screen.box.state = 0;
     screen.box.linked = menu;
-    func_8002025C(D_800203D8, &screen.box);
+    func_8002025C(fade_linked_object_color, &screen.box);
 
     screen.box.panel.y = 0x12;
     screen.box.panel.width = 1;
@@ -90,7 +91,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.linked = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.x = (grid_index * 0x28) + 0x38;
-        func_8002025C(D_80020468, &screen.box);
+        func_8002025C(retire_tile_when_linked_removed, &screen.box);
     }
 
     screen.box.panel.x = 0x12;
@@ -103,7 +104,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.linked = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x20;
-        func_8002025C(D_80020468, &screen.box);
+        func_8002025C(retire_tile_when_linked_removed, &screen.box);
     }
 
     screen.box.panel.x = 0x8C;
@@ -116,11 +117,11 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.linked = menu;
     for (grid_index = 1; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x28;
-        func_8002025C(D_80020468, &screen.box);
+        func_8002025C(retire_tile_when_linked_removed, &screen.box);
     }
 
     screen.box.panel.x -= 0x28;
-    func_8002025C(D_80020468, &screen.box);
+    func_8002025C(retire_tile_when_linked_removed, &screen.box);
     value_index = 0;
     grid_index = 0;
     value_screen = &screen;
@@ -144,7 +145,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
                 format_decimal_field_space_padded(*column_factor * *row_factor,
                               strlen(screen.label.text), screen.label.text);
                 row_factor++;
-                func_800201C8(betting_ticket_text, &value_screen->label);
+                func_800201C8(retire_text_when_linked_removed, &value_screen->label);
             } while (row_index < 3);
         }
         column_factor++;

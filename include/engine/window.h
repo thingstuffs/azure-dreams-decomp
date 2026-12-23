@@ -119,7 +119,7 @@ void await_window_signal(WindowObjectBody *window);
 void reset_state_on_button_press(struct WindowOverlayBody *overlay);
 
 /* scale_random_by_limit.c */
-u32 scale_random_by_limit(s32 limit);
+u32 scale_random_by_limit(u16 limit);
 
 /* scroll_window_x.c */
 void scroll_window_x(WindowObjectBody *window);

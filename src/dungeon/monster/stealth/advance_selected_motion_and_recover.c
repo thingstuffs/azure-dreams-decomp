@@ -82,7 +82,7 @@ void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *tran
         }
 
         if (*motion != 0) {
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
             if (use_player_target != 0) {
                 target = primary_actor_record;
@@ -104,9 +104,9 @@ void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *tran
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            saved_position[0] = ((u16)transform->x.w.i);
-            saved_position[1] = ((u16)transform->y.w.i);
-            saved_position[2] = ((u16)transform->z.w.i);
+            saved_position[0] = transform->x.w.i;
+            saved_position[1] = transform->y.w.i;
+            saved_position[2] = transform->z.w.i;
             transform = create_actor_spell_effect(actor, motion, use_player_target, &body->action_state_flags);
             if (transform == 0) {
                 return;
@@ -142,10 +142,10 @@ void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *tran
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x20;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }

@@ -16,7 +16,7 @@ void *select_response_marking_sbs07_pad16(TownObjectSet *first_input, s32 second
         set_script_flag_bit(F_sbs07_pad16);
         result = library_pad16_first_response;
     } else {
-        result = library_repeat_entry_script;
+        result = library_pad16_shared_response;
     }
     return result;
 }

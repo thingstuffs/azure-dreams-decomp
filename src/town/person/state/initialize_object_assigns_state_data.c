@@ -10,7 +10,7 @@
 
 /* Initializes the object, assigns its state data, and sets a value in multiples of 21. */
 void initialize_object_assigns_state_data(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries((object), sprite, *object->animation_tables.as_pps32);
+    initialize_object_entries((object), sprite, *object->animation_tables.lists);
     object->state_callback = &wait_then_choose_direction;
     object->timer = ((scale_random_by_limit(4) & 0xFFFF) * 0x15) + 0x15;
 }

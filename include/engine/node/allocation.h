@@ -7,7 +7,6 @@
 /* Object-pool allocation and list initialization. */
 /* allocate_list_node.c */
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 
 /* evict_node_and_allocate.c */
 ObjectNodeHeader *evict_node_and_allocate(s32 flags, void *excluded_node);

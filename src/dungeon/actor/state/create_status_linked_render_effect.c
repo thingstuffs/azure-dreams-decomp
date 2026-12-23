@@ -27,8 +27,8 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, void *rende
         position->z.w.i = source_pos->z.w.i;
         render_data = object->sprite;
         render_data->source = render_param;
-        render_data->color.word = 0x808080;
-        render_data->scale_x = render_data->scale_y = 0x1000;
+        render_data->color.word = COLOR_NEUTRAL;
+        render_data->scale_x = render_data->scale_y = ONE;
         body = NODE_BODY(object);
         body->initial_state = initial_state;
         body->status = status;

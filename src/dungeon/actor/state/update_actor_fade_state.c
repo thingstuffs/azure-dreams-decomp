@@ -15,6 +15,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
@@ -40,7 +41,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
         }
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(0x805);
-        sprite->color.word = 0x808080;
+        sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
@@ -60,18 +61,18 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
         value1E = sprite->scale_y;
         sprite->scale_y = value1E - (value1E / body->action_timer);
         body->action_timer--;
-        if (((s16)body->action_timer <= 0) || ((sprite->flags & SPRITE_OFFSCREEN) != 0)) {
-            statusValue = ((s32)g_dungeon_status.pending_display_owner);
+        if ((body->action_timer <= 0) || ((sprite->flags & SPRITE_OFFSCREEN) != 0)) {
+            statusValue = (s32)g_dungeon_status.pending_display_owner;
             if (statusValue == NODE_HEADER(entity)) {
-                g_dungeon_status.pending_display_owner = (s32) (statusValue & 0x7FFFFFFF);
+                g_dungeon_status.pending_display_owner = statusValue & ~DISPLAY_OWNER_BUSY;
             }
             detach_record_and_update_slot_state(entity);
             if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
-                selectedValue = 0x3000;
+                selectedValue = TILE_OTHER_SIDE_COUNT_MASK;
                 if (entity->flags1C & ACTOR_PLAYER_SIDE) {
-                    selectedValue = 0x300;
+                    selectedValue = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, selectedValue);
             }

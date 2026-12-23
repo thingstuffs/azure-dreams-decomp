@@ -13,13 +13,13 @@ void advance_damped_effect_motion(FadingMotionParticleBody *effect, ObjectPositi
     motion->velocity_y.v /= 2;
     motion->velocity_z.v /= 2;
     sprite->color.c.r =
-        ((s32) (effect->color.c.r * effect->remaining_ticks) / effect->initial_ticks);
+        effect->color.c.r * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.g =
-        ((s32) (effect->color.c.g * effect->remaining_ticks) / effect->initial_ticks);
+        effect->color.c.g * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.b =
-        ((s32) (effect->color.c.b * effect->remaining_ticks) / effect->initial_ticks);
+        effect->color.c.b * effect->remaining_ticks / effect->initial_ticks;
     effect->remaining_ticks--;
-    if ((s16)effect->remaining_ticks <= 0) {
+    if (effect->remaining_ticks <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

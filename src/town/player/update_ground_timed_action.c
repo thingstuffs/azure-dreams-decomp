@@ -40,7 +40,7 @@ void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *positi
         dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, player, sprite);
     }
     player->timer--;
-    if ((s16)player->timer <= 0) {
+    if (player->timer <= 0) {
         init_actor_action_state(player, position, sprite);
     }
 }

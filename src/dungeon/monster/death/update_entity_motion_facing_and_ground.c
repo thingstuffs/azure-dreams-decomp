@@ -4,7 +4,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "engine/texture.h"
 #include "slus.h"
 #include "dungeon/actor.h"
@@ -20,6 +19,7 @@ struct SpriteFrameState;
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Run entity callbacks and update motion, facing, and ground height. */
 /* Runs Death state callbacks from death_slot_d_callbacks, updates sprite facing and height offsets, and resolves
@@ -39,7 +39,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
     u16 initial_flags;
     u16 sprite_flags;
 
-    if (g_dungeon_status.flags & 0x2000) {
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler entry_callback;
 
         entry_callback = entity->action_callback.handler;
@@ -47,7 +47,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             entry_callback(entity, motion, sprite, entity);
             return;
         }
-        entity->movement_queue_state &= 0x7F;
+        entity->movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -62,7 +62,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         update_callback(entity, motion, sprite, entity);
     }
     death_slot_d_callbacks[entity->action_id](entity, motion, sprite, entity);
-    state_check = (u32)(u16)old_state << 16;
+    state_check = old_state << 16;
     state_check >>= 16;
     if (state_check != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
@@ -74,8 +74,8 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
     }
 
     if (!(entity->flags1C & ACTOR_HOVERING) &&
-        !(entity->action_state_flags & 8)) {
-        motion->velocity_z.v += entity->fall_ticks * 0x14000;
+        !(entity->action_state_flags & ACTION_NO_GRAVITY)) {
+        motion->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     } else {
         entity->fall_ticks = 0;
@@ -97,7 +97,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
-        apply_monster_koyaw_data(entity_base->flags1C, &sprite->color.c.r);
+        apply_monster_koyaw_data(entity_base->flags1C, &sprite->color);
         if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
@@ -107,9 +107,9 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             entity_base->flags1C &= ~ACTOR_HOVERING;
         }
 
-        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        entity_base->flags1C &= ~ACTOR_GROUNDED;
         flags = entity_base->flags1C;
-        if (flags & 0x40000) {
+        if (flags & ACTOR_HOVERING) {
             sprite_flags = sprite->flags;
             if (!(sprite_flags & SPRITE_UPDATED_THIS_FRAME)) {
                 u8 *direction_frames = sprite->frameTable;
@@ -135,7 +135,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                 }
             }
 
-            height_step = entity->action_state_flags & 8;
+            height_step = entity->action_state_flags & ACTION_NO_GRAVITY;
             if (height_step == 0) {
                 flags = (u16)entity->height_offset.parts.high;
                 height_offset = entity->height_offset.parts.high;
@@ -155,9 +155,9 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             entity->tail.scratch.death.unk_B8 = 0;
             entity->action_data.height = 0;
             entity->height_offset.value += state_check_2;
-            if (!(entity->action_state_flags & 8)) {
+            if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                              entity_base->ground_height - 0x20) -
+                                              entity_base->ground_height - HEIGHT_STEP) -
                                 entity_base->ground_height;
                 if (ground_height < entity->height_offset.parts.high) {
                     entity->height_offset.parts.high = ground_height;
@@ -173,19 +173,19 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         } else {
             sprite->flags = initial_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        entity_base->flags1C &= ~ACTOR_GROUNDED;
         flags = entity_base->flags1C;
 
-        if (!(flags & 0x40000)) {
+        if (!(flags & ACTOR_HOVERING)) {
             s32 landing_step;
 
             landing_step = entity->action_data.height;
             entity->tail.scratch.death.unk_B8 = 0;
             entity->action_data.height = 0;
             entity->height_offset.value -= landing_step;
-            if (!(entity->action_state_flags & 8)) {
+            if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                              entity_base->ground_height - 0x20) -
+                                              entity_base->ground_height - HEIGHT_STEP) -
                                 entity_base->ground_height;
                 if (ground_height < entity->height_offset.parts.high) {
                     entity->height_offset.parts.high = ground_height;
@@ -212,7 +212,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                 }
             }
 
-            height_step = entity->action_state_flags & 8;
+            height_step = entity->action_state_flags & ACTION_NO_GRAVITY;
             if (height_step == 0) {
                 flags = (u16)entity->height_offset.parts.high;
                 height_offset = entity->height_offset.parts.high;
@@ -230,11 +230,11 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         }
     }
     flags = entity_base->flags1C;
-    if (flags & 0x40000000) {
-        entity_base->flags1C = flags & 0xBFFFFFFF;
+    if (flags & ACTOR_REFRESH_GROUND) {
+        entity_base->flags1C = flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                      entity_base->ground_height - 0x20);
-        if (ground_height < 0x200) {
+                                      entity_base->ground_height - HEIGHT_STEP);
+        if (ground_height < TERRAIN_NO_FLOOR) {
             entity->height_offset.parts.high =
                 entity->height_offset.parts.high +
                 (entity_base->ground_height - ground_height);

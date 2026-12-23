@@ -8,7 +8,7 @@
 #include "sdk/libgte.h"
 #include "town/menu.h"
 #include "town/menu/fading_triangle_effect.h"
-#include "town/menu/flickering_triangle_packet.h"
+#include "sdk/libgpu_packets.h"
 
 /* Advance the effect lifetime and draw a fading, flickering triangle. */
 #include "town/menu_callbacks_api.h"
@@ -16,11 +16,11 @@
 
 void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
 {
-    u16 angle;
+    s16 angle;
     s32 base_x;
     u16 base_phase_x;
     u16 base_phase_y;
-    u16 ticks_left;
+    s16 ticks_left;
     s16 phase_x;
     s16 phase_y;
     s32 center_x;
@@ -37,11 +37,11 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     s32 draw_page;
     FlickeringTriangleSpawner *params;
     GpuContext *render_state;
-    FlickeringTrianglePacket *triangle;
+    POLY_G3 *triangle;
     DR_MODE *draw_packet;
 
     params = effect->parameters;
-    angle = (u16)params->angle;
+    angle = params->angle;
     base_x = (u16)params->base_x;
     base_phase_x = params->camera_x;
     ticks_left = effect->ticks_left - 1;
@@ -51,14 +51,14 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     phase_x = base_phase_x + effect->phase_x_offset;
     phase_y = base_phase_y + effect->phase_y_offset;
 
-    if ((s16)ticks_left <= 0) {
+    if (ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     } else {
         render_state = g_game_work.draw_buffer;
         triangle = render_state->packetCursor;
-        render_state->packetCursor = triangle + 1;
+        render_state->packetCursor = (POLY_G4 *)triangle + 1; /* the original leaves room for a four-corner packet */
 
-        fade_wave = rsin(((s16)effect->ticks_left << 11) /
+        fade_wave = rsin((effect->ticks_left << 11) /
                              effect->fade_period);
         intensity = fade_wave / 16;
 
@@ -80,13 +80,13 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
             (intensity * effect->parameters->intensity_scale) / 4096;
         intensity /= 4;
 
-        triangle->blue1 = intensity;
-        triangle->green1 = intensity;
-        triangle->red1 = intensity;
-        triangle->blue0 = intensity;
-        triangle->green0 = intensity;
-        triangle->red0 = intensity;
-        triangle->red2 = triangle->green2 = triangle->blue2 = 0;
+        triangle->b1 = intensity;
+        triangle->g1 = intensity;
+        triangle->r1 = intensity;
+        triangle->b0 = intensity;
+        triangle->g0 = intensity;
+        triangle->r0 = intensity;
+        triangle->r2 = triangle->g2 = triangle->b2 = 0;
         SetPolyG3(triangle);
         SetSemiTrans(triangle, 1);
 
@@ -95,9 +95,9 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         triangle->x1 = center_x + effect->triangle_width / 32;
         triangle->y1 = 0;
         triangle->x2 =
-            center_x - (effect->triangle_width * rsin((s16)angle)) / 4096;
+            center_x - (effect->triangle_width * rsin(angle)) / 4096;
         triangle->y2 =
-            (effect->triangle_width * rcos((s16)angle)) / 4096;
+            (effect->triangle_width * rcos(angle)) / 4096;
 
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;

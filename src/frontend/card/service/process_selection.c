@@ -7,7 +7,6 @@
 #include "frontend/card/service/selected_channel_data.h"
 #include "frontend/libcard.h"
 #include "frontend/card.h"
-extern u8 D_800A0000[];
 
 /* Processes the selection selection_state and clears the selected slot on completion. */
 s32 process_selection(void)
@@ -32,7 +31,7 @@ s32 process_selection(void)
             return_code = 5;
             break;
         case 3:
-            selected_slot = (s32 *)D_800A0000 - 1820;
+            selected_slot = dev_card_channel_completion_flags;
             if (card_selected_channel != 0) {
                 selected_slot++;
             }

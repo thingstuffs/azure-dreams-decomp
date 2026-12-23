@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "slus.h"
 #include "engine/graphics.h"
@@ -34,14 +33,16 @@ extern s16 D_80174F48[];
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/camera_follow.h"
+#include "dungeon/level/map_cell_flags.h"
+#include "engine/cd_commands.h"
 
 void create_cylindrical_effect(); /* Unprototyped: retail passes an unused sprite; dropping it changes bytes. */
 s32 lookup_masked_byte_table(ActorRecord *actor);
 
-/* Updates the turning, color fade, effect, and model replacement sequence. */
-/* Loads Nyuel's transition effects, fades the view tint and creates a cylinder, then replaces the actor
- * and restores facing. */
-void update_turning_fade_effect_and_model(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+/* Replaces Nyuel by the staged monster: turns it, tints the view, plays the overlay, removes the old actor and loads
+ * the new one with the old facing. */
+void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
     ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
@@ -70,16 +71,16 @@ void update_turning_fade_effect_and_model(ActorRecord *body, ObjectPosition *pos
             if (direction == 2) {
                 return;
             }
-            actor->facing += 0x200;
+            actor->facing += ANGLE_STEP;
             return;
         }
 
         run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
-        Control_CD(0x15, read_stream_cue_start_offset(), NULL);
+        Control_CD(CdlSeekL, read_stream_cue_start_offset(), NULL);
         nyuel_effect_load_done[0] = 0;
-        Control_CD(0xFF, (s32)set_byte_one, &nyuel_effect_load_done);
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
+        Control_CD(CD_QUEUE_CALLBACK, (s32)set_byte_one, &nyuel_effect_load_done);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
@@ -118,8 +119,8 @@ void update_turning_fade_effect_and_model(ActorRecord *body, ObjectPosition *pos
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
         effect_sprite = node->sprite;
-        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
-        effect_sprite->color.word = 0x808080;
+        effect_sprite->scale_x = effect_sprite->scale_y = ONE;
+        effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = lookup_masked_byte_table(actor) - 1;
         if (effect_index < 0) {
             effect_index = rand() % 3;
@@ -149,7 +150,7 @@ void update_turning_fade_effect_and_model(ActorRecord *body, ObjectPosition *pos
         body->action_timer = 0x10;
         body->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         /* Active node dispatch tests the sign bit of this callback word. */

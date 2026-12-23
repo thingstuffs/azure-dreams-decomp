@@ -20,7 +20,7 @@ void move_coordinates_halfway_toward_target(TownObjectRecord *object, ObjectPosi
     position->y.v = current_y + ((target - current_y) / 2);
 
     object->timer--;
-    if ((s16)object->timer <= 0) {
+    if (object->timer <= 0) {
         object->handler = copy_view_position_with_height;
         object_index_slots[object->slot].active = 0;
     }

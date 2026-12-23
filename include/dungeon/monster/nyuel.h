@@ -7,7 +7,10 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "dungeon/actor/callback.h"
-s32 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+/* The spawner stands once in each bank slot; the copy of slot F, which other banks hold too, has a name of its own. */
+ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void start_directional_animation_if_allowed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_movement_and_tile_position(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -55,9 +58,6 @@ extern u8 func_80174ED8[];
 extern u8 func_80174F00[];
 void nyuel_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-s32 D_801740B4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-struct FlameStripPiece;
-void D_80174108(struct FlameStripPiece *effect);
 
 extern ActorActionHandler nyuel_callbacks[];
 
@@ -69,5 +69,10 @@ struct SpriteFrameState;
 s32 func_80174BCC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 extern u8 nyuel_fade_object_sprite_source_template[12];
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum NyuelState {
+    NYUEL_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
+};
 
 #endif

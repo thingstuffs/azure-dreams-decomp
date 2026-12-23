@@ -20,7 +20,7 @@ all earlier candidate modules and adds two explicitly collector-only owners:
 
 | Owner | Functions | Original compiler recipe | Owned storage |
 | --- | --- | --- | --- |
-| `accessors_814c8` | F5D4, F5E0 from `code.c` | 2.7.2 | Four-byte `D_800814C8` |
+| `accessors_814c8` | F5D4, F5E0 from `code.c` | 2.7.2-cdk (recorded as 2.7.2 until the same bytes were shown at the recipe of the functions around it) | Four-byte `D_800814C8` |
 | `table_counters_b1b_b1c` | 48DA0 from `code2.c` | 2.8.1 | One byte each at `D_80080B1B` and `D_80080B1C` |
 
 Each aggregator defines its ordinary small globals and includes function bodies

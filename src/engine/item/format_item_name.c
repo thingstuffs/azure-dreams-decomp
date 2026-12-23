@@ -40,7 +40,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
     else {
         if (item->kind == ITEM_KIND_EGG) {
             if (runtime_dispatch_mode_alias[0] != 1) {
-                func_8004E5A0(0x64 - item->amount, 3, &text[9]);
+                format_int_space_padded(0x64 - item->amount, 3, &text[9]);
                 remap_flagged_string_bytes(&text[9]);
                 text[0xC] = 0xA;
                 text[0xD] = 9;
@@ -49,11 +49,11 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
             }
         }
         else if (item->kind == ITEM_KIND_BALL) {
-            func_8004E5A0(item->amount, 2, &text[0xB]);
+            format_int_space_padded(item->amount, 2, &text[0xB]);
             remap_flagged_string_bytes(&text[0xB]);
         }
         else if (item->kind == ITEM_KIND_COIN) {
-            func_8004E5A0(get_scaled_byte_value(item), 5, &text[6]);
+            format_int_space_padded(get_scaled_byte_value(item), 5, &text[6]);
             remap_flagged_string_bytes(&text[6]);
             text[0xB] = 0xA;
             text[0xC] = 9;
@@ -64,7 +64,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
             s8 modifier = item->amount;
             if (modifier != 0) {
                 text[0xA] = (modifier > 0) ? (0x6B) : (0x6C);
-                func_8004E5A0((item->amount >= 0) ? item->amount : (-item->amount), 2, &text[0xB]);
+                format_int_space_padded((item->amount >= 0) ? item->amount : (-item->amount), 2, &text[0xB]);
                 remap_flagged_string_bytes(&text[0xB]);
             }
         }

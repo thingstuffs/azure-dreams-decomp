@@ -13,7 +13,7 @@
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an effect with a selected appearance, random rotation, and a directional offset. */
-void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s32 direction)
+void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 direction)
 {
     s16 variant;
     s32 object_type;
@@ -36,12 +36,12 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         effect_state->unk_06 = 0;
 
         sprite = effect->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr |= 0x60;
+        sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
 
-        variant = (s16)source->color_step % 4;
+        variant = source->color_step % 4;
 
         switch (variant) {
         case 0:
@@ -59,7 +59,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         }
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
         sprite->angle_z = rand() % 4096;
-        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE;
         register_node(effect, project_sprite_chain);
 
         position = effect->position;

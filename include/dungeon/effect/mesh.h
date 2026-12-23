@@ -88,7 +88,7 @@ typedef struct ProjectileEffect {
 /* State used by the expanding fade callback and its angle/height creator. */
 typedef struct ExpandingFadeEffectBody {
     u8 pad_00[0x4];
-    u16 age;
+    s16 age;
     s16 radius;
     s16 angle;
     u16 height_offset;
@@ -110,7 +110,7 @@ typedef struct RandomRadialVectorEffectBody {
 
 void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s32 x, s32 y, s32 z);
+void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s16 x, s16 y, s16 z);
 void clear_listed_tile_flags(void);
 s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y);
 
@@ -124,9 +124,9 @@ typedef struct LinkedEffectControllerBody {
     SpritePartCommand *command;
     ObjectPosition *last_position;
     u8 pad_18[0x10];
-    union { s16 s; volatile u16 u; u16 p; } state;
+    s16 state;
     u8 pad_2A[0x4];
-    union { volatile s16 s; s16 u; u16 p; } arc_steps_left;
+    s16 arc_steps_left;
     u16 delay_ticks;
     u8 pad_32[0x6];
     s16 ground_height;
@@ -144,7 +144,7 @@ typedef struct FollowSeekSpriteBody {
     struct ObjectNodeHeader *source_node;
     struct ObjectNodeHeader *target_node;
     u16 *spell_context;
-    u16 phase;
+    s16 phase;
     s16 frames_left;
     u16 updates;
 } FollowSeekSpriteBody;
@@ -220,8 +220,8 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y);
 typedef struct ApproachingImpactSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x2];
-    u16 direction;
-    u16 timer;
+    s16 direction;
+    s16 timer;
     s16 travel_frames;
     s16 child_updates;
 } ApproachingImpactSpellBody;
@@ -271,7 +271,7 @@ typedef struct StripCountdownBody {
 
 typedef struct TravelingSpriteEffectBody {
     s16 state;
-    u16 timer;
+    s16 timer;
     u8 pad_04[0x6];
     u16 unk_0A;
     u16 unk_0C;
@@ -317,7 +317,6 @@ typedef struct TravelingStripWorkspace {
     SignedPair16 direction_steps[8];
 } TravelingStripWorkspace;
 
-extern u8 D_8007CCD8[];
 extern s32 random_angle_sprite_sources[];
 extern s32 wind_protect_text;
 void D_80024050(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -328,12 +327,10 @@ void D_8002548C(void *body, struct ObjectPosition *position, struct SpriteFrameS
 extern SpritePartCommand arc_trail_part_commands[7];
 
 extern SpritePartCommand player_trail_sprite_commands[];
-void D_80025940(InterpolatedLineBody *);
 
 void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 
 void expand_fade(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void func_80024770(s32, s32, s32);
 void func_800257B8(void);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node

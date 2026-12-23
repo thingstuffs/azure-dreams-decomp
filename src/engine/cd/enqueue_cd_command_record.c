@@ -3,47 +3,35 @@
 #include "engine/cd_command_index.h"
 #include "engine/scene/cd_cohort_types.h"
 #include "slus.h"
+#include "engine/cd_commands.h"
 
 /* Waits for queue space, fills an entry, and advances the write index. */
 SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload)
 {
     u8 write_index;
-    s32 sentinel;
-    u8 *queue_index;
+    u8 *queue_index = &cd_command_write_index;
     u8 *wait_index;
-    SlusCdQueueEntry *entries;
-    queue_index = &cd_command_write_index;
+
     if (((cd_command_write_index + 1) & 0x1F) == queue_index[-1]) {
         wait_index = queue_index;
         do {
             service_cd_command_queue();
-        }
-        while (((cd_command_write_index + 1) & 0x1F) == wait_index[-1]);
+        } while (((cd_command_write_index + 1) & 0x1F) == wait_index[-1]);
     }
 
-    entries = cd_command_records;
-    sentinel = 0xFF;
     write_index = cd_command_write_index;
-    entries[write_index].unk00 = entry_type;
-    entries[write_index].unk04 = entry_value;
-    entries[write_index].unk17 = 0;
-    if ((entry_type & 0xFF) == sentinel) {
-        u8 *base = entries->unk08;
-        void **value_slot;
-
-        value_slot = (void **)(base + write_index * sizeof(*entries));
-        *value_slot = payload;
-    }
-    else if ((unsigned long)payload == 1) {
-        entries[write_index].unk17 = sentinel;
-    }
-    else if (payload != 0) {
-        u8 *base = entries->unk08;
-        CdCommandParameters *block_slot;
+    cd_command_records[write_index].unk00 = entry_type;
+    cd_command_records[write_index].unk04 = entry_value;
+    cd_command_records[write_index].unk17 = 0;
+    if ((entry_type & 0xFF) == CD_QUEUE_CALLBACK) {
+        /* BYTES: a union member in place of the byte array unk08 changes the entry address. */
+        *(void **)cd_command_records[write_index].unk08 = payload;
+    } else if ((u32)payload == 1) {
+        cd_command_records[write_index].unk17 = 0xFF;
+    } else if (payload != 0) {
         const CdCommandParameters *parameters = payload;
 
-        block_slot = (CdCommandParameters *)(base + write_index * sizeof(*entries));
-        *block_slot = *parameters;
+        *(CdCommandParameters *)cd_command_records[write_index].unk08 = *parameters;
     }
     cd_command_write_index = (cd_command_write_index + 1) & 0x1F;
     return &cd_command_records[write_index];

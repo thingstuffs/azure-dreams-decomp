@@ -19,6 +19,8 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/floor_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -28,7 +30,6 @@
  * actor. */
 void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    ObjectNodeHeader *tracked_actor;
     s32 tile_flags;
     ActorDirectionStep direction;
     ActorDirectionStep direction_table[8];
@@ -61,7 +62,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
 
-        for (facing_angle = 0; facing_angle < 0x1000; facing_angle += 0x200) {
+        for (facing_angle = 0; facing_angle < ANGLE_FULL_TURN; facing_angle += ANGLE_STEP) {
             if (((g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100) >> 9 & 7) == 2) {
                 actor->facing = facing_angle;
             }
@@ -71,17 +72,17 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->frameTable = animation_table;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9 & 7;
         select_sprite_entry(sprite, animation_table[direction_index], 0);
-        body->action_state_flags |= 8;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;
         body->height_offset.parts.high += actor->ground_height;
         actor->ground_height = 0;
         height_offset = (u16)body->height_offset.parts.high;
         body->action_work.height = 0;
         body->action_phase++;
-        state_or_height = ((u16) motion->z.w.i);
+        state_or_height = motion->z.w.i;
         state_or_height += height_offset;
         body->tail.scratch.baloon.height = state_or_height;
-        dungeon_floor_flags |= 0x40;
+        dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
         play_sound_if_enabled(0x807);
 
     /* fallthrough */
@@ -89,7 +90,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         sprite->offset_y = -0x14;
-        sprite->scale_x = 0x800;
+        sprite->scale_x = ONE / 2;
 
     /* fallthrough */
     case 2:
@@ -153,8 +154,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
         scaled_speed = body->tail.scratch.baloon.motion.halves.high * trig_value;
         direction_entry = direction_table;
-        direction.x = direction_table[((actor->facing - 0x400) >> 9) & 7].x;
-        direction_entry += ((actor->facing - 0x400) >> 9) & 7;
+        direction.x = direction_table[FACING_DIRECTION(actor->facing - ANGLE_QUARTER_TURN)].x;
+        direction_entry += FACING_DIRECTION(actor->facing - ANGLE_QUARTER_TURN);
         direction.y = direction_entry->y;
 
         body->height_offset.value += scaled_speed << 4;
@@ -169,8 +170,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
         sprite->angle_z = 0x800;
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->x.w.i = (sprite->tile_x << 6) + 0x20;
-        motion->y.w.i = (sprite->tile_y << 6) + 0x20;
+        motion->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
+        motion->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
         motion->z.w.i = body->tail.scratch.baloon.height;
         motion->velocity_z.v = 0x280000;
         body->action_work.height = 0;
@@ -206,7 +207,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             if (check_left_tile_and_center_height(landing_x, landing_y, -0x200) != 0) {
                 continue;
             }
-            if (sample_terrain_surface_height(landing_x, landing_y, -0x200) < 0x200) {
+            if (sample_terrain_surface_height(landing_x, landing_y, -0x200) < TERRAIN_NO_FLOOR) {
                 continue;
             }
 
@@ -247,18 +248,17 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         return;
     }
 
-    tracked_actor = g_dungeon_status.pending_display_owner;
-    if (tracked_actor == NODE_HEADER(actor)) {
-        g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)tracked_actor & ~0x80000000UL);
+    if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
+        *(u32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
     }
     distribute_experience_and_report_gains(actor);
     detach_record_and_update_slot_state(actor);
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-        tile_flags = 0x300;
+        tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
     } else {
-        tile_flags = 0x3000;
+        tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
     unlink_entity_node(actor);

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
 #include "engine/graphics/sprite_scratch.h"
 
@@ -31,6 +32,42 @@ typedef struct ProjectedShadedQuad {
     SpriteColor color3;
     ScratchPair xy3;
 } ProjectedShadedQuad;
+
+/* The same for a Gouraud triangle: three interleaved colors and packed screen points. */
+typedef struct ProjectedShadedTriangle {
+    u32 tag;
+    SpriteColor color0;
+    ScratchPair xy0;
+    SpriteColor color1;
+    ScratchPair xy1;
+    SpriteColor color2;
+    ScratchPair xy2;
+} ProjectedShadedTriangle;
+
+/* UNION: build_shaded_textured_quad stores a packet word whole and then rewrites its halfword and bytes in
+ * place in the same packet. project_height_grid_object_quad sets the
+ * tag length before preserving it in the full ordering-table link. */
+typedef union {
+    s32 w;
+    struct { u16 uv; u16 attr; } h;
+    struct { u8 texel_u; u8 texel_v; } b;
+    GpuLinkTag link;
+} Word;
+
+/* Four textured corners alternate packed XY and UV words. The upper
+ * halves of the first two UV words carry the palette and texture page. */
+typedef struct TerrainQuadPacket {
+    Word tag;
+    SpriteColor color;
+    ScratchPair xy0;
+    Word uv0;
+    ScratchPair xy1;
+    Word uv1;
+    ScratchPair xy2;
+    Word uv2;
+    ScratchPair xy3;
+    Word uv3;
+} TerrainQuadPacket;
 
 /* Scratchpad slots of the effect renderers that project two to four world vertices with RotTransPers,
  * RotAverage3 or RotAverage4: the SVECTOR vertices at +0x64 give the screen XY words at +0xD8 (copied into the packet),

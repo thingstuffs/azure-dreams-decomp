@@ -9,7 +9,7 @@ typedef struct dungeon_return_magic_object {
     /* PAD: Bytes 0x00-0x49, 0x4E-0x51, 0x54-0x67 keep the body layout. Nothing uses them after the node is cleared. */
     unsigned char pad_00[0x4A];
     short phase;
-    unsigned short counter;
+    short counter;
     unsigned char pad_4E[4];
     short streak_count;
     unsigned char pad_54[0x14];

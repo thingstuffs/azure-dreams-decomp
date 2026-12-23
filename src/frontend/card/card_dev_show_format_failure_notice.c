@@ -3,7 +3,7 @@
 #include "frontend/card/message.h"
 #include "frontend/card.h"
 
-/* Forwards the input to init_card_message_object with arguments 0xC, 0, and 0. */
-void card_dev_show_format_failure_notice(struct ObjectNodeHeader *input) {
-    init_card_message_object(input, 0xc, 0, 0);
+/* Open message 12 for the owner and wait for a button. */
+void card_dev_show_format_failure_notice(struct ObjectNodeHeader *owner) {
+    init_card_message_object(owner, 0xc, 0, 0);
 }

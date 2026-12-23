@@ -14,12 +14,11 @@ struct ObjectNodeHeader;
 #include "shared/entity.h"
 #include "shared/game_work.h"
 
-extern void copy_entity_record(void *, void *);
 extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: this call retains its local argument widths */
 
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"
-extern u8 manoeva_action_23_direction_frames[16];
+extern u8 manoeva_transform_direction_frames[16];
 
 /* Functions defined in this file. */
 #include "dungeon/monster/manoeva.h"

@@ -11,7 +11,7 @@
 
 
 /* Append a value to the counted array; return -1 if its 32 slots are full, otherwise 0. */
-short enqueue_audio_command(int command)
+short enqueue_audio_command(u16 command)
 {
     unsigned short count = audio_command_queue[0];
     if (count >= 0x20)
@@ -50,12 +50,12 @@ s32 lookup_level_experience_threshold(ActorRecord *actor, s16 index_offset) {
 }
 
 /* Indexes item_display_icon_words through primary_packet_limit_indices. */
-s32 lookup_patterned_display_icon(s32 index) {
+SpritePartCommand *lookup_patterned_display_icon(s32 index) {
     return item_display_icon_words[primary_packet_limit_indices[index]];
 }
 
 /* Indexes item_display_icon_words through secondary_packet_limit_indices. */
-s32 lookup_unpatterned_display_icon(s32 index) {
+SpritePartCommand *lookup_unpatterned_display_icon(s32 index) {
     return item_display_icon_words[secondary_packet_limit_indices[index]];
 }
 
@@ -69,13 +69,12 @@ void load_primary_optional_resource_descriptor(void)
 /* Stop drawing when the packet cursor exceeds the selected frame arena address. */
 s32 is_frame_packet_arena_overflowed(const u8 *cursor)
 {
-    u32 *values = &frame_packet_limit_pointers[0];
-    u32 *selected_value = values;
+    u32 *limit = &frame_packet_limit_pointers[0];
 
     if (g_game_work.draw_buffer != upper_draw_context) {
-        selected_value = values + 1;
+        limit = &frame_packet_limit_pointers[1];
     }
-    return *selected_value < (unsigned long)cursor;
+    return *limit < (u32)cursor;
 }
 
  /* size 0x9C (156) */

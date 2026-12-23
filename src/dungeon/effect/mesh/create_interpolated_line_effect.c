@@ -1,9 +1,9 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "dungeon/effect/mesh.h"
+#include "dungeon/level.h"
 
 
-extern s16 get_surface_height_at_record(void *);
 /* In this image 0x80025340 is create_particle_burst_effect. */
 extern s32 queue_shaded_line_chain();
 
@@ -23,7 +23,7 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
     if (obj != 0) {
         motion = NODE_BODY(obj);
         motion->spell = spell;
-        obj->update_callback = D_80025940;
+        obj->update_callback = update_timed_movement_sequence;
         motion->phase = 0;
         motion->elapsed_ticks = 0;
         motion->x1 = start_pos->x.v;

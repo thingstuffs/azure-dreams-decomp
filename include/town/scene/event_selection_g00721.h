@@ -11,7 +11,7 @@
 #include "shared/record_ptrs.h"
 
 typedef struct {
-    u8 value[8];
+    s16 value[4];
 } LocalValues;
 
 typedef s32 (*GetIndex)(s32);

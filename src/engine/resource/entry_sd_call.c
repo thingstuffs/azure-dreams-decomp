@@ -9,7 +9,7 @@
 /* Updates the requested state and triggers transition handling when needed. */
 void request_scene_dispatch_state(s32 requested_state)
 {
-    u16 state_index = ((u16) requested_state) & 0xFFFF;
+    u16 state_index = requested_state & 0xFFFF;
     DispatchResourceRecord *state_entry = &dispatch_resource_records[state_index];
     s32 current_state;
     if (runtime_dispatch_state.next_entry == 3) {
@@ -22,7 +22,7 @@ void request_scene_dispatch_state(s32 requested_state)
     current_state = runtime_dispatch_state.mode;
     runtime_dispatch_state.next_entry = requested_state;
     if (current_state != state_entry->mode) {
-        if ((((u16) requested_state) & 0xFFFF) == 5) {
+        if ((requested_state & 0xFFFF) == 5) {
             SD_Call(0x72);
         }
         scene_music_hold = 0;

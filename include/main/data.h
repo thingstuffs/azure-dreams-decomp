@@ -17,25 +17,21 @@ extern s16 D_80011F48;
 
 /* Address alias for card_boot_apply_slot_deletion_response. */
 struct CardSlotMenuState;
-void D_80025788(struct CardSlotMenuState *menu);
 /* Installed address of card_boot_restore_saved_selection_callback. */
 void D_800261C0(void *object_data);
-struct Object_800128C8;
 /* Installed address of card_boot_poll_status_and_dismiss_dialog. */
-void D_800261F0(struct Object_800128C8 *record_data);
+void D_800261F0(struct CardSlotMenuState *menu);
 void D_800263C0(struct CardSlotMenuState *);
 struct CardSaveMenuBody;
-void D_8002644C(struct CardSaveMenuBody *);
 
 struct CardChooserBody;
 void D_800274D8(struct CardChooserBody *menu);
 
 
 
-void D_80027A9C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 card_message_window_fill_template[ ];
 extern u8 card_shaded_panel_packet_tags[ ];
-extern u8 card_file_list_chain_indices;
+extern u8 card_boot_slot_details_chain_indices;
 extern s16 card_saved_flag_bit_indices[ 8 ];
 extern u8 card_saved_building_lookup_bytes[ ];
 extern u8 card_paired_choice_slot_order[ ];
@@ -57,9 +53,9 @@ extern u8 card_boot_choice_panel_node[ ];
 extern u8 card_save_heading_object[ ];
 s32 text_sprite_builder_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand settings_screen_panel_sprite_source[];
-extern s32 card_file_list_entry_0_display_payload;
-extern s32 card_file_list_entry_1_display_payload;
-extern s32 card_file_list_entry_2_display_payload;
+extern s32 card_boot_slot_details_piece_0_parts;
+extern s32 card_boot_slot_details_piece_1_parts;
+extern s32 card_boot_slot_details_piece_2_parts;
 extern void *card_boot_empty_slot_display_payload;
 extern SpritePartTexture card_dev_command_panel_sprite_commands[];
 /* First texture command word for the left row (flags, code and two signed offsets). */
@@ -91,7 +87,6 @@ extern u16 card_value_flagged_output_x[ ];
 extern u16 card_value_output_y_by_type[ ];
 extern s32 dev_card_remaining_8k_blocks[2];
 
-extern u8 D_80400000[ ];
 
 /* Static objects supplied by the MAIN card server. */
 extern struct CardDevBackgroundObject card_background_object;
@@ -121,7 +116,7 @@ extern short card_dev_save_title_template[ ];
 void D_80402F04(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct CardSaveOperationBody;
 /* Installed address of finish_save_slot_check. */
-void D_80405CB8(struct CardSaveOperationBody *operation);
+void finish_save_slot_check(struct CardSaveOperationBody *operation);
 
 
 
@@ -134,8 +129,6 @@ struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
 extern u8 card_dev_dialog_layouts[ ];
 extern u8 D_80408ADD[ ] [ 4 ];
-extern u8 D_80408ADE[ ];
-extern u8 D_80408ADF[ ];
 /* First packed word of the dialog link indices. The panel linker takes a separate entry limit. */
 /* First pointer of the four row labels. */
 extern u8 *card_dev_command_panel_row_label_pointers;
@@ -169,16 +162,15 @@ extern s32 dev_card_hw_done_event;
 extern s32 dev_card_hw_error_event;
 extern s32 dev_card_hw_timeout_event;
 extern s32 dev_card_hw_new_event;
-extern s32 card_selected_channel_store_alias[ ];
 extern s32 card_stable_slot_state[ ];
 extern s32 card_debounced_channel_flags[ ];
 extern s32 card_dev_hardware_status;
 extern ObjectNodeHeader card_message_object[];
 extern u16 card_message_object_flags;
+extern s32 card_message_object_mode;
 extern ObjectNodeHeader card_dev_options_object[];
 extern u16 card_options_object_flags;
-extern u8 card_dev_window_slot_objects[ ];
-extern u8 card_dev_slot_object[ ];
+extern ObjectNodeHeader card_dev_slot_object[];
 extern u16 card_slot_object_flags;
 extern u16 card_slot_screen_effect_flags;
 extern u8 D_80410000[ ];
@@ -204,6 +196,9 @@ typedef struct DevCardDirectoryEntry {
 extern DevCardDirectoryEntry dev_card_directory[];
 
 extern u8 card_dialog_window_packet_tags[];
+/* Extent, edge colour and centre colour of the three background fans. */
+extern s32 card_background_base_fan_defaults[3];
+extern s32 card_background_alternate_fan_defaults[3];
 extern s32 card_background_fan_defaults[3];
 extern s16 card_boot_alternate_slot_display_payload;
 extern char card_boot_saved_slot_detail_blank_text[0x100];

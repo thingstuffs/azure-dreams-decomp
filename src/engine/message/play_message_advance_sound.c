@@ -6,6 +6,6 @@
 
 /* Calls SD_Call with 0xB4 and installs update_message_window as the next handler. */
 void play_message_advance_sound(MessageWindow *window) {
-    SD_Call(AUDIO_MESSAGE_ADVANCE);
+    SD_Call(AUDIO_FADE_CD_FAST);
     window->message_handler = &update_message_window;
 }

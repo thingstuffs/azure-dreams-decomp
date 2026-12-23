@@ -23,6 +23,8 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/map_cell_flags.h"
+#include "shared/action_log_codes.h"
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
@@ -41,15 +43,12 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
     motion_state->velocity_z.v = vertical_speed;
     position->z.v += vertical_speed;
     trap_state->ticks_remaining++;
-    if (((s16)trap_state->ticks_remaining >= 0x41) || ((sprite = (void *)(u32)(animation->flags & SPRITE_OFFSCREEN), (u32)sprite) != 0)) {
-        s32 block_flags;
-        u16 removal_flags;
-
+    if ((trap_state->ticks_remaining >= 0x41) || ((sprite = (void *)(u32)(animation->flags & SPRITE_OFFSCREEN), (u32)sprite) != 0)) {
         if (actor == dungeon_actor_ring_anchor) {
             DungeonFloorGenerationState *trap_counts;
             u8 transition_id;
 
-            if (GAME_STATE->log.head.flags & 4) {
+            if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
                 request_scene_dispatch_state(3U);
             } else {
                 snapshot_inventory_and_familiars(actor);
@@ -64,33 +63,22 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
         } else {
             s32 tile_x;
             s32 tile_y;
-            DungeonObjectFlagPage *status_page;
-            u16 actor_count;
 
             tile_x = actor_data->tile_x;
             tile_y = actor_data->tile_y;
-            tile_mask = 0x3000;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_mask = 0x300;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
 
-            /* BYTES: Keep the page base for the object flag word. */
-            status_page = (DungeonObjectFlagPage *)0x80080000;
-            NODE_HEADER(actor)->flags |= NODE_REMOVE;
-            actor_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-            actor_count--;
-            status_page->objects.flags |= 0x8000;
-            g_dungeon_status.activity_counts.parts.pending_action_count = actor_count;
+            NODE_MARK_REMOVE(actor);
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
 
-        removal_flags = NODE_HEADER(trap_state)->flags;
-        NODE_HEADER(trap_state)->flags = removal_flags | NODE_REMOVE;
-        block_flags = object_flag_block.flags;
-        block_flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags = block_flags;
+        NODE_MARK_REMOVE(trap_state);
     }
 }
 /* The incoming animation parameter is reused for the masked condition value.

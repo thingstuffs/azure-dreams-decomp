@@ -8,7 +8,6 @@
 #include "town/devkit/old_minigame_imports.h"
 
 #include "town/data.h"
-extern u8 D_8052E40C[0x2000];
 
 /* Per-frame portrait step: lay out the panel on first entry, blink its tint and ease it toward its target. */
 void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPosition *unused_position,
@@ -19,7 +18,6 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
     SpriteFrameState *part;
     s32 i;
     s32 value;
-    s32 table_index;
     s32 init_kind;
 
     switch (hud->state) {
@@ -62,16 +60,16 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
         }
 
         for (i = 1; i >= 0; i--) {
-            obj = func_800373DC(0x136);
+            obj = allocate_flagged_object_node_800373DC(0x136);
             if (obj != NULL) {
-                obj->update_callback = (void (*)())D_8052E40C;
-                func_8003BC18(obj, score_sprite_draw_callback_address);
+                obj->update_callback = copy_scene_position_and_display_flags;
+                register_node_8003BC18(obj, score_sprite_draw_callback_address);
                 part = obj->sprite;
-                part->scale_x = part->scale_y = 0x800;
+                part->scale_x = part->scale_y = ONE / 2;
                 part->source = paired_indicator_sprite_source;
                 part->frame_index = 0;
                 part->frame_ticks = 0;
-                part->color.word = 0x00808080;
+                part->color.word = COLOR_NEUTRAL;
                 child = NODE_BODY(obj);
                 child->source = hud;
                 child->use_first = i;
@@ -87,10 +85,9 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
     }
 
     hud->blink_ticks++;
-    if (((s16)hud->blink_ticks >> 2) & 1) {
-        table_index = hud->kind;
+    if ((hud->blink_ticks >> 2) & 1) {
         if ((hud->owner->win_flags &
-             *(u16 *)(D_8052E40C + 0x1DD8 + (table_index * 2))) != 0) {
+             D_805301E4[hud->kind]) != 0) {
             hud->blink_color = 0x00FFFFFF;
         } else {
             hud->blink_color = 0;

@@ -317,6 +317,15 @@
       "evidence": "docs/evidence/dungeon_engine_experience.imports.json",
       "declaration": "include/shared/sys_flags.h"
     },
+    "D_800814A8": {
+      "symbol": "D_800814A8",
+      "kind": "runtime_data",
+      "vma": 2148013224,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_engine_experience.imports.json",
+      "declaration": "include/shared/record_ptrs.h"
+    },
     "D_80083460": {
       "symbol": "D_80083460",
       "kind": "runtime_data",

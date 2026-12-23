@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "engine/cd.h"
 #include "dungeon/actor/status.h"
@@ -31,14 +30,14 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
 {
     u8 *item_slot;
     s16 special;
-    s32 count;
+    u16 count;
     u8 state;
     ActorRecord *target;
     u16 sprite_flags;
 
     special = 0;
     state = body->action_phase;
-    if ((u32)state >= 5) {
+    if (state >= 5) {
         return;
     }
     switch (state) {
@@ -87,7 +86,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
         if (*item_slot != 0) {
             SpriteFrameState *item_id;
 
-            body->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (special != 0) {
                 target = primary_actor_record;
                 actor->target = target;
@@ -158,7 +157,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
             return;
         }
         body->action_timer--;
-        if ((s16)body->action_timer <= 0) {
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -167,7 +166,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
             return;
         }
 
-        for (count = 0; (u16)count < 5; count++) {
+        for (count = 0; count < 5; count++) {
             s32 angle;
             s32 x;
             s32 y;
@@ -188,9 +187,9 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x20;
-            body->action_state_flags |= 0x80;
+            body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
-            for (count = 0; (u16)count < 20; count++) {
+            for (count = 0; count < 20; count++) {
                 s32 brightness;
 
                 brightness = (rand() & 0xFF) | 0x80;
@@ -205,7 +204,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
                 body->action_timer = 0;
             }
             body->action_timer--;
-            if ((s16)body->action_timer <= 0) {
+            if (body->action_timer <= 0) {
                 body->action_timer = 0;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }

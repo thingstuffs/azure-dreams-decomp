@@ -10,11 +10,8 @@ void script_jump_if_flag_clear(MessageWindow *window) {
     s32 operand = operand_ptr[0] + (operand_ptr[1] << 8);
 
     window->cursor = operand_ptr + 2;
-    if (test_resident_bitmap_bit((s16)operand) == 0) {
-        u8 *target_ptr = window->cursor;
-
-        window->cursor = (u8 *)(target_ptr[0] + (target_ptr[1] << 8) +
-                                 (target_ptr[2] << 16) + (target_ptr[3] << 24));
+    if (test_resident_bitmap_bit(operand) == 0) {
+        window->cursor = read_script_address(window->cursor);
     } else {
         window->cursor += 4;
     }

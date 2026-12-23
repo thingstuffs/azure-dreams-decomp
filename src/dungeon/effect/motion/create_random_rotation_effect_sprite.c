@@ -30,9 +30,9 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
         visual = object->sprite;
         body = NODE_BODY(object);
         body->owner = owner;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = 0x80;
+        visual->color.c.r = visual->color.c.g = visual->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(visual, orbit_burst_effect_sprite_entries, 0);
-        visual->scale_x = visual->scale_y = 0x1000;
+        visual->scale_x = visual->scale_y = ONE;
         rounded_value = rand();
         random_value = rounded_value;
         if (random_value < 0) {

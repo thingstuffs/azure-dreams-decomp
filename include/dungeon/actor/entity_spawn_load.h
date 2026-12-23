@@ -27,7 +27,6 @@ extern s32 Control_CD();
 #include "engine/entity.h"
 extern void copy_entity_record();
 #include "engine/node.h"
-void func_80047E30(void);
 #include "engine/resource.h"
 #include "engine/graphics.h"
 #include "engine/texture/sprite_resources.h"

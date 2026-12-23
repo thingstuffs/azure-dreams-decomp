@@ -6,14 +6,15 @@
 #include "dungeon/actor/object.h"
 #include "town/player/record.h"
 #include "town/player/input.h"
+#include "town.h"
 
 
 /*
- * Selects type_three_action_handler_table, installs update_movement_and_expire_state, and sets the
+ * Selects expiring_movement_direction_frames, installs update_movement_and_expire_state, and sets the
  * action count to 3.
  */
 void initialize_action_object_type_three(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(expiring_movement_direction_frames, player, sprite);
     player->action_callback = update_movement_and_expire_state;
     player->timer = 3;
 }
@@ -36,19 +37,19 @@ void initialize_threshold_interaction_action(TownPlayerRecord *player, ObjectPos
     player->timer = 0;
 }
 
-/* Selects type_six_action_handler_table, installs update_countdown_and_fallback, and sets the action count to 6. */
+/* Selects landing_direction_frames, installs update_countdown_and_fallback, and sets the action count to 6. */
 void initialize_action_object_type_six(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(type_six_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);
     player->action_callback = update_countdown_and_fallback;
     player->timer = 6;
 }
 
 /*
- * Selects action_object_handler_table and installs update_airborne_object_with_land_effects as the object
+ * Selects action_object_direction_frames and installs update_airborne_object_with_land_effects as the object
  * callback.
  */
 void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(action_object_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_airborne_object_with_land_effects;
 }
 
@@ -74,27 +75,27 @@ void initialize_action_object_and_play_sound(TownPlayerRecord *player, ObjectPos
     player->action_callback = update_actor_input_actions;
 }
 
-/* Selects D_800D0118 and installs dispatch_actor_interaction_with_fallback with count 6. */
+/* Selects interaction_fallback_direction_frames and installs dispatch_actor_interaction_with_fallback with count 6. */
 void initialize_interaction_fallback_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(interaction_fallback_entries, player, sprite);
+    dispatch_selected_entry_if_nonzero(interaction_fallback_direction_frames, player, sprite);
     player->action_callback = dispatch_actor_interaction_with_fallback;
     player->timer = 6;
 }
 
 /*
- * Plays sound 0x511, selects counted_action_handler_table, and installs
+ * Plays sound 0x511, selects pick_up_direction_frames, and installs
  * update_actor_with_interaction_state with count 6.
  */
 void initialize_action_object_with_counter(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(0x511);
-    dispatch_selected_entry_if_nonzero(counted_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(pick_up_direction_frames, player, sprite);
     player->action_callback = update_actor_with_interaction_state;
     player->timer = 6;
 }
 
-/* Selects movement_action_handler_table and installs update_actor_movement_and_interaction. */
+/* Selects movement_interaction_direction_frames and installs update_actor_movement_and_interaction. */
 void initialize_actor_movement_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(movement_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, player, sprite);
     player->action_callback = update_actor_movement_and_interaction;
 }
 
@@ -120,25 +121,25 @@ void initialize_input_driven_scene_object(TownPlayerRecord *player, ObjectPositi
     player->action_callback = update_town_object_from_input;
 }
 
-/* Selects D_800D0148 and installs update_threshold_object_with_interaction. */
+/* Selects threshold_interaction_direction_frames and installs update_threshold_object_with_interaction. */
 void initialize_threshold_interaction_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(threshold_interaction_entries, player, sprite);
+    dispatch_selected_entry_if_nonzero(threshold_interaction_direction_frames, player, sprite);
     player->action_callback = update_threshold_object_with_interaction;
 }
 
-/* Selects action_object_handler_table and installs update_actor_movement_with_radial_effects. */
+/* Selects action_object_direction_frames and installs update_actor_movement_with_radial_effects. */
 void init_radial_effects_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(action_object_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_actor_movement_with_radial_effects;
 }
 
 /*
- * Stores the shared angle, selects countdown_action_handler_table, and installs
+ * Stores the shared angle, selects throw_direction_frames, and installs
  * update_ground_countdown_unless_busy with count 6.
  */
 void initialize_busy_checked_countdown_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     store_input_angle(player);
-    dispatch_selected_entry_if_nonzero(countdown_action_handler_table, player, sprite);
+    dispatch_selected_entry_if_nonzero(throw_direction_frames, player, sprite);
     player->action_callback = update_ground_countdown_unless_busy;
     player->timer = 6;
 }

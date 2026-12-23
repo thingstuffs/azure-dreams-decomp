@@ -12,19 +12,20 @@
 #include "shared/dir_step.h"
 #include "dungeon/effect/motion.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/system.h"
 
 
 /* The module's entry pointer, the first word of its read-only data. The switch table of the switch below
  * follows it, and then the code. */
 
-void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, void *) = update_spiral_darkening_spell;
+void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, ObjectPosition *) = update_spiral_darkening_spell;
 
 /* Advances a timed effect sequence, fading model colors and marking completion. */
 
 /* Loads effect textures, launches a model effect, darkens and restores its target, and waits for
    completion. */
-void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_data) {
+void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPosition *unused_position) {
     GpuRectBuffer upload_rect;
     s32 stage;
     ActorRecord *model;
@@ -35,7 +36,6 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
     ActorRecord *actor_counters;
     ActorRecord **actor_slot;
 
-    model_colors = color_data;
     stage = effect->spell.phase;
     effect->timer++;
     switch (stage) {
@@ -62,7 +62,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
         actor_state->tail.player.attack_spell_variant = effect->spell.variant;
         actor_state = *actor_slot;
         spiral_effect_stop_flag = 0;
-        actor_param = (u16)actor_state->facing; effect->spell.phase++;
+        actor_param = actor_state->facing; effect->spell.phase++;
         effect->unk_14 = actor_param;
         break;
     case 2:
@@ -70,7 +70,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
         effect->countdown--;
-        if ((s16)effect->countdown > 0) {
+        if (effect->countdown > 0) {
             break;
         }
         model_owner = primary_actor_record;
@@ -87,26 +87,26 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
             model_colors->color.c.r -= 4;
             model_colors->color.c.g -= 4;
             model_colors->color.c.b -= 4;
-            if ((u8) model_colors->color.c.r < 0x20U) {
+            if (model_colors->color.c.r < 0x20) {
                 model_colors->color.c.r = 0x20;
             }
-            if ((u8) model_colors->color.c.g < 0x20U) {
+            if (model_colors->color.c.g < 0x20) {
                 model_colors->color.c.g = 0x20;
             }
-            if ((u8) model_colors->color.c.b < 0x20U) {
+            if (model_colors->color.c.b < 0x20) {
                 model_colors->color.c.b = 0x20;
             }
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
             effect->countdown--;
-            if ((s16)effect->countdown >= 0) {
+            if (effect->countdown >= 0) {
                 break;
             }
         }
         model = dungeon_actor_ring_anchor->target;
         if (model != 0) {
             model_colors = NODE_HEADER(model)->sprite;
-            model_colors->color.word = 0x808080;
+            model_colors->color.word = COLOR_NEUTRAL;
         }
         spiral_effect_stop_flag = 1; effect->spell.phase++;
         break;
@@ -153,16 +153,16 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
     switch (effect->state) {
     case 0:
         scale = sprite->scale_y;
-        scale += (0x1000 - scale) / effect->frames_left;
+        scale += (ONE - scale) / effect->frames_left;
         sprite->scale_x = sprite->scale_y = scale;
         if (scale >= 0x801) {
-            sprite->scale_x = sprite->scale_y = 0x800;
+            sprite->scale_x = sprite->scale_y = ONE / 2;
         }
 
         brightness = sprite->color.c.b + 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         if (brightness >= 0x81) {
-            sprite->color.word = 0x00808080;
+            sprite->color.word = COLOR_NEUTRAL;
         }
 
         position->x.v =
@@ -176,13 +176,13 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 
         effect->velocity_z -= 0x5000;
         effect->radius += 4;
-        if ((s16)effect->radius >= 0x41) {
+        if (effect->radius >= 0x41) {
             effect->radius = 0x40;
         }
 
         effect->orbit_angle += 0x180;
         effect->frames_left--;
-        if ((s16)effect->frames_left <= 0) {
+        if (effect->frames_left <= 0) {
             effect->state++;
         }
 
@@ -239,7 +239,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     position = node->position;
     sprite = node->sprite;
     sprite->source = directional_effect_sprite_data;
-    sprite->tpage_abr = 0x20;
+    sprite->tpage_abr = BLEND_ADD;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     state = NODE_BODY(node);
     state->start_angle = angle;
@@ -247,11 +247,11 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     state->orbit_angle = 0x1000 - state->start_angle;
     if (target == 0) {
         origin = &reference_tile_object;
-        offset = ((u32)angle >> 9) & 7;
-        coordinate = ((origin->tile_x + dir_step_x[offset]) << 6) + 0x20;
+        offset = (angle >> 9) & 7;
+        coordinate = ((origin->tile_x + dir_step_x[offset]) << 6) + TILE_SIZE / 2;
         position->x.w.i = coordinate;
         state->center_x = coordinate;
-        coordinate_y = ((origin->tile_y + dir_step_y[offset]) << 6) + 0x20;
+        coordinate_y = ((origin->tile_y + dir_step_y[offset]) << 6) + TILE_SIZE / 2;
         position->y.w.i = coordinate_y;
         state->center_y = coordinate_y;
         state->center_z = position->z.w.i = primary_actor_record->ground_height;
@@ -261,7 +261,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
         state->center_y = position->y.w.i = target_position->y.w.i;
         state->center_z = target_position->z.w.i;
         height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, target_position->z.w.i);
-        if (height > 0x200) height = (u16)target_position->z.w.i;
+        if (height > TERRAIN_NO_FLOOR) height = target_position->z.w.i;
         position->z.w.i = height;
     }
     state->target = target;
@@ -280,7 +280,7 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state)
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
         primary_actor_record->target, 1);
     effect_state->frames_left--;
-    if ((((s16) effect_state->frames_left) < 0) || (spiral_effect_stop_flag != 0)) {
+    if ((effect_state->frames_left < 0) || (spiral_effect_stop_flag != 0)) {
         NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

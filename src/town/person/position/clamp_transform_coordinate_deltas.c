@@ -13,7 +13,7 @@ s16 clamp_transform_coordinate_deltas(s32 x, s32 y, ObjectPosition *origin) {
     x <<= 16;
     x_delta = x - origin->x.v;
     y_delta = (y << 16) - origin->y.v;
-    minimum = (s32)0x80010000;
+    minimum = 0x80010000;
 
     if (x_delta > minimum) {
         clamped_x_delta = x_delta;

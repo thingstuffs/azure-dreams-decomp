@@ -6,6 +6,7 @@
 #include "shared/game_work.h"
 #include "common.h"
 #include "slus/data.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/entity.h"
 #include "engine/graphics.h"
@@ -51,32 +52,9 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
     }
 }
 
-typedef struct SpriteAttachmentPacket SpriteAttachmentPacket;
-
-struct SpriteAttachmentPacket {
-    GpuLinkTag tag;
-    u32 packet_word;
-    u16 x0;
-    u16 y0;
-    u16 u0;
-    u16 v0;
-    u16 x1;
-    u16 y1;
-    u16 u1;
-    u16 attr;
-    u16 x2;
-    u16 y2;
-    u16 u2;
-    u16 v2;
-    u16 x3;
-    u16 y3;
-    u16 u3;
-    u16 v3;
-};
-
 /* The attachment callback as this renderer calls it: its result is read as a word (positive: the physical
  * address of the command to resume at; otherwise the next free packet). */
-typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *, SpriteAttachmentPacket *);
+typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *, SpriteQuadPacket *);
 
 
 /* Project sprite commands and link visible textured quads into the ordering table. */
@@ -86,7 +64,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *render_state = &g_game_work;
     GpuContext *draw_context;
-    SpriteAttachmentPacket *packet;
+    SpriteQuadPacket *packet;
     SpritePartCommand *command;
     u32 sort_depth;
     s32 callback_result;
@@ -124,7 +102,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
 
         scratch->angles.vx = sprite->angle_x;
-        scratch->angles.vz = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z + (sprite->angle_z - (u16)scratch->input.vy));
+        scratch->angles.vz = render_state->view.view_rotation_offset.view_rotation_offset_z + (sprite->angle_z - scratch->input.vy);
         rotation_y = sprite->angle_y - 0x100;
         rotation_y += ((u16)scratch->input.vz + 0x100) & 0x1FF;
         scratch->angles.vy = rotation_y;
@@ -163,18 +141,18 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
 
                 if ((command->flags ^ scratch->sprite_flags) & 1) {
                     scratch->vertices[0].vx = scratch->vertices[2].vx = -command->offset_x - scratch->extent_x;
-                    scratch->vertices[1].vx = scratch->vertices[3].vx = scratch->vertices[0].vx - (u16)scratch->uv_u_extent;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = scratch->vertices[0].vx - scratch->uv_u_extent;
                 } else {
                     scratch->vertices[0].vx = scratch->vertices[2].vx = command->offset_x - scratch->extent_x;
-                    scratch->vertices[1].vx = scratch->vertices[3].vx = scratch->vertices[0].vx + (u16)scratch->uv_u_extent;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = scratch->vertices[0].vx + scratch->uv_u_extent;
                 }
 
                 if ((command->flags ^ scratch->sprite_flags) & 2) {
-                    scratch->vertices[0].vy = scratch->vertices[1].vy = (u16)scratch->vertex_y_offset + (-command->offset_y - scratch->extent_y);
-                    scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy - (u16)scratch->uv_v_extent;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertex_y_offset + (-command->offset_y - scratch->extent_y);
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy - scratch->uv_v_extent;
                 } else {
-                    scratch->vertices[0].vy = scratch->vertices[1].vy = (u16)scratch->vertex_y_offset + (command->offset_y - scratch->extent_y);
-                    scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy + (u16)scratch->uv_v_extent;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertex_y_offset + (command->offset_y - scratch->extent_y);
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy + scratch->uv_v_extent;
                 }
 
                 RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
@@ -191,10 +169,10 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                 packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
                 packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
                 packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-                if (((u16)(packet->x0 + 0x20) < 0x181 && (u16)(packet->y0 + 0x20) < 0x121) |
-                    ((u16)(packet->x1 + 0x20) < 0x181 && (u16)(packet->y1 + 0x20) < 0x121) |
-                    ((u16)(packet->x2 + 0x20) < 0x181 && (u16)(packet->y2 + 0x20) < 0x121) |
-                    ((u16)(packet->x3 + 0x20) < 0x181 && (u16)(packet->y3 + 0x20) < 0x121)) {
+                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                     packet->tag.len = 9;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
@@ -204,31 +182,31 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     scratch->uv_v_start <<= 8;
 
                     if (scratch->sprite_flags & 0x100) {
-                        packet->v0 = sprite->clut;
+                        packet->tex0.halves.attr = sprite->clut;
                     } else {
-                        packet->v0 = sprite->clut + command->clut;
+                        packet->tex0.halves.attr = sprite->clut + command->clut;
                     }
-                    packet->u0 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_start;
-                    packet->u1 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
+                    packet->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
+                    packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
-                        packet->attr = sprite->tpage_abr + (command->tpage & 0xFF9F);
+                        packet->tex1.halves.attr = sprite->tpage_abr + (command->tpage & 0xFF9F);
                     } else {
-                        packet->attr = command->tpage;
+                        packet->tex1.halves.attr = command->tpage;
                     }
-                    packet->u2 = (u16)scratch->uv_v_extent | (u16)scratch->uv_u_start;
-                    packet->u3 = (u16)scratch->uv_v_extent | (u16)scratch->uv_u_extent;
+                    packet->tex2.halves.uv = scratch->uv_v_extent | scratch->uv_u_start;
+                    packet->tex3.halves.uv = scratch->uv_v_extent | scratch->uv_u_extent;
 
                     if (scratch->matrix_50.m[0][0] >= 0x1800) {
-                        ((POLY_FT4 *)packet)->u1 = ((POLY_FT4 *)packet)->u3--;
+                        packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
                     if (scratch->matrix_50.m[1][1] >= 0x1800) {
-                        ((POLY_FT4 *)packet)->v2 = ((POLY_FT4 *)packet)->v3--;
+                        packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
-                    if ((s16)packet->x0 > (s16)packet->x3) {
-                        ((POLY_FT4 *)packet)->u1 = ((POLY_FT4 *)packet)->u3--;
+                    if (packet->x0 > packet->x3) {
+                        packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    if ((s16)packet->y0 > (s16)packet->y3) {
-                        ((POLY_FT4 *)packet)->v2 = ((POLY_FT4 *)packet)->v3--;
+                    if (packet->y0 > packet->y3) {
+                        packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
 
                     sprite->color.c.code = command->code;
@@ -239,7 +217,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                             sprite->color.c.code &= 0xFD;
                         }
                     }
-                    packet->packet_word = sprite->color.word;
+                    packet->color.word = sprite->color.word;
                     scratch->depth_offset = -((u32)(sprite_command_depth_scale * command->offset_y) >> 14);
                     if (scratch->depth_offset > 0) {
                         scratch->depth_offset = 0;
@@ -258,7 +236,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     if (callback_result > 0) {
                         command = (SpritePartCommand *)(callback_result | 0x80000000U);
                     } else {
-                        packet = (SpriteAttachmentPacket *)callback_result;
+                        packet = (SpriteQuadPacket *)callback_result;
                     }
                     scratch->sort_depth = scratch->depth_offset;
                 }

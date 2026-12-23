@@ -51,7 +51,7 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
 
     life = effect->remaining;
     if (life < 10) {
-        sprite->tpage_abr = 0x20;
+        sprite->tpage_abr = BLEND_ADD;
         sprite->clut = 0xFF80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_value = (life << 7) / 10;
@@ -60,7 +60,7 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
 
     advance_sprite_animation_and_textures(sprite);
     effect->remaining--;
-    if ((s16)effect->remaining <= 0) {
+    if (effect->remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

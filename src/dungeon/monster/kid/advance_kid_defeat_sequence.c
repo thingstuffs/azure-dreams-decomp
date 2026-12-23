@@ -17,6 +17,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/map_cell_flags.h"
 
 /* Advance an entity through directional motion, fading, and removal. */
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -45,7 +46,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
 
         anim_flags = body->action_state_flags;
         clear_bit_18 = -0x40001;
-        anim_flags |= 8;
+        anim_flags |= ACTION_NO_GRAVITY;
         body->action_state_flags = anim_flags;
         entity_flags = (entity_view->flags1C);
         entity_flags &= clear_bit_27;
@@ -72,7 +73,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
                 announce_familiar_defeat(entity);
             }
         }
-        sprite->tpage_abr = 0x60;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body->action_phase++;
     /* fallthrough */
@@ -92,19 +93,19 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         brightness = body->action_timer;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         body->action_timer -= 0x18;
-        if ((s16)body->action_timer >= 0x18) {
+        if (body->action_timer >= 0x18) {
             return;
         }
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
+            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
-        sound_flags = 0x3000;
+        sound_flags = TILE_OTHER_SIDE_COUNT_MASK;
         if (entity_view->flags1C & ACTOR_PLAYER_SIDE) {
-            sound_flags = 0x300;
+            sound_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
         unlink_entity_node(entity);

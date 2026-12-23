@@ -27,8 +27,8 @@ void *create_randomized_position_effect(ObjectPosition *source_position) {
         position->z.w.i = source_position->z.w.i;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
-        sprite->scale_x = sprite->scale_y = 0x1000;
-        sprite->tpage_abr = 0x60;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         random_offset = scale_random_by_limit(7);
         effect_state = NODE_BODY(object);
@@ -51,9 +51,9 @@ void build_randomized_offset_records(const ObjectPosition *origin, const IntVect
         record.velocity_z.w.i = -4;
         while (index < count) {
             index++;
-            record.x.w.i = (origin->x.w.i + scale_random_by_limit((u16)spread->x)) - (spread->x / 2);
-            record.y.w.i = (origin->y.w.i + scale_random_by_limit((u16)spread->y)) - (spread->y / 2);
-            z = ((u16)origin->z.w.i - scale_random_by_limit((u16)spread->z)) - (spread->z / 2);
+            record.x.w.i = (origin->x.w.i + scale_random_by_limit(spread->x)) - (spread->x / 2);
+            record.y.w.i = (origin->y.w.i + scale_random_by_limit(spread->y)) - (spread->y / 2);
+            z = ((u16)origin->z.w.i - scale_random_by_limit(spread->z)) - (spread->z / 2);
             record.z.w.i = z;
             create_randomized_position_effect(&record);
         }

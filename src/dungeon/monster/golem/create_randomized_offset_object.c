@@ -2,7 +2,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/scene.h"
 #include "engine/graphics.h"
@@ -28,7 +27,7 @@ void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin
 
     object = allocate_list_node(0x312, &NODE_HEADER(actor)->next);
     if (object != NULL) {
-        object->update_callback = &D_80175018;
+        object->update_callback = &update_line_effect_toward_target;
         register_node(object, project_sprite_chain);
         work = NODE_BODY(object);
 
@@ -45,10 +44,10 @@ void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin
 
         node = object->sprite;
         node->animation_resource = sprite->animation_resource;
-        node->color.c.r = node->color.c.g = node->color.c.b = 0x80;
-        node->scale_x = node->scale_y = 0x1000;
+        node->color.c.r = node->color.c.g = node->color.c.b = COLOR_NEUTRAL_LEVEL;
+        node->scale_x = node->scale_y = ONE;
         node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        node->tpage_abr |= 0x20;
+        node->tpage_abr |= BLEND_ADD;
         select_sprite_entry(node, 0x3F, 0);
 
         copy = object->position;

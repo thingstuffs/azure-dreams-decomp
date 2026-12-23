@@ -19,7 +19,7 @@ s32 dispatch_first_failed_entry(void)
     callbacks = table->branches;
     choice_index = 0;
     while (test_values.value[choice_index] != 0) {
-        if (func_80700DC0(test_values.value[choice_index]) == 0) {
+        if (test_indexed_flag_bit_80700DC0(test_values.value[choice_index]) == 0) {
             break;
         }
         choice_index++;

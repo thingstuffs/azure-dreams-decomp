@@ -5,6 +5,7 @@
 #include "common.h"
 struct DungeonItemEntry;
 #include "shared/town_object.h"
+#include "shared/object_flags.h"
 
 struct SpriteFrameState;
 
@@ -31,11 +32,11 @@ s32 check_all_flags_set(s16 *flag_ids);
 struct ScenePositionEntry;
 struct TownObjectSet;
 void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct TownObjectSet *set, s32 record_selector);
-void clear_listed_flag_pairs(s16 *value_pairs, s32 pair_count);
+void clear_listed_flag_pairs(const FlagTestTargetPair16 *pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */
 void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b);
-void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, int value, s16 flags);
+void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index);
 
 /* person_timers.c */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -60,7 +61,5 @@ void D_80023FA8(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 /* Linked copy of create_paletted_position_object. */
 void func_80023E6C(s32, s32, struct KeimaState *, s32);
-
-void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *source_entry);
 
 #endif

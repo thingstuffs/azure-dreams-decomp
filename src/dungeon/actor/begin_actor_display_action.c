@@ -16,7 +16,7 @@ void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused_posit
     actor->action_callback.handler = 0;
     display->frameTable = facing_variants;
     if (facing_variants != 0) {
-        select_sprite_entry(display, facing_variants[(s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+        select_sprite_entry(display, facing_variants[(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9 & 7], 0);
     }
     actor->flags1C |= ACTOR_OUT_OF_ACTION;

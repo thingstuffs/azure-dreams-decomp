@@ -4,6 +4,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/entity.h"
 #include "sdk/libc.h"
+#include "shared/item_ids.h"
 
 /* Sets item data from the supplied pointer or a lookup, copying fallback text when needed. */
 void set_item_data_from_lookup(ItemViewBody *result, DungeonItemEntry *descriptor, char *item_text)
@@ -15,7 +16,7 @@ void set_item_data_from_lookup(ItemViewBody *result, DungeonItemEntry *descripto
         return;
     }
 
-    if (descriptor->kind == 19) {
+    if (descriptor->kind == ITEM_KIND_FAMILIAR) {
         item_data = resolve_item_record_slot_value(descriptor)->name;
     } else {
         ItemDataSlotRecord *slot = get_item_data_record(descriptor->kind, descriptor->subtype);

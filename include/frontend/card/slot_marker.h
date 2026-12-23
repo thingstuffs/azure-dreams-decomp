@@ -8,4 +8,6 @@ typedef struct CardDevSlotWindow {
     CardDevMenu10 body;
 } CardDevSlotWindow;
 
+extern CardDevSlotWindow card_dev_window_slot_objects[];
+
 #endif
