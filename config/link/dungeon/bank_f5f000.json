@@ -103,7 +103,7 @@
     },
     {
       "row": "dungeon/func_80F408D8",
-      "tu": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "tu": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "home": "dungeon/func_80F348D8",
       "foff": "0xF608D8",
       "vma": "0x801660D8",
@@ -278,7 +278,7 @@
     },
     {
       "row": "dungeon/func_80F42D0C",
-      "tu": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "tu": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "home": "dungeon/func_80F36D0C",
       "foff": "0xF62D0C",
       "vma": "0x8016850C",

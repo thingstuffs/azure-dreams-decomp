@@ -16,7 +16,7 @@ struct Actor;
 struct Motion;
 struct Subject;
 
-/* initialize_heading_motion.c */
+/* throw_carried_object.c */
 struct MovingCollider;
 void throw_carried_object(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion);
 

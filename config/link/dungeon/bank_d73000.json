@@ -31,7 +31,7 @@
     },
     {
       "row": "dungeon/func_80D53284",
-      "tu": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "home": "dungeon/func_80D3B284",
       "foff": "0xD73284",
       "vma": "0x80158A84",
@@ -39,7 +39,7 @@
     },
     {
       "row": "dungeon/func_80D534EC",
-      "tu": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "home": "dungeon/func_80D3B4EC",
       "foff": "0xD734EC",
       "vma": "0x80158CEC",
@@ -279,7 +279,7 @@
     },
     {
       "row": "dungeon/func_80D57464",
-      "tu": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "home": "dungeon/func_80D3F464",
       "foff": "0xD77464",
       "vma": "0x8015CC64",
@@ -287,7 +287,7 @@
     },
     {
       "row": "dungeon/func_80D57CAC",
-      "tu": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "tu": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "home": "dungeon/func_80D3FCAC",
       "foff": "0xD77CAC",
       "vma": "0x8015D4AC",
@@ -296,7 +296,7 @@
     {
       "row": "dungeon/func_80D57D8C",
       "home": "dungeon/func_80D3FD8C",
-      "tu": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "foff": "0xd77d8c",
       "vma": "0x8015d58c",
       "size": 1564,
@@ -312,7 +312,7 @@
     },
     {
       "row": "dungeon/func_80D583A8",
-      "tu": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "tu": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "home": "dungeon/func_80D403A8",
       "foff": "0xD783A8",
       "vma": "0x8015DBA8",
@@ -320,7 +320,7 @@
     },
     {
       "row": "dungeon/func_80D58744",
-      "tu": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "tu": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "home": "dungeon/func_80D40744",
       "foff": "0xD78744",
       "vma": "0x8015DF44",

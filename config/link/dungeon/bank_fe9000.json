@@ -398,7 +398,7 @@
     },
     {
       "row": "dungeon/func_80FCCE68",
-      "tu": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "tu": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "home": "dungeon/func_80FB4E68",
       "foff": "0xfece68",
       "vma": "0x8015c668",

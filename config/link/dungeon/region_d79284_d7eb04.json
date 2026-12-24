@@ -49,7 +49,7 @@
     {
       "row": "dungeon/func_80D5A944",
       "home": "dungeon/func_80D3C944",
-      "tu": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "tu": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "foff": "0xd7a944",
       "vma": "0x80154144",
       "size": 692,
@@ -139,7 +139,7 @@
     {
       "row": "dungeon/func_80D5E884",
       "home": "dungeon/func_80D40884",
-      "tu": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "tu": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "foff": "0xd7e884",
       "vma": "0x80158084",
       "size": 640,

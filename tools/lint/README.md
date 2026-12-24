@@ -738,6 +738,13 @@ Arrays of record types, preprocessor-built initializers and text assembled
 through byte stores require other evidence. The scanner also skips comments
 and preprocessor include filenames.
 
+## Scene slot numbers
+
+`python3 tools/lint/slot_names.py` compares the slot that each call of `register_object_slot_with_tables` registers
+with the number in the name of the routine, in the name of its file and in the comment above it, and exits 1 on a
+difference. Digits in a name are decimal: a file `init_actor_slot_30.c` that registers slot 0x30 (48) is refused.
+The preflight runs it as `slot-names`; `test_slot_names.py` has passing and failing cases.
+
 ## Bare blocks
 
 `python3 tools/lint/bare_blocks.py --summary` lists the brace blocks in `src/` function bodies that are not the

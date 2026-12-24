@@ -59,12 +59,14 @@ class TableTests(unittest.TestCase):
     def test_pairing_must_be_one_to_one(self):
         for text, why in (('old_path\tnew_path\nsrc/a/x.c\tsrc/a/y.c\nsrc/a/x.c\tsrc/a/z.c\n', 'twice'),
                           ('old_path\tnew_path\nsrc/a/x.c\tsrc/a/y.c\nsrc/a/w.c\tsrc/a/y.c\n', 'twice'),
-                          ('old_path\tnew_path\nsrc/a/x.c\tsrc/a/y.c\nsrc/a/y.c\tsrc/a/z.c\n', 'both source and destination'),
+                          ('old_path\tnew_path\nsrc/a/w.c\tsrc/a/x.c\nsrc/a/x.c\tsrc/a/y.c\nsrc/a/y.c\tsrc/a/x2.c\nsrc/a/x2.c\tsrc/a/w.c\n', 'circle'),
+                          ('old_path\tnew_path\nsrc/a/x.c\tsrc/a/y.c\nsrc/a/y.c\tsrc/a/x.c\n', 'circle: src/a/x.c -> src/a/y.c -> src/a/x.c'),
                           ('old_path\tnew_path\nsrc/a/x.c\t../y.c\n', 'unsafe'),
                           ('old_path\tnew_path\nsrc/a/x.c\tsrc/a/x.c\n', 'identical'),
                           ('from\tto\nsrc/a/x.c\tsrc/a/y.c\n', 'header lacks')):
             with self.assertRaisesRegex(E.MoveTableError, why):
                 E.read_table(text)
+        self.assertEqual(len(E.read_table('old_path\tnew_path\nsrc/a/x.c\tsrc/a/y.c\nsrc/a/y.c\tsrc/a/z.c\n')), 2)       # it moved twice
         self.assertEqual(E.read_table('# c\nold_path\tnew_path\n\nsrc/a/x.c\tsrc/a/y.c\n'), [('src/a/x.c', 'src/a/y.c')])
 
 
@@ -112,6 +114,51 @@ class MoveSetTests(Repo):
         self.assertEqual(moves, {})
         self.assertEqual(sorted(r[2] for r in refused), ['BASE..HEAD does not delete src/town/func_80001000.c',
                                                          'BASE..HEAD does not delete src/town/keep.c'])
+
+    A, B, C = 'src/town/func_80001000.c', 'src/town/scene/a.c', 'src/town/scene/set_a.c'
+
+    def moved_twice(self, edit=None):
+        """(the commit between the two moves)"""
+        self.mv(self.A, self.B); self.write(self.table((self.A, self.B)))
+        between = self.commit()
+        self.mv(self.B, self.C); self.write(self.table((self.A, self.B), (self.B, self.C)))
+        self.write(edit or {})
+        self.commit()
+        return between
+
+    def strict(self, base):
+        return subprocess.run([sys.executable, str(HERE / 'exact_moves.py'), base, '--root', str(self.root), '--strict'], capture_output=True, text=True)
+
+    def test_a_file_that_moved_twice(self):
+        between = self.moved_twice()
+        self.assertEqual(E.explain(self.root, self.base), ({self.A: self.C}, []))
+        self.assertEqual(E.exact_moves(self.root, between), {self.B: self.C})
+        self.assertEqual(E.exact_moves(self.root, self.base, between), {self.A: self.B})
+        self.assertEqual(E.added_rows(self.root, between), [(self.B, self.C)])
+        for base in (self.base, between):
+            self.assertEqual(self.strict(base).returncode, 0, self.strict(base).stderr)
+
+    def test_a_middle_path_that_stands_again_is_no_way(self):
+        between = self.moved_twice({self.B: 'int new;\n'})
+        self.assertEqual(E.exact_moves(self.root, self.base), {})
+        self.assertEqual(E.exact_moves(self.root, between), {})
+        for base in (self.base, between):
+            self.assertEqual(self.strict(base).returncode, 1)
+
+    def test_a_file_that_moved_twice_with_an_edit(self):
+        between = self.moved_twice({self.C: 'int a(void) { return 2; }\n'})
+        self.assertEqual(E.exact_moves(self.root, self.base), {})
+        self.assertEqual(E.explain(self.root, self.base)[1][0], (self.A, self.B, 'the bytes differ'))
+        self.assertEqual(E.explain(self.root, between)[1], [(self.A, self.B, 'BASE..HEAD does not delete ' + self.A), (self.B, self.C, 'the bytes differ')])
+
+    def test_a_first_path_that_stands_again_is_no_move(self):
+        self.moved_twice({self.A: 'int new;\n'})
+        self.assertEqual(E.exact_moves(self.root, self.base), {})
+
+    def test_the_debt_goes_from_the_first_path_to_the_last(self):
+        self.moved_twice()
+        after, moved = E.rekey_debt_baseline(baseline(src__town__func_80001000=2), E.exact_moves(self.root, self.base))
+        self.assertEqual((moved, list(after['by_file']['src/town/scene'])), ([self.A], ['set_a.c']))
 
     def test_a_mode_change_is_not(self):
         self.mv('src/town/func_80001000.c', 'src/town/scene/a.c')

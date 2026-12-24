@@ -542,7 +542,7 @@
     },
     {
       "row": "dungeon/func_80D32F6C",
-      "tu": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "tu": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "home": "dungeon/func_80D14F6C",
       "foff": "0xD52F6C",
       "vma": "0x8015676C",
@@ -557,7 +557,7 @@
     {
       "row": "dungeon/func_80D330D0",
       "home": "dungeon/func_80D150D0",
-      "tu": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "tu": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "foff": 13971664,
       "vma": 2148886736,
       "size": 1344,

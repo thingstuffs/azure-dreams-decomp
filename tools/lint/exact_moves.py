@@ -5,8 +5,10 @@
 
 A pair (old, new) is in P only when every one of these holds:
   1. it is a row of the reviewed move table: TSV when given, else HEAD's ledger/file_moves.tsv (columns old_path,
-     new_path; `#` lines are comments). A table that names a path twice in either column, a path in both columns,
-     or an unsafe path is refused (MoveTableError), so the pairing is one to one;
+     new_path; `#` lines are comments). A table that names a path twice in either column, an unsafe path or a
+     cycle is refused (MoveTableError), so the pairing is one to one. A file that moved twice has two rows, a -> b
+     and b -> c, and both stay: the pair is the first path that BASE has and the last one, a -> c or b -> c. A
+     path on the way that BASE or HEAD still has is no way: the chain stops there;
   2. `git diff --raw --no-renames --abbrev=40 BASE HEAD` deletes old (BASE has it, HEAD does not) and adds new
      (HEAD has it, BASE does not);
   3. blob(BASE:old) == blob(HEAD:new), and the file mode is the same.
@@ -81,9 +83,15 @@ def read_table(text):
     twice = sorted([p for p, c in olds.items() if c > 1] + [p for p, c in news.items() if c > 1])
     if twice:
         raise MoveTableError('move table names a path twice: %s' % ', '.join(twice[:5]))
-    both = sorted(set(olds) & set(news))
-    if both:
-        raise MoveTableError('move table names a path as both source and destination: %s' % ', '.join(both[:5]))
+    step, done = dict(rows), set()
+    for start in step:
+        way = {}                                # in order, so a cycle can be shown
+        while start in step and start not in done and start not in way:
+            way[start] = None
+            start = step[start]
+        if start in way:
+            raise MoveTableError('move table goes in a circle: %s' % ' -> '.join([*list(way)[list(way).index(start):][:5], start]))
+        done.update(way)
     return rows
 
 
@@ -120,25 +128,46 @@ def raw_changes(root, base, head='HEAD'):
 
 
 def explain(root, base, head='HEAD', table=None):
-    """(P as {old: new}, [(old, new, why not)]) for the rows of the move table."""
+    """(P as {old: new}, [(old, new, why not)]) for the rows of the move table.
+
+    A pair that goes over several rows is in P under its two ends, and none of its rows is in the second list."""
     rows = load_table(root, head, table)
     if not rows:
         return {}, []
-    changes = raw_changes(root, base, head)
+    changes, step = raw_changes(root, base, head), dict(rows)
+
+    def stands(path):
+        return any(_git(root, 'cat-file', '-e', '%s:%s' % (rev, path), check=False).returncode == 0 for rev in (base, head))
     moves, refused = {}, []
     for old, new in rows:
-        a, b = changes.get(old), changes.get(new)
+        a, last = changes.get(old), new
+        while a is not None and a[0] == 'D' and last in step and not stands(last):
+            last = step[last]                   # it moved on
+        b = changes.get(last)
         if a is None or a[0] != 'D':
-            refused.append((old, new, 'BASE..HEAD does not delete %s' % old))
+            why = 'BASE..HEAD does not delete %s' % old
         elif b is None or b[0] != 'A':
-            refused.append((old, new, 'BASE..HEAD does not add %s' % new))
+            why = 'BASE..HEAD does not add %s' % last
         elif a[3] != b[4]:
-            refused.append((old, new, 'the bytes differ'))
+            why = 'the bytes differ'
         elif a[1] != b[2]:
-            refused.append((old, new, 'the file mode differs'))
+            why = 'the file mode differs'
         else:
-            moves[old] = new
-    return moves, refused
+            moves[old] = last
+            continue
+        refused.append((old, new, why))
+    whole = carried(moves, rows)
+    return moves, [r for r in refused if r[:2] not in whole]
+
+
+def carried(moves, rows):
+    """The rows that the pairs of P go over: all of a chain, for a BASE before its first move."""
+    step, out = dict(rows), set()
+    for old, last in moves.items():
+        while old != last and old in step:
+            out.add((old, step[old]))
+            old = step[old]
+    return out
 
 
 def exact_moves(root, base, head='HEAD', table=None):
@@ -269,7 +298,8 @@ def main(argv=None):
             print('%s\t%s' % (old, new))
     for old, new, why in refused:
         print('not a move: %s -> %s: %s' % (old, new, why), file=sys.stderr)
-    missing = [r for r in claimed if moves.get(r[0]) != r[1]]
+    whole = carried(moves, load_table(args.root, args.head, args.table))
+    missing = [r for r in claimed if tuple(r) not in whole]
     print('exact moves: %d pairs in P; %d table rows claimed by this change, %d of them not exact'
           % (len(moves), len(claimed), len(missing)), file=sys.stderr)
     return 1 if args.strict and missing else 0

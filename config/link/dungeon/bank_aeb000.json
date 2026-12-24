@@ -424,7 +424,7 @@
     },
     {
       "row": "dungeon/func_80ACF128",
-      "tu": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "tu": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "home": "dungeon/func_80AC9128",
       "foff": "0xAEF128",
       "vma": "0x8016E928",
@@ -435,7 +435,7 @@
     },
     {
       "row": "dungeon/func_80ACF228",
-      "tu": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "tu": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "home": "dungeon/func_80AC9228",
       "foff": "0xAEF228",
       "vma": "0x8016EA28",

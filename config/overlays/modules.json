@@ -61598,7 +61598,7 @@
       "key": "dungeon_ovl_7f0f7800_p07",
       "container": "dungeon",
       "name": "ovl_7f0f7800_p07.c",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "region": "native_slot_1079000_80170800",
       "headers": [
         "include/dungeon/monster/tyrant/begin_tyrant_defeat.h"
@@ -61610,7 +61610,7 @@
       "members": [
         {
           "id": "dungeon/func_8105C2D4",
-          "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+          "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
           "function": "func_80173AD4",
           "foff": 17285844,
           "vma": 2149006036,
@@ -69566,7 +69566,7 @@
       "key": "dungeon_ovl_7f43f800_p08",
       "container": "dungeon",
       "name": "ovl_7f43f800_p08.c",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "region": "native_slot_d31000_80170800",
       "headers": [
         "include/dungeon/monster/noise/start_directional_action_and_record_tile.h"
@@ -69578,7 +69578,7 @@
       "members": [
         {
           "id": "dungeon/func_80D14F6C",
-          "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+          "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
           "function": "func_8017476C",
           "foff": 13848428,
           "vma": 2149009260,
@@ -69586,7 +69586,7 @@
         },
         {
           "id": "dungeon/func_80D150D0",
-          "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+          "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
           "function": "func_801748D0",
           "foff": 13848784,
           "vma": 2149009616,

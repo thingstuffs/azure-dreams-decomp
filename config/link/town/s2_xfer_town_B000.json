@@ -175,7 +175,7 @@
     },
     {
       "row": "town/func_800942A8",
-      "tu": "src/town/player/update_ground_countdown_action.c",
+      "tu": "src/town/player/update_town_attack_wind_up.c",
       "home": "town/func_800942A8",
       "foff": "0x142A8",
       "vma": "0x80091a08",
@@ -183,7 +183,7 @@
     },
     {
       "row": "town/func_80094390",
-      "tu": "src/town/player/update_ground_countdown_action.c",
+      "tu": "src/town/player/update_town_attack_wind_up.c",
       "home": "town/func_800942A8",
       "foff": "0x14390",
       "vma": "0x80091af0",
@@ -206,7 +206,7 @@
     },
     {
       "row": "town/func_80094804",
-      "tu": "src/town/player/update_ground_countdown_action.c",
+      "tu": "src/town/player/update_town_attack_wind_up.c",
       "home": "town/func_800942A8",
       "foff": "0x14804",
       "vma": "0x80091f64",

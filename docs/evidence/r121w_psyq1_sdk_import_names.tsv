@@ -653,7 +653,7 @@ dungeon_ovl_51e800	src/dungeon/level/init_dungeon_view.c	func_80064F00	SetGeomOf
 dungeon_ovl_51e800	src/dungeon/level/init_dungeon_view.c	func_80064F20	SetGeomScreen	0x80064f20
 dungeon_ovl_7f43f800_p05	src/dungeon/monster/noise/update_timed_actor_movement_and_scale.c	func_800644B8	rsin	0x800644b8
 dungeon_ovl_7f43f800_p06	src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c	func_80065420	RotTransPers	0x80065420
-dungeon_ovl_7f43f800_p08	src/dungeon/monster/noise/start_directional_action_and_record_tile.c	func_80065420	RotTransPers	0x80065420
+dungeon_ovl_7f43f800_p08	src/dungeon/monster/noise/begin_noise_play_flute.c	func_80065420	RotTransPers	0x80065420
 dungeon_ovl_7f511800_p04	src/dungeon/monster/unicorn/advance_record_state_and_set_completion_flags.c	func_800644B8	rsin	0x800644b8
 dungeon_ovl_7f511800_p04	src/dungeon/monster/unicorn/advance_record_state_and_set_completion_flags.c	func_80064584	rcos	0x80064584
 dungeon_ovl_1829800	src/dungeon/menu/select.c	func_800644B8	rsin	0x800644b8

@@ -112,7 +112,7 @@
     },
     {
       "row": "dungeon/func_81006AE0",
-      "tu": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "tu": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "home": "dungeon/func_81006AE0",
       "foff": "0x1026AE0",
       "vma": "0x801722E0",
@@ -303,7 +303,7 @@
     },
     {
       "row": "dungeon/func_81008664",
-      "tu": "src/dungeon/monster/garuda/update_garuda_paired_move.c",
+      "tu": "src/dungeon/monster/garuda/update_garuda_abduct.c",
       "home": "dungeon/func_81008664",
       "foff": "0x1028664",
       "vma": "0x80173E64",

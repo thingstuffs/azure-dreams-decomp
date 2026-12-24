@@ -284,7 +284,7 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 /* update_tagged_record_flag.c */
 void update_record_chain_status_bit(u8 *record, s32 set_status_bit);
 
-/* update_vsync_frame_id.c */
+/* service_sound_on_vsync_elapsed_change.c */
 s32 service_sound_on_vsync_elapsed_change(s32 id_mode);
 
 /* upload_dispatch_entry_vram_rows.c */

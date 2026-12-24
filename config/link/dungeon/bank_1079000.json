@@ -285,7 +285,7 @@
     },
     {
       "row": "dungeon/func_8105C2D4",
-      "tu": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "tu": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "home": "dungeon/func_8105C2D4",
       "foff": "0x107C2D4",
       "vma": "0x80173AD4",
@@ -293,7 +293,7 @@
     },
     {
       "row": "dungeon/func_8105C45C",
-      "tu": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "tu": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "home": "dungeon/func_8105C45C",
       "foff": "0x107C45C",
       "vma": "0x80173C5C",

@@ -60,7 +60,7 @@
     {
       "row": "dungeon/func_80E8EA34",
       "home": "dungeon/func_80E8EA34",
-      "tu": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "tu": "src/dungeon/monster/picket/begin_picket_steal.c",
       "foff": "0x00EAEA34",
       "vma": "0x80174234",
       "size": 500

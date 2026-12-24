@@ -374,14 +374,14 @@
     {
       "row": "dungeon/func_810332A4",
       "home": "dungeon/func_810332A4",
-      "tu": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "tu": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "foff": "0x010532A4",
       "vma": "0x80174AA4",
       "size": 2544
     },
     {
       "row": "dungeon/func_81033C94",
-      "tu": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "tu": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "home": "dungeon/func_81033C94",
       "foff": "0x1053C94",
       "vma": "0x80175494",
@@ -389,7 +389,7 @@
     },
     {
       "row": "dungeon/func_81033EE0",
-      "tu": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "tu": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "home": "dungeon/func_80AC9128",
       "foff": "0x1053EE0",
       "vma": "0x801756E0",
@@ -401,7 +401,7 @@
     },
     {
       "row": "dungeon/func_81033FE0",
-      "tu": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "tu": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "home": "dungeon/func_81033FE0",
       "foff": "0x1053fe0",
       "vma": "0x801757e0",

@@ -474,7 +474,7 @@
     },
     {
       "row": "dungeon/func_80B04F98",
-      "tu": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "tu": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "home": "dungeon/func_80AC9128",
       "foff": "0xB24F98",
       "vma": "0x80162798",

@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80CD2398",
-      "tu": "src/dungeon/monster/pulunpa/set_map.c",
+      "tu": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "home": "dungeon/func_80CC0398",
       "foff": "0xcf2398",
       "vma": "0x80161b98",

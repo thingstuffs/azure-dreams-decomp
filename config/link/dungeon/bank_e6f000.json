@@ -422,7 +422,7 @@
     },
     {
       "row": "dungeon/func_80E52578",
-      "tu": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "tu": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "home": "dungeon/func_80E3A578",
       "foff": "0xE72578",
       "vma": "0x8015BD78",

@@ -25,7 +25,7 @@
     },
     {
       "row": "dungeon/func_810A7284",
-      "tu": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "tu": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "home": "dungeon/func_81083284",
       "foff": "0x10C7284",
       "vma": "0x8014CA84",
@@ -123,7 +123,7 @@
     },
     {
       "row": "dungeon/func_810A8BD8",
-      "tu": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "tu": "src/dungeon/monster/golem/begin_golem_charge.c",
       "home": "dungeon/func_81084BD8",
       "foff": "0x10C8BD8",
       "vma": "0x8014E3D8",
@@ -135,7 +135,7 @@
     },
     {
       "row": "dungeon/func_810A8D04",
-      "tu": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "tu": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "home": "dungeon/func_81084D04",
       "foff": "0x10C8D04",
       "vma": "0x8014E504",
@@ -236,7 +236,7 @@
     },
     {
       "row": "dungeon/func_810A9C6C",
-      "tu": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "tu": "src/dungeon/monster/golem/update_golem_charge.c",
       "home": "dungeon/func_81085C6C",
       "foff": "0x10C9C6C",
       "vma": "0x8014F46C",
@@ -261,7 +261,7 @@
     },
     {
       "row": "dungeon/func_810A9DBC",
-      "tu": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "tu": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "home": "dungeon/func_81085DBC",
       "foff": "0x10C9DBC",
       "vma": "0x8014F5BC",

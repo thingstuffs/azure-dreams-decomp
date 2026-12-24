@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80BA71A8",
-      "tu": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "tu": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "home": "dungeon/func_80B9B1A8",
       "foff": "0xbc71a8",
       "vma": "0x801689a8",

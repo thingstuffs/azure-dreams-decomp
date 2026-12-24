@@ -270,7 +270,7 @@
     },
     {
       "row": "dungeon/func_80F77AA4",
-      "tu": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "tu": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "home": "dungeon/func_80F5FAA4",
       "foff": "0xF97AA4",
       "vma": "0x8015B2A4",
@@ -370,7 +370,7 @@
     },
     {
       "row": "dungeon/func_80F78808",
-      "tu": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "tu": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "home": "dungeon/func_80F60808",
       "foff": "0xF98808",
       "vma": "0x8015C008",

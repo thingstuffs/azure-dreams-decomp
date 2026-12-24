@@ -332,7 +332,7 @@
     },
     {
       "row": "dungeon/func_80DBD1F4",
-      "tu": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "tu": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "home": "dungeon/func_80DBD1F4",
       "foff": "0xDDD1F4",
       "vma": "0x801749F4",

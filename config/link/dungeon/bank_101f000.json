@@ -387,7 +387,7 @@
     },
     {
       "row": "dungeon/func_81002420",
-      "tu": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "tu": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "home": "dungeon/func_80FDE420",
       "foff": "0x1022420",
       "vma": "0x8014FC20",

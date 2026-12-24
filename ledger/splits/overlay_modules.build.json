@@ -3133,7 +3133,7 @@
     },
     {
       "module": "dungeon_ovl_7f0f7800_p07",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -3851,7 +3851,7 @@
     },
     {
       "module": "dungeon_ovl_7f43f800_p08",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -7316,7 +7316,7 @@
       "module": "dungeon_ovl_7f0f7800_p07",
       "placement": "dungeon_ovl_7f0f7800_p07_bank_107f000",
       "image": "dungeon/bank_107f000",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -7329,7 +7329,7 @@
       "module": "dungeon_ovl_7f0f7800_p07",
       "placement": "dungeon_ovl_7f0f7800_p07_bank_1085000",
       "image": "dungeon/bank_1085000",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -7342,7 +7342,7 @@
       "module": "dungeon_ovl_7f0f7800_p07",
       "placement": "dungeon_ovl_7f0f7800_p07_bank_108b000",
       "image": "dungeon/bank_108b000",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -7355,7 +7355,7 @@
       "module": "dungeon_ovl_7f0f7800_p07",
       "placement": "dungeon_ovl_7f0f7800_p07_bank_1091000",
       "image": "dungeon/bank_1091000",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -7368,7 +7368,7 @@
       "module": "dungeon_ovl_7f0f7800_p07",
       "placement": "dungeon_ovl_7f0f7800_p07_bank_1097000",
       "image": "dungeon/bank_1097000",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -7381,7 +7381,7 @@
       "module": "dungeon_ovl_7f0f7800_p07",
       "placement": "dungeon_ovl_7f0f7800_p07_bank_109d000",
       "image": "dungeon/bank_109d000",
-      "source": "src/dungeon/monster/tyrant/begin_tyrant_defeat.c",
+      "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -8210,7 +8210,7 @@
       "module": "dungeon_ovl_7f43f800_p08",
       "placement": "dungeon_ovl_7f43f800_p08_bank_d37000",
       "image": "dungeon/bank_d37000",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -8224,7 +8224,7 @@
       "module": "dungeon_ovl_7f43f800_p08",
       "placement": "dungeon_ovl_7f43f800_p08_bank_d3d000",
       "image": "dungeon/bank_d3d000",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -8238,7 +8238,7 @@
       "module": "dungeon_ovl_7f43f800_p08",
       "placement": "dungeon_ovl_7f43f800_p08_bank_d43000",
       "image": "dungeon/bank_d43000",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -8252,7 +8252,7 @@
       "module": "dungeon_ovl_7f43f800_p08",
       "placement": "dungeon_ovl_7f43f800_p08_bank_d49000",
       "image": "dungeon/bank_d49000",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -8266,7 +8266,7 @@
       "module": "dungeon_ovl_7f43f800_p08",
       "placement": "dungeon_ovl_7f43f800_p08_bank_d4f000",
       "image": "dungeon/bank_d4f000",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -8280,7 +8280,7 @@
       "module": "dungeon_ovl_7f43f800_p08",
       "placement": "dungeon_ovl_7f43f800_p08_bank_d55000",
       "image": "dungeon/bank_d55000",
-      "source": "src/dungeon/monster/noise/start_directional_action_and_record_tile.c",
+      "source": "src/dungeon/monster/noise/begin_noise_play_flute.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -11141,7 +11141,7 @@
       ]
     },
     {
-      "source": "src/dungeon/player/motion/update_actor_death_motion.c",
+      "source": "src/dungeon/player/motion/update_player_recoil.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13001,7 +13001,7 @@
       ]
     },
     {
-      "source": "src/dungeon/actor/update_spinning_actor_fall.c",
+      "source": "src/dungeon/actor/update_actor_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -14661,7 +14661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/actor/roll_actor_stack_split.c",
+      "source": "src/dungeon/actor/roll_actor_attack_loss.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -15301,7 +15301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/effect/shade/finish_actor_effect_action.c",
+      "source": "src/dungeon/effect/shade/begin_u_boat_submerge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -15661,7 +15661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/level/install_trap_handler_after_floor_trap_check.c",
+      "source": "src/dungeon/level/run_actor_floor_trap_check.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -15671,7 +15671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/level/install_trap_handler_after_floor_trap_check.c",
+      "source": "src/dungeon/level/run_actor_floor_trap_check.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -34401,7 +34401,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -34411,7 +34411,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -34781,7 +34781,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -34791,7 +34791,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -35161,7 +35161,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -35171,7 +35171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -35541,7 +35541,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -35551,7 +35551,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -35921,7 +35921,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -35931,7 +35931,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -36291,7 +36291,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -36301,7 +36301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -36661,7 +36661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -36671,7 +36671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/advance_directional_effect_action.c",
+      "source": "src/dungeon/monster/saber/update_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -37011,7 +37011,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -37421,7 +37421,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -37831,7 +37831,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -38241,7 +38241,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -38651,7 +38651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -39061,7 +39061,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -45761,7 +45761,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -46111,7 +46111,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -46471,7 +46471,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -46821,7 +46821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -47171,7 +47171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -47531,7 +47531,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -47881,7 +47881,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/nyuel/update_turning_fade_effect_and_model.c",
+      "source": "src/dungeon/monster/nyuel/update_nyuel_replacement.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -58621,7 +58621,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -59061,7 +59061,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -59501,7 +59501,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -59941,7 +59941,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -60391,7 +60391,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -60831,7 +60831,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -61271,7 +61271,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/pulunpa/set_map.c",
+      "source": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -65731,7 +65731,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -65741,7 +65741,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -65791,7 +65791,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66021,7 +66021,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66031,7 +66031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66041,7 +66041,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66051,7 +66051,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66061,7 +66061,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66071,7 +66071,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66111,7 +66111,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66121,7 +66121,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66171,7 +66171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66401,7 +66401,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66411,7 +66411,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66421,7 +66421,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66431,7 +66431,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66441,7 +66441,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66451,7 +66451,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66491,7 +66491,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66501,7 +66501,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66551,7 +66551,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66781,7 +66781,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66791,7 +66791,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66801,7 +66801,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66811,7 +66811,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66821,7 +66821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66831,7 +66831,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66871,7 +66871,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66881,7 +66881,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -66931,7 +66931,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67161,7 +67161,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67171,7 +67171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67181,7 +67181,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67191,7 +67191,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67201,7 +67201,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67211,7 +67211,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67251,7 +67251,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67261,7 +67261,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67311,7 +67311,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67541,7 +67541,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67551,7 +67551,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67561,7 +67561,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67571,7 +67571,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67581,7 +67581,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67591,7 +67591,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67631,7 +67631,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67641,7 +67641,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67691,7 +67691,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67921,7 +67921,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67931,7 +67931,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67941,7 +67941,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67951,7 +67951,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67961,7 +67961,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -67971,7 +67971,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68011,7 +68011,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68021,7 +68021,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_rotating_actor_aura.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_dark_spot.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68071,7 +68071,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/advance_aura_actor_turn_path.c",
+      "source": "src/dungeon/monster/u_boat/advance_u_boat_turn_path.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68301,7 +68301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_movement_history.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_wall_following.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68311,7 +68311,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/complete_actor_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68321,7 +68321,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/update_actor_timed_effect_action.c",
+      "source": "src/dungeon/monster/u_boat/update_u_boat_scouting.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68331,7 +68331,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/enter_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/submerge_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68341,7 +68341,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/begin_actor_exclusive_action.c",
+      "source": "src/dungeon/monster/u_boat/begin_u_boat_surface.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68351,7 +68351,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/u_boat/leave_actor_aura_mode.c",
+      "source": "src/dungeon/monster/u_boat/surface_u_boat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -71371,7 +71371,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -71661,7 +71661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -71951,7 +71951,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -72241,7 +72241,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -72531,7 +72531,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -72821,7 +72821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -73101,7 +73101,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "source": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -73421,7 +73421,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -73771,7 +73771,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -74121,7 +74121,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -74471,7 +74471,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -74821,7 +74821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -75171,7 +75171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -75521,7 +75521,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/blume/resume_blume_actions_after_spinning_fall.c",
+      "source": "src/dungeon/monster/blume/update_blume_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -81591,7 +81591,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -82031,7 +82031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -82471,7 +82471,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -82911,7 +82911,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -83351,7 +83351,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -83791,7 +83791,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -84231,7 +84231,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/manoeva/update_actor_target_effect_action.c",
+      "source": "src/dungeon/monster/manoeva/update_manoeva_transform.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87291,7 +87291,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87301,7 +87301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87321,7 +87321,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87331,7 +87331,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87641,7 +87641,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87651,7 +87651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87671,7 +87671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87681,7 +87681,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -87991,7 +87991,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88001,7 +88001,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88021,7 +88021,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88031,7 +88031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88341,7 +88341,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88351,7 +88351,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88371,7 +88371,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88381,7 +88381,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88691,7 +88691,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88701,7 +88701,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88721,7 +88721,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88731,7 +88731,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89041,7 +89041,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89051,7 +89051,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89071,7 +89071,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89081,7 +89081,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89391,7 +89391,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "source": "src/dungeon/monster/picket/begin_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89401,7 +89401,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "source": "src/dungeon/monster/picket/update_picket_steal.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89421,7 +89421,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "source": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89431,7 +89431,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "source": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -91661,7 +91661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -92001,7 +92001,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -92341,7 +92341,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -92681,7 +92681,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -93021,7 +93021,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -93361,7 +93361,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -93701,7 +93701,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "source": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -93821,7 +93821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94001,7 +94001,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94111,7 +94111,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94291,7 +94291,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94411,7 +94411,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94591,7 +94591,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94701,7 +94701,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94881,7 +94881,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -94991,7 +94991,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -95171,7 +95171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -95291,7 +95291,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -95471,7 +95471,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -95591,7 +95591,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "source": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -95771,7 +95771,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "source": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -95891,7 +95891,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -96091,7 +96091,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -96201,7 +96201,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -96401,7 +96401,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -96521,7 +96521,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -96721,7 +96721,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -96841,7 +96841,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97041,7 +97041,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97151,7 +97151,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97351,7 +97351,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97471,7 +97471,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97671,7 +97671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97781,7 +97781,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/start_actor_hit_reaction.c",
+      "source": "src/dungeon/monster/viper/begin_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -97981,7 +97981,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/viper/update_viper_item_grab.c",
+      "source": "src/dungeon/monster/viper/update_viper_egg_grab.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -98201,7 +98201,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -98281,7 +98281,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -98501,7 +98501,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -98581,7 +98581,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -98791,7 +98791,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -98871,7 +98871,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99081,7 +99081,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99161,7 +99161,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99371,7 +99371,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99451,7 +99451,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99661,7 +99661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99741,7 +99741,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -99951,7 +99951,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/advance_naplass_sleep_and_wake_sequence.c",
+      "source": "src/dungeon/monster/naplass/update_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -100031,7 +100031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/naplass/start_naplass_status_action.c",
+      "source": "src/dungeon/monster/naplass/begin_naplass_sleep.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -102221,7 +102221,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -102551,7 +102551,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -102881,7 +102881,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -103211,7 +103211,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -103541,7 +103541,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -103871,7 +103871,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -104201,7 +104201,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/mandara/cast_mandara_spin_spell.c",
+      "source": "src/dungeon/monster/mandara/update_mandara_spin.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -104511,7 +104511,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -104801,7 +104801,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -105091,7 +105091,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -105381,7 +105381,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -105671,7 +105671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -105961,7 +105961,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106251,7 +106251,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/killer/advance_killer_jump_attack.c",
+      "source": "src/dungeon/monster/killer/update_killer_get_serious.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106371,7 +106371,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106541,7 +106541,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/update_garuda_paired_move.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106651,7 +106651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106821,7 +106821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct_slot_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106931,7 +106931,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107101,7 +107101,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/update_garuda_paired_move.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107211,7 +107211,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107381,7 +107381,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct_slot_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107491,7 +107491,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107661,7 +107661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct_slot_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107771,7 +107771,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107941,7 +107941,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct_slot_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108051,7 +108051,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/begin_garuda_walk.c",
+      "source": "src/dungeon/monster/garuda/begin_garuda_abduct.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108221,7 +108221,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/garuda/restore_bank_actor_callback.c",
+      "source": "src/dungeon/monster/garuda/update_garuda_abduct_slot_f.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108601,7 +108601,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108611,7 +108611,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108621,7 +108621,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -108631,7 +108631,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109011,7 +109011,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109021,7 +109021,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109031,7 +109031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109041,7 +109041,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109421,7 +109421,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109431,7 +109431,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109441,7 +109441,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109451,7 +109451,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109831,7 +109831,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109841,7 +109841,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109851,7 +109851,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -109861,7 +109861,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110241,7 +110241,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110251,7 +110251,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110261,7 +110261,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110271,7 +110271,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110651,7 +110651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110661,7 +110661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110671,7 +110671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -110681,7 +110681,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111061,7 +111061,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_pushing_effect.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111071,7 +111071,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/create_facing_offset_object.c",
+      "source": "src/dungeon/monster/glacier/create_glacier_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111081,7 +111081,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/saber/begin_saber_action_and_spend_turn.c",
+      "source": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111091,7 +111091,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/glacier/update_action_and_check_forward_tile.c",
+      "source": "src/dungeon/monster/glacier/update_glacier_create_ice.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111331,7 +111331,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111581,7 +111581,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -111831,7 +111831,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112081,7 +112081,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112331,7 +112331,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112581,7 +112581,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112841,7 +112841,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/tyrant/advance_tyrant_hop_sequence.c",
+      "source": "src/dungeon/monster/tyrant/update_tyrant_go_wild.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112881,7 +112881,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112941,7 +112941,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -112951,7 +112951,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113011,7 +113011,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113031,7 +113031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113311,7 +113311,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113371,7 +113371,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113381,7 +113381,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113441,7 +113441,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113461,7 +113461,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113741,7 +113741,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113801,7 +113801,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113811,7 +113811,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113871,7 +113871,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -113891,7 +113891,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114171,7 +114171,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114231,7 +114231,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114241,7 +114241,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114301,7 +114301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114321,7 +114321,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114601,7 +114601,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114661,7 +114661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114671,7 +114671,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114731,7 +114731,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -114751,7 +114751,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115031,7 +115031,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115091,7 +115091,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115101,7 +115101,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115161,7 +115161,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115181,7 +115181,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115461,7 +115461,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/update_shrinking_sprite_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_motion_and_facing.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115521,7 +115521,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/initialize_directional_animation_action.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115531,7 +115531,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/scan_forward_tiles_for_target.c",
+      "source": "src/dungeon/monster/golem/begin_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115591,7 +115591,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_golem_attack_animation.c",
+      "source": "src/dungeon/monster/golem/update_golem_charge.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -115611,7 +115611,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/golem/advance_multi_stage_actor_effect.c",
+      "source": "src/dungeon/monster/golem/update_golem_charged_punch.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131711,7 +131711,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/configure_card_file_list_windows.c",
+      "source": "src/frontend/libcard/card_boot_configure_slot_details_pieces.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131731,7 +131731,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/link_file_list_node_pointers.c",
+      "source": "src/frontend/libcard/card_boot_link_slot_details_entries.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131741,7 +131741,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/message/init_card_file_list_nodes.c",
+      "source": "src/frontend/libcard/message/card_boot_init_slot_details_nodes.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131751,7 +131751,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/set_file_list_selection.c",
+      "source": "src/frontend/libcard/card_boot_set_slot_details_owner.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131761,7 +131761,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/init_card_file_list_panel.c",
+      "source": "src/frontend/libcard/card_boot_init_slot_details.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -131771,7 +131771,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/card_boot_create_or_reset_file_list_panel.c",
+      "source": "src/frontend/libcard/card_boot_create_or_reset_slot_details.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -132401,7 +132401,7 @@
       ]
     },
     {
-      "source": "src/frontend/libcard/set_file_list_selection.c",
+      "source": "src/frontend/libcard/card_boot_set_slot_details_owner.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -133401,7 +133401,7 @@
       ]
     },
     {
-      "source": "src/frontend/card/message/init_card_message_object_mode_seven.c",
+      "source": "src/frontend/card/message/card_dev_show_no_saved_game_notice.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -137591,7 +137591,7 @@
       ]
     },
     {
-      "source": "src/town/player/update_ground_countdown_action.c",
+      "source": "src/town/player/update_town_attack_wind_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137601,7 +137601,7 @@
       ]
     },
     {
-      "source": "src/town/player/update_ground_countdown_action.c",
+      "source": "src/town/player/update_town_attack_wind_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137631,7 +137631,7 @@
       ]
     },
     {
-      "source": "src/town/player/state/update_actor_action_state.c",
+      "source": "src/town/player/state/update_town_leap_attack.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -137651,7 +137651,7 @@
       ]
     },
     {
-      "source": "src/town/player/update_ground_countdown_action.c",
+      "source": "src/town/player/update_town_attack_wind_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138091,7 +138091,7 @@
       ]
     },
     {
-      "source": "src/town/player/init_threshold_countdown_action.c",
+      "source": "src/town/player/begin_town_attack_wind_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138101,7 +138101,7 @@
       ]
     },
     {
-      "source": "src/town/player/initialize_timed_scene_action.c",
+      "source": "src/town/player/begin_town_attack.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -138111,7 +138111,7 @@
       ]
     },
     {
-      "source": "src/town/player/initialize_source_bound_action.c",
+      "source": "src/town/player/begin_town_leap_attack_wind_up.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140221,7 +140221,7 @@
       ]
     },
     {
-      "source": "src/town/event/motion/initialize_heading_motion.c",
+      "source": "src/town/event/motion/throw_carried_object.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145781,7 +145781,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_actor_slot_30.c",
+      "source": "src/town/person/init_granny_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -148921,7 +148921,7 @@
       ]
     },
     {
-      "source": "src/town/scene/append_town_item_from_scratch.c",
+      "source": "src/town/scene/append_town_map_event_egg.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""

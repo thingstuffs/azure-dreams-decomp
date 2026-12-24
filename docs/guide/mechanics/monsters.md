@@ -99,7 +99,7 @@ Verified by reading the following effect bodies:
   actor it can transfer the held word at +0x48, excluding the tested flag.
   This helper alone does not prove a second usable duplicate item; the
   [Manoeva/Picket report remains unresolved](../../BUGS.md#manoevapicket-item-duplication).
-- [Viper's item-grab callback](../../../src/dungeon/monster/viper/update_viper_item_grab.c)
+- [Viper's item-grab callback](../../../src/dungeon/monster/viper/update_viper_egg_grab.c)
   copies an adjacent kind-18 egg into the actor's held-item group, removes
   the ground record, animates the lunge and return, then charges `0x100`
   raw MP (one MP) and advances statuses.

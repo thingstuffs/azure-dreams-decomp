@@ -63,13 +63,13 @@ struct ItemMenuPart;
 /* advance_card_boot_stream_pair.c */
 void advance_card_boot_stream_pair(struct CardChoiceOwner *choice);
 
-/* set_file_list_selection.c */
+/* card_boot_set_slot_details_owner.c */
 void card_boot_set_slot_details_owner(ObjectNodeHeader **dest, ObjectNodeHeader *parent);
 
 /* assign_object_descriptor_check.c */
 void start_settings_after_transition(void *object_data_addr);
 
-/* configure_card_file_list_windows.c */
+/* card_boot_configure_slot_details_pieces.c */
 void card_boot_configure_slot_details_pieces(struct CardBootSlotDetails *window_state);
 
 /* card_boot_handle_slot_selection_input.c */
@@ -403,7 +403,7 @@ void set_record_pair_to_one(CardSlotMenuState *menu);
 void card_boot_format_empty_slot_guidance(struct CardBootSlotDetails *panel);
 void card_boot_format_default_empty_slot_guidance(struct CardBootSlotDetails *panel);
 
-/* link_file_list_node_pointers.c */
+/* card_boot_link_slot_details_entries.c */
 struct ItemMenuPart *card_boot_link_slot_details_entries(struct CardBootSlotDetailsEntry **entries);
 
 /* create_next_card_slot_window.c */

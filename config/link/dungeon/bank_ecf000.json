@@ -388,7 +388,7 @@
     {
       "row": "dungeon/func_80EB2A34",
       "home": "dungeon/func_80E8EA34",
-      "tu": "src/dungeon/monster/picket/start_picket_steal_attempt.c",
+      "tu": "src/dungeon/monster/picket/begin_picket_steal.c",
       "foff": "0x00ED2A34",
       "vma": "0x80150234",
       "size": 500,
@@ -418,7 +418,7 @@
     },
     {
       "row": "dungeon/func_80EB2C28",
-      "tu": "src/dungeon/monster/picket/update_picket_dash_and_retreat.c",
+      "tu": "src/dungeon/monster/picket/update_picket_steal.c",
       "home": "dungeon/func_80E8EC28",
       "foff": "0xED2C28",
       "vma": "0x80150428",
@@ -438,7 +438,7 @@
     },
     {
       "row": "dungeon/func_80EB3314",
-      "tu": "src/dungeon/monster/picket/start_picket_action_if_idle.c",
+      "tu": "src/dungeon/monster/picket/begin_picket_throw_up.c",
       "home": "dungeon/func_80E8F314",
       "foff": "0xED3314",
       "vma": "0x80150B14",
@@ -449,7 +449,7 @@
     },
     {
       "row": "dungeon/func_80EB33F8",
-      "tu": "src/dungeon/monster/picket/show_picket_held_item.c",
+      "tu": "src/dungeon/monster/picket/update_picket_throw_up.c",
       "home": "dungeon/func_80E8F3F8",
       "foff": "0xED33F8",
       "vma": "0x80150BF8",

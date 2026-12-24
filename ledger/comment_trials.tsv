@@ -88,9 +88,9 @@ src/dungeon/monster/ghosh/teardown_boss_secondary_state.c	teardown_boss_secondar
 src/dungeon/monster/ghosh/update_ghosh_recoil.c	update_ghosh_recoil	bytes-20261221-m24	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/ghosh/update_main_actor_action_and_facing.c	update_main_actor_action_and_facing	bytes-20261221-m27	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/glacier/advance_attack_animation.c	advance_attack_animation	bytes-20261221-m26	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/update_pushing_effect.c	update_glacier_ice	bytes-20261221-m36	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/update_pushing_effect.c	update_glacier_ice	bytes-20261221-m37	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/golem/scan_forward_tiles_for_target.c	begin_golem_charged_punch	bytes-20261221-m33	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
+src/dungeon/monster/glacier/update_glacier_ice.c	update_glacier_ice	bytes-20261221-m36	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
+src/dungeon/monster/glacier/update_glacier_ice.c	update_glacier_ice	bytes-20261221-m37	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
+src/dungeon/monster/golem/begin_golem_charged_punch.c	begin_golem_charged_punch	bytes-20261221-m33	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
 src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_attack	bytes-20261221-m34	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
 src/dungeon/monster/kewne/try_kewne_attack.c	try_kewne_attack	bytes-20261220-681	BYTES: Loading the named angle changes the frame selection code.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-603 bytes-20261220-604	BYTES: Separate channel and command stores change the rectangle setup.
@@ -112,7 +112,7 @@ src/dungeon/monster/troll/update_kind_directional_tables.c	update_kind_direction
 src/dungeon/monster/troll/update_kind_to_direction_tables.c	update_kind_13_to_15_direction_tables	bytes-20261221-m16	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/update_troll_behavior.c	update_troll_behavior	bytes-20261221-m22	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/update_troll_kind_frames.c	update_troll_kind_frames	bytes-20261221-m17	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/u_boat/complete_actor_action.c	begin_u_boat_scouting	bytes-20261220-682	BYTES: Naming the floor flags changes the actor update code.
+src/dungeon/monster/u_boat/begin_u_boat_scouting.c	begin_u_boat_scouting	bytes-20261220-682	BYTES: Naming the floor flags changes the actor update code.
 src/dungeon/monster/u_boat/prepare_actor_directional_action.c	prepare_actor_directional_action	bytes-20261220-661 bytes-20261220-662	BYTES: The actor and halfword views both change the flags update.
 src/dungeon/monster/weadog/update_flight_landing_and_fall.c	update_flight_landing_and_fall	bytes-20261221-m32	BYTES: the offset is added to the table address by hand; indexing the table does not match.
 src/dungeon/monster/weadog/update_weadog_flight.c	advance_item_flight_to_floor	bytes-20261221-m31	BYTES: the offset is added to the table address by hand; indexing the table does not match.

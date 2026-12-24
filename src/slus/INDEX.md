@@ -441,7 +441,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/audio_load_sound_effect_bank.c | w_8004425C | 1280 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/audio/sound_stream_load.c | w_8004437C | 1656 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
 | ../engine/audio/sound_stream_load.c | w_8004450C | 1204 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
-| ../engine/graphics/update_vsync_frame_id.c | w_80044618 | 396 | 2.7.2-cdk | 5 | scene_effects.c | 0 |
+| ../engine/graphics/service_sound_on_vsync_elapsed_change.c | w_80044618 | 396 | 2.7.2-cdk | 5 | scene_effects.c | 0 |
 | ../engine/audio/wait_until_sound_idle.c | w_80044698 | 472 | 2.7.2-cdk | 5 | scene_effects.c | 0 |
 | ../engine/effect/sync_saved_view_vectors.c | w_80044724 | 408 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
 | ../engine/effect/has_tile_coordinate_pair.c | w_800448BC | 96 | 2.7.2-cdk | 5 | scene_effects.c | 0 |

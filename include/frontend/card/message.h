@@ -20,7 +20,7 @@ void card_boot_handle_menu_actions_and_repeat(struct CardDevDialogDisplay *menu)
 /* card_boot_position_four_display_items.c */
 void card_boot_position_four_display_items(struct CardDevDialogDisplay *dialog);
 
-/* init_card_message_object_mode_seven.c */
+/* card_dev_show_no_saved_game_notice.c */
 void card_dev_show_no_saved_game_notice(struct ObjectNodeHeader *owner);
 /* True-address alias for the MAIN card server placement at 0x804032FC. */
 

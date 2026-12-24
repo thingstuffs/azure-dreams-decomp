@@ -100,7 +100,7 @@
 {"old":"src/dungeon/modules/ovl_7f0f7800_p03.c","new":"src/dungeon/monster/tyrant/choose_tyrant_move_direction.c"}
 {"old":"src/dungeon/modules/ovl_7f0f7800_p04.c","new":"src/dungeon/monster/tyrant/try_begin_tyrant_attack.c"}
 {"old":"src/dungeon/modules/ovl_7f0f7800_p05.c","new":"src/dungeon/monster/tyrant/advance_tyrant_attack_animation.c"}
-{"old":"src/dungeon/modules/ovl_7f0f7800_p07.c","new":"src/dungeon/monster/tyrant/begin_tyrant_defeat.c"}
+{"old":"src/dungeon/modules/ovl_7f0f7800_p07.c","new":"src/dungeon/monster/tyrant/begin_tyrant_go_wild.c"}
 {"old":"src/dungeon/modules/ovl_7f1c9800.c","new":"src/dungeon/monster/zu/update_zu_movement.c"}
 {"old":"src/dungeon/modules/ovl_7f1d5800.c","new":"src/dungeon/monster/viper/spawn_viper_slot_a.c"}
 {"old":"src/dungeon/modules/ovl_7f1ed800.c","new":"src/dungeon/monster/viper/spawn_viper_slot_c.c"}
@@ -113,7 +113,7 @@
 {"old":"src/dungeon/modules/ovl_7f43f800_p04.c","new":"src/dungeon/monster/noise/begin_noise_directional_animation.c"}
 {"old":"src/dungeon/modules/ovl_7f43f800_p05.c","new":"src/dungeon/monster/noise/update_timed_actor_movement_and_scale.c"}
 {"old":"src/dungeon/modules/ovl_7f43f800_p06.c","new":"src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"}
-{"old":"src/dungeon/modules/ovl_7f43f800_p08.c","new":"src/dungeon/monster/noise/start_directional_action_and_record_tile.c"}
+{"old":"src/dungeon/modules/ovl_7f43f800_p08.c","new":"src/dungeon/monster/noise/begin_noise_play_flute.c"}
 {"old":"src/dungeon/modules/ovl_7f469800_p01.c","new":"src/dungeon/monster/troll/troll_flash_effects.c"}
 {"old":"src/dungeon/modules/ovl_7f469800_p03.c","new":"src/dungeon/monster/troll/advance_actor_stored_path.c"}
 {"old":"src/dungeon/modules/ovl_7f469800_p04.c","new":"src/dungeon/monster/troll/troll_jump_arc_to_tile_and_end_turn.c"}
@@ -210,7 +210,7 @@
 {"old":"src/slus/w_80041588_jtbl_owned.c","new":"src/engine/graphics/run_cd_image_commands.c"}
 {"old":"src/slus/w_80042BDC_jtbl_owned.c","new":"src/engine/message/end_status_effect_message.c"}
 {"old":"src/slus/w_8004437C_pair.c","new":"src/engine/audio/sound_stream_load.c"}
-{"old":"src/slus/w_80044618_owned.c","new":"src/engine/graphics/update_vsync_frame_id.c"}
+{"old":"src/slus/w_80044618_owned.c","new":"src/engine/graphics/service_sound_on_vsync_elapsed_change.c"}
 {"old":"src/slus/w_80044698_owned.c","new":"src/engine/audio/wait_until_sound_idle.c"}
 {"old":"src/slus/w_800448BC_owned.c","new":"src/engine/effect/has_tile_coordinate_pair.c"}
 {"old":"src/slus/w_8004713C_owned.c","new":"src/engine/graphics/upload_image_blocks.c"}

@@ -566,6 +566,9 @@ class Preflight:
     def step_retail_text(self):
         return self.checked('retail-text', ['tools/lint/retail_text.py', '--root', str(self.root)])
 
+    def step_slot_names(self):
+        return self.checked('slot-names', ['tools/lint/slot_names.py', '--root', str(self.root)])
+
     def step_ledger_public(self):
         return self.checked('ledger-public', ['tools/lint/ledger_public.py', 'check', self.base, '--root', str(self.root)])
 
@@ -762,6 +765,7 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
+             ('slot-names', 'gate'),
              ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))

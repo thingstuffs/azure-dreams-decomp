@@ -76,7 +76,7 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/monster/mandara/advance_phase.c	draw_layered_wavy_object_strips	2	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/monster/mandara/blend_animation_palette_and_complete.c	blend_animation_palette_and_complete	4	LoadImage,StoreImage
 -Wincompatible-pointer-types	src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c	advance_action_and_spawn_random_effects	3	RotTransPers
--Wincompatible-pointer-types	src/dungeon/monster/noise/start_directional_action_and_record_tile.c	update_noise_play_flute	2	RotTransPers
+-Wincompatible-pointer-types	src/dungeon/monster/noise/begin_noise_play_flute.c	update_noise_play_flute	2	RotTransPers
 -Wincompatible-pointer-types	src/dungeon/monster/snowman/move_and_shrink_fading_effect.c	draw_snowman_point_chain	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/troll/draw_segmented_motion_lines.c	draw_segmented_motion_lines	2	ScaleMatrix,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/zu/entry_transform_rotated_vertices.c	draw_linked_gradient_quads	3	RotTransPers,SetDrawMode,SetPolyG4

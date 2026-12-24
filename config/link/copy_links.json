@@ -943,7 +943,7 @@
   "town/func_80096970": {
    "func_80091A08": {
     "copy": "func_80091AF0",
-    "source": "src/town/player/update_ground_countdown_action.c",
+    "source": "src/town/player/update_town_attack_wind_up.c",
     "foff": "0x14390"
    }
   },

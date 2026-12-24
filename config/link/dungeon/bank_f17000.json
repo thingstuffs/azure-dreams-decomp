@@ -463,7 +463,7 @@
     },
     {
       "row": "dungeon/func_80EFB024",
-      "tu": "src/dungeon/monster/weadog/finish_actor_turn_action.c",
+      "tu": "src/dungeon/monster/weadog/begin_weadog_throw.c",
       "home": "dungeon/func_80EE3024",
       "foff": "0xF1B024",
       "vma": "0x8015C824",

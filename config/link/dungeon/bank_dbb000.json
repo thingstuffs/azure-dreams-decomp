@@ -356,7 +356,7 @@
     },
     {
       "row": "dungeon/func_80D9DE14",
-      "tu": "src/dungeon/monster/dreamin/advance_familiar_defeat_sequence.c",
+      "tu": "src/dungeon/monster/dreamin/advance_dreamin_hypnosis.c",
       "home": "dungeon/func_80D91E14",
       "foff": "0xDBDE14",
       "vma": "0x80167614",

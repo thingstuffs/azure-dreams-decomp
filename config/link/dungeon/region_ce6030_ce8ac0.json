@@ -85,7 +85,7 @@
     {
       "row": "dungeon/func_80CC6398",
       "home": "dungeon/func_80CC0398",
-      "tu": "src/dungeon/monster/pulunpa/set_map.c",
+      "tu": "src/dungeon/monster/pulunpa/update_pulunpa_behavior.c",
       "foff": "0xce6398",
       "vma": "0x8016db98",
       "size": 1220,

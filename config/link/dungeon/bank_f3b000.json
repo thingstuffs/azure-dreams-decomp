@@ -130,7 +130,7 @@
     },
     {
       "row": "dungeon/func_80F1C9A4",
-      "tu": "src/dungeon/monster/stealth/start_actor_reaction_step.c",
+      "tu": "src/dungeon/monster/stealth/begin_stealth_disappear.c",
       "home": "dungeon/func_80F0A9A4",
       "foff": "0xF3C9A4",
       "vma": "0x801601A4",
@@ -375,7 +375,7 @@
     },
     {
       "row": "dungeon/func_80F1E3B8",
-      "tu": "src/dungeon/monster/stealth/fade_out_stealth.c",
+      "tu": "src/dungeon/monster/stealth/update_stealth_disappear.c",
       "home": "dungeon/func_80F0C3B8",
       "foff": "0xF3E3B8",
       "vma": "0x80161BB8",

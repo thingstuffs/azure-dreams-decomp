@@ -308,7 +308,7 @@
     },
     {
       "row": "dungeon/func_800D5070",
-      "tu": "src/dungeon/level/install_trap_handler_after_floor_trap_check.c",
+      "tu": "src/dungeon/level/run_actor_floor_trap_check.c",
       "home": "dungeon/func_800D5070",
       "foff": "0xF5070",
       "vma": "0x800da7d0",
@@ -316,7 +316,7 @@
     },
     {
       "row": "dungeon/func_800D50A8",
-      "tu": "src/dungeon/level/install_trap_handler_after_floor_trap_check.c",
+      "tu": "src/dungeon/level/run_actor_floor_trap_check.c",
       "home": "dungeon/func_800D5070",
       "foff": "0xF50A8",
       "vma": "0x800da808",
