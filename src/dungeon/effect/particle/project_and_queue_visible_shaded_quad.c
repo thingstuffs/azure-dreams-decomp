@@ -312,8 +312,7 @@ void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPo
     position->z.w.i += base_position->z.w.i;
 
     if (body->ticks_remaining <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -322,7 +321,6 @@ void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPo
 void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 intensity;
-    u16 phase;
 
     fading_quad_effect_updated = 1;
     effect->timer--;
@@ -551,6 +549,15 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
 
 extern s32 rand(void);
 
+/* spell.phase of the spell. */
+enum FadingSequencePhase {
+    FADING_SEQUENCE_BEGIN = 0, /* set up */
+    FADING_SEQUENCE_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    FADING_SEQUENCE_CAST = 2, /* create the parts of the effect in 33 ticks */
+    FADING_SEQUENCE_RISE = 3, /* let sprites rise at the target, wait 17 ticks; with the player off screen go on at once */
+    FADING_SEQUENCE_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Advance the effect sequence, spawning sprites and particles along its sampled path. */
 void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition *owner, SpriteFrameState *context)
 {
@@ -566,7 +573,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
     s32 segment;
     effect->frame_count++;
     switch (effect->spell.phase) {
-    case 0:
+    case FADING_SEQUENCE_BEGIN:
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         primary_actor_record->action_timer = 20;
         reference_tile_object.depth_bias = 6;
@@ -576,7 +583,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         effect->origin_z = view_reference_entity.z.w.i;
         fading_quad_effect_updated = 1;
     /* fallthrough */
-    case 1:
+    case FADING_SEQUENCE_WAIT_RELEASE:
         if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
@@ -590,7 +597,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         effect->direction = FACING_DIRECTION(heading);
         return;
 
-    case 2:
+    case FADING_SEQUENCE_CAST:
         effect->countdown--;
         if (effect->countdown <= 0) {
             effect->countdown = 16;
@@ -670,21 +677,21 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         }
         if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
                           (SVECTOR *)&effect->attachment, 0) != 0) {
-        if (effect->countdown == 1) {
-            effect->attachment.z = -12;
-        }
-        effect->points[segment * 2].x = effect->attachment.x / 2 + (view_reference_entity.x.w.i
-            - effect->origin_x) / 2;
-        effect->points[segment * 2].y = effect->attachment.y / 2 + (view_reference_entity.y.w.i
-            - effect->origin_y) / 2;
-        effect->points[segment * 2].z = effect->attachment.z / 2 + (view_reference_entity.z.w.i
-            - effect->origin_z) / 2;
-        effect->points[segment * 2 + 1].x = effect->attachment.x / 4 + (view_reference_entity.x.w.i
-            - effect->origin_x) / 2;
-        effect->points[segment * 2 + 1].y = effect->attachment.y / 4 + (view_reference_entity.y.w.i
-            - effect->origin_y) / 2;
-        effect->points[segment * 2 + 1].z = effect->attachment.z / 4 + (view_reference_entity.z.w.i
-            - effect->origin_z) / 2;
+            if (effect->countdown == 1) {
+                effect->attachment.z = -12;
+            }
+            effect->points[segment * 2].x = effect->attachment.x / 2 + (view_reference_entity.x.w.i
+                - effect->origin_x) / 2;
+            effect->points[segment * 2].y = effect->attachment.y / 2 + (view_reference_entity.y.w.i
+                - effect->origin_y) / 2;
+            effect->points[segment * 2].z = effect->attachment.z / 2 + (view_reference_entity.z.w.i
+                - effect->origin_z) / 2;
+            effect->points[segment * 2 + 1].x = effect->attachment.x / 4 + (view_reference_entity.x.w.i
+                - effect->origin_x) / 2;
+            effect->points[segment * 2 + 1].y = effect->attachment.y / 4 + (view_reference_entity.y.w.i
+                - effect->origin_y) / 2;
+            effect->points[segment * 2 + 1].z = effect->attachment.z / 4 + (view_reference_entity.z.w.i
+                - effect->origin_z) / 2;
         }
 
         if (effect->countdown == 4) {
@@ -872,19 +879,19 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         }
         return;
 
-    case 3:
+    case FADING_SEQUENCE_RISE:
     {
         s32 angle;
         ActorRecord *source_obj;
         ObjectPosition *source_owner;
         if (effect->countdown == 16) {
-        source_obj = primary_actor_record->target;
-        if (source_obj != 0) {
-            source_owner = NODE_HEADER(source_obj)->position;
-            for (angle = 0; -entity_height_offsets[source_obj->species] < angle; angle -= 15) {
-                create_origin_following_fade_sprite(effect, source_owner, context, 0, (OffsetYZ){0, (s16)angle});
+            source_obj = primary_actor_record->target;
+            if (source_obj != 0) {
+                source_owner = NODE_HEADER(source_obj)->position;
+                for (angle = 0; -entity_height_offsets[source_obj->species] < angle; angle -= 15) {
+                    create_origin_following_fade_sprite(effect, source_owner, context, 0, (OffsetYZ) {0, (s16)angle});
+                }
             }
-        }
         }
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             effect->countdown--;
@@ -892,18 +899,17 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 return;
             }
         }
-        effect->spell.phase = 4;
+        effect->spell.phase = FADING_SEQUENCE_WAIT_PARTS;
         return;
     }
 
-    case 4:
+    case FADING_SEQUENCE_WAIT_PARTS:
     {
         if (fading_quad_effect_updated == 0) {
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         fading_quad_effect_updated = 0;

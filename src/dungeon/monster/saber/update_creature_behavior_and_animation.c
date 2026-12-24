@@ -48,10 +48,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (sprite->frameTable == saber_direction_frames_2) {
             return;
         }
-        sprite->frameTable = saber_frame_set_11;
-        select_sprite_entry(sprite,
-            saber_frame_set_11[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, saber_frame_set_11, actor->facing);
         return;
     }
 
@@ -78,10 +75,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (body->action_id != ACTOR_STATE_NO_OP) {
             anim_table = saber_direction_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
             body->action_count = 0;
             body->action_work.parts.ticks = 0x14;
@@ -98,10 +92,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (actor->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, position, sprite, actor);
             func_801743E8(body, position, sprite, actor);
-            sprite->frameTable = saber_direction_frames;
-            select_sprite_entry(sprite,
-                saber_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, saber_direction_frames, actor->facing);
             body->height_offset.value = 0;
             return;
         }
@@ -221,8 +212,5 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     if (sprite->frameTable == anim_table) {
         return;
     }
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
 }

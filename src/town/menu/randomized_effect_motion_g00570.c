@@ -70,8 +70,6 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
 
 /* Updates the transform until the countdown expires, then resets appearance and advances state. */
 void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite) {
-    s32 ticks_left;
-
     effect->ticks_left--;
     if (effect->ticks_left < 0) {
         transform->velocity_x.v = 0;

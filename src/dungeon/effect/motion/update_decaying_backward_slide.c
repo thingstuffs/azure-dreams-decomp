@@ -12,13 +12,12 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* actor_render_callbacks[7] receives the same actor in both body slots. */
 /* Initializes and slows entity motion, then stops it or moves it to the target tile. */
 void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 initial_delay;
-    s32 velocity_x;
-    s32 velocity_y;
     s16 frames_left;
 
     switch (motion_state->action_phase) {
@@ -35,16 +34,16 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
                 motion_state->action_phase = ACTOR_RECOIL_SETTLE;
                 return;
             }
-        body = entity;
-        shared_state = &g_dungeon_status;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        if (shared_state->pending_display_owner == NODE_HEADER(body)) {
-            *(s32 *)&shared_state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
-        }
-        shared_state->activity_counts.parts.pending_action_count++;
-        unlink_entity_node(body);
-        NODE_MARK_REMOVE(motion_state);
-        return;
+            body = entity;
+            shared_state = &g_dungeon_status;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            if (shared_state->pending_display_owner == NODE_HEADER(body)) {
+                *(s32 *)&shared_state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            }
+            shared_state->activity_counts.parts.pending_action_count++;
+            unlink_entity_node(body);
+            NODE_MARK_REMOVE(motion_state);
+            return;
         }
         initial_delay = -1;
         if (entity->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
@@ -65,16 +64,16 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
             return;
         }
         if (entity->hp == 0) {
-        void *body = entity;
-        DungeonGlobalStatus *shared_state = &g_dungeon_status;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        if (shared_state->pending_display_owner == NODE_HEADER(body)) {
-            *(s32 *)&shared_state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
-        }
-        shared_state->activity_counts.parts.pending_action_count++;
-        unlink_entity_node(body);
-        NODE_MARK_REMOVE(motion_state);
-        return;
+            void *body = entity;
+            DungeonGlobalStatus *shared_state = &g_dungeon_status;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            if (shared_state->pending_display_owner == NODE_HEADER(body)) {
+                *(s32 *)&shared_state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            }
+            shared_state->activity_counts.parts.pending_action_count++;
+            unlink_entity_node(body);
+            NODE_MARK_REMOVE(motion_state);
+            return;
         }
         motion_state->action_timer = 8;
         motion_state->action_phase++;
@@ -84,11 +83,11 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         if (frames_left != 0) {
             s32 pos_y;
             s32 target_y;
-            s32 target_x = sprite->tile_x << 6;
+            s32 target_x = tile_origin(sprite->tile_x);
             s32 pos_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - pos_x) << 0xf) / frames_left;
             pos_y = motion->y.w.i - TILE_SIZE / 2;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             motion->velocity_y.v = ((target_y - pos_y) << 0xf) / motion_state->action_timer;
         }
         motion_state->action_timer--;

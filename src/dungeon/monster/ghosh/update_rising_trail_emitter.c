@@ -18,7 +18,6 @@ void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *po
     }
     body->remaining_ticks--;
     if (body->remaining_ticks <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

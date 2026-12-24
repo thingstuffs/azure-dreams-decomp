@@ -42,9 +42,10 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
         if ((object->flags1C & ACTOR_PLAYER_SIDE) &&
             (((s16)object->action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
             special_action = 1;
-            if (((*(s32 *)&dungeon_actor_ring_anchor->action_state_flags & 0x3000) == 0x2000) &&
+            if ((dungeon_actor_ring_anchor->action_state_flags & PLAYER_ATTACK_JOINABLE) &&
+                !(dungeon_actor_ring_anchor->action_state_flags & PLAYER_ATTACK_JOINED) &&
                 ((unsigned short)dungeon_actor_ring_anchor->action_data.halves.high == 0)) {
-                dungeon_actor_ring_anchor->action_state_flags |= 0x1000;
+                dungeon_actor_ring_anchor->action_state_flags |= PLAYER_ATTACK_JOINED;
                 dungeon_actor_ring_anchor->action_data.halves.high++;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             } else {
@@ -101,11 +102,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
         actor->action_phase = 0;
         actor->action_callback.handler = 0;
         if (direction_table != 0) {
-            sprite->frameTable = direction_table;
-            select_sprite_entry(
-                sprite,
-                direction_table[VIEW_DIRECTION(object->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_table, object->facing);
         }
         sprite->flags |= SPRITE_ANIM_PAUSED;
         g_dungeon_status.activity_counts.parts.pending_action_count++;

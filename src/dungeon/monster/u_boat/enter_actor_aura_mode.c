@@ -16,6 +16,13 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
 
+/* ActorRecord.action_phase of the dive. */
+enum UboatDivePhase {
+    UBOAT_DIVE_SINK = 0, /* sink to the floor and create the dark spot */
+    UBOAT_DIVE_DIVE = 1, /* play the dive frames */
+    UBOAT_DIVE_RAISE_PERISCOPE = 2, /* play the periscope frames, then give control back */
+};
+
 /* Lowers U-Boat to the floor and dives until only the periscope shows, with a dark spot turning on the floor.
  * The actor stays submerged when its turn logic goes on. */
 void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -28,7 +35,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     ObjectPosition *effect_position;
 
     switch (body->action_phase) {
-    case 0:
+    case UBOAT_DIVE_SINK:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                 actor->ground_height - HEIGHT_STEP)
@@ -49,7 +56,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->tail.scratch.u_boat.submerged = 1;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
-            effect = allocate_list_node(0x12,allocation_head);
+            effect = allocate_list_node(0x12, allocation_head);
             if (effect != NULL) {
                 body->tail.scratch.u_boat.effect = effect;
                 effect->update_callback = update_u_boat_dark_spot;
@@ -72,10 +79,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             }
         }
         if (body->height_offset.parts.high == 0) {
-            sprite->frameTable = uboat_dive_frames;
-            select_sprite_entry(sprite,
-                          uboat_dive_frames[VIEW_DIRECTION(actor->facing)],
-                          0);
+            SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->facing);
             body->action_timer = 2;
             body->action_phase++;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -87,13 +91,10 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         }
 
     /* fallthrough */
-    case 1:
+    case UBOAT_DIVE_DIVE:
         body->action_timer--;
         if ((body->action_timer <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            sprite->frameTable = uboat_periscope_frames;
-            select_sprite_entry(sprite,
-                          uboat_periscope_frames[VIEW_DIRECTION(actor->facing)],
-                          0);
+            SELECT_VIEW_FRAMES(sprite, uboat_periscope_frames, actor->facing);
             body->action_timer = 3;
             body->action_phase++;
         }
@@ -101,7 +102,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             return;
         }
     /* fallthrough */
-    case 2:
+    case UBOAT_DIVE_RAISE_PERISCOPE:
         body->action_timer--;
         if ((body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer = 0x1E;

@@ -16,12 +16,12 @@ void select_card_slot_message(CardSaveOperationBody *task)
     owner = NODE_HEADER(task);
     if (card_slot_header_cache[task->entry_index].marker != 0) {
         task->countdown = 1;
-        dispatch_operation_mode_context(owner, &task->state);
+        card_dev_show_loading_progress(owner, &task->state);
         callback = card_dev_save_wait_countdown;
         task->state = 1;
     } else {
         task->completion_callback = handle_object_menu_input;
-        initialize_card_message_object_with_code_7(owner);
+        card_dev_show_no_saved_game_notice(owner);
         callback = card_dev_poll_save_result_and_resume_menu_input;
     }
     NODE_HEADER(task)->update_callback = callback;

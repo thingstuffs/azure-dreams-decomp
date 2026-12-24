@@ -75,7 +75,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         special_callback = body->action_callback.handler;
-        if (special_callback == beldo_large_action_resume_address) {
+        if (special_callback == update_multi_form_actor_control) {
             special_callback(body, motion, sprite, actor);
             return;
         } else {

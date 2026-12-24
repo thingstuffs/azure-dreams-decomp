@@ -21,6 +21,15 @@
 #include "shared/direction.h"
 
 
+/* ActorRecord.action_phase of the attack with a jump. */
+enum GolemJumpAttackPhase {
+    GOLEM_JUMP_ATTACK_BEGIN = 0, /* test whether the tile ahead can be entered; off screen do the damage at once and go to RETURN */
+    GOLEM_JUMP_ATTACK_WIND_UP = 1, /* wait six ticks, then take off */
+    GOLEM_JUMP_ATTACK_JUMP = 2, /* fly in an arc to the target */
+    GOLEM_JUMP_ATTACK_STRIKE = 3, /* do the damage, then start back */
+    GOLEM_JUMP_ATTACK_RETURN = 4, /* fly back, spend MP, give control back */
+};
+
 /* Advances the actor's movement state, height arc, and return to its tile. */
 /* Checks terrain ahead, arcs Golem toward a target or tile, resolves damage, then returns to its tile and
  * spends MP. */
@@ -28,12 +37,12 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
     s16 terrain_height;
 
     switch (body->action_phase) {
-    case 0:
+    case GOLEM_JUMP_ATTACK_BEGIN:
     {
         s32 direction;
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = GOLEM_JUMP_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -61,7 +70,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
     }
 
     /* fallthrough */
-    case 1:
+    case GOLEM_JUMP_ATTACK_WIND_UP:
     {
         s32 direction;
 
@@ -85,13 +94,11 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
     }
 
-    case 2:
+    case GOLEM_JUMP_ATTACK_JUMP:
     {
         body->height_offset.value -= body->action_work.height;
         if (body->action_timer >= 9) {
             if (actor->target != 0) {
-                s32 height_delta;
-                s32 arc_sample;
                 ObjectPosition *target_position;
 
                 target_position = NODE_HEADER(actor->target)->position;
@@ -100,14 +107,12 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
                     - (((rsin(body->action_timer << 7) >> 4) * (entity_height_offsets[actor->target->species]
                         + 0x20)) << 8);
             } else if (body->tail.scratch.golem.action.parts.motion_flag != 0) {
-                s32 arc_sample;
 
                 body->action_work.height = -(((rsin(body->action_timer << 7) >> 4) * 3) << 13);
             } else {
                 s32 direction;
                 s32 height_offset;
                 s32 arc_sample;
-                s32 height_delta;
 
                 direction = FACING_DIRECTION(actor->facing);
                 terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
@@ -132,7 +137,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
     }
 
-    case 3:
+    case GOLEM_JUMP_ATTACK_STRIKE:
     {
         s32 direction;
 
@@ -161,7 +166,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
     }
 
-    case 4:
+    case GOLEM_JUMP_ATTACK_RETURN:
     {
         body->height_offset.value -= body->action_work.height;
         body->action_timer--;
@@ -169,7 +174,6 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
             if (actor->target != 0) {
                 s32 height_delta;
                 s32 arc_sample;
-                s32 height_offset;
                 ObjectPosition *target_position;
 
                 target_position = NODE_HEADER(actor->target)->position;
@@ -185,9 +189,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
                     -(body->action_timer << 19) - (arc_sample << 13);
             } else {
                 s32 direction;
-                s32 height_delta;
                 s32 arc_sample;
-                s32 height_offset;
                 s32 base_height;
 
                 direction = FACING_DIRECTION(actor->facing);
@@ -210,7 +212,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(2));
-            body->action_callback.handler = golem_action_continuation_address;
+            body->action_callback.handler = update_golem_actor_behavior;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);

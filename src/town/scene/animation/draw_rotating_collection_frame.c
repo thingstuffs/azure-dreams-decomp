@@ -9,12 +9,12 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
     CollectionLineVector edge[2];
     CollectionLineVector corner[4];
     CollectionLineVector center;
-    s32 color[2];
+    SpriteColor color[2];
     s32 index;
     s32 layer;
 
-    color[0] = 0x00808080;
-    color[1] = 0x00FFFFFF;
+    color[0].word = 0x00808080;
+    color[1].word = 0x00FFFFFF;
     for (index = 3, origin = town_motion_state_integer_position_alias; index >= 0; index--) {
         s32 angle_offset = index << 10;
         s32 x;
@@ -35,13 +35,13 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
         index = 0;
     else if (index >= 0x100)
         index = 0xFF;
-    color[1] = index + (index << 8) + (index << 16);
-    color[0] = 0x00FFFFFF - color[1];
+    color[1].word = index + (index << 8) + (index << 16);
+    color[0].word = 0x00FFFFFF - color[1].word;
     for (layer = 2; layer >= 0; layer--) {
         for (index = 3; index >= 0; index--) {
             edge[0] = corner[index];
             edge[1] = corner[(index + 1) & 3];
-            create_object_pair_word(raise_object_flag_when_zero, edge, color, sequence);
+            create_object_from_pairs_and_words(raise_object_flag_when_zero, edge, color, sequence);
         }
         for (index = 3; index >= 0; index--)
             corner[index].z += 0x20;

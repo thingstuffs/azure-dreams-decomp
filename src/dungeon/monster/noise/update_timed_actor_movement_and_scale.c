@@ -9,6 +9,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 #include "dungeon/player/object.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates timed actor movement and sprite scaling, then handles completion. */
 void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -21,10 +22,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         next_count = --body->action_count;
         if ((s16)next_count > 0)
             break;
-        sprite->frameTable = noise_hop_direction_frames;
-        select_sprite_entry(sprite,
-                      noise_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, noise_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
@@ -39,16 +37,15 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         s32 current_x;
         s32 current_y;
         s16 scale_frame;
-        u16 next_count;
 
         body->height_offset.value -= body->action_data.height;
         frames_left = body->action_count;
         if (frames_left != 0) {
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) /
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) /
                                body->action_count;
             frames_left = body->action_count;
             body->action_data.height = (-rsin(frames_left * 0x199)) << 9;
@@ -89,14 +86,11 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = sprite->scale_y = ONE;
-            sprite->frameTable = noise_landing_direction_frames;
-            select_sprite_entry(sprite,
-                          noise_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
-                          0);
+            SELECT_VIEW_FRAMES(sprite, noise_landing_direction_frames, actor->facing);
             body->action_phase += 1;
         }
         break;
-    case 3:
+    case ACTOR_HOP_RECOVER:
         sprite->scale_x = ONE;
         sprite->scale_y = ONE;
         break;

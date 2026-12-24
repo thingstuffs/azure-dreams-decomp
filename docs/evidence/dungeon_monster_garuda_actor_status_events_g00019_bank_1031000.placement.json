@@ -10,17 +10,6 @@
   },
   "basis": "tu7 computational candidate: the merged home object dungeon_monster_garuda_actor_status_events_g00019 is linked whole into dungeon/bank_1031000 (all 2 members, contiguous, one displacement; link lists). Destination types/storage/ownership review pending.",
   "views": {
-    "D_80171058": {
-      "symbol": "D_80171058",
-      "kind": "data",
-      "vma": 2148946008,
-      "foff": 16980056,
-      "view_bytes": 14,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "destination_image",
-      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_1031000.placement.json"
-    },
     "D_801748E0": {
       "symbol": "D_801748E0",
       "kind": "data",
@@ -113,17 +102,6 @@
         "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
       },
       {
-        "symbol": "D_80171058",
-        "kind": "data",
-        "vma": 2148946008,
-        "foff": 16980056,
-        "view_bytes": 14,
-        "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "map": "destination_image",
-        "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_1031000.placement.json"
-      },
-      {
         "symbol": "D_801748E0",
         "kind": "data",
         "vma": 2148960480,
@@ -209,6 +187,11 @@
         "symbol": "func_800AA888",
         "kind": "function",
         "vma": 2148182152
+      },
+      {
+        "symbol": "func_80171058",
+        "kind": "function",
+        "vma": 2148946008
       },
       {
         "symbol": "func_80173834",

@@ -9,6 +9,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Decays motion, then aligns the actor with its grid position. */
@@ -74,7 +75,7 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_x.v = ((tile_coord - center_offset) << 15) /
                                    align_frames;
             center_offset = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - center_offset) << 15) /
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - center_offset) << 15) /
                                     body->action_timer;
         }
         body->action_timer--;
@@ -86,7 +87,7 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = kewne_action_resume_address;
+        body->action_callback.handler = update_actor_animation_and_behavior;
         return;
 
     default:

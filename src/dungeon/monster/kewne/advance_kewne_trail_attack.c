@@ -37,13 +37,13 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
     s32 velocity_y;
 
     state = body->action_phase;
-    if (state >= 5) {
+    if (state > KEWNE_TRAIL_ATTACK_FINISH) {
         return;
     }
     switch (state) {
-    case 0:
+    case KEWNE_TRAIL_ATTACK_RISE:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = KEWNE_TRAIL_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -64,15 +64,12 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (body->action_work.parts.high < 0x30) {
             return;
         }
-        sprite->frameTable = kewne_trail_attack_leap_direction_frames;
-        select_sprite_entry(sprite,
-            kewne_trail_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_trail_attack_leap_direction_frames, actor->facing);
         create_three_trail_objects(NODE_HEADER(body), &actor->facing);
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 1:
+    case KEWNE_TRAIL_ATTACK_LEAP:
         direction_offset = (actor->facing >> 8) & 0xE;
         step_x = dir_step_x[direction_offset >> 1] << 16;
         step_y = dir_step_y[direction_offset >> 1] << 16;
@@ -84,15 +81,12 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (body->action_timer < 9) {
             return;
         }
-        sprite->frameTable = kewne_trail_attack_strike_direction_frames;
-        select_sprite_entry(sprite,
-            kewne_trail_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_trail_attack_strike_direction_frames, actor->facing);
         play_sound_if_enabled(0x808);
         body->action_phase++;
         return;
 
-    case 2:
+    case KEWNE_TRAIL_ATTACK_STRIKE:
         if (body->action_timer == 10) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
@@ -113,10 +107,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (body->action_timer < 13) {
             return;
         }
-        sprite->frameTable = kewne_trail_attack_recover_direction_frames;
-        select_sprite_entry(sprite,
-            kewne_trail_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_trail_attack_recover_direction_frames, actor->facing);
 
         velocity_x = -directions_x[FACING_DIRECTION(actor->facing)] << 18;
         velocity_x += velocity_x >> 2;
@@ -131,7 +122,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
         return;
 
-    case 3:
+    case KEWNE_TRAIL_ATTACK_GLIDE_BACK:
         motion->velocity_x.v -= body->tail.scratch.kewne.velocity_step_x;
         motion->velocity_y.v -= body->tail.scratch.kewne.velocity_step_y;
         if (body->action_work.parts.high > 0) {
@@ -140,14 +131,14 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_work.parts.high = 0;
         }
     /* fallthrough */
-    case 4:
+    case KEWNE_TRAIL_ATTACK_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = kewne_action_resume_address;
+        body->action_callback.handler = update_actor_animation_and_behavior;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;

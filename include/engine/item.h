@@ -136,7 +136,7 @@ void release_null_terminated_entries(u16 **entries);
 struct ActorRecord *resolve_familiar_slot_value(int index);
 
 /* selection_sort_elements.c */
-void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *));
+void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(void *, void *));
 
 /* shuffle_category_item_data.c */
 void shuffle_category_item_data(s32 category);

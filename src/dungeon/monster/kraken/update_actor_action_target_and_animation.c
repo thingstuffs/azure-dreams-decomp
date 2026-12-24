@@ -133,8 +133,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
             }
             anim_table = kraken_item_use_direction_frames;
             visual->flags &= 0x7FFF;
-            effect_sprite->frameTable = anim_table;
-            select_sprite_entry(effect_sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(effect_sprite, anim_table, actor->facing);
             if (create_actor_spell_effect(actor, entry, is_special, &body->action_state_flags) == 0) {
                 return;
             }
@@ -177,8 +176,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = kraken_frame_set_5;
-        select_sprite_entry(sprite, kraken_frame_set_5[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, kraken_frame_set_5, actor->facing);
         body->action_phase++;
         return;
 
@@ -192,8 +190,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
             if (sprite->flags & SPRITE_ANIM_DONE) {
                 visual->flags |= 0x8000;
                 body->tail.scratch.kraken.unk_A8 = 0;
-                sprite->frameTable = kraken_frame_set_1;
-                select_sprite_entry(sprite, kraken_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, kraken_frame_set_1, actor->facing);
             }
         }
         if (g_dungeon_status.active_actor != 0) {

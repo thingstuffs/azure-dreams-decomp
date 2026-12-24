@@ -27,15 +27,12 @@ union StorageVector;
 struct CardBackgroundBody;
 struct EllipseFanCommand;
 struct MainPacket12;
-void *initialize_consecutive(struct EllipseFanCommand *fan);
-struct MainPacket12 *initialize_drawing(struct MainPacket12 *packet);
 struct ObjectNodeHeader;
 
 typedef struct CardSlotScreenEffect CardSlotScreenEffect;
 
 struct CardChooserBody;
 void release_devkit_node_handles(struct ObjectNodeHeader *node);
-void assert_card_slot_and_set_high_bit(struct ObjectNodeHeader *slot);
 void set_record_values(struct CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
 CardSlotScreenEffect *create_card_dev_slot_screen_effect(struct ObjectNodeHeader *request, s32 mode);
 
@@ -51,7 +48,6 @@ s32 card_dev_event_ioe_handler_804009C0(void);
 s32 card_dev_event_error_handler_804009D4(void);
 s32 card_dev_event_timeout_handler_804009E8(void);
 s32 card_dev_event_new_handler_804009FC(void);
-void process_four_referenced_values(void *object);   /* placed fade_four_entries at 0x804033EC */
 /* The devkit server's four referenced fade values (card_dev's fade_four_entries reads them at +0x68C). */
 typedef struct CardDevFadeRefs {
     u8 unk_000[0x1F0];
@@ -60,8 +56,6 @@ typedef struct CardDevFadeRefs {
 void card_dev_fade_four_values(struct CardDevFadeRefs *refs);
 struct CardDevDialogDisplay;
 /* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
-struct ColorCommand *initialize_four_paired_drawing_records(struct ColorCommand *buffer, struct CardDevDialogDisplay *dialog);
-void position_linked_dialog_and_bind_object_data(struct CardDevDialogDisplay *dialog);
 struct CardDevCommandPanel;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 void func_80404708(void *templates, void *primary, void *secondary);
@@ -88,13 +82,8 @@ s16 draw_tinted_node_sprites_scratch_8004DBDC(void);
 struct CardDevMenu4;
 struct CardDevLoadNode;
 /* Its result is stored in the SME frame entry's next link, like the build_reverse_indexed_chain_80047358 linkers' results. */
-struct CardDisplayNode *dispatch_context_through_four_entry_table(struct CardDevMenuEntry **entries);
+struct CardDisplayNode *card_dev_bind_info_template(struct CardDevMenuEntry **entries);
 struct CardDevSlotMenu;
-void assert_slot_store_value_and_process_state(struct ObjectNodeHeader *node, s32 selection);
-void update_embedded_selected_slot_outputs(struct ObjectNodeHeader *node, s32 *enabled, s32 *selected);
-void update_two_slots_using_selection_mapping(struct CardDevSlotMenu *panel);
-void initialize_child(struct CardDevSlotMenu *panel);
-void initialize_two_positioned_object_entries(struct CardDevSlotMenu *panel);
 void func_80407688(struct CardDevSlotMenu *panel, struct ObjectNodeHeader *owner);
 struct FrameState;
 s32 advance_timed_tagged_stream_8004DCCC(struct FrameState *cursor);

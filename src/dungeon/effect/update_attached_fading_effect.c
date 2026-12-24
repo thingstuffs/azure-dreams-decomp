@@ -80,8 +80,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             sprite->scale_x = sprite->scale_y = scale + ((0 - scale) / shrink_frames);
             motion->z.w.i += 6;
         } else {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     case 2:

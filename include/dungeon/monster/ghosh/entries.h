@@ -8,10 +8,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Entry points of the main and boss action dispatchers in this image. */
-void ghosh_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void ghosh_motion_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-
 void no_op_ghosh_hook(struct ActorRecord *unused_body, struct ObjectPosition *unused_position,
                       struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 

@@ -11,6 +11,7 @@
 #include "dungeon/globals.h"
 #include "dungeon/monster/beldo_old.h"
 #include "engine/scene/cd_state.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 extern s32 return_zero_fn(void *, void *, void *, void *);
 extern void find_active_rect_containing_point(void *, s8, void *, void *); /* Unprototyped: stale-bank call (include/dungeon/stale_bank_imports.h); its callee at this address is not shown to be this function */
@@ -238,8 +239,8 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     }
 
     turn_index = func_800BB784(
-        (sprite->tile_x << 6) | 0x20,
-        (sprite->tile_y << 6) | 0x20,
+        tile_origin(sprite->tile_x) | 0x20,
+        tile_origin(sprite->tile_y) | 0x20,
         actor->ground_height - 0x20);
     if (turn_index < 0x200) {
         actor->ground_height = turn_index;

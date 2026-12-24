@@ -14,6 +14,7 @@
 #include "dungeon/monster/picket.h"
 #include "shared/actor_status_flags.h"
 #include "shared/item_ids.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Spawns an object from stored appearance data and advances the actor's state. */
@@ -30,13 +31,13 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
     s32 angle;
 
     switch (actor->action_phase) {
-    case 0:
+    case ACTOR_FADE_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        actor->action_phase = 1;
+        actor->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
-    case 1:
+    case ACTOR_FADE_DEFEAT_BEGIN:
         if (actor_data->carried_item.kind != ITEM_KIND_NONE) {
             spawned_obj = allocate_flagged_object_node(0x12);
             if (spawned_obj != 0) {
@@ -84,7 +85,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
         actor->action_phase++;
         play_sound_if_enabled(0x805);
         return;
-    case 2:
+    case ACTOR_FADE_DEFEAT_FADE_OUT:
         update_actor_defeat_removal(actor, transform, sprite, actor_data);
         return;
     }

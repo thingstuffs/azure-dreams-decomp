@@ -40,7 +40,6 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
         }
         particle = allocate_flagged_object_node(0x212);
         if (particle != NULL) {
-            s32 random_offset;
 
             spark = NODE_BODY(particle);
             spark->remaining_ticks = 9;
@@ -75,7 +74,6 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                     particle = allocate_flagged_object_node(0x212);
                     spark = NODE_BODY(particle);
                     if (particle != NULL) {
-                        s32 random_offset = 0xB;
 
                         spark->remaining_ticks = 0xD;
                         owner_position = NODE_HEADER(effect->target)->position;
@@ -99,7 +97,6 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                 for (effect_index = 0; effect_index < 2; effect_index++) {
                     particle = allocate_flagged_object_node(0x212);
                     if (particle != NULL) {
-                        s32 random_offset;
 
                         spark = NODE_BODY(particle);
                         spark->remaining_ticks = 0xB;
@@ -137,13 +134,11 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                         owner_sprite->color.c.r = owner_sprite->color.c.g = owner_sprite->color.c.b = 0x30;
                         effect->timer = 0;
                     } else {
-                        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                        NODE_MARK_REMOVE(effect);
                         return;
                     }
                 } else {
-                    NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(effect);
                     return;
                 }
             } else {
@@ -157,8 +152,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
             position->y.v += effect->velocity_y;
             position->z.v += effect->velocity_z;
         } else {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
     }
@@ -171,8 +165,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                 owner_sprite = NODE_HEADER(effect->target)->sprite;
                 owner_sprite->color.c.r = owner_sprite->color.c.g = owner_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             }
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
 }

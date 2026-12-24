@@ -11,7 +11,7 @@ void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
     if (menu->slot_mode == 1) {
         sentinel = 1;
     } else {
-        save_object_value_and_set_control_fields(menu->options, menu->option_index);
+        card_dev_begin_value_transition(menu->options, menu->option_index);
         sentinel = 0;
     }
     i = 0;

@@ -29,12 +29,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
     KeimaPairBetMasks option_ids = race_track_pair_bet_masks;
     KeimaFactorTable factor_pairs = race_track_pair_bet_factor_indices;
     s32 option_index;
-    s32 total_factor;
-    s32 scaled_quantity;
-    s32 second_factor;
     TownTextSpriteInit *label;
-    s16 first_factor;
-    s16 *prices;
     GameWork *input;
 
     input = &g_game_work;
@@ -164,19 +159,9 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             return;
         }
         if (input->pressed_buttons & PAD_CROSS) {
-            KeimaFactorPair *selected_pair;
-
-            do {
-                SD_Call(AUDIO_MENU_CONFIRM);
-                selected_pair = factor_pairs.pair;
-            } while (0);
-            prices = keima_payout_factors;
-            selected_pair += menu->selection;
-            first_factor = prices[selected_pair->first];
-            scaled_quantity = menu->quantity * first_factor;
-            second_factor = prices[selected_pair->second];
-            total_factor = scaled_quantity * second_factor;
-            keima_payout_remaining = total_factor * 100;
+            SD_Call(AUDIO_MENU_CONFIRM);
+            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_pairs.pair[menu->selection].first]
+                * keima_payout_factors[factor_pairs.pair[menu->selection].second] * 100;
             keima_selection_mask = option_ids.value[menu->selection];
             set_resident_bit(0x592);
             set_advance_inner_value_callback(keima_panel_object);

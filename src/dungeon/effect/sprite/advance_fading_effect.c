@@ -107,7 +107,6 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
 /* Advances sprite animation, spawns a child at update 10, and removes the effect when its animation
    finishes. */
 void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 update_count;
     LinkedTargetEffectBody *linked_object;
 
     linked_object = body->owner;
@@ -118,8 +117,7 @@ void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectP
         spawn_rising_sprite_at_source(body->owner, position);
     }
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -221,8 +219,6 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     s32 y;
     s32 first_z;
     s32 second_z;
-    s32 depth_sum;
-    u32 *ordering_table;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     s32 end_clip_x0;
     s32 end_mask;
@@ -390,6 +386,16 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     return 0;
 }
 
+/* spell.phase of the spell that gives a status to the actors around a tile. */
+enum AreaStatusSpellPhase {
+    AREA_STATUS_BEGIN = 0, /* set the ticks */
+    AREA_STATUS_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
+    AREA_STATUS_FLY = 2, /* fly to the tile for 15 ticks and draw a line */
+    AREA_STATUS_RINGS = 3, /* create rings of effects for 24 ticks */
+    AREA_STATUS_APPLY = 4, /* wait 36 ticks, then set the status */
+    AREA_STATUS_WAIT_PARTS = 5, /* wait until no part was updated, then remove */
+};
+
 /* Moves a line effect to a linked actor or forward tile, emits radial sprites, and applies a nearby status effect. */
 void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -418,7 +424,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     state = ctrl->spell.phase;
     root = ctrl->spell.caster; ctrl->timer++;
     switch (state) {
-    case 0:
+    case AREA_STATUS_BEGIN:
         ctrl->timer = 0;
         ctrl->spell.phase++;
         ctrl->angle = FACING_DIRECTION(root->facing);
@@ -433,7 +439,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case AREA_STATUS_AT_CASTER:
         source = NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(source->sprite->source,
                                                    source->sprite, &delta, 0) == 0) {
@@ -561,7 +567,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
-    case 2:
+    case AREA_STATUS_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -574,7 +580,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         create_radius_directional_effects(ctrl, motion, 0, &ctrl->slots[0]);
         break;
 
-    case 3:
+    case AREA_STATUS_RINGS:
         effect_tick = (u16)ctrl->timer;
         if ((effect_tick & 7) == 0) {
             create_radius_directional_effects(ctrl, motion, effect_tick >> 3, &ctrl->slots[0]);
@@ -586,7 +592,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         ctrl->spell.phase++;
         break;
 
-    case 4:
+    case AREA_STATUS_APPLY:
         if (ctrl->timer < 36) {
             break;
         }
@@ -595,7 +601,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         ctrl->spell.phase++;
         break;
 
-    case 5:
+    case AREA_STATUS_WAIT_PARTS:
         if (ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(ctrl);

@@ -29,6 +29,7 @@
 #include "shared/pad_state.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
+#include "shared/direction.h"
 extern s32 (*actor_command_handlers[])(s32, u16);
 extern u8 active_actor_command_code;
 
@@ -107,7 +108,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
         player->actor.action_callback.player_handler = callback;
         call_arg->frameTable = table;
         set_sprite_animation_frame(call_arg,
-            table[(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9 & 7], 0, 1);
+            table[VIEW_DIRECTION(entity->facing)], 0, 1);
         return;
     }
     if ((player->unk_124 != 0) && ((can_entity_gain_level(entity) == 0)
@@ -185,7 +186,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         call_arg = sprite;
                         call_arg->frameTable = player_carry_frames;
                         set_sprite_animation_frame(call_arg,
-                            player_carry_frames[(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9 & 7], 0, 1);
+                            player_carry_frames[VIEW_DIRECTION(entity->facing)], 0, 1);
                         return;
                     }
                     active_actor_command_code = record->action & LOG_ACTION_CODE_MASK;
@@ -338,14 +339,14 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     call_arg = sprite;
                     call_arg->frameTable = player_carry_frames;
                     set_sprite_animation_frame(call_arg,
-                        player_carry_frames[(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9 & 7], 0, 1);
+                        player_carry_frames[VIEW_DIRECTION(entity->facing)], 0, 1);
                 }
             }
         } else {
             call_arg = sprite;
             call_arg->frameTable = player_carry_frames;
             set_sprite_animation_frame(call_arg,
-                player_carry_frames[(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9 & 7], 0, 1);
+                player_carry_frames[VIEW_DIRECTION(entity->facing)], 0, 1);
         }
     }
 }

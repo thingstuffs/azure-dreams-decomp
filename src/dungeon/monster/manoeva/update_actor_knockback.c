@@ -16,6 +16,7 @@ struct ObjectPosition;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -98,7 +99,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             motion->velocity_x.v = ((m - sub) << 15) / timer;
             sub = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - sub) << 15) /
+                ((tile_origin(sprite->tile_y) - sub) << 15) /
                 body->action_timer;
         }
 
@@ -120,6 +121,6 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (value == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = value & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = manoeva_action_resume_address;
+        body->action_callback.handler = update_manoeva_behavior;
     }
 }

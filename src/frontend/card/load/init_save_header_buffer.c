@@ -4,8 +4,8 @@
 #include "frontend/card/load.h"
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
+#include "frontend/card.h"
 
-extern int dungeon_save_marker_word;
 
 /* Initialize the destination from templates, apply index data, and set the mode flag. */
 void init_save_header_buffer(CardDevSaveWork *save, int index, int mode)

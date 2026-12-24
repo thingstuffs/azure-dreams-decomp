@@ -13,6 +13,6 @@ void update_minigame_text_value(MinigameTextValueObject *text_value, struct Obje
         pickup_reward_total[0] = 0xF423F;
     }
 
-        format_decimal_field_space_padded(pickup_reward_total[0], strlen(text_value->text) - 1,
-                  text_value->text);
+    format_decimal_field_space_padded(pickup_reward_total[0], strlen(text_value->text) - 1,
+              text_value->text);
 }

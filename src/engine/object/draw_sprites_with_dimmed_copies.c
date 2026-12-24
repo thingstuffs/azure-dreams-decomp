@@ -106,198 +106,198 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
             }
             copy_index = 0;
             if (copies != 0) {
-            do {
-                if (copy_index != 0) {
-                    scratch->ordering_depth = 10;
-                    sin_x = rsin(ratan2((s16) base_x, 0x200));
-                    amplitude_base = sprite_depth_amplitude_table;
-                    amplitude = amplitude_base + copy_index;
-                    product_x = (*amplitude) * sin_x;
-                    scratch->screen_origin.x = base_x - (product_x / 4096);
-                    sin_y = rsin(ratan2(base_y, 0x200));
-                    product_y = (*amplitude) * sin_y;
-                    scratch->screen_origin.y = base_y - (product_y / 4096);
-                }
+                do {
+                    if (copy_index != 0) {
+                        scratch->ordering_depth = 10;
+                        sin_x = rsin(ratan2((s16) base_x, 0x200));
+                        amplitude_base = sprite_depth_amplitude_table;
+                        amplitude = amplitude_base + copy_index;
+                        product_x = (*amplitude) * sin_x;
+                        scratch->screen_origin.x = base_x - (product_x / 4096);
+                        sin_y = rsin(ratan2(base_y, 0x200));
+                        product_y = (*amplitude) * sin_y;
+                        scratch->screen_origin.y = base_y - (product_y / 4096);
+                    }
 
-                scratch->work_angles.vx = render_state->angle_x;
-                scratch->work_angles.vy = render_state->angle_y;
-                scratch->work_angles.vz = render_state->angle_z;
-                scale = render_state->offset_x;
-                scratch->work_matrix.t[0] = scale;
-                scratch->angles.vx = scale;
-                scale = render_state->offset_y;
-                scratch->work_matrix.t[1] = scale;
-                scratch->angles.vy = scale;
-                RotMatrix(&scratch->work_angles, fixed_matrix);
-                if (copy_index != 0) {
-                    /* The per-copy flags are part of the sprite transform table. */
-                    if (sprite_transform_copy_flags[copy_index] != 0) {
-                        CompMatrix(&sprite_fixed_transform_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
-                    }
-                    else {
-                        CompMatrix(&effect_view_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
-                    }
-                }
-                else {
-                    CompMatrix(&sprite_projection_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
-                }
-                composed_matrix = (MATRIX *)&scratch->matrix;
-                SetTransMatrix(composed_matrix);
-                SetRotMatrix(composed_matrix);
-                record = render_state->source;
-                scratch->context_flags = render_state->flags;
-                for (;;) {
-                if (!(record->flags & 0x20)) {
-                    prim = scratch->packet_cursor;
-                    scratch->packet_cursor = prim + 1;
-                    scratch->uv_u_start = record->data.texture.u0;
-                    scratch->uv_v_start = record->data.texture.v0;
-                    scratch->uv_u_extent = record->data.texture.width;
-                    scratch->uv_v_extent = record->data.texture.height;
-                    if ((record->flags ^ scratch->context_flags) & 1) {
-                        sx = (-record->offset_x) - scratch->angles.vx;
-                        scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
-                        ex = sx - scratch->uv_u_extent;
-                        scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
-                    }
-                    else {
-                        sx = record->offset_x - scratch->angles.vx;
-                        scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
-                        ex = sx + scratch->uv_u_extent;
-                        scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
-                    }
-                    if ((record->flags ^ scratch->context_flags) & 2) {
-                        sy = (-record->offset_y) - scratch->angles.vy;
-                        scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
-                        ey = sy - scratch->uv_v_extent;
-                        scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
-                    }
-                    else {
-                        sy = record->offset_y - scratch->angles.vy;
-                        scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
-                        ey = sy + scratch->uv_v_extent;
-                        scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
-                    }
-                    scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
-                        scratch->vertices[3].vz = 0;
-                    screen = (s32 *)scratch->screen;
-                    RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &screen[0],
-                        &screen[1], &screen[2], &screen[3], &scratch->depth_cue, &scratch->gte_flag);
-                    screen_coord = scratch->screen[0].x;
-                    screen_coord += scratch->screen_origin.x;
-                    prim->x0 = screen_coord;
-                    screen_coord = scratch->screen[0].y;
-                    screen_coord += scratch->screen_origin.y;
-                    prim->y0 = screen_coord;
-                    screen_coord = scratch->screen[1].x;
-                    screen_coord += scratch->screen_origin.x;
-                    prim->x1 = screen_coord;
-                    screen_coord = scratch->screen[1].y;
-                    screen_coord += scratch->screen_origin.y;
-                    prim->y1 = screen_coord;
-                    screen_coord = scratch->screen[2].x;
-                    screen_coord += scratch->screen_origin.x;
-                    prim->x2 = screen_coord;
-                    screen_coord = scratch->screen[2].y;
-                    screen_coord += scratch->screen_origin.y;
-                    prim->y2 = screen_coord;
-                    prim->x3 = (scratch->screen[3].x) + scratch->screen_origin.x;
-                    prim->y3 = (scratch->screen[3].y) + scratch->screen_origin.y;
-                    if (SPRITE_ON_SCREEN(prim->x0, prim->y0) |
-                        SPRITE_ON_SCREEN(prim->x1, prim->y1) |
-                        SPRITE_ON_SCREEN(prim->x2, prim->y2) |
-                        SPRITE_ON_SCREEN(prim->x3, prim->y3)) {
-                        prim->tag.len = 9; /* packet length in words */
-                        render_state->flags &= ~SPRITE_OFFSCREEN;
-                        u_end = scratch->uv_u_extent + scratch->uv_u_start;
-                        scratch->uv_u_extent = u_end;
-                        if (u_end & 0x100) {
-                            scratch->uv_u_extent = u_end - 1;
-                        }
-                        v_end = scratch->uv_v_extent + scratch->uv_v_start;
-                        scratch->uv_v_extent = v_end;
-                        if (v_end & 0x100) {
-                            scratch->uv_v_extent = v_end - 1;
-                        }
-                        v_end_bits = scratch->uv_v_extent << 8;
-                        v_start_bits = scratch->uv_v_start << 8;
-                        scratch->uv_v_extent = v_end_bits;
-                        scratch->uv_v_start = v_start_bits;
-                        prim->tex0.word = (v_start_bits + scratch->uv_u_start)
-                        + ((render_state->clut + record->clut) << 16);
-                        if (copy_index != 0) {
-                            packed_uv = (u16)scratch->uv_v_start;
-                            packed_uv += (u16)scratch->uv_u_extent;
-                            prim->tex1.halves.uv = packed_uv;
-                            texture_bias = render_state->tpage_abr;
-                            if (texture_bias != 0) {
-                                texture_page = (texture_bias + (record->tpage & 0xFF9F)) | BLEND_ADD;
-                            }
-                            else {
-                                texture_page = record->tpage | 0x20;
-                            }
+                    scratch->work_angles.vx = render_state->angle_x;
+                    scratch->work_angles.vy = render_state->angle_y;
+                    scratch->work_angles.vz = render_state->angle_z;
+                    scale = render_state->offset_x;
+                    scratch->work_matrix.t[0] = scale;
+                    scratch->angles.vx = scale;
+                    scale = render_state->offset_y;
+                    scratch->work_matrix.t[1] = scale;
+                    scratch->angles.vy = scale;
+                    RotMatrix(&scratch->work_angles, fixed_matrix);
+                    if (copy_index != 0) {
+                        /* The per-copy flags are part of the sprite transform table. */
+                        if (sprite_transform_copy_flags[copy_index] != 0) {
+                            CompMatrix(&sprite_fixed_transform_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
                         }
                         else {
-                            packed_uv = (u16)scratch->uv_v_start;
-                            packed_uv += (u16)scratch->uv_u_extent;
-                            prim->tex1.halves.uv = packed_uv;
-                            texture_bias = render_state->tpage_abr;
-                            if (texture_bias != 0) {
-                                texture_page = texture_bias + (record->tpage & 0xFF9F);
-                            }
-                            else {
-                                texture_page = record->tpage;
-                            }
+                            CompMatrix(&effect_view_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
                         }
-                        prim->tex1.halves.attr = texture_page;
-                        packed_uv = (u16)scratch->uv_v_extent;
-                        packed_uv += (u16)scratch->uv_u_start;
-                        prim->tex2.halves.uv = packed_uv;
-                        prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
-                        if (prim->x0 > prim->x3) {
-                            prim->tex1.bytes.u--;
-                            prim->tex3.bytes.u--;
-                        }
-                        if (prim->y0 > prim->y3) {
-                            prim->tex2.bytes.v--;
-                            prim->tex3.bytes.v--;
-                        }
-                        draw_code = record->code;
-                        render_state->color.c.code = draw_code;
-                        if (copy_index != 0) {
-                            render_state->color.c.code = draw_code | 2;
-                        }
-                        else if (scratch->context_flags & 8) {
-                            if (scratch->context_flags & 4) {
-                                render_state->color.c.code = draw_code | 2;
-                            }
-                            else {
-                                render_state->color.c.code = draw_code & 0xFD;
-                            }
-                        }
-                        if (scratch->context_flags & 0x10) {
-                            render_state->color.c.code &= 0xFE;
-                        }
-                        else {
-                            render_state->color.c.code |= 1;
-                        }
-                        prim->color.word = render_state->color.word;
-                        if (copy_index != 0) {
-                            prim->color.c.r >>= 2;
-                            prim->color.c.g >>= 2;
-                            prim->color.c.b >>= 2;
-                        }
-                        AddPrim(scratch->ordering_table + scratch->ordering_depth, prim);
                     }
-                }
+                    else {
+                        CompMatrix(&sprite_projection_matrix, fixed_matrix, (MATRIX *)&scratch->matrix);
+                    }
+                    composed_matrix = (MATRIX *)&scratch->matrix;
+                    SetTransMatrix(composed_matrix);
+                    SetRotMatrix(composed_matrix);
+                    record = render_state->source;
+                    scratch->context_flags = render_state->flags;
+                    for (;;) {
+                        if (!(record->flags & 0x20)) {
+                            prim = scratch->packet_cursor;
+                            scratch->packet_cursor = prim + 1;
+                            scratch->uv_u_start = record->data.texture.u0;
+                            scratch->uv_v_start = record->data.texture.v0;
+                            scratch->uv_u_extent = record->data.texture.width;
+                            scratch->uv_v_extent = record->data.texture.height;
+                            if ((record->flags ^ scratch->context_flags) & 1) {
+                                sx = (-record->offset_x) - scratch->angles.vx;
+                                scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
+                                ex = sx - scratch->uv_u_extent;
+                                scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
+                            }
+                            else {
+                                sx = record->offset_x - scratch->angles.vx;
+                                scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
+                                ex = sx + scratch->uv_u_extent;
+                                scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
+                            }
+                            if ((record->flags ^ scratch->context_flags) & 2) {
+                                sy = (-record->offset_y) - scratch->angles.vy;
+                                scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
+                                ey = sy - scratch->uv_v_extent;
+                                scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
+                            }
+                            else {
+                                sy = record->offset_y - scratch->angles.vy;
+                                scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
+                                ey = sy + scratch->uv_v_extent;
+                                scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
+                            }
+                            scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
+                                scratch->vertices[3].vz = 0;
+                            screen = (s32 *)scratch->screen;
+                            RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &screen[0],
+                                &screen[1], &screen[2], &screen[3], &scratch->depth_cue, &scratch->gte_flag);
+                            screen_coord = scratch->screen[0].x;
+                            screen_coord += scratch->screen_origin.x;
+                            prim->x0 = screen_coord;
+                            screen_coord = scratch->screen[0].y;
+                            screen_coord += scratch->screen_origin.y;
+                            prim->y0 = screen_coord;
+                            screen_coord = scratch->screen[1].x;
+                            screen_coord += scratch->screen_origin.x;
+                            prim->x1 = screen_coord;
+                            screen_coord = scratch->screen[1].y;
+                            screen_coord += scratch->screen_origin.y;
+                            prim->y1 = screen_coord;
+                            screen_coord = scratch->screen[2].x;
+                            screen_coord += scratch->screen_origin.x;
+                            prim->x2 = screen_coord;
+                            screen_coord = scratch->screen[2].y;
+                            screen_coord += scratch->screen_origin.y;
+                            prim->y2 = screen_coord;
+                            prim->x3 = (scratch->screen[3].x) + scratch->screen_origin.x;
+                            prim->y3 = (scratch->screen[3].y) + scratch->screen_origin.y;
+                            if (SPRITE_ON_SCREEN(prim->x0, prim->y0) |
+                                SPRITE_ON_SCREEN(prim->x1, prim->y1) |
+                                SPRITE_ON_SCREEN(prim->x2, prim->y2) |
+                                SPRITE_ON_SCREEN(prim->x3, prim->y3)) {
+                                prim->tag.len = 9; /* packet length in words */
+                                render_state->flags &= ~SPRITE_OFFSCREEN;
+                                u_end = scratch->uv_u_extent + scratch->uv_u_start;
+                                scratch->uv_u_extent = u_end;
+                                if (u_end & 0x100) {
+                                    scratch->uv_u_extent = u_end - 1;
+                                }
+                                v_end = scratch->uv_v_extent + scratch->uv_v_start;
+                                scratch->uv_v_extent = v_end;
+                                if (v_end & 0x100) {
+                                    scratch->uv_v_extent = v_end - 1;
+                                }
+                                v_end_bits = scratch->uv_v_extent << 8;
+                                v_start_bits = scratch->uv_v_start << 8;
+                                scratch->uv_v_extent = v_end_bits;
+                                scratch->uv_v_start = v_start_bits;
+                                prim->tex0.word = (v_start_bits + scratch->uv_u_start)
+                                + ((render_state->clut + record->clut) << 16);
+                                if (copy_index != 0) {
+                                    packed_uv = (u16)scratch->uv_v_start;
+                                    packed_uv += (u16)scratch->uv_u_extent;
+                                    prim->tex1.halves.uv = packed_uv;
+                                    texture_bias = render_state->tpage_abr;
+                                    if (texture_bias != 0) {
+                                        texture_page = (texture_bias + (record->tpage & 0xFF9F)) | BLEND_ADD;
+                                    }
+                                    else {
+                                        texture_page = record->tpage | 0x20;
+                                    }
+                                }
+                                else {
+                                    packed_uv = (u16)scratch->uv_v_start;
+                                    packed_uv += (u16)scratch->uv_u_extent;
+                                    prim->tex1.halves.uv = packed_uv;
+                                    texture_bias = render_state->tpage_abr;
+                                    if (texture_bias != 0) {
+                                        texture_page = texture_bias + (record->tpage & 0xFF9F);
+                                    }
+                                    else {
+                                        texture_page = record->tpage;
+                                    }
+                                }
+                                prim->tex1.halves.attr = texture_page;
+                                packed_uv = (u16)scratch->uv_v_extent;
+                                packed_uv += (u16)scratch->uv_u_start;
+                                prim->tex2.halves.uv = packed_uv;
+                                prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
+                                if (prim->x0 > prim->x3) {
+                                    prim->tex1.bytes.u--;
+                                    prim->tex3.bytes.u--;
+                                }
+                                if (prim->y0 > prim->y3) {
+                                    prim->tex2.bytes.v--;
+                                    prim->tex3.bytes.v--;
+                                }
+                                draw_code = record->code;
+                                render_state->color.c.code = draw_code;
+                                if (copy_index != 0) {
+                                    render_state->color.c.code = draw_code | 2;
+                                }
+                                else if (scratch->context_flags & 8) {
+                                    if (scratch->context_flags & 4) {
+                                        render_state->color.c.code = draw_code | 2;
+                                    }
+                                    else {
+                                        render_state->color.c.code = draw_code & 0xFD;
+                                    }
+                                }
+                                if (scratch->context_flags & 0x10) {
+                                    render_state->color.c.code &= 0xFE;
+                                }
+                                else {
+                                    render_state->color.c.code |= 1;
+                                }
+                                prim->color.word = render_state->color.word;
+                                if (copy_index != 0) {
+                                    prim->color.c.r >>= 2;
+                                    prim->color.c.g >>= 2;
+                                    prim->color.c.b >>= 2;
+                                }
+                                AddPrim(scratch->ordering_table + scratch->ordering_depth, prim);
+                            }
+                        }
 
-                if ((s8) record->flags < 0) {
-                    break;
-                }
-                record++;
-                }
-                copy_index++;
-            } while (copy_index < copies);
+                        if ((s8) record->flags < 0) {
+                            break;
+                        }
+                        record++;
+                    }
+                    copy_index++;
+                } while (copy_index < copies);
             }
             PopMatrix();
         }

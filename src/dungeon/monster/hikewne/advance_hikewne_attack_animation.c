@@ -13,6 +13,15 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 
+/* ActorRecord.action_phase of the attack. */
+enum HikewneAttackPhase {
+    HIKEWNE_ATTACK_PAUSE = 0, /* wait five ticks */
+    HIKEWNE_ATTACK_WAIT_LANDING = 1, /* wait for the height to reach 0, then set the attack frames */
+    HIKEWNE_ATTACK_STRIKE = 2, /* do the damage at tick 9 */
+    HIKEWNE_ATTACK_STEP_ON = 3, /* only step on to the next phase */
+    HIKEWNE_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
+};
+
 /* Advances a timed action through animation setup, execution, and cleanup. */
 void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
@@ -20,11 +29,11 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
     s16 timer;
 
     state = body->action_phase;
-    if (state >= 5) {
+    if (state > HIKEWNE_ATTACK_FINISH) {
         return;
     }
     switch (state) {
-    case 0:
+    case HIKEWNE_ATTACK_PAUSE:
         timer = body->action_timer++;
         if (timer < 4 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
@@ -32,16 +41,12 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 1:
+    case HIKEWNE_ATTACK_WAIT_LANDING:
         if (body->action_work.parts.high != 0 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        sprite->frameTable = hikewne_frame_set_16;
-        select_sprite_entry(
-            sprite,
-            hikewne_frame_set_16[VIEW_DIRECTION(actor_data->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_16, actor_data->facing);
         state = body->action_phase;
         body->action_timer = 0;
         body->action_work.parts.high = 0;
@@ -49,7 +54,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
         body->action_phase = state + 1;
         return;
 
-    case 2:
+    case HIKEWNE_ATTACK_STRIKE:
         body->action_timer++;
         if (body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor_data, sprite, actor_data->facing, 1);
@@ -62,10 +67,10 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
         play_sound_if_enabled(0x808);
         return;
 
-    case 3:
+    case HIKEWNE_ATTACK_STEP_ON:
         body->action_timer = 0; body->action_phase++;
     /* fallthrough */
-    case 4:
+    case HIKEWNE_ATTACK_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

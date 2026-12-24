@@ -120,10 +120,12 @@ def partition_sources(root):
     if not path.is_file():
         return {}
     plan = root / 'config/slus_partitions.json'
-    routed = {part['module'] for parent in json.loads(plan.read_text())['parents'] for part in parent['parts']} \
-        if plan.is_file() else set()
+    parts = [part for parent in json.loads(plan.read_text())['parents'] for part in parent['parts']] if plan.is_file() else []
+    routed = {part['module'] for part in parts if 'source' not in part}
+    own = {part['module'] for part in parts} - routed     # every part is written in the module's own file: an ordinary source
     return {source_layout.slus_source(m['source'], root).relative_to(root).as_posix(): m['name']
-            for m in json.loads(path.read_text())['modules'] if m.get('partition_only') or m['name'] in routed}
+            for m in json.loads(path.read_text())['modules']
+            if m['name'] in routed or m.get('partition_only') and m['name'] not in own}
 
 
 def owner_sources(root):

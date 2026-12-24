@@ -92,8 +92,7 @@ void poll_item_action_notice(CachedItemActionMenu *menu)
         } else {
             enqueue_script_message_command();
         }
-        NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(menu);
     } else {
         poll_action_notice_cancel(menu);
     }

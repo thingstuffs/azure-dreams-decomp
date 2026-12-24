@@ -17,14 +17,11 @@ void update_kewne_parent_motion(ActorRecord *body, ObjectPosition *position, Spr
 {
     if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = kewne_action_resume_address;
+            body->action_callback.handler = update_actor_animation_and_behavior;
             return;
         }
     } else if (sprite->frameTable == kewne_frame_set_1 &&
                !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
-        sprite->frameTable = kewne_direction_frames;
-        select_sprite_entry(sprite,
-                      kewne_direction_frames[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, kewne_direction_frames, actor->facing);
     }
 }

@@ -66,8 +66,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         load_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
         if (load_resource == 0) {
             previous_state = body->action_phase;
-        body->action_phase = previous_state + 1;
-        return;
+            body->action_phase = previous_state + 1;
+            return;
         }
         loaded_entity_sprite_resource = queue_cd_resource(resource_info->subtype);
         load_monster_code_module(resource_info->subtype, load_resource, 0);

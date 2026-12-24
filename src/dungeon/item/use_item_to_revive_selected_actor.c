@@ -55,7 +55,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         target_index = selection->flags & 0x1F;
         if (target_index < 0x14) {
             target = familiar_record_slots[target_index];
-            if ((s16)get_entity_effect_value(target, 0xE) != 0) {
+            if (get_entity_effect_value(target, 0xE) != 0) {
                 void *update_target;
 
                 update_target = target;

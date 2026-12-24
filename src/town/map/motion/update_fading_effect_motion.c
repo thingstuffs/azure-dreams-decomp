@@ -24,7 +24,6 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
     }
     effect->timer--;
     if (effect->timer <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

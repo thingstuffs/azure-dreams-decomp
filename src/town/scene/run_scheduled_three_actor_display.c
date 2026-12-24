@@ -10,9 +10,6 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/object.h"
 
-/* BYTES: devkit_reference_tile_object.color byte by byte; as members the three stores differ. */
-extern u8 D_80095AAC, D_80095AAD, D_80095AAE;
-
 
 /* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */
 void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
@@ -21,6 +18,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
     s32 i;
     s32 value;
     s32 color;
+    SpriteColor *tint;
     s32 x;
     s32 y;
 
@@ -105,11 +103,12 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
     case 4:
         town_state->timer--;
         if (town_state->timer >= 0) {
-            color = D_80095AAE;
+            tint = &devkit_reference_tile_object.color;
+            color = tint->c.b;
             color += (0x90 - color) >> 1;
-            D_80095AAE = color;
-            D_80095AAD = color;
-            D_80095AAC = color;
+            tint->c.b = color;
+            tint->c.g = color;
+            tint->c.r = color;
 
             for (i = 7; i >= 0; i--) {
                 x = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;

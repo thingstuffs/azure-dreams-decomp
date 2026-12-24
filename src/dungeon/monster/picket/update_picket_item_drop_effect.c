@@ -3,6 +3,14 @@
 #include "shared/object_flags.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the item that falls out of Picket. */
+enum PicketDropPhase {
+    PICKET_DROP_BEGIN = 0, /* set the ticks, or go to PLACE when it is off screen */
+    PICKET_DROP_FALL = 1, /* fall to the tile */
+    PICKET_DROP_PLACE = 2, /* put the item on the floor and remove the effect */
+};
 
 /* Updates a timed movement animation and marks its completion. */
 void update_picket_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual) {
@@ -10,22 +18,21 @@ void update_picket_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, S
     s32 speed_or_z;
     s32 current_z;
     s32 next_height;
-    u16 timer;
     s32 target_x;
     s32 current_x;
 
     switch (drop->action_phase) {
-    case 0:
+    case PICKET_DROP_BEGIN:
         if (visual->flags & SPRITE_OFFSCREEN) {
-            drop->action_phase = 2;
+            drop->action_phase = PICKET_DROP_PLACE;
             return;
         }
         drop->action_timer = 12;
         drop->action_phase++;
 
     /* fallthrough */
-    case 1:
-        target_x = drop->tail.scratch.picket_drop.tile_x << 6;
+    case PICKET_DROP_FALL:
+        target_x = tile_origin(drop->tail.scratch.picket_drop.tile_x);
         current_x = motion->x.w.i - TILE_SIZE / 2;
         motion->x.w.i += (target_x - current_x) >> 1;
         z_step = drop->tail.scratch.picket_drop.tile_y;
@@ -49,7 +56,7 @@ void update_picket_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, S
         drop->action_phase++;
         return;
 
-    case 2:
+    case PICKET_DROP_PLACE:
         place_item_at_valid_floor_position(drop->tail.scratch.picket_drop.tile_x,
                       drop->tail.scratch.picket_drop.tile_y,
                       motion->z.w.i - 0x20,

@@ -18,6 +18,14 @@
 #include "shared/object_node.h"
 #include "shared/action_log_codes.h"
 
+/* ActorRecord.action_phase of the death of the player. */
+enum PlayerDeathPhase {
+    PLAYER_DEATH_FALL = 0, /* wait for the end of the frames, show the message */
+    PLAYER_DEATH_LEAVE = 1, /* wait 128 ticks, then ask for the next scene; on the demo floor stay in this phase */
+    PLAYER_DEATH_DONE = 2, /* wait for the scene change */
+    PLAYER_DEATH_REVIVE = 0x10, /* nothing found stores this value for this action: get up with full HP, give control back */
+};
+
 /* Waits for the death animation and delay, then changes scenes or restores player input in state 0x10. */
 void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     GameWork *work;
@@ -26,7 +34,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
     work = &g_game_work;
     state = body->action_phase;
     switch (state) {
-    case 0:
+    case PLAYER_DEATH_FALL:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             adjust_source_value_and_finalize(entity, dungeon_actor_exhausted_tail_message);
             body->action_timer = 0x80;
@@ -34,7 +42,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
         }
         break;
 
-    case 1:
+    case PLAYER_DEATH_LEAVE:
         body->action_timer--;
         if (body->action_timer > 0) {
             break;
@@ -55,10 +63,10 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
         }
         break;
 
-    case 2:
+    case PLAYER_DEATH_DONE:
         break;
 
-    case 0x10:
+    case PLAYER_DEATH_REVIVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             entity->hp = entity->max_hp;
             entity->facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);

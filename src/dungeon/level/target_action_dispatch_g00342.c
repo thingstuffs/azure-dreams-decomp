@@ -50,7 +50,7 @@ s32 apply_speed_status_to_target(ActorRecord *target) {
 
 /* Handle a nonzero type 2 query result and always return success. */
 s32 clear_confusion_status(ActorRecord *actor) {
-    if ((s16)get_entity_effect_value(actor, STATUS_CONFUSION) != 0) {
+    if (get_entity_effect_value(actor, STATUS_CONFUSION) != 0) {
         clear_slots_of_type(actor, STATUS_CONFUSION);
         adjust_source_value_and_finalize(actor, confusion_cleared_text);
         return 1;

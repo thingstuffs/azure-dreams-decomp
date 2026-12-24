@@ -22,7 +22,7 @@ void finish_save_slot_check(CardSaveOperationBody *operation)
         next_callback = install_pending_completion_callback;
     } else {
         card_dev_no_op_save(CARD_DEV_SAVE_WORK);
-        next_callback = set_object_state_and_select_action;
+        next_callback = card_dev_start_next_screen;
     }
     (NODE_HEADER(operation))->update_callback = next_callback;
     reset_card_selection_state();

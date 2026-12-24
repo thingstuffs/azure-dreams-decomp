@@ -6,6 +6,17 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the attack. */
+enum UnicornAttackPhase {
+    UNICORN_ATTACK_LAUNCH = 0, /* leave the ground; off screen do the damage at once and go to RETURN */
+    UNICORN_ATTACK_RISE = 1, /* rise for four ticks */
+    UNICORN_ATTACK_LUNGE = 2, /* fly on for eight ticks, slower and slower */
+    UNICORN_ATTACK_DROP = 3, /* drop for four ticks, then do the damage */
+    UNICORN_ATTACK_LAND = 4, /* wait for the frames, then stand on the ground */
+    UNICORN_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
+};
 
 /* Advance the actor movement animation and settle it onto its destination tile. */
 void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -29,9 +40,9 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     body->action_timer--;
 
     switch (body->action_phase) {
-    case 0:
+    case UNICORN_ATTACK_LAUNCH:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 0xFF;
+            body->action_phase = UNICORN_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -54,7 +65,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case 1:
+    case UNICORN_ATTACK_RISE:
         body->height_offset.value += motion->velocity_z.v;
         motion->velocity_z.v += motion->velocity_z.v >> 2;
         if (body->action_timer > 0) {
@@ -70,7 +81,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_timer = 8; body->action_phase++;
         return;
 
-    case 2:
+    case UNICORN_ATTACK_LUNGE:
         velocity_x = motion->velocity_x.v;
         velocity_y = motion->velocity_y.v;
         velocity_z = motion->velocity_z.v;
@@ -93,7 +104,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case 3:
+    case UNICORN_ATTACK_DROP:
         body->height_offset.value += 0xC0000;
         motion->velocity_x.v += direction_x << 18;
         motion->velocity_y.v += direction_y << 18;
@@ -104,7 +115,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case 4:
+    case UNICORN_ATTACK_LAND:
         body->height_offset.value += 0xC0000;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -119,14 +130,14 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->height_offset.value = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
-        body->action_phase = 0xFF;
+        body->action_phase = UNICORN_ATTACK_RETURN;
         return;
 
-    case 0xFF:
-        tile_x_2 = sprite->tile_x << 6;
+    case UNICORN_ATTACK_RETURN:
+        tile_x_2 = tile_origin(sprite->tile_x);
         position_x = motion->x.w.i - TILE_SIZE / 2;
         motion->velocity_x.v = ((tile_x_2 - position_x) << 15) >> 1;
-        tile_y_2 = sprite->tile_y << 6;
+        tile_y_2 = tile_origin(sprite->tile_y);
         position_y = motion->y.w.i - TILE_SIZE / 2;
         motion->velocity_y.v = ((tile_y_2 - position_y) << 15) >> 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

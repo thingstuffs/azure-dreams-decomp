@@ -26,7 +26,6 @@ void update_packed_color_entry(MainTitleValueEntry *destination) {
     }
     destination->panel.blend_mode = source->shade;
     if ((s16)source->flags & NODE_REMOVE) {
-        NODE_HEADER(destination)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(destination);
     }
 }

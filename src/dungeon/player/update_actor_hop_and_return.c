@@ -14,6 +14,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Animate a hop and return to the entity's tile, then restore its facing and behavior. */
 void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -70,7 +71,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         if (frames_left != 0) {
             s32 y_numerator;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = position->x.w.i - 0x20;
             position->x.v += ((target_x - current_x) << 0x10) / frames_left;
             y_step = sprite->tile_y;

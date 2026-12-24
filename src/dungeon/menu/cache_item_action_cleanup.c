@@ -20,7 +20,7 @@ ObjectNodeHeader *release_action_node(ObjectNodeHeader *node)
     queue_action_cleanup_message(menu);
     flags = node->flags;
     global_flags = object_flag_block.flags;
-    node->flags = flags | OBJECT_REMOVE_PENDING;
+    node->flags = flags | NODE_REMOVE;
     owner = menu->owner;
     object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     return owner;
@@ -32,8 +32,7 @@ void *ensure_action_close(CachedItemActionMenu *menu)
     void *selection = ensure_selection_menu_and_register_draw(menu->owner);
 
     if (selection != 0) {
-        NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(menu);
     }
     return selection;
 }
@@ -60,8 +59,7 @@ void poll_action_notice_cancel(CachedItemActionMenu *body)
     if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE) != 0) {
         SD_Call(AUDIO_CANCEL);
         enqueue_script_message_command();
-        NODE_HEADER(body)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 

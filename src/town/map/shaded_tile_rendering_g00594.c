@@ -34,7 +34,6 @@ void render_shaded_map_tiles(void) {
     GameState *game;
     MapRuntimeState *scene_state_2;
     s32 width_shift;
-    s32 tile_index;
     s32 height_shift;
     s32 max_column;
     s32 max_row;
@@ -45,8 +44,6 @@ void render_shaded_map_tiles(void) {
     u32 draw_flags;
     Vec8 *vertices;
     Vec8 *normals;
-    s32 tile_flags;
-    s32 edge_x;
     s32 work_bits;
     s32 work_value;
     u16 half_y;
@@ -76,7 +73,7 @@ void render_shaded_map_tiles(void) {
     SetColorMatrix(&render_state->view.color_matrix);
     view_params = &render_state->view;
     SetFogFar(view_params->fog_far, view_params->projection_distance);
-    scratch = (ScratchAddress){ (S_func_800AED64_4 *)0x1F800000 };
+    scratch = (ScratchAddress) { (S_func_800AED64_4 *)0x1F800000 };
     SetLightMatrix(&render_state->view.light_matrix);
     if (map_wide_culling[0] != 0) {
         render_state->view.clip_y = -0xB8;

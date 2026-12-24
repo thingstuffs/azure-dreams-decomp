@@ -18,7 +18,6 @@
 /* Runs Beldo's stored flight path, timed turns and particle bursts, then releases the secondary overlay
  * object. */
 void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-
     PackedDirectionOffsets direction_vectors;
     s32 path_angle;
     s32 final_direction;
@@ -26,8 +25,6 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     SignedPair16 *start_vector;
     SignedPair16 *path_vector;
     s32 start_direction;
-    s32 velocity_x;
-    s32 velocity_y;
     s32 path_direction;
     s32 count;
     u8 *path_step;
@@ -64,8 +61,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         break;
     case 5:
-        sprite->frameTable = ghosh_frame_set_5;
-        select_sprite_entry(sprite, ghosh_frame_set_5[VIEW_DIRECTION(scripted_actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_5, scripted_actor->facing);
         play_sound_if_enabled(0x801);
         actor->action_timer = 0;
         actor->action_id++;
@@ -79,8 +75,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (sprite->frameTable == ghosh_frame_set_6) {
             break;
         }
-        sprite->frameTable = ghosh_frame_set_6;
-        select_sprite_entry(sprite, ghosh_frame_set_6[VIEW_DIRECTION(scripted_actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_6, scripted_actor->facing);
         actor->action_timer = 0;
         actor->action_id++;
         create_directional_child_effect(actor, motion, sprite);
@@ -102,8 +97,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             break;
         }
         actor->action_id++;
-        sprite->frameTable = ghosh_frame_set_2;
-        select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
         motion->velocity_x.v = -0x80000;
         actor->tail.scratch.ghosh.progress.halves.low = 5;
         actor->action_timer = 0x10;
@@ -142,8 +136,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             motion->y.v += motion->velocity_y.v;
         }
         if (sprite->frame_index == 5) {
-            sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
             play_sound_if_enabled(0x706);
             for (count = 0; count < 0x14; count++) {
                 create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
@@ -157,8 +150,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
-            sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
             play_sound_if_enabled(0x706);
             for (count = 0; count < 0x14; count++) {
                 create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
@@ -172,8 +164,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (sprite->frameTable == ghosh_frame_set_6) {
             break;
         }
-        sprite->frameTable = ghosh_frame_set_6;
-        select_sprite_entry(sprite, ghosh_frame_set_6[VIEW_DIRECTION(scripted_actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_6, scripted_actor->facing);
         break;
     case 12:
         if (--actor->action_timer <= 0) {
@@ -216,13 +207,11 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         actor->action_timer = 0;
         actor->action_id++;
-        sprite->frameTable = ghosh_frame_set_2;
-        select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
         break;
     case 15:
         if (sprite->frame_index == 5) {
-            sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
             play_sound_if_enabled(0x706);
             for (count = 0; count < 0x14; count++) {
                 create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, 1);
@@ -258,8 +247,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
-            sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
             play_sound_if_enabled(0x706);
             for (count = 0; count < 0x14; count++) {
                 create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, 1);
@@ -295,8 +283,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             actor->action_timer = 4;
             actor->action_id++;
             create_tracked_fade_sprite(actor, motion, sprite);
-            sprite->frameTable = ghosh_frame_set_11;
-            select_sprite_entry(sprite, ghosh_frame_set_11[VIEW_DIRECTION(scripted_actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_11, scripted_actor->facing);
             play_sound_if_enabled(0x800);
         }
         if ((actor->action_timer & 3) == 1) {
@@ -309,8 +296,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             break;
         }
         actor->action_id++;
-        sprite->frameTable = ghosh_frame_set_1;
-        select_sprite_entry(sprite, ghosh_frame_set_1[VIEW_DIRECTION(scripted_actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_1, scripted_actor->facing);
         break;
     case 20:
         release_scripted_ghosh_actor();

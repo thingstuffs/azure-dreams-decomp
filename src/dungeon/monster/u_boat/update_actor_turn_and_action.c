@@ -56,10 +56,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
                 return;
             }
             anim_table = u_boat_frame_set;
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             return;
         } else {
             begin_u_boat_surface(entity, position, sprite, 0, 0);
@@ -94,10 +91,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             u8 is_active;
 
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
                 sprite->frame_ticks = 1;
                 is_active = entity->tail.scratch.u_boat.state;
                 entity->action_count = 0;

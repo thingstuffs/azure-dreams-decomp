@@ -94,13 +94,13 @@ void *update_actor_action_controller(s16 mode, s16 tile_x, s16 tile_y, s16 spawn
 
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.address = kraken_action_resume_address;
+        actor->action_callback.address = update_actor_animation_and_dispatch;
         work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -16;
         flags = actor->action_state_flags;
         actor->tail.scratch.kraken.unk_A8 = 0;
         actor->action_count = 1;
-        actor->action_state_flags = flags | 0x4000;
+        actor->action_state_flags = flags | 0x4000; /* set and cleared, nothing reads it */
 
         count = 0;
         do {

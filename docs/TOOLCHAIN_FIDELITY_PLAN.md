@@ -1,7 +1,7 @@
 # Toolchain fidelity work
 
-The build uses pinned stock compiler drops and a function-blind assembler front
-end. Source shape, compiler recipe, assembler behavior and storage ownership
+The build uses pinned stock compiler drops and an assembler front end
+that knows no function names and has no per-function switch. Source shape, compiler recipe, assembler behavior and storage ownership
 must be diagnosed separately when a candidate differs from retail. See
 [FIDELITY.md](FIDELITY.md) for the dependency categories.
 

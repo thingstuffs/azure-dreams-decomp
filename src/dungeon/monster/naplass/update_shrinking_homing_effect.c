@@ -8,7 +8,6 @@
 /* Moves the effect toward its target, shrinks it, and marks completion after the countdown. */
 void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 x_delta;
-    u16 frames_left;
 
     x_delta = effect->target_x - position->x.w.i;
     position->x.v += (x_delta / 4) << 0x10;

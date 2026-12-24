@@ -14,7 +14,6 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
     CollisionOverlap *motion_entry;
     s32 axis;
     u16 angle;
-    u16 timer;
 
     if (select_object_setup_path(object, position, sprite) != 0) {
         return;

@@ -63,6 +63,7 @@ struct ObjectPosition;
 #include "shared/action_log_codes.h"
 #include "shared/monster_ids.h"
 #include "dungeon/item/category.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
    /* The mesh renderer gets its draw buffer from g_game_work. */
@@ -717,7 +718,7 @@ L_zero:
         w->phase++;
         return;
     }
-        if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
+    if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
         request_scene_dispatch_state(3);
         return;
     }
@@ -1213,7 +1214,7 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
 
 
 /* Selects a nearby target, initializes its state slot, and returns change flags. */
-s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value) {
+s16 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value) {
     ObjectPosition *target = target_data;
     s32 distance;
     s32 target_coord;
@@ -1343,8 +1344,8 @@ void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameS
     s32 y_adjust;
     ObjectPosition *midpoint;
 
-    coord = (start_sprite->tile_x << 6) + TILE_SIZE / 2;
-    mid_coord = (end_sprite->tile_x << 6) + TILE_SIZE / 2;
+    coord = tile_center(start_sprite->tile_x);
+    mid_coord = tile_center(end_sprite->tile_x);
     mid_coord -= coord;
     mid_coord = mid_coord >> 1;
     coord += mid_coord;
@@ -1356,8 +1357,8 @@ void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameS
     if (x_distance < 0xC1) {
         midpoint = &effect_saved_position;
         midpoint->x.w.i = mid_coord;
-        coord = (start_sprite->tile_y << 6) + TILE_SIZE / 2;
-        mid_coord = (end_sprite->tile_y << 6) + TILE_SIZE / 2;
+        coord = tile_center(start_sprite->tile_y);
+        mid_coord = tile_center(end_sprite->tile_y);
         mid_coord -= coord;
         y_adjust = (u32)mid_coord >> 31;
         mid_coord += y_adjust;

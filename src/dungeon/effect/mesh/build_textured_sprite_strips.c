@@ -320,53 +320,53 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
             addPrim(scratch->ordering_table, packet);
             packet++;
             do {
-            setlen(packet, quad_words);
-            *packet = *first_quad;
-            packet->y0 = sprite->strip_top + sprite->slot_offset[row_index - 1];
-            packet->y1 = sprite->strip_top + sprite->slot_offset[row_index - 1];
-            packet->y2 = sprite->strip_top + sprite->slot_offset[row_index];
-            packet->y3 = sprite->strip_top + sprite->slot_offset[row_index];
-            row_v_offset = row_index * 0x10;
-            if (row_index < 4) {
-                tail_value = packet->v0;
-                tail_uv = packet->v1;
-                tail_value += row_v_offset;
-                packet->v0 = tail_value;
-                tail_value = packet->v2;
-                tail_uv += row_v_offset;
-                packet->v1 = tail_uv;
-                tail_uv = packet->v3;
-                tail_value += row_v_offset;
-                tail_uv += row_v_offset;
-                packet->v2 = tail_value;
-                packet->v3 = tail_uv;
-            } else {
-                tail_value = packet->v0;
-                tail_uv = packet->v1;
-                tail_value += wrapped_v_offset;
-                packet->v0 = tail_value;
-                tail_value = packet->v2;
-                tail_uv += wrapped_v_offset;
-                packet->v1 = tail_uv;
-                tail_uv = packet->v3;
-                tail_value += wrapped_v_offset;
-                tail_uv += wrapped_v_offset;
-                packet->v2 = tail_value;
-                packet->v3 = tail_uv;
-            }
-            row_quad = packet;
-            addPrim(scratch->ordering_table, packet);
-            packet++;
-            setlen(packet, quad_words);
-            *packet = *row_quad;
-            wrapped_v_offset += 0x10;
-            row_index += 1;
-            packet->x0 += 0x40;
-            packet->x1 += 0x40;
-            packet->x2 += 0x40;
-            packet->x3 += 0x40;
-            addPrim(scratch->ordering_table, packet);
-            packet++;
+                setlen(packet, quad_words);
+                *packet = *first_quad;
+                packet->y0 = sprite->strip_top + sprite->slot_offset[row_index - 1];
+                packet->y1 = sprite->strip_top + sprite->slot_offset[row_index - 1];
+                packet->y2 = sprite->strip_top + sprite->slot_offset[row_index];
+                packet->y3 = sprite->strip_top + sprite->slot_offset[row_index];
+                row_v_offset = row_index * 0x10;
+                if (row_index < 4) {
+                    tail_value = packet->v0;
+                    tail_uv = packet->v1;
+                    tail_value += row_v_offset;
+                    packet->v0 = tail_value;
+                    tail_value = packet->v2;
+                    tail_uv += row_v_offset;
+                    packet->v1 = tail_uv;
+                    tail_uv = packet->v3;
+                    tail_value += row_v_offset;
+                    tail_uv += row_v_offset;
+                    packet->v2 = tail_value;
+                    packet->v3 = tail_uv;
+                } else {
+                    tail_value = packet->v0;
+                    tail_uv = packet->v1;
+                    tail_value += wrapped_v_offset;
+                    packet->v0 = tail_value;
+                    tail_value = packet->v2;
+                    tail_uv += wrapped_v_offset;
+                    packet->v1 = tail_uv;
+                    tail_uv = packet->v3;
+                    tail_value += wrapped_v_offset;
+                    tail_uv += wrapped_v_offset;
+                    packet->v2 = tail_value;
+                    packet->v3 = tail_uv;
+                }
+                row_quad = packet;
+                addPrim(scratch->ordering_table, packet);
+                packet++;
+                setlen(packet, quad_words);
+                *packet = *row_quad;
+                wrapped_v_offset += 0x10;
+                row_index += 1;
+                packet->x0 += 0x40;
+                packet->x1 += 0x40;
+                packet->x2 += 0x40;
+                packet->x3 += 0x40;
+                addPrim(scratch->ordering_table, packet);
+                packet++;
             } while (row_index < 8);
         } else {
             draw_callback = part->data.callback;
@@ -455,10 +455,8 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;
@@ -635,8 +633,7 @@ void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state)
     }
 
     if (anim_state->timer <= 0) {
-        NODE_HEADER(anim_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(anim_state);
     }
 }
 

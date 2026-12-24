@@ -54,12 +54,8 @@ struct SpriteFrameState;
 void func_80171854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_8015F854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-/* Linked copies of update_hikewne_actor_behavior. */
-void D_8016B4D4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void hikewne_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-
 /* Linked copies of relink_hikewne_path. */
 s16 func_8016066C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
-s32 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
+s16 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
 #endif

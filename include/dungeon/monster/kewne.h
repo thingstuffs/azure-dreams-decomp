@@ -127,7 +127,6 @@ void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPos
 
 extern u8 kewne_effect_item_id;
 extern u8 kewne_spell_duration_table[];
-void kewne_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void update_kewne_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual_data, ActorRecord *actor);
 
@@ -174,6 +173,25 @@ enum KewneState {
     KEWNE_STATE_ELLIPSE_ATTACK = 0x17, /* rise with an ellipse ring, dive at the tile ahead and return */
     KEWNE_STATE_LEAP_ATTACK = 0x18, /* lunge along the floor at the tile ahead and slide back */
     KEWNE_STATE_IDLE_TURN = 0x19, /* turn on the spot when the player has stood in the idle pose */
+};
+
+/* ActorRecord.action_phase of the attack with the trails (Kewne and the uncached Kewne). */
+enum KewneTrailAttackPhase {
+    KEWNE_TRAIL_ATTACK_RISE = 0, /* draw back and rise, then create the trails; off screen do the damage at once and go to FINISH */
+    KEWNE_TRAIL_ATTACK_LEAP = 1, /* fly forward in an arc */
+    KEWNE_TRAIL_ATTACK_STRIKE = 2, /* do the damage at tick 10 and fly on */
+    KEWNE_TRAIL_ATTACK_GLIDE_BACK = 3, /* slow down on the way back and sink */
+    KEWNE_TRAIL_ATTACK_FINISH = 4, /* stop at the tile centre, spend MP, give control back */
+};
+
+/* ActorRecord.action_phase of the attack with the ellipse rings (Kewne and the uncached Kewne). */
+enum KewneEllipseAttackPhase {
+    KEWNE_ELLIPSE_ATTACK_BEGIN = 0, /* play the sound */
+    KEWNE_ELLIPSE_ATTACK_DRAW_BACK = 1, /* draw back; off screen do the damage at once and go to FINISH */
+    KEWNE_ELLIPSE_ATTACK_RISE = 2, /* rise, then create the rings, which last until the next phase */
+    KEWNE_ELLIPSE_ATTACK_DIVE = 3, /* dive forward and do the damage */
+    KEWNE_ELLIPSE_ATTACK_GLIDE_BACK = 4, /* slow down on the way back */
+    KEWNE_ELLIPSE_ATTACK_FINISH = 5, /* from tick 7 on stop at the tile centre, spend MP, give control back */
 };
 
 #endif

@@ -11,6 +11,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
 void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
@@ -19,8 +20,6 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
     s32 direction;
     s32 state;
     s32 move_ticks;
-    s32 velocity_x;
-    s32 velocity_y;
 
     timer = (u16)body->action_timer - 1;
     direction = FACING_DIRECTION(actor->movement_facing);
@@ -81,10 +80,10 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
             s32 tile_y;
             s32 origin_y;
 
-            tile_x = sprite->tile_x << 6;
+            tile_x = tile_origin(sprite->tile_x);
             origin_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = (tile_x - origin_x) << 15;
-            tile_y = sprite->tile_y << 6;
+            tile_y = tile_origin(sprite->tile_y);
             origin_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (tile_y - origin_y) << 15;
             if (body->action_timer > 0) {

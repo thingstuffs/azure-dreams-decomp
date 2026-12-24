@@ -14,7 +14,7 @@ void move_hikewne_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = hikewne_action_resume_address;
+            body->action_callback.handler = update_hikewne_actor_behavior;
             if (g_dungeon_status.flags & TURN_FAST) {
                 body->height_offset.parts.high = -0x20;
             }

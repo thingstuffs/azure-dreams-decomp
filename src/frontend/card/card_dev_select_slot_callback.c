@@ -18,7 +18,7 @@ void card_dev_select_slot_callback(CardSaveOperationBody *task) {
         return;
     }
     task->completion_callback = handle_object_menu_input;
-    initialize_card_message_object_with_code_7(owner);
+    card_dev_show_no_saved_game_notice(owner);
 
     owner->update_callback = func_80405A64;
 }

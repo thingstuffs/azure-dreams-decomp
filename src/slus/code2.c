@@ -26,9 +26,6 @@
 /* game_view_state_alias is g_game_work.view declared on its own. bind_view_triplet_source and
  * bind_global_triplet_source do not match when they go through g_game_work. */
 
-
-
-
 /* Stores the next callback in runtime_dispatch_state and clears its two phase flag bytes. */
 void set_scene_phase_callback(SceneUpdateCallback update) {
     RuntimeDispatchState *state = &runtime_dispatch_state;
@@ -36,24 +33,6 @@ void set_scene_phase_callback(SceneUpdateCallback update) {
     state->update = update;
     state->field_D = 0;
     state->field_C = 0;
-}
-
-/* Copies the four supplied words into cd_cue_parameters in order. */
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3)
-{
-    s32 *values = cd_cue_parameters;
-    values[0] = value_0;
-    values[1] = value_1;
-    values[2] = value_2;
-    values[3] = value_3;
-}
-
-/* reset_scene_frame_callback_list */
-
-/* Resets runtime_callback_write_cursor to the list start and writes the initial null terminator. */
-void reset_scene_frame_callback_list(void) {
-    runtime_callback_write_cursor = runtime_callback_entries;
-    runtime_callback_entries[0] = 0;
 }
 
 /* func_8004D0C8 */
@@ -79,14 +58,12 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 
 /* func_8004D110 */
 
-
 /* Registers the state pointer and the default callback copy_view_source_position. */
 void bind_global_triplet_source(struct Vec3s *source)
 {
     game_view_state_alias.slot[0].work.output = source;
     game_view_state_alias.slot[0].callback = copy_view_source_position;
 }
-
 
 /* Enables audio_force_center_pan and returns one. */
 int audio_enable_mono_mix(void) {
@@ -95,7 +72,6 @@ int audio_enable_mono_mix(void) {
     *flag = enabled;
     return enabled;
 }
-
 
 /* Sets both tempo step fields at offsets 0x20 and 0x24 in every active audio_sequence_tracks entry. */
 void audio_set_all_track_tempo_steps(int unused, int value) {
@@ -145,7 +121,6 @@ const char *monster_get_species_name_text(int index)
     ItemRecord *entries = monster_species_table[0];
     return entries[index].text_04;
 }
-
 
 /* Clears all 128 vram_row_upload_cache words from the last entry to the first. */
 void clear_vram_row_upload_cache(void) {
@@ -200,34 +175,12 @@ void scene_save_previous_mode_and_reset_callbacks(void)
     load_scene_resource_and_clear_views();
 }
 
-
-/*
- * Caches count plus five and twice count plus five, then returns the indexed byte from
- * indexed_count_byte_table.
- */
-s32 select_display_spacing_table_entry(s32 index, s32 count)
-{
-    u8 *table;
-
-    indexed_byte_table_count_plus_five = count + 5;
-    table = indexed_count_byte_table;
-    indexed_byte_table_double_count_plus_five = (count * 2) + 5;
-    return table[index];
-}
-
 /* Selects secondary_optional_resource_descriptor and starts loading the optional resource. */
 void load_secondary_optional_resource_descriptor(void)
 {
     map_runtime_state.next_descriptor = secondary_optional_resource_descriptor;
     resource_load_current_optional_descriptor();
 }
-
-
-/* Returns the previous history entry byte, wrapping the ring index modulo 32. */
-u8 get_previous_cd_command(void) {
-    return cd_command_records[(cd_command_read_index + 0x1F) & 0x1F].unk00;
-}
-
 
 /* Clears sound_ram_reserve_mode and disables both SPU reverb and its reserved work area. */
 void audio_disable_reverb(void)

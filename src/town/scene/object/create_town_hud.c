@@ -12,9 +12,12 @@
 
 extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
-extern const u8 devkit_slot_machine_empty_interaction_script[];
 
-extern u8 devkit_slot_machine_trigger_bounds[24];
+
+/* The indicator pair in an object node's body. */
+static inline PairedIndicators *paired_indicators(ObjectNodeHeader *node) {
+    return NODE_BODY(node);
+}
 
 /* Build the town HUD: the frame object, its three child slots, the gauge sprite and the five icons. */
 void create_town_hud(void) {
@@ -41,7 +44,7 @@ void create_town_hud(void) {
         position->x.v = 0x04600000;
         position->y.v = 0x03600000;
         parent->interaction_script = interaction_script;
-        func_8023FA58(parent, position, devkit_slot_machine_trigger_bounds, position);
+        func_8023FA58(parent, position, devkit_slot_machine_trigger_bounds);
     }
 
     child_handler = step_tile_column_animation;
@@ -107,9 +110,9 @@ void create_town_hud(void) {
         object = allocate_flagged_object_node_800373DC(0x100);
         if (object != NULL) {
             register_node_8003BC18(object, build_visible_item_line_packets);
-            ((PairedIndicators *)NODE_BODY(object))->owner = parent;
+            paired_indicators(object)->owner = parent;
             object->update_callback = animate_paired_threshold_indicators;
-            ((PairedIndicators *)NODE_BODY(object))->kind = i;
+            paired_indicators(object)->kind = i;
             object = NODE_BODY(object);
             switch (i) {
             case 0:

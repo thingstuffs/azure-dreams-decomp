@@ -50,8 +50,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     }
     if ((s16)effect->remaining <= 0) {
         effect->owner->slot_flags[effect->slot_index] = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -225,8 +224,6 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
 /* Fade the point as it falls and remove it when its brightness runs out. */
 void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
 {
-    s16 brightness;
-
     position->z.v -= 0x18000;
     tint_particle_effect_updated = 1;
     point->brightness -= 8;
@@ -277,8 +274,7 @@ void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_sta
     remaining_ticks = countdown_state->ticks_remaining;
     tint_particle_effect_updated = 1;
     if (remaining_ticks <= 0) {
-        NODE_HEADER(countdown_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(countdown_state);
     }
 }
 
@@ -349,6 +345,15 @@ static __inline__ u8 particle_alpha_from_random(s32 random_bits)
     return (random_bits & 0x7F) | 0x60;
 }
 
+/* spell.phase of the spell. */
+enum TintParticlesPhase {
+    TINT_PARTICLES_BEGIN = 0, /* create the two images */
+    TINT_PARTICLES_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the object that shows the images */
+    TINT_PARTICLES_CHARGE = 2, /* let particles sink on the caster for 20 ticks */
+    TINT_PARTICLES_TINT_TARGET = 3, /* tint the target for 17 ticks, throw particles from the player in the first four; no damage; with the player off screen go on at once */
+    TINT_PARTICLES_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Updates a dungeon effect, spawning particles and fading the actor model through its states. */
 void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data)
 {
@@ -375,7 +380,6 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
     s32 initial_color;
     SpellEffectHeader *init_object;
     s32 state;
-    s16 timer;
     s32 particle_level;
     s16 texture_rect[6];
     s32 component;
@@ -388,7 +392,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
     state = effect->spell.phase;
     effect_context = effect_data;
     switch (state) {
-    case 0:
+    case TINT_PARTICLES_BEGIN:
         initial_color = 0x00808080;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         reference_tile_object.depth_bias = 6;
@@ -399,7 +403,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         tint_particle_effect_updated = 1; effect->spell.phase++;
 
     /* fallthrough */
-    case 1:
+    case TINT_PARTICLES_WAIT_RELEASE:
         if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
@@ -433,7 +437,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         draw_transformed_sprite_with_clip_rect(effect->display_a, texture_rect, &texture_rect[4], 1, 1);
         return;
 
-    case 2:
+    case TINT_PARTICLES_CHARGE:
         effect->timer--;
         if (effect->timer <= 0) {
             effect->timer = 0x10;
@@ -660,7 +664,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         sprite->source = &countdown->part;
         return;
 
-    case 3:
+    case TINT_PARTICLES_TINT_TARGET:
         if (effect->timer >= 13) {
             particle_index = 0;
             particle_script = advance_timed_effect_animation;
@@ -736,10 +740,10 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 return;
             }
         }
-        effect->spell.phase = 4;
+        effect->spell.phase = TINT_PARTICLES_WAIT_PARTS;
         return;
 
-    case 4:
+    case TINT_PARTICLES_WAIT_PARTS:
         if (tint_particle_effect_updated == 0) {
             target_actor = primary_actor_record->target;
             if (target_actor != 0) {
@@ -753,8 +757,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             }
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0; g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         tint_particle_effect_updated = 0;

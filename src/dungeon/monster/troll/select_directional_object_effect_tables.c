@@ -15,39 +15,33 @@ void select_directional_object_effect_tables(ActorRecord *body, ObjectPosition *
     case TROLL_SWORD_THIRD:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_slot_a_form_13_dormant_direction_frames) {
-                display->frameTable = troll_slot_a_form_13_dormant_direction_frames;
-                select_sprite_entry(display, troll_slot_a_form_13_dormant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_slot_a_form_13_dormant_direction_frames, actor->facing);
             }
         } else {
             if (display->frameTable != troll_slot_a_form_13_idle_direction_frames) {
-                display->frameTable = troll_slot_a_form_13_idle_direction_frames;
-                select_sprite_entry(display, troll_slot_a_form_13_idle_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_slot_a_form_13_idle_direction_frames, actor->facing);
             }
         }
         break;
     case TROLL_SWORD_FIRST:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_slot_a_form_14_dormant_direction_frames) {
-                display->frameTable = troll_slot_a_form_14_dormant_direction_frames;
-                select_sprite_entry(display, troll_slot_a_form_14_dormant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_slot_a_form_14_dormant_direction_frames, actor->facing);
             }
         } else {
             if (display->frameTable != troll_slot_a_form_14_idle_direction_frames) {
-                display->frameTable = troll_slot_a_form_14_idle_direction_frames;
-                select_sprite_entry(display, troll_slot_a_form_14_idle_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_slot_a_form_14_idle_direction_frames, actor->facing);
             }
         }
         break;
     case TROLL_SWORD_SECOND:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_slot_a_ranged_form_dormant_direction_frames) {
-                display->frameTable = troll_slot_a_ranged_form_dormant_direction_frames;
-                select_sprite_entry(display, troll_slot_a_ranged_form_dormant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_slot_a_ranged_form_dormant_direction_frames, actor->facing);
             }
         } else {
             if (display->frameTable != troll_slot_a_ranged_form_idle_direction_frames) {
-                display->frameTable = troll_slot_a_ranged_form_idle_direction_frames;
-                select_sprite_entry(display, troll_slot_a_ranged_form_idle_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_slot_a_ranged_form_idle_direction_frames, actor->facing);
             }
         }
         break;

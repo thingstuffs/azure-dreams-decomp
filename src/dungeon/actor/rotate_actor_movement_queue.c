@@ -21,7 +21,7 @@ void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
     u8 next_y;
 
     if (actor->movement_queue_state & PATH_LENGTH_MASK) {
-        status_result = (s16) get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY);
+        status_result = get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY);
         if (status_result == 0) {
             s32 flags;
             u8 tile_x;

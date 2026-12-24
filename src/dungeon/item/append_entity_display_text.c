@@ -20,7 +20,7 @@ u8 *append_entity_display_text(void *record_arg, u8 *out)
         src = unseen_actor_name_pointer;
     } else if (record->flags14 & ACTOR_PARTY_MEMBER) {
         src = record->name;
-    } else if (record->species == MONSTER_STEALTH && (((EntityRec *)record)->unk_A4 >> 16) != 0) {
+    } else if (record->species == MONSTER_STEALTH && (record->action_data.height >> 16) != 0) {
         src = unseen_actor_name_pointer;
     } else {
         src = monster_species_table[0][record->species].text_04;

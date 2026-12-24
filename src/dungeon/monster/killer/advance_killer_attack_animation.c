@@ -1,5 +1,4 @@
 #include "common.h"
-#include "dungeon/monster/action_continuations.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/monster/killer.h"
 #include "shared/actor_action_flags.h"
@@ -16,25 +15,28 @@
 #include "dungeon/player/object.h"
 
 
+/* ActorRecord.action_phase of the attack. */
+enum KillerAttackPhase {
+    KILLER_ATTACK_BEGIN = 0, /* set the attack frames; off screen go to STRIKE, which then does the damage at once */
+    KILLER_ATTACK_STRIKE = 1, /* do the damage after seven ticks, then spend MP and give control back */
+};
+
 /* Advances a timed directional animation and updates the actor when it completes. */
 void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
     switch (body->action_phase) {
-    case 0:
+    case KILLER_ATTACK_BEGIN:
         if (animation->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 1;
+            body->action_phase = KILLER_ATTACK_STRIKE;
             animation->flags |= SPRITE_ANIM_DONE;
             body->action_timer = 1;
             break;
         }
         body->action_timer = 7;
-        animation->frameTable = killer_attack_direction_frames;
-        select_sprite_entry(animation,
-                      killer_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(animation, killer_attack_direction_frames, actor->facing);
         body->action_phase++;
         break;
 
-    case 1:
+    case KILLER_ATTACK_STRIKE:
         body->action_timer--;
         if ((body->action_timer == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
@@ -43,7 +45,7 @@ void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = killer_action_resume_address;
+            body->action_callback.handler = update_killer_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

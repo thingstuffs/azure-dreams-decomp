@@ -29,7 +29,6 @@
 /* Picks up an item, applying special effects or moving it into inventory. */
 s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     GameWork *sys;
-    s32 item_lookup;
     s16 item_id;
     char *message;
     void *message_handle;
@@ -54,8 +53,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     s32 item_kind;
 
     sys = &g_game_work;
-    item_lookup = find_floor_item_at_world_position(sprite->tile_x, sprite->tile_y, stats_actor->ground_height);
-    item_id = item_lookup;
+    item_id = find_floor_item_at_world_position(sprite->tile_x, sprite->tile_y, stats_actor->ground_height);
     if (item_id < 0) {
         if (player->trap_index < 0) {
             return 1;
@@ -91,10 +89,10 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         }
     }
     ground_items = dungeon_ground_items;
-    ground_item = &ground_items[(s16) item_lookup];
+    ground_item = &ground_items[item_id];
     if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == ITEM_KIND_GOODS) && (ground_item->subtype == ITEM_BLUE_COLLAR))
         || ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->subtype == MONSTER_HIKEWNE))) {
-        named_item = &dungeon_ground_items[(s16) item_lookup];
+        named_item = &dungeon_ground_items[item_id];
         message = append_item_name_with_value(named_item, message);
         if (named_item->kind == ITEM_KIND_COIN) {
             message = expand_text_control_codes(dungeon_ground_item_collect_obtained_tail_message, message);
@@ -103,7 +101,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         }
         special_items = dungeon_ground_items;
         player->actor.action_work.player.input_flags |= PLAYER_PICKUP_DUE;
-        special_item = &special_items[(s16) item_lookup];
+        special_item = &special_items[item_id];
         item_kind = special_item->kind;
         if (item_kind == ITEM_KIND_GOODS) {
             message = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(10,
@@ -120,7 +118,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             player->dungeon_money += pickup_value;
             create_actor_value_popup(151, stats_actor, pickup_value, 1);
         }
-        consumed_id = (s16) item_lookup;
+        consumed_id = item_id;
         pickup_slot = &GAME_STATE->pickup_item;
         consumed_items = dungeon_ground_items;
         consumed_item = &consumed_items[consumed_id];
@@ -134,10 +132,10 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         slot_index = free_slot;
         entry_index = free_entry;
         if ((slot_index < 0) || (entry_index < 0)) {
-            message = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[(s16) item_lookup], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
+            message = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
                 write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_bag_full_message, message)))));
         } else {
-            stored_id = item_lookup;
+            stored_id = item_id;
             stored_item = &dungeon_ground_items[stored_id];
             message = expand_text_control_codes(dungeon_ground_item_obtained_second_tail_message, append_item_name_with_value(stored_item, message));
             inventory_slot = &GAME_STATE->items[slot_index];

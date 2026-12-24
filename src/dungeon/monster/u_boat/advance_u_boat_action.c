@@ -13,8 +13,8 @@
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
@@ -38,10 +38,7 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = uboat_action_frames;
-        select_sprite_entry(sprite,
-            uboat_action_frames[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, uboat_action_frames, entity->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
@@ -93,7 +90,7 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
             s8 tile = sprite->room_index;
 
@@ -104,13 +101,10 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
                 }
             }
         }
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             return;
         }
-        sprite->frameTable = u_boat_motion_frames;
-        select_sprite_entry(sprite,
-            u_boat_motion_frames[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, u_boat_motion_frames, entity->facing);
         entity->flags1C |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = update_actor_turn_and_action;

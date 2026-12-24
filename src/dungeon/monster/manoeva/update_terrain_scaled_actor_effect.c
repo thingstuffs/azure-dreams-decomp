@@ -41,7 +41,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         if ((owner->flags1C & ACTOR_SHRINK_DONE) ||
             (owner_base->flags & NODE_REMOVE) ||
             (owner->action_callback.handler == transfer_linked_object_state) ||
-            ((s16)get_entity_effect_value(owner, STATUS_FROG) != 0)) {
+            (get_entity_effect_value(owner, STATUS_FROG) != 0)) {
             NODE_MARK_REMOVE(effect);
             return;
         }

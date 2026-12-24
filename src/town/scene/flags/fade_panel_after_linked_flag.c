@@ -8,7 +8,6 @@
 /* Advances a delayed fade and sets completion flags when the color reaches its threshold. */
 void fade_panel_after_linked_flag(SceneTileObject *panel) {
     s16 state;
-    s32 color;
     s16 timer;
     TownCollectionSequence *sequence;
     s16 next_state;

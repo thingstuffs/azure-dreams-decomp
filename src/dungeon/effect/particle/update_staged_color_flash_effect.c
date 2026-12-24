@@ -28,6 +28,16 @@ static __inline__ s16 delta_axis(s8 target_coord, u16 start) {
     return t - start;
 }
 
+/* spell.phase of the spell. */
+enum ColorFlashSpellPhase {
+    COLOR_FLASH_SPELL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim; with the spell and its target off screen do the damage at once and go to WAIT_PARTS */
+    COLOR_FLASH_SPELL_FLY = 1, /* fly for eight ticks */
+    COLOR_FLASH_SPELL_ARRIVE = 2, /* wait twelve ticks; without a target, go to the end */
+    COLOR_FLASH_SPELL_HIT = 3, /* flash and throw particles for ten ticks, do the damage when seven are left */
+    COLOR_FLASH_SPELL_HOLD = 4, /* wait eight ticks */
+    COLOR_FLASH_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
+
 /* Updates a staged effect, moves it toward its target, and emits particles. */
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render) {
     ActorRecord *owner;
@@ -47,8 +57,8 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     owner_start = NODE_HEADER(owner);
     state = effect->spell.phase;
     owner_sprite = NODE_HEADER(owner)->sprite;
-    if (state != 0) {
-        if (state < 5) {
+    if (state != COLOR_FLASH_SPELL_WAIT_RELEASE) {
+        if (state < COLOR_FLASH_SPELL_WAIT_PARTS) {
             particles_left = 12;
             sprite_page = &secondary_sprite;
             while (particles_left >= 0) {
@@ -87,7 +97,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         }
     }
     switch (effect->spell.phase) {
-    case 0:
+    case COLOR_FLASH_SPELL_WAIT_RELEASE:
     {
         s32 target_x;
         ActorRecord *target;
@@ -116,7 +126,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                         owner->facing,
                         owner,
                         2);
-                    effect->spell.phase = 5;
+                    effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
                     return;
                 }
             }
@@ -152,7 +162,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         return;
     }
 
-    case 1:
+    case COLOR_FLASH_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -164,7 +174,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         effect->wait_ticks = target_timer; effect->spell.phase++;
         return;
 
-    case 2:
+    case COLOR_FLASH_SPELL_ARRIVE:
     {
         effect->wait_ticks--;
         if (effect->wait_ticks > 0) {
@@ -172,7 +182,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         }
         if (owner->target == 0) {
             effect->wait_ticks = 8;
-            effect->spell.phase = 5;
+            effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
             return;
         }
         target_timer = 10;
@@ -180,7 +190,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         return;
     }
 
-    case 3:
+    case COLOR_FLASH_SPELL_HIT:
         if ((effect->flags & 0x7FFF) == 0) {
             spawned = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (spawned != 0) {
@@ -250,7 +260,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         effect->wait_ticks = timer_reset; effect->spell.phase++;
         return;
 
-    case 4:
+    case COLOR_FLASH_SPELL_HOLD:
         effect->wait_ticks--;
         if (effect->wait_ticks > 0) {
             return;
@@ -258,7 +268,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         effect->spell.phase++;
         return;
 
-    case 5:
+    case COLOR_FLASH_SPELL_WAIT_PARTS:
         if (((s16)effect->flags & 0x8000) != 0) {
             effect->flags &= 0x7FFF;
             return;
@@ -407,7 +417,6 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
 void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
-    u16 timer;
 
     owner->flags |= 0x8000;
 

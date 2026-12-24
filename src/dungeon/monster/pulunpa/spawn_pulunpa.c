@@ -78,7 +78,7 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
                 state->frameTable = pulunpa_frame_set_1;
             } else {
                 actor->action_data.bytes[3] = 1;
-                actor->action_callback.handler = pulunpa_variant_action_address;
+                actor->action_callback.handler = update_pulunpa_behavior;
                 state->frameTable = pulunpa_frame_set_2;
             }
         } else {

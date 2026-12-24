@@ -61,7 +61,6 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
             }
             select_record_entry_and_value(effect->sprite, effect_sprite_sources, 0);
         }
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

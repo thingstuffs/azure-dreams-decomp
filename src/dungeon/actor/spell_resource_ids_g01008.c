@@ -15,6 +15,7 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /*
  * Looks up the spell resource and, when the player's weapon has a nonzero kind, substitutes 0x33,
@@ -155,8 +156,8 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
             } else {
                 direction_index = FACING_DIRECTION(dungeon_actor_ring_anchor->facing);
                 setup_object_within_planar_range(NODE_HEADER(actor),
-                    (map_state->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
-                    (map_state->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
+                    tile_origin(map_state->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
+                    tile_origin(map_state->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
                     dungeon_actor_ring_anchor->ground_height, 8, 0x300);
             }
         }

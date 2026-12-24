@@ -19,6 +19,17 @@
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "shared/audio_commands.h"
 
+/* spell.phase of the spell with the screen ellipse. */
+enum ScreenTransitionPhase {
+    SCREEN_TRANSITION_BEGIN = 0, /* load the image */
+    SCREEN_TRANSITION_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the ellipse and start to darken green and blue */
+    SCREEN_TRANSITION_WAIT_ELLIPSE = 2, /* wait until the ellipse is in its phase 1 */
+    SCREEN_TRANSITION_PLAY_CUE = 3, /* wait 14 ticks, then play the CD cue */
+    SCREEN_TRANSITION_WAIT_CHAIN = 4, /* wait until the linked effects end */
+    SCREEN_TRANSITION_RESTORE = 5, /* bring the green and blue of the view back */
+    SCREEN_TRANSITION_FINISH = 6, /* wait until no part was updated, then remove */
+};
+
 /* Advances the screen transition, updates fade timers, and releases completed state. */
 void advance_screen_transition(ScreenTransitionSpellBody *body)
 {
@@ -31,56 +42,56 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     ScreenTransitionEffectBody *child;
     s16 previous_state;
     switch (body->spell.phase) {
-    case 0:
+    case SCREEN_TRANSITION_BEGIN:
 
-    /* Packed VRAM rectangle at (928, 256), 32 by 64. */
-    rect_words[0] = 0x010003A0;
-    rect_words[1] = 0x00400020;
-    decode_and_upload_image(screen_transition_compressed_image, (RECT *)rect_words);
-    upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
-    linked_effect_chain_updated[0] = 1;
-    linked_effect_chain_attack_option = body->spell.variant;
-    linked_effect_chain_attack_event[0] = body->spell.caster;
+        /* Packed VRAM rectangle at (928, 256), 32 by 64. */
+        rect_words[0] = 0x010003A0;
+        rect_words[1] = 0x00400020;
+        decode_and_upload_image(screen_transition_compressed_image, (RECT *)rect_words);
+        upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
+        linked_effect_chain_updated[0] = 1;
+        linked_effect_chain_attack_option = body->spell.variant;
+        linked_effect_chain_attack_event[0] = body->spell.caster;
 
-    object = primary_actor_record;
-    ((PlayerRecord *)object)->trail_sprite_source = screen_effect_sprite_entries;
-    object->action_timer = 0x14;
-    object->tail.player.attack_spell_id = body->spell.spell_id;
-    ((PlayerRecord *)primary_actor_record)->special_attack = 1;
+        object = primary_actor_record;
+        ((PlayerRecord *)object)->trail_sprite_source = screen_effect_sprite_entries;
+        object->action_timer = 0x14;
+        object->tail.player.attack_spell_id = body->spell.spell_id;
+        ((PlayerRecord *)primary_actor_record)->special_attack = 1;
 
-    body->spell.phase++;
-/* fallthrough */
-case 1:
-    if ((*body->spell.context & 0x80) == 0) {
+        body->spell.phase++;
+    /* fallthrough */
+    case SCREEN_TRANSITION_WAIT_RELEASE:
+        if ((*body->spell.context & 0x80) == 0) {
+            break;
+        }
+
+        parent = body->spell.caster;
+        child = create_screen_ellipse_effect(NODE_HEADER(parent)->position, parent);
+        body->child = child;
+        if (child == 0) {
+            break;
+        }
+
+        fade_duration = 0x20;
+        {
+            previous_state = body->spell.phase;
+        }
+        phase = -1;
+        body->timer_1A = fade_duration;
+        body->phase_20 = phase;
+        body->timer_22 = fade_duration;
+        body->spell.phase = previous_state + 1;
         break;
-    }
 
-    parent = body->spell.caster;
-    child = create_screen_ellipse_effect(NODE_HEADER(parent)->position, parent);
-    body->child = child;
-    if (child == 0) {
-        break;
-    }
-
-    fade_duration = 0x20;
-    {
-        previous_state = body->spell.phase;
-    }
-    phase = -1;
-    body->timer_1A = fade_duration;
-    body->phase_20 = phase;
-    body->timer_22 = fade_duration;
-    body->spell.phase = previous_state + 1;
-    break;
-
-    case 2:
+    case SCREEN_TRANSITION_WAIT_ELLIPSE:
         if (body->child->phase != 1) {
             break;
         }
         body->timer_1C = 0x18;
         body->spell.phase++;
     /* fallthrough */
-    case 3:
+    case SCREEN_TRANSITION_PLAY_CUE:
         body->timer_1C--;
         if (body->timer_1C >= 0xB) {
             break;
@@ -90,7 +101,7 @@ case 1:
         body->spell.phase++;
         break;
 
-    case 4:
+    case SCREEN_TRANSITION_WAIT_CHAIN:
         if (linked_effect_chain_updated[0] != 0) {
             break;
         }
@@ -99,7 +110,7 @@ case 1:
         body->spell.phase++;
         break;
 
-    case 5:
+    case SCREEN_TRANSITION_RESTORE:
         screen->view.tint.parts.tint_g += (0x80 - screen->view.tint.parts.tint_g) / body->timer_1A;
         screen->view.tint.parts.tint_b += (0x80 - screen->view.tint.parts.tint_b) / body->timer_1A;
         body->timer_1A--;
@@ -111,7 +122,7 @@ case 1:
         body->spell.phase++;
         break;
 
-    case 6:
+    case SCREEN_TRANSITION_FINISH:
         if (sprite_effect_update_count != 0) {
             break;
         } else {

@@ -5,6 +5,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Animate movement to the target tile and finalize the actor when the timer expires. */
 void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -42,7 +43,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
             world_y = motion->y.w.i;
             world_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - world_y) << 16) /
+                ((tile_origin(sprite->tile_y) - world_y) << 16) /
                 body->action_count;
 
             body->action_work.height =

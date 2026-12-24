@@ -118,7 +118,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         break;
     }
 
-    if ((s16)get_entity_effect_value(entity_saved, STATUS_FROG) == 0) {
+    if (get_entity_effect_value(entity_saved, STATUS_FROG) == 0) {
         return;
     }
 

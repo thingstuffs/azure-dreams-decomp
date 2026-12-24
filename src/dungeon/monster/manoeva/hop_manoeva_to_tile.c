@@ -18,6 +18,7 @@
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advance movement toward the target tile and finish the action when its timer expires. */
 void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -36,11 +37,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             break;
         }
 
-        sprite->frameTable = manoeva_hop_launch_frames;
-        select_sprite_entry(
-            sprite,
-            manoeva_hop_launch_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, manoeva_hop_launch_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
@@ -59,7 +56,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_x.v = (tile_delta << 16) / move_ticks;
 
             axis_pos = motion->y.w.i;
-            tile_delta = sprite->tile_y << 6;
+            tile_delta = tile_origin(sprite->tile_y);
             axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
             motion->velocity_y.v =
@@ -85,11 +82,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
 
-            sprite->frameTable = manoeva_hop_landing_frames;
-            select_sprite_entry(
-                sprite,
-                manoeva_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, manoeva_hop_landing_frames, actor->facing);
             body->action_phase++;
         }
         break;
@@ -123,7 +116,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = manoeva_action_resume_address;
+            body->action_callback.handler = update_manoeva_behavior;
             on_actor_status_updated(actor);
         }
     }

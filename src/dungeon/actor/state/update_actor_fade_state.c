@@ -16,6 +16,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
@@ -35,7 +36,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
 
     stateId = body->action_phase;
     switch (stateId) {
-    case 0:
+    case ACTOR_SHORT_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
@@ -45,7 +46,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
-    case 1:
+    case ACTOR_SHORT_DEFEAT_REMOVE:
         byte0 = (u8) sprite->color.word;
         sprite->color.c.r = (byte0 + ((0x20
             - byte0) / body->action_timer));
@@ -67,7 +68,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
                 g_dungeon_status.pending_display_owner = statusValue & ~DISPLAY_OWNER_BUSY;
             }
             detach_record_and_update_slot_state(entity);
-            if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
                 selectedValue = TILE_OTHER_SIDE_COUNT_MASK;
@@ -77,8 +78,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, selectedValue);
             }
             unlink_entity_node(entity);
-            NODE_HEADER(entity)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entity);
             decrement_bounded_counter();
         }
     }

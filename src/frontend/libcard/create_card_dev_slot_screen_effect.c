@@ -6,8 +6,6 @@
 #include "frontend/card.h"
 #include "frontend/libcard/card_chooser.h"
 
-extern const char card_memory_assert_format[];
-extern const char card_memory_assert_filename[];
 /* Reuse or allocate a devkit effect, initialize its payload, and attach its callback. */
 CardSlotScreenEffect *create_card_dev_slot_screen_effect(ObjectNodeHeader *request, s32 mode) {
     CardSlotScreenEffect *effect = &card_slot_screen_effect_node;

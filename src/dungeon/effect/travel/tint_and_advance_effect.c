@@ -642,8 +642,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
     effect->remaining_steps--;
     if (effect->remaining_steps <= 0 ||
         (sprite->flags & SPRITE_OFFSCREEN)) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 

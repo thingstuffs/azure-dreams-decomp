@@ -82,10 +82,9 @@ typedef struct {
     u16 draw_mode;              /* 0x176 */
     u16 blend;                  /* 0x178 */
     u16 pad_17A;
-    u8 *packet_end;             /* 0x17C */
+    TerrainQuadPacket *packet_end;             /* 0x17C */
 } MapCellMeshScratch;
 
-#define MAP_CELL_MESH_SCRATCH ((MapCellMeshScratch *)0x1F800000)
 
 
 /* Render visible dungeon cells as lit, textured polygons in the ordering table. */
@@ -96,9 +95,7 @@ void render_map_cell_mesh(void) {
     MapVertex *vertices;
     DungeonGenerationCell *cells;
     MapNormal *normals;
-    s32 face_skip;
     s32 coord;
-    s32 view_height;
     s32 overlay_color;
     s32 normal_index;
     u16 neighbor_flags;
@@ -114,7 +111,6 @@ void render_map_cell_mesh(void) {
     u16 corner_3_x;
     u16 corner_3_y;
     u16 corner_3_z;
-    s32 face_flags;
     GameView *view;
     TerrainQuadPacket *packet;
     MapGrid *map;
@@ -125,15 +121,13 @@ void render_map_cell_mesh(void) {
     s32 vertex_x;
 
     scene = &g_game_work;
-    view_scratch = MAP_CELL_MESH_SCRATCH;
+    view_scratch = (MapCellMeshScratch *)0x1F800000;
     view = &scene->view;
     map = &scene->map;
     cells = map->cells;
     vertices = map->vertices;
     normals = map->surface_planes;
     if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
-        ScanEdge *edges;
-        u32 *ordering_table;
         GpuContext *context;
         s32 width_shift;
         s32 height_shift;
@@ -142,7 +136,6 @@ void render_map_cell_mesh(void) {
         s32 flat_color;
         u32 draw_mode;
         u32 draw_flags;
-        s32 map_height;
         void *render_buffer;
 
         coord = sample_terrain_surface_height(view->camera_position.camera_position_x,
@@ -511,7 +504,7 @@ void render_map_cell_mesh(void) {
                                 break;
                             }
 
-                            if (scratch->packet_end < (u8 *)packet) {
+                            if (scratch->packet_end < packet) {
                                 scene->draw_buffer->packetCursor = packet;
                                 return;
                             }

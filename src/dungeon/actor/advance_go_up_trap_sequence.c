@@ -28,7 +28,7 @@
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
-    SpriteFrameState *animation= sprite;
+    SpriteFrameState *animation = sprite;
     SpriteFrameState *actor_data;
     s32 tile_mask;
     s32 vertical_speed;

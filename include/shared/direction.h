@@ -13,4 +13,8 @@
 /* Which of the eight directions the camera sees for something that faces `facing`; needs shared/game_work.h. */
 #define VIEW_DIRECTION(facing) (((g_game_work.view.camera_rotation.parts.viewAngle + (facing) + 0x100) >> 9) & 7)
 
+/* Gives a sprite its table of frames for the eight directions and shows the one that the camera sees for something that faces `facing`.
+ * sprite and frames are read twice: names and members only. Use it as a statement of its own inside braces. */
+#define SELECT_VIEW_FRAMES(sprite, frames, facing) { (sprite)->frameTable = (frames); select_sprite_entry(sprite, (frames)[VIEW_DIRECTION(facing)], 0); }
+
 #endif

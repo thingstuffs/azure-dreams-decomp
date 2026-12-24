@@ -124,7 +124,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
             sound_pos.y = motion->y.w.i;
             sound_pos.z = motion->z.w.i;
 
-            if (!(actor->action_state_flags & 0x2000)) {
+            if (!(actor->action_state_flags & KILLER_AFTERIMAGE_MADE)) {
                 effect = actor->tail.scratch.killer.effect =
                     (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (effect != 0) {
@@ -149,7 +149,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
                     effect_sprite->frameTable = killer_slot_f_item_use_effect_direction_frames;
                     effect_sprite->color.word = sprite_link;
                 }
-                actor->action_state_flags |= 0x2000;
+                actor->action_state_flags |= KILLER_AFTERIMAGE_MADE;
             }
 
             /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null effect node
@@ -162,7 +162,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
                               &actor->action_state_flags) == 0) {
                 return;
             }
-            actor->action_state_flags &= 0xDFFF;
+            actor->action_state_flags &= ~KILLER_AFTERIMAGE_MADE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(&sound_pos, (*item_slot - 1) % 3);
@@ -207,11 +207,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
             effect->body.removal_sentinel = 0xFF;
             actor->tail.scratch.killer.effect = 0;
         }
-        sprite->frameTable = killer_slot_f_default_frames;
-        select_sprite_entry(
-            sprite,
-            killer_slot_f_default_frames[VIEW_DIRECTION(actor_data->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, killer_slot_f_default_frames, actor_data->facing);
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.active_actor != 0) {

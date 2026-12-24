@@ -3,7 +3,6 @@
 #include "frontend/card/save_operation.h"
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
-extern s32 dungeon_save_marker_word;
 
 /* Set the state from the object and select an action from the global flag. */
 void card_dev_start_next_screen(CardSaveOperationBody *menu) {

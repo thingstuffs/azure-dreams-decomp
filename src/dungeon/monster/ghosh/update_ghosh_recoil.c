@@ -13,6 +13,7 @@
 #include "engine/graphics.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates timed movement, returns the entity to its tile, and restores its animation. */
 /* Applies Ghosh's pending HP change, animates damped recoil, then recenters it and updates its action
@@ -24,8 +25,6 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s16 next_timer;
     u16 timer_bits;
     s32 timer_ending;
-    s32 velocity_x;
-    s32 velocity_y;
     s32 tile_x;
     s32 offset_x;
     s32 tile_y;
@@ -44,7 +43,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (body->tail.scratch.ghosh.progress.parts.mode != 0) {
                 body->action_phase = 0;
-                body->action_callback.handler = ghosh_action_resume_address;
+                body->action_callback.handler = update_main_actor_action_and_facing;
                 return;
             }
             body->action_phase = 0;
@@ -93,10 +92,10 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         timer = body->action_timer;
         if (timer != 0) {
-            tile_x = sprite->tile_x << 6;
+            tile_x = tile_origin(sprite->tile_x);
             offset_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_x - offset_x) << 16) / timer;
-            tile_y = sprite->tile_y << 6;
+            tile_y = tile_origin(sprite->tile_y);
             offset_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
             ((tile_y - offset_y) << 16) / body->action_timer;
@@ -122,7 +121,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 begin_actor_display_action(body, motion, sprite, ghosh_defeat_direction_frames);
                 return;
             } else {
-                ActorActionHandler resume = ghosh_action_resume_address;
+                ActorActionHandler resume = update_main_actor_action_and_facing;
                 body->action_phase = 0;
                 body->action_callback.handler = resume;
                 return;
@@ -131,20 +130,18 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (sprite->frameTable == ghosh_ready_action_frames) {
             if (body->tail.scratch.ghosh.phase == 0) {
                 if (sprite->frameTable != ghosh_frame_set_3) {
-                    sprite->frameTable = ghosh_frame_set_3;
-                    select_sprite_entry(sprite, ghosh_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_3, actor->facing);
                 }
             } else {
                 if (sprite->frameTable != ghosh_frame_set_4) {
-                    sprite->frameTable = ghosh_frame_set_4;
-                    select_sprite_entry(sprite, ghosh_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_4, actor->facing);
                 }
             }
         }
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = ghosh_action_resume_address;
+        body->action_callback.handler = update_main_actor_action_and_facing;
         return;
     }
 }

@@ -14,8 +14,7 @@ void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition 
     advance_sprite_animation_and_textures(sprite);
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -77,8 +76,7 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
     }
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 

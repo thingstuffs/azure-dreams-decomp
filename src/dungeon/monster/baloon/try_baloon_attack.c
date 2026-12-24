@@ -82,10 +82,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;
         anim_table = baloon_attack_frames;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-                      anim_table[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     }

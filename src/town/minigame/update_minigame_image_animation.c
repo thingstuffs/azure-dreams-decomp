@@ -17,7 +17,6 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
 {
     RECT rect;
     s16 phase;
-    u16 timer;
 
     rect.w = 0x10;
     rect.h = 1;

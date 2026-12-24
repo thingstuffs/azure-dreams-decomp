@@ -22,6 +22,12 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
 
+/* ActorRecord.action_phase of the shout that wakes the monsters of the room. */
+enum PlayerWakeMonstersPhase {
+    PLAYER_WAKE_MONSTERS_WIND_UP = 0, /* wait for the end of the first frames */
+    PLAYER_WAKE_MONSTERS_SHOUT = 1, /* wait for the end of the next ones, wake the monsters, give control back */
+};
+
 /* Move toward the target tile, process matching list entries, and advance the effect state. */
 void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -58,7 +64,7 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
     }
 
     switch (body->action_phase) {
-    case 0:
+    case PLAYER_WAKE_MONSTERS_WIND_UP:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -72,7 +78,7 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_phase++;
         return;
 
-    case 1:
+    case PLAYER_WAKE_MONSTERS_SHOUT:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -85,7 +91,7 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
             do {
                 if ((reference_tile_object.room_index ==
                      (NODE_HEADER(node)->sprite->room_index)) &&
-                    ((s16)get_entity_effect_value(node, STATUS_SLEEP) != 0)) {
+                    (get_entity_effect_value(node, STATUS_SLEEP) != 0)) {
                     clear_slots_of_type(node, STATUS_SLEEP);
                     found_match = 1;
                 }

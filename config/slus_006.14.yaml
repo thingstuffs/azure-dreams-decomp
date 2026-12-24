@@ -38,6 +38,8 @@ segments:
     subsegments:
       # NB: 0x800 was added to all the offsets here to account for start addr
       - [0x800, bin]
+      - [0x69f4, data, psyq/libspu_rodata] # time-out messages of SPU, jump tables of S_SCA
+      - [0x6a7c, bin]
       - [0x6b60, data, psyq/libcd]
       - [0x6e44, data, psyq/libgpu]
       - [0x7130, asm, psyq/libsn/SNMAIN] # __SN_ENTRY_POINT / __main / __do_global_dtors
@@ -52,6 +54,32 @@ segments:
       # - [0x2d854, shiftjis, str/name/kimbr]
       # - [0x2d860, shiftjis, str/name/girl2]
       # - [0x2d86c, shiftjis, str/name/girl1]
+      - [0x30290, asm, psyq/libspu/S_INI] # _SpuInit / SpuStart
+      - [0x30404, asm, psyq/libspu/SPU] # _spu_init / _spu_FwriteByIO / _spu_FiDMA / _spu_Fr_ / _spu_t / _spu_Fw / _spu_Fr / _spu_FsetRXX / _spu_FsetRXXa / _spu_FgetRXXa / _spu_FsetPCR / _spu_FsetDelayW / _spu_FsetDelayR / _spu_Fw1ts
+      - [0x30f98, asm, psyq/libspu/S_DCB] # _SpuDataCallback
+      - [0x30fbc, asm, psyq/libspu/S_Q] # SpuQuit
+      - [0x31038, asm, psyq/libspu/S_M_INIT] # SpuInitMalloc
+      - [0x3108c, asm, psyq/libspu/S_SR] # SpuSetReverb
+      - [0x3115c, asm, psyq/libspu/S_M_UTIL] # _SpuIsInAllocateArea / _SpuIsInAllocateArea_
+      - [0x31268, asm, psyq/libspu/S_GR] # SpuGetReverb
+      - [0x31288, asm, psyq/libspu/S_SRMP] # SpuSetReverbModeParam
+      - [0x31780, asm, psyq/libspu/S_SRA] # _spu_setReverbAttr
+      - [0x31c50, asm, psyq/libspu/S_RRWA] # SpuReserveReverbWorkArea
+      - [0x31ca0, asm, psyq/libspu/S_SRV] # SpuSetReverbVoice
+      - [0x31cc4, c, sound_key_buffer]
+      - [0x31f8c, asm, psyq/libspu/S_GRV] # SpuGetReverbVoice
+      - [0x31fb0, asm, psyq/libspu/S_GAV] # _SpuGetAnyVoice
+      - [0x31fe0, asm, psyq/libspu/S_CRWA] # SpuClearReverbWorkArea
+      - [0x3217c, asm, psyq/libspu/S_SK] # SpuSetKey
+      - [0x32378, asm, psyq/libspu/S_GKS] # SpuGetKeyStatus
+      - [0x3240c, asm, psyq/libspu/S_SKOWA] # SpuSetKeyOnWithAttr
+      - [0x32440, asm, psyq/libspu/S_W] # SpuWrite
+      - [0x324a0, asm, psyq/libspu/S_STSA] # SpuSetTransferStartAddr
+      - [0x324f8, asm, psyq/libspu/S_ITC] # SpuIsTransferCompleted
+      - [0x325a0, asm, psyq/libspu/S_SCA] # SpuSetCommonAttr
+      - [0x32934, c, w_8005F134_jtbl_owned]
+      - [0x32f40, asm, psyq/libspu/S_N2P] # _spu_2pitch / _spu_note2pitch / _spu_pitch2note
+      - [0x33234, asm, psyq/libspu/S_GVA] # SpuGetVoiceAttr
       - [0x33618, asm, psyq/libetc/VSYNC] # VSync
       # 2026-08-23 PSY-Q RELABEL: was `bin`. LIBETC interrupt-callback objects,
       # identified byte-for-byte against toolchain/psx_psyq_signatures (see
@@ -299,6 +327,8 @@ segments:
       - [0x3defc, asm, psyq/libapi/SENDPAD] # _SendPAD / _send_pad
       - [0x3dfbc, asm, psyq/libapi/CHCLRPAD] # _remove_ChgclrPAD
       - [0x3e018, bin] # resident data: the 0x8006AA90 VM handler table and friends
+      - [0x4ccec, data, psyq/libspu] # variables, voice notes, clear buffer, start addresses and reverb tables of libspu
+      - [0x4d4b8, bin]
       - [0x541d0, shiftjis, str/name/boy]
       - [0x541d8, shiftjis, str/name/man]
       - [0x541e0, shiftjis, str/name/cat]

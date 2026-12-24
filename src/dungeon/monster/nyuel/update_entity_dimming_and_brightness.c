@@ -14,9 +14,9 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/nyuel.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -53,14 +53,14 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
         return;
 
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
                 entity->flags1C = cleared_flags & ~ACTOR_ASLEEP;
-                body->action_callback.handler = nyuel_action_resume_address;
+                body->action_callback.handler = update_nyuel_behavior;
                 return;
             }
         } else {
@@ -109,7 +109,7 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
             }
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
-            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
@@ -120,7 +120,7 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
                     }
                 }
             }
-            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 return;
             }
 
@@ -130,7 +130,7 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
                 entity->flags1C = cleared_flags & ~ACTOR_ASLEEP;
-                body->action_callback.handler = nyuel_action_resume_address;
+                body->action_callback.handler = update_nyuel_behavior;
                 return;
             }
         }
@@ -152,7 +152,7 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         cleared_flags_2 = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
         entity->flags1C = cleared_flags_2 & ~ACTOR_ASLEEP;
-        body->action_callback.handler = nyuel_action_resume_address;
+        body->action_callback.handler = update_nyuel_behavior;
 
         return;
     }

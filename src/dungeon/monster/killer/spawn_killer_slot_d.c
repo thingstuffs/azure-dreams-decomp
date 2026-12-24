@@ -64,7 +64,7 @@ void *spawn_killer_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(node, position, sprite, flags);
         body->action_id = ACTOR_STATE_NONE;
         body->route_room = -1;
-        body->action_callback.handler = killer_slot_d_action_resume_address;
+        body->action_callback.handler = update_killer_behavior;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
     return actor;

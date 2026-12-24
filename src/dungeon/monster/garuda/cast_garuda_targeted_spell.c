@@ -34,7 +34,6 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
     s32 is_special;
     ActorRecord *target;
     s16 x;
-    s32 y;
     u16 position[3];
 
     phase = body->action_phase;
@@ -161,11 +160,7 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != garuda_frame_set_3) {
-            sprite->frameTable = garuda_frame_set_3;
-            select_sprite_entry(
-                sprite,
-                garuda_frame_set_3[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, garuda_frame_set_3, actor->facing);
         }
 
         if (g_dungeon_status.active_actor != 0) {

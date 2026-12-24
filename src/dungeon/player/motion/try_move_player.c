@@ -26,6 +26,7 @@ extern u8 active_actor_command_code[];
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Update movement state, position, and animation from the movement result. */
 void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -95,7 +96,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             if (move_result < 4) {
                 player->actor.action_work.player.input_flags |= 1;
             } else if ((move_result == 2) || (move_result == 4)) {
-                player->actor.action_phase = 8;
+                player->actor.action_phase = PLAYER_HOP_LOW_BEGIN;
             }
             check_tile_entry_at_adjusted_height(player, motion, sprite, actor);
             dungeon_status_movement_frames_alias[0] = 8;
@@ -126,7 +127,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
                  player->actor.action_timer = blocked_ticks,
                  blocked_ticks >= 0x15)) {
                 begin_player_push(player, motion, sprite, actor, move_result);
-                if (player->actor.action_phase >= 0x10) {
+                if (player->actor.action_phase >= PLAYER_PUSH_LEAN) {
                     actor->flags1C |= ACTOR_REFRESH_GROUND;
                     return;
                 }

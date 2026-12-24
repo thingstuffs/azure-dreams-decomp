@@ -62,8 +62,7 @@ void release_paged_menu(CachedPagedMenu *menu)
     if (menu != 0) {
         remove_item_menu_entry_objects(menu->parts, menu->entry_count);
         release_null_terminated_entries(menu->resources);
-        NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(menu);
     }
 }
 
@@ -615,7 +614,7 @@ ObjectNodeHeader *create_paged_menu_node(ObjectNodeHeader *owner, s32 item_index
             return node;
         }
         release_null_terminated_entries(menu->resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

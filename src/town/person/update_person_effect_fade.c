@@ -10,7 +10,6 @@
 
 /* Update effect motion, fade its brightness, and mark it expired when its timer ends. */
 void update_person_effect_fade(PersonOffsetEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
-    u16 ticks_left;
     u8 brightness;
 
     motion->velocity_z.v = (motion->velocity_z.v + (body->vertical_acceleration << 0xB));
@@ -28,7 +27,6 @@ void update_person_effect_fade(PersonOffsetEffectBody *body, ObjectPosition *mot
     }
     body->ticks_left--;
     if (body->ticks_left <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

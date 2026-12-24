@@ -33,6 +33,18 @@
 #include "shared/actor_property_flags.h"
 #include "shared/direction.h"
 
+/* spell.phase of the spell with the mirrored sprites. */
+enum MirroredSpellPhase {
+    MIRRORED_SPELL_BEGIN = 0, /* set up */
+    MIRRORED_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    MIRRORED_SPELL_FLY = 2, /* fly to the target and hold it; at a wall or without a target go to the end */
+    MIRRORED_SPELL_CAPTURE = 3, /* draw the target into two images, create the sprites after four ticks */
+    MIRRORED_SPELL_TURN = 4, /* turn at the target for 100 ticks */
+    MIRRORED_SPELL_ADJUST = 5, /* wait for the end of the fade, then change a value of the target */
+    MIRRORED_SPELL_RELEASE = 6, /* after 31 ticks let the target move again */
+    MIRRORED_SPELL_FINISH = 8, /* wait until no part was updated, then remove */
+};
+
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     SpritePartTexture *source_part;
@@ -89,7 +101,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     parent_object = NODE_HEADER(parent);
     parent_position = parent_object->position;
     switch (state) {
-    case 0:
+    case MIRRORED_SPELL_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         effect->sprite_data = particle_cleanup_main_sprite_command;
         sprite->source = &effect->sprite_data;
@@ -97,7 +109,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->direction = FACING_DIRECTION(parent->facing);
         effect->spell.phase++;
     /* fallthrough */
-    case 1:
+    case MIRRORED_SPELL_AT_CASTER:
         parent_sprite = parent_object->sprite;
         if (resolve_record_orientation_or_fallback(parent_sprite->source, parent_sprite, &offset, 0) == 0
             && !(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -160,7 +172,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->ticks_squared = flight_ticks * flight_ticks;
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         return;
-    case 2:
+    case MIRRORED_SPELL_FLY:
         for (launch_particle = 0; launch_particle < 4; launch_particle++) {
             spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
                 0, 0, 0);
@@ -181,7 +193,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         sprite->color.c.b =
             (((blue_tick * blue_tick * 0x6C) / effect->ticks_squared) + 0x14);
         if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i, motion->z.w.i, parent->target) != 0) {
-            effect->spell.phase = 8;
+            effect->spell.phase = MIRRORED_SPELL_FINISH;
             effect->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             return;
@@ -189,7 +201,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->flight_ticks--;
         if (effect->flight_ticks <= 0) {
             if (parent->target != NULL) {
-                effect->spell.phase = 3;
+                effect->spell.phase = MIRRORED_SPELL_CAPTURE;
                 effect->timer = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 impact_target = parent->target;
@@ -205,7 +217,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                 create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
                 return;
             }
-            effect->spell.phase = 8;
+            effect->spell.phase = MIRRORED_SPELL_FINISH;
             effect->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
@@ -216,7 +228,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         motion->z.v += motion->velocity_z.v;
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         return;
-    case 3:
+    case MIRRORED_SPELL_CAPTURE:
     {
         s32 rect_width;
         RECT *rect_start;
@@ -376,12 +388,12 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         if (effect->timer != 4) {
             return;
         }
-        effect->spell.phase = 4;
+        effect->spell.phase = MIRRORED_SPELL_TURN;
         effect->timer = 0;
         effect->fade_done = 0;
         return;
     }
-    case 4:
+    case MIRRORED_SPELL_TURN:
         effect->timer++;
         for (impact_particle = 0; impact_particle < 3; impact_particle++) {
             spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
@@ -405,7 +417,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->timer = 0;
         effect->spell.phase++;
         return;
-    case 5:
+    case MIRRORED_SPELL_ADJUST:
         if (effect->fade_done == 0) {
             return;
         }
@@ -414,17 +426,17 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->timer = 0;
         effect->spell.phase++;
         return;
-    case 6:
+    case MIRRORED_SPELL_RELEASE:
         effect->timer++;
         if (effect->timer < 0x1F) {
             return;
         }
         (NODE_HEADER(parent->target)->sprite)->flags &= ~SPRITE_ANIM_PAUSED;
         parent->target->flags14 &= ~ACTOR_MOTION_HELD;
-        effect->spell.phase = 8;
+        effect->spell.phase = MIRRORED_SPELL_FINISH;
         effect->timer = 0x1E;
         return;
-    case 8:
+    case MIRRORED_SPELL_FINISH:
         old_cleanup_tick = effect->timer;
         cleanup_tick = old_cleanup_tick + 1;
         effect->timer = cleanup_tick;
@@ -434,8 +446,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->timer = old_cleanup_tick;
         if (particle_update_flag == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         particle_update_flag = 0;

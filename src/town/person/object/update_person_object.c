@@ -26,8 +26,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
     update_state_when_active(position);

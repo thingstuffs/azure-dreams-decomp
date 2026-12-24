@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 static s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
 
 /* Returns the larger absolute difference between the low-byte X and Y tile coordinates. */

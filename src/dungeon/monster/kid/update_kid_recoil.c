@@ -21,8 +21,6 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
 {
     s16 flight_timer;
     s32 direction;
-    s32 velocity_x;
-    s32 velocity_y;
 
     direction = FACING_DIRECTION(actor->movement_facing);
 
@@ -111,15 +109,13 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion,sprite->tile_x,sprite->tile_y);
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         body->height_offset.value = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         actor->flags1C |= ACTOR_HOVERING;
-        sprite->frameTable = kid_alt_direction_frames;
-        select_sprite_entry(sprite,kid_alt_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor->facing);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             (*(u32 *)&g_dungeon_status.pending_display_owner) &= ~DISPLAY_OWNER_BUSY;

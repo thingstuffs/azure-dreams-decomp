@@ -59,11 +59,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         early_anim_table = blume_wait_direction_frames;
-        sprite->frameTable = early_anim_table;
-        select_sprite_entry(
-            sprite,
-            early_anim_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, early_anim_table, actor->facing);
         return;
     }
 
@@ -89,11 +85,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         if (body->action_id != ACTOR_STATE_NO_OP) {
             anim_table = blume_direction_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(
-                    sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -144,7 +136,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             actor->action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 set_action_sprite_frame(body, position, sprite, actor);
-            return;
+                return;
             }
         }
 
@@ -212,9 +204,5 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         return;
     }
 
-    sprite->frameTable = anim_table;
-    select_sprite_entry(
-        sprite,
-        anim_table[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
 }

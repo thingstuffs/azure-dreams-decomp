@@ -21,12 +21,12 @@ void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, Spr
         && (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH), try_claim_dungeon_action_slot(actor) == 0)) {
         body->action_callback.handler = 0;
         body->action_phase = 0;
-        if (body->action_state_flags & 0x8000) {
+        if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
             body->action_id = KILLER_STATE_GET_SERIOUS;
             if (actor->flags1C & ACTOR_ANGRY) {
-                body->action_state_flags |= 0x4000;
+                body->action_state_flags |= KILLER_WAS_ANGRY;
             } else {
-                body->action_state_flags &= 0xBFFF;
+                body->action_state_flags &= ~KILLER_WAS_ANGRY;
             }
             body->tail.scratch.killer.saved_luck = actor->luck;
             actor->luck = 0xFF;
@@ -37,12 +37,10 @@ void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, Spr
             actor->accuracy = 0x7C;
             actor->attack_bonus = 8;
         }
-        sprite->frameTable = killer_direction_frames;
-        select_sprite_entry(sprite, killer_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor->facing);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-        if (!(body->action_state_flags & 0x8000)) {
+        if (!(body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN)) {
             actor->flags1C &= ~ACTOR_CRITICAL_HIT;
         }
     }

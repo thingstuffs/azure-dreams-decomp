@@ -25,6 +25,19 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the teleport. */
+enum BaloonTeleportPhase {
+    BALOON_TELEPORT_WAIT_HEIGHT = 0, /* wait until the float is low enough; off screen go to APPEAR */
+    BALOON_TELEPORT_BEGIN = 1, /* set the first frames */
+    BALOON_TELEPORT_WIND_UP = 2, /* hold them for nine ticks */
+    BALOON_TELEPORT_BURST = 3, /* hold the burst frames for four ticks */
+    BALOON_TELEPORT_WAIT_BURST = 4, /* wait twelve ticks, then throw particles */
+    BALOON_TELEPORT_VANISH = 5, /* shoot up and leave rings and a copy behind for 47 ticks */
+    BALOON_TELEPORT_RESTORE_HEIGHT = 6, /* take back the height */
+    BALOON_TELEPORT_APPEAR = 7, /* choose a new tile, spend MP, give control back */
+};
 
 /* Advances the entity animation sequence and relocates it to a distant tile. */
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
@@ -46,10 +59,10 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     u8 *animations;
 
     switch (body->action_phase) {
-    case 0:
+    case BALOON_TELEPORT_WAIT_HEIGHT:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 7;
+            body->action_phase = BALOON_TELEPORT_APPEAR;
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
@@ -65,28 +78,22 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             position->z.w.i + body->height_offset.parts.high;
         return;
 
-    case 1:
-        sprite->frameTable = baloon_teleport_start_direction_frames;
-        select_sprite_entry(sprite,
-            baloon_teleport_start_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+    case BALOON_TELEPORT_BEGIN:
+        SELECT_VIEW_FRAMES(sprite, baloon_teleport_start_direction_frames, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
 
-    case 2:
+    case BALOON_TELEPORT_WIND_UP:
         if ((++body->action_timer) < 9) {
             return;
         }
-        sprite->frameTable = baloon_teleport_burst_direction_frames;
-        select_sprite_entry(sprite,
-            baloon_teleport_burst_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, baloon_teleport_burst_direction_frames, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
 
-    case 3:
+    case BALOON_TELEPORT_BURST:
         if ((body->action_timer++) < 3) {
             return;
         }
@@ -94,7 +101,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_phase++;
         return;
 
-    case 4:
+    case BALOON_TELEPORT_WAIT_BURST:
         if ((body->action_timer++) < 0xB) {
             return;
         }
@@ -112,7 +119,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         create_radial_effect_segments(body, position, sprite, actor);
         return;
 
-    case 5:
+    case BALOON_TELEPORT_VANISH:
         switch (body->action_timer) {
         case 0:
             position->velocity_z.v = -0x140000;
@@ -153,14 +160,14 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_phase++;
         return;
 
-    case 6:
+    case BALOON_TELEPORT_RESTORE_HEIGHT:
         position->z.w.i = body->tail.scratch.baloon.height;
 
         body->action_timer = 0;
         body->action_phase++;
         return;
 
-    case 7:
+    case BALOON_TELEPORT_APPEAR:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         tries_left = 0x20;
@@ -183,8 +190,8 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             }
         }
 
-        position->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
-        position->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+        position->x.w.i = tile_center(sprite->tile_x);
+        position->y.w.i = tile_center(sprite->tile_y);
         ground_z = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             -0x200);
         ground_z -= 0x11;
@@ -212,10 +219,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
         animations = baloon_default_frames;
         if (sprite->frameTable != animations) {
-            sprite->frameTable = animations;
-            select_sprite_entry(sprite,
-                animations[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
             sprite->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;

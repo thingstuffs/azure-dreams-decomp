@@ -197,7 +197,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                     return;
                 }
             }
-            if ((s16)func_80173EAC(body, position, sprite, 0) == 0) {
+            if (func_80173EAC(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -275,20 +275,17 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     switch (rest_mode) {
     case TROLL_SWORD_THIRD:
         if (sprite->frameTable != troll_frame_set_1) {
-            sprite->frameTable = troll_frame_set_1;
-            select_sprite_entry(sprite, troll_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, troll_frame_set_1, actor->facing);
         }
         break;
     case TROLL_SWORD_FIRST:
         if (sprite->frameTable != troll_frame_set_2) {
-            sprite->frameTable = troll_frame_set_2;
-            select_sprite_entry(sprite, troll_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, troll_frame_set_2, actor->facing);
         }
         break;
     case TROLL_SWORD_SECOND:
         if (sprite->frameTable != troll_frame_set_3) {
-            sprite->frameTable = troll_frame_set_3;
-            select_sprite_entry(sprite, troll_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, troll_frame_set_3, actor->facing);
         }
         break;
     default:

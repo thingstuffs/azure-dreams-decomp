@@ -11,7 +11,7 @@
 
 
 /* Creates a 16-segment cylindrical effect at the supplied position. */
-void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin)
+void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     s16 segment;
     void (*callback)(NyuelEffectBody *, ObjectPosition *, SpriteFrameState *);

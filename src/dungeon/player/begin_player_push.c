@@ -34,7 +34,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
 
     sprite->frameTable = player_push_frames;
     player->actor.action_id = PLAYER_STATE_PUSH;
-    player->actor.action_phase = 0;
+    player->actor.action_phase = PLAYER_PUSH_IN_VAIN;
     player->actor.action_callback.handler = 0;
 
     if (move_state != -2) {
@@ -59,7 +59,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
                 actor->flags1C |= ACTOR_REFRESH_GROUND;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= TURN_PLAYER_STEP;
-                player->actor.action_phase = 0x10;
+                player->actor.action_phase = PLAYER_PUSH_LEAN;
                 sprite->frameTable = player_push_start_frames;
                 player->actor.action_timer = 4;
                 append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);

@@ -33,6 +33,7 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 #include "shared/dungeon_floor.h"
+#include "dungeon/monster/tyrant/actions.h"
 /* Checks whether an entity can level up with its current experience. */
 s16 can_entity_gain_level(struct ActorRecord *entity) {
     s16 can_level_up = 0;
@@ -52,7 +53,7 @@ s16 can_entity_gain_level(struct ActorRecord *entity) {
     if (entity->level >= 0x63) {
         return 0;
     }
-    if ((get_entity_effect_value(entity,  STATUS_FROG) << 16) != 0) {
+    if (get_entity_effect_value(entity,  STATUS_FROG) != 0) {
         return 0;
     }
     if (entity->flags1C & ACTOR_LIFTED) {
@@ -771,12 +772,12 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
         return 1;
     }
     if (entity->species == MONSTER_TYRANT &&
-        (entity->action_state_flags & 0x8000)) {
+        (entity->action_state_flags & TYRANT_WILD)) {
         return 1;
     }
     if ((other_entity->flags14 & ACTOR_PARTY_MEMBER) &&
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        return (s16)get_entity_effect_value(entity, STATUS_BRAINWASH) != 0;
+        return get_entity_effect_value(entity, STATUS_BRAINWASH) != 0;
     }
     side_differs = (entity->flags1C ^ other_entity->flags1C) & ACTOR_PLAYER_SIDE;
     return side_differs;

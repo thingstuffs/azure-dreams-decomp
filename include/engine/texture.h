@@ -99,7 +99,4 @@ void *init_slot_end_record(struct S_800485E0_Obj *obj, s16 slot_index, s16 base_
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
 void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id);
 
-/* Data declarations. */
-extern SpriteBundle *runtime_texture_resource_handle;
-
 #endif

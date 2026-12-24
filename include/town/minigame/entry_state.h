@@ -2,7 +2,7 @@
 #define TOWN_MINIGAME_ENTRY_STATE_H
 
 struct ObjectPosition;
-struct ObjectNodeHeader;
+struct KeimaPathActorNode;
 struct MinigameProgressPair16;
 
 /* Race-track owner: the body of the node initialize_race_track_interface allocates and gives
@@ -11,7 +11,7 @@ struct MinigameProgressPair16;
 typedef struct KeimaState {
     struct ObjectPosition *rec[4];              /* 0x00 */
     short *angle[4];                  /* 0x10: angle[0] = base record + 0x10, angle[i] = the node record's facing */
-    struct ObjectNodeHeader *node[3];      /* 0x20: the node of ball i+1 (rec[i + 1]); angle[3] ends at 0x20 */
+    struct KeimaPathActorNode *node[3];    /* 0x20: the node of ball i+1 (rec[i + 1]); angle[3] ends at 0x20 */
     unsigned short stage;   /* 0x2C */
     unsigned short timer;  /* 0x2E: stage timer: the initializer sets 0x2D and the stages reload and count it; the player's camera swings from it in stages 1 and 2 */
     short times[5];                   /* 0x30: [0..3] the lap times, [4] the best time. Stage 0 clears the four lap

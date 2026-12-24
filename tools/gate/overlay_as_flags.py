@@ -399,41 +399,6 @@ def main_func_as_flags() -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# Per-CONTAINER defaults (2026-09-06, maspsx general-return-delay install)
-# ---------------------------------------------------------------------------
-# Distinct from the per-function evidence table above (LEAD 12b) and from a
-# truly global default (LEAD 12's veto, 2026-07-03, tools/maspsx_leads.md):
-# this is a per-CONTAINER build fact, keyed by family and carried for every
-# row of that family regardless of whether the row owns an as_flags record.
-#
-# ``--fill-shadowed-return-delay`` (work/bridge_wave_20260906/
-# maspsx_general_return_delay/REPORT.md, general.patch): the corpus census
-# (REPORT.md SS3.3) found no per-instruction discriminator between the two
-# DUNGEON sites where retail FILLS the shadowed-producer return-delay slot and
-# the four TOWN sites of the byte-identical shape where retail KEEPS it — the
-# only axis that separates them is which container's build produced the
-# object. docs/bridge_remediation_plan_20260905.md SS3 THE RULE permits a
-# per-container assembler switch (never a per-function one), so the flag is
-# default-off in maspsx and turned on here for the whole ``dungeon`` family
-# only. Measured (REPORT.md SS6.2 arm 2b): with the switch on, the ONLY rows
-# in the entire 5,882-row matched corpus whose bytes move are the two target
-# dungeon rows (``func_81984AF4``, ``func_8195AE0C``) -- every other dungeon
-# row, and every town/main/ovmovie row (which never receive this flag), is
-# byte-identical to before.
-_CONTAINER_DEFAULT_AS_FLAGS: dict[str, str] = {
-    "dungeon": "--fill-shadowed-return-delay",
-}
-
-
-def _merge_container_default(flags: str, family: str | None) -> str:
-    """Fold in this family's container-wide default flag, once, if any."""
-    extra = _CONTAINER_DEFAULT_AS_FLAGS.get(family or "")
-    if not extra or extra in flags.split():
-        return flags
-    return f"{flags} {extra}".strip()
-
-
-# ---------------------------------------------------------------------------
 # THE resolver
 # ---------------------------------------------------------------------------
 
@@ -519,19 +484,9 @@ def resolve_as_flags(func: str, overlay: str | None = None,
     ``main-table``        ``match.DEFAULT_FUNC_AS_FLAGS`` (the main-EXE route)
     ``none``              no evidence -- ``""``, the pre-LEAD-12b answer
 
-    Deliberately per-function, never global (LEAD 12, veto of 2026-07-03) --
-    except for the per-CONTAINER defaults in ``_CONTAINER_DEFAULT_AS_FLAGS``
-    above, which this always folds into the ladder's answer before returning.
+    Deliberately per-function, never global (LEAD 12, veto of 2026-07-03).
     """
     family = _family(overlay) if overlay else None
-    flags, how = _resolve_as_flags_ladder(func, overlay, true_name,
-                                          foff=foff, family=family)
-    return (_merge_container_default(flags, family), how)
-
-
-def _resolve_as_flags_ladder(func: str, overlay: str | None, true_name: str | None,
-                             *, foff: int | None, family: str | None) -> tuple[str, str]:
-    """The per-function ladder alone, before the per-container default."""
     table = evidence_records(overlay) if overlay else Table((), {}, {}, ROOT)
     main = main_func_as_flags()
     for name in (func, true_name):

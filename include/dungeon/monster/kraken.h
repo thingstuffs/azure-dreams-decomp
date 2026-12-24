@@ -30,8 +30,6 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
 extern u8 kraken_item_use_direction_frames[];
 
 extern u8 kraken_charge_windup_direction_frames[];
-void kraken_action_resume_address(ActorRecord *body, ObjectPosition *position,
-                                  SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kraken_spell_direction_frames[];
 
 /* Particle updater and its entry in the spawning image. */

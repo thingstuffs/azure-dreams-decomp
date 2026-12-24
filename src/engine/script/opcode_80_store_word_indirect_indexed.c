@@ -17,6 +17,8 @@ void script_store_indirect_by_variable(MessageWindow *window) {
     u32 addr_byte_1;
     u32 addr_byte_2;
     u32 addr_byte_3;
+    u8 *entry;
+    s32 *destination;
 
     read_ptr = window->cursor;
     source_slot = read_ptr[0];
@@ -46,6 +48,7 @@ void script_store_indirect_by_variable(MessageWindow *window) {
     addr_byte_3 <<= 24;
     lookup_addr += addr_byte_3;
     lookup_addr += element_offset;
-    *(s32 *)script_address_from_word(*script_address_from_word(lookup_addr)) =
-        *(s32 *)(source_slot + 0x48);
+    entry = script_address_from_word(lookup_addr);
+    destination = script_address_from_word(*entry);
+    *destination = *(s32 *)(source_slot + 0x48);
 }

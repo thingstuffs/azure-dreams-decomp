@@ -43,7 +43,6 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
     void *active;
     SpriteFrameState *target_sprite;
     u32 linked;
-    u8 linked_y;
     u8 *selection;
     ObjectNodeHeader *owner_object;
     ActorRecord *inner_active_actor;
@@ -229,8 +228,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != glacier_direction_frames) {
-            sprite->frameTable = glacier_direction_frames;
-            select_sprite_entry(sprite, glacier_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, actor->facing);
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (g_dungeon_status.active_actor != 0) {

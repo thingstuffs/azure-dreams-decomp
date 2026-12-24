@@ -23,11 +23,7 @@ void update_actor_action_transition(ActorRecord *body, ObjectPosition *position,
         u8 *direction_frames;
 
         direction_frames = uboat_default_frames;
-        sprite->frameTable = direction_frames;
-        select_sprite_entry(
-            sprite,
-            direction_frames[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_frames, entity->facing);
         if (body->tail.scratch.u_boat.state == 0) {
             create_owner_linked_directional_object(body, position, sprite);
         }

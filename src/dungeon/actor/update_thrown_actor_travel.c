@@ -17,6 +17,7 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */
 s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -44,7 +45,7 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
         axis_pos -= TILE_SIZE / 2;
         motion->velocity_x.v = ((target_x - axis_pos) << 0x10) / move_ticks;
         axis_pos = motion->y.w.i - TILE_SIZE / 2;
-        motion->velocity_y.v = (((sprite->tile_y << 6) - axis_pos)
+        motion->velocity_y.v = ((tile_origin(sprite->tile_y) - axis_pos)
             << 0x10) / body->action_timer;
     }
     body->action_timer--;

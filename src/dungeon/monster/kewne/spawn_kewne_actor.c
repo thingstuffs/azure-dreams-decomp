@@ -59,11 +59,8 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
             entity_data->flags1C |= ACTOR_PLAYER_SIDE;
         } else if ((spawn_flags & -4) == 0) {
             if (!(entity_data->flags14 & ACTOR_RESIST_SLEEP)) {
-                void *call_entity = entity;
-                void *call_position = position;
 
                 if (generate_random_value() & 1) {
-                    void *second_entity = entity;
 
                     set_or_clear_actor_status_slot(entity_data, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     placement->frameTable = kewne_frame_set_1;

@@ -77,7 +77,7 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *ta
     dispatch->mode = 0xC;
     dispatch->phase = 0;
     dispatch->target_view_offset_z = request_param;
-    state->slot[0].callback = view_interpolation_update_address;
+    state->slot[0].callback = interpolate_view_parameters;
     if (change_flags & 1) {
         camera_transition_timer = saved_value;
     }
@@ -100,8 +100,7 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
     transform->z.v += -0x20000;
     transform->y.v += y_step;
     if (effect->elapsed_ticks > effect->lifetime) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -621,6 +620,17 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
     return 0;
 }
 
+/* spell.phase of the spell that moves the view. */
+enum ViewShiftSpellPhase {
+    VIEW_SHIFT_SPELL_BEGIN = 0, /* start the move of the view */
+    VIEW_SHIFT_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then look for the target */
+    VIEW_SHIFT_SPELL_LAUNCH = 2, /* move ahead for nine ticks, slower and slower; create eight sprites at tick 5 */
+    VIEW_SHIFT_SPELL_RISE = 3, /* rise; after 60 ticks cover the screen and aim */
+    VIEW_SHIFT_SPELL_FLY = 4, /* fly to the target for 32 ticks */
+    VIEW_SHIFT_SPELL_HIT = 5, /* wait for all eight sprites, then do the damage */
+    VIEW_SHIFT_SPELL_WAIT_PARTS = 6, /* wait until no part is left, then remove */
+};
+
 /* Stages an effect's launch and particle burst, moves it to the target, and applies damage after child
    completion. */
 void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual)
@@ -643,7 +653,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
     action->ticks++;
     actor = action->spell.caster;
     switch (action->spell.phase) {
-    case 0:
+    case VIEW_SHIFT_SPELL_BEGIN:
         action->ticks = 0;
         action->completed_a = 0;
         action->completed_b = 0;
@@ -653,7 +663,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         begin_view_parameter_transition(NODE_HEADER(actor), motion, 8, 0x300);
         /* The initial movement work is shared with phase 1. */
     /* fallthrough */
-    case 1:
+    case VIEW_SHIFT_SPELL_AT_CASTER:
         node = NODE_HEADER(actor);
         actor_visual = node->sprite;
         if (!resolve_record_orientation_or_fallback(actor_visual->source, actor_visual, &offset, 0)) {
@@ -713,7 +723,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         action->ticks = 0;
         action->spell.phase++;
         break;
-    case 2:
+    case VIEW_SHIFT_SPELL_LAUNCH:
         motion->x.v += ((rcos(actor->facing) >> 4) * (8 - action->ticks)) << 8;
         motion->y.v += ((rsin(actor->facing) >> 4) * (8 - action->ticks)) << 8;
         motion->z.v -= 0x20000;
@@ -729,7 +739,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         }
         action->active_child_count = 0;
         return;
-    case 3:
+    case VIEW_SHIFT_SPELL_RISE:
         if (action->ticks < 0xD)
             motion->z.v -= 0x20000;
         if (action->ticks < 0x3C)
@@ -750,7 +760,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         action->ticks = 0;
         action->spell.phase++;
         break;
-    case 4:
+    case VIEW_SHIFT_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -761,7 +771,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         }
         action->active_child_count = 0;
         return;
-    case 5:
+    case VIEW_SHIFT_SPELL_HIT:
         if (action->completed_a < 8 || action->completed_b < 8)
             break;
         if (actor->target)
@@ -770,7 +780,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         action->ticks = 0;
         action->spell.phase++;
         break;
-    case 6:
+    case VIEW_SHIFT_SPELL_WAIT_PARTS:
         if (!action->active_child_count) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(action);

@@ -11,10 +11,10 @@
 #include "shared/dir_step.h"
 #include "dungeon/item.h"
 #include "shared/tile_object.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
 
-extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 extern s32 generate_random_value(void);
 #include "dungeon/monster/tyrant/actions.h"

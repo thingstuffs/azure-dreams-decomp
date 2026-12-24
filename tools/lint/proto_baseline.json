@@ -1,6 +1,6 @@
 {
   "candidate_sites": [
-    "Control_CD::src/slus/w_8003E4FC.c::include/dungeon/actor/spell_resource_ids_g01008.h::param_kind",
+    "Control_CD::src/engine/cd/cd_command_queue.c::include/dungeon/actor/spell_resource_ids_g01008.h::param_kind",
     "alloc_item_data_slot::src/engine/item/alloc_item_data_slot.c::src/engine/item/get_or_create_item_data.c::return_type",
     "allocate_list_node::src/engine/node/allocate_list_node.c::include/town/shop/item_menu_object_lifecycle_g00600.h::param_kind",
     "apply_entry_position::src/town/scene/motion/apply_entry_position.c::src/town/scene/event/select_response_with_low_id_override.c::return_type+param_kind",
@@ -56,7 +56,7 @@
     "set_script_flag_bit::src/town/player/state/set_script_flag_bit.c::src/town/scene/set_script_flag_sbs07_pad22.c::return_type",
     "set_script_flag_bit::src/town/player/state/set_script_flag_bit.c::src/town/scene/set_script_flag_sbs07_pad24.c::return_type",
     "set_script_flag_bit::src/town/player/state/set_script_flag_bit.c::src/town/scene/set_script_flag_sbs48_pad00.c::return_type",
-    "submit_script_with_registered_context::src/slus/w_8004DD2C.c::src/engine/item/get_item_name_text.c::return_type",
+    "submit_script_with_registered_context::src/engine/message/message_commands.c::src/engine/item/get_item_name_text.c::return_type",
     "try_apply_magic_bind_scaled::src/dungeon/actor/try_apply_magic_bind_scaled.c::include/dungeon/monster/noise/start_directional_action_and_record_tile.h::return_type+param_kind",
     "unlink_entity_node::src/dungeon/level/tile.c::src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots.c::param_kind",
     "update_state_when_active::src/town/player/state/update_state_when_active.c::include/town/menu/window.h::param_kind",

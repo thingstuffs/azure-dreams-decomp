@@ -4,6 +4,7 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/player.h"
+#include "town/person/motion_callbacks_api.h"
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object_setup.h"

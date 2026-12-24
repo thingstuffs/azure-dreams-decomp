@@ -29,7 +29,7 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
         pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & 0x40) {
             SD_Call_80063FF8(0x515);
-            propagate_object_high_bit_flags(NODE_HEADER(menu));
+            card_dev_refresh_save_screen(NODE_HEADER(menu));
             create_card_dev_slot_screen_effect(menu->request, 0);
             return;
         } else if (pressed_buttons & 0x20) {
@@ -85,7 +85,7 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
     card_dev_print_status();
     if (nav_result != 0) {
         if (nav_result != 1) {
-            propagate_object_high_bit_flags(NODE_HEADER(menu));
+            card_dev_refresh_save_screen(NODE_HEADER(menu));
             create_card_dev_slot_screen_effect(menu->request, 0);
         }
     }

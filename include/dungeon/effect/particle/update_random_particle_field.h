@@ -28,7 +28,6 @@ typedef struct FallingParticleFieldSpellBody {
     u16 unk_14;
 } FallingParticleFieldSpellBody;
 
-void random_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct FallingParticleEffectBody;
 s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body);
 

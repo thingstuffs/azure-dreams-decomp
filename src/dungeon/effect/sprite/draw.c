@@ -370,10 +370,8 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
     JitteredCountdownParticleBody *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;

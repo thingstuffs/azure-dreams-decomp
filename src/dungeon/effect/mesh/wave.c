@@ -59,7 +59,6 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     SpritePartCallback draw_part;
     DR_PRIO *priority;
     POLY_FT4 *packet;
-    u16 sprite_flags;
     SpriteFrameState *sprite;
     GameWork *globals;
     s32 wave_index;
@@ -360,10 +359,8 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;
@@ -511,8 +508,6 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
 /* Decrement the record counter and set completion flags when it reaches zero. */
 void tick_wave_effect_countdown(CountdownRecord *countdown)
 {
-    u16 counter;
-
     wave_effect_update_flag = 1;
     countdown->counter--;
     if (countdown->counter <= 0) {
@@ -691,15 +686,15 @@ void update_timed(ParticleState *wave, ObjectPosition *position_out, SpriteFrame
 
     switch (wave->phase) {
     case 0:
-    wave->phase++;
-    effect_flags = sprite->flags & ~SPRITE_HIDDEN;
-    sprite->flags = effect_flags;
-    sprite->flags = effect_flags | (motion->flags & (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-    sprite->tpage_abr = motion->tpage_abr;
-    sprite->color.c.r = motion->color.c.r;
-    sprite->color.c.g = motion->color.c.g;
-    sprite->color.c.b = motion->color.c.b;
-    motion->flags |= SPRITE_HIDDEN;
+        wave->phase++;
+        effect_flags = sprite->flags & ~SPRITE_HIDDEN;
+        sprite->flags = effect_flags;
+        sprite->flags = effect_flags | (motion->flags & (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->tpage_abr = motion->tpage_abr;
+        sprite->color.c.r = motion->color.c.r;
+        sprite->color.c.g = motion->color.c.g;
+        sprite->color.c.b = motion->color.c.b;
+        motion->flags |= SPRITE_HIDDEN;
         break;
     case 1:
         break;
@@ -880,7 +875,6 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     {
         s32 random_bits;
         s32 hit_result;
-        s16 pulse_ticks;
         ObjectNodeHeader *flash;
         SpriteFrameState *flash_data;
         ParticleState *flash_state;

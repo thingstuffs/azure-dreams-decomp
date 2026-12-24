@@ -21,6 +21,7 @@
 #include "slus.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/effect/motion/target.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
@@ -124,7 +125,6 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         s32 delta_x;
         s32 abs_y;
         if ((*effect->spell.context & 0x80) != 0) {
-            s32 velocity_z;
 
             if (resolve_record_orientation_or_fallback(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
                 offset.vx = offset.vy = 0;
@@ -182,8 +182,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             velocity_y = abs_y - velocity_y;
             velocity_y /= delta_x;
             motion->velocity_y.v = velocity_y << 16;
-            tile_x = (actor->target_tile_x << 6) & 0xffc0;
-            tile_y = (actor->target_tile_y << 6) & 0xffc0;
+            tile_x = tile_origin(actor->target_tile_x) & 0xffc0;
+            tile_y = tile_origin(actor->target_tile_y) & 0xffc0;
             distance = sample_terrain_surface_height(tile_x, tile_y, actor_header->position->z.w.i - 48) - 192;
             motion->velocity_z.v = ((distance - motion->z.w.i) / effect->ticks_left) << 16;
             effect->frame = 0;
@@ -196,7 +196,6 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
 
     case 1:
     {
-        s16 frame_counter;
         if (effect->ticks_left >= 0) {
             motion->x.v += motion->velocity_x.v;
             motion->y.v += motion->velocity_y.v;
@@ -228,7 +227,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     particle->update_callback = directional_particle_callback;
                     coordinate = actor->target_tile_x;
                     particle_data = NODE_BODY(particle);
-                        spark = (DirectionalActorEffectBody *)particle_data;
+                    spark = NODE_BODY(particle);
                     spark->x = coordinate << 6;
                     coordinate = actor->target_tile_y;
                     spark->y = coordinate << 6;

@@ -5,7 +5,6 @@
 #include "frontend/card.h"
 #include "shared/object_node_flags.h"
 
-extern const char card_memory_assert_format[], card_memory_assert_filename[];
 /* Release the devkit node's two allocations and flag its completion. */
 void release_devkit_node_handles(ObjectNodeHeader *node) {
     CardChooserBody *menu;
@@ -16,7 +15,7 @@ void release_devkit_node_handles(ObjectNodeHeader *node) {
     }
     menu = NODE_BODY(node);
     card_dev_flag_object_dirty(menu->backdrop);
-    assert_card_slot_and_set_high_bit(menu->choices);
+    card_dev_flag_slot_dirty(menu->choices);
     node->flags |= NODE_REMOVE;
     card_ui_dirty_flags |= 0x8000;
 }

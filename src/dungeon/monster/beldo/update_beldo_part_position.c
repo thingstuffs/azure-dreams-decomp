@@ -16,7 +16,7 @@
 void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite)
 {
     SVECTOR motion_offset;
-    SpriteFrameState *render_part= sprite;
+    SpriteFrameState *render_part = sprite;
     SpriteFrameState *source_pos;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;

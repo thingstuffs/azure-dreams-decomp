@@ -20,6 +20,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates timed actor movement, landing animations, and the next action. */
 void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -62,7 +63,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             motion->velocity_x.v = (tile_delta << 16) / move_ticks;
 
             axis_pos = motion->y.w.i;
-            tile_delta = sprite->tile_y << 6;
+            tile_delta = tile_origin(sprite->tile_y);
             axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
             motion->velocity_y.v =
@@ -90,10 +91,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             anim_table = uboat_timed_motion_frames_alt;
 
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             body->action_phase++;
         }
         break;
@@ -102,10 +100,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         u8 *anim_table = uboat_default_frames;
 
         if (sprite->frameTable != anim_table) {
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, motion, sprite);
             }

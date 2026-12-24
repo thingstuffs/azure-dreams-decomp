@@ -17,6 +17,14 @@
 #include "dungeon/effect/motion.h"
 #include "shared/direction.h"
 
+/* spell.phase of the spell. */
+enum ParticleChainSpellPhase {
+    PARTICLE_CHAIN_BEGIN = 0, /* set up */
+    PARTICLE_CHAIN_AT_CASTER = 1, /* stay at the caster until it lets the spell go */
+    PARTICLE_CHAIN_LAUNCH = 2, /* send off a particle in every second tick */
+    PARTICLE_CHAIN_FOLLOW = 3, /* follow the first one, remove when none is left */
+};
+
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
 void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
@@ -44,7 +52,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
     parent_position = parent_node->position;
     effect->frame_count++;
     switch (state) {
-    case 0:
+    case PARTICLE_CHAIN_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
@@ -54,7 +62,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
         effect->spell.phase++;
 
     /* fallthrough */
-    case 1:
+    case PARTICLE_CHAIN_AT_CASTER:
         {
             u16 position_z;
             u16 final_z;
@@ -96,7 +104,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             return;
         }
 
-    case 2:
+    case PARTICLE_CHAIN_LAUNCH:
         effect->phase_timer++;
         if (effect->phase_timer & 1) {
 
@@ -211,7 +219,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
         }
         return;
 
-    case 3:
+    case PARTICLE_CHAIN_FOLLOW:
         if (effect->lead_marker == 0x63) {
 
             node = effect->lead_node;

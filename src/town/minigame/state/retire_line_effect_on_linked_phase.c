@@ -8,7 +8,6 @@
 /* Set record and global flags when the linked object has state 8. */
 void retire_line_effect_on_linked_phase(TownCollectionLine *line) {
     if (line->sequence->state == 8) {
-        NODE_HEADER(line)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(line);
     }
 }

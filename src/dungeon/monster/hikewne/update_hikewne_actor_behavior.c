@@ -50,11 +50,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
         if (sprite->frameTable == hikewne_frame_set_2) {
             return;
         }
-        sprite->frameTable = hikewne_frame_set_1;
-        select_sprite_entry(
-            sprite,
-            hikewne_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_1, actor->facing);
         return;
     }
 
@@ -83,11 +79,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
 
         if ((sprite->frameTable != hikewne_direction_frames) &&
             (sprite->frameTable != hikewne_alt_direction_frames)) {
-            sprite->frameTable = hikewne_direction_frames;
-            select_sprite_entry(
-                sprite,
-                hikewne_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->facing);
             sprite->frame_ticks = 1;
             actor_head->action_work.parts.high = 0;
             actor_head->action_count = 0;

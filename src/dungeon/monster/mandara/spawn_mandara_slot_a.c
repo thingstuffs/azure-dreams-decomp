@@ -91,7 +91,8 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_he
         entry = monster->source;
         while (1) {
             if (!(entry[entry_index].flags & 0x20)) {
-                palette_strip.y = ((SpritePartCommand *)monster->source)[entry_index].clut >> 6;
+                entry = monster->source;
+                palette_strip.y = entry[entry_index].clut >> 6;
                 break;
             }
             entry_index++;

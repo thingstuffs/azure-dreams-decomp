@@ -11,6 +11,7 @@
 #include "engine/graphics.h"
 #include "dungeon/globals.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates movement toward the destination tile and handles arrival when the timer expires. */
 void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
@@ -18,9 +19,9 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
         g_dungeon_status.movement_frames_left = 0;
     }
     if (g_dungeon_status.movement_frames_left != 0) {
-        motion->velocity_x.v = ((((sprite->tile_x << 6) + TILE_SIZE / 2) << 0x10)
+        motion->velocity_x.v = ((tile_center(sprite->tile_x) << 0x10)
             - motion->x.v) / g_dungeon_status.movement_frames_left;
-        motion->velocity_y.v = ((((sprite->tile_y << 6) + TILE_SIZE / 2) << 0x10)
+        motion->velocity_y.v = ((tile_center(sprite->tile_y) << 0x10)
             - motion->y.v) / g_dungeon_status.movement_frames_left;
     }
     if ((actor->actor.action_work.player.input_flags & PLAYER_WAKE_DUE) && (g_dungeon_status.movement_frames_left == 6)) {

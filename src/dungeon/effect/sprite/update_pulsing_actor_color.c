@@ -8,7 +8,6 @@
 
 /* Pulses the actor color, then fades it out and marks completion. */
 void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    s16 fade_ticks;
     s16 pulse;
     s16 pulse_color;
     u8 fade_color;

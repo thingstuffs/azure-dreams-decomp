@@ -32,7 +32,6 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
     SpriteFrameState *sprite;
     ObjectPosition *object_position;
     SpriteColor *vertex_color;
-    u16 ticks_left;
 
     if ((state->started == 0) &&
         (state->ticks_left < 12)) {

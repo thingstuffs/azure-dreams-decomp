@@ -60,8 +60,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *body, ObjectPosition *unu
         target_sprite = NODE_HEADER(actor->target)->sprite;
         actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
             target_sprite->tile_x, target_sprite->tile_y, &rounding_flag);
-        sprite->frameTable = pulunpa_target_facing_frames;
-        select_sprite_entry(sprite, pulunpa_target_facing_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, pulunpa_target_facing_frames, actor->facing);
         display_actor_message(actor);
         return 1;
     }

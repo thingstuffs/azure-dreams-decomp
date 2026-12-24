@@ -17,8 +17,19 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
+
+/* ActorRecord.action_phase of the attack. */
+enum UBoatAttackPhase {
+    U_BOAT_ATTACK_BEGIN = 0, /* set the ticks; off screen do the damage at once and go to RETURN */
+    U_BOAT_ATTACK_PAUSE = 1, /* wait three ticks, then start backwards */
+    U_BOAT_ATTACK_CHARGE = 2, /* draw back, then rush forward with a spray */
+    U_BOAT_ATTACK_STRIKE = 3, /* do the damage */
+    U_BOAT_ATTACK_HOLD = 4, /* wait three ticks */
+    U_BOAT_ATTACK_RETURN = 5, /* glide to the tile centre, spend MP, give control back */
+};
 
 /* Updates a staged movement animation and returns the entity to its tile center. */
 /* Animates U-Boat's backward windup and forward strike, emits directional particles, applies damage, and
@@ -27,20 +38,17 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
 
     switch (body->action_phase) {
 
-    case 0:
+    case U_BOAT_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             u8 *animation_ids;
 
-            body->action_phase = 5;
+            body->action_phase = U_BOAT_ATTACK_RETURN;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
 
             animation_ids = uboat_default_frames;
-            sprite->frameTable = animation_ids;
-            select_sprite_entry(sprite,
-                animation_ids[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->facing);
             if (body->tail.scratch.u_boat.state != 0) {
                 return;
             }
@@ -54,7 +62,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         body->action_phase++;
         return;
 
-    case 1:
+    case U_BOAT_ATTACK_PAUSE:
     {
         s16 *direction_x;
         s16 *direction_y;
@@ -76,7 +84,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         return;
     }
 
-    case 2:
+    case U_BOAT_ATTACK_CHARGE:
     {
         s16 *direction_x;
         s16 *direction_y;
@@ -133,7 +141,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         return;
     }
 
-    case 3:
+    case U_BOAT_ATTACK_STRIKE:
     {
         s16 timer;
 
@@ -145,10 +153,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
 
             animation_ids = uboat_default_frames;
-            sprite->frameTable = animation_ids;
-            select_sprite_entry(sprite,
-                animation_ids[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->facing);
             body->height_offset.parts.high = -0x20;
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, motion, sprite);
@@ -164,7 +169,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         return;
     }
 
-    case 4:
+    case U_BOAT_ATTACK_HOLD:
     {
         u16 timer;
 
@@ -177,7 +182,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         return;
     }
 
-    case 5:
+    case U_BOAT_ATTACK_RETURN:
     {
         s32 distance;
         s32 axis_position;
@@ -192,7 +197,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             motion->velocity_x.v = (distance << 16) / timer;
 
             axis_position = motion->y.w.i;
-            distance = sprite->tile_y << 6;
+            distance = tile_origin(sprite->tile_y);
             axis_position -= TILE_SIZE / 2;
             distance -= axis_position;
             motion->velocity_y.v =
@@ -211,8 +216,8 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         advance_status_timers(actor);
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
-        motion->x.w.i = sprite->tile_x * 0x40 + TILE_SIZE / 2;
-        motion->y.w.i = sprite->tile_y * 0x40 + TILE_SIZE / 2;
+        motion->x.w.i = tile_center(sprite->tile_x);
+        motion->y.w.i = tile_center(sprite->tile_y);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }

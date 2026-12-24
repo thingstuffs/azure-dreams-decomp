@@ -157,10 +157,7 @@ void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *tran
         direction_frames = stealth_frame_set;
 
         if (sprite->frameTable != direction_frames) {
-            sprite->frameTable = direction_frames;
-            select_sprite_entry(sprite,
-                direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
         }
         action_state = &g_dungeon_status;
         if (action_state->active_actor != 0) {

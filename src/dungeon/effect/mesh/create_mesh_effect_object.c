@@ -10,6 +10,7 @@ void create_mesh_effect_object(void)
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
+    /* BYTES: The routine returns nothing, where the other draw callbacks return zero; returning zero adds an instruction. */
     register_node(object, (s32 (*)())build_visible_tile_quads);
     tile_coordinate_records = NODE_BODY(object);
     tile_coordinate_records->tile_x = 0;

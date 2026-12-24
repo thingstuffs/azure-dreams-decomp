@@ -34,7 +34,7 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
         work->action_id = TYRANT_STATE_GO_WILD;
         work->action_phase = 0;
         work->action_timer = 0;
-        if (!(work->action_state_flags & 0x8000)) {
+        if (!(work->action_state_flags & TYRANT_WILD)) {
             work->action_data.halves.high = part_b->clut;
             work->tail.scratch.tyrant.element = actor->flags14 & ACTOR_ELEMENT_MASK;
         }
@@ -50,8 +50,7 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
         update_map_cell_flags_with_item_limit(call_a0, call_a1, burst);
         actor->flags1C &= ~ACTOR_PLAYER_SIDE;
         cycle_map_cell_flags(part_b->tile_x, part_b->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
-        part_b->frameTable = tyrant_frame_set_1;
-        select_sprite_entry(part_b, tyrant_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(part_b, tyrant_frame_set_1, actor->facing);
         msg = get_unused_text_buffer();
         msg_actor = actor;
         msg_handle = msg;

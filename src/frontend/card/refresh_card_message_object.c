@@ -16,7 +16,7 @@ s32 refresh_card_message_object(s32 flag_linked_object) {
         if (flag_linked_object != 0) {
             state_data->owner->flags |= NODE_TASK_DONE;
         }
-        process_four_referenced_values(state_data);
+        fade_four_entries(state_data);
         NODE_HEADER(state_data)->flags |= NODE_REMOVE;
         card_ui_dirty_flags |= 0x8000;
     }

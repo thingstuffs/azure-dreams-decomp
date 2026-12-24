@@ -35,7 +35,6 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
     ActorRecord *owner;
     ObjectNodeHeader *base;
     ObjectPosition *record;
-    u8 *tail_page1;
     s32 velocity;
     s32 state;
     SVECTOR offset;
@@ -70,7 +69,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         color = 0x00808080;
         init_flags = 0x01000340;
         init_size = 0x00200020;
-        effect_params = glow_texture_ellipse_parameters + 0xC;
+        effect_params = &glow_texture_ellipse_parameters.x2;
         part->color.word = color;
         part->scale_x = part->scale_y = 0x555;
         part->source = glow_texture_sprite_commands;
@@ -80,7 +79,9 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         row_quad_top_color.word = 0;
         row_quad_bottom_color.word = 0;
         owner_flags = owner->facing;
-        *(u16 *)(glow_texture_ellipse_parameters + 0xC) = 0x1010;
+        /* BYTES: Both radii are stored as one halfword; two member stores change the code. */
+        *(u16 *)&glow_texture_ellipse_parameters.x2 = 0x1010;
+        /* BYTES: The outer color is reached from the radii; the member of the parameters changes the code. */
         ((MovingParameter *)effect_params)->outer_color = 0;
         self->direction = FACING_DIRECTION(owner_flags);
         rect.words[0] = init_flags;

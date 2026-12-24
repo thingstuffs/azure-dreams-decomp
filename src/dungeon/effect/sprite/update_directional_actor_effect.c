@@ -28,6 +28,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/sprite/render_rotated_grid_surface.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 typedef s32 M2C_UNK;
 
@@ -36,6 +37,15 @@ typedef s32 M2C_UNK;
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
 void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_fragment_grid_area_strike_spell;
+
+/* spell.phase of the spell. */
+enum FragmentGridSpellPhase {
+    FRAGMENT_GRID_SPELL_BEGIN = 0, /* set up */
+    FRAGMENT_GRID_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    FRAGMENT_GRID_SPELL_GATHER = 2, /* wait ten ticks */
+    FRAGMENT_GRID_SPELL_FRAGMENTS = 3, /* wait 13 ticks, then create the grid */
+    FRAGMENT_GRID_SPELL_STRIKE = 4, /* wait 62 ticks (not with the player off screen) and for the last part; do the damage with eight left; with the player off screen it can end before the damage */
+};
 
 /* Advance a timed effect sequence, spawning objects and applying the effect to targets. */
 void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data)
@@ -53,7 +63,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
     caster_node = NODE_HEADER(source);
 
     switch (state_data->spell.phase) {
-    case 0:
+    case FRAGMENT_GRID_SPELL_BEGIN:
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         position_data->x.v = caster_node->position->x.v;
@@ -62,7 +72,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
             caster_node->position->z.v;
         state_data->spell.phase++;
     /* fallthrough */
-    case 1:
+    case FRAGMENT_GRID_SPELL_WAIT_RELEASE:
     {
         TargetFragmentEmitterBody *spawn_data;
         if (*state_data->spell.context & 0x80) {
@@ -101,7 +111,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
         break;
     }
 
-    case 2:
+    case FRAGMENT_GRID_SPELL_GATHER:
     {
         s32 effect_id;
         s32 variant;
@@ -118,7 +128,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
         break;
     }
 
-    case 3:
+    case FRAGMENT_GRID_SPELL_FRAGMENTS:
     {
         s32 entry_index;
         if (state_data->ticks_left <= 0) {
@@ -130,8 +140,8 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
                 tile = actor_or_sprite;
                 offset.vx = FACING_DIRECTION(primary_actor_record->facing);
                 grid_or_sprite = NODE_BODY(object);
-                grid_or_sprite->origin.vx = (tile->tile_x << 6) + TILE_SIZE / 2;
-                grid_or_sprite->origin.vy = (tile->tile_y << 6) + TILE_SIZE / 2;
+                grid_or_sprite->origin.vx = tile_center(tile->tile_x);
+                grid_or_sprite->origin.vy = tile_center(tile->tile_y);
                 grid_or_sprite->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
                     grid_or_sprite->entries[entry_index].angle = 0;
@@ -146,7 +156,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
         break;
     }
 
-    case 4:
+    case FRAGMENT_GRID_SPELL_STRIKE:
     {
         if (state_data->ticks_left == 8) {
             ActorRecord *target = primary_actor_record;
@@ -364,8 +374,7 @@ void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *body, O
     object->child_active_flags |= 0x8000;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 

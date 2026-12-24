@@ -39,8 +39,7 @@ void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *sourc
         sprite->offset_y = -0xF;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         register_node(effect, project_sprite_chain);
-        sprite->frameTable = beldo_frame_set_3;
-        select_sprite_entry(sprite, beldo_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, beldo_frame_set_3, actor->facing);
         transform = effect->position;
         transform->x.w.i = source_transform->x.w.i;
         transform->y.w.i = source_transform->y.w.i;

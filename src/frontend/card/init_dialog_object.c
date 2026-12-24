@@ -5,6 +5,6 @@
 
 /* Process the embedded data at offset 0x24, then the containing object. */
 void init_dialog_object(CardDevDialogDisplay *dialog) {
-    initialize_four_paired_drawing_records(dialog->command_buffer, dialog);
-    position_linked_dialog_and_bind_object_data(dialog);
+    init_frame_primitive_pairs(dialog->command_buffer, dialog);
+    center_view_on_object(dialog);
 }

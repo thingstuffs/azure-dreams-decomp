@@ -23,13 +23,13 @@
 struct Entity;
 
 
-s16 find_matching_initial_stat_slot(); /* Unprototyped: retail call passes more arguments than the callee reads */
 void copy_entity_record();
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "dungeon/actor.h"
 
 /* Merges two creatures' abilities and state, optionally copying the result and removing the donor. */
 ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord *second, ActorRecord *destination) {

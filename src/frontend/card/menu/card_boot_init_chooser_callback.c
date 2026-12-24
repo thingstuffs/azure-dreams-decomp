@@ -8,9 +8,6 @@
 
 /* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
 
-/* D_80407F40 is a code address that has no function name yet. It is declared as a plain object so that the
- * store matches. */
-
 /* Chooses the next menu callback and, when needed, initializes its message and active-state flags. */
 void card_boot_init_chooser_callback(CardChooserBody *chooser) {
     if (chooser->format_answer != 0) {
@@ -18,7 +15,7 @@ void card_boot_init_chooser_callback(CardChooserBody *chooser) {
         return;
     }
     chooser->format_countdown = 1;
-    forward_target_value_initcardmessageobject_parameters(NODE_HEADER(chooser), &chooser->wait_notice_state);
+    card_dev_show_formatting_progress(NODE_HEADER(chooser), &chooser->wait_notice_state);
     chooser->wait_notice_state = 1;
-    NODE_HEADER(chooser)->update_callback = D_80407F40;
+    NODE_HEADER(chooser)->update_callback = decrement_card_menu_countdown;
 }

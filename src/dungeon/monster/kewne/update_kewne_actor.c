@@ -39,7 +39,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     u32 initial_flags = g_dungeon_status.flags;
     if (initial_flags & TURN_ACTORS_CHOOSE) {
         callback = actor->action_callback.handler;
-        if (callback == kewne_action_resume_address) {
+        if (callback == update_actor_animation_and_behavior) {
             callback(actor, position, sprite, actor);
             return;
         }

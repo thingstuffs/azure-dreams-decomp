@@ -19,7 +19,6 @@ void drift_and_shrink_reaction_effect(TakoHitSparkBody *effect, ObjectPosition *
     sprite->scale_x = sprite->scale_y = scale;
     if (scale < 0x201) {
         render_state->flags &= 0xFFFE;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

@@ -31,10 +31,10 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     rectangle_effect_updated = 1;
     switch (effect->state) {
     case 0:
-    effect->state++;
-    flags = sprite->flags;
-    flags &= ~SPRITE_HIDDEN;
-    sprite->flags = flags;
+        effect->state++;
+        flags = sprite->flags;
+        flags &= ~SPRITE_HIDDEN;
+        sprite->flags = flags;
         break;
     case 1:
         break;
@@ -65,7 +65,6 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
         effect->ticks = 0;
         effect->state++;
         effect->spell->flash_done = one;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

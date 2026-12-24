@@ -97,7 +97,7 @@ void clear_generation_region_entries(void);
 void append_generation_region_entry(s16 row_index, s16 first_byte, s16 second_byte, s16 kind);
 void place_random_floor_elevators(void);
 void initialize_grid_border_cells(void);
-s32 mark_path_through_neighboring_tiles(s16 region_id);
+s16 mark_path_through_neighboring_tiles(s16 region_id);
 s16 count_unblocked_cells_in_generation_region(s16 entry_index);
 s16 find_highest_eligible_sample(s16 rect_index, s16 *out_x, s16 *out_y, s16 check_flags);
 s16 find_first_qualifying_cell(s16 record_id, s16 *out_x, s16 *out_y, s32 search_mode);
@@ -111,7 +111,7 @@ s16 load_dungeon_sound_effect_bank(s16 resource_index);
 s32 try_add_second_tower_entry(s16 entry_index);
 void set_first_table_entry_active(void);
 void fill_inactive_interior_cells(s16 value);
-s32 generate_floor_layout(void);
+s16 generate_floor_layout(void);
 void reset_generation_link_scratch(void);
 s16 search_outward_for_eligible_tile(s16 *facing, s32 origin_x, s32 origin_y, s8 *tiles, s32 search_arg, s32 radius,
                   s32 filter_arg);

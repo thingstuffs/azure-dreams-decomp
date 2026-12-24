@@ -51,7 +51,7 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         if (entity->elapsed_ticks < 8) {
             break;
         }
-            entity->elapsed_ticks = 0; entity->phase++;
+        entity->elapsed_ticks = 0; entity->phase++;
         break;
 
     case 4:

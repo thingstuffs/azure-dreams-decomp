@@ -126,7 +126,8 @@
         "0x800AAA54": "0x800AAA54",
         "0x800A2B04": "0x800A2B04",
         "0x80083460": "0x80083460",
-        "0x800D20D8": "0x800D28E4"
+        "0x800D20D8": "0x800D28E4",
+        "0x800D28E4": "0x800D28E4"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -172,7 +173,8 @@
         "0x800AAA54": "0x800AAA54",
         "0x800A2B04": "0x800A2B04",
         "0x80083460": "0x80083460",
-        "0x800D20D8": "0x800D3140"
+        "0x800D20D8": "0x800D3140",
+        "0x800D28E4": "0x800D3140"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -190,7 +192,8 @@
         "0x800AAA54": "0x800AAA54",
         "0x800A2B04": "0x800A2B04",
         "0x80083460": "0x80083460",
-        "0x800D20D8": "0x800D4494"
+        "0x800D20D8": "0x800D4494",
+        "0x800D28E4": "0x800D4494"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },

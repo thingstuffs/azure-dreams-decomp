@@ -14,7 +14,6 @@
 #include "town/scene/resource.h"
 #include "town/scene/resource_request_data.h"
 #include "dungeon/actor.h"
-extern u32 town_map_kind_5_default_resource[2];
 
 /* Synchronize rendering, enable display output, and run runtime setup. */
 void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {

@@ -29,7 +29,7 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             if (!(flags->flags & TURN_ACTORS_CHOOSE)) {
                 if (actor->flags1C & ACTOR_PUSH_PENDING) {
                     begin_pushed_actor_move(body, position, sprite, actor);

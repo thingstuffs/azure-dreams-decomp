@@ -13,8 +13,6 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
 
 
 void dispatch_status_triggered_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-/* Registered code-address alias for dispatch_status_triggered_update. */
-void person_table_handler_address(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *status);
 
 void dispatch_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 

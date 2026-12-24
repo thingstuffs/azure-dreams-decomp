@@ -16,7 +16,6 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item/position.h"
 #include "dungeon/actor/state.h"
@@ -27,9 +26,8 @@ s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/level/tile.h"
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/actor/movement_path_g00371.h"
 
-/* BYTES: reference_tile_object under a second symbol; with one symbol the calls differ. */
-extern SpriteFrameState D_80082E80;
 
 /* Add one signed direction step, retaining the low tile byte. */
 static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction)
@@ -115,11 +113,11 @@ void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused
                         if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
                             actor->facing =
                                 get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                                sprite->tile_y, D_80082E80.tile_x, D_80082E80.tile_y,
+                                sprite->tile_y, reference_tile_object_initial.tile_x, reference_tile_object_initial.tile_y,
                                 heading_state);
                         }
                         move_result = test_neighbor_position_relation(sprite->tile_x,
-                            sprite->tile_y, D_80082E80.tile_x, D_80082E80.tile_y);
+                            sprite->tile_y, reference_tile_object_initial.tile_x, reference_tile_object_initial.tile_y);
                         if (move_result != 0) {
                             limit_turns = 1;
                         }

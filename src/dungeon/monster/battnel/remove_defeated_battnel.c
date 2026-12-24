@@ -13,6 +13,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance the action phase and process the actor when the tile flags are set. */
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -23,7 +24,7 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
     s32 y;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_SHORT_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
@@ -37,7 +38,7 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
         body->action_phase++;
         play_sound_if_enabled(0x805);
         /* fall through */
-    case 1:
+    case ACTOR_SHORT_DEFEAT_REMOVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;

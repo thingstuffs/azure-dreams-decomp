@@ -168,7 +168,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 flags = body->action_state_flags;
-                body->action_state_flags = flags | 0x8000;
+                body->action_state_flags = flags | IFRIT_IMPACT_SPARKS;
                 effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     register_node(effect, project_sprite_chain);
@@ -195,11 +195,11 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
 
         body->action_timer--;
         if (body->action_timer <= 0) {
-            body->action_state_flags &= 0x7FFF;
+            body->action_state_flags &= ~IFRIT_IMPACT_SPARKS;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
 
-        if (body->action_state_flags & 0x8000) {
+        if (body->action_state_flags & IFRIT_IMPACT_SPARKS) {
             particle_count = 7;
             callback = tick_object_motion_and_expire;
             while (particle_count >= 0) {
@@ -238,11 +238,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
 
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            sprite->frameTable = ifrit_item_use_direction_frames;
-            select_sprite_entry(
-                sprite,
-                ifrit_item_use_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, ifrit_item_use_direction_frames, actor->facing);
             body->action_phase++;
             return;
         }
@@ -254,11 +250,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != ifrit_direction_frames) {
-            sprite->frameTable = ifrit_direction_frames;
-            select_sprite_entry(
-                sprite,
-                ifrit_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, ifrit_direction_frames, actor->facing);
         }
         if (g_dungeon_status.active_actor == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;

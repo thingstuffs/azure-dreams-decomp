@@ -21,8 +21,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
     motion->parent->child_updates++;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
     position->x.w.i += ((rsin(motion->heading) >> 4) * motion->radius) >> 8;
     y_step_scaled = (rcos(motion->heading) >> 4) * motion->radius;
@@ -198,6 +197,26 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
     return 0;
 }
 
+/* spell.phase of the spell that lifts its target and lets it drop. The _ASTRAY ones do the same without a target. */
+enum TargetLiftSpellPhase {
+    TARGET_LIFT_BEGIN = 0, /* set up */
+    TARGET_LIFT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    TARGET_LIFT_LAUNCH = 2, /* create an effect a tick for 15 ticks */
+    TARGET_LIFT_FLY = 3, /* fly to the target */
+    TARGET_LIFT_WAIT_CUE = 4, /* wait for the CD cue */
+    TARGET_LIFT_PAUSE = 5, /* wait seven ticks */
+    TARGET_LIFT_LIFT = 6, /* lift the target for 28 ticks */
+    TARGET_LIFT_DROP = 7, /* drop it to the ground, then shake the view and throw parts */
+    TARGET_LIFT_IMPACT = 8, /* throw parts for twelve ticks */
+    TARGET_LIFT_HIT = 9, /* wait four ticks, then let the target go and do the damage */
+    TARGET_LIFT_WAIT_PARTS = 10, /* wait until no part is left, then remove */
+    TARGET_LIFT_LAUNCH_ASTRAY = 11, /* create an effect a tick for 15 ticks */
+    TARGET_LIFT_FLY_ASTRAY = 12, /* fly up to eight tiles ahead */
+    TARGET_LIFT_WAIT_CUE_ASTRAY = 13, /* wait for the CD cue */
+    TARGET_LIFT_PAUSE_ASTRAY = 14, /* wait seven ticks */
+    TARGET_LIFT_HOLD_ASTRAY = 15, /* wait 28 ticks, then go to the end */
+};
+
 /* Moves an effect to its target, spins and lifts the target, restores its pose, and applies the attack. */
 void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -219,13 +238,13 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
     actor = effect->spell.caster;
     effect->timer++;
     switch (effect->spell.phase) {
-    case 0:
+    case TARGET_LIFT_BEGIN:
         effect->timer = 0;
         effect->spell.phase++;
         effect->direction = FACING_DIRECTION(actor->facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
-    case 1:
+    case TARGET_LIFT_AT_CASTER:
         actor_node = NODE_HEADER(actor);
         if (resolve_record_orientation_or_fallback(actor_node->sprite->source, actor_node->sprite,
             &scratch.movement_delta, 0) == 0) {
@@ -280,7 +299,6 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                  position->z.v) / effect->unk_12;
             effect->spell.phase++;
         } else {
-            s16 *delta_scan;
             s16 tile_x;
             s32 tile_y;
             u16 last_tile_x;
@@ -361,14 +379,14 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             position->velocity_z.v =
                 (destination->z.v - position->z.v) / effect->unk_12;
 
-            effect->spell.phase = 11;
+            effect->spell.phase = TARGET_LIFT_LAUNCH_ASTRAY;
         }
         effect->timer = 0;
 
         create_scaled_rotating_effect(effect, position);
         break;
 
-    case 3:
+    case TARGET_LIFT_FLY:
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;
@@ -388,7 +406,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 4:
+    case TARGET_LIFT_WAIT_CUE:
         if (read_sound_mode_blocking_status(4) == 1) {
             effect->spell.phase++;
             effect->timer = 0;
@@ -396,7 +414,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         }
         break;
 
-    case 6:
+    case TARGET_LIFT_LIFT:
         effect->target_position->z.w.i -= effect->timer;
         effect->target->facing += ANGLE_STEP;
         if (effect->timer >= 28) {
@@ -407,7 +425,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         }
         break;
 
-    case 7:
+    case TARGET_LIFT_DROP:
         effect->target_position->z.w.i += effect->timer * 4;
         effect->target->facing += ANGLE_STEP;
 
@@ -425,7 +443,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         }
         break;
 
-    case 8:
+    case TARGET_LIFT_IMPACT:
         effect->target->facing += ANGLE_STEP;
         if (effect->timer == 2) {
             for (index = 0; index < 8; index++) {
@@ -439,7 +457,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 9:
+    case TARGET_LIFT_HIT:
         if (effect->timer < 4) {
             break;
         }
@@ -455,7 +473,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 10:
+    case TARGET_LIFT_WAIT_PARTS:
         if (effect->child_updates != 0) {
             break;
         }
@@ -463,8 +481,8 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         NODE_MARK_REMOVE(effect);
         break;
 
-    case 2:
-    case 11:
+    case TARGET_LIFT_LAUNCH:
+    case TARGET_LIFT_LAUNCH_ASTRAY:
         create_scaled_rotating_effect(effect, position);
         if (effect->timer < 15) {
             break;
@@ -474,7 +492,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 12:
+    case TARGET_LIFT_FLY_ASTRAY:
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;
@@ -487,7 +505,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 13:
+    case TARGET_LIFT_WAIT_CUE_ASTRAY:
         if (read_sound_mode_blocking_status(4) != 1) {
             break;
         }
@@ -495,8 +513,8 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 5:
-    case 14:
+    case TARGET_LIFT_PAUSE:
+    case TARGET_LIFT_PAUSE_ASTRAY:
         if (effect->timer < 7) {
             break;
         }
@@ -505,10 +523,10 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->timer = 0;
         break;
 
-    case 15:
+    case TARGET_LIFT_HOLD_ASTRAY:
         if (effect->timer >= 28) {
             play_sound_if_enabled(116);
-            effect->spell.phase = 10;
+            effect->spell.phase = TARGET_LIFT_WAIT_PARTS;
             effect->timer = 0;
         }
         break;

@@ -230,13 +230,12 @@ class CompileToolClosureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'imports a test'):
                 T.closure(root, ('tools/build/entry.py',))
 
-    @unittest.skipUnless((Path(__file__).resolve().parents[2] / "toolchain/maspsx/maspsx.py").is_file(), "toolchain/ (made by tools/setup.sh) is not here")
     def test_production_closure_contains_no_name_table_or_test_files(self):
         result = T.inputs(B.ROOT)
         self.assertNotIn('config/names.tsv', result)
         self.assertIn('tools/build/ccproc.py', result)
         self.assertIn('build_ovl/tools/ccproc.py', result)
-        self.assertIn('toolchain/maspsx/maspsx.py', result)
+        self.assertIn('tools/maspsx/maspsx.py', result)
         self.assertFalse(any('tests' in Path(n).parts or Path(n).name.startswith('test_') for n in result))
         self.assertNotIn('tools/fidelity/aspsx_report.py', result)
         self.assertNotIn('tools/fidelity/certify_overlay_module.py', result)

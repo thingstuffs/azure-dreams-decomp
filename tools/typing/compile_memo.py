@@ -317,7 +317,7 @@ class Steps:
 
     def settle(self):
         """Read once, before the forks, what every unit needs."""
-        for script in ('tools/build/ccproc.py', 'toolchain/maspsx/maspsx.py', 'tools/maspsx/maspsx.py'):
+        for script in ('tools/build/ccproc.py', 'tools/maspsx/maspsx.py'):
             if self.warm and (self.root/script).is_file():
                 self.warm.prepare(str(self.root/script))
         names = self.root/'config/names.tsv'
@@ -561,6 +561,5 @@ def tools_and_tables(root):
     """path -> digest of the files outside src/ and include/ that the steps digest once per run."""
     root = Path(root)
     found = [root/'tools/build/ccproc.py', root/'tools/build/name_inputs.py', *sorted((root/'config').rglob('*_syms*')),
-             root/'config/names.tsv', *sorted((root/'toolchain/maspsx').rglob('*.py')),
-             *sorted((root/'tools/maspsx').rglob('*.py'))]
+             root/'config/names.tsv', *sorted((root/'tools/maspsx').rglob('*.py'))]
     return {str(p): sha(p.read_bytes()) for p in found if p.is_file()}

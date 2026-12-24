@@ -30,16 +30,13 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
         kind = actor->carried_item.subtype;
         switch (kind) {
         case TROLL_SWORD_THIRD:
-            sprite->frameTable = troll_kind13_direction_frames;
-            select_sprite_entry(sprite, troll_kind13_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, troll_kind13_direction_frames, actor->facing);
             break;
         case TROLL_SWORD_FIRST:
-            sprite->frameTable = troll_kind14_direction_frames;
-            select_sprite_entry(sprite, troll_kind14_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, troll_kind14_direction_frames, actor->facing);
             break;
         case TROLL_SWORD_SECOND:
-            sprite->frameTable = troll_kind15_direction_frames;
-            select_sprite_entry(sprite, troll_kind15_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, troll_kind15_direction_frames, actor->facing);
             break;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -54,42 +51,37 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
             old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind13_direction_frames;
             if (old_anim_table != next_anim_table) {
-                sprite->frameTable = next_anim_table;
-                select_sprite_entry(sprite, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, next_anim_table, actor->facing);
             }
             break;
         case TROLL_SWORD_FIRST:
             old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind14_direction_frames;
             if (old_anim_table != next_anim_table) {
-                sprite->frameTable = next_anim_table;
-                select_sprite_entry(sprite, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, next_anim_table, actor->facing);
             }
             break;
         case TROLL_SWORD_SECOND:
             old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind15_direction_frames;
             if (old_anim_table != next_anim_table) {
-                sprite->frameTable = next_anim_table;
-                select_sprite_entry(sprite, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, next_anim_table, actor->facing);
             }
             break;
         }
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             kind = actor->carried_item.subtype;
             switch (kind) {
             case TROLL_SWORD_THIRD:
-                sprite->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_kind13_recovery_frames, actor->facing);
                 break;
             case TROLL_SWORD_FIRST:
                 sprite->frameTable = troll_kind13_recovery_frames + 8;
                 select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing) + 8], 0);
                 break;
             case TROLL_SWORD_SECOND:
-                sprite->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_kind15_recovery_frames, actor->facing);
                 break;
             }
         } else {
@@ -129,7 +121,7 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *player;
                 player = &reference_tile_object;
                 floor = sprite->room_index;
@@ -140,22 +132,19 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
                 }
             }
 
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
             kind = actor->carried_item.subtype;
             switch (kind) {
             case TROLL_SWORD_THIRD:
-                sprite->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_kind13_recovery_frames, actor->facing);
                 break;
             case TROLL_SWORD_FIRST:
-                sprite->frameTable = troll_kind14_recovery_frames;
-                select_sprite_entry(sprite, troll_kind14_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_kind14_recovery_frames, actor->facing);
                 break;
             case TROLL_SWORD_SECOND:
-                sprite->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_kind15_recovery_frames, actor->facing);
                 break;
             }
         }
@@ -397,13 +386,11 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
     case TROLL_SWORD_THIRD:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_kind13_direction_frames) {
-                display->frameTable = troll_kind13_direction_frames;
-                select_sprite_entry(display, troll_kind13_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_kind13_direction_frames, actor->facing);
             }
         } else {
             if (display->frameTable != troll_frame_set_1) {
-                display->frameTable = troll_frame_set_1;
-                select_sprite_entry(display, troll_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_frame_set_1, actor->facing);
             }
         }
         break;
@@ -411,13 +398,11 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
     case TROLL_SWORD_FIRST:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_kind14_direction_frames) {
-                display->frameTable = troll_kind14_direction_frames;
-                select_sprite_entry(display, troll_kind14_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_kind14_direction_frames, actor->facing);
             }
         } else {
             if (display->frameTable != troll_frame_set_2) {
-                display->frameTable = troll_frame_set_2;
-                select_sprite_entry(display, troll_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_frame_set_2, actor->facing);
             }
         }
         break;
@@ -425,13 +410,11 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
     case TROLL_SWORD_SECOND:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_kind15_direction_frames) {
-                display->frameTable = troll_kind15_direction_frames;
-                select_sprite_entry(display, troll_kind15_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_kind15_direction_frames, actor->facing);
             }
         } else {
             if (display->frameTable != troll_frame_set_3) {
-                display->frameTable = troll_frame_set_3;
-                select_sprite_entry(display, troll_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(display, troll_frame_set_3, actor->facing);
             }
         }
         break;

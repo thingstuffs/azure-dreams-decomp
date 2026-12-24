@@ -11,6 +11,7 @@
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -22,13 +23,13 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
     s32 coord_value;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_BREAK_OBSTACLES_BEGIN:
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         body->action_timer = 0x14;
         body->action_phase++;
         break;
 
-    case 1:
+    case ACTOR_BREAK_OBSTACLES_STRIKE:
         if (((--body->action_timer) == 0x12) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             SignedPair16 *offset;
@@ -78,7 +79,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
         }
         break;
 
-    case 2:
+    case ACTOR_BREAK_OBSTACLES_PLAY_OUT:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion,
@@ -97,7 +98,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
         }
         break;
 
-    case 3:
+    case ACTOR_BREAK_OBSTACLES_FINISH:
         spend_actor_mp(actor, MP_POINTS(4));
         body->action_callback.handler = saber_behavior_entry;
         g_dungeon_status.active_actor = 0;

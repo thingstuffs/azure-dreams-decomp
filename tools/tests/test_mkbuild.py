@@ -30,8 +30,18 @@ class NinjaProjectionTests(unittest.TestCase):
             ['ninja', '-f', str(source), '-t', 'compdb'], cwd=root))
         expected = [e['command'] for e in edges if e['rule'] != 'phony']
         self.assertEqual(expected, [a['command'] for a in actual])
-        # Scene transition and menu backdrop each add a physical owner without a new logical row.
-        self.assertEqual(sum(e['rule'] == 'cc' for e in edges), 845)
+        self.assertEqual(sorted(e['explicit'] for e in edges if e['rule'] == 'cc'), [[s] for s in self.planned_sources(root)])
+
+    @staticmethod
+    def planned_sources(root):
+        """What the executable compiles, read from the plans and not from the recipe: every split row once, a module's
+        source in place of its members, a partition parent from its rendered text."""
+        rows = [json.loads(line)['src'] for line in (root/'ledger/splits/slus.jsonl').read_text().splitlines()]
+        modules = json.loads((root/'config/slus_modules.json').read_text())['modules']
+        parents = {p['source'] for p in json.loads((root/'config/slus_partitions.json').read_text())['parents']}
+        members = {m['source'] for module in modules for m in module['members']}
+        sources = [s for s in rows if s not in members] + [module['source'] for module in modules]
+        return sorted('build/partition_sources/' + Path(s).name if s in parents else s for s in sources)
 
     def test_implicit_dependencies_are_not_command_inputs(self):
         edges = B.ninja_edges('''suffix = .o
@@ -59,6 +69,40 @@ build a.o b.o: cc a.c | include.h || stamp
         self.assertIn('"$$value"', text)
         with self.assertRaises(ValueError):
             B.rule(['a b'], [], 'true')
+
+
+class ExecutableSplitTests(unittest.TestCase):
+    def test_another_split_is_made_again_whatever_its_file_time_says(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            yaml = root/'config/slus_006.14.yaml'
+            yaml.parent.mkdir()
+            calls = []
+            def run(argv, cwd=None):
+                calls.append(argv[0])
+                if argv[0] == '.venv/bin/splat':
+                    script = root/'build_slus/build/slus_006.14.ld'
+                    script.parent.mkdir(parents=True, exist_ok=True)
+                    script.write_text('made from ' + yaml.read_text())
+                    for kind in ('asm', 'assets'):
+                        (root/'build_slus'/kind).mkdir(exist_ok=True)
+                        (root/'build_slus'/kind/yaml.read_text()).write_text('')
+            def splits():
+                calls.clear()
+                B._bootstrap()
+                return calls.count('.venv/bin/splat')
+            with patch.object(B, 'ROOT', root), patch.object(B, 'STATE', root/'build/.state'), patch.object(B, 'run', run):
+                yaml.write_text('one')
+                self.assertEqual(splits(), 1)
+                self.assertEqual(splits(), 0)
+                yaml.write_text('two')
+                os.utime(yaml, (1, 1))
+                self.assertEqual(splits(), 1)
+                self.assertEqual((root/'build_slus/build/slus_006.14.ld').read_text(), 'made from two')
+                for kind in ('asm', 'assets'):
+                    self.assertEqual([p.name for p in (root/'build_slus'/kind).iterdir()], ['two'])
+                os.utime(yaml)
+                self.assertEqual(splits(), 0)
 
 
 class CoverageTests(unittest.TestCase):

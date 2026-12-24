@@ -7,21 +7,16 @@
 
 /* Update the emitter position, spawn scattered particles, and retire it when its lifetime expires. */
 void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 age;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_coords;
     EmitterParticleNode *particle;
     SpriteFrameState *particle_render;
 
     parent = emitter->anchor;
-    position->x.w.i = (parent->position->x.w.i
-        + emitter->offset_x);
-    position->y.w.i = (parent->position->y.w.i
-        + emitter->offset_y);
-    position->z.w.i = (parent->position->z.w.i
-        + emitter->offset_z);
-    emitter->age++;
-    if (emitter->age < 0x14) {
+    position->x.w.i = parent->position->x.w.i + emitter->offset_x;
+    position->y.w.i = parent->position->y.w.i + emitter->offset_y;
+    position->z.w.i = parent->position->z.w.i + emitter->offset_z;
+    if (++emitter->age < 20) {
         particle = func_7003CF18(0x212);
         if (particle != 0) {
             func_7010BD54(particle, emitter, position, sprite);
@@ -29,26 +24,19 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
             particle->body.remaining_ticks = 0x14;
             particle->body.initial_ticks = 0x14;
             particle->header.update_callback = D_8010BA44;
-            particle_coords->x.v = (((func_700750E0() & 0x7FFF) - 0x4000) << 7)
-                + particle_coords->x.v;
-            particle_coords->y.v = (((func_700750E0() & 0x7FFF) - 0x4000) << 7)
-                + particle_coords->y.v;
+            particle_coords->x.v += (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
+            particle_coords->y.v += (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
             particle_render = particle->header.sprite;
             particle->body.command = scattered_emitter_sprite_command;
             particle_render->source = &particle->body.command;
             particle_render->scale_x = 0x400;
         }
     }
-    emitter->lifetime--;
-    if (emitter->lifetime <= 0) {
-        u16 *global_count = emitted_effect_counter;
-        u16 next_global_count;
-
+    if (--emitter->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= 0x8000;
-        next_global_count = *global_count - 1;
         particle_object_flags |= 0x8000;
-        *global_count = next_global_count;
+        emitted_effect_counter[0]--;
     }
 }

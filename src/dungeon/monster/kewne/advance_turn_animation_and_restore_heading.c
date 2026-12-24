@@ -15,6 +15,15 @@
 
 
 
+/* ActorRecord.action_phase of the pose that goes with PLAYER_STATE_IDLE_POSE. */
+enum KewneIdlePosePhase {
+    KEWNE_IDLE_POSE_TURN = 0, /* turn until it faces the camera */
+    KEWNE_IDLE_POSE_LAND = 1, /* wait until it is on the ground */
+    KEWNE_IDLE_POSE_ENTER = 2, /* wait for the end of the frames that lead to the pose */
+    KEWNE_IDLE_POSE_HOLD = 3, /* hold the pose until a button is pressed or the pose of the player ends */
+    KEWNE_IDLE_POSE_LEAVE = 4, /* wait for the end of the frames, then take back the facing */
+};
+
 /* Advances an actor's turn-and-animation sequence and restores its saved heading. */
 void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
     ActorRecord *transform = actor;
@@ -24,7 +33,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
     u8 *animation_table_2;
 
     switch (body->action_phase) {
-    case 0:
+    case KEWNE_IDLE_POSE_TURN:
         heading = transform->facing & 0xFFF;
         transform->facing = heading;
         if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + 0x100) & 0xE00)) & 0xE00) != heading) {
@@ -33,7 +42,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
         }
         body->action_phase++;
         return;
-    case 1:
+    case KEWNE_IDLE_POSE_LAND:
         if (body->height_offset.parts.high == 0) {
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
@@ -52,7 +61,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
         select_sprite_entry(animation, *frame_2, 0);
         body->action_phase++;
         return;
-    case 2:
+    case KEWNE_IDLE_POSE_ENTER:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *frame;
             u8 *animation_table;
@@ -64,7 +73,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             return;
         }
         return;
-    case 3:
+    case KEWNE_IDLE_POSE_HOLD:
         if ((u16)scene_state->buttons != 0) {
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
@@ -86,15 +95,14 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
         return;
         body->action_phase++;
         return;
-    case 4:
+    case KEWNE_IDLE_POSE_LEAVE:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *animation_table;
 
             transform->flags1C |= ACTOR_HOVERING;
             animation_table = kewne_turn_frames;
-            animation->frameTable = animation_table;
-            select_sprite_entry(animation, animation_table[VIEW_DIRECTION(transform->facing)], 0);
-            body->action_callback.handler = kewne_action_resume_address;
+            SELECT_VIEW_FRAMES(animation, animation_table, transform->facing);
+            body->action_callback.handler = update_actor_animation_and_behavior;
             transform->facing = body->tail.scratch.kewne.saved_facing;
             body->tail.scratch.kewne.charge_ticks = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

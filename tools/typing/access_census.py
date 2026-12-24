@@ -254,7 +254,7 @@ def compile_debug_with_raw(tool_root, cwd, input_path, debug, raw_path, version,
                        stdin=source, stdout=dest, stderr=subprocess.PIPE,
                        text=True, check=True)
     maspsx = (os.environ.get('AZURE_MASPSX_COMPANION') or os.environ.get('AZURE_MASPSX')
-              or str(tool_root / 'toolchain/maspsx/maspsx.py'))
+              or str(tool_root / 'tools/maspsx/maspsx.py'))
     with processed.open() as source:
         subprocess.run([str(tool_root / '.venv/bin/python'), maspsx,
                         '--aspsx-version=2.79', '--dont-force-G0', '--run-assembler',

@@ -1,5 +1,4 @@
 #include "shared/actor_status_flags.h"
-#include "dungeon/monster/action_continuations.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
@@ -11,6 +10,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates directional movement, then stops or returns the entity to its grid position. */
@@ -79,14 +79,14 @@ void update_directional_grid_movement(ActorRecord *body, ObjectPosition *motion,
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - current_x) << 15) /
                 body->action_timer;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - current_y) << 15) /
+                ((tile_origin(sprite->tile_y) - current_y) << 15) /
                 body->action_timer;
         }
         body->action_timer--;
@@ -100,7 +100,7 @@ void update_directional_grid_movement(ActorRecord *body, ObjectPosition *motion,
         if (tracked_addr == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_addr & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = killer_action_resume_address;
+        body->action_callback.handler = update_killer_behavior;
         return;
 
     default:

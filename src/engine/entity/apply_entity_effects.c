@@ -6,9 +6,8 @@
 
 
 /* Apply entity effects to scale, stats, and status flags. */
-void apply_entity_effects(void *entity)
+void apply_entity_effects(ActorRecord *actor)
 {
-    ActorRecord *actor = entity;
     s32 effect_flags;
     s32 boosted_stat;
 
@@ -34,7 +33,6 @@ void apply_entity_effects(void *entity)
     {
 
         boosted_stat = get_entity_effect_value(actor, STATUS_SPEED);
-        boosted_stat = (s16)boosted_stat;
         if (boosted_stat > 0) {
             actor->turn_speed = (u16)actor->turn_speed * 2;
             actor->unk_87 = actor->unk_87 * 2;

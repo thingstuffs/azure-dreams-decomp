@@ -1,5 +1,4 @@
 #include "shared/actor_status_flags.h"
-#include "dungeon/monster/action_continuations.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "common.h"
@@ -90,11 +89,11 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion_data->velocity_x.v = motion_data->velocity_y.v = 0;
             spend_actor_mp(entity_data, MP_POINTS(16));
-            body->action_callback.handler = killer_action_resume_address;
+            body->action_callback.handler = update_killer_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(entity_data);
 
-            if (body->action_state_flags & 0x4000) {
+            if (body->action_state_flags & KILLER_WAS_ANGRY) {
                 entity_data->flags1C |= ACTOR_ANGRY;
             } else {
                 entity_data->flags1C &= ~ACTOR_ANGRY;

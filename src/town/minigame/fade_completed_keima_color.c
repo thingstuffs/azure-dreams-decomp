@@ -6,7 +6,6 @@
 void fade_completed_race_track_color(KeimaFadeState *effect) {
     s32 phase;
     u16 phase_value;
-    s32 color;
     KeimaState *owner;
 
     owner = effect->owner;

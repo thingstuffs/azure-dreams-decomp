@@ -12,14 +12,13 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Update directional motion, then settle the entity at its grid position. */
 void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 *direction_y;
-    s32 velocity_y;
     s32 direction;
-    s32 velocity_x;
     s32 tracked_entity;
     s16 *directions_x;
     s16 ticks_left;
@@ -84,10 +83,10 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
     case ACTOR_RECOIL_SETTLE:
         if (ticks_left != 0) {
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = (target_x - current_x) << 0x10 >> 1;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = (target_y - current_y) << 0x10 >> 1;
 

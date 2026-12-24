@@ -25,7 +25,7 @@ void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition 
             return;
         }
         motion->velocity_z.v = -0xA0000;
-        actor->handler = &person_bounce_handler_address;
+        actor->handler = &rise_until_apex_then_advance_position;
         return;
     }
     add_vertical_gravity(motion);

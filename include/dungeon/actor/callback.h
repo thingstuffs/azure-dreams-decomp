@@ -8,8 +8,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* The active monster bank supplies the default action. */
-void actor_default_action_address(struct ActorRecord *body, struct ObjectPosition *position,
-                                  struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* Movement entry points called by monster action dispatchers. */
 void select_zu_movement(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor_data);

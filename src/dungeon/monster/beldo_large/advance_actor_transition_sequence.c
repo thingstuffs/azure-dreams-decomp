@@ -15,13 +15,22 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 
 
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/actor_action_flags.h"
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
+
+/* ActorRecord.action_phase of the attack of the third form. */
+enum BeldoStrikePhase {
+    BELDO_STRIKE_BEGIN = 0, /* stop and clear the scene flag */
+    BELDO_STRIKE_WAIT_SCENE = 1, /* wait for the scripted scene, if one was asked for */
+    BELDO_STRIKE_STRIKE = 2, /* do the damage at tick 17 */
+    BELDO_STRIKE_FOLLOW_THROUGH = 3, /* wait for the end of the frames */
+    BELDO_STRIKE_WAIT_CUE = 4, /* wait 40 ticks after the CD cue */
+    BELDO_STRIKE_FINISH = 5, /* start the last scene if the player is beaten, or give control back */
+};
 
 /* Advances the actor sequence, then resets its state and updates world objects. */
 void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -34,7 +43,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
     s32 object_index;
 
     switch (body->action_phase) {
-    case 0:
+    case BELDO_STRIKE_BEGIN:
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -43,15 +52,12 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         encounter_recovery_flag = 0;
         return;
 
-    case 1:
+    case BELDO_STRIKE_WAIT_SCENE:
     {
         if (encounter_recovery_flag == 0) {
             body->action_timer = 0;
             body->action_phase++;
-            sprite->frameTable = beldo_large_frame_set_11;
-            select_sprite_entry(sprite,
-                beldo_large_frame_set_11[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_11, actor->facing);
         } else {
             if (beldo_large_recovery_ready_flag == 0) {
                 return;
@@ -59,15 +65,12 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
             body->action_timer = 0;
             body->action_phase++;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-            sprite->frameTable = beldo_large_frame_set_11;
-            select_sprite_entry(sprite,
-                beldo_large_frame_set_11[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_11, actor->facing);
         }
         return;
     }
 
-    case 2:
+    case BELDO_STRIKE_STRIKE:
         body->action_timer++;
         if (body->action_timer == 0x11) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -80,16 +83,13 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         play_sound_if_enabled(0x804);
         return;
 
-    case 3:
+    case BELDO_STRIKE_FOLLOW_THROUGH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         anim_table = beldo_large_frame_set_3;
         if (sprite->frameTable != anim_table) {
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         }
         if (encounter_recovery_flag != 0) {
             body->action_timer = 0; body->action_phase++;
@@ -98,7 +98,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         body->action_phase += 2;
         return;
 
-    case 4:
+    case BELDO_STRIKE_WAIT_CUE:
         body->action_timer++;
         if (body->action_timer < 0x28) {
             return;
@@ -106,12 +106,12 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         body->action_phase++;
         return;
 
-    case 5:
+    case BELDO_STRIKE_FINISH:
         world = dungeon_actor_ring_anchor;
         if (world->hp < 2) {
             if (actor->target == world) {
                 setup_data = encounter_transition_pool_script;
-                body->action_callback.handler = beldo_large_action_resume_address;
+                body->action_callback.handler = update_multi_form_actor_control;
                 g_dungeon_status.active_actor = 0; g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
@@ -130,7 +130,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
                 return;
             }
         }
-        body->action_callback.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = update_multi_form_actor_control;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

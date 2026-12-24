@@ -4,6 +4,7 @@
 #include "town/shop/item_lookup.h"
 #include "sdk/libgte.h"
 #include "engine/window.h"
+#include "engine/util.h"
 
 struct SpriteFrameState;
 /* Update position displacement dispatch active entity handler. Shared declarations. */
@@ -24,7 +25,6 @@ struct TownPlayerRecord;
 #include "engine/node.h"
 
 
-void set_packed_2bit_flag(s32 field_index, s32 flag);
 
 void func_80042640(void *obj, s16 monsterId);
 

@@ -8,7 +8,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/library_scene_data.h"
 
-extern const u8 library_shared_response[];
 
 /* Prepare request state and select a result buffer based on status checks. */
 const u8 *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused, s32 request_value)

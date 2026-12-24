@@ -47,10 +47,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
             return;
         }
         anim_table = kewne_uncached_reset_direction_frames;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
         return;
     }
 
@@ -88,10 +85,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 u8 *idle_anim; /* idle_anim is a separate local to match the original. */
                 idle_anim = kewne_uncached_frame_set_1;
-                sprite->frameTable = idle_anim;
-                select_sprite_entry(sprite,
-                    idle_anim[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, idle_anim, entity->facing);
                 sprite->frame_ticks = 1;
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;
@@ -99,10 +93,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         } else {
             anim_table = kewne_uncached_frame_set_1;
             if (current_anim != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
                 sprite->frame_ticks = 1;
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;

@@ -26,7 +26,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     target = probe_directional_neighbor(actor, sprite->tile_x,
         sprite->tile_y, actor->facing);
 
-    if ((body->action_state_flags & 0x8000)
+    if ((body->action_state_flags & TYRANT_WILD)
         ? target == 0
         : check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
@@ -58,7 +58,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     body->action_callback.handler = 0;
     actor->accuracy = 0x7C;
     actor->attack_bonus = 0;
-    state_flag = body->action_state_flags & 0x8000;
+    state_flag = body->action_state_flags & TYRANT_WILD;
     /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
     if (state_flag) {
         target = 0;

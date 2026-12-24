@@ -13,6 +13,7 @@
 #include "town/person/object.h"
 #include "town/person/state_updates.h"
 #include "town/data.h"
+#include "town/person/motion.h"
 
 
 /* Creates an object and initializes its state, rendering data, and position. */
@@ -33,7 +34,7 @@ void create_person_object(void) {
         register_node_if_unregistered(state, project_sprite_chain);
         fill_position_history();
         state->unk_90 = 0;
-        state->state_callback = person_approach_state_address;
+        state->state_callback = move_person_toward_sample;
         state->sequence_step = 0;
         position->x.w.i = view_reference_entity.x.w.i;
         position->y.w.i = view_reference_entity.y.w.i;

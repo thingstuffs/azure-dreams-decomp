@@ -12,9 +12,9 @@
 #include "shared/entity.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -23,54 +23,61 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
 
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
+enum HikewneSleepPhase {
+    HIKEWNE_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
+    HIKEWNE_SLEEP_SINK = 1, /* wait for the height to reach 0 */
+    HIKEWNE_SLEEP_LIE_DOWN = 2, /* wait three ticks */
+    HIKEWNE_SLEEP_WAIT = 3, /* wait asleep; if it is off screen when the sleep ends, give control back at once */
+    HIKEWNE_SLEEP_WAKE = 4, /* wait for the end of the first frames after the sleep */
+    HIKEWNE_SLEEP_END = 5, /* wait five ticks, then give control back */
+};
+
 /* Advances the actor state sequence and selects effects for its facing direction. */
 /* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
  * its normal callback. */
 void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
-    case 0:
+    case HIKEWNE_SLEEP_BEGIN:
     {
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 
-        sprite->frameTable = hikewne_sleep_transition_direction_frames;
-        select_sprite_entry(sprite, hikewne_sleep_transition_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_sleep_transition_direction_frames, actor->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
     }
 
-    case 1:
+    case HIKEWNE_SLEEP_SINK:
     {
         if (body->height_offset.parts.high != 0) {
             return;
         }
 
-        sprite->frameTable = hikewne_frame_set_1;
-        select_sprite_entry(sprite, hikewne_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_1, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
     }
 
-    case 2:
+    case HIKEWNE_SLEEP_LIE_DOWN:
     {
         if (body->action_timer++ < 2) {
             return;
         }
 
-        sprite->frameTable = hikewne_frame_set_2;
-        select_sprite_entry(sprite, hikewne_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_2, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
     }
 
-    case 3:
+    case HIKEWNE_SLEEP_WAIT:
     {
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
             s32 actor_flags;
 
@@ -125,7 +132,7 @@ void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, Sprite
 
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *room_base = &reference_tile_object;
                 s8 room_id = sprite->room_index;
 
@@ -135,13 +142,12 @@ void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, Sprite
                     }
                 }
             }
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
         }
 
-        sprite->frameTable = hikewne_frame_set_3;
-        select_sprite_entry(sprite, hikewne_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_3, actor->facing);
         if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
             break;
         }
@@ -150,7 +156,7 @@ void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, Sprite
         return;
     }
 
-    case 4:
+    case HIKEWNE_SLEEP_WAKE:
     {
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
@@ -158,21 +164,19 @@ void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, Sprite
         }
 
         actor->flags1C |= ACTOR_HOVERING;
-        sprite->frameTable = hikewne_sleep_transition_direction_frames;
-        select_sprite_entry(sprite, hikewne_sleep_transition_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_sleep_transition_direction_frames, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
     }
 
-    case 5:
+    case HIKEWNE_SLEEP_END:
     {
         if (body->action_timer++ < 4) {
             return;
         }
 
-        sprite->frameTable = hikewne_frame_set;
-        select_sprite_entry(sprite, hikewne_frame_set[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set, actor->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         break;
     }

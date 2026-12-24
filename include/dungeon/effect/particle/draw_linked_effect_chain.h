@@ -83,7 +83,12 @@ void D_800246F0(void *body, struct ObjectPosition *position, struct SpriteFrameS
 extern const SpriteDirectionSteps linked_effect_octant_offsets[1];
 extern SpritePartTexture linked_effect_rotating_particle_command[];
 extern SpritePartTexture linked_effect_task_values[];
-extern SpritePartTexture linked_effect_target_sprite_commands[];
+/* The two sprite parts of a target effect, then the flag that lets it update. */
+typedef struct LinkedTargetSpriteData {
+    SpritePartTexture parts[2];
+    s16 update_flag;
+} LinkedTargetSpriteData;
+extern LinkedTargetSpriteData linked_effect_target_sprite_commands;
 void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void update_effect_countdown_fields(EntityEffectSequenceBody *body);

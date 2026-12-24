@@ -16,7 +16,6 @@
 
 
 
-extern void advance_delayed_panel_line(SceneTileObject *);
 
 
 /* Initializes the town display nodes, panel lines, and content entries. */
@@ -92,7 +91,7 @@ s32 init_panel_display_nodes(void) {
     rect_record.linked = root;
     color_or_flags |= 3;
     rect_record.panel.flags = color_or_flags;
-    create_object_payload_registers_callback(fade_panel_after_linked_flag, &rect_record);
+    create_payload_object(fade_panel_after_linked_flag, &rect_record);
 
     rect_record.panel.y = 0xA2;
     rect_record.panel.width = 1;
@@ -106,7 +105,7 @@ s32 init_panel_display_nodes(void) {
     line_x = 0xE0;
     while (remaining >= 0) {
         rect_record.panel.x = line_x;
-        create_object_payload_registers_callback(advance_delayed_panel_line, &rect_record);
+        create_payload_object(advance_delayed_panel_line, &rect_record);
         remaining--;
         line_x -= 0x10;
     }
@@ -115,7 +114,7 @@ s32 init_panel_display_nodes(void) {
     rect_record.panel.y = 0xB0;
     rect_record.panel.width = 0xDC;
     rect_record.panel.height = 1;
-    create_object_payload_registers_callback(advance_delayed_panel_line, &rect_record);
+    create_payload_object(advance_delayed_panel_line, &rect_record);
 
     color_or_flags = 0x00808080;
     content_record.color = color_or_flags;
@@ -129,7 +128,7 @@ s32 init_panel_display_nodes(void) {
     content_record.timer = 0x10;
     content_record.sequence = root;
     content_record.text = score_label;
-    allocate_record_and_store_three_blocks(retire_older_panel_text_on_completion, &content_record);
+    create_record_with_three_data_blocks(retire_older_panel_text_on_completion, &content_record);
 
     content_record.y = 0xA4;
     remaining = 8;
@@ -142,7 +141,7 @@ s32 init_panel_display_nodes(void) {
         content = *content_ptr;
         content_record.x = content_x;
         content_record.text = content;
-        allocate_record_and_store_three_blocks(entry_template, &content_record);
+        create_record_with_three_data_blocks(entry_template, &content_record);
         content_x -= 0x10;
         content_ptr--;
         remaining--;
@@ -151,6 +150,6 @@ s32 init_panel_display_nodes(void) {
     content_record.x = 0xF4;
     content_record.y = 0xB6;
     content_record.text = collection_total_score_text;
-    allocate_record_and_store_three_blocks(update_panel_aggregate_value, &content_record);
+    create_record_with_three_data_blocks(update_panel_aggregate_value, &content_record);
     return 0;
 }

@@ -30,7 +30,7 @@ extern SpritePartTexture scattered_emitter_sprite_command;
 extern SpritePartTexture periodic_source_effect_sprite_command;
 
 /* The emitters update the first halfword at 0x80094422. No extent beyond that slot is known. */
-extern u16 emitted_effect_counter[];
+extern s16 emitted_effect_counter[];
 
 /* Byte lookup by emitter kind at 0x800E0F20; allocation extent is unconfirmed. */
 extern u8 emitter_height_offsets[];

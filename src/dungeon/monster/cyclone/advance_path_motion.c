@@ -32,8 +32,7 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
     if (((s8)actor->movement_queue_state > 0) && (actor->movement_queue_state
         > actor->action_param)) {
         if (sprite->frameTable != cyclone_move_direction_frames) {
-            sprite->frameTable = cyclone_move_direction_frames;
-            select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->facing);
         }
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;

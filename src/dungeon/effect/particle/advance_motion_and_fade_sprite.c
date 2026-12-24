@@ -32,6 +32,16 @@
  * follows it, and then the code. */
 void (*const dungeon_1876800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = run_fading_sprite_projectile;
 
+/* spell.phase of the spell. */
+enum FadingSpriteSpellPhase {
+    FADING_SPRITE_SPELL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim */
+    FADING_SPRITE_SPELL_FLY = 1, /* fly for eight ticks */
+    FADING_SPRITE_SPELL_ARRIVE = 2, /* wait ten ticks, then create the jittering parts; without a target go to the end */
+    FADING_SPRITE_SPELL_HIT = 3, /* create quads, wait eight ticks, do the damage */
+    FADING_SPRITE_SPELL_SCATTER = 4, /* throw a particle a tick for ten ticks */
+    FADING_SPRITE_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
+
 /* Updates a staged movement effect, spawning particles and applying its final action. */
 void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosition *motion_arg)
 {
@@ -60,7 +70,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     owner = NODE_HEADER(object)->sprite;
     object_base = NODE_HEADER(object);
 
-    if (state != 0 && state != 5) {
+    if (state != FADING_SPRITE_SPELL_WAIT_RELEASE && state != FADING_SPRITE_SPELL_WAIT_PARTS) {
         s32 frame_index;
         u16 flags;
 
@@ -125,7 +135,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         state = action->spell.phase;
     }
     switch (state) {
-    case 0:
+    case FADING_SPRITE_SPELL_WAIT_RELEASE:
         if ((action->spell.context[0] & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
@@ -175,7 +185,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         action->spell.phase++;
         return;
 
-    case 1:
+    case FADING_SPRITE_SPELL_FLY:
     {
         motion_arg->x.v += motion_arg->velocity_x.v;
         motion_arg->y.v += motion_arg->velocity_y.v;
@@ -189,14 +199,14 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         return;
     }
 
-    case 2:
+    case FADING_SPRITE_SPELL_ARRIVE:
     {
         action->wait_ticks--;
         if (action->wait_ticks > 0) {
             return;
         }
         if (object->target == 0) {
-            action->spell.phase = 5;
+            action->spell.phase = FADING_SPRITE_SPELL_WAIT_PARTS;
             return;
         }
 
@@ -219,7 +229,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         return;
     }
 
-    case 3:
+    case FADING_SPRITE_SPELL_HIT:
         if (action->wait_ticks < 6) {
             effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (effect != 0) {
@@ -266,7 +276,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         action->wait_ticks = next_timer; action->spell.phase++;
         return;
 
-    case 4:
+    case FADING_SPRITE_SPELL_SCATTER:
     {
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
@@ -310,7 +320,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         return;
     }
 
-    case 5:
+    case FADING_SPRITE_SPELL_WAIT_PARTS:
     {
         s32 finish_flags;
 
@@ -330,7 +340,6 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
 void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
-    u16 timer;
     u8 brightness;
 
     owner->flags |= 0x8000;

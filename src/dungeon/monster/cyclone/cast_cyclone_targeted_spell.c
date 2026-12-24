@@ -29,6 +29,17 @@
 extern s32 D_800814A0;
 
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum CycloneSpellPhase {
+    CYCLONE_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    CYCLONE_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
+    CYCLONE_SPELL_SHRINK = 2, /* shrink, then take the whirl frames */
+    CYCLONE_SPELL_GROW = 3, /* grow to full size, then let the spell go */
+    CYCLONE_SPELL_HOLD = 4, /* hold for five ticks */
+    CYCLONE_SPELL_FADE_OUT = 5, /* fade out */
+    CYCLONE_SPELL_FINISH = 6, /* take the colour back after eight ticks; when the spell has ended, take the size back and give control back */
+};
+
 /* Updates an actor effect through shrinking, fading, and restoring its sprite. */
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and
  * movement. */
@@ -48,7 +59,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     state = body->action_phase;
     is_special = 0;
     switch (state) {
-    case 0:
+    case CYCLONE_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             s32 effect_kind;
 
@@ -145,7 +156,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case CYCLONE_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -155,7 +166,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case CYCLONE_SPELL_SHRINK:
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer > 0) {
             u16 scale;
@@ -190,15 +201,14 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_REFRESH_GROUND;
-        sprite->frameTable = cyclone_fade_direction_frames;
-        select_sprite_entry(sprite, cyclone_fade_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, cyclone_fade_direction_frames, actor->facing);
         sprite->scale_x = sprite->scale_y = ONE / 2;
 
         timer = 8;
         body->tail.scratch.cyclone.timer = timer; body->action_phase++;
         return;
 
-    case 3:
+    case CYCLONE_SPELL_GROW:
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer >= 0) {
             u16 scale;
@@ -213,7 +223,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_phase++;
         return;
 
-    case 4:
+    case CYCLONE_SPELL_HOLD:
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer >= 0) {
             return;
@@ -227,7 +237,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->tail.scratch.cyclone.timer = timer; body->action_phase++;
         return;
 
-    case 5:
+    case CYCLONE_SPELL_FADE_OUT:
         timer = --body->tail.scratch.cyclone.timer;
         if (timer <= 0) {
             return;
@@ -246,7 +256,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->tail.scratch.cyclone.timer = timer; body->action_phase++;
         return;
 
-    case 6:
+    case CYCLONE_SPELL_FINISH:
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
@@ -278,8 +288,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_REFRESH_GROUND;
         if (sprite->frameTable != cyclone_move_direction_frames) {
-            sprite->frameTable = cyclone_move_direction_frames;
-            select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->facing);
         }
 
         if (g_dungeon_status.active_actor != 0) {

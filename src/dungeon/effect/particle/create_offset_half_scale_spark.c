@@ -8,6 +8,7 @@
 #include "slus.h"
 
 #include "engine/node.h"
+#include "dungeon/effect/motion.h"
 
 /* Creates a gray half-scale spark at the source position plus the supplied offsets. */
 void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset) {
@@ -21,7 +22,7 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offse
     if (obj != 0) {
         ObjectPosition *position;
 
-        obj->update_callback = &D_80165580;
+        obj->update_callback = retire_finished_sprite_effect;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
         sprite->tpage_abr = BLEND_ADD;

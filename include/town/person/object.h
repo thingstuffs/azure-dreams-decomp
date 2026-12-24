@@ -229,7 +229,6 @@ void advance_counter_and_start_entity_countdown(TownObjectRecord *object, Object
 
 extern u8 common_object_sprite_sources[];
 
-void person_approach_state_address(TownObjectRecord *object, ObjectPosition *position);
 extern PersonDescriptor mia_descriptor;
 extern TownIndexedHandler mia_script_action_handlers[];
 

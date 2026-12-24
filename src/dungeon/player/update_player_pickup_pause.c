@@ -5,17 +5,23 @@
 #include "dungeon/player.h"
 #include "dungeon/player/action_handlers_data.h"
 
+/* ActorRecord.action_phase of the pause after a pickup. */
+enum PlayerPickupPhase {
+    PLAYER_PICKUP_BEGIN = 0, /* set the ticks */
+    PLAYER_PICKUP_WAIT = 1, /* wait 17 ticks or for a button */
+};
+
 /* Waits for a countdown or global state change before resetting the object's handler. */
 void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
                                 SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
     GameWork *shared_data = &g_game_work;
     u8 state = player->actor.action_phase;
     switch (state) {
-    case 0:
+    case PLAYER_PICKUP_BEGIN:
         player->actor.action_timer = 0x10;
         player->actor.action_phase++;
         break;
-    case 1:
+    case PLAYER_PICKUP_WAIT:
         player->actor.action_timer--;
         if (player->actor.action_timer >= 0) {
             if (shared_data->pressed_buttons == 0) {

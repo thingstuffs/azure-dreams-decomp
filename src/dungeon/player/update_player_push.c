@@ -14,6 +14,8 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -32,7 +34,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
     u16 action_flags;
 
     switch (player->actor.action_phase) {
-    case 0:
+    case PLAYER_PUSH_IN_VAIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (sprite->frameTable != player_push_loop_frames) {
                 sprite->frameTable = player_push_loop_frames;
@@ -53,7 +55,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         }
         player->actor.action_callback.player_handler = handle_player_input;
         return;
-    case 16:
+    case PLAYER_PUSH_LEAN:
         motion->velocity_x.w.i = dir_step_x[FACING_DIRECTION(actor->facing)] * 8;
         motion->velocity_y.w.i = dir_step_y[FACING_DIRECTION(actor->facing)] * 8;
         player->actor.action_timer--;
@@ -70,14 +72,14 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         pushed->target = actor;
         player->actor.action_phase++;
         return;
-    case 17:
+    case PLAYER_PUSH_SHOVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = player_push_move_direction_frames;
             set_sprite_animation_frame(sprite, player_push_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
             player->actor.action_phase++;
         }
     /* fallthrough */
-    case 18:
+    case PLAYER_PUSH_MOVE:
         move_state = &g_dungeon_status;
         if (move_state->movement_frames_left != 0) {
             s32 x_delta;
@@ -86,7 +88,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             s32 y_offset;
 
             heading_or_coord = motion->x.w.i;
-            x_delta = sprite->tile_x << 6;
+            x_delta = tile_origin(sprite->tile_x);
             x_offset = dir_step_x[FACING_DIRECTION(actor->facing)] * 0x10;
             x_offset += 0x20;
             x_delta += x_offset;
@@ -94,7 +96,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             motion->velocity_x.v = (x_delta
                 << 0x10) / move_state->movement_frames_left;
             heading_or_coord = motion->y.w.i;
-            delta_3 = sprite->tile_y << 6;
+            delta_3 = tile_origin(sprite->tile_y);
             y_offset = dir_step_y[FACING_DIRECTION(actor->facing)] * 0x10;
             y_offset += 0x20;
             delta_3 += y_offset;
@@ -116,9 +118,9 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         sprite->frameTable = player_push_loop_frames;
         set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         player->actor.action_timer = 2;
-        player->actor.action_phase = 0x13;
+        player->actor.action_phase = PLAYER_PUSH_SETTLE;
         return;
-    case 19:
+    case PLAYER_PUSH_SETTLE:
         settle_frames = player->actor.action_timer;
         if (settle_frames != 0) {
             s32 x_delta;
@@ -133,7 +135,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             motion->velocity_x.v = (x_delta << 0x10) / settle_frames;
             current_y = motion->y.w.i;
             current_y -= TILE_SIZE / 2;
-            y_delta = sprite->tile_y << 6;
+            y_delta = tile_origin(sprite->tile_y);
             y_delta -= current_y;
             motion->velocity_y.v = (y_delta
                 << 0x10) / player->actor.action_timer;

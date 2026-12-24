@@ -14,9 +14,6 @@ void start_barong_facing_pose(ActorRecord *body, ObjectPosition *unused_position
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 2;
-    sprite->frameTable = barong_jump_start_frames;
-    select_sprite_entry(sprite,
-                  barong_jump_start_frames[VIEW_DIRECTION(actor->facing)],
-                  0);
+    SELECT_VIEW_FRAMES(sprite, barong_jump_start_frames, actor->facing);
     sprite->scale_y = 0xC00;
 }

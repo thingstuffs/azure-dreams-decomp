@@ -7,9 +7,9 @@
 
 
 
-/* Selects attack_wind_up_direction_frames and installs update_ground_countdown_action with action count 6. */
-void init_threshold_countdown_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+/* Selects attack_wind_up_direction_frames and installs update_town_attack_wind_up with action count 6. */
+void begin_town_attack_wind_up(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(attack_wind_up_direction_frames, player, sprite);
-    player->action_callback = update_ground_countdown_action;
+    player->action_callback = update_town_attack_wind_up;
     player->timer = 6;
 }

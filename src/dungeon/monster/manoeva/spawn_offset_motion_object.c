@@ -30,7 +30,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &position_offset, position_index) != 0) {
         allocation_head_address = NODE_HEADER(parent_data);
         allocation_head = allocation_head_address;
-        object = allocate_list_node(0x300,allocation_head);
+        object = allocate_list_node(0x300, allocation_head);
         if ((object != NULL) &&
             ((body_storage = NODE_BODY(object),
               motion = body_storage,

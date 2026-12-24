@@ -4,11 +4,8 @@
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
 #include "town/scene/object/menu_visual_data.h"
-#define AZ_FOREIGN_LOCAL_SET_RESIDENT_BIT_80050BFC
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_SET_RESIDENT_BIT_80050BFC
 
-extern void set_resident_bit_80050BFC(s32, void *); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 /* Build the title-screen menu: the cursor object plus the two rows of three entries, linked to the shared anchor. */
 s32 create_title_menu_cursor(void)
@@ -23,7 +20,7 @@ s32 create_title_menu_cursor(void)
     s32 i;
     s32 y_second;
 
-    set_resident_bit_80050BFC(0x552, &falling_scene_counter_label_texts);
+    set_resident_bit_80050BFC(0x552);
     load_default_object_palette_8003F8A8(7);
     func_800351A8(0x3E, 0);
 

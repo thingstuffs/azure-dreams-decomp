@@ -18,6 +18,16 @@
 /* The first word of object_flag_block, as a scalar of its own. */
 extern s32 D_800814A0;
 
+/* spell.phase of the spiral spell. */
+enum SpiralSpellPhase {
+    SPIRAL_SPELL_BEGIN = 0, /* set colour and direction */
+    SPIRAL_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim at the target or up to eight tiles ahead */
+    SPIRAL_SPELL_FLY = 2, /* fly there for 15 ticks, then create the eight spirals */
+    SPIRAL_SPELL_GROW = 3, /* let them grow for 33 ticks */
+    SPIRAL_SPELL_FADE = 4, /* let them darken for 17 ticks, then take effect around the tile and remove them */
+    SPIRAL_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
+
 /* Moves to a target cell, runs child effects, and retires the controller. */
 void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -44,7 +54,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     state = ctrl->spell.phase;
     root = ctrl->spell.caster; ctrl->timer++;
     switch (state) {
-    case 0:
+    case SPIRAL_SPELL_BEGIN:
         ctrl->timer = 0;
         ctrl->spell.phase++;
         ctrl->angle = FACING_DIRECTION(root->facing);
@@ -54,7 +64,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case SPIRAL_SPELL_AT_CASTER:
         root_node = NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(root_node->sprite->source, root_node->sprite, &delta, 0) == 0) {
             if (!(root_node->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -172,7 +182,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         ctrl->spell.phase++;
         break;
 
-    case 2:
+    case SPIRAL_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -188,12 +198,12 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
-    case 3:
+    case SPIRAL_SPELL_GROW:
         index = 7;
         if (ctrl->timer < 33) {
             break;
         }
-        child_update = advance_expanding_spiral;
+        child_update = update_expanding_spiral_sprite;
         ctrl->timer = 0;
         ctrl->spell.phase++;
         do {
@@ -204,7 +214,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         } while (index >= 0);
         break;
 
-    case 4:
+    case SPIRAL_SPELL_FADE:
         if (ctrl->timer < 17) {
             break;
         }
@@ -223,7 +233,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         } while (index >= 0);
         break;
 
-    case 5:
+    case SPIRAL_SPELL_WAIT_PARTS:
         if (ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(ctrl);

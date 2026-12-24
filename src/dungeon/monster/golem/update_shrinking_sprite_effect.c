@@ -37,7 +37,7 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = body->action_callback.handler;
 
-        if (early_callback == golem_action_continuation_address) {
+        if (early_callback == update_golem_actor_behavior) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= PATH_LENGTH_MASK;

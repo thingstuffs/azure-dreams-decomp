@@ -9,14 +9,11 @@ void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 /* Spawn effects on alternating early ticks and expire the source when its lifetime ends. */
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, s32 init_param_2) {
-    EmitterHeightSource *emitter_data;
-    s16 age;
     EmitterParticleNode *spawned_effect;
     SpriteFrameState *part;
     ObjectPosition *position;
 
-    age = ++effect->age;
-    if ((age < 0x17) && (age & 1)) {
+    if (++effect->age < 23 && (effect->age & 1)) {
         spawned_effect = func_7003CF18(0x212);
         if (spawned_effect != NULL) {
             func_7010D230(spawned_effect, effect, origin, init_param_2);
@@ -25,10 +22,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             spawned_effect->header.update_callback = D_8010CEE0;
 
             position = spawned_effect->header.position;
-            emitter_data = effect->source;
-            position->z.w.i =
-                position->z.w.i -
-                (emitter_height_offsets[emitter_data->height_index] >> 1);
+            position->z.w.i -= emitter_height_offsets[effect->source->height_index] >> 1;
 
             part = spawned_effect->header.sprite;
             spawned_effect->body.command = alternating_tick_effect_sprite_command;
@@ -40,16 +34,11 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
         }
     }
 
-    effect->lifetime--;
-    if (effect->lifetime <= 0) {
-        u16 *active_count = emitted_effect_counter;
-        u16 remaining_count;
-
+    if (--effect->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(effect)->flags;
 
         *flag_word |= 0x8000;
-        remaining_count = *active_count - 1;
         particle_object_flags |= 0x8000;
-        *active_count = remaining_count;
+        emitted_effect_counter[0]--;
     }
 }

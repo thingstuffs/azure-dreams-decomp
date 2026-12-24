@@ -46,7 +46,7 @@ typedef struct NyuelEffectBody {
 } NyuelEffectBody;
 
 void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin);
+void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
 void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -56,7 +56,6 @@ void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteF
 extern u8 nyuel_frame_set[];
 extern u8 func_80174ED8[];
 extern u8 func_80174F00[];
-void nyuel_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 
 extern ActorActionHandler nyuel_callbacks[];
@@ -66,7 +65,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* Linked copy of check_movement_and_initialize_action. */
-s32 func_80174BCC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+s16 func_80174BCC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 extern u8 nyuel_fade_object_sprite_source_template[12];
 

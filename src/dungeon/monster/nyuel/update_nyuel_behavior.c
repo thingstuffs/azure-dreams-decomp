@@ -53,8 +53,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
         if (sprite->frameTable == &nyuel_frame_set_1) {
             return;
         }
-        sprite->frameTable = nyuel_frame_set_3;
-        select_sprite_entry(sprite, nyuel_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_3, actor->facing);
         return;
     }
     state_flags = actor->flags1C;
@@ -82,8 +81,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
         idle_mode = ACTOR_STATE_NO_OP;
         if (current_mode != idle_mode) {
             if (sprite->frameTable != nyuel_frame_set_2) {
-                sprite->frameTable = nyuel_frame_set_2;
-                select_sprite_entry(sprite, nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_2, actor->facing);
             }
             entity->action_id = idle_mode;
         }
@@ -190,6 +188,5 @@ check_sprite_update:
     if (sprite->frameTable == nyuel_frame_set_2) {
         return;
     }
-    sprite->frameTable = nyuel_frame_set_2;
-    select_sprite_entry(sprite, nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+    SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_2, actor->facing);
 }

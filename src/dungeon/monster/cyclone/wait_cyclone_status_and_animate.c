@@ -13,9 +13,9 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "engine/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
@@ -28,7 +28,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 /* Updates actor behavior and directional animation through three states, then sets its next callback. */
 void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    
+
     s32 actor_flags;
     u16 current_value;
     u16 value_adjustment;
@@ -43,27 +43,21 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             create_randomized_motion_object(body, position);
             break;
         }
-        sprite->frameTable = cyclone_direction_frames;
-        select_sprite_entry(sprite,
-            cyclone_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, cyclone_direction_frames, actor->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         break;
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
-        sprite->frameTable = cyclone_frame_set_1;
-        select_sprite_entry(sprite,
-            cyclone_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
-        actor->flags1C |= ACTOR_HOVERING;
-        if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = dispatch_cyclone_actions;
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+            SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_1, actor->facing);
+            actor->flags1C |= ACTOR_HOVERING;
+            if (sprite->flags & SPRITE_OFFSCREEN) {
+                body->action_callback.handler = dispatch_cyclone_actions;
+                break;
+            }
+            body->action_phase++;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             break;
-        }
-        body->action_phase++;
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
-        break;
         } else {
             global_base = &g_dungeon_status;
             if (global_base->flags & TURN_ACTORS_MOVE) {
@@ -112,7 +106,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
@@ -123,14 +117,11 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
                     }
                 }
             }
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 break;
             }
         }
-        sprite->frameTable = cyclone_frame_set_1;
-        select_sprite_entry(sprite,
-            cyclone_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_1, actor->facing);
         actor->flags1C |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = dispatch_cyclone_actions;

@@ -9,7 +9,6 @@
 /* Read the next byte and mark the reader finished if its position exceeds the limit. */
 s32 read_sequence_byte(SequenceTrack *reader)
 {
-    s32 position;
     s32 byte_value;
     s32 byte_count;
 

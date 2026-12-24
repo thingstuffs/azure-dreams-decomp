@@ -1,5 +1,5 @@
 {
- "count": 144,
+ "count": 143,
  "ids": [
   "include/dungeon/actor/depth_strip_projection_g00337.h::StripQuad.uv1",
   "include/dungeon/actor/depth_strip_projection_g00337.h::StripQuad.uv2",
@@ -83,7 +83,6 @@
   "include/shared/town_scene_image.h::TownStoredWord.TownStoredWord",
   "include/shared/vector.h::GteOffset.GteOffset",
   "include/slus/jtbl_80041344.h::S_80041344.u",
-  "include/slus/sound_dma_lifecycle.h::SoundHalfwordCell.SoundHalfwordCell",
   "include/town/map/shaded_tile_rendering_g00594.h::ScratchAddress.ScratchAddress",
   "include/town/map/textured_resource_strips_g00571.h::TownStripScratch.unk_F0",
   "include/town/map/textured_resource_strips_g00571.h::TownStripScratch.unk_F4",

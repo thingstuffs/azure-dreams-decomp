@@ -19,6 +19,6 @@
 
 extern u8 random_pickup_enabled;
 extern s16 pickup_event_latch;
-s32 find_first_empty_floor_item_slot(void);
+s16 find_first_empty_floor_item_slot(void);
 
 #endif

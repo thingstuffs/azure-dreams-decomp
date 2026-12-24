@@ -1,6 +1,5 @@
 #include "shared/vec3s.h"
 #include "shared/entity.h"
-#include "dungeon/monster/action_continuations.h"
 #include "dungeon/monster/sentinel_sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
@@ -129,7 +128,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
             sound_pos.y = motion->y.w.i;
             sound_pos.z = motion->z.w.i;
 
-            if (!(actor->action_state_flags & 0x2000)) {
+            if (!(actor->action_state_flags & KILLER_AFTERIMAGE_MADE)) {
                 effect = actor->tail.scratch.killer.effect =
                     (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (effect != 0) {
@@ -154,7 +153,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
                     effect_sprite->frameTable = killer_item_use_direction_frames;
                     effect_sprite->color.word = sprite_link;
                 }
-                actor->action_state_flags |= 0x2000;
+                actor->action_state_flags |= KILLER_AFTERIMAGE_MADE;
             }
 
             /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null effect node
@@ -167,7 +166,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
                               &actor->action_state_flags) == 0) {
                 return;
             }
-            actor->action_state_flags &= 0xDFFF;
+            actor->action_state_flags &= ~KILLER_AFTERIMAGE_MADE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(&sound_pos, (*item_slot - 1) % 3);
@@ -180,7 +179,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor_data);
         actor_data->pending_turn_updates--;
-        actor->action_callback.handler = killer_action_resume_address;
+        actor->action_callback.handler = update_killer_behavior;
         actor_data->target_tile_x = actor_data->target_tile_y = 0;
         actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -212,11 +211,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
             effect->body.removal_sentinel = 0xFF;
             actor->tail.scratch.killer.effect = 0;
         }
-        sprite->frameTable = killer_direction_frames;
-        select_sprite_entry(
-            sprite,
-            killer_direction_frames[VIEW_DIRECTION(actor_data->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor_data->facing);
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.active_actor != 0) {
@@ -224,7 +219,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        actor->action_callback.handler = killer_action_resume_address;
+        actor->action_callback.handler = update_killer_behavior;
         advance_status_timers(actor_data);
         if (actor_data->pending_turn_updates > 0) {
             actor_data->pending_turn_updates--;

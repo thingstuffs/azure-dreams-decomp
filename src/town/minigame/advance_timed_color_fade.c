@@ -10,7 +10,6 @@ void advance_timed_color_fade(KeimaFadeState *effect, ObjectPosition *unused_pos
     s32 phase;
     s16 frames_left;
     u16 phase_value;
-    s32 color;
 
     phase = effect->phase;
     phase_value = effect->phase;

@@ -201,8 +201,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             }
             owner_state->facing = angle_input_m;
             actor->sprite_direction = 1;
-            sprite->frameTable = beldo_large_frame_set_14;
-            select_sprite_entry(sprite, beldo_large_frame_set_14[VIEW_DIRECTION(owner_state->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_14, owner_state->facing);
             direction_base = direction_table.pair;
             motion->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->facing)->x << 0x10));
             motion->velocity_y.v = (0 - (script_direction_at(direction_base, owner_state->facing)->y
@@ -254,8 +253,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_id++;
             offset_body = NODE_BODY(encounter_offset_object);
             offset_body->phase = 3;
-            sprite->frameTable = beldo_large_frame_set_8;
-            select_sprite_entry(sprite, beldo_large_frame_set_8[VIEW_DIRECTION(owner_state->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_8, owner_state->facing);
             angle_input_m = (u16)owner_state->facing;
             angle_tmp = angle_input_m + ANGLE_STEP;
             angle_input_m = angle_tmp;
@@ -592,7 +590,7 @@ shared_tail:
         break;
     case 48:
     default:
-            break;
+        break;
     }
     if (beldo_script_node != 0) {
         u16 sprite_flags;

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "engine/audio.h"
-#include "slus/jtbl_8005EDA0.h"
+#include "sdk/libspu.h"
 
 /* Dispatches a mode-selected command containing two values scaled by 256. */
 void set_spu_cd_or_ext_volume(s32 mode, s16 value_1, s16 value_2)

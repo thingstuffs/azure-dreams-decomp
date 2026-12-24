@@ -37,11 +37,7 @@ void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_p
 
     anim_table = sprite->frameTable;
     if (anim_table != hikewne_direction_frames && anim_table != hikewne_alt_direction_frames) {
-        sprite->frameTable = hikewne_direction_frames;
-        select_sprite_entry(
-            sprite,
-            hikewne_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->facing);
     }
 
     if (sprite->tile_x == actor->path_x[actor->action_param]

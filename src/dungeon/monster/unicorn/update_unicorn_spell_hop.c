@@ -24,6 +24,17 @@
 
 
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum UnicornSpellPhase {
+    UNICORN_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    UNICORN_SPELL_WIND_UP = 1, /* play the first frames, then jump off; off screen go to WAIT_CD */
+    UNICORN_SPELL_RISE = 2, /* rise for eight ticks */
+    UNICORN_SPELL_WAIT_CD = 3, /* wait until the CD queue is empty */
+    UNICORN_SPELL_RELEASE = 4, /* let the spell go at frame 1 and play the frames */
+    UNICORN_SPELL_RECOVER = 5, /* play the last frames */
+    UNICORN_SPELL_FINISH = 0xFF, /* wait until the spell has ended, then end the pose and give control back */
+};
+
 /* Updates the actor's move, animation, and recovery state. */
 /* Animates Unicorn's vertical hop while casting a targeted spell with two effect rows, then restores idle
  * and status. */
@@ -40,7 +51,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     state = body->action_phase;
     use_player = 0;
     switch (state) {
-    case 0:
+    case UNICORN_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             move_kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (move_kind) {
@@ -133,19 +144,15 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case UNICORN_SPELL_WIND_UP:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 3;
+            body->action_phase = UNICORN_SPELL_WAIT_CD;
             return;
         }
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        sprite->frameTable = unicorn_frame_set_1;
-        select_sprite_entry(
-            sprite,
-            unicorn_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, unicorn_frame_set_1, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_timer = 8;
@@ -153,22 +160,18 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
         return;
 
-    case 2:
+    case UNICORN_SPELL_RISE:
         motion->velocity_z.v += 0x10000;
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
         }
-        sprite->frameTable = unicorn_spell_cast_direction_frames;
-        select_sprite_entry(
-            sprite,
-            unicorn_spell_cast_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, unicorn_spell_cast_direction_frames, actor->facing);
         motion->velocity_z.v = 0;
         body->action_phase++;
         return;
 
-    case 3:
+    case UNICORN_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -177,7 +180,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
 
     /* fallthrough */
-    case 4:
+    case UNICORN_SPELL_RELEASE:
         if (!(((sprite->frame_index == 1) &&
                (sprite->flags & SPRITE_ANIM_STEPPED)) ||
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
@@ -188,41 +191,29 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = unicorn_frame_set_1;
-        select_sprite_entry(
-            sprite,
-            unicorn_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, unicorn_frame_set_1, actor->facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
 
         body->action_phase++;
         return;
 
-    case 5:
+    case UNICORN_SPELL_RECOVER:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = unicorn_spell_recovery_direction_frames;
-        select_sprite_entry(
-            sprite,
-            unicorn_spell_recovery_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
-        body->action_phase = 0xFF;
+        SELECT_VIEW_FRAMES(sprite, unicorn_spell_recovery_direction_frames, actor->facing);
+        body->action_phase = UNICORN_SPELL_FINISH;
         return;
 
-    case 0xFF:
+    case UNICORN_SPELL_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != unicorn_frame_set) {
-            sprite->frameTable = unicorn_frame_set;
-            select_sprite_entry(
-                sprite,
-                unicorn_frame_set[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, unicorn_frame_set, actor->facing);
         }
 
         if (g_dungeon_status.active_actor != 0) {

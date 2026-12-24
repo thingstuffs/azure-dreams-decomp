@@ -18,11 +18,11 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
     u16 sprite_flags;
 
     switch (body->action_phase) {
-    case 0:
+    case CYCLONE_EFFECT_CREATE:
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
             sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
-            body->action_phase = 2;
+            body->action_phase = CYCLONE_EFFECT_FINISH;
             return;
         }
         if (!(sprite->frame_index == 1 && (sprite_flags & SPRITE_ANIM_STEPPED)) && (sprite_flags & SPRITE_ANIM_DONE) == 0) {
@@ -39,7 +39,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
         body->action_phase++;
         break;
 
-    case 1:
+    case CYCLONE_EFFECT_WAIT:
         body->action_timer--;
         if (body->action_timer != 0) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -50,7 +50,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
         body->action_phase++;
         break;
 
-    case 2:
+    case CYCLONE_EFFECT_FINISH:
         body->action_timer--;
         if (body->action_timer != 0) {
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -66,8 +66,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
     }
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        sprite->frameTable = cyclone_move_direction_frames;
-        select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 

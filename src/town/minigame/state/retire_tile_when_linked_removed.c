@@ -10,7 +10,6 @@ void retire_tile_when_linked_removed(SceneTileObject *tile) {
     KeimaSelectionMenu *menu = tile->linked;
 
     if (menu->flags & 0x8000) {
-        NODE_HEADER(tile)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(tile);
     }
 }

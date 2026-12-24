@@ -50,7 +50,6 @@
 #include "slus/cue_parameters_data.h"
 #include "engine/texture/sprite_resource_buffers_data.h"
 #include "slus/animation_tick_data.h"
-#include "engine/audio/spu/sound_register_helpers.h"
 #include "engine/cd_commands.h"
 
 /* Initialize memory card services and disable automatic pad interrupt clearing. */
@@ -130,29 +129,6 @@ void set_byte_one(unsigned char *flag)
     *flag = 1;
 }
 
-/* Return the supplied value. */
-int identity_int(int value)
-{
-    return value;
-}
-
-/* Return the global status block. */
-int *read_sound_stream_cue_pointer(void) {
-    return cd_cue_parameters;
-}
-
-/* Return the sound payload to send next. */
-void *read_sound_payload_slot(void)
-{
-    return sound_payload_buffer;
-}
-
-/* Set the sound payload to send next. */
-void set_sound_payload_slot(void *payload)
-{
-    sound_payload_buffer = payload;
-}
-
 /* Wait for 512 vertical synchronization intervals. */
 void wait_512_vertical_syncs(void) {
     int frames_left;
@@ -213,14 +189,6 @@ int count_null_terminated_pointers(void **entries)
     return count;
 }
 
-/* Append a value to the global word list and restore its zero terminator. */
-void append_terminated_runtime_word(void (*value)(void))
-{
-    *runtime_callback_write_cursor = value;
-    runtime_callback_write_cursor++;
-    *runtime_callback_write_cursor = 0;
-}
-
 /* Return the stride index relative to base, or -1 when it reaches the limit. */
 short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned short stride, unsigned short limit)
 {
@@ -230,7 +198,6 @@ short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned s
     }
     return index;
 }
-
 
 /* Configure an entity with a signed halfword value and update its status. */
 void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item)
@@ -244,7 +211,6 @@ s32 return_zero_variadic(const char *format, ...)
 {
     return 0;
 }
-
 
 /* Forward four values and trigger status event 0x300. */
 void set_cd_cue_and_submit_sound_command(int first, int second, int third, int fourth)
@@ -320,7 +286,6 @@ s32 get_resource_block_index_from_address(struct SpriteBundle *address)
 {
     return ((s32)address - (s32)sprite_resource_slot_buffers) / 0xD000;
 }
-
 
 /* Set entity flag 0x400 and reselect its entry. */
 void select_sprite_entry_with_flag(SpriteFrameState *sprite, short index, short offset) {
@@ -507,9 +472,12 @@ void clear_floor_resource_state_table(void) {
 }
 
 /* Compare two signed words by subtraction. */
-int compare_int_values(int *left, int *right)
+int compare_int_values(void *left, void *right)
 {
-    return *left - *right;
+    int *left_value = left;
+    int *right_value = right;
+
+    return *left_value - *right_value;
 }
 
 /* Count entries in a NULL-terminated pointer array. */
@@ -527,21 +495,6 @@ s32 count_pointer_list_entries(DungeonItemEntry **entries)
         } while (*list != 0);
     }
     return count;
-}
-
-/* Compare strings by their first characters' translated ordering values. */
-int compare_mapped_leading_bytes(unsigned char **left, unsigned char **right)
-{
-    unsigned char *left_text = *left;
-    unsigned char *right_text = *right;
-
-    return current_sort_rank_table[*left_text] - current_sort_rank_table[*right_text];
-}
-
-/* Sort the supplied elements using their comparator. */
-void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *))
-{
-    selection_sort_elements(base, count, size, compar);
 }
 
 /* Creates a node that watches no value; the last word is passed on unused. */
@@ -567,11 +520,12 @@ ObjectNodeHeader *find_active_list_node(ObjectNodeHeader *target)
 /* Count the display commands of a list through the first one whose flags have bit 0x80 set (the end of the list). */
 int count_tagged_records(SpritePartTexture *commands) {
     int count = 0;
+    u8 flags;
 
-    /* BYTES: The end mark is read as an unsigned byte here; a signed test changes the load. */
     do {
         count++;
-    } while (((u8)commands++->flags & 0x80) == 0);
+        flags = commands++->flags;
+    } while (!(flags & 0x80));
 
     return count;
 }
@@ -638,24 +592,6 @@ void set_descriptor_grid_byte_coordinates(SpritePartTexture *glyph, int width, i
     glyph->offset_y = height * (row + 0x10) - 0x80;
 }
 
-/* Store the global value. */
-void set_message_mode(int value)
-{
-    message_handler_mode = value;
-}
-
-/* Clear both global values. */
-void reset_message_command_queue(void)
-{
-    message_command_write_index = 0;
-    message_command_start_index = 0;
-}
-
-/* Invoke clear_resident_bitmap_bit with mode two. */
-void clear_win_sw0_resident_bit(void) {
-    clear_resident_bitmap_bit(sn_win_sw0);
-}
-
 /* Sets a glyph entry's palette (its part command's clut) from the low five style bits: 0x7C80 plus the low
  * four, plus 0x80 for style bit 0x10. */
 void set_glyph_style_index(SpritePartTexture *glyph, int index)
@@ -700,63 +636,15 @@ void flag_optional_object_for_removal_b(unsigned short *object) {
 void noop_display_setup_hook(void) {
 }
 
-/* Clear the first word of the global state. */
-void clear_card_server_initialized_flag(void) {
-    card_server_initialized = 0;
-}
-
-/* Create an object task with mode zero. */
-void *create_resource_transition_for_descriptor_check(struct ObjectNodeHeader *object)
-{
-    return scene_create_resource_transition(object, 0);
-}
-
-/* Create an object task with mode one. */
-void *create_resource_transition_card(struct ObjectNodeHeader *object) {
-    return scene_create_resource_transition(object, 1);
-}
-
-/* Create an object task with mode two and return it. */
-void *create_resource_transition_task(struct ObjectNodeHeader *owner)
-{
-    return scene_create_resource_transition(owner, 2);
-}
-
-/* Initialize four embedded records and then the containing object. */
-void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *backdrop)
-{
-    build_ellipse_glow_commands(&backdrop->ellipse_glow.commands);
-    build_menu_backdrop_corner_glow(&backdrop->upper_glow.commands);
-    build_menu_backdrop_corner_glow_mirrored(&backdrop->lower_glow.commands);
-    init_tpage_prims(backdrop->tile_page_commands);
-    layout_menu_backdrop_display_entries(backdrop);
-}
-
-
-/* Link entries using the fixed index table and limit seven; returns the chain. */
-void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries)
-{
-    return build_reverse_indexed_chain(entries, menu_backdrop_link_indices, 7);
-}
-
-/* Store a word through the supplied pointer. */
-void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner)
-{
-    *dest = owner;
-}
-
 /* Return without performing any work. */
 void noop_selection_menu_animation_idle(AnimatedSelectionMenuBody *unused) {
 }
 
 /* Sort operands are addresses of entry-pointer slots. The caller supplies the slot width. */
-s32 compare_selection_menu_entry_order(u8 *left, u8 *right)
+s32 compare_selection_menu_entry_order(void *left, void *right)
 {
-    AnimatedSelectionEntry *const *left_entry =
-        (AnimatedSelectionEntry *const *)left;
-
-    AnimatedSelectionEntry *const *right_entry =
-        (AnimatedSelectionEntry *const *)right;
+    AnimatedSelectionEntry *const *left_entry = left;
+    AnimatedSelectionEntry *const *right_entry = right;
 
     return (*left_entry)->display->block->fields.depth
          - (*right_entry)->display->block->fields.depth;
@@ -799,22 +687,11 @@ void invoke_leading_object_callback(struct VtableObj *object, struct ObjectPosit
     object->func(object, position, sprite);
 }
 
-
 /* Link entries using the fixed index table and limit 0x11. */
 void *link_selection_menu_entries(struct MenuSelectionWidgets *entries)
 {
     return build_reverse_indexed_chain(entries, selection_menu_link_indices, 0x11);
 }
-
-/* Pass the saved value when enabled, or zero otherwise. */
-struct ObjectNodeHeader *submit_enabled_saved_display_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument) {
-    int value = 0;
-    if (saved_value_output_enabled != 0) {
-        value = selection_menu_saved_value;
-    }
-    return create_gauge_with_selection_menu(value);
-}
-
 
 /* Calls run_deferred_callbacks with & town_movie_callback_list. */
 void run_town_movie_callbacks(void)
@@ -888,7 +765,6 @@ void submit_cd_command_six_and_drain(CdReadCommand *descriptor)
     Control_CD(CdlReadN, descriptor, 0);
     drain_cd_command_queue();
 }
-
 
 /* Pass the low 16 flag bits to the event handler and return its signed halfword result. */
 short SD_Call(int flags)
@@ -1042,7 +918,6 @@ void run_enabled_sound_sequence_update(void)
     }
 }
 
-
 /* Clear the global byte flag. */
 void audio_disable_mono_mix(void) {
     audio_force_center_pan[0] = 0;
@@ -1071,7 +946,6 @@ void flush_pending_sound_voice_flags(void)
     drain_ready_sound_voice_flags();
 }
 
-
 /* Run both setup routines with mode one. */
 void enable_spu_reverb(void) {
     SpuReserveReverbWorkArea(1);
@@ -1091,7 +965,6 @@ int set_reverb_depth(short x, short y) {
     attributes.depth.right = scaled_y;
     return SpuSetReverbModeParam(&attributes);
 }
-
 
 /* Return the first word of the global state. */
 int read_sequence_tempo_step(void) {
@@ -1163,60 +1036,8 @@ void dispatch_audio_driver_halfword_flags(s32 value)
     key_off_active_voices(value);
 }
 
-
 /* Calls _SpuInit with 0. */
 void initialize_spu_default(void)
 {
     _SpuInit(0);
 }
-
-
-/* Clear bits 0x0F000000 and set bit 0x20000000 in the global target word. */
-void _spu_FsetDelayW(void)
-{
-    volatile int *flags = spu_delay_register_pointer[0];
-
-    *flags = (*flags & 0xF0FFFFFF) | 0x20000000;
-}
-
-
-/* Clear bits 0x0F000000 and set bits 0x22000000 in the global target word. */
-void _spu_FsetDelayR(void)
-{
-    volatile int *flags = spu_delay_register_pointer[0];
-
-    *flags = (*flags & 0xF0FFFFFF) | 0x22000000;
-}
-
-
-/* Install the callback for DMA channel four. */
-void set_dma_channel_4_callback(void (*callback)(void))
-{
-    DMACallback(4, callback);
-}
-
-/* Test the reverb enable bit of the control register. */
-s32 is_tone_parameter_flag_set(void) {
-    if (spu_registers[0x1AA / 2] & 0x80)
-        return 1;
-    return 0;
-}
-
-/* Forward two values with fixed trailing arguments 0xCC and 0xCD. */
-s32 set_reverb_voice_mask(s32 first, s32 second) {
-    return update_spu_register_pair(first, second, 0xCC, 0xCD);
-}
-
-/* Invoke read_spu_register_pair with values 0xCC and 0xCD. */
-s32 get_reverb_voice_mask(void)
-{
-    return read_spu_register_pair(0xCC, 0xCD);
-}
-
-/* Update an object and pass its first word to the mode-one handler. */
-void apply_voice_attributes_and_key_on(SpuVoiceAttr_ *attributes)
-{
-    apply_spu_voice_attributes(attributes);
-    SpuSetKey(1, attributes->voice);
-}
-

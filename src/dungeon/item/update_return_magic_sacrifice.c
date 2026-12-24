@@ -24,7 +24,6 @@
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/tracked_sprite.h"
-extern s32 return_magic_begin_address(void);
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
@@ -131,7 +130,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
                 ((s32 *)GAME_STATE->town_monster_entries)[object_slot] = 0;
             }
         }
-        if ((s16)get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             release_object = effect->actor;
             release_status = release_object->flags1C;
             object_coords = NODE_HEADER(release_object)->sprite;
@@ -155,7 +154,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect_object = dungeon_actor_ring_anchor;
         return_magic_effect_object = effect_object;
         if (create_five_point_effect(object_coords->tile_x, object_coords->tile_y,
-            effect_object->ground_height, return_effect_sprite_source, 0x2800, 0x208020, &return_magic_begin_address) == 0) {
+            effect_object->ground_height, return_effect_sprite_source, 0x2800, 0x208020, &begin_return_magic_for_player_and_familiars) == 0) {
             return;
         }
         /* BYTES: Naming the shared flags changes the removal code. */
@@ -188,7 +187,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             return;
         }
         detach_record_and_update_slot_state(effect->actor);
-        if ((s16)get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) != 0) {
+        if (get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) != 0) {
             unlink_entity_node(effect->actor);
             finished_object = effect->actor;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */

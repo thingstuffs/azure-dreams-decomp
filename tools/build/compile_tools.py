@@ -17,7 +17,7 @@ ENTRY_POINTS = (
     'tools/build/mkbuild.py', 'tools/build/ccproc.py', 'tools/build/asproc.py',
     'tools/build/slus_rodata_trim.py', 'tools/build/slus_data_pieces.py',
     'tools/gate/overlay_module_gate.py', 'tools/gate/gen_noreturn_syms.py',
-    'tools/gate/overlay_local_gate.py', 'toolchain/maspsx/maspsx.py',
+    'tools/gate/overlay_local_gate.py', 'tools/maspsx/maspsx.py',
 )
 FUNCTIONS = {
     'tools/build/mkbuild.py': ('compile_one', 'build_native', 'slus_compile_one'),
@@ -29,7 +29,7 @@ FUNCTIONS = {
     'tools/gate/gen_noreturn_syms.py': ('scan_text',),
     # load_gate imports this module by name, rather than a Python import statement.
     'tools/gate/overlay_local_gate.py': (),
-    'toolchain/maspsx/maspsx.py': ('main',),
+    'tools/maspsx/maspsx.py': ('main',),
 }
 SHELL_SCRIPTS = ('tools/build/cc.sh', 'tools/build/as.sh')
 
@@ -52,9 +52,9 @@ OBJECT_FRONTENDS = (
     'tools/build/cc.sh', 'tools/build/as.sh', 'tools/build/ccproc.py', 'tools/build/asproc.py',
     'tools/build/name_inputs.py', 'tools/build/compile_slots.py',
     'tools/build/slus_rodata_trim.py', 'tools/build/slus_data_pieces.py', 'tools/build/slus_modules.py',
-    'tools/build/retail_spans.py', 'toolchain/maspsx/maspsx.py', 'toolchain/maspsx/maspsx/__init__.py',
+    'tools/build/retail_spans.py', 'tools/maspsx/maspsx.py', 'tools/maspsx/maspsx/__init__.py',
 )
-FRONTEND_SCRIPTS = ('tools/build/ccproc.py', 'tools/build/asproc.py', 'toolchain/maspsx/maspsx.py',
+FRONTEND_SCRIPTS = ('tools/build/ccproc.py', 'tools/build/asproc.py', 'tools/maspsx/maspsx.py',
                     'tools/build/slus_rodata_trim.py', 'tools/build/slus_data_pieces.py',
                     'tools/build/compile_slots.py')
 # The cache's own key, witness and projection rules: a change re-keys every object.
@@ -109,7 +109,7 @@ class ClosureError(ValueError):
 
 # Where a front end's imports resolve: its own directory (a script's sys.path[0]), then the
 # repository directories the compile tools put on sys.path.
-IMPORT_SEARCHES = ('', 'tools', 'tools/build', 'tools/gate', 'tools/fidelity', 'tools/link', 'toolchain/maspsx')
+IMPORT_SEARCHES = ('', 'tools', 'tools/build', 'tools/gate', 'tools/fidelity', 'tools/link', 'tools/maspsx')
 _IMPORTS = {}
 _WARNED = set()
 
@@ -249,7 +249,7 @@ def semantic_digest(root, name):
 def closure(root, starts=ENTRY_POINTS):
     root = Path(root)
     searches = [root, root/'tools', root/'tools/build', root/'tools/gate',
-                root/'tools/fidelity', root/'tools/link', root/'toolchain/maspsx']
+                root/'tools/fidelity', root/'tools/link', root/'tools/maspsx']
     modules, pending, activated = {}, [], set()
 
     def resolve(name, parent=None):

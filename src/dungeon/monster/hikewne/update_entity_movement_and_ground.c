@@ -46,7 +46,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         pause_callback = entity->action_callback.handler;
-        if (pause_callback == hikewne_action_resume_address) {
+        if (pause_callback == update_hikewne_actor_behavior) {
             pause_callback(entity, motion, sprite, entity);
             return;
         }
@@ -139,8 +139,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_alt_direction_frames;
-                        select_sprite_entry(sprite, hikewne_alt_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, entity_state->facing);
                     }
                 } else if (sprite->frameTable == hikewne_alt_direction_frames) {
                     bob_tick = entity->action_count++;
@@ -148,8 +147,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_direction_frames;
-                        select_sprite_entry(sprite, hikewne_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, entity_state->facing);
                     }
                 }
             }
@@ -202,8 +200,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_alt_direction_frames;
-                        select_sprite_entry(sprite, hikewne_alt_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, entity_state->facing);
                     }
                 } else if (sprite->frameTable == hikewne_alt_direction_frames) {
                     bob_tick = entity->action_count++;
@@ -211,8 +208,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_direction_frames;
-                        select_sprite_entry(sprite, hikewne_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, entity_state->facing);
                     }
                 }
             }

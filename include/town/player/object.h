@@ -73,9 +73,6 @@ void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *
 
 /* tick_countdown_and_initialize_object.c */
 void tick_countdown_and_initialize_object(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
-/* Placed copies of tick_countdown_and_initialize_object, installed by address. */
-void record_action_update_address(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);
-void D_80098104(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);
 
 /* update_entity_and_handle_flagged_action.c */
 

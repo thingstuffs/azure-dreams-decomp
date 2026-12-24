@@ -18,7 +18,6 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     s32 record_id;
     u8 pair_id;
     s32 slot_index;
-    TownBuildingRecord *match_records;
     u8 single_id;
 
     key = record_key;

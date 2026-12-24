@@ -83,6 +83,12 @@ typedef struct KeimaPathActor {
     s16 facing;
 } KeimaPathActor;
 
+/* The node of a path actor: the header and the body behind it. */
+typedef struct KeimaPathActorNode {
+    ObjectNodeHeader header;
+    KeimaPathActor body;
+} KeimaPathActorNode;
+
 extern KeimaPath town_minigame_path_records[];
 
 /* The course wraps at 16 zones. A nonnegative link selects a box. */

@@ -82,7 +82,7 @@ void *spawn_barong_at_tile(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height)
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
         result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->action_callback.handler = barong_action_resume_address;
+        result_copy->action_callback.handler = update_barong_turn_action;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
 
     }

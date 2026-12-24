@@ -285,8 +285,6 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     s32 coord_y;
     s32 first_z;
     s32 second_z;
-    s32 depth_sum;
-    u32 *ordering_table;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     s32 end_clip_x0;
     s32 end_mask;
@@ -456,6 +454,16 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     return 0;
 }
 
+/* spell.phase of the spell. */
+enum LinkedPathSpellPhase {
+    LINKED_PATH_SPELL_BEGIN = 0, /* set up */
+    LINKED_PATH_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    LINKED_PATH_SPELL_FLY = 2, /* fly to the target for 15 ticks */
+    LINKED_PATH_SPELL_BRIGHTEN = 3, /* wait until the first sprite is done, then create the second */
+    LINKED_PATH_SPELL_SPREAD = 4, /* wait until the second one is done, then set the status around the tile */
+    LINKED_PATH_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
+
 /* Moves a line effect to a linked actor or forward tile, runs two arrival effects, and applies a nearby status effect. */
 void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite)
 {
@@ -485,7 +493,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
     state = input_ctrl->spell.phase;
     root = input_ctrl->spell.caster; input_ctrl->timer++;
     switch (state) {
-    case 0:
+    case LINKED_PATH_SPELL_BEGIN:
         input_ctrl->timer = 0;
         input_ctrl->spell.phase++;
         input_ctrl->angle = FACING_DIRECTION(root->facing);
@@ -493,7 +501,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case LINKED_PATH_SPELL_AT_CASTER:
         root_prefix = NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(root_prefix->sprite->source, root_prefix->sprite, &offsets, 0) == 0) {
             if (!(root_prefix->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -618,7 +626,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         input_ctrl->cell_y = end_y;
         goto advance;
 
-    case 2:
+    case LINKED_PATH_SPELL_FLY:
         input_motion->x.v += input_motion->velocity_x.v;
         input_motion->y.v += input_motion->velocity_y.v;
         input_motion->z.v += input_motion->velocity_z.v;
@@ -632,7 +640,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
-    case 3:
+    case LINKED_PATH_SPELL_BRIGHTEN:
         if (input_ctrl->ready == 0) {
             break;
         }
@@ -642,7 +650,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         create_coordinate_sprite_object(input_ctrl, input_motion);
         break;
 
-    case 4:
+    case LINKED_PATH_SPELL_SPREAD:
         if (input_ctrl->ready == 0) {
             break;
         }
@@ -653,7 +661,7 @@ advance:
         input_ctrl->spell.phase++;
         break;
 
-    case 5:
+    case LINKED_PATH_SPELL_WAIT_PARTS:
         if (input_ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(input_ctrl);

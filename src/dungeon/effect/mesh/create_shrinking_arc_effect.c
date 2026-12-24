@@ -13,6 +13,7 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/level/movement_limits.h"
 #include "sdk/libgpu_types.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_approaching_impact_effect;
 
 /* Moves a rotating, shrinking sprite along its velocity with a sinusoidal height offset until its
@@ -644,6 +645,17 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
     return 0;
 }
 
+/* spell.phase of the spell. */
+enum ApproachingImpactPhase {
+    APPROACHING_IMPACT_BEGIN = 0, /* set up */
+    APPROACHING_IMPACT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    APPROACHING_IMPACT_FLY = 2, /* fly to the target, then create the points */
+    APPROACHING_IMPACT_ORBIT = 3, /* let the points circle for eight ticks */
+    APPROACHING_IMPACT_HIT = 4, /* wait 68 ticks, then do the damage */
+    APPROACHING_IMPACT_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+    APPROACHING_IMPACT_FLY_ASTRAY = 6, /* without a target, fly up to eight tiles ahead */
+};
+
 /* Moves an effect toward an actor or terrain endpoint, starts its impact visuals, and applies a
    delayed attack. */
 void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -659,9 +671,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
     s32 velocity_height_offset;
     s32 z_velocity;
     s32 next_state;
-    s32 travel_frames;
     s32 direction;
-    s32 step_direction;
     s32 step_count;
     s32 x_delta;
     s32 x_scaled;
@@ -680,20 +690,19 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
     s16 *y_lookup_first;
     s16 *step_table;
     s16 *table_origin;
-    s32 height;
     s16 end_tile_y;
 
     phase = body->spell.phase;
     owner = body->spell.caster;
     body->timer++;
     switch (phase) {
-    case 0:
+    case APPROACHING_IMPACT_BEGIN:
         body->timer = 0;
         body->spell.phase++;
         body->direction = FACING_DIRECTION(owner->facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
-    case 1:
+    case APPROACHING_IMPACT_AT_CASTER:
         owner_links = NODE_HEADER(owner);
         source_sprite = owner_links->sprite;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset.orientation, 0) == 0
@@ -762,6 +771,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
                     goto grid_hit;
                 }
                 direction = body->direction;
+                /* BYTES: The step address waits in the local of the target actor; a local of its own changes the code. */
                 entity = (void *)&dir_step_x[direction];
                 y_lookup_first = &dir_step_y[direction];
                 floor_height = sample_terrain_surface_height(tile_center(tile_x + *((s16 *)entity)),
@@ -794,7 +804,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
             x_delta += direction;
             destination->x.w.i = x_delta;
             x_delta <<= 0x10;
-            y_delta = (end_tile_y << 6) + ((dir_step_y[body->direction] + 1) << 5);
+            y_delta = tile_origin(end_tile_y) + ((dir_step_y[body->direction] + 1) << 5);
             destination->y.w.i = y_delta;
             x_delta >>= 0x10;
             destination->z.w.i = motion->z.w.i;
@@ -819,10 +829,10 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
             motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_frames;
             motion->velocity_z.v = 0;
             create_shrinking_arc_effect(body, motion);
-            next_state = 6;
+            next_state = APPROACHING_IMPACT_FLY_ASTRAY;
         }
         goto set_state;
-    case 2:
+    case APPROACHING_IMPACT_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -834,7 +844,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         body->timer = 0;
         body->spell.phase++;
         break;
-    case 3:
+    case APPROACHING_IMPACT_ORBIT:
         if (body->timer >= 8) {
             body->timer = 0;
             body->spell.phase++;
@@ -842,7 +852,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         }
         body->child_updates = 0;
         return;
-    case 4:
+    case APPROACHING_IMPACT_HIT:
         if (body->timer < 0x44) {
             break;
         }
@@ -851,20 +861,20 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         body->timer = 0;
         body->spell.phase++;
         break;
-    case 5:
+    case APPROACHING_IMPACT_WAIT_PARTS:
         if (body->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(body);
         }
         break;
-    case 6:
+    case APPROACHING_IMPACT_FLY_ASTRAY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (body->timer < body->travel_frames) {
             break;
         }
-        next_state = 5;
+        next_state = APPROACHING_IMPACT_WAIT_PARTS;
     set_state:
         body->spell.phase = next_state;
         body->timer = 0;

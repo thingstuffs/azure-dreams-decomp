@@ -28,7 +28,8 @@
         "0x8016E0E0": "0x801680E0",
         "0x8016E0E8": "0x801680E8",
         "0x80047784": "0x80047784",
-        "0x800BCB04": "0x800BCB04"
+        "0x800BCB04": "0x800BCB04",
+        "0x801714D4": "0x801654D4"
       },
       "evidence": "current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },

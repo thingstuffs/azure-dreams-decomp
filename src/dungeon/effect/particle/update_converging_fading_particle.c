@@ -24,8 +24,7 @@ void update_converging_fading_particle(ConvergingFadeBody *effect, ObjectPositio
     if (target_dx < 0x10) {
         target_dy = abs(effect->target_y - position->y.w.i);
         if (target_dy < 0x10) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
     scaled_red = effect->base_color.c.r * effect->fade_level;
@@ -38,7 +37,6 @@ void update_converging_fading_particle(ConvergingFadeBody *effect, ObjectPositio
     effect->fade_level = fade_level;
     effect->draw_color = effect->color.word;
     if (fade_level <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

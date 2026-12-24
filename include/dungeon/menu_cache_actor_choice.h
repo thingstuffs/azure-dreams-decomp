@@ -197,7 +197,7 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
 void position_cached_actor_choice_entries(CachedActorChoice *choice);
 
 void position_cached_party_choice_entries(CachedPartyChoice *choice);
-s32 compare_selection_menu_entry_order_for_party(u8 *left, u8 *right);
+s32 compare_selection_menu_entry_order_for_party(void *left, void *right);
 
 extern const char *const cached_familiar_behavior_descriptions[5];
 

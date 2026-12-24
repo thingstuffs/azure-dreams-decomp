@@ -26,6 +26,6 @@
 
 /* Functions defined in this file. */
 s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorRecord *actor, u16 height_offset);
-void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor);
+void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

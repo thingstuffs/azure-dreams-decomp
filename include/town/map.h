@@ -47,7 +47,7 @@ struct TownStripScratch;
 void adjust_record_fields(TownObjectRecord *unused, ObjectPosition *motion, SpriteFrameState *unused_sprite);
 
 /* advance_building_texture_and_palette.c */
-void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s32 unused, s32 upload_arg);
+void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 /* advance_town_map_countdown_callback.c */
 
@@ -155,7 +155,8 @@ void door_open_demo_set(s32 script_context);
 void door_atari_on_off(s32 door_id, s16 collision_enabled);
 void into_dn_door_demo_set(void);
 void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *collision_body, ObjectPosition *position);
-void change_door_map(TownObjectRecord *door, s32 *map_table);
+struct InputRecord;
+void change_door_map(TownObjectRecord *door, struct InputRecord **map_table);
 void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void start_door_entry_or_wait(TownObjectRecord *script_state, TownObjectRecord *collision_body, ObjectPosition *position);
 void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
@@ -185,7 +186,7 @@ s32 find_sound_entry_or_terminator_index(s32 target_value);
 
 /* flagged_tile_scan_g00593.c */
 void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell);
-s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y);
+s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y);
 s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y);
 void clear_flagged_cells_and_reset_list(void);
 void scan_flagged_tiles_from_camera(void);

@@ -7,8 +7,6 @@
 #include "frontend/card/server_imports.h"
 
 #include "town/data.h"
-extern const char card_memory_assert_format[];
-extern const char card_memory_assert_filename[];
 
 /* Creates or resets the town object, initializes its state, and installs its callback. */
 void *init_card_dev_slot_screen_object(ObjectNodeHeader *request, s32 mode) {

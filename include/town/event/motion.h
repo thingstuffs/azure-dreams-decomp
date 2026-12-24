@@ -18,7 +18,7 @@ struct Subject;
 
 /* initialize_heading_motion.c */
 struct MovingCollider;
-void initialize_heading_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion);
+void throw_carried_object(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion);
 
 /* initialize_target_motion.c */
 void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite);

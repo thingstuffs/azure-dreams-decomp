@@ -16,9 +16,6 @@
 /* Creates an object with its owner, rendering parameters, and supplied data. */
 void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origin)
 {
-    s32 copy_word_3;
-    s32 copy_word_1;
-    s16 render_flags;
     SpriteFrameState *render;
     ObjectNodeHeader *object;
     OwnerTintedEffectBody *state;

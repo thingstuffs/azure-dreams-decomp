@@ -17,6 +17,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 typedef struct Node Node;
 
@@ -87,11 +88,11 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         return;
     case 0xFF:
-        target_x = sprite->tile_x << 6;
+        target_x = tile_origin(sprite->tile_x);
         current_x = motion->x.w.i - TILE_SIZE / 2;
 
         motion->velocity_x.v = (target_x - current_x) << 14;
-        target_y = sprite->tile_y << 6;
+        target_y = tile_origin(sprite->tile_y);
         current_y = motion->y.w.i - TILE_SIZE / 2;
 
         motion->velocity_y.v = (target_y - current_y) << 14;

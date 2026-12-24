@@ -7,6 +7,7 @@
 #include "dungeon/actor/position.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Move the actor toward the destination tile and finish movement when the timer expires. */
 void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -16,9 +17,9 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
         g_dungeon_status.movement_frames_left = 0;
     }
     if (g_dungeon_status.movement_frames_left != 0) {
-        motion->velocity_x.v = ((((sprite->tile_x << 6) + TILE_SIZE / 2) << 0x10)
+        motion->velocity_x.v = ((tile_center(sprite->tile_x) << 0x10)
             - motion->x.v) / g_dungeon_status.movement_frames_left;
-        motion->velocity_y.v = ((((sprite->tile_y << 6) + TILE_SIZE / 2) << 0x10)
+        motion->velocity_y.v = ((tile_center(sprite->tile_y) << 0x10)
             - motion->y.v) / g_dungeon_status.movement_frames_left;
     }
     actor_flags = player->actor.action_work.player.input_flags;
@@ -37,6 +38,6 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
             begin_player_trap_trigger(player, motion, sprite, actor);
             return;
         }
-        player->actor.action_callback.handler = destination_motion_resume_address;
+        player->actor.action_callback.player_handler = update_actor_commands_and_facing;
     }
 }

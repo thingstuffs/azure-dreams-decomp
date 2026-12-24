@@ -16,6 +16,8 @@
 #include "shared/actor_action_flags.h"
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/direction.h"
 
 struct SpriteFrameState;
 
@@ -25,7 +27,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
 
     stage = body->action_phase;
     switch (stage) {
-    case 0:
+    case ACTOR_STAGED_ATTACK_WIND_UP:
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -35,13 +37,13 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
     /* fallthrough */
-    case 1:
+    case ACTOR_STAGED_ATTACK_START:
         body->action_timer = 0;
         body->action_phase++;
         animation->frameTable = ghosh_attack_direction_frames;
-        select_sprite_entry(animation, ghosh_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(animation, ghosh_attack_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
     /* fallthrough */
-    case 2:
+    case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer++;
         if (body->action_timer == 10 || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
@@ -52,7 +54,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
             play_sound_if_enabled(0x804);
         }
         break;
-    case 3:
+    case ACTOR_STAGED_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (dungeon_actor_ring_anchor->hp < 2) {
                 s32 entry_index;
@@ -60,7 +62,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
 
                 create_scene_brighten_effect();
                 effect = ghosh_player_low_hp_script;
-                body->action_callback.handler = ghosh_action_resume_address;
+                body->action_callback.handler = update_main_actor_action_and_facing;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->action_flags &= 0x7FFF;
@@ -86,7 +88,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
                     }
                 }
             } else {
-                body->action_callback.handler = ghosh_action_resume_address;
+                body->action_callback.handler = update_main_actor_action_and_facing;
                 g_dungeon_status.active_actor = 0;
                 advance_status_timers(actor);
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

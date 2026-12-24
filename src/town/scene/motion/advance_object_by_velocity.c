@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/effect.h"
 
 /* Advance position by velocity, update the object, and propagate its status flags. */
 void advance_object_by_velocity(void *body, ObjectPosition *motion, SpriteFrameState *sprite) {

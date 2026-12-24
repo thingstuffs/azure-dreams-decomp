@@ -74,8 +74,7 @@ typedef struct RisingScoreFade {
 struct ObjectPosition;
 struct SpriteFrameState;
 void advance_shop_item_panel(RisingScorePanel *panel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void create_object_initializes_position_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
-void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position);
+void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
 
 void run_scheduled_three_actor_display(TownScoreCounterBody *controller);
 void set_record_flags_when_linked(RisingScoreTextDisplay *text_display);

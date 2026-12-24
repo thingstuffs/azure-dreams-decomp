@@ -48,7 +48,7 @@ def reassemble(root, data, directory, container, asflags=(), evidence=None):
     env['MASPSX_SIBCALL_FILE'] = str(root / 'config' / ('sibcall_syms' + suffix + '.txt'))
     for key, path in (evidence or {}).items():
         env[key] = str(root / path)
-    command = [root / '.venv/bin/python', root / 'toolchain/maspsx/maspsx.py',
+    command = [root / '.venv/bin/python', root / 'tools/maspsx/maspsx.py',
                '--aspsx-version=2.79', '--dont-force-G0', '--run-assembler',
                '--gnu-as-path=mipsel-linux-gnu-as', '-I' + str(root),
                '-I' + str(root / 'include'), '-EL', '-march=r3000', '-G8', *asflags,

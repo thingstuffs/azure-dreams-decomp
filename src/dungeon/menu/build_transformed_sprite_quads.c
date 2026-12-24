@@ -131,10 +131,10 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     SetPolyFT4(packet);
 
     copy = packet + 1;
-    copy_words_forward((s32 *)copy, (s32 *)packet, 0xA);
+    copy_words_forward(copy, packet, 0xA);
     packet_view->code |= 2;
     packet = copy;
-    packets = (ViewportCopyPackets *)packet;
+    packets = prim = packet;
     prim = &packets->shade;
     copied_quad = packet;
     copied_quad->v0 = (copied_quad->v1 += 0x40);

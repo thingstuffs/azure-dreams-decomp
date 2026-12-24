@@ -1326,7 +1326,10 @@
       "home": "main/func_80013494",
       "foff": "0x2634D8",
       "vma": "0x800264D8",
-      "size": 68
+      "size": 68,
+      "bindings": {
+        "0x80024FAC": "0x800261F0"
+      }
     },
     {
       "kind": "code_region",

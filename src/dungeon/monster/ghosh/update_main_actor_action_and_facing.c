@@ -68,13 +68,11 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         if (actor->action_id != ACTOR_STATE_NO_OP) {
             if (actor->tail.scratch.ghosh.phase == 0) {
                 if (sprite->frameTable != ghosh_frame_set_3) {
-                    sprite->frameTable = ghosh_frame_set_3;
-                    select_sprite_entry(sprite, ghosh_frame_set_3[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_3, entity->facing);
                 }
             } else {
                 if (sprite->frameTable != ghosh_frame_set_4) {
-                    sprite->frameTable = ghosh_frame_set_4;
-                    select_sprite_entry(sprite, ghosh_frame_set_4[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_4, entity->facing);
                 }
             }
             actor->action_id = ACTOR_STATE_NO_OP;
@@ -104,8 +102,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         if (entity->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor, position, sprite, entity);
             finish_actor_parent_motion(actor, position, sprite, entity);
-            sprite->frameTable = ghosh_frame_set_3;
-            select_sprite_entry(sprite, ghosh_frame_set_3[VIEW_DIRECTION(entity->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_3, entity->facing);
             actor->height_offset.value = 0;
             return;
         }
@@ -176,7 +173,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(actor, position, sprite, ghosh_spell_direction_frames, ghosh_action_resume_address);
+            begin_actor_spell_action(actor, position, sprite, ghosh_spell_direction_frames, update_main_actor_action_and_facing);
             return;
         case TURN_ACTION_MOVE:
         default:

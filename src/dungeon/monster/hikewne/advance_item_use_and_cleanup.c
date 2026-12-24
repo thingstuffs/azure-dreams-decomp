@@ -23,6 +23,27 @@
 #include "dungeon/monster/hikewne_frames.h"
 #include "shared/actor_action_flags.h"
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. The spells 0x2E to 0x30 cast alone take the phases from 0x10 on. */
+enum HikewneSpellPhase {
+    HIKEWNE_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    HIKEWNE_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
+    HIKEWNE_SPELL_PAUSE = 2, /* wait nine ticks */
+    HIKEWNE_SPELL_WAIT_LANDING = 3, /* wait up to 16 ticks for the height to reach 0 */
+    HIKEWNE_SPELL_SWING = 4, /* swing with a trail */
+    HIKEWNE_SPELL_HOLD = 5, /* hold the pose until eleven ticks after the start of the swing */
+    HIKEWNE_SPELL_RELEASE = 6, /* let the spell go */
+    HIKEWNE_SPELL_PLAY_OUT = 7, /* play the frames to their end */
+    HIKEWNE_SPELL_FINISH = 8, /* wait until the spell has ended, then give control back */
+    HIKEWNE_SPELL_ALONE_WAIT_CD = 0x10, /* wait until the CD queue is empty */
+    HIKEWNE_SPELL_ALONE_PAUSE = 0x11, /* wait nine ticks */
+    HIKEWNE_SPELL_ALONE_WAIT_LANDING = 0x12, /* wait up to 16 ticks for the height to reach 0 */
+    HIKEWNE_SPELL_ALONE_SWING = 0x13, /* swing with a trail */
+    HIKEWNE_SPELL_ALONE_RELEASE = 0x14, /* hold the pose until eleven ticks after the start of the swing, then let the spell go */
+    HIKEWNE_SPELL_ALONE_PLAY_OUT = 0x15, /* play the frames to their end */
+    HIKEWNE_SPELL_ALONE_REST = 0x16, /* wait six ticks in the next frames */
+    HIKEWNE_SPELL_ALONE_END = 0x17, /* go on with RELEASE */
+};
+
 /* Advance item use through effect activation, actor animation, and cleanup. */
 /* Starts a targeted spell, waits for loading, emits directional effects, and restores the actor after
  * either sequence. */
@@ -44,7 +65,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
 
     is_special = 0;
     switch (body->action_phase) {
-    case 0:
+    case HIKEWNE_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
@@ -143,7 +164,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
             if (effect_special == 1) {
                 return;
             }
-            body->action_phase = 0x10;
+            body->action_phase = HIKEWNE_SPELL_ALONE_WAIT_CD;
             return;
         }
 
@@ -158,7 +179,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case HIKEWNE_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -167,7 +188,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case HIKEWNE_SPELL_PAUSE:
         timer_8 = body->action_timer++;
         if (timer_8 < 8) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -177,7 +198,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 3:
+    case HIKEWNE_SPELL_WAIT_LANDING:
         if (body->action_work.parts.high != 0) {
             s16 timer;
 
@@ -191,13 +212,10 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         play_sound_if_enabled(0x703);
-        sprite->frameTable = hikewne_item_use_direction_frames;
-        select_sprite_entry(sprite,
-            hikewne_item_use_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_item_use_direction_frames, actor->facing);
         return;
 
-    case 4:
+    case HIKEWNE_SPELL_SWING:
         create_tracking_fade_sprite(body, motion, sprite, actor);
 
         timer_7 = body->action_timer++;
@@ -210,7 +228,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
         return;
 
-    case 5:
+    case HIKEWNE_SPELL_HOLD:
         sprite->flags |= SPRITE_ANIM_PAUSED;
 
         timer_6 = body->action_timer++;
@@ -224,13 +242,13 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         return;
 
-    case 6:
+    case HIKEWNE_SPELL_RELEASE:
         body->action_timer = 0;
         body->action_state_flags |= ACTION_SPELL_RELEASED;
         body->action_phase++;
         return;
 
-    case 7:
+    case HIKEWNE_SPELL_PLAY_OUT:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -242,15 +260,12 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         }
         model = hikewne_direction_frames;
 
-        sprite->frameTable = model;
-        select_sprite_entry(sprite,
-            model[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, model, actor->facing);
         body->action_count = 0;
         body->height_offset.parts.high = -0x20;
         return;
 
-    case 8:
+    case HIKEWNE_SPELL_FINISH:
         if (g_dungeon_status.active_actor != 0) {
             return;
         }
@@ -263,7 +278,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
 
-    case 16:
+    case HIKEWNE_SPELL_ALONE_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -272,7 +287,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
 
     /* fallthrough */
-    case 17:
+    case HIKEWNE_SPELL_ALONE_PAUSE:
         timer_5 = body->action_timer++;
         if (timer_5 < 8 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -281,7 +296,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 18:
+    case HIKEWNE_SPELL_ALONE_WAIT_LANDING:
         if (body->action_work.parts.high != 0) {
             s16 timer;
 
@@ -294,13 +309,10 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         play_sound_if_enabled(0x703);
-        sprite->frameTable = hikewne_item_use_direction_frames;
-        select_sprite_entry(sprite,
-            hikewne_item_use_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_item_use_direction_frames, actor->facing);
         return;
 
-    case 19:
+    case HIKEWNE_SPELL_ALONE_SWING:
         create_tracking_fade_sprite(body, motion, sprite, actor);
 
         timer_4 = body->action_timer++;
@@ -312,7 +324,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
         return;
 
-    case 20:
+    case HIKEWNE_SPELL_ALONE_RELEASE:
         sprite->flags |= SPRITE_ANIM_PAUSED;
         if (body->action_timer < 5) {
             create_tracking_fade_sprite(body, motion, sprite, actor);
@@ -329,21 +341,17 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_state_flags |= ACTION_SPELL_RELEASED;
         return;
 
-    case 21:
+    case HIKEWNE_SPELL_ALONE_PLAY_OUT:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_timer = 0;
         body->action_phase++;
 
-        sprite->frameTable = hikewne_frame_set_17;
-        select_sprite_entry(sprite,
-            hikewne_frame_set_17[
-                VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_17, actor->facing);
         return;
 
-    case 22:
+    case HIKEWNE_SPELL_ALONE_REST:
         timer_2 = body->action_timer++;
         if (timer_2 < 5) {
             return;
@@ -351,9 +359,9 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 23:
+    case HIKEWNE_SPELL_ALONE_END:
         body->action_timer = 0;
-        body->action_phase = 6;
+        body->action_phase = HIKEWNE_SPELL_RELEASE;
         return;
     default:
         return;

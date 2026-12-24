@@ -18,6 +18,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -28,16 +29,11 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 tile_origin_y;
     s32 hop_frames;
     s32 actor_flags;
-    u16 action_timer;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            sprite->frameTable = pulunpa_hop_takeoff_frames;
-            select_sprite_entry(
-                sprite,
-                pulunpa_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, pulunpa_hop_takeoff_frames, actor->facing);
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->flags1C &= ~ACTOR_GROUNDED;
             body->action_count = 5;
@@ -54,12 +50,12 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
             body->height_offset.value - body->action_work.height;
         if (hop_frames != 0) {
             motion->velocity_x.v =
-                (((sprite->tile_x << 6) -
+                ((tile_origin(sprite->tile_x) -
                   ({ motion->x.w.i - TILE_SIZE / 2; })) <<
                  0x10) /
                 hop_frames;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) -
+                ((tile_origin(sprite->tile_y) -
                   (tile_origin_y = motion->y.w.i - TILE_SIZE / 2)) <<
                  0x10) /
                 body->action_count;
@@ -84,11 +80,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
-            sprite->frameTable = pulunpa_hop_landing_frames;
-            select_sprite_entry(
-                sprite,
-                pulunpa_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, pulunpa_hop_landing_frames, actor->facing);
             body->action_phase++;
         }
 

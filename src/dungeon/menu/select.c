@@ -165,7 +165,7 @@ void update_selection_menu_animation(Objects *menu, ObjectPosition *position, Sp
         /* fallthrough */
     case SELECTION_MENU_INPUT:
         if (selection_blink_timer[0] == 0) {
-            value = (u16)resolve_player_input_facing((sprite->angle_z >> 9) & 7,
+            value = resolve_player_input_facing((sprite->angle_z >> 9) & 7,
                 &dungeon_actor_ring_anchor->action_work.player.input_flags, 0);
             if (value != 0xFFF && (work->pressed_buttons & PAD_DIRECTIONS)) {
                 value >>= 9;
@@ -813,6 +813,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     SetTransMatrix(scratch->matrix);
     scratch->ot = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     prim = work->draw_buffer->packetCursor;
+    /* BYTES: x and y are stored as one word; two member stores change the code. */
     *(s32 *)&scratch->vertices[0].vx = 0;
     scratch->vertices[0].vz = 0;
     scratch->depth_base = RotTransPers(&scratch->vertices[0], &scratch->projected_origin, &scratch->out0, &scratch->out1) - 0x27;
@@ -821,16 +822,19 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
         for (col = 0; col < 3; col++, cell_index++) {
             if (menu_mesh_cells[cell_index].idx != 0) {
                 for (face = geometry->cell_faces[menu_mesh_cells[cell_index].idx];; face++) {
-                    /* The packed x and y are stored as one word. */
+                    /* BYTES: x and y are stored as one word; two member stores change the code. */
                     *(s32 *)&scratch->vertices[0].vx = ((vertices[face->i0].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i0].y) << 16);
                     xy1 = ((vertices[face->i1].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i1].y) << 16);
                     xy2 = ((vertices[face->i2].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i2].y) << 16);
                     xy3 = ((vertices[face->i3].x + cell_x) & 0xFFFF) | ((cell_y + vertices[face->i3].y) << 16);
                     scratch->vertices[0].vz = vertices[face->i0].w - menu_mesh_cells[cell_index].bias;
+                    /* BYTES: x and y are stored as one word; two member stores change the code. */
                     *(s32 *)&scratch->vertices[1].vx = xy1;
                     scratch->vertices[1].vz = vertices[face->i1].w - menu_mesh_cells[cell_index].bias;
+                    /* BYTES: x and y are stored as one word; two member stores change the code. */
                     *(s32 *)&scratch->vertices[2].vx = xy2;
                     scratch->vertices[2].vz = vertices[face->i2].w - menu_mesh_cells[cell_index].bias;
+                    /* BYTES: x and y are stored as one word; two member stores change the code. */
                     *(s32 *)&scratch->vertices[3].vx = xy3;
                     scratch->vertices[3].vz = vertices[face->i3].w - menu_mesh_cells[cell_index].bias;
                     scratch->facing = func_800656C0(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
@@ -955,8 +959,9 @@ s32 queue_four_shaded_quadrants(MenuFadeRect *rect, ObjectPosition *position)
             }
             shade->y2 = shade->y3 = edge;
             color = rect->color.word;
-            /* Each corner color is stored with the code byte as one word. */
+            /* BYTES: Each corner color is stored with the code byte as one word; member stores change the code. */
             *(u32 *)&shade->red2 = *(u32 *)&shade->red1 = *(u32 *)&shade->red3 = 0;
+            /* BYTES: The first color is stored with the code byte as one word; member stores change the code. */
             *(u32 *)&shade->red0 = color;
             SetPolyG4(shade);
             shade->code |= 2;

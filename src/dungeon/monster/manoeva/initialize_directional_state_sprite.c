@@ -15,6 +15,5 @@ void initialize_directional_state_sprite(ActorRecord *body, ObjectPosition *unus
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 3;
-    sprite->frameTable = manoeva_initial_direction_frames;
-    select_sprite_entry(sprite, manoeva_initial_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+    SELECT_VIEW_FRAMES(sprite, manoeva_initial_direction_frames, actor->facing);
 }

@@ -12,6 +12,8 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/actor/state_ids.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates movement toward a target tile and advances the actor's animation state. */
 void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
@@ -20,15 +22,15 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
     s32 launch_state;
 
     switch (actor->action_phase) {
-    case 0:
-    case 8:
-    case 10:
+    case PLAYER_HOP_BEGIN:
+    case PLAYER_HOP_LOW_BEGIN:
+    case PLAYER_HOP_HIGH_BEGIN:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             launch_state = actor->action_phase;
-            if (launch_state == 0) {
+            if (launch_state == PLAYER_HOP_BEGIN) {
                 motion->velocity_z.v = -0x100000;
             } else {
-                motion_value = 8;
+                motion_value = PLAYER_HOP_LOW_BEGIN;
                 if (launch_state != motion_value) {
                     motion_value = -0x140000;
                 } else {
@@ -47,19 +49,13 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             return;
         }
     /* fallthrough */
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
     default:
         return;
-    case 1:
-    case 9:
-    case 11:
+    case PLAYER_HOP_MOVE:
+    case PLAYER_HOP_LOW_MOVE:
+    case PLAYER_HOP_HIGH_MOVE:
         if (g_dungeon_status.movement_frames_left != 0) {
-            motion_value = sprite->tile_x << 6;
+            motion_value = tile_origin(sprite->tile_x);
             coord_or_ticks = motion->x.w.i;
             coord_or_ticks -= TILE_SIZE / 2;
             motion_value = (motion_value - coord_or_ticks) << 0x10;
@@ -79,7 +75,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            if (actor->action_phase >= 0xA) {
+            if (actor->action_phase >= PLAYER_HOP_HIGH_BEGIN) {
                 sprite->frameTable = player_landing_frame_set;
                 set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats_actor->facing)],
                     0, 1);
@@ -93,7 +89,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             return;
         }
         return;
-    case 12:
+    case PLAYER_HOP_HIGH_LAND:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             g_dungeon_status.movement_frames_left = 0;
             if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {

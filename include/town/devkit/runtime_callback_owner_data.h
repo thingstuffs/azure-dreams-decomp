@@ -24,19 +24,6 @@ typedef struct DevSlot {
     s32 unk_04;
 } DevSlot;
 
-/* The flag tables of the devkit images linked at address zero. */
-typedef struct TownFlagEntry {
-    u16 value;
-    u16 pad;
-} TownFlagEntry;
-
-typedef struct TownFlagTable {
-    u8 pad_00[0xF10];
-    u16 flag_pairs[2][2]; /* pair 1 is passed on */
-    u8 pad_F18[0x10];
-    TownFlagEntry entry[5];
-} TownFlagTable;
-
 typedef TownLookupList WordBytes;
 
 extern TownLookupList devkit_callback_lookup_bytes;

@@ -38,7 +38,6 @@ void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectP
         return;
     case 0xF0: {
         u16 phase;
-        s32 position;
         phase = (motion_state->phase + 1) & 0x7F;
         motion_state->phase = phase;
         motion->z.v = (rsin(phase << 6) << 7) - 0x700000;

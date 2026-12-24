@@ -5,8 +5,8 @@
 #include "shared/object_node.h"
 #include "frontend/card/message_display.h"
 #include "frontend/libcard.h"
+#include "frontend/card/server_aliases.h"
 
-s32 process_global();
 
 /* Initializes or retrieves the memory card message object. */
 ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 message_param_2, s32 message_param_3, s32 *result_slot)
@@ -22,7 +22,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
         }
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
-        process_global(card_message_object_mode != 2, root);
+        process_global(card_message_object_mode != 2);
         card_message_object_flags &= 0x7FFF;
         bzero_8007BFE0(child, 0x764);
     }
@@ -31,8 +31,8 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
     /* The root node has no sprite part: its sprite slot carries the dialog's template display node, which the
      * update dispatch passes to the node's callback as its third (sprite) argument. */
     root->sprite = (struct SpriteFrameState *)&child->template_node;
-    child->template_node.next = forward_target(child->entries);
+    child->template_node.next = bind_dialog_template(child->entries);
     card_dev_initialize_message_dialog_layout(child, owner, message_param_2, message_param_3, result_slot);
-    root->update_callback = D_80402F04;
+    root->update_callback = init_menu_object;
     return root;
 }

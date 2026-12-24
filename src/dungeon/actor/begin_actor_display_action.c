@@ -21,7 +21,7 @@ void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused_posit
     }
     actor->flags1C |= ACTOR_OUT_OF_ACTION;
     clear_slots_of_type(actor, STATUS_PARALYSIS);
-    if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
+    if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
         actor->species = actor->tail.scratch.common.unk_A8;
         take_status_slot_value(actor, 0xA);
     }

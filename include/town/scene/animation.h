@@ -9,7 +9,6 @@ struct TownCollectionSequence;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void draw_wrapped_tile_column_vertical(s32 column, s32 symbol, s32 angle);
 
 struct MinigameImageAnimationObject;
 void animate_image_strips_signal_completion(struct MinigameImageAnimationObject *callback);
@@ -166,7 +165,6 @@ extern u8 town_hud_two_phase_strip_backup_second_half_alias[];
 extern u8 town_hud_image_data_third_segment_alias[];
 extern u8 collection_center_image_cycle_tiles_alias[];
 extern char gym_survival_label[16];
-void D_8052BC34(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern TownRewardValues bouncing_score_pickup_reward_units;
 extern u8 scene_snowball_target_rebound_frames_a[];
 extern u8 scene_snowball_target_rebound_frames_b[];
@@ -180,4 +178,7 @@ typedef struct SceneWordTriple {
 
 extern SceneWordTriple scene_snowball_target_launch_animations;
 extern SceneWordTriple falling_object_kind_values;
+
+extern const u8 devkit_score_empty_interaction_script[];
+
 #endif

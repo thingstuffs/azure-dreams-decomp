@@ -24,6 +24,16 @@
 #include "dungeon/monster/death_frames.h"
 #include "shared/actor_action_flags.h"
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum DeathSpellPhase {
+    DEATH_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    DEATH_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
+    DEATH_SPELL_GATHER = 2, /* hold frame 2 for 22 ticks and draw particles in */
+    DEATH_SPELL_RELEASE = 3, /* at frame 5 let the spell go with a burst of particles */
+    DEATH_SPELL_HOLD = 4, /* hold that frame for 20 ticks or until the spell has ended */
+    DEATH_SPELL_FINISH = 5, /* wait until the spell has ended, then end the pose and give control back */
+};
+
 /* Advances an actor's item-use sequence, animation, and particle effects. */
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
  * idle state. */
@@ -41,7 +51,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
     on_player = 0;
     switch (body->action_phase) {
-    case 0:
+    case DEATH_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
@@ -112,11 +122,11 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = death_action_resume_address;
+        body->action_callback.handler = dispatch_death_actions;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
-    case 1:
+    case DEATH_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -125,7 +135,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_phase++;
         play_sound_if_enabled(0x703);
         /* fallthrough */
-    case 2:
+    case DEATH_SPELL_GATHER:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase++;
@@ -176,7 +186,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         fade_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade->base_red = fade->base_green = fade->base_blue = 0x80;
         return;
-    case 3:
+    case DEATH_SPELL_RELEASE:
         if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
@@ -187,7 +197,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             }
         }
         return;
-    case 4:
+    case DEATH_SPELL_HOLD:
         if (g_dungeon_status.active_actor == 0) {
             body->action_timer = 0;
         }
@@ -199,7 +209,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
         return;
-    case 5:
+    case DEATH_SPELL_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -220,7 +230,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = death_action_resume_address;
+        body->action_callback.handler = dispatch_death_actions;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

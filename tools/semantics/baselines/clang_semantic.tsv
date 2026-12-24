@@ -71,7 +71,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/system/util.c	check_action_boundary_and_set_flag	possible misuse of comma operator here	1	717
 -Wcomma	src/engine/graphics/sprite_projection.c	project_sprite_commands	possible misuse of comma operator here	3	123,237,242
 -Wcomma	src/engine/resource/advance_timed_entity_motion.c	apply_camera_shake	possible misuse of comma operator here	1	29
--Wcomma	src/engine/resource/has_table_entry.c	has_table_entry	possible misuse of comma operator here	1	11
+-Wcomma	src/engine/resource/resource_directory.c	has_table_entry	possible misuse of comma operator here	1	11
 -Wcomma	src/frontend/card/init_card_background_object.c	init_card_background_object	possible misuse of comma operator here	2	55,56
 -Wcomma	src/frontend/libcard/create_card_dev_slot_screen_effect.c	create_card_dev_slot_screen_effect	possible misuse of comma operator here	1	17
 -Wcomma	src/town/devkit/init_card_dev_slot_screen_object.c	init_card_dev_slot_screen_object	possible misuse of comma operator here	1	21

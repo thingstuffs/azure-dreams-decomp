@@ -19,7 +19,7 @@ void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
     if (card_boot_write_save_via_temporary_path(menu->selection, CARD_SAVE_IMAGE) == 0) {
         menu->saved_callback = card_boot_update_save_slot_menu_input;
         card_boot_show_overwrite_failure_notice(NODE_HEADER(menu));
-        NODE_HEADER(menu)->update_callback = D_800261C0;
+        NODE_HEADER(menu)->update_callback = card_boot_restore_saved_selection_callback;
     } else {
         card_boot_set_slot_details_selection(menu->surface, menu->selection, 3);
         card_boot_refresh_five_slot_objects(menu);

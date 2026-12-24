@@ -121,16 +121,16 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_phase++;
             return;
         }
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            g_dungeon_status.active_actor = 0;
-            primary_actor_record->action_data.halves.high--;
-            advance_status_timers(actor);
-            actor->pending_turn_updates--;
-            body->action_callback.handler = pulunpa_action_resume_address;
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            return;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = 0;
+        primary_actor_record->action_data.halves.high--;
+        advance_status_timers(actor);
+        actor->pending_turn_updates--;
+        body->action_callback.handler = pulunpa_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        return;
 
     case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
@@ -164,8 +164,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             u8 *anim_table;
 
             anim_table = pulunpa_frame_set_1;
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         }
         scratch_pointer = &g_dungeon_status;
         if (scratch_pointer->active_actor != 0) {

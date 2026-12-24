@@ -27,7 +27,6 @@ static __inline__ void dispatch_table(SpriteFrameState *sprite, ActorRecord *act
  */
 void start_actor_directional_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 table_kind;
-    u8 *direction_table;
 
     actor->movement_queue_state &= PATH_LENGTH_MASK;
     table_kind = body->tail.scratch.beldo_large.pose;

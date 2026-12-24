@@ -34,6 +34,7 @@
 #include "dungeon/player.h"
 #include "engine/resource.h"
 #include "engine/runtime.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Writes opposing (x, y, x) and (-x, -y, -x) light vectors and clears the third vector. */
 static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y)
@@ -310,30 +311,30 @@ retry_position:
             delta_x = dir_step_x;
             delta_y = dir_step_y;
             for (entry_index = -1; entry_index < 2; entry_index++) {
-            u8 sample_tile_y;
-            s32 sample_y_sum;
+                u8 sample_tile_y;
+                s32 sample_y_sum;
 
-            get_offset_map_cell_value_and_flags(pos_x, pos_y, entry_index, &flags);
-            if (flags & TILE_BLOCKED) {
-                goto retry_position;
-            }
-            offset_index = entry_index & 7;
+                get_offset_map_cell_value_and_flags(pos_x, pos_y, entry_index, &flags);
+                if (flags & TILE_BLOCKED) {
+                    goto retry_position;
+                }
+                offset_index = entry_index & 7;
 
-            sample_tile_y = pos_y;
-            sample_x = (pos_x << 6) + 0x20;
-            sample_x += delta_x[offset_index] << 6;
-            sample_x &= 0xFFE0;
-            sample_y = (sample_tile_y << 6) + 0x20;
-            sample_y_sum = sample_y + (delta_y[offset_index] << 6);
-            sample_y = sample_y_sum & 0xFFE0;
-            height = sample_terrain_surface_height(sample_x, sample_y, TERRAIN_FROM_TOP);
-            height_diff = (height & 0xFF) - first_height;
-            if (height_diff < 0) {
-                height_diff = -height_diff;
-            }
-            if (height_diff >= 0x21) {
-                goto retry_position;
-            }
+                sample_tile_y = pos_y;
+                sample_x = (pos_x << 6) + 0x20;
+                sample_x += delta_x[offset_index] << 6;
+                sample_x &= 0xFFE0;
+                sample_y = tile_center(sample_tile_y);
+                sample_y_sum = sample_y + (delta_y[offset_index] << 6);
+                sample_y = sample_y_sum & 0xFFE0;
+                height = sample_terrain_surface_height(sample_x, sample_y, TERRAIN_FROM_TOP);
+                height_diff = (height & 0xFF) - first_height;
+                if (height_diff < 0) {
+                    height_diff = -height_diff;
+                }
+                if (height_diff >= 0x21) {
+                    goto retry_position;
+                }
             }
         } else {
             pos_x = room->spawn_x;
@@ -375,7 +376,7 @@ retry_position:
     } while (entry_index >= 0);
     actor_direction_sprites = unequipped_actor_sprite_sources;
 
-    if ((s16)get_entity_effect_value(entity, STATUS_FROG) != 0) {
+    if (get_entity_effect_value(entity, STATUS_FROG) != 0) {
         state->frameTable = actor_default_frames;
         select_record_entry_and_value(state,
             actor_default_frames[VIEW_DIRECTION(entity->facing)],

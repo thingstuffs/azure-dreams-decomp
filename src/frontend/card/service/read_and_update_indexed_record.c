@@ -11,12 +11,12 @@ s32 read_and_update_indexed_record(s32 index, CardDevSaveWork *save) {
     u8 buffer[32];
     s32 result;
 
-    configure_target_for_active_state_and_entry(buffer, index);
-    result = read_file(buffer, save, 0xC0, 0);
+    card_dev_build_slot_path(buffer, index);
+    result = card_dev_read_file_units_128(buffer, save, 0xC0, 0);
     if (result != 0) {
         result = card_dev_verify_save_xor_checksum(save);
         if (result != 0) {
-            result = write_byte(buffer, &card_slot_header_cache[index], 1, 4,
+            result = card_dev_write_file_units_128(buffer, &card_slot_header_cache[index], 1, 4,
                                    card_slot_header_cache[index].marker);
         } else {
             puts_8007BF18(dev_card_invalid_data_message);

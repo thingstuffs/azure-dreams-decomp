@@ -62,7 +62,7 @@ void update_gym_minigame(GymState *state_obj) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             motion->velocity_z.v = -0x200000;
             main_state->action_callback = invoke_object_state_callback;
-            main_state->sub_callback = gym_object_state_address;
+            main_state->sub_callback = fall_to_ground_height;
             state_obj->score = 0;
         }
         break;
@@ -124,7 +124,7 @@ void update_gym_minigame(GymState *state_obj) {
                 one = 1;
                 list_head = &NODE_HEADER(main_state)->next;
                 flag_one = gym_lane;
-                main_state->sub_callback = gym_object_state_address;
+                main_state->sub_callback = fall_to_ground_height;
                 flag_one = 1;
                 gym_lane = flag_one;
                 motion->y.v = 0x03800000;
@@ -184,7 +184,7 @@ loop_0:
 
                     score = NODE_BODY(obj);
 
-                    obj->update_callback = gym_score_update_address;
+                    obj->update_callback = update_gym_score_object;
                     register_node(obj, project_sprite_chain);
                     image = obj->sprite;
                     image->scale_x = image->scale_y = ONE;
@@ -249,7 +249,7 @@ loop_0:
                 s32 random;
 
                 score = NODE_BODY(obj);
-                obj->update_callback = gym_score_update_address;
+                obj->update_callback = update_gym_score_object;
                 register_node(obj, project_sprite_chain);
                 image = obj->sprite;
                 image->scale_x = image->scale_y = ONE;
@@ -274,7 +274,7 @@ loop_0:
             }
         }
         if (state_obj->flags & 1) {
-            main_state->sub_callback = gym_object_state_address;
+            main_state->sub_callback = fall_to_ground_height;
             apply_global_scene_value(throw_direction_frames);
             gym_lane_delay = 0;
             gym_lane = 1;
@@ -298,7 +298,7 @@ loop_0:
             if (obj != NULL) {
 
                 score = NODE_BODY(obj);
-                obj->update_callback = gym_score_update_address;
+                obj->update_callback = update_gym_score_object;
                 register_node(obj, project_sprite_chain);
                 image = obj->sprite;
                 image->scale_x = image->scale_y = ONE;

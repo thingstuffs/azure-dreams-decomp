@@ -32,7 +32,6 @@ void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, Sp
         body->action_timer = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->pending_turn_updates--;
-        part_b->frameTable = viper_frame_set_1;
-        select_sprite_entry(part_b, viper_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(part_b, viper_frame_set_1, actor->facing);
     }
 }

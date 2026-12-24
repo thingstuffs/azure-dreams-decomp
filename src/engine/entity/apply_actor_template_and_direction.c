@@ -19,7 +19,7 @@ void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonI
         actor->flags1C &= upper_bits_mask;
         actor->flags14 |= template_entry->flags14 & 7;
         actor->flags1C |= template_entry->flags1C & 7;
-        direction = (s16)find_linked_object_slot_index(actor);
+        direction = find_linked_object_slot_index(actor);
         if (direction >= 0) {
             u16 *other_direction = &GAME_STATE->familiar_direction[0];
             u16 *slot;

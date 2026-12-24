@@ -38,7 +38,6 @@ void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
     s32 column_x;
     ItemMenuPart *decoration;
     ItemMenuPartPosition *position;
-    ItemMenuPart *decoration_row;
     ColorCommand *commands;
 
     column_x = ((cell_index % 72) % 9) * 0xB;
@@ -52,10 +51,8 @@ void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
     x_offset = (u32)x_offset >> 1;
     x_offset -= 0x29;
     position->x = column_x + x_offset;
-    /* BYTES: the part is read from the table again for y; with the first local reused, that second read disappears. */
-    decoration_row = parts[MENU_PART_TOP_ROW];
-    commands = (ColorCommand *)decoration_row->handler;
-    decoration_row->position->y = row_y + ((commands->height >> 1) + 0xF);
+    commands = (ColorCommand *)parts[MENU_PART_TOP_ROW]->handler;
+    parts[MENU_PART_TOP_ROW]->position->y = row_y + ((commands->height >> 1) + 0xF);
 }
 
 /*

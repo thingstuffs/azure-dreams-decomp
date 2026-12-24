@@ -23,6 +23,16 @@
 void (*const dungeon_1858800_entry)(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *) =
     run_timed_sprite_projectile;
 
+/* spell.phase of the spell with the projectile. */
+enum TimedProjectileSpellPhase {
+    TIMED_PROJECTILE_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim; with the spell and its target off screen go to HIT */
+    TIMED_PROJECTILE_START = 1, /* throw sprites for eight ticks before it flies */
+    TIMED_PROJECTILE_FLY = 2, /* fly on to the tile */
+    TIMED_PROJECTILE_HIT = 3, /* do the damage */
+    TIMED_PROJECTILE_HIDE = 4, /* take the sprite out of the draw list */
+    TIMED_PROJECTILE_FINISH = 5, /* wait until no part was updated, then remove */
+};
+
 /* Updates a projectile effect, spawning particles and moving toward its target before impact and cleanup. */
 void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
@@ -55,7 +65,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
     step_x = dir_step_x[direction_offset >> 1];
     step_y = dir_step_y[direction_offset >> 1];
 
-    if (effect->spell.phase >= 1 && effect->spell.phase <= 3) {
+    if (effect->spell.phase >= TIMED_PROJECTILE_START && effect->spell.phase <= TIMED_PROJECTILE_HIT) {
         for (index_or_x = 9; index_or_x >= 0; index_or_x--) {
             child = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (child != 0) {
@@ -67,7 +77,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
                     motion->y.v + (((rand() & 0x3FF) - 511) << 9);
                 child->position->z.v =
                     motion->z.v + (((rand() & 0x3FF) - 511) << 9);
-                if (effect->spell.phase == 2) {
+                if (effect->spell.phase == TIMED_PROJECTILE_FLY) {
                     child->position->velocity_x.v =
                         motion->velocity_x.v >> 2;
                     child->position->velocity_y.v =
@@ -106,7 +116,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
 
     effect->travel_ticks--;
     switch (effect->spell.phase) {
-    case 0:
+    case TIMED_PROJECTILE_WAIT_RELEASE:
         if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
@@ -127,14 +137,9 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         caster->target = target;
         if (target == 0) {
             for (distance = 0; distance < get_spell_range(7); distance++) {
-                s32 probe_x, probe_y;
-
                 index_or_x = (caster_sprite->tile_x + step_x * distance) * 64 + TILE_SIZE / 2;
                 offset_y = (caster_sprite->tile_y + step_y * distance) * 64 + TILE_SIZE / 2;
-                /* BYTES: passed directly, the compiler keeps the masked values elsewhere and the code does not match. */
-                probe_x = index_or_x & 0xFFFF;
-                probe_y = offset_y & 0xFFFF;
-                if (check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x, probe_y, caster_obj->position->z.w.i - 128),
+                if (check_enabled_neighbor_height((u16)index_or_x, (u16)offset_y, sample_terrain_surface_height((u16)index_or_x, (u16)offset_y, caster_obj->position->z.w.i - 128),
                     caster->facing, (s32)caster->target) != 0) {
                     break;
                 }
@@ -144,7 +149,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         } else {
             sprite = NODE_HEADER(target)->sprite;
             if ((sprite->flags & SPRITE_OFFSCREEN) && (effect_sprite->flags & SPRITE_OFFSCREEN)) {
-                effect->spell.phase = 3;
+                effect->spell.phase = TIMED_PROJECTILE_HIT;
                 return;
             }
             caster->target_tile_x = sprite->tile_x;
@@ -178,7 +183,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         effect->spell.phase++;
         return;
 
-    case 1:
+    case TIMED_PROJECTILE_START:
         effect->phase_ticks--;
         if (effect->phase_ticks > 0) {
             return;
@@ -187,7 +192,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         effect->spell.phase++;
         return;
 
-    case 2:
+    case TIMED_PROJECTILE_FLY:
         effect->phase_ticks--;
         if (effect->phase_ticks > 0) {
             motion->velocity_x.v += step_x << 16;
@@ -207,7 +212,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         motion->velocity_y.v = step_y << 16;
         return;
 
-    case 3:
+    case TIMED_PROJECTILE_HIT:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -219,13 +224,13 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         effect->spell.phase++;
         return;
 
-    case 4:
+    case TIMED_PROJECTILE_HIDE:
         unlink_node(NODE_HEADER(effect));
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         effect->spell.phase++;
         return;
 
-    case 5:
+    case TIMED_PROJECTILE_FINISH:
         if (effect->child_flags & 0x8000) {
             effect->child_flags &= ~0x8000;
             return;
@@ -387,8 +392,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     case 2:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     default:

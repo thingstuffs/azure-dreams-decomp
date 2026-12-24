@@ -19,7 +19,7 @@ void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
 }
 
 /* Visit and count flagged grid cells along two opposite directions for up to ten steps. */
-s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y) {
+s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y) {
     MapGrid *grid = &scene_geometry;
     u16 *cells;
     u16 reverse_dir;
@@ -101,7 +101,7 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
         }
         step++;
     } while (step < 10);
-    return (s16)(fwd_count + rev_count);
+    return (fwd_count + rev_count);
 }
 
 /* Counts flagged tiles along a direction for up to ten in-bounds positions. */
@@ -121,7 +121,7 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
         cell = &cells[x + (y << map->shiftX)];
         if (*cell & 0x8000) {
             flagged_count++;
-            if ((s16)count_flagged_cells_in_opposite_directions(direction, x, y) >= 2) {
+            if (count_flagged_cells_in_opposite_directions(direction, x, y) >= 2) {
                 break;
             }
         }

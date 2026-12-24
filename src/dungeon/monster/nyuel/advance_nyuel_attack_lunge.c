@@ -16,6 +16,17 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the attack. */
+enum NyuelAttackPhase {
+    NYUEL_ATTACK_LAUNCH = 0, /* start toward the tile ahead; off screen do the damage at once and go to SETTLE */
+    NYUEL_ATTACK_LUNGE = 1, /* slow down until the running frames end */
+    NYUEL_ATTACK_WIND_UP = 2, /* slow down until the next frames end */
+    NYUEL_ATTACK_STRIKE = 3, /* do the damage at frame 2, or at the end of the frames */
+    NYUEL_ATTACK_GLIDE_BACK = 4, /* glide back until the strike frames end */
+    NYUEL_ATTACK_SETTLE = 5, /* stop at the tile centre, spend MP, give control back */
+};
 
 /* Advance the action phases, updating movement and directional animation. */
 void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -23,11 +34,11 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
     s16 settle_ticks;
 
     switch (body->action_phase) {
-    case 0:
+    case NYUEL_ATTACK_LAUNCH:
         body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 5;
+            body->action_phase = NYUEL_ATTACK_SETTLE;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -37,28 +48,26 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->facing)] << 0x14);
         body->action_phase++;
         return;
-    case 1:
+    case NYUEL_ATTACK_LUNGE:
         motion->velocity_x.v >>= 1;
         motion->velocity_y.v >>= 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = nyuel_frame_set_9;
-        select_sprite_entry(sprite, nyuel_frame_set_9[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_9, actor->facing);
         body->action_phase++;
         return;
-    case 2:
+    case NYUEL_ATTACK_WIND_UP:
         motion->velocity_x.v >>= 1;
         motion->velocity_y.v >>= 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         play_sound_if_enabled(0x808);
-        sprite->frameTable = nyuel_frame_set_10;
-        select_sprite_entry(sprite, nyuel_frame_set_10[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_10, actor->facing);
         body->action_phase++;
         return;
-    case 3:
+    case NYUEL_ATTACK_STRIKE:
         if (sprite->frame_index == 2) {
             if (sprite->flags & SPRITE_ANIM_STEPPED) {
                 u16 move_duration;
@@ -73,13 +82,12 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = nyuel_frame_set_4;
-        select_sprite_entry(sprite, nyuel_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_4, actor->facing);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-        body->action_phase = 5;
+        body->action_phase = NYUEL_ATTACK_SETTLE;
         body->action_timer = 0;
         return;
-    case 4:
+    case NYUEL_ATTACK_GLIDE_BACK:
         move_ticks = --body->action_timer;
         if (move_ticks > 0) {
             s32 target_x;
@@ -87,10 +95,10 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 target_coord_3;
             s32 current_coord_3;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 0x10) / move_ticks;
-            target_coord_3 = sprite->tile_y << 6;
+            target_coord_3 = tile_origin(sprite->tile_y);
             current_coord_3 = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = ((target_coord_3 - current_coord_3) << 0x10) / body->action_timer;
         } else {
@@ -99,11 +107,10 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = nyuel_frame_set_4;
-        select_sprite_entry(sprite, nyuel_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_4, actor->facing);
         body->action_phase++;
         return;
-    case 5:
+    case NYUEL_ATTACK_SETTLE:
         settle_ticks = --body->action_timer;
         if (settle_ticks > 0) {
             s32 target_x;
@@ -111,10 +118,10 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 0x10) / settle_ticks;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v = ((target_y - current_y) << 0x10) / body->action_timer;
         } else {

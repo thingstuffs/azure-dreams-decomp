@@ -29,12 +29,6 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     u16 vertex_z;
     u16 update_count;
     u16 relative_z;
-    s32 green_a;
-    s32 red_b;
-    s32 blue_b;
-    s32 green_step_a;
-    s32 red_step_b;
-    s32 blue_step_b;
     s16 frames_left;
     s32 frames_test;
 

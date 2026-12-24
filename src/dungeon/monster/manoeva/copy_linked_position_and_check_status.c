@@ -13,7 +13,6 @@ void copy_linked_position_and_check_status(ActionSpriteEffectBody *body, ObjectP
     position->z.w.i = body->linked_position->z.w.i;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

@@ -21,8 +21,16 @@
 
 void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, ObjectPosition *) = update_spiral_darkening_spell;
 
-/* Advances a timed effect sequence, fading model colors and marking completion. */
+/* spell.phase of the spell. */
+enum SpiralDarkeningPhase {
+    SPIRAL_DARKENING_BEGIN = 0, /* draw the images and create the effect at the caster */
+    SPIRAL_DARKENING_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    SPIRAL_DARKENING_DELAY = 2, /* wait 18 ticks, then create the spirals */
+    SPIRAL_DARKENING_DARKEN_TARGET = 3, /* darken the target for 33 ticks; with the player off screen go on at once */
+    SPIRAL_DARKENING_WAIT_PARTS = 4, /* wait until no spiral is left, then remove */
+};
 
+/* Advances a timed effect sequence, fading model colors and marking completion. */
 /* Loads effect textures, launches a model effect, darkens and restores its target, and waits for
    completion. */
 void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPosition *unused_position) {
@@ -39,7 +47,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
     stage = effect->spell.phase;
     effect->timer++;
     switch (stage) {
-    case 0:
+    case SPIRAL_DARKENING_BEGIN:
         upload_rect.words[0] = 0x01000340;
         upload_rect.words[1] = 0x200020;
         draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect.rect, 1, 0);
@@ -49,7 +57,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
         create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
     /* fallthrough */
-    case 1:
+    case SPIRAL_DARKENING_WAIT_RELEASE:
         actor_slot = &primary_actor_record;
         if (!(*effect->spell.context & 0x80)) {
             break;
@@ -65,7 +73,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
         actor_param = actor_state->facing; effect->spell.phase++;
         effect->unk_14 = actor_param;
         break;
-    case 2:
+    case SPIRAL_DARKENING_DELAY:
         if (effect->countdown == 8) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
@@ -79,7 +87,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
             model_owner->target);
         effect->spell.phase++;
         break;
-    case 3:
+    case SPIRAL_DARKENING_DARKEN_TARGET:
         model = primary_actor_record->target;
         if (model != 0) {
             model_colors = NODE_HEADER(model)->sprite;
@@ -110,14 +118,13 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
         }
         spiral_effect_stop_flag = 1; effect->spell.phase++;
         break;
-    case 4:
+    case SPIRAL_DARKENING_WAIT_PARTS:
         if ((s16)spiral_effect_active_count[0] != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
     spiral_effect_active_count[0] = 0;
 }
@@ -126,8 +133,6 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
 /* Updates a spiraling effect's growth, motion, and fade-out. */
 void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s16 radius;
-    s16 frames_left;
     s32 velocity_x;
     s32 velocity_y;
     s32 global_flags;
@@ -281,8 +286,7 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state)
         primary_actor_record->target, 1);
     effect_state->frames_left--;
     if ((effect_state->frames_left < 0) || (spiral_effect_stop_flag != 0)) {
-        NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect_state);
     }
 }
 

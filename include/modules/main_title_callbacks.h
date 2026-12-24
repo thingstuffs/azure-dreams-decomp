@@ -9,6 +9,4 @@ struct SettingsOwnerLinkedBody;
 struct ColorEffect;
 struct ObjectPosition;
 #include "frontend/libcard.h"
-void set_output(struct SettingsOwnerLinkedBody *body, struct ObjectPosition *output, struct SpriteFrameState *sprite);
-void cycle_owner_effect_color(struct ColorEffect *effect);
 #endif

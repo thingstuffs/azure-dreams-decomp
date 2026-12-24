@@ -19,6 +19,7 @@
 #include "dungeon/monster/ifrit.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
 void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -55,7 +56,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 ((target_x - current_x) << 16) / frames_left;
             current_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v =
-                (((sprite->tile_y << 6) - current_y) << 16) /
+                ((tile_origin(sprite->tile_y) - current_y) << 16) /
                 body->action_timer;
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += 0x40000;
@@ -73,11 +74,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = ifrit_direction_frames;
-            select_sprite_entry(
-                sprite,
-                ifrit_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, ifrit_direction_frames, actor->facing);
             body->action_phase++;
         }
         break;

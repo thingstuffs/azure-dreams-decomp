@@ -6,9 +6,9 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 #include "shared/object_node_flags.h"
 

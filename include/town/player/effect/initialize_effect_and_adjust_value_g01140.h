@@ -1,5 +1,6 @@
 #ifndef TOWN_PLAYER_EFFECT_INITIALIZE_EFFECT_AND_ADJUST_VALUE_G01140_H
 #define TOWN_PLAYER_EFFECT_INITIALIZE_EFFECT_AND_ADJUST_VALUE_G01140_H
+#include "town/player/effect.h"
 struct SpriteFrameState;
 
 #include "town/player/record.h"
@@ -54,6 +55,5 @@ extern s32 effect_init_height_offset[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 
-void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition *motion);
 
 #endif

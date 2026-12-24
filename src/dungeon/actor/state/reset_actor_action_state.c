@@ -27,10 +27,7 @@ s32 reset_actor_action_state(ActorRecord *actor, ObjectPosition *unused_position
     actor->action_phase = 0;
     actor->action_callback.handler = 0;
     if (direction_frames != 0) {
-        sprite->frameTable = direction_frames;
-        select_sprite_entry(sprite,
-            direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     actor->flags1C &= ~ACTOR_HOVERING;

@@ -40,8 +40,7 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
     case ACTOR_STAGED_ATTACK_START:
         body->action_timer++;
         if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
-            animation->frameTable = glacier_attack_direction_frames;
-            select_sprite_entry(animation, glacier_attack_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(animation, glacier_attack_direction_frames, actor->facing);
             play_sound_if_enabled(0x809);
             body->action_timer = 0;
             body->action_phase++;

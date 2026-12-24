@@ -9,8 +9,6 @@
 
 /* Advance effect motion and animation, and flag completion when its lifetime ends. */
 void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, ObjectPosition *position, SpriteFrameState *animation) {
-    u16 remaining_ticks;
-
     effect->velocity_x = effect->velocity_x + effect->acceleration_x;
     effect->velocity_y = effect->velocity_y + effect->acceleration_y;
     effect->velocity_z = effect->velocity_z + effect->acceleration_z;
@@ -25,11 +23,9 @@ void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, Obje
     animation->scale_y += 0x28;
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
     if (animation->flags & SPRITE_OFFSCREEN) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

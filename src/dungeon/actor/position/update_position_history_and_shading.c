@@ -6,8 +6,8 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/dir_step.h"
+#include "sdk/libgte.h"
 
-extern s32 rsin(s32, s32);
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
 void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite)
@@ -67,7 +67,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
             obj->position.y.parts.whole.u += (y_target - y_current) / obj->timer.s;
             obj->position.z.value +=
                 (view_reference_entity.z.v -
-                 (rsin(obj->timer.s * 42, obj->timer.s) << 12) -
+                 (rsin(obj->timer.s * 42) << 12) -
                  obj->position.z.value) / obj->timer.s;
 
             if (obj->brightness.s < 0x80) {

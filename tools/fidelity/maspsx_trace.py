@@ -11,9 +11,7 @@ post-pass methods have been wrapped in this process only.
   * every post-pass named in `MaspsxProcessor.process_lines` (`res = self._pass(res)`, parsed from
     the live source, so a new pass is picked up automatically) is wrapped; a pass FIRED when its
     output list differs from its input list;
-  * two inline `process_line` helpers that imitate an ASPSX scheduling decision
-    (`_maybe_unfill_return_delay`, `_expand_store_to_symbol_in_delay`) and the post-pass helper
-    `_backfill_return_delay_store` are wrapped the same way (fired = returned a rewrite);
+    The front end has had no such pass since the unused ones were removed; the list is then empty;
   * `--disable` makes the listed passes/helpers the identity (the ablation);
   * `--strip-externs` drops every `.extern NAME,SIZE` line from maspsx's input as a metadata
     ablation. A changed object can result from scheduling as well as addressing; inspect the
@@ -33,13 +31,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 MASPSX_DIR = os.path.join(ROOT, "tools", "maspsx")
-
-
-# process_line helpers that imitate an ASPSX/retail scheduling decision and return replacement lines
-# (None = not applicable).  The load-delay nop / mflo hazard handlers are NOT here: genuine ASPSX
-# performs those too, they are what makes maspsx an ASPSX model at all.
-INLINE_HOOKS = ["_maybe_unfill_return_delay", "_expand_store_to_symbol_in_delay"]
-REGION_HOOKS = ["_backfill_return_delay_store"]
 
 
 def post_passes(cls):
@@ -74,8 +65,7 @@ def main():
     import maspsx as pkg                                        # the package tools/maspsx/maspsx/
     cls = pkg.MaspsxProcessor
     passes = post_passes(cls)
-    passes_all = passes + [n for n in INLINE_HOOKS + REGION_HOOKS if hasattr(cls, n)]
-    unknown = disable - set(passes_all)
+    unknown = disable - set(passes)
     if unknown:
         sys.exit(f"maspsx_trace: not a post-pass: {sorted(unknown)}")
     fired = []
@@ -92,34 +82,6 @@ def main():
         return w
     for n in passes:
         setattr(cls, n, wrap(n, getattr(cls, n)))
-
-    # inline behaviours called from process_line: "fired" = returned replacement lines
-    def wrap_inline(name, orig):
-        def w(self, *a, **k):
-            if name in disable:
-                return None
-            out = orig(self, *a, **k)
-            if out is not None:
-                fired.append(name)
-            return out
-        return w
-    for n in INLINE_HOOKS:
-        if hasattr(cls, n):
-            setattr(cls, n, wrap_inline(n, getattr(cls, n)))
-    # a helper of a post-pass (the LEAD 19/23 return-delay backfill): fired = changed its region
-    def wrap_region(name, orig):
-        def w(self, region, *a, **k):
-            if name in disable:
-                return region
-            before = list(region)
-            out = orig(self, region, *a, **k)
-            if out != before:
-                fired.append(name)
-            return out
-        return w
-    for n in REGION_HOOKS:
-        if hasattr(cls, n):
-            setattr(cls, n, wrap_region(n, getattr(cls, n)))
 
     if strip_externs:
         data = sys.stdin.read()
@@ -138,7 +100,7 @@ def main():
         code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
     if trace_path:
         with open(trace_path, "w") as fh:
-            json.dump({"passes": passes_all, "fired": sorted(set(fired), key=passes_all.index),
+            json.dump({"passes": passes, "fired": sorted(set(fired), key=passes.index),
                        "disabled": sorted(disable), "strip_externs": strip_externs}, fh)
     sys.exit(code)
 

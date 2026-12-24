@@ -5,14 +5,11 @@
 #include "town/player/state.h"
 
 #include "common.h"
+#include "town/scene/entry_conditions.h"
 #include "shared/town_event_state.h"
 #include "script_symbols.h"
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
-
-typedef struct {
-    s16 value[4];
-} LocalValues;
 
 typedef s32 (*GetIndex)(s32);
 
@@ -24,7 +21,7 @@ typedef void (*CallPair)(s32, s32);
 #include "town/scene/event.h"
 #include "town/data.h"
 s32 reset_event_selection_and_advance(void);
-extern LocalValues event_selection_service_values;
+extern EntryConditionValues event_selection_service_values;
 extern s8 home_default_script[];
 
 /* Functions defined in this file. */

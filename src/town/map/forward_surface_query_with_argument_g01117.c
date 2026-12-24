@@ -9,7 +9,7 @@ s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector 
 
 /* Pass three signed record components to find_highest_surface_within_range. */
 s32 find_highest_surface_within_range_at(const SurfaceQueryPosition *record) {
-    return (s16)find_highest_surface_within_range(record->x.w.i, record->y.w.i, record->z.w.i);
+    return find_highest_surface_within_range(record->x.w.i, record->y.w.i, record->z.w.i);
 }
 
 /* Pass three signed record components to find_smallest_surface_x_across_tiles. */
@@ -220,7 +220,7 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
 }
 
 /* Find the highest surface at the given position within 20 units above the height. */
-s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
+s16 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
     u32 x_sum;
     s16 scan_x = world_x;
     s16 scan_y = world_y;
@@ -276,10 +276,10 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
         row_y = scan_y;
         if (scratch->scan.y_step >= 0) {
             if (row_y >= town_map_row_extent)
-                return (s16)scratch->plane_range.best;
+                return scratch->plane_range.best;
         } else {
             if (row_y < 0)
-                return (s16)scratch->plane_range.best;
+                return scratch->plane_range.best;
         }
         scratch->scan.inner_count = 0;
         scratch->scan.inner_offset = 0;
@@ -356,7 +356,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                                 scratch->plane_range.candidate = result / normal_z;
                                 if (scratch->plane_range.threshold >= scratch->plane_range.candidate &&
                                     scratch->plane_range.best < scratch->plane_range.candidate)
-                                scratch->plane_range.best = scratch->plane_range.candidate;
+                                    scratch->plane_range.best = scratch->plane_range.candidate;
                             }
                         }
                         if ((s8)cell->edge_flags < 0)
@@ -371,7 +371,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
         scratch->scan.outer_count += 1;
         scratch->scan.outer_offset += scratch->scan.y_step;
     }
-    return (s16)scratch->plane_range.best;
+    return scratch->plane_range.best;
 }
 
 /* Finds the smallest eligible surface X coordinate across neighboring grid tiles. */

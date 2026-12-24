@@ -16,6 +16,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/tyrant/actions.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Tyrant with default frames at D_8016DFB8, applies spawn flags, and attempts valid tile
@@ -54,12 +55,12 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 tile_y, s
         if ((spawn_flags & 3) == 1) {
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            result->action_state_flags |= 0x4000;
+            result->action_state_flags |= TYRANT_PLAYER_SIDE;
         } else {
             if ((spawn_flags & 3) >= 2) {
                 result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
-                result->action_state_flags |= 0x4000;
+                result->action_state_flags |= TYRANT_PLAYER_SIDE;
             } else {
                 if ((spawn_flags & -4) == 0 &&
                     !(result->flags14 & ACTOR_RESIST_SLEEP)) {

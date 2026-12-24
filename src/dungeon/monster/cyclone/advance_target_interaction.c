@@ -19,7 +19,7 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
     ActorRecord *target;
 
     switch (body->action_phase) {
-    case 0:
+    case CYCLONE_EFFECT_CREATE:
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
             sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
@@ -42,7 +42,7 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
                     request_random_slot_effect(target);
                 }
             }
-            body->action_phase = 2;
+            body->action_phase = CYCLONE_EFFECT_FINISH;
             return;
         }
 
@@ -68,7 +68,7 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
         body->action_phase++;
         break;
 
-    case 1:
+    case CYCLONE_EFFECT_WAIT:
         body->action_timer--;
         if (body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
@@ -95,7 +95,7 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
         }
         break;
 
-    case 2:
+    case CYCLONE_EFFECT_FINISH:
         body->action_timer--;
         if (body->action_timer == 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, MP_POINTS(4));

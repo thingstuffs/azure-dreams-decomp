@@ -10,17 +10,13 @@ void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameS
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 spawn_count;
-    u16 *flag_word;
     ObjectPosition *position;
     EmitterHeightSource *emitter_data;
     EmitterParticleNode *particle;
 
-    emitter->age++;
-    if (emitter->age < 0x28) {
-        spawn_count = 0;
-        while (spawn_count < 2) {
+    if (++emitter->age < 40) {
+        for (spawn_count = 0; spawn_count < 2; spawn_count++) {
             particle = func_7003CF18(0x212);
-            spawn_count += 1;
             if (particle != NULL) {
                 func_7010CD00(particle, emitter, origin, sprite);
                 position = particle->header.position;
@@ -36,9 +32,9 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
             }
         }
     }
-    emitter->lifetime--;
-    if (emitter->lifetime <= 0) {
-        flag_word = &NODE_HEADER(emitter)->flags;
+    if (--emitter->lifetime <= 0) {
+        u16 *flag_word = &NODE_HEADER(emitter)->flags;
+
         *flag_word |= 0x8000;
         particle_object_flags |= 0x8000;
         emitted_effect_counter[0]--;

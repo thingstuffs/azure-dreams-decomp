@@ -31,7 +31,6 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     s32 corner3_visible;
     u32 view_y_angle;
     u16 field_value;
-    u32 scale_y;
     u32 depth;
     u32 ot_index;
     u32 depth_scaled;
@@ -108,124 +107,124 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         render_data = sprite->source;
         scratch_page->render_flags = sprite->flags;
         for (;;) {
-        if (!(render_data->flags & 0x20)) {
-            scratch_page->uv_u_start = render_data->data.texture.u0;
-            scratch_page->uv_v_start = render_data->data.texture.v0;
-            scratch_page->uv_u_extent = render_data->data.texture.width;
-            scratch_page->uv_v_extent = render_data->data.texture.height;
-            if ((render_data->flags ^ scratch_page->render_flags) & 1) {
-                flipped_left_x = -(-effect->width / 2) - scratch_page->sprite_offset_x;
-                scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = flipped_left_x;
-                right_x = flipped_left_x - effect->width;
-            } else {
-                left_x = -effect->width / 2 - scratch_page->sprite_offset_x;
-                scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = left_x;
-                coord_offset = (u16)effect->width;
-                right_x = left_x + coord_offset;
-            }
-            scratch_page->vertices[1].vx = scratch_page->vertices[3].vx = right_x;
-            if ((render_data->flags ^ scratch_page->render_flags) & 2) {
-                flipped_top_y = effect->height - scratch_page->sprite_offset_y;
-                scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = flipped_top_y;
-                bottom_y = flipped_top_y - effect->height;
-                scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
-            } else {
-                top_y = -effect->height - scratch_page->sprite_offset_y;
-                scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = top_y;
-                bottom_y = top_y + effect->height;
-                scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
-            }
-            /* BYTES: The projector writes each screen point as a packed word. */
-            RotTransPers4(&scratch_page->vertices[0], &scratch_page->vertices[1],
-                &scratch_page->vertices[2], &scratch_page->vertices[3],
-                (s32 *)&scratch_page->projected_vertices[0],
-                (s32 *)&scratch_page->projected_vertices[1],
-                (s32 *)&scratch_page->projected_vertices[2],
-                (s32 *)&scratch_page->projected_vertices[3],
-                &scratch_page->depth_cue, &scratch_page->gte_flag);
-            packet->unk_08 = scratch_page->projected_vertices[0].x + scratch_page->screen_origin.x;
-            packet->unk_0A = scratch_page->projected_vertices[0].y + scratch_page->screen_origin.y;
-            packet->unk_10 = scratch_page->projected_vertices[1].x + scratch_page->screen_origin.x;
-            packet->unk_12 = scratch_page->projected_vertices[1].y + scratch_page->screen_origin.y;
-            packet->unk_18 = scratch_page->projected_vertices[2].x + scratch_page->screen_origin.x;
-            packet->unk_1A = scratch_page->projected_vertices[2].y + scratch_page->screen_origin.y;
-            corner0_visible = 0;
-            packet->unk_20 = scratch_page->projected_vertices[3].x + scratch_page->screen_origin.x;
-            screen_y3 = scratch_page->projected_vertices[3].y + scratch_page->screen_origin.y;
-            packet->unk_22 = screen_y3;
-            if ((u16)(packet->unk_08 + 0x20) < 0x181) {
-                corner0_visible = (u16)(packet->unk_0A + 0x20) < 0x121;
-            }
-            corner1_visible = 0;
-            if ((u16)(packet->unk_10 + 0x20) < 0x181) {
-                corner1_visible = (u16)(packet->unk_12 + 0x20) < 0x121;
-            }
-            corner2_visible = 0;
-            first_two_visible = corner0_visible | corner1_visible;
-            if ((u16)(packet->unk_18 + 0x20) < 0x181) {
-                corner2_visible = (u16)(packet->unk_1A + 0x20) < 0x121;
-            }
-            corner3_visible = 0;
-            first_three_visible = first_two_visible | corner2_visible;
-            if ((u16)(packet->unk_20 + 0x20) < 0x181) {
-                corner3_visible = (u16)(screen_y3 + 0x20) < 0x121;
-            }
-            if ((first_three_visible | corner3_visible) != 0) {
+            if (!(render_data->flags & 0x20)) {
+                scratch_page->uv_u_start = render_data->data.texture.u0;
+                scratch_page->uv_v_start = render_data->data.texture.v0;
+                scratch_page->uv_u_extent = render_data->data.texture.width;
+                scratch_page->uv_v_extent = render_data->data.texture.height;
+                if ((render_data->flags ^ scratch_page->render_flags) & 1) {
+                    flipped_left_x = -(-effect->width / 2) - scratch_page->sprite_offset_x;
+                    scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = flipped_left_x;
+                    right_x = flipped_left_x - effect->width;
+                } else {
+                    left_x = -effect->width / 2 - scratch_page->sprite_offset_x;
+                    scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = left_x;
+                    coord_offset = (u16)effect->width;
+                    right_x = left_x + coord_offset;
+                }
+                scratch_page->vertices[1].vx = scratch_page->vertices[3].vx = right_x;
+                if ((render_data->flags ^ scratch_page->render_flags) & 2) {
+                    flipped_top_y = effect->height - scratch_page->sprite_offset_y;
+                    scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = flipped_top_y;
+                    bottom_y = flipped_top_y - effect->height;
+                    scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
+                } else {
+                    top_y = -effect->height - scratch_page->sprite_offset_y;
+                    scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = top_y;
+                    bottom_y = top_y + effect->height;
+                    scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
+                }
+                /* BYTES: The projector writes each screen point as a packed word. */
+                RotTransPers4(&scratch_page->vertices[0], &scratch_page->vertices[1],
+                    &scratch_page->vertices[2], &scratch_page->vertices[3],
+                    (s32 *)&scratch_page->projected_vertices[0],
+                    (s32 *)&scratch_page->projected_vertices[1],
+                    (s32 *)&scratch_page->projected_vertices[2],
+                    (s32 *)&scratch_page->projected_vertices[3],
+                    &scratch_page->depth_cue, &scratch_page->gte_flag);
+                packet->unk_08 = scratch_page->projected_vertices[0].x + scratch_page->screen_origin.x;
+                packet->unk_0A = scratch_page->projected_vertices[0].y + scratch_page->screen_origin.y;
+                packet->unk_10 = scratch_page->projected_vertices[1].x + scratch_page->screen_origin.x;
+                packet->unk_12 = scratch_page->projected_vertices[1].y + scratch_page->screen_origin.y;
+                packet->unk_18 = scratch_page->projected_vertices[2].x + scratch_page->screen_origin.x;
+                packet->unk_1A = scratch_page->projected_vertices[2].y + scratch_page->screen_origin.y;
+                corner0_visible = 0;
+                packet->unk_20 = scratch_page->projected_vertices[3].x + scratch_page->screen_origin.x;
+                screen_y3 = scratch_page->projected_vertices[3].y + scratch_page->screen_origin.y;
+                packet->unk_22 = screen_y3;
+                if ((u16)(packet->unk_08 + 0x20) < 0x181) {
+                    corner0_visible = (u16)(packet->unk_0A + 0x20) < 0x121;
+                }
+                corner1_visible = 0;
+                if ((u16)(packet->unk_10 + 0x20) < 0x181) {
+                    corner1_visible = (u16)(packet->unk_12 + 0x20) < 0x121;
+                }
+                corner2_visible = 0;
+                first_two_visible = corner0_visible | corner1_visible;
+                if ((u16)(packet->unk_18 + 0x20) < 0x181) {
+                    corner2_visible = (u16)(packet->unk_1A + 0x20) < 0x121;
+                }
+                corner3_visible = 0;
+                first_three_visible = first_two_visible | corner2_visible;
+                if ((u16)(packet->unk_20 + 0x20) < 0x181) {
+                    corner3_visible = (u16)(screen_y3 + 0x20) < 0x121;
+                }
+                if ((first_three_visible | corner3_visible) != 0) {
 
-                packet->unk_03 = 9;
-                sprite->flags &= ~SPRITE_OFFSCREEN;
-                scratch_page->uv_u_extent += scratch_page->uv_u_start - 1;
-                if (scratch_page->uv_u_extent & 0x100) {
-                    scratch_page->uv_u_extent--;
-                }
-                scratch_page->uv_v_extent += scratch_page->uv_v_start - 1;
-                if (scratch_page->uv_v_extent & 0x100) {
-                    scratch_page->uv_v_extent--;
-                }
-                scratch_page->uv_v_extent <<= 8;
-                scratch_page->uv_v_start <<= 8;
-                if (scratch_page->render_flags & 0x100) {
-                    packet->unk_0E = sprite->clut;
-                } else {
-                    packet->unk_0E = sprite->clut + render_data->clut;
-                }
-                packet->unk_0C = scratch_page->uv_v_start + scratch_page->uv_u_start;
-                packet->unk_14.s16 = scratch_page->uv_v_start + scratch_page->uv_u_extent;
-                if (sprite->tpage_abr != 0) {
-                    packet->unk_16 = (render_data->tpage & 0xFF9F) + sprite->tpage_abr;
-                } else {
-                    packet->unk_16 = render_data->tpage;
-                }
-                packet->unk_1C.s16 = scratch_page->uv_v_extent | scratch_page->uv_u_start;
-                packet->unk_24.s16 = scratch_page->uv_v_extent | scratch_page->uv_u_extent;
-                if ((s16)packet->unk_08 > (s16)packet->unk_20) {
-                    packet->unk_14.u8 = packet->unk_24.u8.unk_24--;
-                }
-                if ((s16)packet->unk_0A > packet->unk_22) {
-                    packet->unk_1C.u8.unk_1D = packet->unk_24.u8.unk_25--;
-                }
-                sprite->color.c.code = render_data->code;
-                if (scratch_page->render_flags & 8) {
-                    if (scratch_page->render_flags & 4) {
-                        sprite->color.c.code |= 2;
-                    } else {
-                        sprite->color.c.code &= ~2;
+                    packet->unk_03 = 9;
+                    sprite->flags &= ~SPRITE_OFFSCREEN;
+                    scratch_page->uv_u_extent += scratch_page->uv_u_start - 1;
+                    if (scratch_page->uv_u_extent & 0x100) {
+                        scratch_page->uv_u_extent--;
                     }
+                    scratch_page->uv_v_extent += scratch_page->uv_v_start - 1;
+                    if (scratch_page->uv_v_extent & 0x100) {
+                        scratch_page->uv_v_extent--;
+                    }
+                    scratch_page->uv_v_extent <<= 8;
+                    scratch_page->uv_v_start <<= 8;
+                    if (scratch_page->render_flags & 0x100) {
+                        packet->unk_0E = sprite->clut;
+                    } else {
+                        packet->unk_0E = sprite->clut + render_data->clut;
+                    }
+                    packet->unk_0C = scratch_page->uv_v_start + scratch_page->uv_u_start;
+                    packet->unk_14.s16 = scratch_page->uv_v_start + scratch_page->uv_u_extent;
+                    if (sprite->tpage_abr != 0) {
+                        packet->unk_16 = (render_data->tpage & 0xFF9F) + sprite->tpage_abr;
+                    } else {
+                        packet->unk_16 = render_data->tpage;
+                    }
+                    packet->unk_1C.s16 = scratch_page->uv_v_extent | scratch_page->uv_u_start;
+                    packet->unk_24.s16 = scratch_page->uv_v_extent | scratch_page->uv_u_extent;
+                    if ((s16)packet->unk_08 > (s16)packet->unk_20) {
+                        packet->unk_14.u8 = packet->unk_24.u8.unk_24--;
+                    }
+                    if ((s16)packet->unk_0A > packet->unk_22) {
+                        packet->unk_1C.u8.unk_1D = packet->unk_24.u8.unk_25--;
+                    }
+                    sprite->color.c.code = render_data->code;
+                    if (scratch_page->render_flags & 8) {
+                        if (scratch_page->render_flags & 4) {
+                            sprite->color.c.code |= 2;
+                        } else {
+                            sprite->color.c.code &= ~2;
+                        }
+                    }
+                    packet->unk_04 = sprite->color.word;
+                    addPrim(&scratch_page->ordering_table[scratch_page->ot_index], packet);
+                    packet++;
                 }
-                packet->unk_04 = sprite->color.word;
-                addPrim(&scratch_page->ordering_table[scratch_page->ot_index], packet);
-                packet++;
+            } else {
+                draw_callback = render_data->data.callback;
+                if (draw_callback != NULL) {
+                    packet = draw_callback(effect, position, sprite, render_data, packet);
+                }
             }
-        } else {
-            draw_callback = render_data->data.callback;
-            if (draw_callback != NULL) {
-                packet = draw_callback(effect, position, sprite, render_data, packet);
+            if ((s8)render_data->flags < 0) {
+                break;
             }
-        }
-        if ((s8)render_data->flags < 0) {
-            break;
-        }
-        render_data++;
+            render_data++;
         }
         PopMatrix();
     }

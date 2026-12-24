@@ -12,7 +12,7 @@ void finish_pulunpa_hop_and_grow(ActorRecord *body, ObjectPosition *motion, Spri
 
     if (update_actor_hop_and_grow(body, motion, sprite, actor) != 0) {
         if (body->action_data.bytes[3] != 0) {
-            selected_action = pulunpa_variant_action_address;
+            selected_action = update_pulunpa_behavior;
         } else {
             selected_action = pulunpa_action_resume_address;
         }

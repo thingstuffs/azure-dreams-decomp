@@ -1263,3 +1263,4 @@
 {"at":"2026-10-21T03:58:49Z","result":"MATCH","tus":842,"recipe_sha256":"8082ba0f9cb584ccecc48dc9bc8332efc8793045a831d1b035eaeeb75c768dd0","recipe_vs_pinned":"identical","secs":22,"gate":"sha1sum -c config/slus_006.14.sha1 (ninja)"}
 {"at":"2026-10-21T07:19:49Z","result":"MATCH","tus":842,"recipe_sha256":"8082ba0f9cb584ccecc48dc9bc8332efc8793045a831d1b035eaeeb75c768dd0","recipe_vs_pinned":"identical","secs":24,"gate":"sha1sum -c config/slus_006.14.sha1 (ninja)"}
 {"at":"2026-10-21T11:21:57Z","result":"MATCH","tus":842,"recipe_sha256":"8082ba0f9cb584ccecc48dc9bc8332efc8793045a831d1b035eaeeb75c768dd0","recipe_vs_pinned":"identical","secs":47,"gate":"sha1sum -c config/slus_006.14.sha1 (ninja)"}
+{"at":"2026-12-23T05:18:34Z","result":"MATCH","tus":829,"recipe_sha256":"cb4762553bd6a278c8e35df523dd2a9760a187fab305c385f69e181342cfbe8d","recipe_vs_pinned":"DIFFERS","secs":52,"gate":"sha1sum -c config/slus_006.14.sha1 (ninja)"}

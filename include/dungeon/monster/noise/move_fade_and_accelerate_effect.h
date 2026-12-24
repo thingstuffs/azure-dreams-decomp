@@ -59,8 +59,5 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* update_noise_behavior at 0x80171760. */
-void noise_ability_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-
 #include "dungeon/monster/saber.h"
 #endif

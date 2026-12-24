@@ -21,7 +21,7 @@ void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, S
     if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
             if (body->action_data.bytes[3] != 0) {
-                body->action_callback.handler = pulunpa_variant_action_address;
+                body->action_callback.handler = update_pulunpa_behavior;
             } else {
                 body->action_callback.handler = pulunpa_action_resume_address;
             }
@@ -34,16 +34,12 @@ void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, S
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        sprite->frameTable = pulunpa_move_direction_frames;
-        select_sprite_entry(sprite, pulunpa_move_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, pulunpa_move_direction_frames, actor->facing);
     } else if (state_table == pulunpa_frame_set_3) {
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        sprite->frameTable = pulunpa_alternate_move_direction_frames;
-        select_sprite_entry(sprite, pulunpa_alternate_move_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, pulunpa_alternate_move_direction_frames, actor->facing);
     } else {
         return;
     }

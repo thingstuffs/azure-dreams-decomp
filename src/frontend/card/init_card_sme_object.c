@@ -27,7 +27,7 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
     }
     card_dev_init_sme_menu_entries(card_state, 4);
     obj->sprite = (struct SpriteFrameState *)&card_state->frame;
-    card_state->frame.next = dispatch_context_through_four_entry_table(card_state->entries);
+    card_state->frame.next = card_dev_bind_info_template(card_state->entries);
     card_dev_prepare_save_heading_layout(card_state, owner);
     return obj;
 }

@@ -1152,7 +1152,6 @@ void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index) {
 void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *visual) {
     s32 accel_y;
     s32 accel_z;
-    u16 ticks_left;
 
     position->x.v += effect->velocity_x;
     position->y.v += effect->velocity_y;
@@ -1225,6 +1224,17 @@ void create_impact_particle_at_offset(
 }
 
 
+/* spell.phase of the spell. */
+enum ImpactSpellPhase {
+    IMPACT_SPELL_BEGIN = 0, /* set up */
+    IMPACT_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    IMPACT_SPELL_GATHER = 2, /* create particles ahead of the player and darken the view for 83 ticks */
+    IMPACT_SPELL_START_FADE = 3, /* set the ticks */
+    IMPACT_SPELL_FADE = 4, /* darken the view further */
+    IMPACT_SPELL_RESTORE = 5, /* brighten the view and wait until no part was updated */
+    IMPACT_SPELL_FINISH = 6, /* wait five ticks, set the view back, remove */
+};
+
 /* Advances a particle effect through its timed color fade and cleanup states. */
 void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 {
@@ -1236,7 +1246,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
     s32 reset_timer;
 
     switch (effect->spell.phase) {
-    case 0:
+    case IMPACT_SPELL_BEGIN:
         select_nearby_target_and_initialize_slot(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 0x400);
         rect_xy = 0x010003A0;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
@@ -1252,7 +1262,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         impact_effect_update_flag = 1;
         effect->unk_2A = 0; effect->spell.phase++;
     /* fallthrough */
-    case 1:
+    case IMPACT_SPELL_WAIT_RELEASE:
         if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
@@ -1262,7 +1272,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         effect->spell.phase++;
         return;
 
-    case 2:
+    case IMPACT_SPELL_GATHER:
     {
         u16 timer = effect->elapsed_ticks;
         ActorRecord *effect_owner;
@@ -1327,11 +1337,11 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         return;
     }
 
-    case 3:
+    case IMPACT_SPELL_START_FADE:
         effect->elapsed_ticks = 0;
         effect->spell.phase++;
     /* fallthrough */
-    case 4:
+    case IMPACT_SPELL_FADE:
         if (colors->view.tint.parts.tint_r >= 0x3D) {
             colors->view.tint.parts.tint_r -= 2;
             colors->view.tint.parts.tint_g -= 2;
@@ -1346,7 +1356,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         effect->spell.phase++;
         return;
 
-    case 5:
+    case IMPACT_SPELL_RESTORE:
     {
         u8 color = colors->view.tint.parts.tint_r;
         s32 dungeon_mode;
@@ -1374,7 +1384,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         }
     }
 
-    case 6:
+    case IMPACT_SPELL_FINISH:
     {
         u16 timer = effect->elapsed_ticks++;
         if ((s16)timer < 4) {

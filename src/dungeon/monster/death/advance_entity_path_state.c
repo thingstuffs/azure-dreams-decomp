@@ -30,10 +30,7 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
     }
 
     if (sprite->frameTable != death_direction_frames) {
-        sprite->frameTable = death_direction_frames;
-        select_sprite_entry(sprite,
-                      death_direction_frames[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, death_direction_frames, actor->facing);
     }
 
     if (sprite->tile_x == actor->path_x[actor->action_param] &&

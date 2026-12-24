@@ -16,8 +16,6 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
     void *origin_ptr;
     ObjectPosition *origin;
     u16 x;
-    s16 y;
-    s16 z;
     SpriteFrameState *render;
     SpriteFrameState *sprite;
     OriginMotionEffectBody *motion;

@@ -9,8 +9,6 @@
 #include "town/player/state.h"
 #include "shared/town_root.h"
 
-extern char bar_selector_12_pad11_message[];
-extern char bar_selector_12_pad12_message[];
 
 /* Select dialogue from event state and update flags for the selected interaction. */
 char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id)

@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "tools"), str(REPO / "tools/build")]
@@ -135,6 +136,35 @@ class PluralContextTests(unittest.TestCase):
         self.assertEqual(member["role"], "module")
         self.assertEqual(set(member["functions"]), {F["y"]})
         self.assertEqual(set(member["expected_functions"]), {F["b"], F["d"], F["y"]})
+
+    def test_a_module_written_out_in_its_own_file(self):
+        """Its member and its parts have no include there; the other module keeps its includes."""
+        import source_layout
+        beta = self.root / "src/slus/beta.c"
+        text = '#include "shared.h"\n' + body("b", 20) + body("d", 40) + body("y", 200)
+        beta.write_text(text)
+        (self.root / "src/slus/b.c").unlink()
+        (self.root / "src/slus/code.c").write_text('#include "shared.h"\n' + body("a", 10) + body("c", 30))
+        (self.root / "src/slus/code2.c").write_text('#include "shared.h"\n' + body("e", 50))
+        for parent in self.parents:
+            for part in parent["parts"]:
+                if part["module"] == "beta":
+                    part["source"] = "module"
+        self._write_json("config/slus_partitions.json", {"version": 1, "parents": self.parents})
+        records = [{"member_id": "slus/b", "tu_new": "src/slus/beta.c"}]
+        with patch.object(source_layout, "inline_records", lambda root: records):
+            units = {unit["source"]: unit for unit in self._units("code")}
+            self.assertEqual(set(units), {"src/code.c", "src/alpha.c", "src/beta.c"})
+            self.assertEqual(units["src/beta.c"]["cfile"].read_text().split("\n", 1)[1], text.split("\n", 1)[1])
+            self.assertEqual(set(units["src/beta.c"]["expected_functions"]), {F["b"], F["d"], F["y"]})
+            self.assertEqual(self._units("b", beta)[0]["source"], "src/beta.c")
+            other = self.root / "scratch/other_b.c"
+            other.write_text(body("y", 1))
+            with self.assertRaisesRegex(P.PartitionError, "edit the inlined physical TU"):
+                self._units("b", other, "other")
+        with patch.object(source_layout, "inline_records", lambda root: []):
+            with self.assertRaisesRegex(P.PartitionError, "C includes must cover"):
+                self._units("code", folder="unrecorded")
 
     @unittest.skipUnless(shutil.which("cc"), "host C compiler unavailable")
     def test_parent_candidate_updates_moved_and_remainder_bodies(self):

@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "frontend/card/server_aliases.h"
 
-extern s32 dungeon_save_marker_word;
 
 /* Updates the state and selects its next callback based on the current entry check. */
 void finish_load_slot_check(CardDevLoadSlotScreen *screen)
@@ -16,17 +15,17 @@ void finish_load_slot_check(CardDevLoadSlotScreen *screen)
 
     init_save_header_buffer(save, screen->selection,
                   screen->mode);
-    check_result = process_entry_with_table_value(screen->selection, save);
+    check_result = card_dev_write_save_via_temporary_path(screen->selection, save);
     state_base = NODE_HEADER(screen);
     if (check_result == 0) {
         screen->state_callback = handle_menu_selection_input;
-        forward_value_initcardmessageobject(state_base);
+        card_dev_show_overwrite_failure_notice(state_base);
         state_base->update_callback = func_804069FC;
     } else {
         card_info_set_value_and_refresh(screen->information, screen->selection);
         card_dev_refresh_slot_window_display(screen->windows[screen->selection]);
         if (dungeon_save_marker_word != 0) {
-            state_base->update_callback = set_global;
+            state_base->update_callback = card_dev_start_default_screen;
         } else {
             state_base->update_callback = handle_menu_selection_input;
         }

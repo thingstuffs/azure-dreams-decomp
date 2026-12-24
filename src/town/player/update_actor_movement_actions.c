@@ -66,7 +66,7 @@ void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *pos
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            init_threshold_countdown_action(action, position, sprite);
+            begin_town_attack_wind_up(action, position, sprite);
             return;
         }
     } else if (select_entry_by_input_direction(&town_actor_control.collider) <= 0) {

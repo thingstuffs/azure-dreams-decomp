@@ -25,7 +25,7 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
     body->action_phase = 0;
     body->action_callback.handler = 0;
     clear_player_linked_action_flags();
-    if ((s16)get_entity_effect_value(actor, STATUS_FROG) == 0) {
+    if (get_entity_effect_value(actor, STATUS_FROG) == 0) {
         sprite->frameTable = player_wait_frames;
         set_sprite_animation_frame(sprite, player_wait_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
     }

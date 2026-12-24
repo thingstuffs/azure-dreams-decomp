@@ -58,8 +58,6 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     s16 prior_state;
     u16 sprite_flags;
     u32 scaled_level;
-    u8 countdown;
-    u8 fall_ticks;
     ActorRecord *linked_entry;
     ObjectNodeHeader *actor_header;
     ObjectNodeHeader *status_record;
@@ -125,7 +123,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         paused_callback = entity->action_callback.handler;
-        if (paused_callback == &ghosh_action_resume_address) {
+        if (paused_callback == &update_main_actor_action_and_facing) {
             paused_callback(entity, motion, sprite, actor);
             return;
         }

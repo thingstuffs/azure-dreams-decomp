@@ -17,19 +17,28 @@
 #include "dungeon/level/movement_limits.h"
 
 
+/* ActorRecord.action_phase of the attack. */
+enum BaloonAttackPhase {
+    BALOON_ATTACK_SINK = 0, /* wait until it is on the ground; off screen do the damage at once and go to FINISH */
+    BALOON_ATTACK_START = 1, /* set the attack frames */
+    BALOON_ATTACK_STRIKE = 2, /* do the damage */
+    BALOON_ATTACK_RISE = 3, /* wait, then rise again */
+    BALOON_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
+};
+
 /* Advance the actor animation state, timers, and downward movement. */
 void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
 
     state = body->action_phase;
-    if (state >= 5) {
+    if (state > BALOON_ATTACK_FINISH) {
         return;
     }
     switch (state) {
-    case 0:
+    case BALOON_ATTACK_SINK:
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = BALOON_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -45,16 +54,13 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         return;
 
-    case 1:
-        sprite->frameTable = baloon_attack_strike_direction_frames;
-        select_sprite_entry(sprite,
-            baloon_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+    case BALOON_ATTACK_START:
+        SELECT_VIEW_FRAMES(sprite, baloon_attack_strike_direction_frames, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
 
-    case 2:
+    case BALOON_ATTACK_STRIKE:
         {
             s32 duration = 10;
             u16 timer = ++body->action_timer;
@@ -71,7 +77,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
             return;
         }
 
-    case 3:
+    case BALOON_ATTACK_RISE:
         if (body->action_timer > 0) {
             u16 timer = --body->action_timer;
             if ((timer << 16) != 0) {
@@ -79,10 +85,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            sprite->frameTable = baloon_fall_frames;
-            select_sprite_entry(sprite,
-                baloon_fall_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, baloon_fall_frames, actor->facing);
             return;
         }
 
@@ -92,7 +95,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         }
         body->action_phase++;
     /* fallthrough */
-    case 4:
+    case BALOON_ATTACK_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

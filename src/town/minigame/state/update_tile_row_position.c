@@ -12,7 +12,6 @@ void update_tile_row_position(SceneTileObject *tile) {
     menu = tile->linked;
     tile->panel.y = (menu->selection * 0xC) + 0x1E;
     if (menu->flags & 0x8000) {
-        NODE_HEADER(tile)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(tile);
     }
 }

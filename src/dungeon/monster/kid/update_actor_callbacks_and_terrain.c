@@ -47,7 +47,6 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
     s16 tile_height;
     s32 ground_offset_2;
     s32 ground_offset_4;
-    u32 frame_index;
     u16 object_flags;
     s32 facing;
     s16 state_or_facing;
@@ -107,25 +106,21 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
             actor_base->flags1C &= ~ACTOR_GROUNDED;
             if (actor_base->flags1C & ACTOR_HOVERING) {
                 if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                    if (actor->action_state_flags & 0x8000) {
-                        actor->action_state_flags &= 0x7FFF;
+                    if (actor->action_state_flags & KID_CLIP_ENDED) {
+                        actor->action_state_flags &= ~KID_CLIP_ENDED;
                         anim_table = sprite->frameTable;
                         if (anim_table == kid_alt_direction_frames) {
-                            sprite->frameTable = kid_direction_frames;
-                            select_sprite_entry(sprite, kid_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_direction_frames, actor_base->facing);
                         } else if (anim_table == kid_direction_frames) {
-                            sprite->frameTable = kid_alt_direction_frames;
-                            select_sprite_entry(sprite, kid_alt_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor_base->facing);
                         } else if (anim_table == kid_frame_set_1) {
-                            sprite->frameTable = kid_frame_set_2;
-                            select_sprite_entry(sprite, kid_frame_set_2[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_frame_set_2, actor_base->facing);
                         } else if (anim_table == kid_frame_set_2) {
-                            sprite->frameTable = kid_frame_set_1;
-                            select_sprite_entry(sprite, kid_frame_set_1[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_frame_set_1, actor_base->facing);
                         }
                     }
                     if (sprite->flags & SPRITE_ANIM_DONE) {
-                        actor->action_state_flags |= 0x8000;
+                        actor->action_state_flags |= KID_CLIP_ENDED;
                         if (sprite->frameTable == kid_direction_frames) {
                             actor->tail.scratch.kid.bob_frame = 0;
                         }
@@ -144,7 +139,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
                 }
             } else {
                 actor->tail.scratch.kid.bob_frame = 0;
-                actor->action_state_flags &= 0x7FFF;
+                actor->action_state_flags &= ~KID_CLIP_ENDED;
                 if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                     ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - HEIGHT_STEP);
@@ -178,25 +173,21 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
                 }
             } else {
                 if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                    if (actor->action_state_flags & 0x8000) {
-                        actor->action_state_flags &= 0x7FFF;
+                    if (actor->action_state_flags & KID_CLIP_ENDED) {
+                        actor->action_state_flags &= ~KID_CLIP_ENDED;
                         hidden_anim_table = sprite->frameTable;
                         if (hidden_anim_table == kid_alt_direction_frames) {
-                            sprite->frameTable = kid_direction_frames;
-                            select_sprite_entry(sprite, kid_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_direction_frames, actor_base->facing);
                         } else if (hidden_anim_table == kid_direction_frames) {
-                            sprite->frameTable = kid_alt_direction_frames;
-                            select_sprite_entry(sprite, kid_alt_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor_base->facing);
                         } else if (hidden_anim_table == kid_frame_set_1) {
-                            sprite->frameTable = kid_frame_set_2;
-                            select_sprite_entry(sprite, kid_frame_set_2[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_frame_set_2, actor_base->facing);
                         } else if (hidden_anim_table == kid_frame_set_2) {
-                            sprite->frameTable = kid_frame_set_1;
-                            select_sprite_entry(sprite, kid_frame_set_1[VIEW_DIRECTION(actor_base->facing)], 0);
+                            SELECT_VIEW_FRAMES(sprite, kid_frame_set_1, actor_base->facing);
                         }
                     }
                     if (sprite->flags & SPRITE_ANIM_DONE) {
-                        actor->action_state_flags |= 0x8000;
+                        actor->action_state_flags |= KID_CLIP_ENDED;
                         if (sprite->frameTable == kid_direction_frames) {
                             actor->tail.scratch.kid.bob_frame = 0;
                         }
@@ -216,7 +207,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
                 }
             }
             actor->tail.scratch.kid.bob_frame = 0;
-            actor->action_state_flags &= 0x7FFF;
+            actor->action_state_flags &= ~KID_CLIP_ENDED;
         }
         if (actor_base->flags1C & ACTOR_REFRESH_GROUND) {
             actor_base->flags1C &= ~ACTOR_REFRESH_GROUND;

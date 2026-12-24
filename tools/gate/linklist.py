@@ -27,7 +27,7 @@ redirection) and the link-list files that decide the placement's symbols (`windo
 With no config/link/ directory every function here is inert: no placement, no rebinding, no extra inputs.
 """
 from __future__ import annotations
-import hashlib, json, re, subprocess
+import hashlib, importlib.util, json, re, struct, subprocess
 from functools import lru_cache
 from pathlib import Path
 
@@ -491,6 +491,12 @@ def _redefine(obj, renames):
 # only instance there, the name already links and no record is needed).  Unrecorded units and unrecorded symbols are
 # untouched, so a home unit may still call the home address of a TU that also has a copy in its image.
 # Placement units keep rules 1-6 above (rule 3 is the placement form of the same idea).
+#
+# A record of {"copy": "func_<X>", "source": "src/...c", "foff": "0x<F>"} states the copy itself, for a caller that no
+# load image contains or whose image holds several instances (stated_copy). It is taken only when all of these hold:
+# the callee has one home; the placement at file offset F is an instance of it and runs at X; X and F lie in the
+# caller's own load (both are as far from the caller's address and offset); and the retail words of the copy are those
+# of its home apart from address fields that correspond one to one, and of no other home. A missing container refuses.
 # ---------------------------------------------------------------------------------------------------------------
 
 COPY_LINKS = "copy_links.json"
@@ -518,7 +524,8 @@ def _copy_links(stamp):
             source = None
             if isinstance(copy, dict):
                 source = copy.get("source")
-                if (set(copy) != {"copy", "source"} or not isinstance(source, str)
+                if (set(copy) not in ({"copy", "source"}, {"copy", "source", "foff"})
+                        or not re.fullmatch(r"0x[0-9A-F]+", str(copy.get("foff", "0x0"))) or not isinstance(source, str)
                         or not re.fullmatch(r"src/(?:[\w.-]+/)*[\w.-]+\.c", source)
                         or str(Path(source)) != source or ".." in Path(source).parts):
                     raise ValueError("copy links: %s maps %s with an invalid source record" % (row, home))
@@ -535,6 +542,25 @@ def copy_links(root):
     """{caller row id: {home address: (copy address, optional source path)}}."""
     path = copy_links_path(root)
     return _copy_links(_stamp([path]) if path.is_file() else ())
+
+
+@lru_cache(maxsize=8)
+def _stated_copies(stamp):
+    if not stamp:
+        return {}
+    _copy_links(stamp)                                      # schema/symbol validation
+    out = {}
+    for row, links in json.loads(Path(stamp[0][0]).read_text())["units"].items():
+        for home, copy in links.items():
+            if isinstance(copy, dict) and "foff" in copy:
+                out.setdefault(row, {})[int(home[-8:], 16)] = int(copy["foff"], 16)
+    return out
+
+
+def stated_copies(root):
+    """{caller row id: {home address: file offset of the stated copy}} for the records that state one."""
+    path = copy_links_path(root)
+    return _stated_copies(_stamp([path]) if path.is_file() else ())
 
 
 def write_copy_links(root, units):
@@ -584,6 +610,107 @@ def copy_link_target(tables, image, address, source=None):
     return inside[0]["vma"]
 
 
+def split_path(root, row):
+    return Path(root) / "ledger/splits" / (row.split("/", 1)[0] + ".jsonl")
+
+
+@lru_cache(maxsize=16)
+def _split_places(stamp):
+    out = {}
+    for line in Path(stamp[0][0]).read_text().splitlines():
+        rec = json.loads(line) if line.strip() else {}
+        if "func_vram" in rec and "foff" in rec:
+            out.setdefault(rec["func_vram"], []).append((rec["foff"], split_vma(rec)))
+    return out
+
+
+def caller_place(root, row):
+    """(file offset, runtime address) of a caller row, from the split ledger."""
+    path = split_path(root, row)
+    hits = _split_places(_stamp([path])).get(row.split("/", 1)[1], []) if path.is_file() else []
+    if len(hits) != 1 or hits[0][1] is None:
+        raise ValueError("copy link: %s has %d split records with an address" % (row, len(hits)))
+    return hits[0]
+
+
+RETAIL = {"main": "MAIN_MAIN.BIN", "town": "TOWN_TOWN.BIN", "dungeon": "DUNGEON_DUNGEON.BIN", "ovmovie": "OVMOVIE.BIN"}
+
+
+def _entry_words(root, entry):
+    path = Path(root) / "work/disc/containers" / RETAIL[entry["container"]]
+    if not path.is_file():
+        raise ValueError("copy link: the retail container %s is needed to compare a stated copy" % path.name)
+    offset = entry.get("body_offset", 0)
+    with path.open("rb") as f:
+        f.seek(entry["foff"] + offset)
+        data = f.read(entry["size"] - offset)
+    if len(data) != entry["size"] - offset or len(data) % 4:
+        raise ValueError("copy link: %s lies outside its container" % entry["row"])
+    return struct.unpack("<%dI" % (len(data) // 4), data)
+
+
+def _relocations(*args):
+    """tools/lint/placed_copies.relocations: the one reader of address fields in retail words.  The build runs a copy of
+    this file in build_ovl/tools, as far below the root as tools/gate."""
+    global _placed_copies
+    if _placed_copies is None:
+        spec = importlib.util.spec_from_file_location(
+            "_linklist_placed_copies", Path(__file__).resolve().parents[2] / "tools/lint/placed_copies.py")
+        _placed_copies = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_placed_copies)
+    return _placed_copies.relocations(*args)
+
+
+_placed_copies = None
+
+
+def same_routine(root, home, copy):
+    """Problems of `copy` as an instance of `home` on the disc: every word equal, or an address field, and the
+    addresses of the two bodies in one-to-one correspondence."""
+    a, b = home["vma"] + home.get("body_offset", 0), copy["vma"] + copy.get("body_offset", 0)
+    problems, pairs = _relocations(_entry_words(root, home), _entry_words(root, copy), a, b)
+    there, back = {}, {}
+    for _, k, ta, tb in pairs:
+        if there.setdefault(ta, tb) != tb or back.setdefault(tb, ta) != ta:
+            problems = problems + ["word %d: %08x -> %08x is not one-to-one" % (k, ta, tb)]
+    return problems
+
+
+def other_homes(root, tables, home, copy):
+    """The sources of other homes that `copy` is an instance of as well: short bodies, and routines that differ only in
+    what they call.  The words then do not say which of them the copy is."""
+    size = home["size"] - home.get("body_offset", 0)
+    return sorted({e["tu"] for e in tables[2].values() if e["row"] == e["home"] and e is not home
+                   and e["size"] - e.get("body_offset", 0) == size and not same_routine(root, e, copy)})
+
+
+def stated_copy(root, tables, row, address, source, recorded, foff):
+    """The address of a stated copy (the record with `foff` above), or ValueError."""
+    _, by_place, _, _ = tables
+    home = callee_home(tables, address, source)
+    container = family(row.split("/", 1)[0])
+    entry = by_place.get((container, foff))
+    what = "copy link: %s func_%08X: " % (row, address)
+    if entry is None:
+        raise ValueError(what + "no link list places a routine at %s 0x%X" % (container, foff))
+    if entry["home"] != home["row"]:
+        raise ValueError(what + "0x%X holds %s, not %s" % (foff, entry["home"], home["row"]))
+    if entry is home:
+        raise ValueError(what + "0x%X is the home itself, not a copy" % foff)
+    if entry["vma"] is None or entry["vma"] + entry.get("body_offset", 0) != recorded:
+        raise ValueError(what + "the copy at 0x%X does not run at 0x%08X" % (foff, recorded))
+    caller_foff, caller_vma = caller_place(root, row)
+    if entry["vma"] - foff != caller_vma - caller_foff:
+        raise ValueError(what + "the copy at 0x%X is not in the caller's load" % foff)
+    problems = same_routine(root, home, entry)
+    if problems:
+        raise ValueError(what + "the copy differs from its home on the disc: " + problems[0])
+    others = other_homes(root, tables, home, entry)
+    if others:
+        raise ValueError(what + "the copy has the words of other homes too: " + ", ".join(others))
+    return recorded
+
+
 def caller_images(tables, container, foff):
     """The load images (link-list views the production link builds) that contain a caller at (container, foff)."""
     images = tables[0]
@@ -613,11 +740,18 @@ def copy_link_renames(root, row, image=None, *, container=None, foff=None):
     if not record:
         return {}
     tables = load(root)
+    stated = stated_copies(root).get(row, {})
+    out = {}
+    for home, copy_foff in sorted(stated.items()):
+        recorded, source = record[home]
+        out["func_%08X" % home] = "func_%08X" % stated_copy(root, tables, row, home, source, recorded, copy_foff)
+    record = {h: v for h, v in record.items() if h not in stated}
+    if not record:
+        return out
     scope = [image] if image is not None else (caller_images(tables, container, foff)
                                                or registering_view(tables, row, container, foff))
     if not scope:
         raise ValueError("copy link: %s lies in no load image and no link-list view registers it there" % row)
-    out = {}
     for home, (recorded, source) in sorted(record.items()):
         for name in scope:
             got = copy_link_target(tables, name, home, source)
@@ -663,6 +797,8 @@ def copy_link_files(root, row_ids):
             except ValueError:
                 continue
             out.update(images[e["image"]]["path"] for e in by_row.values() if e["home"] == h["row"])
+        if r in stated_copies(root):
+            out.add(str(split_path(root, r)))
     base = Path(root).absolute()
     return sorted(str(Path(p).absolute().relative_to(base)) for p in out)
 

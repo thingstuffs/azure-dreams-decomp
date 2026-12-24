@@ -366,7 +366,7 @@ def identities(root, versions, G):
             if _is_file(p):paths['compiler/'+v+'/'+str(p.relative_to(root/'toolchain/compilers'/('gcc-'+v)))]=p
     for n in ['toolchain/genuine/bin/wibo','toolchain/genuine/psyq/psyq4.4/ASPSX.EXE','.venv/bin/python']:
         paths[n]=root/n
-    for p in sorted((root/'toolchain/maspsx').rglob('*.py')):paths[str(p.relative_to(root))]=p
+    for p in sorted((root/'tools/maspsx').rglob('*.py')):paths[str(p.relative_to(root))]=p
     for name in ['python3','bash','mipsel-linux-gnu-as','mipsel-linux-gnu-ld','mipsel-linux-gnu-objcopy','mipsel-linux-gnu-nm']:
         p=shutil.which(name)
         if not p:raise ValueError('missing tool: '+name)

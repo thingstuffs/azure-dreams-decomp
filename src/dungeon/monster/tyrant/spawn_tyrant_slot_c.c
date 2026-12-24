@@ -18,6 +18,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/tyrant/actions.h"
 
 typedef struct T_80170AA4_S_80170AA4_2 T_80170AA4_S_80170AA4_2;
 typedef struct ActorSpriteView ActorSpriteView;
@@ -58,12 +59,12 @@ void *update_variant_part_brightness(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
         if (mode_or_roll == 1) {
             state_flags = object_state->action_state_flags;
             object_state->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            object_state->action_state_flags = state_flags | 0x4000;
+            object_state->action_state_flags = state_flags | TYRANT_PLAYER_SIDE;
             object_state->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         } else if (mode_or_roll >= 2) {
             state_flags = object_state->action_state_flags;
             object_state->flags14 |= ACTOR_CLASS_ENABLED;
-            object_state->action_state_flags = state_flags | 0x4000;
+            object_state->action_state_flags = state_flags | TYRANT_PLAYER_SIDE;
             object_state->flags1C |= ACTOR_PLAYER_SIDE;
         } else if ((spawn_flags & ~3) == 0) {
             if (!(object_state->flags14 & ACTOR_RESIST_SLEEP)) {

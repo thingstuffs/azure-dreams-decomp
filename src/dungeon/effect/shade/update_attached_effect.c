@@ -33,7 +33,7 @@ void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position
     if (sprite->scale_x < 0x1800U) {
         sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x190);
     }
-    if ((s16)get_entity_effect_value(source, STATUS_DAMAGE_GUARD) == 0) {
+    if (get_entity_effect_value(source, STATUS_DAMAGE_GUARD) == 0) {
         NODE_MARK_REMOVE(effect);
     }
     if (source_header->flags & NODE_REMOVE) {

@@ -6,6 +6,7 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/level.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 struct ObjectNodeHeader;
 #include "dungeon/level/tile.h"
@@ -36,6 +37,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level/movement_limits.h"
 #include "shared/monster_ids.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Apply scaled velocity and reset the entity motion state. */
@@ -368,8 +370,8 @@ s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite
 
     direction = (move_flags >> 9) & 7;
     height = actor->ground_height;
-    x_shifted = sprite->tile_x << 6;
-    y_shifted = sprite->tile_y << 6;
+    x_shifted = tile_origin(sprite->tile_x);
+    y_shifted = tile_origin(sprite->tile_y);
     x_base = x_shifted + 0x20;
     y_base = y_shifted + 0x20;
 
@@ -448,7 +450,7 @@ typedef struct {
 
 
 /* Check a directional move against map bounds, collisions, monsters, and floor height. */
-s32 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite, ActorRecord *body, u16 height_offset) {
+s16 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite, ActorRecord *body, u16 height_offset) {
     StackU16 collision;
     s16 monster_index;
     /* The actor query can use ground height, but the final test needs the original sample. */
@@ -461,7 +463,7 @@ s32 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
     s32 coord_work_2;
     u32 target_x;
     u32 offset_work;
-    s32 result;
+    s16 result;
     s32 coord_or_height;
     s32 next_x;
     MapGrid *map_limits;
@@ -512,7 +514,7 @@ s32 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
                     y_or_direction = (s16)center_y >> 6;
                     coord_or_height = (s16)(height - height_offset);
                     result = clearance_word_coords(direction_or_x, tile_coord, y_or_direction,
-                                           coord_or_height) << 0x10;
+                                           coord_or_height);
                     if (result != 0) {
                         y_or_direction = direction;
                         collision_out = &collision.value;
@@ -534,7 +536,7 @@ s32 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
                          (monster_index < 0)) ||
                         !(dungeon_rooms[monster_index].flags & ROOM_HOLY_BEAM) ||
                         (result = MOVE_BLOCKED, ((body->flags1C & ACTOR_PLAYER_SIDE) != 0)))) {
-                        return result;
+                        return MOVE_BLOCKED;
                     }
                     if (collision.value & 0x3300) {
                         target_x &= 0xFFFF;
@@ -574,14 +576,10 @@ s32 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
     } else {
         return -1;
     }
-    result = -1;
-    coord_or_height = sampled_height << 0x10;
-    coord_or_height >>= 0x10;
-    coord_or_height = coord_or_height <= TERRAIN_NO_FLOOR;
-    if (coord_or_height) {
-        result = 1;
+    if (sampled_height > TERRAIN_NO_FLOOR) {
+        return -1;
     }
-    return result;
+    return 1;
 }
 
 
@@ -676,7 +674,6 @@ s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x,
     MapGrid *map_state;
     s16 height;
     s32 direction;
-    s32 floor_y;
     s16 next_x;
     s16 next_y_sum;
     s16 next_y;
@@ -731,8 +728,8 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     direction_index = (direction_flags >> 9) & 7;
-    world_x = (tile_x << 6) | 0x20;
-    world_y = (tile_y << 6) | 0x20;
+    world_x = tile_origin(tile_x) | 0x20;
+    world_y = tile_origin(tile_y) | 0x20;
     if ((s16)max_steps > 0) {
         direction = direction_index;
         do {
@@ -751,7 +748,7 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
                     if (occupant != NULL) {
                         if (occupant->species == MONSTER_BARONG) {
                             if (!(occupant->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
-                                if ((s8)((ActorRecord *)((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124)->species < 0) {
+                                if ((s8)((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124->species < 0) {
                                     thrown_item_barong_catch = 1;
                                     occupant->flags14 |= 0x800000;
                                 }
@@ -960,7 +957,7 @@ void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
 
     x = target_x;
     y = target_y;
-    flags3c = (s16)find_floor_item_at_world_position(x, y, actor->ground_height);
+    flags3c = find_floor_item_at_world_position(x, y, actor->ground_height);
     if (flags3c >= 0) {
         entry = &dungeon_ground_items[flags3c];
         created = create_dropped_item_object(actor,
@@ -1007,7 +1004,7 @@ s16 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *ac
 
     target = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y, actor->ground_height);
     if (target != 0) {
-        if ((s16)get_entity_effect_value(target, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(target, STATUS_NO_TILE_OCCUPANCY) == 0) {
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y,
                                             &next_x, &next_y) != 0) {
                 sprite->tile_x = next_x;

@@ -88,7 +88,7 @@ void set_state_bytes_from_flags(s32 flags, struct TownObjectRecord *object);
 void stop_scene_player_and_defer_action_setup(void);
 
 /* update_actor_action_state.c */
-void update_actor_action_state(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_town_leap_attack(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_actor_and_dispatch_state.c */
 void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);

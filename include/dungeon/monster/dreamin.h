@@ -38,13 +38,17 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Linked copy of dispatch_dreamin_actions. */
+void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_dreamin_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+
+/* ActorRecord.action_state_flags of this monster. */
+#define DREAMIN_HYPNOSIS_CHOSEN 0x8000 /* the next attack is DREAMIN_STATE_HYPNOSIS */
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum DreaminState {
     DREAMIN_STATE_HYPNOSIS = 0x17, /* hypnosis attack that can put the target to sleep */
 };
+
 
 #endif

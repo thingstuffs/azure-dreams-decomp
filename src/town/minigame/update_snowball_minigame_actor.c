@@ -296,7 +296,6 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 center_dist;
         u16 flags;
         s32 y;
-        s32 x;
 
         flags = sprite->flags;
         if ((flags & SPRITE_ANIM_DONE) && object->timer > 0) {

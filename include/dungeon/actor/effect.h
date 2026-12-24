@@ -124,7 +124,7 @@ s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, void *sprite_source,
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
 s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);
 #include "dungeon/actor/effect/create_item_render_object_api.h"
-s32 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z);
+s16 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z);
 
 s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
 

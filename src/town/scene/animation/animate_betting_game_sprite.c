@@ -3,6 +3,7 @@
 #include "town/scene/animation.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/collection.h"
 
 /* Moves the sprite into place, bobs it, and marks it for removal after it moves out. */
 void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition *motion_data) {
@@ -75,7 +76,6 @@ void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition 
 
     case 3:
     {
-        s32 position;
 
         motion_data->z.v -= 0x100000;
         if (motion_data->z.v <= (s32)0xFE000000) {

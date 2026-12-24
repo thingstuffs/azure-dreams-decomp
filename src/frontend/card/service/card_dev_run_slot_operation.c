@@ -15,7 +15,7 @@ s32 card_dev_run_slot_operation(s32 slot_index)
     s32 result;
 
     count = 0;
-    configure_target_for_active_state_and_entry(path, slot_index);
+    card_dev_build_slot_path(path, slot_index);
     _card_wait_80408654(0);
     _card_wait_80408654(1);
     card_dev_drain_sw_events();

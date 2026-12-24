@@ -11,6 +11,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional movement and returns the entity to its target tile. */
 void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
@@ -89,11 +90,11 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
     case ACTOR_RECOIL_SETTLE:
         return_timer = body->action_timer;
         if (return_timer != 0) {
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             origin_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - origin_x) << 15) / return_timer;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             origin_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - origin_y) << 15) /

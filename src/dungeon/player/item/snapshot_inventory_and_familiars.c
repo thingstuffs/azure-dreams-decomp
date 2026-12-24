@@ -21,6 +21,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
     PlayerRecord *state;
     s32 slot_index;
     ActorRecord *src_cursor;
+    FamiliarRecord *stored;
 
     state = input_state;
     build_entity_slot_snapshot(&GAME_STATE->carry.player, input_state);
@@ -29,11 +30,13 @@ void snapshot_inventory_and_familiars(void *input_state) {
     for (slot_index = 0x13; slot_index >= 0; slot_index--) {
         if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & 0x20)) {
             record_index = entry->flags & 0x1F;
+            /* The slot points at the live actor, whose first part is the record, or at the saved record. */
+            stored = familiar_record_slots[record_index];
             src_cursor = familiar_record_slots[record_index];
-            if ((s16)get_entity_effect_value(src_cursor, STATUS_FROG) != 0) {
+            if (get_entity_effect_value(src_cursor, STATUS_FROG) != 0) {
                 src_cursor->species = src_cursor->tail.scratch.common.unk_A8;
             }
-            familiar_record_storage[record_index] = *(FamiliarRecord *)src_cursor;
+            familiar_record_storage[record_index] = *stored;
             familiar_record_slots[record_index] = &familiar_record_storage[record_index];
         }
         entry++;

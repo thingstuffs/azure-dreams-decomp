@@ -31,7 +31,6 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     FamiliarRecord *record_storage;
     ActorRecord *owner_record;
     SpriteFrameState *position;
-    void *unused_ptr3;
 
     slot_entry = player->familiar_items[owner->action_param];
     flags_index = slot_entry->flags;
@@ -44,7 +43,7 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     slot_entry->flags = cleared_flags;
     record_slot = source_table + record_index;
     source_record = *record_slot;
-    if ((s16)get_entity_effect_value(source_record, STATUS_FROG) != 0) {
+    if (get_entity_effect_value(source_record, STATUS_FROG) != 0) {
         source_record->species = source_record->tail.scratch.common.unk_A8;
     }
     record_storage = &familiar_record_storage[record_index];

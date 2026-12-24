@@ -47,11 +47,9 @@ void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, S
     }
 
     if (body->remaining_ticks <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

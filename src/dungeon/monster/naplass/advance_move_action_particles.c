@@ -256,11 +256,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != naplass_frame_set_1) {
-            sprite->frameTable = naplass_frame_set_1;
-            select_sprite_entry(
-                sprite,
-                naplass_frame_set_1[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, naplass_frame_set_1, actor->facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;

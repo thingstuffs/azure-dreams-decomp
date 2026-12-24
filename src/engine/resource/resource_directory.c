@@ -1,0 +1,172 @@
+/* Runtime resource directory: key lookup, loading of missing entries and move to front. */
+#include "slus/runtime_directory.h"
+#include "common.h"
+#include "dungeon/actor/spell_effect_cache_data.h"
+#include "dungeon/system/submit_control_and_reset_status.h"
+#include "engine/audio.h"
+#include "engine/effect.h"
+#include "engine/resource.h"
+#include "engine/resource/konami_runtime_gp_count.h"
+#include "engine/resource/speaker_resource.h"
+#include "engine/scene.h"
+#include "sdk/libgpu.h"
+#include "shared/game_state.h"
+#include "shared/runtime_dispatch.h"
+#include "slus.h"
+#include "slus/data.h"
+
+static s32 runtime_directory_entry_count = 4;
+static void *runtime_resource_load_target;
+
+/* Return the index of a matching table key, or -1 if absent. */
+s32 find_runtime_table_key_index(void *key)
+{
+    s32 entry_index;
+    s32 result;
+
+    entry_index = 0;
+    if (runtime_directory_entry_count > 0) {
+        s32 entry_count;
+        RuntimeResourceEntry *entry_key;
+
+        entry_count = runtime_directory_entry_count;
+        entry_key = runtime_resource_directory.entries;
+        do {
+            if (key == entry_key->key) {
+                result = entry_index;
+                return result;
+            }
+            entry_index++;
+            entry_key++;
+        } while (entry_index < entry_count);
+    }
+
+    result = -1;
+    return result;
+}
+
+/* Moves the selected entry to the front, shifting preceding entries back one slot. */
+void move_directory_entry_to_front(s32 index)
+{
+    RuntimeResourceEntry selected;
+
+    selected.key = runtime_resource_directory.entries[index].key;
+    selected.data = runtime_resource_directory.entries[index].data;
+
+    if (index > 0) {
+        do {
+            runtime_resource_directory.entries[index].key = runtime_resource_directory.entries[index - 1].key;
+            runtime_resource_directory.entries[index].data = runtime_resource_directory.entries[index - 1].data;
+            index--;
+        } while (index > 0);
+    }
+
+    runtime_resource_directory.entries[0].key = selected.key;
+    runtime_resource_directory.entries[0].data = selected.data;
+}
+
+/* Binds data and its paired pointer from the resource directory, then loads the indexed record. */
+void load_indexed_resource_record(void *key, s32 entry_index)
+{
+    RuntimeResourceEntry *entry;
+    RuntimeResourceEntry *entries;
+    void *paired_data;
+
+    entries = runtime_resource_directory.entries;
+    entry = &entries[entry_index];
+    paired_data = entry->data;
+    entry->key = key;
+    runtime_resource_load_target = key;
+    image_load_data_base = paired_data;
+    file_load_com(key);
+
+    if (runtime_dispatch_state.mode == 2) {
+        spell_effect_selector_cache = -2;
+    }
+}
+
+/* Returns the key's index, assigning the last index if lookup fails or is bypassed. */
+s32 find_or_load_runtime_resource_key(void *key)
+{
+    s32 index;
+
+    if (runtime_dispatch_state.mode == 2 && spell_effect_selector_cache != -2) {
+        index = -1;
+    } else {
+        index = find_runtime_table_key_index(key);
+    }
+
+    if (index == -1) {
+        load_indexed_resource_record(key, runtime_directory_entry_count - 1);
+        index = runtime_directory_entry_count - 1;
+    }
+
+    return index;
+}
+
+/* Processes the selected entry and uploads its two image regions to VRAM. */
+s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
+    FadeManagerBody *state = &fade_manager_state;
+    SpeakerResourceEntry *entries;
+    void *entry_data;
+    s32 result;
+
+    if (entry_index >= 0) {
+        entries = lookup_resource_value(entry_group);
+        if (entries != 0) {
+            entry_data = entries[entry_index].data;
+            if (entry_data != 0) {
+                state->source = entries[entry_index].source;
+                result = find_or_load_runtime_resource_key(entry_data);
+                move_directory_entry_to_front(result);
+
+                LoadImage(resource_directory_upload_rectangles, (void *)runtime_resource_directory.entries[0].data);
+                LoadImage(&resource_directory_upload_rectangles[1],
+                          (void *)(runtime_resource_directory.entries[0].data + 0x2000));
+
+                return result;
+            }
+        }
+    }
+
+    return -1;
+}
+
+/* Checks whether the indexed table entry has a nonzero first word. */
+s32 has_table_entry(s32 speaker_id, s32 entry_index) {
+    SpeakerResourceEntry *entry_table;
+
+    if (entry_index < 0 ||
+        (entry_table = lookup_resource_value(speaker_id), entry_table == 0)) {
+        return 0;
+    }
+    return entry_table[entry_index].data != 0;
+}
+
+/* Returns the table entry for a sound ID, or null if it is absent. */
+SpeakerSoundEntry *find_sound_table_entry(s32 sound_id)
+{
+    s32 index;
+
+    index = find_resource_key_index(sound_id);
+    if (index >= 0) {
+        return &GAME_STATE->speaker_sounds[index];
+    }
+    return 0;
+}
+
+/* Initializes runtime state and selects its mode from the configuration byte. */
+void initialize_runtime_resource_directory(void)
+{
+    GpTablePrefix default_state;
+
+    __builtin_memcpy(&default_state, &runtime_directory_defaults, sizeof(default_state));
+    if (runtime_dispatch_state.mode != 2) {
+        runtime_resource_directory = runtime_directory_defaults;
+        runtime_directory_entry_count = 4;
+    } else {
+        runtime_resource_directory.entries[0].key = 0;
+        runtime_resource_directory.entries[0].data = runtime_single_resource_data;
+        runtime_directory_entry_count = 1;
+    }
+}

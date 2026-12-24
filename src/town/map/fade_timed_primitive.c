@@ -8,7 +8,6 @@
 
 /* Fades the primitive and sets completion flags when the countdown expires. */
 void fade_timed_primitive(TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u16 ticks_left;
     u8 brightness;
     advance_sprite_animation_and_textures(sprite);
     brightness = sprite->color.c.r;
@@ -19,7 +18,6 @@ void fade_timed_primitive(TimedPrimitiveBody *body, struct ObjectPosition *unuse
     }
     body->ticks_left--;
     if (body->ticks_left <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

@@ -6,6 +6,7 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "shared/vector.h"
 #include "town/person.h"
+#include "dungeon/actor/object.h"
 
 
 /* Decrement the object's countdown and advance its state when it expires. */
@@ -14,7 +15,7 @@ void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *positi
     if (object->timer <= 0) {
         create_bouncing_effect_object(position);
         initialize_object_entries((object), sprite, timeout_effect_heading_entries);
-        object->handler = &D_800C84B8;
+        object->handler = advance_object_countdown_and_invoke_handlers;
         object->timer = 0x15;
     }
 }

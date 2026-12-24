@@ -24,8 +24,7 @@ void start_directional_animation_if_allowed(ActorRecord *body, ObjectPosition *p
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = nyuel_frame_set_8;
-            select_sprite_entry(sprite, nyuel_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_8, actor->facing);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
             actor->pending_turn_updates--;

@@ -15,6 +15,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Update airborne movement toward a map tile and finish the landing transition. */
 void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -40,12 +41,12 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
         frames_left = body->action_timer;
         body->height_offset.value -= body->action_data.height;
         if (frames_left != 0) {
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = transform->x.w.i - TILE_SIZE / 2;
             velocity_x = ((target_x - current_x) << 0x10) / frames_left;
             current_y = transform->y.w.i - TILE_SIZE / 2;
             transform->velocity_x.v = velocity_x;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             transform->velocity_y.v = ((target_y - current_y)
                 << 0x10) / body->action_timer;
             body->action_data.height += transform->velocity_z.v;

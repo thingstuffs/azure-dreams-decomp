@@ -9,8 +9,8 @@
 #include "dungeon/system.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_property_flags.h"
+#include "sdk/libgte.h"
 
-s32 rsin();
 s32 rcos(s32);
 
 /* Updates an object's staged scale and position animation. */
@@ -80,7 +80,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         target_y = orbit_center->y.w.i + (rsin(anim->orbit_angle) >> 6);
         position->x.w.i += (target_x - position->x.w.i) / 4;
         position->y.w.i += (target_y - position->y.w.i) / 4;
-        orbit_offset = (rsin(anim->orbit_offset_phase << 5, target_y) >> 6) + 0x40;
+        orbit_offset = (rsin(anim->orbit_offset_phase << 5) >> 6) + 0x40;
         height_delta = orbit_center->z.w.i - position->z.w.i;
         position->z.w.i += (height_delta - orbit_offset) / 4;
         anim->orbit_angle = ((u16) anim->orbit_angle + 0x40
@@ -161,8 +161,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         }
         owner = anim->owner;
         owner->flags14 &= ~ACTOR_MOTION_HELD;
-        NODE_HEADER(anim)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(anim);
         return;
     }
     case 17: {
@@ -176,8 +175,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         }
         owner = anim->owner;
         owner->flags14 &= ~ACTOR_MOTION_HELD;
-        NODE_HEADER(anim)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(anim);
         return;
     }
     }

@@ -16,8 +16,7 @@ void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosition *un
     if (sprite->flags & SPRITE_ANIM_DONE) {
         body->flash_count++;
         if (body->flash_count >= 3) {
-            NODE_HEADER(body)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(body);
             return;
         }
 

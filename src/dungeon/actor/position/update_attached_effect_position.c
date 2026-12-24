@@ -6,8 +6,8 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "dungeon/actor/position.h"
+#include "slus.h"
 
-void noop_release_notification(void *text);
 
 /* Updates status colors and exit animation, releases finished objects, and copies their position. */
 void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state) {

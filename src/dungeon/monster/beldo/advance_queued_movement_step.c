@@ -29,11 +29,7 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
     }
 
     if (sprite->frameTable != beldo_frame_set_1) {
-        sprite->frameTable = beldo_frame_set_1;
-        select_sprite_entry(
-            sprite,
-            beldo_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, beldo_frame_set_1, actor->facing);
         sprite->frame_ticks = 1;
         body->action_work.parts.high = 0;
         body->action_count = 0;

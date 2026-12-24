@@ -56,7 +56,6 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     }
     effect->lifetime--;
     if (effect->lifetime <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

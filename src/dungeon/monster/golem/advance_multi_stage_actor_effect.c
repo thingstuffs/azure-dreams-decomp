@@ -15,6 +15,15 @@
 #include "shared/actor_action_flags.h"
 
 
+/* ActorRecord.action_phase of the charged punch. */
+enum GolemChargedPunchPhase {
+    GOLEM_CHARGED_PUNCH_WAIT = 0, /* wait for the ticks */
+    GOLEM_CHARGED_PUNCH_PUNCH = 1, /* at frame 2 play the sound and create the line effect, which does the damage; off screen do it at once and go to FINISH */
+    GOLEM_CHARGED_PUNCH_PLAY = 2, /* wait for the end of the frames */
+    GOLEM_CHARGED_PUNCH_HOLD = 3, /* hold until the line effect lets the frames run on to their end, then spend MP, give control back */
+    GOLEM_CHARGED_PUNCH_FINISH = 4, /* the same end for a punch off screen */
+};
+
 void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 state;
@@ -25,26 +34,23 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
     state = body->action_phase;
     switch (state) {
 
-    case 0:
+    case GOLEM_CHARGED_PUNCH_WAIT:
         timer = body->action_timer - 1;
         body->action_timer = timer;
         if (timer > 0) {
             return;
         }
-        sprite->frameTable = golem_frame_set_4;
-        select_sprite_entry(sprite,
-            golem_frame_set_4[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, golem_frame_set_4, actor->facing);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         body->action_phase++;
         return;
 
-    case 1:
+    case GOLEM_CHARGED_PUNCH_PUNCH:
         flags = sprite->flags;
         if (flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = GOLEM_CHARGED_PUNCH_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             if (body->tail.scratch.golem.action.parts.effect_state != 2) {
                 return;
@@ -63,35 +69,26 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
         return;
 
-    case 2:
+    case GOLEM_CHARGED_PUNCH_PLAY:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = golem_frame_set_1;
-        select_sprite_entry(sprite,
-            golem_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, golem_frame_set_1, actor->facing);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         body->action_phase++;
         return;
 
-    case 3:
+    case GOLEM_CHARGED_PUNCH_HOLD:
         flags3 = sprite->flags;
         if (flags3 & SPRITE_OFFSCREEN) {
-            sprite->frameTable = golem_frame_set_1;
-            select_sprite_entry(sprite,
-                golem_frame_set_1[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, golem_frame_set_1, actor->facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         if (!(flags3 & SPRITE_ANIM_DONE)) {
             return;
         }
-        sprite->frameTable = golem_direction_frames;
-        select_sprite_entry(sprite,
-            golem_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
         body->tail.scratch.golem.action.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
         motion->velocity_z.v = 0;
@@ -104,14 +101,11 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         g_dungeon_status.active_actor = 0;
         break;
 
-    case 4:
+    case GOLEM_CHARGED_PUNCH_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = golem_direction_frames;
-        select_sprite_entry(sprite,
-            golem_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
         body->tail.scratch.golem.action.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
         motion->velocity_z.v = 0;

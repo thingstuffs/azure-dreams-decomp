@@ -139,7 +139,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = nyuel_action_resume_address;
+        body->action_callback.handler = update_nyuel_behavior;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -176,15 +176,14 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             u8 *direction_frames;
 
             direction_frames = nyuel_frame_set_2;
-            sprite->frameTable = direction_frames;
-            select_sprite_entry(sprite, direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
         }
         scratch_pointer = &g_dungeon_status;
         if (scratch_pointer->active_actor != 0) {
             return;
         }
         scratch_pointer->activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = nyuel_action_resume_address;
+        body->action_callback.handler = update_nyuel_behavior;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

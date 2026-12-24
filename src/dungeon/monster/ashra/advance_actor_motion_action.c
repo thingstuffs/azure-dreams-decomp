@@ -160,10 +160,7 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
         direction_frames = ashra_direction_frames;
 
         if (sprite->frameTable != direction_frames) {
-            sprite->frameTable = direction_frames;
-            select_sprite_entry(sprite,
-                direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
         }
         action_globals = &g_dungeon_status;
         if (action_globals->active_actor != 0) {

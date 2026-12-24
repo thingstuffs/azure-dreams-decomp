@@ -8,9 +8,9 @@
 
 
 #include "dungeon/item/message/buffer.h"
-extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 extern u8 tyrant_go_wild_suffix_text[];
 #include "dungeon/data.h"
 void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);

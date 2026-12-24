@@ -127,7 +127,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_callback.handler = &noise_ability_resume_address;
+            body->action_callback.handler = &update_noise_behavior;
             actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
@@ -174,15 +174,14 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != noise_direction_frames) {
-            sprite->frameTable = noise_direction_frames;
-            select_sprite_entry(sprite, noise_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, noise_direction_frames, actor->facing);
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = &noise_ability_resume_address;
+        body->action_callback.handler = &update_noise_behavior;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

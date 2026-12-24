@@ -64,7 +64,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         paused_callback = entity->action_callback.handler;
-        if (paused_callback == ghosh_motion_resume_address) {
+        if (paused_callback == update_boss_actor_action) {
             paused_callback(entity, motion, sprite, actor);
             return;
         }

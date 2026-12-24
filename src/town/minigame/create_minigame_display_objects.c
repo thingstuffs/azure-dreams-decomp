@@ -16,7 +16,6 @@
 #include "engine/node/registration.h"
 
 
-extern const u8 slot_machine_empty_interaction_script[];
 
 
 /* Creates parent and child display objects and uploads their graphics data. */

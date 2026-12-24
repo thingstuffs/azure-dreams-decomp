@@ -3,23 +3,18 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
+#include "town/data.h"
 #include "town/player/state.h"
-
-typedef struct {
-    u16 values[4];
-} TownValues;
-
-extern TownValues D_80017134;
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 
 /* Selects a data pointer based on queried conditions and the current state index. */
 void select_data_pointer_by_conditions(void **out_data) {
-    TownValues condition_ids;
+    SceneEntryFlagIds condition_ids;
     void *selected_data;
 
-    condition_ids = D_80017134;
+    condition_ids = scene_entry_message_flag_ids;
     if (get_script_flag_mask(F_veld_kill) != 0) {
         selected_data = &get_data_pointer_16400;
     } else if (get_script_flag_mask(sn_open_sekkyo_end) != 0) {

@@ -88,7 +88,6 @@ struct ObjectPosition;
 void func_8017487C(struct MonsterTintTransition *, struct ObjectPosition *, struct SpriteFrameState *);
 
 extern s16 kid_effect_depth_offset;
-void kid_action_resume_address(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum KidState {
@@ -97,4 +96,8 @@ enum KidState {
 
 struct ActorRecord;
 void update_actor_callbacks_and_terrain(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
+/* ActorRecord.action_state_flags of this monster. */
+#define KID_CLIP_ENDED 0x8000 /* the hover clip ended; the other of the pair starts */
+
 #endif

@@ -69,8 +69,7 @@ typedef struct CardBackgroundBody {
 } CardBackgroundBody;
 
 /* bind_dialog_template.c */
-MenuDisplayNode *bind_dialog_template(CardMenuDisplayNode **entries);
-MenuDisplayNode *forward_target(CardChoiceDisplayNode **entries);
+MenuDisplayNode *bind_dialog_template(CardChoiceDisplayNode **entries);
 
 /* build_memory_task_text.c */
 void build_memory_task_text(struct CardDevSlotDetails *panel);
@@ -337,7 +336,6 @@ void card_dev_set_word(CardDevCommandPanel *panel, struct ObjectNodeHeader *owne
 /* card_dev_show_copy_failure_notice.c */
 void card_dev_show_copy_failure_notice(struct ObjectNodeHeader *owner);
 /* True-address alias for the MAIN card server placement at 0x8040334C. */
-void initialize_card_message_object_with_code_0x10(struct ObjectNodeHeader *value);
 
 /* card_dev_show_copying_progress.c */
 void card_dev_show_copying_progress(struct ObjectNodeHeader *owner, s32 *result_slot);
@@ -360,7 +358,6 @@ void card_dev_show_format_failure_notice(struct ObjectNodeHeader *owner);
 /* card_dev_show_format_success_notice.c */
 void card_dev_show_format_success_notice(struct ObjectNodeHeader *owner);
 /* True-address alias for the MAIN card server placement at 0x804032AC. */
-void initialize_card_message_object_with_code_0xd(struct ObjectNodeHeader *target);
 
 /* card_dev_show_formatting_progress.c */
 void card_dev_show_formatting_progress(struct ObjectNodeHeader *owner, s32 *result_slot);
@@ -368,7 +365,6 @@ void card_dev_show_formatting_progress(struct ObjectNodeHeader *owner, s32 *resu
 /* card_dev_show_insufficient_space_card_advice.c */
 void card_dev_show_insufficient_space_card_advice(struct ObjectNodeHeader *owner);
 /* True-address alias for the MAIN card server placement at 0x80403234. */
-void forward_value_initcardmessageobject_arguments(struct ObjectNodeHeader *value);
 
 /* card_dev_show_insufficient_space_overwrite_advice.c */
 void card_dev_show_insufficient_space_overwrite_advice(struct ObjectNodeHeader *owner);
@@ -435,7 +431,6 @@ s32 card_dev_write_file_units_128(const char *filename, void *buffer, s32 block_
 /* card_dev_write_save_via_temporary_path.c */
 s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork *request_id);
 /* Devkit server calls to the same row at 0x80402084. */
-s32 process_entry_with_table_value(s32 entry_id, struct CardDevSaveWork *save);
 
 /* card_devkit_set_window_saved_marker.c */
 void card_devkit_set_window_saved_marker(CardDevSlotWindow *panel, s32 flag);
@@ -615,42 +610,33 @@ void card_dev_initialize_slot_window(struct CardDevMenu10 *record, struct Object
 struct CardSaveOperationBody;
 
 /* card_dev_init_row_layout at 0x80403738. */
-void initialize_values(struct CardDevCommandPanel *, s32, s32, s32);
 
 /* card_dev_store_save_xor_checksum at 0x80401F98. */
-void compute_store(struct CardDevSaveWork *);
 
 /* card_dev_show_loading_progress at 0x804031E4. */
-void dispatch_operation_mode_context(struct ObjectNodeHeader *, s32 *);
 
 /* card_dev_show_overwrite_failure_notice at 0x80403144. */
-void forward_value_initcardmessageobject(struct ObjectNodeHeader *);
 
 /* Linked copy of install_pending_completion_callback. */
 void func_804069FC(struct CardSaveOperationBody *);
 
 /* card_dev_show_formatting_progress at 0x8040316C. */
-void forward_target_value_initcardmessageobject_parameters(struct ObjectNodeHeader *, s32 *);
 
 /* card_dev_show_please_wait_notice at 0x8040311C. */
-void forward_target_value_initcardmessageobject(struct ObjectNodeHeader *, s32 *);
 
 /* card_dev_begin_value_transition at 0x80403D7C. */
-void save_object_value_and_set_control_fields(struct ObjectNodeHeader *, s32);
 
 /* card_dev_show_delete_failure_notice at 0x804033C4. */
-void initialize_card_message_object_with_code_0x13(struct ObjectNodeHeader *);
 
 /* card_background_build_border_packets at 0x80404DEC. */
-void *build_drawing(struct CardShadedPanelPackets *, s32, s32);
 
 /* card_dev_build_slot_path at 0x80401BF4. */
-void configure_target_for_active_state_and_entry(void *, s32);
 
 /* card_dev_read_file_units_128 at 0x80401C70. */
-s32 read_file(const void *, void *, s32, s32);
 
 /* card_dev_write_file_units_128 at 0x80401D28. */
-s32 write_byte(const void *, void *, s32, s32, s32);
+
+/* 1 when init_save_header_buffer ran with mode 2, else 0. */
+extern s32 dungeon_save_marker_word;
 
 #endif

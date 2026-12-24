@@ -18,7 +18,7 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
     ActorRecord *actor_state = &player->actor;
 
     switch (actor_state->action_phase) {
-    case 0:
+    case IDLE_POSE_WAIT_FRAMES:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = player_camera_reset_frames;
             set_sprite_animation_frame(animation,
@@ -27,7 +27,7 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
             actor_state->action_phase += 1;
         }
         break;
-    case 1:
+    case IDLE_POSE_HOLD:
         if ((u16)camera->buttons != 0) {
             animation->frameTable = player_camera_reset_exit_direction_frames;
             set_sprite_animation_frame(animation,
@@ -47,7 +47,7 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
             }
         }
         break;
-    case 2:
+    case IDLE_POSE_LEAVE:
         if (has_action_input_without_modifier() != 0) {
             if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
                 g_dungeon_status.flags |= TURN_INPUT_HELD;

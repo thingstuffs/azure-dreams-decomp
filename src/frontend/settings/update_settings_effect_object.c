@@ -29,7 +29,6 @@ void update_settings_effect_object(SettingsEffectObjectBody *effect, ObjectPosit
         break;
     case 2:
     {
-        u16 ticks_left;
         motion->x.w.i = motion->x.w.i +
             ((160 - motion->x.w.i) >> 1);
         effect->ticks--;

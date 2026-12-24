@@ -53,10 +53,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         if (sprite->frameTable == battnel_sleep_direction_frames) {
             return;
         }
-        sprite->frameTable = battnel_frame_set;
-        select_sprite_entry(sprite,
-            battnel_frame_set[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, battnel_frame_set, actor->facing);
         return;
     }
 
@@ -85,10 +82,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
                 s32 anim_delay = 10;
 
                 body->action_data.halves.low = anim_delay;
-                sprite->frameTable = battnel_idle_transition_direction_frames;
-                select_sprite_entry(sprite,
-                    battnel_idle_transition_direction_frames[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, battnel_idle_transition_direction_frames, actor->facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -224,8 +218,5 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
     }
     body->action_data.halves.low = -1;
 
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
 }

@@ -12,6 +12,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates directional motion and returns the entity to its tile when the timer expires. */
@@ -79,11 +80,11 @@ void update_viper_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteF
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - current_x) << 15) / timer;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - current_y) << 15) /

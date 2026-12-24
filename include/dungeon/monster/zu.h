@@ -4,6 +4,7 @@
 #ifndef DUNGEON_OVL_FA7000_H
 #define DUNGEON_OVL_FA7000_H
 #include "engine/node/registration.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 struct ActorRecord;
 #include "common.h"
 #include "sdk/libgte_matrix.h"
@@ -21,7 +22,6 @@ struct SpriteFrameState;
 extern ActorActionHandler zu_callbacks[];
 extern u8 zu_default_frames[];
 /* This retail bank used the signed-halfword declaration. */
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 void *spawn_zu_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_zu_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite_arg);
@@ -78,6 +78,16 @@ struct ObjectPosition;
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum ZuState {
     ZU_STATE_BARK = 0x17, /* bark at the actor ahead: rouses a party member, tries to paralyse others */
+};
+
+struct CylindricalEffectWork;
+s32 draw_linked_gradient_quads(struct CylindricalEffectWork *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
+/* ActorRecord.action_phase of the bark. */
+enum ZuBarkPhase {
+    ZU_BARK_BEGIN = 0, /* wait for the end of the frames, then create the sound wave; off screen act on the target at once */
+    ZU_BARK_HOLD = 1, /* shake the target, act on it when twenty ticks are left */
+    ZU_BARK_FINISH = 2, /* wait for the end of the frames, spend MP, give control back */
 };
 
 #endif

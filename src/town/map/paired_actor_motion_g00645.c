@@ -204,7 +204,6 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 
     case 0x34:
     {
-        s16 floor;
 
         motion->x.v += motion->velocity_x.v;
         motion->z.w.i += (query_lowered_transform_position(motion) - motion->z.w.i) >> 1;
@@ -226,10 +225,10 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     }
 
     case 0xFF:
-    unlink_scene_list_node(actor);
-    unlink_node_if_registered(actor);
-    (NODE_HEADER(actor)->flags) |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        unlink_scene_list_node(actor);
+        unlink_node_if_registered(actor);
+        (NODE_HEADER(actor)->flags) |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
     }
 

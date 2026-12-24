@@ -11,6 +11,7 @@
 #include "engine/node.h"
 
 #include "engine/node/allocation.h"
+#include "dungeon/player.h"
 
 /* Creates a sprite effect at the supplied position and links it to its owner. */
 void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite) {
@@ -23,7 +24,7 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
     effect = allocate_list_node(0x310, &owner_node->next);
     if (effect != NULL) {
         position = effect->position;
-        effect->update_callback = &dungeon_familiar_deploy_update_address;
+        effect->update_callback = &update_familiar_deployment_overlay;
         position->x.w.i = source_pos->x.w.i;
         position->y.w.i = source_pos->y.w.i;
         position->z.w.i = source_pos->z.w.i;

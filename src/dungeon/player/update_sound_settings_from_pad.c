@@ -47,9 +47,9 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
             if (has_pending_dungeon_activity(0) == 0) {
                 result = 1;
             }
-        else {
-            stopped = 1;
-        }
+            else {
+                stopped = 1;
+            }
     }
     if (stopped == 0) {
         if (g_game_work.view.slot[2].callback == 0) {

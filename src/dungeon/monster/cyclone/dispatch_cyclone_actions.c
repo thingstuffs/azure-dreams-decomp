@@ -53,11 +53,7 @@ void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         animations = cyclone_wait_direction_frames;
-        sprite->frameTable = animations;
-        select_sprite_entry(
-            sprite,
-            animations[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
         return;
     }
 
@@ -89,11 +85,7 @@ void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
         if (sprite->frameTable != cyclone_move_direction_frames) {
             u8 *animations = cyclone_move_direction_frames;
-            sprite->frameTable = animations;
-            select_sprite_entry(
-                sprite,
-                animations[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
             sprite->frame_ticks = 1;
             body->action_data.halves.high = 0;
             body->tail.scratch.cyclone.correction_count = 0;
@@ -157,7 +149,7 @@ void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, Sprit
             actor->action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 update_actor_movement_and_tile_position(body, position, sprite, actor);
-            return;
+                return;
             }
         }
 
@@ -178,7 +170,7 @@ void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, Sprit
                     actor->facing += (generate_random_value() & 7) << 9;
                 }
             }
-            switch ((s16)search_ahead_and_start_action(body, position, sprite, actor)) {
+            switch (search_ahead_and_start_action(body, position, sprite, actor)) {
             case -1:
             case 1:
                 break;

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_MOVEMENT_PATH_G00371_H
 #define DUNGEON_ACTOR_MOVEMENT_PATH_G00371_H
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 /* Movement path shared declarations. */
 
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -41,7 +42,6 @@ extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
 s32 generate_random_value(void);
 
 struct Dst; struct Elem;
-extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
 extern s16 check_movement_clearance_and_height(s16, SpriteFrameState *, ActorRecord *, s16);
 
 /* Functions defined in this file. */

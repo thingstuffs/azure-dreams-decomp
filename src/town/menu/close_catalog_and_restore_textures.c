@@ -11,7 +11,6 @@ void close_catalog_and_restore_textures(CatalogDisplay *display)
 {
     display->owner->flags |= 0x2000;
     release_null_terminated_entries(display->allocations);
-    NODE_HEADER(display)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(display);
     load_variant_texture_set();
 }

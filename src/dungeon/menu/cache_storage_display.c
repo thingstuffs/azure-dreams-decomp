@@ -350,7 +350,7 @@ ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner)
             return node;
         }
         release_null_terminated_entries(panel->resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

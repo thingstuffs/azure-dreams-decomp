@@ -124,8 +124,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             body->action_timer = 0x11;
 
             animations = barong_frame_set_3;
-            sprite->frameTable = animations;
-            select_sprite_entry(sprite, animations[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -137,7 +136,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = barong_action_resume_address;
+        body->action_callback.handler = update_barong_turn_action;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -280,7 +279,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->action_callback.handler = barong_action_resume_address;
+            body->action_callback.handler = update_barong_turn_action;
             advance_status_timers(actor);
             actor->target_tile_x = actor->target_tile_y = 0;
             actor->pending_turn_updates--;

@@ -116,7 +116,7 @@ typedef struct SourceColorEffect {
     u8 pad_14[0x18];
     u32 color;
     u8 pad_30[0xE];
-    u16 lifetime;
+    s16 lifetime;
     u8 pad_40[4];
     ColorEffectSource *source;
 } SourceColorEffect;
@@ -186,7 +186,6 @@ typedef struct DirectedMovementWork {
 struct GradientLineParticleBody;
 void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual);
 
-s32 D_800D5AC0(u8 *, u16 *);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */

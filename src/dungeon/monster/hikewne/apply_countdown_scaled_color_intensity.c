@@ -7,7 +7,6 @@
 
 /* Apply countdown-scaled intensity, decrement the timer, and flag completion at zero. */
 void apply_countdown_scaled_color_intensity(HikewneCountdownBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    s16 ticks_left;
     s32 intensity;
 
     intensity = (effect->ticks_left << 7) / effect->duration;
@@ -15,7 +14,6 @@ void apply_countdown_scaled_color_intensity(HikewneCountdownBody *effect, Object
     advance_sprite_animation_and_textures(sprite);
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

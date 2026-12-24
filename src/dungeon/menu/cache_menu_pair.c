@@ -49,7 +49,7 @@ ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node)
     release_menu_pair_and_queue_message(list);
     flags = node->flags;
     global_flags = object_flag_block.flags;
-    node->flags = flags | OBJECT_REMOVE_PENDING;
+    node->flags = flags | NODE_REMOVE;
     owner = list->owner;
     object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     return owner;
@@ -79,7 +79,7 @@ ObjectNodeHeader *release_storage_display(ObjectNodeHeader *node)
     if (node != 0) {
         release_null_terminated_entries(panel->resources);
         release_storage_components(panel);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -242,7 +242,7 @@ ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 
             return node;
         }
         release_menu_pair_and_queue_message(list);
-        NODE_HEADER(list)->flags |= OBJECT_REMOVE_PENDING;
+        NODE_HEADER(list)->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -22,6 +22,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 /* Spell that starts the ellipse launcher, dims the image and restores the tint. */
 typedef struct ImageTintTransitionBody {
@@ -120,7 +121,6 @@ extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
 s32 draw_linked_model_chain(void *, s32, void *);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
-extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void advance_image_tint_transition(ImageTintTransitionBody *transition);

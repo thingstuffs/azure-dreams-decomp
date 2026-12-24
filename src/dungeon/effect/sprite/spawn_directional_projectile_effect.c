@@ -34,7 +34,7 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
     if (effect != 0) {
         SpriteFrameState *render_state;
 
-        effect->update_callback = &advance_gravity_damped_effect_motion;
+        effect->update_callback = &advance_damped_animated_sprite;
         register_node(effect, project_sprite_chain);
 
         render_state = effect->sprite;

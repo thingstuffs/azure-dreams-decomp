@@ -1,5 +1,6 @@
 #ifndef TOWN_SHOP_STAT_DISPLAY_H
 #define TOWN_SHOP_STAT_DISPLAY_H
+#include "engine/util.h"
 struct ActorRecord;
 /* Format compared object statistics and populate display rows. */
 
@@ -35,8 +36,6 @@ extern char attack_defense_value_separator[];
 
 /* Unified declarations, checked against definitions and every merged caller. */
 extern char *strcat(char *dst, const char *src);
-extern char *format_int_space_padded(s32 value, u16 width, char *dst);
-extern char *uint_to_dec_str(u32 value, char *dst);
 extern u8 stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);

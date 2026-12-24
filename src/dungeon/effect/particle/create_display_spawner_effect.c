@@ -50,8 +50,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     }
     if ((s16)effect->remaining <= 0) {
         effect->owner->slot_flags[effect->slot_index] = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -539,8 +538,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
             tint_part = NODE_HEADER(primary_actor_record)->sprite;
             primary_actor_record->action_state_flags = primary_actor_record->action_state_flags; /* BYTES: +0x98 write-back: retail reads the field, the unchanged store compiles away */
             tint_part->color.word = COLOR_NEUTRAL;
-            NODE_HEADER(body)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(body);
         } else {
             parent_effect_update_flag = 0;
         }
@@ -566,7 +564,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
         first_palette->high_r = upload_value;
         first_palette->high_g = upload_value;
         first_palette->high_b = upload_value;
-        upload_rect = (GpuRectBuffer){0x01400380, 0x00400040};
+        upload_rect = (GpuRectBuffer) {0x01400380, 0x00400040};
         draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
         if (body->ticks >= 0xF) {
             if (!(body->countdown & 1)) {

@@ -16,6 +16,7 @@ void script_store_indirect(MessageWindow *window) {
     u32 addr_byte2;
     u32 addr_byte3;
     ScriptController *table;
+    u8 *entry;
     s32 *destination;
 
     cursor = window->cursor;
@@ -42,6 +43,7 @@ void script_store_indirect(MessageWindow *window) {
     addr_byte3 <<= 24;
     dest_lookup += addr_byte3;
     dest_lookup += dest_offset;
-    destination = (s32 *)script_address_from_word(*script_address_from_word(dest_lookup));
+    entry = script_address_from_word(dest_lookup);
+    destination = script_address_from_word(*entry);
     *destination = table->variables[source_entry];
 }

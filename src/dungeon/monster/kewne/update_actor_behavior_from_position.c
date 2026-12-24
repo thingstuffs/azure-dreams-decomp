@@ -48,10 +48,7 @@ void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *pos
             return;
         }
         anim_table = kewne_slot_c_reset_direction_frames;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
         return;
     }
 
@@ -87,10 +84,7 @@ void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *pos
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 u8 *reset_anim = kewne_slot_c_idle_direction_frames;
 
-                sprite->frameTable = reset_anim;
-                select_sprite_entry(sprite,
-                    reset_anim[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, reset_anim, entity->facing);
                 sprite->frame_ticks = 1;
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;
@@ -98,10 +92,7 @@ void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *pos
         } else {
             anim_table = kewne_slot_c_idle_direction_frames;
             if (current_anim != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
                 sprite->frame_ticks = 1;
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;
@@ -162,7 +153,7 @@ void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *pos
             entity->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 choose_hikewne_move(actor, position, sprite, entity);
-            return;
+                return;
             }
         }
 
@@ -232,7 +223,7 @@ void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *pos
                 }
             }
         }
-    } else if ((s16)get_entity_effect_value(entity, STATUS_PARALYSIS) == 0) {
+    } else if (get_entity_effect_value(entity, STATUS_PARALYSIS) == 0) {
         if (primary_actor_record->action_id == PLAYER_STATE_IDLE_POSE) {
             update_kewne_charge_counter(actor, position, sprite, entity);
         }

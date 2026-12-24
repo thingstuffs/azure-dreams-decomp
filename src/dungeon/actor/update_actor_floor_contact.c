@@ -19,7 +19,7 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
 {
     ActorRecord *object = actor;
     register ObjectPosition *motion = motion_arg;
-    SpriteFrameState *entity= sprite;
+    SpriteFrameState *entity = sprite;
     ActorRecord *object_base = object;
     ActorActionHandler callback;
     s16 floor_height;

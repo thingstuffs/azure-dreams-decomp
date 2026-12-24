@@ -44,6 +44,16 @@ extern u32 D_800814A0[];
 void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *) = run_jittered_point_sequence;
 
 
+/* spell.phase of the spell. */
+enum JitteredPointsPhase {
+    JITTERED_POINTS_BEGIN = 0, /* aim at the target */
+    JITTERED_POINTS_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    JITTERED_POINTS_CHASE = 2, /* let the particles run at the target for ten ticks */
+    JITTERED_POINTS_HIT = 3, /* wait 11 ticks: with seven left create the points if there is a target, with four left do the damage; with the player off screen go on at once, even before the points and the damage */
+    JITTERED_POINTS_HOLD = 4, /* wait 20 ticks */
+    JITTERED_POINTS_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
+
 /* Runs a timed object creation sequence with visual effects and final cleanup. */
 void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosition *out_position)
 {
@@ -66,7 +76,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
 
     state = sequence->spell.phase; sequence->phase_timer--;
     switch (state) {
-    case 0:
+    case JITTERED_POINTS_BEGIN:
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
 
@@ -91,7 +101,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
 
         sequence->spell.phase++;
     /* fallthrough */
-    case 1:
+    case JITTERED_POINTS_WAIT_RELEASE:
         if ((*sequence->spell.context & 0x80) == 0) {
             return;
         }
@@ -136,7 +146,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         sequence->spell.phase++;
         return;
 
-    case 2:
+    case JITTERED_POINTS_CHASE:
         if (sequence->phase_timer > 0) {
             return;
         }
@@ -151,7 +161,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         sequence->phase_timer = ticks; sequence->spell.phase++;
         return;
 
-    case 3:
+    case JITTERED_POINTS_HIT:
         timer_left = sequence->phase_timer;
         if (timer_left == 7) {
             if (owner->target != 0) {
@@ -190,14 +200,14 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         sequence->phase_timer = cleanup_delay; sequence->spell.phase++;
         return;
 
-    case 4:
+    case JITTERED_POINTS_HOLD:
         if (sequence->phase_timer > 0) {
             return;
         }
         sequence->spell.phase++;
         return;
 
-    case 5:
+    case JITTERED_POINTS_WAIT_PARTS:
         signed_flags = sequence->child_activity;
         child_activity = sequence->child_activity;
         if ((signed_flags & 0x8000) != 0) {
@@ -292,8 +302,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
                 ((target_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xF;
         }
         if (body->stage_ticks <= 0) {
-            NODE_HEADER(body)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(body);
         }
         break;
     }
@@ -359,8 +368,7 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
         break;
     case 2:
         if (effect->anim_frame >= 8) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }

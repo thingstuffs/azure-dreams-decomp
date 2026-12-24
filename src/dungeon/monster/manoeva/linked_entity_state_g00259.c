@@ -132,9 +132,7 @@ void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position,
         body->action_id = MANOEVA_STATE_TRANSFORM;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        animation->frameTable = manoeva_transform_direction_frames;
-
-        select_sprite_entry(animation, manoeva_transform_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
+        SELECT_VIEW_FRAMES(animation, manoeva_transform_direction_frames, entity->facing);
 
         body->action_timer = 0;
         entity->flags1C |= ACTOR_NO_STATUS_TINT;

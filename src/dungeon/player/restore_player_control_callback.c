@@ -9,12 +9,10 @@
 
 /* Selects the target dispatch pointer from the source type and flags. */
 void restore_player_control_callback(void *target_data, ActorRecord *actor) {
-    s32 type_match;
     ActorRecord *target = target_data;
 
 
-    type_match = get_entity_effect_value(actor, STATUS_FROG) << 16;
-    if (type_match != 0) {
+    if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
         target->action_callback.player_handler = update_actor_commands_and_facing;
     } else {
 

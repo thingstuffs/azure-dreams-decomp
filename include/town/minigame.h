@@ -196,9 +196,6 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 extern u8 snowball_actor_jump_animation[];
-/* Placed copies of fall_to_ground_height in the minigame images, installed by address. */
-void D_80022C2C(s32 unused, ObjectPosition *position);
-void gym_object_state_address(s32 unused, ObjectPosition *position);
 struct TownPlayerRecord;
 void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *object);
 extern u8 mogura_horizontal_frames[];
@@ -225,7 +222,6 @@ void format_inactive_entry_value(struct KeimaExitState *);
 void update_keima_view_actor_facing_and_frames(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
 void update_minigame_rise_decay(MinigameGaugeBody *, ObjectPosition *, struct LitMeshSprite *);
 void update_minigame_child_positions(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void fade_scene_tile_after_completion_flag(struct SceneTileObject *, s32, s32, s32);
 struct TakoChildBody;
 void update_tako_target(struct TakoChildBody *, ObjectPosition *, SpriteFrameState *);
 void update_tako_minigame(TakoMinigameState *);
@@ -260,5 +256,7 @@ enum TakoProjectilePhase {
     TAKO_SHOT_DEFLECTED_BURST = 4, /* its burst */
     TAKO_SHOT_REMOVE = 0xFF, /* removal */
 };
+
+extern const u8 slot_machine_empty_interaction_script[];
 
 #endif

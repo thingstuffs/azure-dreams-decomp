@@ -243,7 +243,7 @@ void release_selection_panel(ObjectNodeHeader *node)
 
     if (node != 0) {
         panel = NODE_BODY(node);
-        flags = node->flags | OBJECT_REMOVE_PENDING;
+        flags = node->flags | NODE_REMOVE;
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         node->flags = flags;
         object_flag_block.flags = global_flags;
@@ -316,7 +316,7 @@ ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
             return node;
         }
         release_null_terminated_entries(panel->resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

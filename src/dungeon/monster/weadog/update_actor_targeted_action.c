@@ -21,6 +21,15 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/weadog.h"
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum WeadogSpellPhase {
+    WEADOG_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    WEADOG_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
+    WEADOG_SPELL_RELEASE = 2, /* hold the pose, let the spell go when two ticks are left */
+    WEADOG_SPELL_START_HOLD = 3, /* set 20 ticks and go on at once */
+    WEADOG_SPELL_FINISH = 4, /* end the pose after 20 ticks or with the spell; give control back when the spell has ended */
+};
+
 /* Updates an actor action through targeting, particle effects, and recovery. */
 /* Starts a targeted spell, emits three randomly colored offset effects per casting tick, then restores
  * idle and status. */
@@ -45,7 +54,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
     state = body->action_phase;
     use_player_target = 0;
     switch (state) {
-    case 0:
+    case WEADOG_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             raw_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (raw_kind - 1) {
@@ -147,7 +156,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case WEADOG_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -157,7 +166,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
-    case 2:
+    case WEADOG_SPELL_RELEASE:
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
@@ -209,12 +218,12 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
             }
         } while (1);
 
-    case 3:
+    case WEADOG_SPELL_START_HOLD:
         body->action_timer = 0x14;
         body->action_phase++;
 
     /* fallthrough */
-    case 4:
+    case WEADOG_SPELL_FINISH:
         if (g_dungeon_status.active_actor == 0) {
             body->action_timer = 0;
         }

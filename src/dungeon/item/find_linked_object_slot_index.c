@@ -4,7 +4,7 @@
 #include "dungeon/item.h"
 
 /* Finds the first matching value in the four slots at offset 0xAC, or returns -1. */
-s32 find_linked_object_slot_index(ActorRecord *target_value) {
+s16 find_linked_object_slot_index(ActorRecord *target_value) {
     s32 slot;
     s16 match_index;
 

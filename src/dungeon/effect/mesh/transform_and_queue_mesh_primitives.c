@@ -609,7 +609,6 @@ void create_terrain_seeking_colored_point(
 
 
 
-s32 rsin(s32);
 s32 rcos(s32);
 
 /* Create an effect with 23 random radial vectors and initialize its position and state. */
@@ -711,49 +710,49 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         phase = effect_data->unk_40.at02.v;
         switch (phase) {
         case 0:
-        effect_data->unk_40.at02.v = 1;
-        break;
+            effect_data->unk_40.at02.v = 1;
+            break;
 
         case 1:
-        effect_data->unk_40.at02.v = 2;
-        effect_data->texture.u0 += 0x20;
-        break;
+            effect_data->unk_40.at02.v = 2;
+            effect_data->texture.u0 += 0x20;
+            break;
 
         case 2:
-        effect_data->unk_40.at02.v = 3;
-        effect_data->texture.u0 += 0x20;
-        break;
+            effect_data->unk_40.at02.v = 3;
+            effect_data->texture.u0 += 0x20;
+            break;
 
         case 3:
-        effect_data->unk_40.at02.v = 4;
-        effect_data->texture.u0 += 0x20;
-        break;
+            effect_data->unk_40.at02.v = 4;
+            effect_data->texture.u0 += 0x20;
+            break;
 
         case 4:
-        effect_data->unk_40.at02.v = 5;
-        effect_data->texture.u0 = 0x80;
-        effect_data->texture.v0 += 0x20;
-        break;
+            effect_data->unk_40.at02.v = 5;
+            effect_data->texture.u0 = 0x80;
+            effect_data->texture.v0 += 0x20;
+            break;
 
         case 5:
-        effect_data->unk_40.at02.v = 6;
-        effect_data->texture.u0 += 0x20;
-        break;
+            effect_data->unk_40.at02.v = 6;
+            effect_data->texture.u0 += 0x20;
+            break;
 
         case 6:
-        effect_data->unk_40.at02.v = 7;
-        effect_data->texture.u0 += 0x20;
-        break;
+            effect_data->unk_40.at02.v = 7;
+            effect_data->texture.u0 += 0x20;
+            break;
 
         case 7:
-        effect_data->texture.width = 0;
-        effect_data->texture.height = 0;
-        sprite->color.c.r = sprite->color.c.g = 0xFF;
-        sprite->color.c.b = 0;
-        effect_data->base_red = effect_data->base_green = 0xFF;
-        effect_data->base_blue = 0;
-        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        break;
+            effect_data->texture.width = 0;
+            effect_data->texture.height = 0;
+            sprite->color.c.r = sprite->color.c.g = 0xFF;
+            sprite->color.c.b = 0;
+            effect_data->base_red = effect_data->base_green = 0xFF;
+            effect_data->base_blue = 0;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            break;
         case 8:
         default:
             break;
@@ -817,7 +816,6 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
 }
 
 
-extern s32 rsin(s32);
 extern s32 rcos(s32);
 
 /* Initializes a five-point star and spawns its edge effects over successive updates. */
@@ -1003,6 +1001,18 @@ typedef struct {
 
 const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
+/* spell.phase of the spell that protects its target from wind. */
+enum WindProtectSpellPhase {
+    WIND_PROTECT_BEGIN = 0, /* set up */
+    WIND_PROTECT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    WIND_PROTECT_FLY = 2, /* fly on, leaving flashes behind; at a wall or without a target go to the end */
+    WIND_PROTECT_ARRIVE = 3, /* create the star at the target */
+    WIND_PROTECT_SPLASH = 4, /* fade and throw points for 20 ticks */
+    WIND_PROTECT_BRIGHTEN = 5, /* throw points that grow brighter for 40 ticks */
+    WIND_PROTECT_TINT_TARGET = 6, /* tint the target and back in 70 ticks, then set the status */
+    WIND_PROTECT_FINISH = 7, /* wait until no part was updated, then remove */
+};
+
 /* Update a projectile effect, its trail, and the target hit animation. */
 void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 origin_offset[4];
@@ -1053,7 +1063,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
     switch (state_index) {
 
-    case 0:
+    case WIND_PROTECT_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         effect->sprite_data = projectile_trail_sprite_source;
@@ -1064,7 +1074,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->spell.phase += 1;
 
     /* fallthrough */
-    case 1:
+    case WIND_PROTECT_AT_CASTER:
         origin_sprite = owner_node->sprite;
         if (get_sprite_attachment_vector(origin_sprite->source, origin_sprite, origin_offset, 0) == 0) {
             if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -1150,7 +1160,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->spell.phase += 1;
         return;
 
-    case 2:
+    case WIND_PROTECT_FLY:
         trail_color = 0x60;
         do {
             ProjectileTrailFlashBody *flash;
@@ -1185,7 +1195,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
             if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i, motion->z.w.i,
                                    owner->target) != 0) {
-                effect->spell.phase = 7;
+                effect->spell.phase = WIND_PROTECT_FINISH;
                 effect->timer = 0;
                 render_flags = sprite->flags;
                 render_flags |= SPRITE_HIDDEN;
@@ -1198,7 +1208,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 if (owner->target != 0) {
                     ObjectPosition *tpos;
 
-                    effect->spell.phase = 3;
+                    effect->spell.phase = WIND_PROTECT_ARRIVE;
                     effect->timer = 0;
                     object = NODE_HEADER(owner->target)->position;
                     tpos = object;
@@ -1208,7 +1218,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                     return;
                 }
-                effect->spell.phase = 7;
+                effect->spell.phase = WIND_PROTECT_FINISH;
                 effect->timer = 0;
                 render_flags = sprite->flags;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -1225,7 +1235,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             motion->z.v += motion->velocity_z.v;
         } while (1);
 
-    case 3:
+    case WIND_PROTECT_ARRIVE:
         if (effect->impact_phase == 0) {
             effect->impact_phase = 1;
             effect->sprite_data.u0 += 0x18;
@@ -1256,11 +1266,11 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             spawn_sprite->source = &star->texture;
         }
         effect->red = effect->green = effect->blue = 0;
-        effect->spell.phase = 4;
+        effect->spell.phase = WIND_PROTECT_SPLASH;
         effect->timer = 0;
         return;
 
-    case 4:
+    case WIND_PROTECT_SPLASH:
         fade_next_timer = effect->timer + 1;
         fade_out_tick = fade_next_timer;
         effect->timer = fade_next_timer;
@@ -1288,7 +1298,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->spell.phase += 1;
         return;
 
-    case 5:
+    case WIND_PROTECT_BRIGHTEN:
         effect->timer++;
         blue_scaled = effect->timer * 0x20;
         effect->blue = blue_scaled / 0x28;
@@ -1315,7 +1325,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         }
         return;
 
-    case 6:
+    case WIND_PROTECT_TINT_TARGET:
         target_next_timer = effect->timer + 1;
         target_tick = target_next_timer;
         effect->timer = target_next_timer;
@@ -1361,7 +1371,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->spell.phase += 1;
         return;
 
-    case 7:
+    case WIND_PROTECT_FINISH:
         finish_tick = (u16)effect->timer;
         effect->timer = finish_tick + 1;
         if (finish_tick < 0x15) {
@@ -1371,8 +1381,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->timer = finish_tick;
         if (effect_busy == 0) {
             g_dungeon_status.active_actor = NULL;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         point_cloud_update_flag[0] = 0;

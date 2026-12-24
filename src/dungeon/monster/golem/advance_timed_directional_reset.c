@@ -21,7 +21,6 @@ void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position
         body->action_callback.handler = 0;
         body->action_id = GOLEM_STATE_IDLE_POSE;
         body->action_phase = 0;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
     }
 }

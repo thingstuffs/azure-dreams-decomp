@@ -6,7 +6,6 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern const u8 devkit_score_empty_interaction_script[];
 
 /* Create an object, copy its two records, and initialize rendering state. */
 void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition *source_motion)

@@ -11,6 +11,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect.h"
 
 
 /* Resets object state, runs object setup, and updates property and status flags. */
@@ -25,7 +26,7 @@ void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, s
     object = NODE_HEADER(body);
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     unlink_node(object);
-    register_node(object, actor_fade_draw_address);
+    register_node(object, process_linked_states_mode_zero);
     sprite->color.c.code = 0;
     sprite->color.c.b = 0;
     sprite->color.c.g = 0;

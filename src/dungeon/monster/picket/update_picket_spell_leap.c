@@ -26,6 +26,18 @@
 
 
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum PicketSpellPhase {
+    PICKET_SPELL_CAST = 0, /* start the spell and leap back, or end when the ability slot is empty */
+    PICKET_SPELL_LEAP = 1, /* leap for two ticks; off screen let the spell go and go to FINISH */
+    PICKET_SPELL_WAIT_CD = 2, /* wait until the CD queue is empty */
+    PICKET_SPELL_RISE = 3, /* wait for frame 4, then let the spell go */
+    PICKET_SPELL_FALL = 4, /* fall to the old height */
+    PICKET_SPELL_SQUASH = 5, /* squash for four ticks */
+    PICKET_SPELL_GLIDE_BACK = 6, /* glide back to the tile for ten ticks */
+    PICKET_SPELL_FINISH = 16, /* wait until the spell has ended, then end the pose and give control back */
+};
+
 /* Updates the actor action sequence, including movement, landing, and recovery. */
 /* Starts a targeted spell with two effect groups, animates a backward leap and landing squash, then
  * returns to its tile. */
@@ -50,7 +62,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
     special = 0;
     switch (state) {
 
-    case 0:
+    case PICKET_SPELL_CAST:
         body->tail.scratch.picket.launch_height = motion->z.w.i;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u16 action_kind;
@@ -183,9 +195,9 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case PICKET_SPELL_LEAP:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 16;
+            body->action_phase = PICKET_SPELL_FINISH;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             return;
         }
@@ -205,7 +217,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         motion->velocity_y.v *= 2;
         return;
 
-    case 2:
+    case PICKET_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -214,7 +226,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
 
     /* fallthrough */
-    case 3:
+    case PICKET_SPELL_RISE:
         motion->velocity_z.v += 0x30000;
         if (!((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
@@ -228,7 +240,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-    case 4:
+    case PICKET_SPELL_FALL:
         motion->velocity_z.v += 0x20000;
         if (!((actor->flags1C & ACTOR_GROUNDED) && (motion->z.w.i <= body->tail.scratch.picket.launch_height))) {
             if (motion->z.w.i <= body->tail.scratch.picket.launch_height) {
@@ -243,16 +255,13 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             sprite->scale_x = 0x1400;
             sprite->scale_y = 0x0C00;
             effect = picket_frame_set_1;
-            sprite->frameTable = effect;
-            select_sprite_entry(sprite,
-                effect[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, effect, actor->facing);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->action_phase++;
             return;
         }
 
-    case 5:
+    case PICKET_SPELL_SQUASH:
     {
         s32 ticks;
         s32 ticks_squared;
@@ -266,15 +275,12 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer > 0) {
             return;
         }
-        sprite->frameTable = picket_frame_set_2;
-        select_sprite_entry(sprite,
-            picket_frame_set_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, picket_frame_set_2, actor->facing);
         body->action_timer = 10;
         body->action_phase++;
         return;
 
-    case 6:
+    case PICKET_SPELL_GLIDE_BACK:
     {
         s32 current_coord;
         {
@@ -305,10 +311,10 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         sprite->flags |= SPRITE_ANIM_DONE;
-        body->action_phase = 16;
+        body->action_phase = PICKET_SPELL_FINISH;
         return;
 
-    case 16:
+    case PICKET_SPELL_FINISH:
     {
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -317,10 +323,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != picket_frame_set_1) {
-            sprite->frameTable = picket_frame_set_1;
-            select_sprite_entry(sprite,
-                picket_frame_set_1[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, picket_frame_set_1, actor->facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;

@@ -12,7 +12,6 @@
 
 /* Spawn short-lived objects around the origin and set expiry flags when the timer ends. */
 void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, ObjectPosition *origin) {
-    u16 timer;
     s32 remaining = self->count;
 
     if (remaining >= 0) {

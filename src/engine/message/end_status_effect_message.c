@@ -18,6 +18,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/tyrant/actions.h"
 
 /* Applies status-ending changes to actor flags, form and tile occupancy, with messages when enabled. */
 void end_status_effect_message(ActorRecord *actor, s16 action) {
@@ -96,7 +97,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
         break;
     case STATUS_FROG - 1:
     {
-        s32 spawn_mode;
+        s16 spawn_mode;
         int is_registered;
         int tile_mask;
         s16 has_owner;
@@ -109,86 +110,86 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
         if (actor->species != 0) {
             spawn_mode = 1;
             if (actor->species == MONSTER_FROG) {
-            u8 *resource;
-            int tile_x;
-            int tile_y;
-            int attach_owner;
+                u8 *resource;
+                int tile_x;
+                int tile_y;
+                int attach_owner;
 
-            child = NODE_HEADER(actor)->sprite;
-            entity_flags = actor->flags14;
-            actor->species = actor->tail.scratch.common.unk_A8;
-            if (entity_flags & ACTOR_PARTY_MEMBER) {
-                spawn_mode = 3;
-            }
-            resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
-            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            actor->flags1C |= 0x10000;
-            is_registered = (actor->flags14 >> 14) & 1;
-            tile_x = child->tile_x;
-            tile_y = child->tile_y;
-            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
-            }
-            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-            set_troll_spawn_variant_code(actor);
-
-            create_entity = load_monster_code_module(actor->species, resource, 1);
-            drain_cd_command_queue();
-            created_actor = create_entity(is_registered, child->tile_x, child->tile_y, actor->ground_height);
-
-            created_actor->flags14 = 0;
-            created_actor->flags1C = 0;
-            has_owner = (actor->flags1C >> 19) & 1;
-            copy_entity_record(created_actor, actor);
-            update_owner_class_bits(created_actor);
-
-            if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-                if (actor->movement_queue_state > actor->action_param) {
-                    g_dungeon_status.activity_counts.parts.pending_movement_count -= (actor->movement_queue_state - actor->action_param);
+                child = NODE_HEADER(actor)->sprite;
+                entity_flags = actor->flags14;
+                actor->species = actor->tail.scratch.common.unk_A8;
+                if (entity_flags & ACTOR_PARTY_MEMBER) {
+                    spawn_mode = 3;
                 }
-            }
-            update_actor_status_and_mp(created_actor);
-            created_actor->flags1C &= ~0x10000;
-
-            if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-                PlayerRecord *player;
-
-                spawn_mode = find_linked_object_slot_index(actor);
-                player = (PlayerRecord *)dungeon_actor_ring_anchor;
-                familiar_record_slots[player->familiar_items[(s16)spawn_mode]->flags & 0x1F] = created_actor;
-                player->actor.tail.player.familiars[(s16)spawn_mode] = created_actor;
-            }
-
-            attach_owner = has_owner;
-            if (attach_owner) {
-                PlayerRecord *owner_data;
-                owner_data = (PlayerRecord *)dungeon_actor_ring_anchor;
-                owner_data->unk_124 = created_actor;
-                created_actor->target = &owner_data->actor;
-                created_actor->flags1C |= ACTOR_LIFTED;
-                /*
-                 * BUG: the lifted replacement shares Koh's tile. This lift setup clears that tile again
-                 * after the constructor marked it occupied. Reattach without clearing Koh's occupancy.
-                 * Found and documented by the Azure Dreams community
-                 * (adrando.com/guide/bugs.html).
-                 */
-                begin_actor_move_to_target_facing(created_actor, NODE_HEADER(created_actor)->position,
-                    NODE_HEADER(created_actor)->sprite, created_actor);
-                update_actor_transform_from_parent(created_actor, NODE_HEADER(created_actor)->position,
-                    NODE_HEADER(created_actor)->sprite, created_actor);
-            } else {
-                if (created_actor->mp == 0) {
-                    g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-                    created_actor->flags1C &= ~ACTOR_MP_EMPTY;
+                resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
+                tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
+                actor->flags1C |= 0x10000;
+                is_registered = (actor->flags14 >> 14) & 1;
+                tile_x = child->tile_x;
+                tile_y = child->tile_y;
+                if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+                    tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
+                update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
+                set_troll_spawn_variant_code(actor);
+
+                create_entity = load_monster_code_module(actor->species, resource, 1);
+                drain_cd_command_queue();
+                created_actor = create_entity(is_registered, child->tile_x, child->tile_y, actor->ground_height);
+
+                created_actor->flags14 = 0;
+                created_actor->flags1C = 0;
+                has_owner = (actor->flags1C >> 19) & 1;
+                copy_entity_record(created_actor, actor);
+                update_owner_class_bits(created_actor);
+
+                if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
+                    if (actor->movement_queue_state > actor->action_param) {
+                        g_dungeon_status.activity_counts.parts.pending_movement_count -= (actor->movement_queue_state - actor->action_param);
+                    }
+                }
+                update_actor_status_and_mp(created_actor);
+                created_actor->flags1C &= ~0x10000;
+
+                if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+                    PlayerRecord *player;
+
+                    spawn_mode = find_linked_object_slot_index(actor);
+                    player = (PlayerRecord *)dungeon_actor_ring_anchor;
+                    familiar_record_slots[player->familiar_items[spawn_mode]->flags & 0x1F] = created_actor;
+                    player->actor.tail.player.familiars[spawn_mode] = created_actor;
+                }
+
+                attach_owner = has_owner;
+                if (attach_owner) {
+                    PlayerRecord *owner_data;
+                    owner_data = (PlayerRecord *)dungeon_actor_ring_anchor;
+                    owner_data->unk_124 = created_actor;
+                    created_actor->target = &owner_data->actor;
+                    created_actor->flags1C |= ACTOR_LIFTED;
+                    /*
+                     * BUG: the lifted replacement shares Koh's tile. This lift setup clears that tile again
+                     * after the constructor marked it occupied. Reattach without clearing Koh's occupancy.
+                     * Found and documented by the Azure Dreams community
+                     * (adrando.com/guide/bugs.html).
+                     */
+                    begin_actor_move_to_target_facing(created_actor, NODE_HEADER(created_actor)->position,
+                        NODE_HEADER(created_actor)->sprite, created_actor);
+                    update_actor_transform_from_parent(created_actor, NODE_HEADER(created_actor)->position,
+                        NODE_HEADER(created_actor)->sprite, created_actor);
+                } else {
+                    if (created_actor->mp == 0) {
+                        g_dungeon_status.activity_counts.parts.pending_action_count += 1;
+                        created_actor->flags1C &= ~ACTOR_MP_EMPTY;
+                    }
+                }
+                actor->flags14 |= ACTOR_STAND_IN;
+                detach_record_and_update_slot_state(actor);
+                unlink_entity_node(actor);
+                NODE_HEADER(actor)->flags |= NODE_REMOVE;
+                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                actor = created_actor;
             }
-            actor->flags14 |= ACTOR_STAND_IN;
-            detach_record_and_update_slot_state(actor);
-            unlink_entity_node(actor);
-            NODE_HEADER(actor)->flags|= NODE_REMOVE;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
-            actor = created_actor;
-        }
         }
 L_print4B:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
@@ -222,9 +223,9 @@ L_print4B:
         break;
     case 25:
         child = NODE_HEADER(actor)->sprite;
-        actor->action_state_flags &= 0x7FFF;
+        actor->action_state_flags &= ~TYRANT_WILD;
         update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-        if (actor->action_state_flags & 0x4000) {
+        if (actor->action_state_flags & TYRANT_PLAYER_SIDE) {
             actor->flags1C |= ACTOR_PLAYER_SIDE;
         }
         cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);

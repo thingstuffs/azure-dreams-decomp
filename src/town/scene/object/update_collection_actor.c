@@ -219,6 +219,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             SD_Call_80058F88(0x1701);
             if (collection_round_item_counts[sequence->round_index] == 8) {
                 loop_index = 1;
+                /* BYTES: The scale waits in the local of the callback slot; the constant or a local of its own changes the code. */
                 animation_or_scale = (s32 *)ONE;
                 in0->flags |= 1;
                 do {

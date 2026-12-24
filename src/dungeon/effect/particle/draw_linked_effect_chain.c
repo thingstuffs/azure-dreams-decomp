@@ -137,7 +137,6 @@ s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *p
 void update_effect_countdown_fields(EntityEffectSequenceBody *body)
 {
     s32 phase_index;
-    s32 pair_offset;
 
     phase_index = (s16)(body->prefix.timer3A - 3);
     linked_effect_update_flag[0] = 1;
@@ -160,23 +159,17 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *body)
         break;
     case 2:
         body->sprite_source[0].height = 24;
-        do {
-            body->sprite_source[1].height = 24;
-        } while (0);
-        pair_offset = -12;
-        body->sprite_source[0].offset_y = pair_offset;
-        body->sprite_source[1].offset_y = pair_offset;
+        body->sprite_source[1].height = 24;
+        body->sprite_source[0].offset_y = -12;
+        body->sprite_source[1].offset_y = -12;
         body->sprite_source[0].u0 += 0x20;
         body->sprite_source[1].u0 += 0x20;
         break;
     case 0:
         body->sprite_source[0].height = 16;
-        do {
-            body->sprite_source[1].height = 16;
-        } while (0);
-        pair_offset = -8;
-        body->sprite_source[0].offset_y = pair_offset;
-        body->sprite_source[1].offset_y = pair_offset;
+        body->sprite_source[1].height = 16;
+        body->sprite_source[0].offset_y = -8;
+        body->sprite_source[1].offset_y = -8;
     /* fallthrough */
     case 1:
     case 5:
@@ -396,6 +389,15 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
     }
 }
 
+/* spell.phase of the spell. */
+enum LinkedTrailSpellPhase {
+    LINKED_TRAIL_BEGIN = 0, /* set up */
+    LINKED_TRAIL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    LINKED_TRAIL_CAST = 2, /* create the parts of the effect in 33 ticks */
+    LINKED_TRAIL_HOLD = 3, /* wait 17 ticks; with the player off screen go on at once */
+    LINKED_TRAIL_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Runs a timed attack visual sequence with particle bursts, linked trails, sound, and completion cleanup. */
 void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data) {
     SpriteDirectionSteps points;
@@ -412,40 +414,38 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
     s32 saved_timer;
     s16 rechecked_timer;
     ActorRecord *start_world;
-    void (*particle_callback)(EntityEffectSequenceBody *, s32, SpriteFrameState *);
 
     points = *linked_effect_octant_offsets;
 
     entity->age++;
 
     switch (entity->spell.phase) {
-    case 0:
-    start_world = primary_actor_record;
-    ((PlayerRecord *)start_world)->trail_sprite_source = 0;
-    start_world->action_timer = 20;
-    linked_effect_chain_count[0] = 6;
-    entity->spell.phase++;
-    entity->base[0] = view_reference_entity.x.w.i;
-    entity->base[1] = view_reference_entity.y.w.i;
-    entity->base[2] = view_reference_entity.z.w.i;
-    /* The update flag follows the pair of 12-byte sprite sources. */
-    *(s16 *)&linked_effect_target_sprite_commands[2] = 1;
-    /* fallthrough */
-    case 1:
-    if ((*entity->spell.context & 0x80) != 0) {
-        u16 angle;
-        entity->timer = 33;
-        primary_actor_record->action_data.halves.high--;
-        primary_actor_record->tail.player.attack_spell_id = entity->spell.spell_id;
-        angle = primary_actor_record->facing;
+    case LINKED_TRAIL_BEGIN:
+        start_world = primary_actor_record;
+        ((PlayerRecord *)start_world)->trail_sprite_source = 0;
+        start_world->action_timer = 20;
+        linked_effect_chain_count[0] = 6;
         entity->spell.phase++;
-        entity->age = 0;
-        entity->point_index = FACING_DIRECTION(angle);
+        entity->base[0] = view_reference_entity.x.w.i;
+        entity->base[1] = view_reference_entity.y.w.i;
+        linked_effect_target_sprite_commands.update_flag = 1;
+        entity->base[2] = view_reference_entity.z.w.i;
+    /* fallthrough */
+    case LINKED_TRAIL_WAIT_RELEASE:
+        if ((*entity->spell.context & 0x80) != 0) {
+            u16 angle;
+            entity->timer = 33;
+            primary_actor_record->action_data.halves.high--;
+            primary_actor_record->tail.player.attack_spell_id = entity->spell.spell_id;
+            angle = primary_actor_record->facing;
+            entity->spell.phase++;
+            entity->age = 0;
+            entity->point_index = FACING_DIRECTION(angle);
+            break;
+        }
         break;
-    }
-    break;
 
-    case 2:
+    case LINKED_TRAIL_CAST:
         entity->timer--;
         if (entity->timer <= 0) {
             entity->timer = 16;
@@ -829,21 +829,21 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                 sprite = task->sprite;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                task_body->sprite_source[0] = linked_effect_target_sprite_commands[0];
-                task_body->sprite_source[1] = linked_effect_target_sprite_commands[1];
+                task_body->sprite_source[0] = linked_effect_target_sprite_commands.parts[0];
+                task_body->sprite_source[1] = linked_effect_target_sprite_commands.parts[1];
                 sprite->source = task_body->sprite_source;
                 break;
             }
         }
         break;
 
-    case 3:
+    case LINKED_TRAIL_HOLD:
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) != 0 || --entity->timer < 0) {
-            entity->spell.phase = 4;
+            entity->spell.phase = LINKED_TRAIL_WAIT_PARTS;
         }
         /* fallthrough */
 
-    case 4:
+    case LINKED_TRAIL_WAIT_PARTS:
         if (linked_effect_update_flag[0] == 0) {
             g_dungeon_status.active_actor = 0;
             linked_effect_chain_count[0] = 0;

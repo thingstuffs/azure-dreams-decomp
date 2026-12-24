@@ -26,7 +26,7 @@ void animate_catalog_detail_to_grid(CatalogDisplay *display)
     case 3:
         for (object_index = 0x1C; object_index < 0x62; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
-             vector->position.rotation_y -= 0x100;
+            vector->position.rotation_y -= 0x100;
         }
         break;
     case 4:
@@ -38,7 +38,7 @@ void animate_catalog_detail_to_grid(CatalogDisplay *display)
     case 7:
         for (object_index = 0x1C; object_index < 0x62; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
-             vector->position.rotation_y -= 0x100;
+            vector->position.rotation_y -= 0x100;
         }
     /* fallthrough */
     case 12:

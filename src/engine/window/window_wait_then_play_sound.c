@@ -8,8 +8,6 @@
 
 /* Count down, activate the speaker's graphics resource, and advance the handler. */
 void activate_delayed_window_resource(AttachedMessageWindowBody *window) {
-    u16 counter;
-
     window->counter--;
     if (window->counter < 0) {
         activate_resource_and_upload(window->speaker_id, window->speaker_resource_index);

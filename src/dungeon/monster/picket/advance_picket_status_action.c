@@ -16,9 +16,9 @@
 #include "dungeon/level.h"
 #include "dungeon/monster/picket.h"
 #include "dungeon/monster/picket_movement_data.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -28,6 +28,14 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "shared/actor_status_flags.h"
 
 
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
+enum PicketSleepPhase {
+    PICKET_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
+    PICKET_SLEEP_WAIT = 1, /* wait asleep */
+    PICKET_SLEEP_WAKE = 2, /* wait for the end of the first frames after the sleep */
+    PICKET_SLEEP_END = 3, /* wait for the end of the next ones, then give control back */
+};
+
 /* Advances an actor's action state, updating directional animations and status transitions. */
 void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
     ActorRecord *actor = in_actor;
@@ -36,41 +44,32 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
     u8 *anim_table_2;
 
     switch (body->action_phase) {
-    case 0:
+    case PICKET_SLEEP_BEGIN:
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
             DungeonGlobalStatus *system_state;
 
             anim_table = picket_status_action_frames;
-            in_sprite->frameTable = anim_table;
-            select_sprite_entry(in_sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
             system_state = &g_dungeon_status;
             system_state->activity_counts.parts.pending_action_count--;
             body->action_phase++;
             return;
         }
         return;
-    case 1:
+    case PICKET_SLEEP_WAIT:
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
             anim_table = picket_frame_set_6;
-            in_sprite->frameTable = anim_table;
-            select_sprite_entry(in_sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
         }
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             u8 *anim_table;
 
             anim_table = picket_status_action_frames;
-            in_sprite->frameTable = anim_table;
-            select_sprite_entry(in_sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
 
             if (in_sprite->flags & SPRITE_OFFSCREEN) {
                 break;
@@ -130,7 +129,7 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin;
             s8 coordinate;
 
@@ -144,15 +143,12 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
             }
         }
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             return;
         }
 
         anim_table_2 = picket_status_action_frames;
-        in_sprite->frameTable = anim_table_2;
-        select_sprite_entry(in_sprite,
-            anim_table_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(in_sprite, anim_table_2, actor->facing);
 
         if (in_sprite->flags & SPRITE_OFFSCREEN) {
             break;
@@ -161,20 +157,17 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
         return;
-    case 2:
+    case PICKET_SLEEP_WAKE:
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
             anim_table = picket_frame_set_3;
-            in_sprite->frameTable = anim_table;
-            select_sprite_entry(in_sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
             body->action_phase++;
             return;
         }
         return;
-    case 3:
+    case PICKET_SLEEP_END:
         if (!(in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

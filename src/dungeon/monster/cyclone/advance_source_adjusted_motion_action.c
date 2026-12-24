@@ -23,11 +23,11 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
     state = body->action_phase;
     actor_selector = 1;
     switch (state) {
-    case 0:
+    case CYCLONE_EFFECT_CREATE:
         object_flags = sprite->flags;
         if (object_flags & SPRITE_OFFSCREEN) {
             sprite->flags = object_flags | SPRITE_ANIM_DONE;
-            body->action_phase = 2;
+            body->action_phase = CYCLONE_EFFECT_FINISH;
             return;
         }
         if (sprite->frame_index != actor_selector) {
@@ -48,7 +48,7 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
         delay = 0x20;
         body->action_timer = delay; body->action_phase++;
         break;
-    case 1:
+    case CYCLONE_EFFECT_WAIT:
         body->action_timer--;
         if (body->action_timer != 0) {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
@@ -60,7 +60,7 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
         delay = 4;
         body->action_timer = delay; body->action_phase++;
         break;
-    case 2:
+    case CYCLONE_EFFECT_FINISH:
         body->action_timer--;
         if (body->action_timer != 0 && (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
@@ -73,8 +73,7 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
     }
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        sprite->frameTable = cyclone_move_direction_frames;
-        select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 

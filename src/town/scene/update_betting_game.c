@@ -7,12 +7,9 @@
 #include "town/data.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/effect.h"
-#define AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 
 
-void initialize_town_context_action_802441A4();                    /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 #include "town/scene/value_total_data.h"
 /* Updates the betting game, its animations, and payout or refund coins. */
 void update_betting_game(BettingGame *game) {
@@ -63,7 +60,7 @@ void update_betting_game(BettingGame *game) {
         game->bet_units = 0;
         game->bet = 0;
         game->flags = initial_flags & 0xFFFD;
-        initialize_town_context_action_802441A4(input);
+        initialize_town_context_action_802441A4();
         SD_Call_80058F88(0x700);
         flags_or_z = game->flags;
         state_or_x = 1;
@@ -117,7 +114,7 @@ void update_betting_game(BettingGame *game) {
     case 1:
         if (game->selection != 3) {
             round_handle = create_floating_number_widget_80232868(0, -0x50, 0x40);
-            odds = 6 /(game->selection + 1);
+            odds = 6 / (game->selection + 1);
             betting_round_handle[0] = round_handle;
             game->odds = odds;
             if (service_script_controller_80052374(odds) == 0) {
@@ -165,7 +162,7 @@ void update_betting_game(BettingGame *game) {
                 game_data->phase = 3;
             }
             game->state = 0xA;
-            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state.x.v, &devkit_reference_tile_object);
+            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state, &devkit_reference_tile_object);
         }
         break;
     case 3:
@@ -200,7 +197,7 @@ void update_betting_game(BettingGame *game) {
         if ((*position_z >= landing_z) && (rotation == 0)) {
             *position_z = landing_z;
             game->state = 4;
-            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state.x.v, &devkit_reference_tile_object);
+            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state, &devkit_reference_tile_object);
             stop_scene_player_and_defer_action_setup_80244588();
         }
         break;

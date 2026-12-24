@@ -13,8 +13,6 @@ struct SpriteFrameState;
 void start_baloon_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
-    sprite->frameTable = baloon_hop_start_direction_frames;
-    select_sprite_entry(sprite, baloon_hop_start_direction_frames[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, baloon_hop_start_direction_frames, actor->facing);
     body->tail.scratch.baloon.timer = 0;
 }

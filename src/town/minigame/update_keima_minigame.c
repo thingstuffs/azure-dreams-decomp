@@ -28,7 +28,6 @@ typedef struct MinigameSlot {
     ObjectNodeHeader *node;
 } MinigameSlot;
 
-s32 rsin();
 s32 rcos();
 s32 rand();
 #include "town/shop/display_objects.h"
@@ -99,9 +98,9 @@ void update_race_track_minigame(KeimaState *game) {
         game->rec[0] = &view_reference_entity;
         game->angle[0] = &base_object->facing;
         for (; object_index >= 0; object_index--) {
-            init_object = game->node[object_index];
+            init_object = &game->node[object_index]->header;
             game->rec[object_index + 1] = init_object->position;
-            init_object_base = game->node[object_index];
+            init_object_base = &game->node[object_index]->header;
             object_motion = NODE_BODY(init_object_base);
             object_motion->state = motion_mode;
             object_motion->speed = 0;
@@ -136,7 +135,7 @@ void update_race_track_minigame(KeimaState *game) {
             object_index = 2;
             phase_value = 3;
             while (object_index >= 0) {
-                fall_object = game->node[object_index];
+                fall_object = &game->node[object_index]->header;
                 object_index -= 1;
                 object_motion = NODE_BODY(fall_object);
                 object_motion->state = phase_value;
@@ -190,7 +189,7 @@ void update_race_track_minigame(KeimaState *game) {
             shuffle_value = 0x100;
             initial_speed = 0xC0000;
             while (object_index >= 0) {
-                object_motion = NODE_BODY(game->node[object_index]);
+                object_motion = &game->node[object_index]->body;
                 object_motion->path_index = object_index;
                 object_index -= 1;
                 object_motion->state = shuffle_value;
@@ -200,9 +199,9 @@ void update_race_track_minigame(KeimaState *game) {
             for (object_index = 0xA; object_index >= 0; object_index--) {
                 partner_index = rand() % 3;
                 bounce_x = rand() % 3;
-                shuffle_value = ((KeimaPathActor *)NODE_BODY(game->node[partner_index]))->path_index;
-                ((KeimaPathActor *)NODE_BODY(game->node[partner_index]))->path_index = ((KeimaPathActor *)NODE_BODY(game->node[bounce_x]))->path_index;
-                ((KeimaPathActor *)NODE_BODY(game->node[bounce_x]))->path_index = shuffle_value;
+                shuffle_value = game->node[partner_index]->body.path_index;
+                game->node[partner_index]->body.path_index = game->node[bounce_x]->body.path_index;
+                game->node[bounce_x]->body.path_index = shuffle_value;
             }
             SD_Call(0x1702);
             stage = game->stage;
@@ -499,7 +498,7 @@ object_pairs:
                         base_object->impulse_y += x_or_distance;
                         break;
 object_collision:
-                        object_motion = NODE_BODY(game->node[partner_index - 1]);
+                        object_motion = &game->node[partner_index - 1]->body;
                         object_motion->impulse_x += bounce_x;
                         object_motion->impulse_y += x_or_distance;
                     }
@@ -515,7 +514,7 @@ object_collision:
                 base_object->speed = 0;
             }
             for (object_index = 1; object_index < 4; object_index++) {
-                moving_object = game->node[object_index - 1];
+                moving_object = &game->node[object_index - 1]->header;
                 object_motion = NODE_BODY(moving_object);
                 x_step = resolve_actor_zone_collisions(game->rec[object_index], &game->runner_zone[object_index],
                     &object_motion->impulse_x, &object_motion->impulse_y);

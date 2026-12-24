@@ -137,7 +137,7 @@ increment_state:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
         if (body->action_data.bytes[3] != 0) {
-            body->action_callback.handler = pulunpa_variant_action_address;
+            body->action_callback.handler = update_pulunpa_behavior;
         } else {
             body->action_callback.handler = pulunpa_action_resume_address;
         }

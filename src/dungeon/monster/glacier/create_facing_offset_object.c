@@ -15,6 +15,7 @@ struct ObjectPosition;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/effect/camera_follow.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Creates Glacier's ice on the tile ahead. */
 void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -44,8 +45,8 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
         block->tile_y = sprite->tile_y + (glacier_direction_offsets + FACING_DIRECTION(owner->facing))->y;
         child->depth_bias = 6;
         payload = allocated->position;
-        payload->x.v = (((block->tile_x << 6) + 0x20) << 0x10);
-        payload->y.v = (((block->tile_y << 6) + 0x20) << 0x10);
+        payload->x.v = tile_center(block->tile_x) << 0x10;
+        payload->y.v = tile_center(block->tile_y) << 0x10;
         payload->z.v = sample_terrain_surface_height(payload->x.w.i, payload->y.w.i,
             position->z.w.i - 0x20) << 0x10;
         block->angle_copy = owner->facing;

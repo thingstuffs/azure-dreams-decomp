@@ -1,8 +1,10 @@
 """Same-image copy links (tools/gate/linklist.py copy_link_*): the opt-in record, the rule, the object rewrite,
 window inputs and the link-graph round trip.  No retail data; the object test needs mipsel binutils."""
+import importlib.util
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import unittest
@@ -174,6 +176,130 @@ class Graph(Fixture):
         self.assertFalse([h for h in holds if h['image'] == 'copy_links'])
         _, holds = G.compare(Fake({}), self.root / "config/link")
         self.assertEqual([h['image'] for h in holds if h['image'] == 'copy_links'], ['copy_links'])
+
+
+class Stated(Fixture):
+    """A record that states the copy by its file offset, compared with its home on a synthetic disc."""
+    X = 0x8016DE64
+    LINKS = {"func_80F8A664": {"copy": "func_8016DE64", "source": HOME["tu"], "foff": "0xFB0664"}}
+    # lui v0,%hi; lw v0,%lo(v0); jal; addiu sp; then nops to 56 bytes
+    BODY = [0x3C028001, 0x8C421234, 0x0C005000, 0x27BDFFE8] + [0] * 10
+    MOVED = [0x3C028002, 0x8C424321, 0x0C006000, 0x27BDFFE8] + [0] * 10
+
+    def setUp(self):
+        super().setUp()
+        self.pair()
+        lint = self.root / "ledger/splits"
+        lint.mkdir(parents=True)
+        self.caller(0x8016DE64 - 0xFB0664 + CALLER_FOFF)
+        self.disc(self.BODY, self.MOVED)
+
+    def caller(self, vma, count=1):
+        rec = {"func_vram": "func_80F8E000", "true_name": "func_%08X" % vma, "foff": CALLER_FOFF, "size": 16}
+        (self.root / "ledger/splits/dungeon.jsonl").write_text((json.dumps(rec) + "\n") * count)
+        K._split_places.cache_clear()
+
+    def disc(self, home, copy, second=None):
+        d = self.root / "work/disc/containers"
+        d.mkdir(parents=True, exist_ok=True)
+        with (d / "DUNGEON_DUNGEON.BIN").open("wb") as f:
+            for foff, words in ((0xFAA664, home), (0xFB0664, copy), (0xFB0700, second or copy)):
+                f.seek(foff)
+                f.write(struct.pack("<%dI" % len(words), *words))
+
+    def renames(self, links=None, image=None):
+        K.write_copy_links(self.root, {CALLER: links or self.LINKS})
+        return K.copy_link_renames(self.root, CALLER, image, container="dungeon", foff=CALLER_FOFF)
+
+    def refuses(self, message, links=None):
+        with self.assertRaisesRegex(ValueError, message):
+            self.renames(links)
+
+    def test_equal_apart_from_addresses(self):
+        want = {"func_80F8A664": "func_8016DE64"}
+        self.assertEqual(self.renames(), want)
+        self.assertEqual(self.renames(image="dungeon/check_x"), want)        # the image does not decide it
+        self.assertIn("ledger/splits/dungeon.jsonl", K.copy_link_files(self.root, [CALLER]))
+
+    def test_the_copy_of_the_tool_that_the_build_runs(self):
+        root = Path(K.__file__).resolve().parents[2]
+        for name, place in (("tools/gate/linklist.py", "build_ovl/tools/linklist.py"),
+                            ("tools/lint/placed_copies.py", "tools/lint/placed_copies.py")):
+            (self.root / place).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(root / name, self.root / place)
+        spec = importlib.util.spec_from_file_location("linklist_of_the_build", self.root / "build_ovl/tools/linklist.py")
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        self.assertEqual(tool._relocations(self.BODY, self.BODY, 0x80170000, 0x80170000)[0], [])
+
+    def test_one_of_two_copies_in_the_image(self):
+        twin = dict(COPY, row="dungeon/func_80F90700", foff="0xFB0700", vma="0x8016DF00")
+        self.write(image("bank_fa7000", "0xFA7000", "0x80170800", [HOME]),
+                   image("bank_fad000", "0xFAD000", "0x8016A800", [COPY, twin]))
+        self.assertEqual(self.renames(), {"func_80F8A664": "func_8016DE64"})
+        self.refuses("does not run at", {"func_80F8A664": dict(self.LINKS["func_80F8A664"], foff="0xFB0700")})
+
+    def test_words_that_differ_refuse(self):
+        self.disc(self.BODY, self.MOVED[:3] + [0x27BDFFE0] + self.MOVED[4:])
+        self.refuses("differs from its home on the disc: word 3")
+
+    def test_addresses_that_do_not_correspond_refuse(self):
+        body, moved = list(self.BODY), list(self.MOVED)
+        body[4], moved[4] = 0x0C005000, 0x0C007000                           # one target at home, two in the copy
+        self.disc(body, moved)
+        self.refuses("not one-to-one")
+
+    def test_home_is_no_copy_and_other_places_refuse(self):
+        link = self.LINKS["func_80F8A664"]
+        self.refuses("is the home itself", {"func_80F8A664": dict(link, foff="0xFAA664")})
+        self.refuses("no link list places", {"func_80F8A664": dict(link, foff="0xFB0668")})
+
+    def test_a_routine_of_another_home_refuses(self):
+        other = dict(HOME, row="dungeon/func_80F90700", home="dungeon/func_80F90700", tu="src/dungeon/other.c",
+                     foff="0xFB0700", vma="0x8016DF00")
+        self.write(image("bank_fa7000", "0xFA7000", "0x80170800", [HOME]),
+                   image("bank_fad000", "0xFAD000", "0x8016A800", [COPY, other]))
+        link = dict(self.LINKS["func_80F8A664"], foff="0xFB0700", copy="func_8016DF00")
+        self.refuses("holds dungeon/func_80F90700", {"func_80F8A664": link})
+
+    def test_two_homes_that_fit_refuse(self):
+        twin = dict(HOME, row="dungeon/func_80F96664", home="dungeon/func_80F96664", foff="0xFB6664")
+        self.write(image("bank_fa7000", "0xFA7000", "0x80170800", [HOME]),
+                   image("bank_fad000", "0xFAD000", "0x8016A800", [COPY]),
+                   image("bank_fb3000", "0xFB3000", "0x80170800", [twin]))
+        self.refuses("names 2 placed homes", {"func_80173E64": self.LINKS["func_80F8A664"]})
+
+    def test_another_home_with_the_same_words_refuses(self):
+        twin = dict(HOME, row="dungeon/func_80F96664", home="dungeon/func_80F96664", foff="0xFB6664",
+                    vma="0x80173E64", tu="src/dungeon/other.c")
+        self.write(image("bank_fa7000", "0xFA7000", "0x80170800", [HOME]),
+                   image("bank_fad000", "0xFAD000", "0x8016A800", [COPY]),
+                   image("bank_fb3000", "0xFB3000", "0x80170800", [twin]))
+        with (self.root / "work/disc/containers/DUNGEON_DUNGEON.BIN").open("r+b") as f:
+            f.seek(0xFB6664)
+            f.write(struct.pack("<14I", *self.BODY))
+            f.flush()
+            self.refuses("words of other homes too: src/dungeon/other.c")
+            f.seek(0xFB6664)
+            f.write(struct.pack("<I", 0x3C038001))
+            f.flush()
+        self.assertEqual(self.renames(), {"func_80F8A664": "func_8016DE64"})
+
+    def test_a_copy_in_another_load_refuses(self):
+        self.caller(0x80100000)
+        self.refuses("not in the caller's load")
+        self.caller(0x8016DE64 - 0xFB0664 + CALLER_FOFF, count=2)
+        self.refuses("has 2 split records")
+
+    def test_without_the_disc_it_refuses(self):
+        (self.root / "work/disc/containers/DUNGEON_DUNGEON.BIN").unlink()
+        self.refuses("retail container DUNGEON_DUNGEON.BIN is needed")
+
+    def test_record_schema(self):
+        link = self.LINKS["func_80F8A664"]
+        for bad in (dict(link, foff=0xFB0664), dict(link, foff="0xfb0664"), {"copy": link["copy"], "foff": link["foff"]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.renames({"func_80F8A664": bad})
 
 
 if __name__ == "__main__":

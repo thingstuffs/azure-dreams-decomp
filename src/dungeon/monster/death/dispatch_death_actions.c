@@ -51,10 +51,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         anim_table = death_frame_set_1;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         return;
     }
 
@@ -189,7 +186,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             player = primary_actor_record;
             actor->facing = heading;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, death_frame_set_8, death_action_resume_address);
+                begin_actor_spell_action(body, position, sprite, death_frame_set_8, dispatch_death_actions);
                 return;
             }
         }
@@ -202,7 +199,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         case TURN_ACTION_ABILITY_1 - 1:
         case TURN_ACTION_ABILITY_2 - 1:
         case TURN_ACTION_ABILITY_3 - 1:
-            begin_actor_spell_action(body, position, sprite, death_frame_set_8, death_action_resume_address);
+            begin_actor_spell_action(body, position, sprite, death_frame_set_8, dispatch_death_actions);
             return;
 
         case TURN_ACTION_UNUSED - 1:

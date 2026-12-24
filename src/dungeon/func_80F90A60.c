@@ -20,8 +20,8 @@
 
 #include "engine/scene.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/monster/zu.h"
 
-s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
 void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -40,15 +40,15 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
     state = body->action_phase;
 
     switch (state) {
-    case 0:
+    case ZU_BARK_BEGIN:
         animation_flags = sprite->flags;
         if (animation_flags & SPRITE_OFFSCREEN) {
             effect_data = actor->target;
             if (effect_data != 0) {
                 advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
-                body->action_phase = 2;
+                body->action_phase = ZU_BARK_FINISH;
             } else {
-                body->action_phase = 2;
+                body->action_phase = ZU_BARK_FINISH;
             }
             return;
         }
@@ -77,7 +77,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
         state = 0x1E;
         body->action_timer = state; body->action_phase++;
         return;
-    case 1:
+    case ZU_BARK_HOLD:
         effect_data = actor->target;
         if (effect_data != 0) {
             timer = body->action_timer;
@@ -103,21 +103,15 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
 
-        sprite->frameTable = timed_visual_slot_f_wait_frames;
-        select_sprite_entry(sprite,
-            timed_visual_slot_f_wait_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_wait_frames, actor->facing);
         body->action_phase++;
         return;
-    case 2:
+    case ZU_BARK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             motion->velocity_x.v = motion->velocity_y.v = 0;
             spend_actor_mp(actor, MP_POINTS(8));
-            sprite->frameTable = timed_visual_slot_f_return_frames;
-            select_sprite_entry(sprite,
-                timed_visual_slot_f_return_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_return_frames, actor->facing);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             advance_status_timers(actor);
             actor->pending_turn_updates = 0;

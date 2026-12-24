@@ -12,9 +12,9 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -26,6 +26,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 
 #include "dungeon/monster/maximum.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates entity state, directional animation, and color fading. */
 void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -34,7 +35,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
     DungeonGlobalStatus *counter_base;
     SpriteFrameState *floor_base;
 
-    if (body->action_phase < 2U) {
+    if (body->action_phase < ACTOR_REST_END) {
         if (sprite->color.c.r >= 0x33U) {
             sprite->color.word += -0x30303;
         }
@@ -43,28 +44,20 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
     }
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_REST_BEGIN:
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = maximum_frame_set_2;
-        select_sprite_entry(
-            sprite,
-            maximum_frame_set_2[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, maximum_frame_set_2, entity->facing);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
 
-    case 1:
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
-            sprite->frameTable = maximum_frame_set_1;
-            select_sprite_entry(
-                sprite,
-                maximum_frame_set_1[VIEW_DIRECTION(entity->facing)],
-                0);
+    case ACTOR_REST_WAIT:
+        if (get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
+            SELECT_VIEW_FRAMES(sprite, maximum_frame_set_1, entity->facing);
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 entity->flags1C &= ~ACTOR_ASLEEP;
                 entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
@@ -118,7 +111,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         }
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             floor_base = &reference_tile_object;
             floor = sprite->room_index;
             if (((floor == floor_base->room_index) && (floor >= 0)) ||
@@ -129,14 +122,10 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
             }
         }
 
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             return;
         }
-        sprite->frameTable = maximum_frame_set_1;
-        select_sprite_entry(
-            sprite,
-            maximum_frame_set_1[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, maximum_frame_set_1, entity->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             entity->flags1C &= ~ACTOR_ASLEEP;
             entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
@@ -150,7 +139,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_REST_END:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             if (sprite->color.c.r < 0x80U) {
                 return;

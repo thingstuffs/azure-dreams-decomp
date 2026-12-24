@@ -61,7 +61,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         if (update_callback != 0) {
             update_callback(body, motion, sprite, body);
         }
-        ((s32 (**)(void *, void *, void *, void *))&kraken_action_handlers)
+        ((s32 (**)(void *, void *, void *, void *)) & kraken_action_handlers)
         [body->action_id](body, motion, sprite, body);
         if (previous_state != body->pending_turn_updates) {
             try_move_actor_to_valid_position(body, motion, sprite, body);

@@ -23,7 +23,7 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     slot->block->fields.y = 0x91;
 
     slot = slot_owner->pointers[4];
-    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].unk_2C, 4, (char *)data_buffer);
+    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].unk_2C, 4, data_buffer);
     remap_flagged_string_bytes(data_buffer);
     slot->payload.data = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
     slot->block->fields.x = 0x147;

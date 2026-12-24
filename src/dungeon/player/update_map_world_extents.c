@@ -21,6 +21,7 @@
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
    /* (void *)coordUnsigned in func_800927E4 */
@@ -103,8 +104,8 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
                 effect_obj->update_callback = update_held_item_attachment;
                 effect_prim = effect_obj->position;
-                effect_prim->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
-                effect_prim->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+                effect_prim->x.w.i = tile_center(sprite->tile_x);
+                effect_prim->y.w.i = tile_center(sprite->tile_y);
 
                 effect = NODE_BODY(effect_obj);
                 if (sprite->flags & SPRITE_OFFSCREEN) {

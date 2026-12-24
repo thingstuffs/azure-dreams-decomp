@@ -19,10 +19,7 @@ void begin_picket_throw_up(ActorRecord *entity, ObjectPosition *position, Sprite
         entity->action_id = PICKET_STATE_THROW_UP;
         entity->action_callback.handler = 0;
         entity->action_phase = 0;
-        sprite->frameTable = picket_frame_set_4;
-        select_sprite_entry(sprite,
-                      picket_frame_set_4[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, picket_frame_set_4, actor->facing);
         actor->pending_turn_updates--;
         flags->activity_counts.parts.pending_action_count++;
     }

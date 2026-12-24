@@ -36,11 +36,7 @@ void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, S
                 body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
                 body->action_phase = 0;
                 body->action_callback.handler = 0;
-                sprite->frameTable = direction_frames;
-                select_sprite_entry(
-                    sprite,
-                    direction_frames[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
                 advance_status_timers(actor);
                 actor->pending_turn_updates--;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -51,7 +47,7 @@ void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, S
 }
 
 /* Searches up to four tiles ahead for a target and starts the actor's action. */
-s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 attempt;
     s32 tile_x;
     s32 tile_y;
@@ -144,10 +140,7 @@ s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     body->action_phase = 0;
     body->action_callback.handler = 0;
     body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
-    sprite->frameTable = cyclone_frame_set_2;
-    select_sprite_entry(sprite,
-                  cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)],
-                  0);
+    SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_2, actor->facing);
     advance_status_timers(actor);
     actor->pending_turn_updates--;
     return 1;
@@ -166,8 +159,7 @@ void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *p
             body->action_callback.handler = 0;
             body->action_phase = 0;
             frame_table = &dungeon_resource_buffer[D_801764A0_OFF];
-            sprite->frameTable = frame_table;
-            select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, frame_table, actor->facing);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -184,8 +176,7 @@ void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *posi
             body->action_id = CYCLONE_STATE_APPETITE_BLOCKED;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            animation->frameTable = cyclone_frame_set_2;
-            select_sprite_entry(animation, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(animation, cyclone_frame_set_2, actor->facing);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -202,8 +193,7 @@ void attempt_actor_directional_action(ActorRecord *body, ObjectPosition *positio
             body->action_id = CYCLONE_STATE_APPETITE_MISSED;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = cyclone_frame_set_2;
-            select_sprite_entry(sprite, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_2, actor->facing);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;

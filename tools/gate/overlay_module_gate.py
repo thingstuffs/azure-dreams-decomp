@@ -473,7 +473,7 @@ def legacy_fingerprint(m,root=ROOT,windows=True):
  tools += [root/'tools/overlay_module_evidence.py',root/'tools/build/slus_rodata_trim.py']
  tools += [root/'toolchain/compilers'/('gcc-'+version)/n for version in sorted(compiler_versions) for n in ['gcc','cc1','cpp']]
  tools += [root/'toolchain/genuine/bin/wibo',root/'toolchain/genuine/psyq/psyq4.4/ASPSX.EXE',root/'.venv/bin/python']
- tools += sorted((root/'toolchain/maspsx').rglob('*.py'))
+ tools += sorted((root/'tools/maspsx').rglob('*.py'))
  tools += [Path(shutil.which(n)) for n in ['python3','bash','mipsel-linux-gnu-as','mipsel-linux-gnu-ld','mipsel-linux-gnu-objcopy','mipsel-linux-gnu-nm']]
  # Path-independent identities permit the canonical tree and its exported build view.
  inp={n:sha(root/n) for n in sorted(names)}
@@ -640,7 +640,7 @@ def build(m,out,root=ROOT,substitutions=None,*,artifact_only=False):
   disc=root/'work/disc/containers'/CONTAINERS[m['container']]
   entry_raw=N.insert_text_imports(m,entry_raw.decode(),disc).encode()
  proc=command([sys.executable,gate_tool(root,'ccproc.py'),'--names-tsv',root/'config/names.tsv'],root,env,out/'ccproc.log',entry_raw);(out/'sectioned.s').write_bytes(proc)
- command([root/'.venv/bin/python',root/'toolchain/maspsx/maspsx.py','--aspsx-version=2.79','--dont-force-G0','--run-assembler','--gnu-as-path=mipsel-linux-gnu-as','-I'+str(root),'-I'+str(root/'include'),'-EL','-march=r3000','-G8','-o',obj],root,env,out/'assemble.log',proc)
+ command([root/'.venv/bin/python',root/'tools/maspsx/maspsx.py','--aspsx-version=2.79','--dont-force-G0','--run-assembler','--gnu-as-path=mipsel-linux-gnu-as','-I'+str(root),'-I'+str(root/'include'),'-EL','-march=r3000','-G8','-o',obj],root,env,out/'assemble.log',proc)
  shutil.copy2(obj,out/'module.untrimmed.o')
  cooked,_=N.prepare_object(m,obj.read_bytes(),root/'tools/build/slus_rodata_trim.py');obj.write_bytes(cooked)
  expected=payload_spec(m);secs=sections(obj);payload=[s for s in secs if s['flags']&2 and s['size'] and s['name'] not in META]

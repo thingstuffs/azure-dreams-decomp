@@ -13,6 +13,9 @@
 #include "dungeon/player/camera_pitch_presets_data.h"
 #include "dungeon/player/actor_sprite_sources.h"
 #include "engine/texture/sprite_resource_base_data.h"
+#include "dungeon/player.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
 
 struct ObjectPosition;
 #include "common.h"
@@ -48,7 +51,6 @@ extern M2C_UNK dungeon_setup_file_entry_4;
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
-extern u8 dungeon_resource_buffer[];
 extern void clear_floor_resource_state_table(void);
 #include "dungeon/actor/effect.h"
 #include "engine/item.h"
@@ -63,13 +65,11 @@ extern s32 D_800E3D1C;
 #include "slus/utility_hooks.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "engine/texture.h"
-extern s32 get_entity_effect_value(void *, s32);
 #include "shared/sprite_source.h"
 #include "dungeon/effect/tracked_sprite.h"
 extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototyped: retail call passes more arguments than the callee reads */
 struct PlayerRecord;
 struct SpriteFrameState;
-void update_player_and_actor_turns(struct PlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/player/attack_frame_data.h"
 #include "dungeon/player/input.h"
 extern u8 monster_resource_cache_slots[];

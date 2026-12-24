@@ -22,7 +22,6 @@ struct TownVec;
 void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 next_value;
-    u16 timer;
 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);

@@ -16,7 +16,7 @@ void route_save_slot_validation(CardSaveMenuBody *menu) {
         return;
     }
     if (card_boot_get_remaining_block_summary() >= 3) {
-        (NODE_HEADER(menu))->update_callback = D_800263C0;
+        (NODE_HEADER(menu))->update_callback = card_boot_enter_copying_progress;
         return;
     }
     if (card_boot_count_cached_slots() != 0) {

@@ -23,10 +23,7 @@ void begin_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, Sp
             body->action_id = SABER_STATE_BREAK_OBSTACLES;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            anim_state->frameTable = saber_frame_set_1;
-            select_sprite_entry(anim_state,
-                          saber_frame_set_1[VIEW_DIRECTION(actor->facing)],
-                          0);
+            SELECT_VIEW_FRAMES(anim_state, saber_frame_set_1, actor->facing);
             advance_status_timers(actor);
             actor->pending_turn_updates--;
         }

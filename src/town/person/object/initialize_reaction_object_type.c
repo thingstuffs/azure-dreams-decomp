@@ -10,6 +10,6 @@
 /* Initialize the object and set its handler and initial value. */
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     initialize_object_entries(object, sprite, timed_reaction_entries);
-    object->state_callback = &D_800C97F4;
+    object->state_callback = wait_then_choose_direction;
     object->timer = 0x15;
 }

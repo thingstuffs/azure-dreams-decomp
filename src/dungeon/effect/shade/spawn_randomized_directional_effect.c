@@ -15,6 +15,7 @@
 
 
 #include "dungeon/data.h"
+#include "dungeon/effect/mesh.h"
 
 /* Spawn an effect offset from the source with randomized directional velocity. */
 void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int effect_value, int unused_particle_value)
@@ -56,7 +57,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
         effect_state->angle = angle;
         effect_state->remaining = 7;
         effect_state->total = 7;
-        register_node(effect, D_800D5AC0);
+        register_node(effect, queue_projected_mesh_points_and_texture_packets);
         effect_state->base_color.word = effect_value;
         effect_state->output = effect_value;
     }

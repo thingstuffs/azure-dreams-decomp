@@ -3,6 +3,9 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/node/registration.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "engine/entity/effect_slots.h"
 struct ActorRecord;
 #include "dungeon/monster/dragon/display_orientation.h"
 #include "common.h"
@@ -42,7 +45,6 @@ struct SpriteFrameState;
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
@@ -53,8 +55,6 @@ struct ObjectNodeHeader;
 #include "engine/cd.h"
 #include "dungeon/effect/particle.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 dragon_direction_frames[];

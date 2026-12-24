@@ -7,13 +7,11 @@
 
 /* Spawn effects on early odd ticks and retire the emitter when its timer expires. */
 void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
-    s16 tick;
     ObjectPosition *effect_state;
     EmitterParticleNode *effect;
     SpriteFrameState *effect_config;
 
-    tick = ++emitter->age;
-    if ((tick < 0x17) && (tick & 1)) {
+    if (++emitter->age < 23 && (emitter->age & 1)) {
         effect = func_7003CF18(0x212);
         if (effect != NULL) {
             func_7010C274(effect, emitter, origin, sprite);
@@ -21,9 +19,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = D_8010BF40;
             effect_state = effect->header.position;
-            effect_state->z.w.i =
-                (effect_state->z.w.i -
-                (emitter_height_offsets[emitter->source->height_index] >> 1));
+            effect_state->z.w.i -= emitter_height_offsets[emitter->source->height_index] >> 1;
             effect_config = effect->header.sprite;
             effect->body.command = odd_tick_emitter_sprite_command;
             effect_config->source = &effect->body.command;
@@ -31,16 +27,11 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
             effect_config->depth_bias = 0x64;
         }
     }
-    emitter->lifetime--;
-    if (emitter->lifetime <= 0) {
-        u16 *active_count = emitted_effect_counter;
-        u16 next_count;
-
+    if (--emitter->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= 0x8000;
-        next_count = *active_count - 1;
         particle_object_flags |= 0x8000;
-        *active_count = next_count;
+        emitted_effect_counter[0]--;
     }
 }

@@ -170,7 +170,6 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
 void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition *position)
 {
     s16 height;
-    s16 speed;
     height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2);
     if (position->z.w.i < height) {
         position->x.v -= (dir_step_x[state->direction] * state->speed) << 11;
@@ -244,7 +243,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
         prev_cos = cos_angle;
         cos_angle = rsin(angle) >> 4;
 
-        /* Each colour is one word; SetPolyGT4 then writes the code byte. */
+        /* BYTES: Storing the channels one by one adds stores; SetPolyGT4 then writes the code byte. */
         *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = *color_b_ptr;
         *(u32 *)&prim->r2 = *(u32 *)&prim->r3 = *color_a_ptr;
         SetPolyGT4(prim);

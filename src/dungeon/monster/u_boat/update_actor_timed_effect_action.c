@@ -23,6 +23,16 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
+/* ActorRecord.action_phase of the scouting under the floor. */
+enum UBoatScoutingPhase {
+    U_BOAT_SCOUTING_SINK = 0, /* sink to the floor and create the dark spot; off screen show the map at once and go to FINISH */
+    U_BOAT_SCOUTING_DIVE = 1, /* show the dive frames, for three ticks at most */
+    U_BOAT_SCOUTING_RAISE_PERISCOPE = 2, /* wait three ticks, then clear the values of the scouting */
+    U_BOAT_SCOUTING_SCOUT = 3, /* follow the walls with the periscope */
+    U_BOAT_SCOUTING_RETURN = 4, /* go back to the start and surface, in the steps of scratch.u_boat.step */
+    U_BOAT_SCOUTING_FINISH = 5, /* wait six ticks, spend MP, give control back */
+};
+
 /* U-Boat scouts the floor: it dives, follows the walls, comes up where it dived and shows the floor map. Off screen
  * it only shows the map. The familiar menu orders this as the first special action. */
 void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -41,11 +51,11 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
     s32 global_flags;
 
     switch (body->action_phase) {
-    case 0:
+    case U_BOAT_SCOUTING_SINK:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             s32 finish_phase;
             pack_and_submit_cell_height_levels();
-            finish_phase = 5;
+            finish_phase = U_BOAT_SCOUTING_FINISH;
             global_flags = dungeon_floor_flags;
             body->action_timer = finish_phase;
             dungeon_floor_flags = global_flags | FLOOR_MAP_VIEW_HOLD;
@@ -66,8 +76,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             }
         }
         if (body->height_offset.parts.high == 0) {
-            sprite->frameTable = uboat_dive_frames;
-            select_sprite_entry(sprite, uboat_dive_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->facing);
             play_sound_if_enabled(0x800);
             body->action_timer = 2;
             body->action_phase++;
@@ -83,7 +92,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         body->tail.scratch.u_boat.effect = effect;
-        effect->update_callback = u_boat_timed_effect_update_address;
+        effect->update_callback = update_u_boat_scouting_dark_spot;
         register_node(effect, clipped_sprite_renderer_address);
         effect_state = NODE_BODY(effect);
         effect_state->duration = 5;
@@ -101,22 +110,21 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = 0;
         effect_sprite->source = uboat_dark_spot_sprite_source;
         return;
-    case 1:
+    case U_BOAT_SCOUTING_DIVE:
         body->action_timer--;
         if (body->action_timer > 0) {
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
-        sprite->frameTable = uboat_periscope_frames;
-        select_sprite_entry(sprite, uboat_periscope_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, uboat_periscope_frames, actor->facing);
         body->action_timer = 3;
         body->action_phase++;
         body->tail.scratch.u_boat.saved_x = position->x.w.i;
         body->tail.scratch.u_boat.saved_y = position->y.w.i;
         body->tail.scratch.u_boat.saved_ground_height = actor->ground_height;
         return;
-    case 2:
+    case U_BOAT_SCOUTING_RAISE_PERISCOPE:
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
@@ -131,10 +139,10 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         next_phase += 1;
         body->action_phase = next_phase;
         return;
-    case 3:
+    case U_BOAT_SCOUTING_SCOUT:
         update_u_boat_wall_following(body, position, sprite, actor);
         return;
-    case 4:
+    case U_BOAT_SCOUTING_RETURN:
         restore_phase = body->tail.scratch.u_boat.step;
         switch (restore_phase) {
         case 0:
@@ -166,8 +174,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             }
             body->action_timer = 0;
             body->tail.scratch.u_boat.step++;
-            sprite->frameTable = uboat_surface_frames;
-            select_sprite_entry(sprite, uboat_surface_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, actor->facing);
             sprite->flags &= ~(SPRITE_HIDDEN | SPRITE_ANIM_DONE);
             play_sound_if_enabled(0x801);
             return;
@@ -182,8 +189,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             if (sprite->frameTable == uboat_default_frames) {
                 return;
             }
-            sprite->frameTable = uboat_default_frames;
-            select_sprite_entry(sprite, uboat_default_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, uboat_default_frames, actor->facing);
             body->action_timer = 5;
             body->action_phase++;
             if (body->tail.scratch.u_boat.state != 0) {
@@ -193,7 +199,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         return;
-    case 5:
+    case U_BOAT_SCOUTING_FINISH:
         finish_timer = body->action_timer--;
         if (finish_timer > 0) {
             return;

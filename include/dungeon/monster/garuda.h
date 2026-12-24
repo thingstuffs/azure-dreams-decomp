@@ -41,9 +41,23 @@ void update_creature_animation_and_action(struct ActorRecord *, struct ObjectPos
 extern u8 garuda_walk_direction_frames[9];
 extern u8 garuda_took_text[16];
 
+/* ActorRecord.action_state_flags of this monster. */
+#define GARUDA_TARGET_HOVERS 0x1000 /* the abducted actor was ACTOR_HOVERING; restored at the landing */
+#define GARUDA_TARGET_NO_LANDING 0x2000 /* it had ACTION_NO_LANDING; cleared at the landing if not */
+#define GARUDA_TARGET_NO_GRAVITY 0x4000 /* it had ACTION_NO_GRAVITY; cleared at the landing if not */
+
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum GarudaState {
     GARUDA_STATE_ABDUCT = 0x17, /* carry the actor ahead off to a random tile and land beside it */
+};
+
+/* ActorRecord.action_phase of the action with which Garuda takes an actor away. */
+enum GarudaAbductPhase {
+    GARUDA_ABDUCT_BEGIN = 0, /* save the callback and the flags of the target and start towards it; with both off screen go to CARRY_OFF */
+    GARUDA_ABDUCT_APPROACH = 1, /* fly over the target */
+    GARUDA_ABDUCT_CARRY_OFF = 2, /* rise with it, then place both on tiles of another room, if there is one; after 63 failures the target keeps its tile */
+    GARUDA_ABDUCT_DESCEND = 3, /* come down there with it */
+    GARUDA_ABDUCT_RELEASE = 4, /* move apart, give the target its callback back, spend MP; the phase then goes on to 5, which nothing reads */
 };
 
 #endif

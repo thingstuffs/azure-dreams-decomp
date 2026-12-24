@@ -30,10 +30,7 @@ void advance_ifrit_attack_animation(ActorRecord *body, ObjectPosition *position,
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        sprite->frameTable = ifrit_attack_direction_frames;
-        select_sprite_entry(sprite,
-            ifrit_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, ifrit_attack_direction_frames, actor->facing);
         body->action_phase++;
         return;
 

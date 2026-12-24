@@ -1,4 +1,4 @@
-#{"a":0,"d":{"c":"slus","e":"Physical container root; no runtime address asserted.","i":"slus/slus_bin","n":524288,"o":0,"p":["788f7a54afae7122504420cb4471d635a71e1ea4b97606fc7eb90e5534b05e4e","a587cfbe35f4dbb2d7c15b0db0ec7486295e3e4f5a3bf1821347800dd964f46e","LL6 B13 census replay and retained TU entries sha256:7655fdde21b9be80f8ac883bd78b8ffef96bbc29d50b8ff0e820a1d50ba66b8f"],"t":[180900,43872,204,44483,245402,9211,216],"v":null},"p":[{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:exe_header"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ascii"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:matched_c_read","hash_size":16},{"type":"typing pending"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:matched_c_read"},{"type":"compiled data"},{},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:sjis"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:psyq_data"},{"census_label":"library_code"},{"census_label":"proven_code"},{"census_label":"strongly_code"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ptrtab"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:offtab"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:slus_strings"}],"s":"azure-clean.bytemap.tsv.v1","z":1}
+#{"a":0,"d":{"c":"slus","e":"Physical container root; no runtime address asserted.","i":"slus/slus_bin","n":524288,"o":0,"p":["788f7a54afae7122504420cb4471d635a71e1ea4b97606fc7eb90e5534b05e4e","a587cfbe35f4dbb2d7c15b0db0ec7486295e3e4f5a3bf1821347800dd964f46e","LL6 B13 census replay and retained TU entries sha256:7655fdde21b9be80f8ac883bd78b8ffef96bbc29d50b8ff0e820a1d50ba66b8f"],"t":[169968,54804,204,46487,244632,7977,216],"v":null},"p":[{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:exe_header"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ascii"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:matched_c_read","hash_size":16},{"type":"typing pending"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:matched_c_read"},{"type":"compiled data"},{},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:sjis"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:psyq_data"},{"census_label":"library_code"},{"census_label":"proven_code"},{"census_label":"strongly_code"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ptrtab"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:offtab"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: ledger:slus_strings"}],"s":"azure-clean.bytemap.tsv.v1","z":1}
 o	n	k	r	h	x
 0	2048	a	census:ledger:exe_header	8843d7129bdb59cd611d4d8725f2d68d6b410bdf65f8b2dd83f132d929d9baaa	0
 2048	60	a	census:format:ascii	f080f8d9c1f2153a900c5276082e3c01640b3957b0f94188d70e1c47536162d7	1
@@ -418,16 +418,20 @@ o	n	k	r	h	x
 "0x6704"	504	d	Compiled data allocation within its reviewed image		5
 26876	16	d	census:noncode:decode		3
 "0x690c"	232	d	Compiled data allocation within its reviewed image		5
-27124	16	d	census:noncode:decode		3
-27140	56	a	census:format:ascii	db43d7bcf538ab65481dfa2aba6d01d334b00e0cb5e33537cd751a8455d7558c	1
-"0x6a3c"	124	d	Compiled data allocation within its reviewed image		5
+27124	136	a	census:ledger:psyq_data	16347d6f7a8cf67dbd6128f611cd5112c8a8505b2e7bf7916ceb894800c23388	8
+27260	60	d	Compiled data allocation within its reviewed image		5
 27320	152	a	census:format:ascii	fac1e5c4bb24eaa341c84167ac6bb22f840a007cbce9570d0d0453180a4bbbbf	1
 27472	16	d	census:noncode:decode		3
 27488	1488	a	census:ledger:psyq_data	e66c6f5038120f43e414c27cae4a03dd09ba8dee3f62d1c7a63ccaf405178de8	8
 28976	376	r	census:psyq_text		9
 29352	36688	r	census:c_row		10
 66040	204	r	census:T2_framed_ref:jtbl		11
-66244	144212	r	census:c_row		10
+66244	131020	r	census:c_row		10
+197264	6708	r	census:psyq_text		9
+203972	712	r	census:c_row		10
+204684	2472	r	census:psyq_text		9
+207156	1548	r	census:c_row		10
+208704	1752	r	census:psyq_text		9
 210456	18536	r	census:psyq_text		9
 228992	8	d	census:noncode:decode		3
 229000	6400	r	census:psyq_text		9
@@ -960,24 +964,8 @@ o	n	k	r	h	x
 313648	340	d	census:noncode:decode		3
 313988	8	d	census:neighbour:noncode_typing_pending		3
 313996	608	d	census:noncode:decode		3
-314604	53	p	census:zero_fill>=16		6
-314657	47	d	census:noncode:decode		3
-314704	1033	p	census:zero_fill>=16		6
-315737	19	d	census:noncode:decode		3
-315756	4	a	census:ledger:matched_c_read	80ceaef347198ab5d13dc292c23c299a09bf66c985a0812c5cb238b1acaca865	2
-315760	16	d	census:noncode:decode		3
-315776	4	a	census:ledger:matched_c_read	6e500b29cf159c496c6e835e8ec92899c16a1dbc7aaf806d41b9e5381243739e	2
-315780	36	d	census:noncode:decode		3
-315816	24	p	census:zero_fill>=16		6
-315840	78	d	census:noncode:decode		3
-315918	74	p	census:zero_fill>=16		6
-315992	36	d	census:noncode:decode		3
-316028	16	p	census:zero_fill>=16		6
-316044	391	d	census:noncode:decode		3
-316435	17	p	census:zero_fill>=16		6
-316452	51	d	census:noncode:decode		3
-316503	17	p	census:zero_fill>=16		6
-316520	104	d	census:noncode:decode		3
+314604	1996	a	census:ledger:psyq_data	23cc91a33003882be61e788ad1201a628b0f128b0f9a69d3971de300ba11049f	8
+316600	24	d	census:noncode:decode		3
 316624	88	a	census:format:ascii	d7eb04d4ce2477d9aeebe9d9fd0953e615f997145d5910d5369f2615dafc4ff9	1
 316712	4200	p	census:zero_fill>=16		6
 320912	48	d	census:noncode:decode		3

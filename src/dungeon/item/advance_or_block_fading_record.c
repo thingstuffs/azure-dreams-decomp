@@ -17,8 +17,7 @@ void advance_or_block_fading_record(RadialParticleBurstBody *body, ObjectPositio
     u8 green;
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     }
     body->tick_count++;

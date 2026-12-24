@@ -58,7 +58,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         motion->velocity_z.v = -0x200000;
         motion->velocity_x.v = motion->velocity_y.v = 0;
         scene_object_payload_alias.action_callback = invoke_object_state_callback;
-        global->sub_callback = D_80022C2C;
+        global->sub_callback = fall_to_ground_height;
         facing = global->facing;
         global->facing = (facing + 0x1000) & 0xFE00;
     }

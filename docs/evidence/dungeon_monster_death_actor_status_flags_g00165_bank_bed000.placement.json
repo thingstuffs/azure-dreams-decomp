@@ -10,17 +10,6 @@
   },
   "basis": "tu7 computational candidate: the merged home object dungeon_monster_death_actor_status_flags_g00165 is linked whole into dungeon/bank_bed000 (all 2 members, contiguous, one displacement; link lists). Destination types/storage/ownership review pending.",
   "views": {
-    "D_801719DC": {
-      "symbol": "D_801719DC",
-      "kind": "data",
-      "vma": 2148948444,
-      "foff": 12509660,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "destination_image",
-      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_bed000.placement.json"
-    },
     "D_80174684": {
       "symbol": "D_80174684",
       "kind": "data",
@@ -113,17 +102,6 @@
         "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
       },
       {
-        "symbol": "D_801719DC",
-        "kind": "data",
-        "vma": 2148948444,
-        "foff": 12509660,
-        "view_bytes": 4,
-        "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-        "map": "destination_image",
-        "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_bed000.placement.json"
-      },
-      {
         "symbol": "D_80174684",
         "kind": "data",
         "vma": 2148959876,
@@ -209,6 +187,11 @@
         "symbol": "func_800AA888",
         "kind": "function",
         "vma": 2148182152
+      },
+      {
+        "symbol": "func_801719DC",
+        "kind": "function",
+        "vma": 2148948444
       },
       {
         "symbol": "func_801743F0",

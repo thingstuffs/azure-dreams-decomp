@@ -3,7 +3,7 @@
 #include "dungeon/item.h"
 
 /* Returns the current script entry, updating its index and repeat count. */
-s16 *read_monster_script_entry(void) {
+ActionLogEntry *read_monster_script_entry(void) {
     ActionLog *log = &GAME_STATE->log;
     u16 cursor = log->head.cursor;
     ActionLogEntry *entry = &log->data[cursor];
@@ -19,5 +19,5 @@ s16 *read_monster_script_entry(void) {
     } else {
         log->head.repeat--;
     }
-    return (s16 *)entry;
+    return entry;
 }

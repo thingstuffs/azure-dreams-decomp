@@ -10,6 +10,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates directional motion, then recenters the entity on its tile and finishes the action. */
@@ -75,12 +76,12 @@ void update_motion_and_recenter_entity(ActorRecord *body, ObjectPosition *motion
             s32 target_z;
             s32 current_z;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - current_x) << 15) >> 1;
 
-            target_z = sprite->tile_y << 6;
+            target_z = tile_origin(sprite->tile_y);
             current_z = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_z - current_z) << 15) >> 1;

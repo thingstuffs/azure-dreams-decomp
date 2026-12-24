@@ -55,6 +55,12 @@ include build/build.mk
 build/.state/compiletools.ok: | asm-check
 endif
 
+# Every built C object against what the genuine ASPSX 2.79 makes of the same compiler output. It is no part of `make check`:
+# ASPSX.EXE is an optional input (docs/BUILD.md). It needs the images built, and says so when they are not.
+.PHONY: genuine-check
+genuine-check:
+	@$(NICE) python3 tools/fidelity/genuine_gate.py
+
 # Decoded code has an independent exact/recompressed image producer.
 .PHONY: decoded-images decoded-check decoded-genuine-check
 all: decoded-images

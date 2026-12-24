@@ -16,11 +16,19 @@
 
 void (*const dungeon_ovl_19a332c_entry)(ImageTintTransitionBody *transition) = advance_image_tint_transition;
 
+/* spell.phase of the spell with the launcher. */
+enum LauncherSpellPhase {
+    LAUNCHER_SPELL_BEGIN = 0, /* load the image */
+    LAUNCHER_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the launcher */
+    LAUNCHER_SPELL_WAIT_IMAGE = 2, /* wait until the launcher has cleared the image mark */
+    LAUNCHER_SPELL_RESTORE = 3, /* bring the red and green of the view back */
+    LAUNCHER_SPELL_FINISH = 4, /* wait until no part was updated, then remove */
+};
+
 /* Load the paired effects, dim and restore the scene tint, then wait for cleanup. */
 void advance_image_tint_transition(ImageTintTransitionBody *transition) {
     GpuRectBuffer setup_args;
     s32 state_or_frames;
-    s32 phase;
     u8 transition_kind;
     ActorRecord *transition_data;
     GameWork *levels;
@@ -30,7 +38,7 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
     levels = &g_game_work;
     state_or_frames = transition->spell.phase;
     switch (state_or_frames) {
-    case 0:
+    case LAUNCHER_SPELL_BEGIN:
         setup_args.words[0] = 0x010003A0;
         setup_args.words[1] = 0x400020;
         decode_and_upload_image(&tint_transition_image, (RECT *)&setup_args);
@@ -52,7 +60,7 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         primary_actor_record->action_timer = 0x14;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         transition->spell.phase++;
-    case 1:
+    case LAUNCHER_SPELL_WAIT_RELEASE:
         if (!(*transition->spell.context & 0x80)) {
             break;
         }
@@ -66,7 +74,7 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         transition->spell.phase++;
         break;
-    case 2:
+    case LAUNCHER_SPELL_WAIT_IMAGE:
         state_or_frames = 0x10;
         if (tint_transition_image_pending != 0) {
             break;
@@ -74,7 +82,7 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         transition->restore_frames = state_or_frames;
         transition->spell.phase++;
         break;
-    case 3:
+    case LAUNCHER_SPELL_RESTORE:
         levels->view.tint.parts.tint_g +=
             (0x80 - levels->view.tint.parts.tint_g) / transition->restore_frames;
         levels->view.tint.parts.tint_r +=
@@ -86,14 +94,13 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         levels->view.tint.parts.tint_r = levels->view.tint.parts.tint_g = 0x80;
         transition->spell.phase++;
         break;
-    case 4:
+    case LAUNCHER_SPELL_FINISH:
         if (image_tint_update_count != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(transition)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(transition);
     default:
         break;
     }
@@ -230,8 +237,7 @@ void move_fade_and_expand_effect(HomingEffectBody *effect, ObjectPosition *motio
     sprite_data->scale_y = count_or_scale;
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -304,8 +310,7 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
     sprite->color.c.b = faded_brightness;
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 

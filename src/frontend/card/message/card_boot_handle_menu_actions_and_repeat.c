@@ -1,5 +1,6 @@
 #include "shared/pad_state.h"
 #include "common.h"
+#include "frontend/card.h"
 #include "frontend/card/message.h"
 #include "frontend/card/server_aliases.h"
 #include "main/data.h"
@@ -64,7 +65,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
             selection = step_card_menu_selection_80056450(
                 menu->selection, step, card_dev_dialog_layouts[menu_type * 4 + 2]);
             menu->selection = selection;
-            resolve_apply(menu);
+            layout_last_row_item(menu);
         }
     }
 }

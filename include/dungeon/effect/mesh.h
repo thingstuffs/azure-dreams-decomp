@@ -330,7 +330,6 @@ extern SpritePartCommand player_trail_sprite_commands[];
 
 void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 
-void expand_fade(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void func_800257B8(void);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node

@@ -41,11 +41,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (sprite->frameTable != ghosh_frame_set_7) {
-        sprite->frameTable = ghosh_frame_set_7;
-        select_sprite_entry(
-            sprite,
-            ghosh_frame_set_7[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_7, actor->facing);
     }
 
     x = sprite->tile_x;

@@ -25,6 +25,16 @@
 #include "dungeon/monster/viper/attack_trail.h"
 #include "shared/actor_property_flags.h"
 
+/* ActorRecord.action_phase of the attack. */
+enum ViperAttackPhase {
+    VIPER_ATTACK_BEGIN = 0, /* keep the start point; off screen do the damage at once and go to RETURN */
+    VIPER_ATTACK_STEP_BACK = 1, /* step back until the frames end */
+    VIPER_ATTACK_LEAP = 2, /* leap up, still moving back; at the end of the frames turn the motion forward */
+    VIPER_ATTACK_STRIKE = 3, /* draw the trail and do the damage after seven ticks */
+    VIPER_ATTACK_RECOVER = 4, /* wait for the end of the frames */
+    VIPER_ATTACK_RETURN = 5, /* return to the start, spend MP, give control back; the target may lose attack */
+};
+
 /* Updates a staged movement animation, emits effects, and restores the actor at its starting position. */
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
  * may lower the attack of the target by one. */
@@ -50,11 +60,11 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     switch (body->action_phase) {
     default:
         return;
-    case 0:
+    case VIPER_ATTACK_BEGIN:
         body->tail.scratch.viper.origin_x = motion->x.w.i;
         body->tail.scratch.viper.origin_y = motion->y.w.i;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 5;
+            body->action_phase = VIPER_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -68,22 +78,20 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         direction_index = reverse_facing - (wrapped_facing & 0x18);
         motion->velocity_x.v = (dir_step_x[direction_index] * 0x30000);
         motion->velocity_y.v = (dir_step_y[direction_index] * 0x30000);
-        sprite->frameTable = viper_staged_backstep_frames;
-        select_sprite_entry(sprite, viper_staged_backstep_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, viper_staged_backstep_frames, actor->facing);
         body->action_phase++;
         return;
-    case 1:
+    case VIPER_ATTACK_STEP_BACK:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = viper_staged_leap_frames;
-        select_sprite_entry(sprite, viper_staged_leap_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, viper_staged_leap_frames, actor->facing);
         body->height_offset.value = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = -0xC0000;
         body->action_phase++;
         return;
-    case 2:
+    case VIPER_ATTACK_LEAP:
         vertical_speed = motion->velocity_z.v + 0x20000;
         motion->velocity_z.v = vertical_speed;
         body->height_offset.value += vertical_speed;
@@ -92,12 +100,11 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         }
         motion->velocity_x.v = (0 - motion->velocity_x.v) >> 1;
         motion->velocity_y.v = (0 - motion->velocity_y.v) >> 1;
-        sprite->frameTable = viper_frame_set_4;
-        select_sprite_entry(sprite, viper_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, viper_frame_set_4, actor->facing);
         body->action_timer = 7;
         body->action_phase++;
         return;
-    case 3:
+    case VIPER_ATTACK_STRIKE:
         if (sprite->frame_index < 3) {
             if (resolve_record_orientation_or_fallback(sprite->source, sprite, &body->tail.scratch.viper.sum, 0) == 0) {
                 body->tail.scratch.viper.sum.vx = body->tail.scratch.viper.sum.vy =
@@ -160,23 +167,21 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = viper_frame_set_3;
-        select_sprite_entry(sprite, viper_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, viper_frame_set_3, actor->facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
         return;
-    case 4:
+    case VIPER_ATTACK_RECOVER:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = viper_frame_set_3;
-        select_sprite_entry(sprite, viper_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, viper_frame_set_3, actor->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
         body->action_phase++;
         return;
-    case 5:
+    case VIPER_ATTACK_RETURN:
         axis_distance = motion->x.w.i;
         start_coord = body->tail.scratch.viper.origin_x;
         axis_distance -= start_coord;

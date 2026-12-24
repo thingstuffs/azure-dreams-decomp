@@ -14,6 +14,5 @@ void begin_dreamin_directional_animation(ActorRecord *body, ObjectPosition *unus
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_data.halves.low = 8;
-    sprite->frameTable = dreamin_action_16_direction_frames;
-    select_sprite_entry(sprite, dreamin_action_16_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+    SELECT_VIEW_FRAMES(sprite, dreamin_action_16_direction_frames, actor->facing);
 }

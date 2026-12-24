@@ -7,8 +7,8 @@
 #include "shared/object_index_slots.h"
 #include "town/person/cardinal_direction.h"
 #include "town/person/person_object_lifecycle_g00659.h"
+#include "town/person.h"
 
-extern s32 map_angle_to_cardinal_direction(s32, void *);
 
 /* anyone_now_ang_get: store the selected object's current angle in the script result. */
 void anyone_now_ang_get(s32 object_slot) {
@@ -28,7 +28,7 @@ void anyone_now_ang_get(s32 object_slot) {
                 TownObjectRecord *actor = data;
                 angle = actor->heading;
             }
-            controller->variables[0] = map_angle_to_cardinal_direction((s16)angle, data);
+            controller->variables[0] = map_angle_to_cardinal_direction(angle);
         }
     }
 }

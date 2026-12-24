@@ -5,6 +5,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/troll.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates timed movement toward the entity's tile and selects the next behavior. */
 void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor)
@@ -85,7 +86,7 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
                 axis_pos = transform->y.w.i;
                 transform->velocity_x.v = axis_step;
                 axis_pos -= TILE_SIZE / 2;
-                axis_step = (sprite->tile_y << 6) - axis_pos;
+                axis_step = tile_origin(sprite->tile_y) - axis_pos;
                 axis_step = (axis_step << 16) / body->action_timer;
                 transform->velocity_y.v = axis_step;
             }

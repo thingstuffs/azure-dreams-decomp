@@ -60,37 +60,13 @@ def cc1_sdata_limit(in_lines: List[str]) -> int | None:
     Model: the PsyQ driver (ccpsx) hands ONE -G to both cc1 and ASPSX, so genuine ASPSX
     classifies a TU-defined .comm/.lcomm/.sdata symbol as small data against the same
     threshold cc1 used (genuine ASPSX 2.79 at -G0 addresses such a symbol absolutely).  maspsx is invoked with a fixed -G8 by every production caller; without this,
-    a TU compiled at -G0 still gets its own small commons `$gp`-relative (decision 3
-    residue, work/native_lane/r82_opus_dec3/REPORT.md)."""
+    a TU compiled at -G0 still gets its own small commons `$gp`-relative."""
     for line in in_lines[:64]:
         if line.lstrip().startswith("#"):
             m = CC1_G_VALUE.search(line)
             if m:
                 return int(m.group(1))
     return None
-
-
-CC1_CDK_BANNER = re.compile(r"GNU C version cygnus-2\.7\.2-970404\b")
-
-
-def cc1_is_cdk(in_lines: List[str]) -> bool:
-    """True when the TU was compiled by the 2.7.2-cdk cell (the genuine SN cygnus-2.7.2-970404
-    cc1), read from its verbose-asm banner (`# GNU C version cygnus-2.7.2-970404 SN32.3.7.0004
-    (SonyPSX) ...`), which that cc1 prints by default.  Other cells print a different banner
-    (2.6.3/2.7.2) or none (2.8.x and later).
-
-    Why it matters (work/native_lane/r85_opus_lofold/REPORT.md): `_fold_lo_into_accesses` rewrites
-    a cc1 `lui %hi / addiu %lo / addu idx / op 0(base)` into `lui %hi / addu idx / op %lo(base)`.
-    Genuine ASPSX 2.56-2.86 never does this (it assembles cc1's explicit addiu as written, and its
-    own `op SYM(reg)` macro uses $at once per access).  The folded retail shape is cc1's own output
-    for INTEGER-address source (mips LEGITIMIZE_ADDRESS splits reg + CONST_INT into `lui` + a numeric
-    offset); from SYMBOL source every splitting cell keeps the addiu, and so does retail where the
-    original named the symbol (dungeon/func_8008F814, both arms).  At the cdk cell the fold therefore
-    turns a correct symbol spelling into the bytes of a different source."""
-    for line in in_lines[:64]:
-        if line.lstrip().startswith("#") and CC1_CDK_BANNER.search(line):
-            return True
-    return False
 
 
 def main() -> None:
@@ -105,27 +81,10 @@ def main() -> None:
     parser.add_argument("--force-stdin", action="store_true")
     parser.add_argument("--use-comm-section", action="store_true")
     parser.add_argument("--use-comm-for-lcomm", action="store_true")
-    parser.add_argument("--preserve-casesi-at", action="store_true")
-    parser.add_argument("--preserve-return-delay", action="store_true")
-    parser.add_argument("--fill-shadowed-return-delay", action="store_true")
-    parser.add_argument("--retain-tail-frame", type=int, default=0)
-    parser.add_argument("--allow-noreturn-epilogue", action="append", default=[])
-    parser.add_argument("--preserve-live-sibcall-tail", action="store_true")
-    parser.add_argument("--preserve-immediate-funcaddr-la", action="store_true")
-    # decision 3 residue (default OFF = production behaviour): take the small-data
+    # Off in the build: take the small-data
     # threshold for TU-defined data from cc1's own -G (see cc1_sdata_limit); the
     # MASPSX_GP_LIMIT_FROM_CC1=1 environment switch does the same for measurement.
     parser.add_argument("--gp-limit-from-cc1", action="store_true")
-    # r85_opus_lofold: no %lo fold into accesses on cdk-cell output (see cc1_is_cdk).  ACTIVE by
-    # default; --cdk-lo-fold (or MASPSX_NO_CDK_LO_FOLD=0) restores the old fold on cdk output.
-    parser.add_argument("--no-cdk-lo-fold", action="store_true")
-    parser.add_argument("--cdk-lo-fold", action="store_true")
-    # r86_opus_selfinc: skip `_fold_selfinc_la` (LEAD 4) - genuine ASPSX 2.56-2.86 never turns a bare
-    # `la` into a %hi-only base with %lo folded into the accesses; the retail shape is cc1's own output
-    # for integer-address source.  ACTIVE by default (the pass is skipped); --selfinc-la-fold (or
-    # MASPSX_NO_SELFINC_LA_FOLD=0) restores the old rewrite.
-    parser.add_argument("--no-selfinc-la-fold", action="store_true")
-    parser.add_argument("--selfinc-la-fold", action="store_true")
     # decomp.me debugging
     parser.add_argument("--print-output", action="store_true")
     parser.add_argument("--print-input", action="store_true")
@@ -134,9 +93,6 @@ def main() -> None:
     parser.add_argument("--expand-li", action="store_true")
 
     args, as_args = parser.parse_known_args()
-
-    if args.retain_tail_frame < 0 or args.retain_tail_frame % 4:
-        parser.error("--retain-tail-frame must be a non-negative multiple of 4")
 
     if args.no_macro_inc:
         sys.stderr.write(
@@ -219,21 +175,6 @@ def main() -> None:
         gp_allow_la=version_config.gp_allow_la,
         use_comm_section=args.use_comm_section,
         use_comm_for_lcomm=args.use_comm_for_lcomm,
-        preserve_casesi_at=args.preserve_casesi_at,
-        preserve_return_delay=args.preserve_return_delay,
-        fill_shadowed_return_delay=args.fill_shadowed_return_delay,
-        retain_tail_frame=args.retain_tail_frame,
-        noreturn_epilogue_syms=args.allow_noreturn_epilogue,
-        live_sibcall_tail=args.preserve_live_sibcall_tail,
-        preserve_immediate_funcaddr_la=args.preserve_immediate_funcaddr_la,
-        fold_lo_into_accesses=not (
-            (args.no_cdk_lo_fold or not (args.cdk_lo_fold or os.environ.get("MASPSX_NO_CDK_LO_FOLD") == "0"))
-            and cc1_is_cdk(in_lines)
-        ),
-        fold_selfinc_la=not (
-            args.no_selfinc_la_fold
-            or not (args.selfinc_la_fold or os.environ.get("MASPSX_NO_SELFINC_LA_FOLD") == "0")
-        ),
     )
     try:
         out_lines = maspsx_processor.process_lines()
@@ -260,8 +201,8 @@ def main() -> None:
             *filtered_as_args,
             "-",  # read from stdin
         ]
-        if True:  # isolate ASPSX small-data selection from GNU as
-            cmd.insert(-1, "-G0")
+        # small data is decided here, never by GNU as
+        cmd.insert(-1, "-G0")
 
         with subprocess.Popen(
             cmd, stdout=subprocess.PIPE, stdin=subprocess.PIPE, stderr=subprocess.PIPE

@@ -18,7 +18,6 @@ struct Subject;
 
 extern s32 selected_face_owner_flag_indices[];
 extern void actor_surface_callback_address(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *context);
-extern void actor_output_update_address(TownObjectRecord *state_owner, MovingCollider *update_target, ObjectPosition *update_context, struct SpriteFrameState *output);
 
 
 /* Functions defined in this file. */

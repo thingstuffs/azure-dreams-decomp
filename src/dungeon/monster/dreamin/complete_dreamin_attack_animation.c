@@ -1,5 +1,4 @@
 #include "common.h"
-#include "dungeon/monster/action_continuations.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -29,10 +28,7 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        sprite->frameTable = dreamin_attack_direction_frames;
-        select_sprite_entry(sprite,
-            dreamin_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, dreamin_attack_direction_frames, actor->facing);
         body->action_timer = 0; body->action_phase++;
         return;
 
@@ -52,7 +48,7 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = dreamin_action_continuation_address;
+        body->action_callback.handler = dispatch_dreamin_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

@@ -114,7 +114,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
             }
         }
 
-        if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
             map_position = NODE_HEADER(entity)->sprite;
             tile_x = map_position->tile_x;
             tile_y = map_position->tile_y;

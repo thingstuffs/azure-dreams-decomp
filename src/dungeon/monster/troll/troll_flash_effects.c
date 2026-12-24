@@ -13,6 +13,8 @@
 #include "shared/monster_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/direction.h"
 
 /* Fade the primitive color by one step and flag completion when the counter reaches zero. */
 void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_position, SpriteFrameState *sprite)
@@ -28,8 +30,7 @@ void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_
     sprite->color.c.b = fade_state->blue;
     fade_state->remaining--;
     if (fade_state->remaining <= 0) {
-        NODE_HEADER(fade_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fade_state);
     }
 }
 
@@ -45,8 +46,7 @@ void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPo
     sprite->color.c.b = scaledRemaining;
     sprite->color.c.g = scaledRemaining;
     if (countdownState->remaining_count <= 0) {
-        NODE_HEADER(countdownState)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(countdownState);
     }
 }
 
@@ -90,9 +90,6 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
 void update_growing_bouncing_effect(GrowingBouncingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 height;
-    u16 scale_x;
-    u16 scale_y;
-    u16 ticks_left;
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->acceleration_x;
@@ -323,7 +320,7 @@ void create_actor_action_effect(ActorRecord *body, ObjectPosition *source_pos, S
     ObjectPosition *effect_position;
     SVECTOR pos_offset;
 
-    if (actor->target == 0 &&actor->target_tile_x >= 0) {
+    if (actor->target == 0 && actor->target_tile_x >= 0) {
         return;
     }
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -343,7 +340,7 @@ void create_actor_action_effect(ActorRecord *body, ObjectPosition *source_pos, S
     register_node(effect, project_sprite_chain);
     effect_sprite->frameTable = &troll_ranged_effect_direction_frames;
     select_sprite_entry(effect_sprite,
-        troll_ranged_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        troll_ranged_effect_direction_frames[VIEW_DIRECTION(actor->facing)],
         0);
     effect_position = effect->position;
     if (actor->target != 0 && (actor->flags14 & ACTOR_ATTACK_MISSED) == 0) {
@@ -365,9 +362,9 @@ void create_actor_action_effect(ActorRecord *body, ObjectPosition *source_pos, S
             actor->target_tile_y = -actor->target_tile_y;
         }
         tile_x = actor->target_tile_x;
-        effect_position->x.w.i = (tile_x << 6) + 0x20;
+        effect_position->x.w.i = tile_center(tile_x);
         tile_y = actor->target_tile_y;
-        effect_position->y.w.i = (tile_y << 6) + 0x20;
+        effect_position->y.w.i = tile_center(tile_y);
         effect_position->z.w.i = source_pos->z.w.i;
         source_data = NODE_HEADER(body)->sprite;
         if (resolve_record_orientation_or_fallback(source_data->source, source_data, &pos_offset, 0) != 0) {
@@ -636,20 +633,17 @@ ActorRecord *create_actor_entity(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         switch (result->carried_item.subtype) {
         case 13:
             if (sprite->frameTable != troll_frame_set_1) {
-                sprite->frameTable = troll_frame_set_1;
-                select_sprite_entry(sprite, troll_frame_set_1[VIEW_DIRECTION(result->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_frame_set_1, result->facing);
             }
             break;
         case 14:
             if (sprite->frameTable != troll_frame_set_2) {
-                sprite->frameTable = troll_frame_set_2;
-                select_sprite_entry(sprite, troll_frame_set_2[VIEW_DIRECTION(result->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_frame_set_2, result->facing);
             }
             break;
         case 15:
             if (sprite->frameTable != troll_frame_set_3) {
-                sprite->frameTable = troll_frame_set_3;
-                select_sprite_entry(sprite, troll_frame_set_3[VIEW_DIRECTION(result->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, troll_frame_set_3, result->facing);
             }
             break;
         }

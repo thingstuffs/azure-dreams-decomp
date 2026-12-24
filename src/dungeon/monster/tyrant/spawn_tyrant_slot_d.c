@@ -18,6 +18,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/tyrant/spawn.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/tyrant/actions.h"
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -54,12 +55,12 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_heigh
         if (value == 1) {
             state_flags = record->action_state_flags;
             record->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            record->action_state_flags = state_flags | 0x4000;
+            record->action_state_flags = state_flags | TYRANT_PLAYER_SIDE;
             record->flags1C = (record->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
         } else if (value >= 2) {
             state_flags = record->action_state_flags;
             record->flags14 |= ACTOR_CLASS_ENABLED;
-            record->action_state_flags = state_flags | 0x4000;
+            record->action_state_flags = state_flags | TYRANT_PLAYER_SIDE;
             record->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             call_a0 = allocation;

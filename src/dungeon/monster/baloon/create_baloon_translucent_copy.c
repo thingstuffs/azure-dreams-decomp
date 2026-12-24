@@ -34,9 +34,7 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
         frames = baloon_translucent_effect_direction_frames;
-        sprite->frameTable = frames;
-        select_sprite_entry(sprite,
-            frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, frames, actor->facing);
         position = object->position;
         position->x.w.i = source_motion->x.w.i;
         position->y.w.i = source_motion->y.w.i;

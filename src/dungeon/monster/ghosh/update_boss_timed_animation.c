@@ -22,11 +22,7 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
     case ACTOR_HOP_TAKE_OFF:
         anim_table = ghosh_frame_bank + 0x4A7C;
         if (animation->frameTable != anim_table) {
-            animation->frameTable = anim_table;
-            select_sprite_entry(
-                animation,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, anim_table, actor->facing);
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
@@ -61,11 +57,7 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
         return;
     case ACTOR_HOP_RECOVER:
         if (animation->frameTable != ghosh_frame_set_8 - 0x50) {
-            animation->frameTable = ghosh_frame_set_8 - 0x50;
-            select_sprite_entry(
-                animation,
-                (ghosh_frame_set_8 - 0x50)[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, ghosh_frame_set_8 - 0x50, actor->facing);
         }
     }
 }

@@ -20,8 +20,6 @@ struct SpriteFrameState;
 
 /* Updates a timed backward-then-forward movement sequence and handles animation completion. */
 void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
-    u16 timer;
-
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
         body->tail.scratch.cyclone.timer = 6;
@@ -55,11 +53,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
         if (animation->flags & SPRITE_ANIM_DONE) {
             u8 *direction_anims = cyclone_attack_frames;
 
-            animation->frameTable = direction_anims;
-            select_sprite_entry(
-                animation,
-                direction_anims[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, direction_anims, actor->facing);
             body->tail.scratch.cyclone.timer = 6;
             motion->velocity_x.v =
                 ((rcos(actor->facing) >> 4) << 14) /

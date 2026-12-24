@@ -9,6 +9,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/position.h"
 #include "shared/action_log_codes.h"
+#include "dungeon.h"
 
 
 
@@ -24,7 +25,7 @@ void advance_actor_movement_to_tile(ActorRecord *entity_ptr, ObjectPosition *pos
             set_actor_action_state_eight(entity_ptr, position, sprite);
             return;
         }
-        entity_ptr->action_callback.handler = actor_motion_resume_address;
+        entity_ptr->action_callback.handler = dispatch_actor_behavior_state;
     }
 
     if (g_dungeon_status.flags & TURN_FAST) {

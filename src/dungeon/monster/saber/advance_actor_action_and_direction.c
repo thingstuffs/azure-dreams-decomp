@@ -12,10 +12,10 @@
 #include "shared/dungeon_status.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
@@ -29,7 +29,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 /* Advances the actor action state and updates its directional animation. */
 void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    void *actor_to_check;
     DungeonGlobalStatus *status;
     s32 actor_flags;
 
@@ -38,17 +37,14 @@ void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *posit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = saber_direction_frames_2;
-        select_sprite_entry(sprite,
-            saber_direction_frames_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, saber_direction_frames_2, actor->facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
 
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             status = &g_dungeon_status;
             if (status->flags & TURN_ACTORS_MOVE) {
                 return;
@@ -89,37 +85,23 @@ void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *posit
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
-                s8 coordinate = sprite->room_index;
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s32 probe_result;
+                s8 tile = sprite->room_index;
 
-                if ((coordinate != origin->room_index) || (coordinate < 0)) {
-                    probe_result = get_tile_chebyshev_distance(origin, sprite);
-                    actor_to_check = actor;
-                    if (probe_result < 2) {
-                        if (!(generate_random_value() & 7)) {
-                            clear_slots_of_type(actor, STATUS_SLEEP);
-                        }
-                        actor_to_check = actor;
-                    }
-                } else {
+                if (((tile == origin->room_index) && (tile >= 0)) ||
+                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(actor, STATUS_SLEEP);
                     }
-                    actor_to_check = actor;
                 }
-            } else {
-                actor_to_check = actor;
             }
-            if ((s16)get_entity_effect_value(actor_to_check, STATUS_SLEEP) != 0) {
+
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
 
-            sprite->frameTable = saber_action_direction_frames;
-            select_sprite_entry(sprite,
-                saber_action_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, saber_action_direction_frames, actor->facing);
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->action_callback.handler = saber_behavior_entry;
                 return;
@@ -129,10 +111,7 @@ void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *posit
             body->action_phase++;
             return;
         }
-        sprite->frameTable = saber_action_direction_frames;
-        select_sprite_entry(sprite,
-            saber_action_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, saber_action_direction_frames, actor->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = saber_behavior_entry;
             return;

@@ -16,7 +16,7 @@ s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, 
 /* func_800A4F54.c */
 
 /* func_800C47D4.c */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity);
+void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* func_80F90A60.c */
 #include "dungeon/actor/timed_visual_slot_f.h"

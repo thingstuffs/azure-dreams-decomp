@@ -16,7 +16,6 @@
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
 void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state_held, SpriteFrameState *incoming) {
-    SpriteFrameState *sprite;
     ObjectNodeHeader *child;
     RisingScoreChild *payload;
     s16 timer;

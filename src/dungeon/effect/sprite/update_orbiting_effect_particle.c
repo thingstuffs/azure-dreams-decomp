@@ -12,7 +12,7 @@
 /* Updates a rotating effect's motion, color, and lifetime. */
 void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 height_offset;
-    SpriteFrameState *primitive= sprite;
+    SpriteFrameState *primitive = sprite;
     s32 motion_value;
     s32 motion_step;
 
@@ -90,8 +90,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->phase++;
         break;
     case 6:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
     motion->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
         >> 0xC);

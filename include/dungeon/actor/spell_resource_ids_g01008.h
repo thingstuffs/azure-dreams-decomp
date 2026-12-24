@@ -4,6 +4,7 @@
 #ifndef DUNGEON_ACTOR_SPELL_RESOURCE_IDS_G01008_H
 #define DUNGEON_ACTOR_SPELL_RESOURCE_IDS_G01008_H
 #include "engine/node/allocation.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 struct ObjectPosition;
 /* spell resource ids g01008. Shared declarations. */
@@ -29,7 +30,6 @@ struct ObjectPosition;
 
 #include "dungeon/actor/spell_resource_ids_data.h"
 extern u8 active_spell_parameters[];
-s16 get_tile_chebyshev_distance();
 extern u8 spell_period[];
 extern u8 spell_mp_costs[];
 extern u8 alternate_spell_mp_costs[];

@@ -32,7 +32,6 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
     s32 kind;
     u8 *move;
     ActorRecord *target;
-    s32 target_y;
     s16 *flash_ticks;
     s32 step;
     u8 *anim_table;
@@ -188,9 +187,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
             current_anim = sprite->frameTable;
             anim_table = troll_frame_set_1;
             if (current_anim != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
 
             control = &g_dungeon_status;
@@ -199,9 +196,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
             current_anim = sprite->frameTable;
             anim_table = troll_frame_set_2;
             if (current_anim != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
 
             control = &g_dungeon_status;
@@ -210,9 +205,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
             current_anim = sprite->frameTable;
             anim_table = troll_frame_set_3;
             if (current_anim != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
 
             control = &g_dungeon_status;

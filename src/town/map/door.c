@@ -57,8 +57,7 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     } else {
         callback = object->state_callback;
@@ -222,7 +221,7 @@ void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *
 }
 
 /* Changes maps using direct map data or a selected table entry. */
-void change_door_map(TownObjectRecord *door, s32 *map_table) {
+void change_door_map(TownObjectRecord *door, struct InputRecord **map_table) {
     s32 map_index;
 
     if (door->variant == 0) {
@@ -234,7 +233,7 @@ void change_door_map(TownObjectRecord *door, s32 *map_table) {
     } else {
         map_index = get_player_homerank();
     }
-    change_map(((struct InputRecord **)map_table)[map_index]);
+    change_map(map_table[map_index]);
 }
 
 /* Update the entity step state and switch handlers when the result is zero. */

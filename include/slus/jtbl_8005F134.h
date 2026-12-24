@@ -6,8 +6,5 @@
 #include "shared/spu_voice.h"
 #include "engine/audio/spu/voice_sample_notes.h"
 
-extern volatile u16 *spu_registers;
-#include "engine/audio/spu/sound_range_records.h"
-
 
 #endif

@@ -126,7 +126,7 @@ the tools that turn a source into object bytes:
 
 | tools | why |
 |---|---|
-| `cc.sh`, `ccproc.py`, `name_inputs.py`, `toolchain/maspsx/maspsx.py`, `toolchain/maspsx/maspsx/__init__.py` | the C pipeline: gcc `-S`, then ccproc (per-function sections, canonical names from `config/names.tsv`), then maspsx and GNU as |
+| `cc.sh`, `ccproc.py`, `name_inputs.py`, `tools/maspsx/maspsx.py`, `tools/maspsx/maspsx/__init__.py` | the C pipeline: gcc `-S`, then ccproc (per-function sections, canonical names from `config/names.tsv`), then maspsx and GNU as |
 | `as.sh`, `asproc.py` | the assembler pipeline |
 | `compile_slots.py` | `cc.sh` and `as.sh` exec it outside a make slot |
 | `slus_rodata_trim.py`, `slus_data_pieces.py`, `slus_modules.py`, `retail_spans.py` | SLUS commands run them on the object after the compile |

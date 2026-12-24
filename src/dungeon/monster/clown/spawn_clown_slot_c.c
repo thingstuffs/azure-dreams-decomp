@@ -29,7 +29,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
     saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
-        state = 
+        state =
         NODE_BODY(object);
         object->update_callback = clown_object_callback_2;
         state->species = MONSTER_CLOWN;

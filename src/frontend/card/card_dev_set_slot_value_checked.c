@@ -19,5 +19,5 @@ void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 slot_value) {
         exit_8007BEF0(1);
     }
     panel->selection = slot_value;
-    update_two_slots_using_selection_mapping(panel);
+    card_dev_update_slot_pair_rows(panel);
 }

@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "slus.h"
+#include "town/minigame/effect.h"
 
 /* Advances the position and propagates flags from the processed result. */
 void move_particle_until_animation_ends(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite)

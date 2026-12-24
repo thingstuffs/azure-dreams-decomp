@@ -36,7 +36,6 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     s32 winding;
     volatile s32 *winding_slot;
     s32 flags;
-    u16 scale_x;
     MATRIX saved_transform;
     s32 screen_xy0, screen_xy1, screen_xy2;
 
@@ -93,101 +92,101 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     normals = descriptor->normals;
 
     for (;;) {
-    indices = face->vertices;
-    vertex_xy = positions[indices[0]].xy;
-    *(s32 *)&scratch->vertices[0] = vertex_xy;
-    vertex_xy = positions[indices[1]].xy;
-    *(s32 *)&scratch->vertices[1] = vertex_xy;
-    /* Reading indices[3] here changes the order of the vertex loads. */
-    last_index = *(u16 *)((u8 *)indices + 6);
-    *(s32 *)&scratch->vertices[2] = positions[indices[2]].xy;
-    vertex3_xy = positions[last_index].xy;
+        indices = face->vertices;
+        vertex_xy = positions[indices[0]].xy;
+        *(s32 *)&scratch->vertices[0] = vertex_xy;
+        vertex_xy = positions[indices[1]].xy;
+        *(s32 *)&scratch->vertices[1] = vertex_xy;
+        /* Reading indices[3] here changes the order of the vertex loads. */
+        last_index = *(u16 *)((u8 *)indices + 6);
+        *(s32 *)&scratch->vertices[2] = positions[indices[2]].xy;
+        vertex3_xy = positions[last_index].xy;
 
-    scratch->vertices[0].vz = positions[indices[0]].z;
+        scratch->vertices[0].vz = positions[indices[0]].z;
 
-    vertex0 = &scratch->vertices[0];
-    scratch->vertices[1].vz = positions[indices[1]].z;
+        vertex0 = &scratch->vertices[0];
+        scratch->vertices[1].vz = positions[indices[1]].z;
 
-    vertex1 = &scratch->vertices[1];
-    vertex2 = &scratch->vertices[2];
-    scratch->vertices[2].vz = positions[indices[2]].z;
+        vertex1 = &scratch->vertices[1];
+        vertex2 = &scratch->vertices[2];
+        scratch->vertices[2].vz = positions[indices[2]].z;
 
-    vertex3 = &scratch->vertices[3];
-    *(s32 *)&scratch->vertices[3] = vertex3_xy;
-    scratch->vertices[3].vz = positions[indices[3]].z;
-    scratch->sort_depth = RotAverage4(vertex0, vertex1,
-                          vertex2, vertex3,
-                          &packet->xy0, &packet->xy1,
-                          &packet->xy2, &packet->xy3,
-                          &scratch->depth_cue, &scratch->gte_flag);
+        vertex3 = &scratch->vertices[3];
+        *(s32 *)&scratch->vertices[3] = vertex3_xy;
+        scratch->vertices[3].vz = positions[indices[3]].z;
+        scratch->sort_depth = RotAverage4(vertex0, vertex1,
+                              vertex2, vertex3,
+                              &packet->xy0, &packet->xy1,
+                              &packet->xy2, &packet->xy3,
+                              &scratch->depth_cue, &scratch->gte_flag);
 
-    switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
-    case 0:
-        screen_xy0 = packet->xy0;
-        screen_xy1 = packet->xy1;
-        screen_xy2 = packet->xy2;
-        break;
-    case 1:
-        screen_xy0 = packet->xy1;
-        screen_xy1 = packet->xy0;
-        screen_xy2 = packet->xy2;
-        break;
-    case 2:
-        screen_xy0 = packet->xy2;
-        screen_xy1 = packet->xy1;
-        screen_xy2 = packet->xy0;
-        break;
-    default:
-        screen_xy0 = packet->xy2;
-        screen_xy1 = packet->xy0;
-        screen_xy2 = packet->xy1;
-        break;
-    }
-    winding = NormalClip(screen_xy0, screen_xy1, screen_xy2);
-    /* retail stores the NormalClip result in its scratch slot and reads the slot back for the test */
-    winding_slot = &scratch->winding;
-    *winding_slot = winding;
-    if (*winding_slot > 0) {
-        scratch->sort_depth -= depth_bias;
-        if (scratch->sort_depth < 0x1E0) {
-            NormalColorCol(&normals[face->normals[0]],
-                          base_color, &packet->color0);
-            NormalColorCol(&normals[face->normals[1]],
-                          base_color, &packet->color1);
-            NormalColorCol(&normals[face->normals[2]],
-                          base_color, &packet->color2);
-            NormalColorCol(&normals[face->normals[3]],
-                          base_color, &packet->color3);
-
-            /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
-            *(s32 *)&packet->u0 = face->uv0_clut;
-            packet->clut += sprite->clut;
-            /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
-            *(s32 *)&packet->u1 = face->uv1_tpage;
-            if (sprite->tpage_abr != 0) {
-                packet->tpage = (packet->tpage & 0xFF9F) + sprite->tpage_abr;
-            }
-            packet->uv2 = face->uv2;
-            packet->uv3 = face->uv3;
-
-            SetPolyGT4(packet);
-            flags = sprite->flags;
-            if (flags & SPRITE_SET_SEMI_TRANS) {
-                if (flags & SPRITE_SEMI_TRANS) {
-                    packet->color0.cd |= 2;
-                }
-            }
-            AddPrim(scratch->ordering_table + scratch->sort_depth,
-                          packet);
-            packet++;
-            sprite->flags &= ~SPRITE_OFFSCREEN;
+        switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
+        case 0:
+            screen_xy0 = packet->xy0;
+            screen_xy1 = packet->xy1;
+            screen_xy2 = packet->xy2;
+            break;
+        case 1:
+            screen_xy0 = packet->xy1;
+            screen_xy1 = packet->xy0;
+            screen_xy2 = packet->xy2;
+            break;
+        case 2:
+            screen_xy0 = packet->xy2;
+            screen_xy1 = packet->xy1;
+            screen_xy2 = packet->xy0;
+            break;
+        default:
+            screen_xy0 = packet->xy2;
+            screen_xy1 = packet->xy0;
+            screen_xy2 = packet->xy1;
+            break;
         }
-    }
+        winding = NormalClip(screen_xy0, screen_xy1, screen_xy2);
+        /* retail stores the NormalClip result in its scratch slot and reads the slot back for the test */
+        winding_slot = &scratch->winding;
+        *winding_slot = winding;
+        if (*winding_slot > 0) {
+            scratch->sort_depth -= depth_bias;
+            if (scratch->sort_depth < 0x1E0) {
+                NormalColorCol(&normals[face->normals[0]],
+                              base_color, &packet->color0);
+                NormalColorCol(&normals[face->normals[1]],
+                              base_color, &packet->color1);
+                NormalColorCol(&normals[face->normals[2]],
+                              base_color, &packet->color2);
+                NormalColorCol(&normals[face->normals[3]],
+                              base_color, &packet->color3);
 
-    if (face->type == 1 && face->end < 0) {
-        break;
-    }
-    face++;
+                /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
+                *(s32 *)&packet->u0 = face->uv0_clut;
+                packet->clut += sprite->clut;
+                /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
+                *(s32 *)&packet->u1 = face->uv1_tpage;
+                if (sprite->tpage_abr != 0) {
+                    packet->tpage = (packet->tpage & 0xFF9F) + sprite->tpage_abr;
+                }
+                packet->uv2 = face->uv2;
+                packet->uv3 = face->uv3;
+
+                SetPolyGT4(packet);
+                flags = sprite->flags;
+                if (flags & SPRITE_SET_SEMI_TRANS) {
+                    if (flags & SPRITE_SEMI_TRANS) {
+                        packet->color0.cd |= 2;
+                    }
+                }
+                AddPrim(scratch->ordering_table + scratch->sort_depth,
+                              packet);
+                packet++;
+                sprite->flags &= ~SPRITE_OFFSCREEN;
+            }
+        }
+
+        if (face->type == 1 && face->end < 0) {
+            break;
+        }
+        face++;
     }
 
     PopMatrix();

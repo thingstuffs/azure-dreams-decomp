@@ -271,9 +271,6 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectP
     u16 x;
     u16 y;
     s32 current_z;
-    u16 frame_count;
-    u16 scale_x;
-    u16 scale_y;
     s32 collision_z;
 
     position->x.v += body->velocity_x;
@@ -364,7 +361,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         create_jittered_terrain_seeking_point(node_or_body, star_body->direction, 0xC0C0C0, (rv & 0xFF) | 0x80, 0,
             0, 0);
         loop_count++;
-         if (loop_count < 4) goto spawn_jittered_star_point;
+        if (loop_count < 4) goto spawn_jittered_star_point;
         if (check_adjacent_tile_height_clearance(pos->x.w.i, pos->y.w.i, pos->z.w.i, star_body->target) != 0) {
             star_body->spell_state->child_finished = 1;
             NODE_MARK_REMOVE(star_body);
@@ -499,25 +496,25 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         obj = allocate_flagged_object_node(0x212);
         child = NODE_BODY(obj);
         if (obj != 0) {
-        child->ticks_left = 0x34;
-        obj->update_callback = advance_damped_ground_sliding_sprite;
-        register_node(obj, project_sprite_chain);
-        sprite = obj->sprite;
-        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->flags |= SPRITE_FLIP_Y;
-        motion = obj->position;
-        motion->x.w.i = pos->x.w.i + ((rand() & 0x1F) - 0x10);
-        motion->y.w.i = pos->y.w.i + ((rand() & 0x1F) - 0x10);
-        motion->z.w.i = pos->z.w.i;
-        child->velocity_z = rand() + 0x30000;
-        child->accel_z = 0x6000;
-        sprite = obj->sprite;
-        sprite->scale_y = sprite->scale_x = ONE / 2;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = 0x7DCF;
-        sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
+            child->ticks_left = 0x34;
+            obj->update_callback = advance_damped_ground_sliding_sprite;
+            register_node(obj, project_sprite_chain);
+            sprite = obj->sprite;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->tpage_abr = BLEND_ADD_QUARTER;
+            sprite->flags |= SPRITE_FLIP_Y;
+            motion = obj->position;
+            motion->x.w.i = pos->x.w.i + ((rand() & 0x1F) - 0x10);
+            motion->y.w.i = pos->y.w.i + ((rand() & 0x1F) - 0x10);
+            motion->z.w.i = pos->z.w.i;
+            child->velocity_z = rand() + 0x30000;
+            child->accel_z = 0x6000;
+            sprite = obj->sprite;
+            sprite->scale_y = sprite->scale_x = ONE / 2;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            sprite->clut = 0x7DCF;
+            sprite->flags |= SPRITE_OWN_CLUT;
+            select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         }
         if ((star_body->counter & 3) == 1) {
             GrowingTimedSpriteBody *growing;
@@ -619,6 +616,15 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
 }
 
 
+/* spell.phase of the spell with the chasing star. */
+enum ChasingStarSpellPhase {
+    CHASING_STAR_BEGIN = 0, /* set up */
+    CHASING_STAR_AT_CASTER = 1, /* stay at the caster until it lets the spell go */
+    CHASING_STAR_LAUNCH = 2, /* create the star */
+    CHASING_STAR_FOLLOW = 3, /* follow the star */
+    CHASING_STAR_FINISH = 4, /* wait until no part was updated, then remove */
+};
+
 /* Spawns and follows an entity effect, then completes its delayed cleanup. */
 void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -642,7 +648,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
     header = NODE_HEADER(entity);
     source = header->position;
     switch (state_index) {
-    case 0:
+    case CHASING_STAR_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
@@ -655,7 +661,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
         body->spell.phase = next_state;
 
     /* fallthrough */
-    case 1:
+    case CHASING_STAR_AT_CASTER:
         if (get_sprite_attachment_vector(header->sprite->source, header->sprite, &delta, 0) == 0) {
             if (!(header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
@@ -681,7 +687,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
         }
         break;
 
-    case 2:
+    case CHASING_STAR_LAUNCH:
     {
         SpriteFrameState *room;
         ChasingStarMotionBody *data;
@@ -768,7 +774,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
         break;
     }
 
-    case 3:
+    case CHASING_STAR_FOLLOW:
         if (body->follow_marker == 99) {
             spawn = body->star;
             spawn_position = body->star_position;
@@ -788,7 +794,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
         }
         break;
 
-    case 4:
+    case CHASING_STAR_FINISH:
     {
         s32 pending;
         s32 ticks;

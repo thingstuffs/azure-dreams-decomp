@@ -29,7 +29,7 @@ void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_pos
             body->tail.scratch.ghosh.progress.parts.mode = 1;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             body->action_phase = 0;
-            body->action_callback.handler = ghosh_action_resume_address;
+            body->action_callback.handler = update_main_actor_action_and_facing;
         }
     }
 }

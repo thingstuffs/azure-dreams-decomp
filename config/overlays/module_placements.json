@@ -13626,17 +13626,6 @@
      "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
     },
     {
-     "symbol": "D_80171058",
-     "kind": "data",
-     "vma": 2148970584,
-     "foff": 16955480,
-     "view_bytes": 14,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_102b000.placement.json"
-    },
-    {
      "symbol": "D_801748E0",
      "kind": "data",
      "vma": 2148985056,
@@ -13724,6 +13713,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_80171058",
+     "kind": "function",
+     "vma": 2148970584
+    },
+    {
      "symbol": "func_80173834",
      "kind": "function",
      "vma": 2148980788
@@ -13794,17 +13788,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
      "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
-    },
-    {
-     "symbol": "D_80171058",
-     "kind": "data",
-     "vma": 2148946008,
-     "foff": 16980056,
-     "view_bytes": 14,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_1031000.placement.json"
     },
     {
      "symbol": "D_801748E0",
@@ -13894,6 +13877,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_80171058",
+     "kind": "function",
+     "vma": 2148946008
+    },
+    {
      "symbol": "func_80173834",
      "kind": "function",
      "vma": 2148956212
@@ -13964,17 +13952,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
      "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
-    },
-    {
-     "symbol": "D_80171058",
-     "kind": "data",
-     "vma": 2148921432,
-     "foff": 17004632,
-     "view_bytes": 14,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_1037000.placement.json"
     },
     {
      "symbol": "D_801748E0",
@@ -14064,6 +14041,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_80171058",
+     "kind": "function",
+     "vma": 2148921432
+    },
+    {
      "symbol": "func_80173834",
      "kind": "function",
      "vma": 2148931636
@@ -14134,17 +14116,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
      "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
-    },
-    {
-     "symbol": "D_80171058",
-     "kind": "data",
-     "vma": 2148896856,
-     "foff": 17029208,
-     "view_bytes": 14,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_103d000.placement.json"
     },
     {
      "symbol": "D_801748E0",
@@ -14234,6 +14205,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_80171058",
+     "kind": "function",
+     "vma": 2148896856
+    },
+    {
      "symbol": "func_80173834",
      "kind": "function",
      "vma": 2148907060
@@ -14304,17 +14280,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
      "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
-    },
-    {
-     "symbol": "D_80171058",
-     "kind": "data",
-     "vma": 2148872280,
-     "foff": 17053784,
-     "view_bytes": 14,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_1043000.placement.json"
     },
     {
      "symbol": "D_801748E0",
@@ -14404,6 +14369,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_80171058",
+     "kind": "function",
+     "vma": 2148872280
+    },
+    {
      "symbol": "func_80173834",
      "kind": "function",
      "vma": 2148882484
@@ -14474,17 +14444,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
      "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
-    },
-    {
-     "symbol": "D_80171058",
-     "kind": "data",
-     "vma": 2148847704,
-     "foff": 17078360,
-     "view_bytes": 14,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019_bank_1049000.placement.json"
     },
     {
      "symbol": "D_801748E0",
@@ -14572,6 +14531,11 @@
      "symbol": "func_800AA888",
      "kind": "function",
      "vma": 2148182152
+    },
+    {
+     "symbol": "func_80171058",
+     "kind": "function",
+     "vma": 2148847704
     },
     {
      "symbol": "func_80173834",
@@ -15216,17 +15180,6 @@
      "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
     },
     {
-     "symbol": "D_801719DC",
-     "kind": "data",
-     "vma": 2148973020,
-     "foff": 12485084,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_be7000.placement.json"
-    },
-    {
      "symbol": "D_80174684",
      "kind": "data",
      "vma": 2148984452,
@@ -15314,6 +15267,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_801719DC",
+     "kind": "function",
+     "vma": 2148973020
+    },
+    {
      "symbol": "func_801743F0",
      "kind": "function",
      "vma": 2148983792
@@ -15384,17 +15342,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
      "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
-    },
-    {
-     "symbol": "D_801719DC",
-     "kind": "data",
-     "vma": 2148948444,
-     "foff": 12509660,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_bed000.placement.json"
     },
     {
      "symbol": "D_80174684",
@@ -15484,6 +15431,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_801719DC",
+     "kind": "function",
+     "vma": 2148948444
+    },
+    {
      "symbol": "func_801743F0",
      "kind": "function",
      "vma": 2148959216
@@ -15554,17 +15506,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
      "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
-    },
-    {
-     "symbol": "D_801719DC",
-     "kind": "data",
-     "vma": 2148923868,
-     "foff": 12534236,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_bf3000.placement.json"
     },
     {
      "symbol": "D_80174684",
@@ -15654,6 +15595,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_801719DC",
+     "kind": "function",
+     "vma": 2148923868
+    },
+    {
      "symbol": "func_801743F0",
      "kind": "function",
      "vma": 2148934640
@@ -15724,17 +15670,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
      "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
-    },
-    {
-     "symbol": "D_801719DC",
-     "kind": "data",
-     "vma": 2148899292,
-     "foff": 12558812,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_bf9000.placement.json"
     },
     {
      "symbol": "D_80174684",
@@ -15824,6 +15759,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_801719DC",
+     "kind": "function",
+     "vma": 2148899292
+    },
+    {
      "symbol": "func_801743F0",
      "kind": "function",
      "vma": 2148910064
@@ -15894,17 +15834,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
      "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
-    },
-    {
-     "symbol": "D_801719DC",
-     "kind": "data",
-     "vma": 2148874716,
-     "foff": 12583388,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_bff000.placement.json"
     },
     {
      "symbol": "D_80174684",
@@ -15994,6 +15923,11 @@
      "vma": 2148182152
     },
     {
+     "symbol": "func_801719DC",
+     "kind": "function",
+     "vma": 2148874716
+    },
+    {
      "symbol": "func_801743F0",
      "kind": "function",
      "vma": 2148885488
@@ -16064,17 +15998,6 @@
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
      "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
-    },
-    {
-     "symbol": "D_801719DC",
-     "kind": "data",
-     "vma": 2148850140,
-     "foff": 12607964,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165_bank_c05000.placement.json"
     },
     {
      "symbol": "D_80174684",
@@ -16162,6 +16085,11 @@
      "symbol": "func_800AA888",
      "kind": "function",
      "vma": 2148182152
+    },
+    {
+     "symbol": "func_801719DC",
+     "kind": "function",
+     "vma": 2148850140
     },
     {
      "symbol": "func_801743F0",
@@ -16967,17 +16895,6 @@
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e5d000.placement.json"
     },
     {
-     "symbol": "D_80174CCC",
-     "kind": "data",
-     "vma": 2148986060,
-     "foff": 15078604,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e5d000.placement.json"
-    },
-    {
      "symbol": "D_801766F0",
      "kind": "data",
      "vma": 2148992752,
@@ -17027,6 +16944,11 @@
      "symbol": "func_800BCB04",
      "kind": "function",
      "vma": 2148256516
+    },
+    {
+     "symbol": "func_80174CCC",
+     "kind": "function",
+     "vma": 2148986060
     }
    ],
    "review": {
@@ -17107,17 +17029,6 @@
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e63000.placement.json"
     },
     {
-     "symbol": "D_80174CCC",
-     "kind": "data",
-     "vma": 2148961484,
-     "foff": 15103180,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e63000.placement.json"
-    },
-    {
      "symbol": "D_801766F0",
      "kind": "data",
      "vma": 2148968176,
@@ -17167,6 +17078,11 @@
      "symbol": "func_800BCB04",
      "kind": "function",
      "vma": 2148256516
+    },
+    {
+     "symbol": "func_80174CCC",
+     "kind": "function",
+     "vma": 2148961484
     }
    ],
    "review": {
@@ -17247,17 +17163,6 @@
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e69000.placement.json"
     },
     {
-     "symbol": "D_80174CCC",
-     "kind": "data",
-     "vma": 2148936908,
-     "foff": 15127756,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e69000.placement.json"
-    },
-    {
      "symbol": "D_801766F0",
      "kind": "data",
      "vma": 2148943600,
@@ -17307,6 +17212,11 @@
      "symbol": "func_800BCB04",
      "kind": "function",
      "vma": 2148256516
+    },
+    {
+     "symbol": "func_80174CCC",
+     "kind": "function",
+     "vma": 2148936908
     }
    ],
    "review": {
@@ -17387,17 +17297,6 @@
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e6f000.placement.json"
     },
     {
-     "symbol": "D_80174CCC",
-     "kind": "data",
-     "vma": 2148912332,
-     "foff": 15152332,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e6f000.placement.json"
-    },
-    {
      "symbol": "D_801766F0",
      "kind": "data",
      "vma": 2148919024,
@@ -17447,6 +17346,11 @@
      "symbol": "func_800BCB04",
      "kind": "function",
      "vma": 2148256516
+    },
+    {
+     "symbol": "func_80174CCC",
+     "kind": "function",
+     "vma": 2148912332
     }
    ],
    "review": {
@@ -17527,17 +17431,6 @@
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e75000.placement.json"
     },
     {
-     "symbol": "D_80174CCC",
-     "kind": "data",
-     "vma": 2148887756,
-     "foff": 15176908,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e75000.placement.json"
-    },
-    {
      "symbol": "D_801766F0",
      "kind": "data",
      "vma": 2148894448,
@@ -17587,6 +17480,11 @@
      "symbol": "func_800BCB04",
      "kind": "function",
      "vma": 2148256516
+    },
+    {
+     "symbol": "func_80174CCC",
+     "kind": "function",
+     "vma": 2148887756
     }
    ],
    "review": {
@@ -17667,17 +17565,6 @@
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e7b000.placement.json"
     },
     {
-     "symbol": "D_80174CCC",
-     "kind": "data",
-     "vma": 2148863180,
-     "foff": 15201484,
-     "view_bytes": 4,
-     "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-     "map": "destination_image",
-     "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260_bank_e7b000.placement.json"
-    },
-    {
      "symbol": "D_801766F0",
      "kind": "data",
      "vma": 2148869872,
@@ -17727,6 +17614,11 @@
      "symbol": "func_800BCB04",
      "kind": "function",
      "vma": 2148256516
+    },
+    {
+     "symbol": "func_80174CCC",
+     "kind": "function",
+     "vma": 2148863180
     }
    ],
    "review": {

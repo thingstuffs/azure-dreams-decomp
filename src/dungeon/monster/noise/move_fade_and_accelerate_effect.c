@@ -37,8 +37,7 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
     effect->output_color = effect->current_color.word;
 
     if (life_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 

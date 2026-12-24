@@ -159,64 +159,47 @@
         "func_8005C9F4",
         "func_8005CA1C",
         "func_8005CA4C",
-        "func_8005CA70",
-        "func_8005D6D8",
-        "func_8005D704",
-        "func_8005D798",
-        "func_8005DA68",
-        "func_8005E4A0",
-        "func_8005E78C",
-        "func_8005EC0C"
+        "func_8005CA70"
       ],
       "parts": [
         {
           "module": "list_cursor_e0",
           "functions": [
             "func_80041110"
-          ]
+          ],
+          "source": "module"
         },
         {
           "module": "saved_value_b98",
           "functions": [
             "func_80050CAC"
-          ]
+          ],
+          "source": "module"
         },
         {
           "module": "sort_rank_81540",
           "functions": [
-            "func_8004AE98"
-          ]
+            "func_8004AE98",
+            "func_8004AFC8"
+          ],
+          "source": "module"
         },
         {
           "module": "command_slots_81554",
           "functions": [
-            "func_8004DDB4"
-          ]
-        },
-        {
-          "module": "message_mode_81550",
-          "functions": [
-            "func_8004DCE0"
-          ]
+            "func_8004DCE0",
+            "func_8004DDB4",
+            "func_8004DDC4"
+          ],
+          "source": "module"
         },
         {
           "module": "accessors_814c8",
           "functions": [
             "func_8003F5D4",
             "func_8003F5E0"
-          ]
-        },
-        {
-          "module": "sound_tu_code",
-          "functions": [
-            "func_8005D6D8",
-            "func_8005D704",
-            "func_8005D798",
-            "func_8005DA68",
-            "func_8005E4A0",
-            "func_8005E78C",
-            "func_8005EC0C"
-          ]
+          ],
+          "source": "module"
         },
         {
           "module": "scene_transition",
@@ -225,7 +208,8 @@
             "func_8004EE30",
             "func_8004EE50",
             "func_8004EE70"
-          ]
+          ],
+          "source": "module"
         },
         {
           "module": "menu_backdrop",
@@ -233,8 +217,26 @@
             "func_8004F2BC",
             "func_8004F308",
             "func_8004F3D0"
-          ]
+          ],
+          "source": "module"
+        },
+        {
+          "module": "cd_command_state",
+          "functions": [
+            "func_8003F52C",
+            "func_8003F534"
+          ],
+          "source": "module"
         }
+      ],
+      "library": [
+        "func_8005D6D8",
+        "func_8005D704",
+        "func_8005D798",
+        "func_8005DA68",
+        "func_8005E4A0",
+        "func_8005E78C",
+        "func_8005EC0C"
       ]
     },
     {
@@ -277,19 +279,46 @@
           "module": "list_cursor_e0",
           "functions": [
             "func_800410FC"
-          ]
+          ],
+          "source": "module"
         },
         {
           "module": "cd_command_state",
           "functions": [
-            "func_8003F240"
-          ]
+            "func_8003F240",
+            "func_8003F540"
+          ],
+          "source": "module"
         },
         {
           "module": "table_counters_b1b_b1c",
           "functions": [
             "func_80048DA0"
-          ]
+          ],
+          "source": "module"
+        }
+      ]
+    },
+    {
+      "id": "slus/code7",
+      "source": "src/code7.c",
+      "raw_sha256": "f963f4044a33899861a7353d8be64ca2aeffdfa9272fd14882c892466f8814c0",
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "functions": [
+        "func_80047DB8",
+        "func_8004B404"
+      ],
+      "parts": [
+        {
+          "module": "gp_shared_8152c",
+          "functions": [
+            "func_80047DB8"
+          ],
+          "source": "module"
         }
       ]
     }

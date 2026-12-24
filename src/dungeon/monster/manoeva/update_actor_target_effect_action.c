@@ -33,6 +33,15 @@
 
 ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
+/* ActorRecord.action_phase of the change into an actor or an item. */
+enum ManoevaTransformPhase {
+    MANOEVA_TRANSFORM_BEGIN = 0, /* wait for the end of the frames, play the sound */
+    MANOEVA_TRANSFORM_FIND_TARGET = 1, /* after sixteen ticks look for an actor or an item on the tile ahead; end without one */
+    MANOEVA_TRANSFORM_SPAWN = 2, /* create the new form */
+    MANOEVA_TRANSFORM_FADE_OUT = 3, /* fade the old one out */
+    MANOEVA_TRANSFORM_FINISH = 4, /* change to MANOEVA_STATE_TRANSFORMED, give control back */
+};
+
 /* Manoeva takes the actor or item on the tile ahead, creates its double, fades out and leaves the double in its
  * place. */
 void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -57,11 +66,11 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
     u8 state;
 
     state = body->action_phase;
-    if (state >= 5U) {
+    if (state > MANOEVA_TRANSFORM_FINISH) {
         return;
     }
     switch (state) {
-    case 0:
+    case MANOEVA_TRANSFORM_BEGIN:
         sprite_flags = sprite->flags;
         if (!(sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -77,7 +86,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_timer = 0x10;
         return;
 
-    case 1:
+    case MANOEVA_TRANSFORM_FIND_TARGET:
         if (!(body->action_timer & 3)) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 spawn_offset_motion_object(body, position, sprite, 0);
@@ -138,7 +147,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
 
         body->action_phase++;
     /* fallthrough */
-    case 2:
+    case MANOEVA_TRANSFORM_SPAWN:
         map_flags = actor->flags14;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
@@ -177,7 +186,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         actor->flags1C &= 0xFFFEFFFF;
         return;
 
-    case 3:
+    case MANOEVA_TRANSFORM_FADE_OUT:
         state = sprite->color.c.code;
         if (state < 7U) {
             sprite->color.c.code = state + 1;
@@ -188,7 +197,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         }
 
         node_storage = NODE_HEADER(body);
-            object = node_storage;
+        object = node_storage;
         unlink_node(object);
         retire_tracked_effect_by_id(object);
         sprite->color.c.code = 0;
@@ -199,7 +208,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase++;
         return;
 
-    case 4:
+    case MANOEVA_TRANSFORM_FINISH:
         {
 
             body->action_id = MANOEVA_STATE_TRANSFORMED;

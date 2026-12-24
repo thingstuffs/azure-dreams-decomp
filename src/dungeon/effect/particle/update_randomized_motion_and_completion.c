@@ -8,8 +8,8 @@
 
 
 
-extern s32 rand();
 #include "dungeon/effect/motion.h"
+#include "sdk/rand.h"
 
 /* Updates a position with randomized motion, reduces speed, and flags completion. */
 void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition *position, SpriteFrameState *sprite)

@@ -51,13 +51,11 @@ void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosit
             body->started = 1;
         }
     } else if (body->started != 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     }
     if (ticks_left = body->frames_left - 1, body->frames_left = ticks_left,
         ticks_left < 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

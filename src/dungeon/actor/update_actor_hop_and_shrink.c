@@ -10,6 +10,7 @@
 #include "dungeon/globals.h"
 #include "shared/actor_status_flags.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Move toward the target while shrinking, then mark the animation complete. */
@@ -22,18 +23,18 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
     s32 actor_flags;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_SCALED_HOP_BEGIN:
         body->action_timer = 0x10;
         actor->flags1C &= ~ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         if (GAME_STATE->log.head.flags & LOG_RESTORE) {
-            body->action_phase = 2;
+            body->action_phase = ACTOR_SCALED_HOP_DONE;
             break;
         }
         actor->action_param = 0x800 / body->action_timer;
         body->action_phase++;
         break;
-    case 1:
+    case ACTOR_SCALED_HOP_MOVE:
         move_frames = body->action_timer - 2;
         if (move_frames > 0) {
             ObjectPosition *target = &view_reference_entity;
@@ -79,7 +80,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
             break;
         }
         break;
-    case 2:
+    case ACTOR_SCALED_HOP_DONE:
         sprite->scale_x = sprite->scale_y = 0;
 
         actor_flags = actor->flags1C;

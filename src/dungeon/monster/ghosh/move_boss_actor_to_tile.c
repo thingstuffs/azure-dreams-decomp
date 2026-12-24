@@ -20,6 +20,7 @@ struct ActorRecord;
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates movement toward a tile and completes the timed action. */
 void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -31,7 +32,6 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
     s32 height;
     s32 y_offset;
     s32 entity_flags;
-    u16 action_timer;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -55,7 +55,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
             x_step = ((x_step - x_offset) << 0x10) / frames_left;
             y_offset = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_step;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - y_offset) << 0x10) / body->action_count;
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_offset) << 0x10) / body->action_count;
             body->action_data.height = (0 - rsin(body->action_count * 0x199)) << 0xA;
         }
         height = body->height_offset.value;
@@ -79,8 +79,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
         break;
     case ACTOR_HOP_RECOVER:
         if (sprite->frameTable != ghosh_direction_frames) {
-            sprite->frameTable = ghosh_direction_frames;
-            select_sprite_entry(sprite, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, ghosh_direction_frames, entity->facing);
         }
         break;
     }

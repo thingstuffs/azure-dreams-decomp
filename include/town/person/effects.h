@@ -6,9 +6,6 @@
 struct ObjectPosition;
 void spawn_person_radial_effects(struct ObjectPosition *origin);
 
-struct SpriteFrameState;
-struct TownObjectRecord;
-void D_800CC524(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern void *timeout_effect_heading_entries[];
 extern void *selfi_magic_fade_heading_entries[];
 typedef struct {

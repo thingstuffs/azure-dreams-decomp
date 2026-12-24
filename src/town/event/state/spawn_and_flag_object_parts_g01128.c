@@ -92,7 +92,6 @@ void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unus
 /* Updates a timed object, expiring it or stopping its motion at the height limit. */
 void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 height_limit;
-    u16 timer;
 
     object->timer--;
     if (object->timer < 0) {

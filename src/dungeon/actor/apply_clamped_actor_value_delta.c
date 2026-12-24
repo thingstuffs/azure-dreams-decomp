@@ -7,7 +7,7 @@
 void apply_clamped_actor_value_delta(ActorRecord *entity) {
     s32 value;
 
-    if ((entity->hp_delta < 0) && ((s16)get_entity_effect_value(entity, STATUS_DAMAGE_GUARD) != 0)) {
+    if ((entity->hp_delta < 0) && (get_entity_effect_value(entity, STATUS_DAMAGE_GUARD) != 0)) {
         entity->hp_delta = 0;
     }
 

@@ -28,84 +28,84 @@ void update_actor_directional_animation(ActorRecord *body, ObjectPosition *posit
     DungeonGlobalStatus *shared_state;
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
-    if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-        return;
-    }
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            return;
+        }
 
-    g_dungeon_status.activity_counts.parts.pending_action_count--;
-    sprite->frameTable = saber_direction_frames_2;
-    direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-    select_sprite_entry(sprite, saber_direction_frames_2[direction & 7], 0);
-    body->action_phase++;
-    return;
-
-    case ACTOR_REST_WAIT:
-    if (entity->mp != 0) {
-        DungeonGlobalStatus *shared_counter;
-
-        sprite->frameTable = saber_action_direction_frames;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        sprite->frameTable = saber_direction_frames_2;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, saber_action_direction_frames[direction & 7], 0);
-        shared_counter = &g_dungeon_status;
-        shared_counter->activity_counts.parts.pending_action_count++;
+        select_sprite_entry(sprite, saber_direction_frames_2[direction & 7], 0);
         body->action_phase++;
         return;
-    } else {
-        shared_state = &g_dungeon_status;
-        if (shared_state->flags & TURN_ACTORS_MOVE) {
+
+    case ACTOR_REST_WAIT:
+        if (entity->mp != 0) {
+            DungeonGlobalStatus *shared_counter;
+
+            sprite->frameTable = saber_action_direction_frames;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
+            select_sprite_entry(sprite, saber_action_direction_frames[direction & 7], 0);
+            shared_counter = &g_dungeon_status;
+            shared_counter->activity_counts.parts.pending_action_count++;
+            body->action_phase++;
             return;
-        }
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
-                return;
-            }
-        }
-        if (has_pending_actor_or_turn_action(entity) != 0) {
-            return;
-        }
-        entity_flags = entity->flags1C;
-        if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, position, sprite, entity);
-            return;
-        }
-        if (entity_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, sprite, entity);
-            update_timed_effect_size_and_position(body, position, sprite, entity);
-            return;
-        }
-        if (entity->pending_turn_updates == 0) {
-            return;
-        }
-        if (has_pending_actor_or_turn_action(entity) != 0) {
-            if (check_entity_relation(entity,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
-                return;
-            }
-            update_actor_status_and_mp(entity);
         } else {
-            update_actor_status_and_mp(entity);
+            shared_state = &g_dungeon_status;
+            if (shared_state->flags & TURN_ACTORS_MOVE) {
+                return;
+            }
+            if (entity->hp_delta != 0) {
+                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+                    return;
+                }
+            }
+            if (has_pending_actor_or_turn_action(entity) != 0) {
+                return;
+            }
+            entity_flags = entity->flags1C;
+            if (entity_flags & ACTOR_PUSH_PENDING) {
+                begin_pushed_actor_move(body, position, sprite, entity);
+                return;
+            }
+            if (entity_flags & ACTOR_LIFTED) {
+                begin_actor_move_to_target_facing(body, position, sprite, entity);
+                update_timed_effect_size_and_position(body, position, sprite, entity);
+                return;
+            }
+            if (entity->pending_turn_updates == 0) {
+                return;
+            }
+            if (has_pending_actor_or_turn_action(entity) != 0) {
+                if (check_entity_relation(entity,
+                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                    return;
+                }
+                update_actor_status_and_mp(entity);
+            } else {
+                update_actor_status_and_mp(entity);
+            }
+            on_actor_status_updated(entity);
+            if (entity->mp == 0) {
+                return;
+            }
+            sprite->frameTable = saber_action_direction_frames;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
+            select_sprite_entry(sprite, saber_action_direction_frames[direction & 7], 0);
+            shared_state->activity_counts.parts.pending_action_count++;
         }
-        on_actor_status_updated(entity);
-        if (entity->mp == 0) {
-            return;
-        }
-        sprite->frameTable = saber_action_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, saber_action_direction_frames[direction & 7], 0);
-        shared_state->activity_counts.parts.pending_action_count++;
-    }
-    body->action_phase++;
-    return;
+        body->action_phase++;
+        return;
 
     case ACTOR_REST_END:
-    if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            return;
+        }
+
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->action_callback.handler = saber_behavior_entry;
+
         return;
-    }
-
-    g_dungeon_status.activity_counts.parts.pending_action_count--;
-    body->action_callback.handler = saber_behavior_entry;
-
-    return;
     default:
         return;
     }

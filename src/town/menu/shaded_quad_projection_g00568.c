@@ -112,7 +112,6 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
     point_b_ptr = start_b;
 
     {
-        s32 upper_mask = 0xFFFF0000;
 
         do {
             copy_menu_point(&prev_a, point_a_ptr);

@@ -45,5 +45,4 @@ extern s16 gym_view_reference_x;
 extern char *gym_score_text_buffer_pointers[2];
 extern char *gym_finish_banner_text_pointer;
 void gym_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void gym_score_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

@@ -11,7 +11,6 @@
 
 /* Advance a delayed fade after the linked object signals, then flag completion. */
 void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
-    u16 delay;
     TownCollectionSequence *linked_object;
     u16 flags;
 

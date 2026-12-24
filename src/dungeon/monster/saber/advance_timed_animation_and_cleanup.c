@@ -17,12 +17,21 @@
 
 
 
+/* ActorRecord.action_phase of the attack. */
+enum SaberAttackPhase {
+    SABER_ATTACK_BEGIN = 0, /* start the count; off screen do the damage at once and go to FINISH */
+    SABER_ATTACK_WIND_UP = 1, /* wait four ticks, then set the attack frames */
+    SABER_ATTACK_STRIKE = 2, /* do the damage at tick 9 */
+    SABER_ATTACK_HOLD = 3, /* hold a frame until tick 15 */
+    SABER_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
+};
+
 /* Advances an actor's timed animation sequence and performs its final cleanup. */
 void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
-    case 0:
+    case SABER_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = SABER_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -34,20 +43,17 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
         body->action_phase++;
         return;
 
-    case 1:
+    case SABER_ATTACK_WIND_UP:
         if (++body->action_timer == 4 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            sprite->frameTable = saber_timed_action_direction_frames;
-            select_sprite_entry(sprite,
-                saber_timed_action_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, saber_timed_action_direction_frames, actor->facing);
             body->action_timer = 0;
             body->action_phase++;
             return;
         }
         return;
 
-    case 2:
+    case SABER_ATTACK_STRIKE:
         if (++body->action_timer == 9 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -60,7 +66,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
         }
         return;
 
-    case 3:
+    case SABER_ATTACK_HOLD:
         if (++body->action_timer == 6) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
@@ -73,7 +79,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
         }
         return;
 
-    case 4:
+    case SABER_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = saber_behavior_entry;

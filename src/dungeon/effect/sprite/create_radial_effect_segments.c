@@ -50,8 +50,7 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
             body->y[1] = body->y[3] = (radius * rsin((segment + 1) << 9)) >> 12;
             body->unk_54 = body->unk_56 = body->unk_58 = body->unk_5A = 0;
             position->velocity_z.w.i = 0;
-            sprite->frameTable = radial_effect_frames;
-            select_sprite_entry(sprite, radial_effect_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, radial_effect_frames, actor->facing);
         }
     }
 }

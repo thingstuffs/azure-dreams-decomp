@@ -27,6 +27,18 @@
 
 
 
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum BaloonSpellPhase {
+    BALOON_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    BALOON_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
+    BALOON_SPELL_START_SINKING = 2, /* let gravity work */
+    BALOON_SPELL_SINK = 3, /* wait until it is on the ground; off screen let the spell go and go to FINISH */
+    BALOON_SPELL_RELEASE = 4, /* wait 13 ticks or until the frames end, then let the spell go */
+    BALOON_SPELL_BLOW = 5, /* hold the pose and blow particles; a spell that has ended cuts it short */
+    BALOON_SPELL_RISE = 6, /* rise again */
+    BALOON_SPELL_FINISH = 7, /* wait until the spell has ended, then end the pose and give control back */
+};
+
 /* Updates the actor's item-use state, animation, and effects. */
 /* Starts a targeted spell, settles to ground height, emits forward and surrounding particles, then
  * restores its hover. */
@@ -44,7 +56,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
     flag = 0;
     state = body->action_phase;
     switch (state) {
-    case 0:
+    case BALOON_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
@@ -148,7 +160,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-    case 1:
+    case BALOON_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -158,7 +170,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
-    case 2:
+    case BALOON_SPELL_START_SINKING:
         body->action_phase++;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;
@@ -167,9 +179,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
     /* fallthrough */
-    case 3:
+    case BALOON_SPELL_SINK:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 7;
+            body->action_phase = BALOON_SPELL_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             return;
@@ -183,11 +195,10 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         body->action_timer = 0;
         body->action_phase++;
-        sprite->frameTable = baloon_spell_direction_frames;
-        select_sprite_entry(sprite, baloon_spell_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, baloon_spell_direction_frames, actor->facing);
         return;
 
-    case 4:
+    case BALOON_SPELL_RELEASE:
         timer = body->action_timer++;
         if (timer < 12 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -202,7 +213,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         return;
 
-    case 5:
+    case BALOON_SPELL_BLOW:
         if (g_dungeon_status.active_actor == 0) {
             body->action_timer = 0;
         }
@@ -236,11 +247,10 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         state |= ACTION_NO_GRAVITY;
         body->action_phase = stage;
         body->action_state_flags = state;
-        sprite->frameTable = baloon_fall_frames;
-        select_sprite_entry(sprite, baloon_fall_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, baloon_fall_frames, actor->facing);
         return;
 
-    case 6:
+    case BALOON_SPELL_RISE:
         if (body->height_offset.parts.high >= -0x1F) {
             body->height_offset.parts.high -= 4;
             return;
@@ -248,18 +258,14 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_phase++;
 
     /* fallthrough */
-    case 7:
+    case BALOON_SPELL_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != baloon_default_frames) {
-            sprite->frameTable = baloon_default_frames;
-            select_sprite_entry(
-                sprite,
-                baloon_default_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->facing);
             body->action_count = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_HOVERING;

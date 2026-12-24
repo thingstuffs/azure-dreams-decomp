@@ -147,6 +147,22 @@ class PartitionTest(unittest.TestCase):
             with self.subTest(label=label), self.assertRaises(P.PartitionError):
                 self.load(parents)
 
+    def test_library_functions_leave_c_but_stay_accounted_for(self):
+        moved = parent(); moved["functions"] = [A, C]; moved["library"] = [B]; moved["parts"] = [{"module": "alpha", "functions": [A]}]
+        aliases = {"named_second": B}
+        plan = self.load([moved])
+        self.assertTrue(P.validate_context(plan, modules(), [edge()], self.raw, aliases=aliases))
+        silent = copy.deepcopy(plan); del silent[0]["library"]
+        with self.assertRaisesRegex(P.PartitionError, "frozen definitions"):
+            P.validate_context(silent, modules(), [edge()], self.raw, aliases=aliases)
+        invented = copy.deepcopy(plan); invented[0]["library"] = [B, "func_80039999"]
+        with self.assertRaisesRegex(P.PartitionError, "frozen definitions"):
+            P.validate_context(invented, modules(), [edge()], self.raw, aliases=aliases)
+        for label, library in (("still in C", [C]), ("empty", []), ("twice", [B, B])):
+            bad = copy.deepcopy(moved); bad["library"] = library
+            with self.subTest(label=label), self.assertRaises(P.PartitionError):
+                self.load([bad])
+
     def test_context_accepts_frozen_row_and_rejects_drift_or_overlap(self):
         plan = self.load()
         self.assertTrue(P.validate_context(plan, modules(), [edge()], self.raw, aliases={"named_second": B}))

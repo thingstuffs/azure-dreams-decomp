@@ -13,6 +13,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/weadog.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advance a timed sprite flashing sequence and clean up the actor when it finishes. */
@@ -26,27 +27,24 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
     default:
         return;
 
-    case 0:
+    case ACTOR_TIMED_ATTACK_BEGIN:
     {
         call_actor = actor;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
             call_sprite = sprite;
             call_sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        sprite->frameTable = weadog_frame_set_2;
-        select_sprite_entry(sprite,
-            weadog_frame_set_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, weadog_frame_set_2, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
     }
 
-    case 1:
+    case ACTOR_TIMED_ATTACK_WIND_UP:
         if (++body->action_timer == 5) {
             body->action_timer = 0;
             body->action_phase++;
@@ -55,7 +53,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
         }
         return;
 
-    case 2:
+    case ACTOR_TIMED_ATTACK_SWING:
         if (++body->action_timer == 6 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_timer = 0;
@@ -66,7 +64,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
         }
         return;
 
-    case 3:
+    case ACTOR_TIMED_ATTACK_STRIKE:
         if (++body->action_timer == 5 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -86,7 +84,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
         }
         return;
 
-    case 4:
+    case ACTOR_TIMED_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = weadog_action_resume_address;

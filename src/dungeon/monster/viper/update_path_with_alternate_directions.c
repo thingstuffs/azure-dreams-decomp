@@ -134,7 +134,7 @@ void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *po
             select_actor_route_target(sprite, body->route_room, actor,
                           &body->action_state_flags);
         } else if (!(actor->action_flags & ACTOR_ACTION_PENDING) &&
-                   !(body->action_state_flags & 0x8000)) {
+                   !(body->action_state_flags & VIPER_EGG_SEEN)) {
             blocker = probe_directional_neighbor(actor, sprite->tile_x,
                                   sprite->tile_y,
                                   actor->facing);

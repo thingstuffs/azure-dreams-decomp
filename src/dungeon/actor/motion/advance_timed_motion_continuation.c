@@ -4,6 +4,7 @@
 #include "dungeon/level.h"
 #include "shared/dungeon_status.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Advance the timed motion sequence and select its continuation when status flags allow. */
 void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -12,7 +13,7 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
     s16 state_ticks;
 
     switch (body->action_phase) {
-    case 0:
+    case FROG_JUMP_WAIT:
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
@@ -20,7 +21,7 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
         motion->velocity_z.v = -0x160000;
         body->action_timer = 0; body->action_phase++;
         return;
-    case 1:
+    case FROG_JUMP_AIRBORNE:
         state_ticks = ++body->action_timer;
         if ((body->action_work.player.input_flags & PLAYER_ON_GROUND) == 0) {
             return;
@@ -31,7 +32,7 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
         motion->velocity_z.v = 0;
         body->action_phase++;
         return;
-    case 2:
+    case FROG_JUMP_FINISH:
         if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }

@@ -657,8 +657,7 @@ void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *pos
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
     update = object->state_callback;
@@ -888,22 +887,22 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
         object->item.subtype = object->item_slot;
         object->item.kind = object->variant;
     } else
-    if ((s8)mode == -1) {
-        init_scene_node_mode_3(&object->collider.head, position, &item_object_bounds);
-        initialize_optional_object_state(object, position, sprite, 0);
-        object->item.subtype = object->item_slot;
-        object->item.kind = object->variant;
-    } else {
+        if ((s8)mode == -1) {
+            init_scene_node_mode_3(&object->collider.head, position, &item_object_bounds);
+            initialize_optional_object_state(object, position, sprite, 0);
+            object->item.subtype = object->item_slot;
+            object->item.kind = object->variant;
+        } else {
 
-        init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
-        initialize_optional_object_state(object, position, sprite, alternate_item_object_state_handlers);
+            init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
+            initialize_optional_object_state(object, position, sprite, alternate_item_object_state_handlers);
 
-        object->item.subtype = GAME_STATE->town_monster_entries[object->item_slot].subtype;
-        object->item.kind = GAME_STATE->town_monster_entries[object->item_slot].kind;
-        object->item.amount = GAME_STATE->town_monster_entries[object->item_slot].amount;
-        object->item.flags = GAME_STATE->town_monster_entries[object->item_slot].flags;
-        start_entity_bob(object, object, position, sprite);
-    }
+            object->item.subtype = GAME_STATE->town_monster_entries[object->item_slot].subtype;
+            object->item.kind = GAME_STATE->town_monster_entries[object->item_slot].kind;
+            object->item.amount = GAME_STATE->town_monster_entries[object->item_slot].amount;
+            object->item.flags = GAME_STATE->town_monster_entries[object->item_slot].flags;
+            start_entity_bob(object, object, position, sprite);
+        }
 
     if (is_map_state_in_special_range() == 0) {
         NODE_HEADER(object)->update_callback = retire_or_run_record_callback;

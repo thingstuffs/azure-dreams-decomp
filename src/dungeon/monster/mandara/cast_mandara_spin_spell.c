@@ -35,6 +35,14 @@ extern RECT D_8017086C;
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the spin. */
+enum MandaraSpinPhase {
+    MANDARA_SPIN_BEGIN = 0, /* find the target, set the frames, show the message, create a wavy picture of the target; off screen go to FINISH */
+    MANDARA_SPIN_SPIN = 1, /* turn the target and create particles while the ticks run */
+    MANDARA_SPIN_FINISH = 2, /* wait for the end of the frames, try to confuse the target, spend MP, give control back */
+};
 
 /* Mandara looks along its heading for an actor, turns it round and round amid green particles, tries to confuse it and
  * spends MP. */
@@ -58,21 +66,18 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     void *actor_to_reset;
 
     switch (body->action_phase) {
-    case 0:
+    case MANDARA_SPIN_BEGIN:
         spawned_object = scan_actor_along_heading(actor, sprite->tile_x,
             sprite->tile_y, actor->facing, 0x10);
         actor->target = spawned_object;
         direction_table = mandara_direction_frames;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(sprite,
-            direction_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 2;
+            body->action_phase = MANDARA_SPIN_FINISH;
             return;
         }
 
-        body->action_phase = 1;
+        body->action_phase = MANDARA_SPIN_SPIN;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         if (actor->target == 0) {
             return;
@@ -101,8 +106,8 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         effect_alloc->update_callback = fade_out_timed_effect;
         effect_body = NODE_BODY(effect_alloc);
         effect_data = effect_body;
-        effect_data->position.vx = (sprite->tile_x << 6) + TILE_SIZE / 2;
-        effect_data->position.vy = (sprite->tile_y << 6) + TILE_SIZE / 2;
+        effect_data->position.vx = tile_center(sprite->tile_x);
+        effect_data->position.vy = tile_center(sprite->tile_y);
         {
             u32 color;
             s32 countdown;
@@ -117,7 +122,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
 
-    case 1:
+    case MANDARA_SPIN_SPIN:
         rotating_object = actor->target;
         if ((rotating_object != 0) && (body->action_timer < 0x34)) {
             rotating_object->facing =
@@ -170,7 +175,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
         return;
 
-    case 2:
+    case MANDARA_SPIN_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

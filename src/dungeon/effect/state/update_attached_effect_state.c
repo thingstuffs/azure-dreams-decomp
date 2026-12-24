@@ -152,7 +152,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         if (blocked) {
             return 0;
         }
-        if ((s16)get_entity_effect_value(target, STATUS_MAGIC_BIND) != 0) {
+        if (get_entity_effect_value(target, STATUS_MAGIC_BIND) != 0) {
             return 0;
         }
         if ((generate_random_value() & 7) != 0) {

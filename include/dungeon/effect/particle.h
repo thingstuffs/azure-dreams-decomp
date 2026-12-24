@@ -423,11 +423,7 @@ extern SpritePartTexture moving_effect_sprite_command;
 extern SpritePartCommand palette_transition_trail_commands[];
 extern s16 D_8002992C;
 void update_targeted_ribbon_trail(TargetedRibbonBody *, ObjectPosition *, SpriteFrameState *);
-struct DampedFadeBody;
-void D_80164DA4(struct DampedFadeBody *, ObjectPosition *);
 s32 D_80166914(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_80165580(void *, ObjectPosition *, SpriteFrameState *);
-void D_80167A2C(void *, ObjectPosition *, SpriteFrameState *);
 extern SpritePartTexture tint_particle_display_a_source[];
 extern SpritePartTexture tint_particle_display_b_source[];
 

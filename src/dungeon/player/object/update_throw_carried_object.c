@@ -80,7 +80,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             next_anim = animation;
             if (entity->flags1C & ACTOR_CARRYING) {
                 actor->action_phase++;
-            return;
+                return;
             }
             next_anim->frameTable = player_throw_followup_frames;
 

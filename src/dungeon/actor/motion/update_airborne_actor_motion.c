@@ -16,6 +16,8 @@ struct ObjectPosition;
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates airborne movement, landing animation, and alignment to the actor's tile. */
 void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -24,7 +26,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
     ActorRecord *linked_object;
 
     switch (player->actor.action_phase) {
-    case 0:
+    case FROG_ATTACK_LEAP:
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         sprite->frameTable = actor_alternate_frames;
         select_record_entry_and_value(sprite,
@@ -38,7 +40,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         player->actor.action_state_flags &= ~ACTION_NO_GRAVITY;
         player->actor.action_phase++;
         return;
-    case 1:
+    case FROG_ATTACK_STRIKE:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             player->actor.action_timer = 0;
         } else {
@@ -66,7 +68,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
             }
         }
     /* fallthrough */
-    case 2:
+    case FROG_ATTACK_LAND:
         if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
             return;
         }
@@ -77,9 +79,9 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
             actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
-        player->actor.action_phase = 3;
+        player->actor.action_phase = FROG_ATTACK_RECOVER;
         return;
-    case 3:
+    case FROG_ATTACK_RECOVER:
     {
         s32 coord;
         u32 delta;
@@ -93,12 +95,12 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         delta -= coord;
         motion->velocity_x.v = (s32)(delta * 0x10000U) / player->actor.action_timer;
         coord = motion->y.w.i - TILE_SIZE / 2;
-        delta = (sprite->tile_y << 6) - coord;
+        delta = tile_origin(sprite->tile_y) - coord;
         motion->velocity_y.v = (s32)(delta * 0x10000U) / player->actor.action_timer;
         player->actor.action_phase++;
         return;
     }
-    case 4:
+    case FROG_ATTACK_RETURN:
         player->actor.action_timer--;
         if (player->actor.action_timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;

@@ -13,10 +13,10 @@
 #include "dungeon/level.h"
 #include "dungeon/monster/beldo_large.h"
 #include "engine/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
 
-s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -46,8 +46,7 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
         }
         obj_kind = body->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-            sprite->frameTable = beldo_large_frame_set_4;
-            select_sprite_entry(sprite, beldo_large_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_4, actor->facing);
         }
         counter_base = &g_dungeon_status;
         counter_value = (counter_base->activity_counts.parts.pending_action_count);
@@ -60,16 +59,14 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
         obj_kind = body->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
             if (sprite->frameTable != beldo_large_frame_set_4) {
-                sprite->frameTable = beldo_large_frame_set_4;
-                select_sprite_entry(sprite, beldo_large_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_4, actor->facing);
             }
         }
         target = sprite;
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             obj_kind = body->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-                target->frameTable = beldo_large_frame_set_7;
-                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(target, beldo_large_frame_set_7, actor->facing);
             }
         } else {
             held_base = &g_dungeon_status;
@@ -111,7 +108,7 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 room_base = &reference_tile_object;
                 target_room = target->room_index;
                 if (!(((target_room != room_base->room_index) || (target_room < 0))
@@ -121,13 +118,12 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
                     }
                 }
             }
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
             obj_kind = body->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-                target->frameTable = beldo_large_frame_set_7;
-                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(target, beldo_large_frame_set_7, actor->facing);
             }
         }
         if (target->flags & SPRITE_OFFSCREEN) {
@@ -154,6 +150,6 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
     default:
         return;
     }
-    callback = &beldo_large_action_resume_address;
+    callback = &update_multi_form_actor_control;
     body->action_callback.address = callback;
 }

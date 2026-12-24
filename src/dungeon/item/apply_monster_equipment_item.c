@@ -18,7 +18,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 
- /* Unprototyped: zero, one or three arguments; retail replaces all incoming arguments. */
 struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"
 

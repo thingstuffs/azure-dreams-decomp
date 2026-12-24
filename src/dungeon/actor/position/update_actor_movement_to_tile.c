@@ -8,6 +8,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 typedef struct ObjA0 ObjA0;
 typedef struct Motion Motion;
@@ -31,7 +32,7 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition
     frames_left = move_state->action_timer;
     if (frames_left != 0) {
         tile_x = target_tile->tile_x;
-        scaled_x = tile_x << 6;
+        scaled_x = tile_origin(tile_x);
         adjusted_x = motion->x.w.i - TILE_SIZE / 2 + scaled_x;
         adjusted_x -= scaled_x;
         motion->velocity_x.v =
@@ -40,7 +41,7 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition
         adjusted_y = motion->y.w.i;
         adjusted_y -= TILE_SIZE / 2;
         motion->velocity_y.v =
-            (((target_tile->tile_y << 6) - adjusted_y)
+            ((tile_origin(target_tile->tile_y) - adjusted_y)
                          << 0x10) /
                   move_state->action_timer;
     }

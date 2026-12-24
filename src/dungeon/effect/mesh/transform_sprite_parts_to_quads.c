@@ -169,7 +169,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     AddPrim(scratch->ordering_table + scratch->sort_depth,
                         packet);
                     packet++;
-                                }
+                }
             }
         } else {
             callback = (MeshPartCallback)part->data.callback;

@@ -11,6 +11,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/unicorn.h"
 #include "dungeon/system.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional movement, decelerates it, and recenters the actor on its tile. */
 void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -78,12 +79,12 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             s32 tile_y;
             s32 current_y;
 
-            tile_x = sprite->tile_x << 6;
+            tile_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((tile_x - current_x) << 15) >> 1;
 
-            tile_y = sprite->tile_y << 6;
+            tile_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((tile_y - current_y) << 15) >> 1;
@@ -117,13 +118,13 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
     s32 tile_mask;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_FADE_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        body->action_phase = 1;
+        body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
                         /* fallthrough */
-    case 1:
+    case ACTOR_FADE_DEFEAT_BEGIN:
         entity_flags = entity->flags14;
         if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & ACTOR_STAND_IN)) {
@@ -135,7 +136,7 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
         body->action_phase++;
         sprite->clut -= 0x80;
                         /* fallthrough */
-    case 2:
+    case ACTOR_FADE_DEFEAT_FADE_OUT:
         break;
     default:
         return;

@@ -36,8 +36,8 @@ extern s16 D_80174F48[];
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "engine/cd_commands.h"
+#include "dungeon/monster/nyuel.h"
 
-void create_cylindrical_effect(); /* Unprototyped: retail passes an unused sprite; dropping it changes bytes. */
 s32 lookup_masked_byte_table(ActorRecord *actor);
 
 /* Replaces Nyuel by the staged monster: turns it, tints the view, plays the overlay, removes the old actor and loads

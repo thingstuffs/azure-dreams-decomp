@@ -36,7 +36,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 &&((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 != 0) {
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 && ((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 != 0) {
             visual->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {

@@ -46,10 +46,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
         /* fallthrough */
     case 2:
         if (state_base->state == 2) {
-            sprite->frameTable = minigame_motion_frames;
-            select_sprite_entry(sprite,
-                minigame_motion_frames[VIEW_DIRECTION(caller_obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, minigame_motion_frames, caller_obj->facing);
             actor->state++;
         }
         break;
@@ -58,10 +55,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
         magnitude = state_base->speed;
         magnitude = abs(magnitude);
         if (0xFFFF >= magnitude) {
-            sprite->frameTable = town_minigame_directional_frames;
-            select_sprite_entry(sprite,
-                town_minigame_directional_frames[VIEW_DIRECTION(caller_obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, town_minigame_directional_frames, caller_obj->facing);
             actor->state++;
         }
         break;
@@ -71,10 +65,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
         magnitude = abs(magnitude);
         if (0xFFFF < magnitude) {
             direction_table = minigame_motion_frames;
-            sprite->frameTable = direction_table;
-            select_sprite_entry(sprite,
-                direction_table[VIEW_DIRECTION(caller_obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_table, caller_obj->facing);
             actor->state--;
         }
         break;

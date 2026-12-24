@@ -8,6 +8,7 @@
 #include "dungeon/system.h"
 #include "engine/node/allocation.h"
 #include "engine/graphics.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 #include "dungeon/monster/dragon/transition_effect.h"
 struct SpriteFrameState;
@@ -25,7 +26,6 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 
 
-s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/level.h"
 #include "dungeon.h"
@@ -35,6 +35,16 @@ s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "dungeon/monster/naplass.h"
+
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
+enum NaplassSleepPhase {
+    NAPLASS_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
+    NAPLASS_SLEEP_WAIT = 1, /* wait asleep */
+    NAPLASS_SLEEP_WAKE = 2, /* wait for the end of the first frames after the sleep */
+    NAPLASS_SLEEP_GET_UP = 3, /* wait for the end of the next ones, then create the effect */
+    NAPLASS_SLEEP_END = 4, /* wait for the end of the last ones, give control back or go on to STRIKE_BACK */
+    NAPLASS_SLEEP_STRIKE_BACK = 5, /* start the attack after a hit in the sleep */
+};
 
 /* Naplass sleeps and gains 1 HP a turn. It wakes when the status ends, or by chance with the player near. Hit in its
  * sleep, it wakes and attacks. */
@@ -55,15 +65,14 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
     switch (body->action_phase) {
     default:
         return;
-    case 0:
+    case NAPLASS_SLEEP_BEGIN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
-        sprite->frameTable = naplass_frame_set;
-        select_sprite_entry(sprite, naplass_frame_set[VIEW_DIRECTION(actor_state->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, naplass_frame_set, actor_state->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
-    case 1:
+    case NAPLASS_SLEEP_WAIT:
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             if (sprite_flags & SPRITE_ANIM_DONE) {
@@ -76,11 +85,10 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         }
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE)
             return;
-        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) == 0) {
-            sprite->frameTable = naplass_frame_set_5;
-            select_sprite_entry(sprite, naplass_frame_set_5[VIEW_DIRECTION(actor_state->facing)], 0);
+        if (get_entity_effect_value(actor_state, STATUS_SLEEP) == 0) {
+            SELECT_VIEW_FRAMES(sprite, naplass_frame_set_5, actor_state->facing);
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                if (body->action_state_flags & 0x8000) {
+                if (body->action_state_flags & NAPLASS_HIT_ASLEEP) {
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
                     body->action_phase++;
                     return;
@@ -95,7 +103,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         }
         if (actor_state->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, transform, sprite, 0) != 0) {
-                body->action_state_flags |= 0x8000;
+                body->action_state_flags |= NAPLASS_HIT_ASLEEP;
                 if (actor_state->mp == 0) {
                     if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))
                         return;
@@ -133,7 +141,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         }
         update_actor_status_and_mp(actor_state);
         on_actor_status_updated(actor_state);
-        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
             player_sprite = &reference_tile_object;
             region_id = sprite->room_index;
             if (region_id == player_sprite->room_index && region_id >= 0) {
@@ -145,16 +153,15 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
                     clear_slots_of_type(actor_state, STATUS_SLEEP);
                 }
             }
-            if (body->action_state_flags & 0x8000) {
+            if (body->action_state_flags & NAPLASS_HIT_ASLEEP) {
                 clear_slots_of_type(actor_state, STATUS_SLEEP);
             }
         }
-        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0)
+        if (get_entity_effect_value(actor_state, STATUS_SLEEP) != 0)
             return;
-        sprite->frameTable = naplass_frame_set_5;
-        select_sprite_entry(sprite, naplass_frame_set_5[VIEW_DIRECTION(actor_state->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, naplass_frame_set_5, actor_state->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            if (!(body->action_state_flags & 0x8000)) {
+            if (!(body->action_state_flags & NAPLASS_HIT_ASLEEP)) {
                 actor_state->flags1C &= ~ACTOR_ASLEEP;
                 body->action_callback.handler = naplass_action_continuation_address;
                 return;
@@ -166,18 +173,16 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
         return;
-    case 2:
+    case NAPLASS_SLEEP_WAKE:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
-        sprite->frameTable = naplass_wake_mid_direction_frames;
-        select_sprite_entry(sprite, naplass_wake_mid_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, naplass_wake_mid_direction_frames, actor_state->facing);
         body->action_phase++;
         return;
-    case 3:
+    case NAPLASS_SLEEP_GET_UP:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
-        sprite->frameTable = naplass_wake_finish_direction_frames;
-        select_sprite_entry(sprite, naplass_wake_finish_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, naplass_wake_finish_direction_frames, actor_state->facing);
         body->action_phase++;
         new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
         body->action_work.effect_node = new_effect;
@@ -199,10 +204,9 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         effect_sprite->flags = sprite->flags;
         effect_sprite->clut = sprite->clut;
         effect_sprite->color.word = sprite->color.word;
-        effect_sprite->frameTable = naplass_wake_effect_direction_frames;
-        select_sprite_entry(effect_sprite, naplass_wake_effect_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
+        SELECT_VIEW_FRAMES(effect_sprite, naplass_wake_effect_direction_frames, actor_state->facing);
         return;
-    case 4:
+    case NAPLASS_SLEEP_END:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         active_effect = body->action_work.effect_node;
@@ -213,8 +217,8 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor_state->flags1C &= ~ACTOR_ASLEEP;
         effect_flags = body->action_state_flags;
-        if (effect_flags & 0x8000) {
-            body->action_state_flags = effect_flags & 0x7FFF;
+        if (effect_flags & NAPLASS_HIT_ASLEEP) {
+            body->action_state_flags = effect_flags & ~NAPLASS_HIT_ASLEEP;
             actor_state->facing = body->tail.scratch.naplass.saved_facing;
             actor_state->pending_turn_updates++;
             body->action_phase++;
@@ -222,7 +226,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         }
         body->action_callback.handler = naplass_action_continuation_address;
         return;
-    case 5:
+    case NAPLASS_SLEEP_STRIKE_BACK:
         begin_dragon_attack(body, transform, sprite, actor_state);
         return;
     }

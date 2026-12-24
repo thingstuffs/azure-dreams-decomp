@@ -15,10 +15,10 @@
 #include "shared/entity.h"
 #include "engine/node/allocation.h"
 #include "sdk/libgpu.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -53,18 +53,15 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         record = sprite->source;
         while (1) {
             if (!(record[record_index].flags & 0x20)) {
-                body->tail.scratch.mandara.angle = ((SpritePartCommand *)sprite->source)[record_index].clut & 0xFFC0;
+                record = sprite->source;
+                body->tail.scratch.mandara.angle = record[record_index].clut & 0xFFC0;
                 break;
             }
             record_index++;
         }
 
         direction_table = mandara_frame_set_1;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(
-            sprite,
-            direction_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
@@ -129,20 +126,17 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
             record = sprite->source;
             while (1) {
                 if (!(record[record_index].flags & 0x20)) {
-                    body->tail.scratch.mandara.angle = ((SpritePartCommand *)sprite->source)[record_index].clut & 0xFFC0;
+                    record = sprite->source;
+                    body->tail.scratch.mandara.angle = record[record_index].clut & 0xFFC0;
                     break;
                 }
                 record_index++;
             }
         }
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             direction_table = mandara_frame_set_1;
-            sprite->frameTable = direction_table;
-            select_sprite_entry(
-                sprite,
-                direction_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
 
             effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
             effect_state = NODE_BODY(effect);
@@ -210,7 +204,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
 
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             s8 tile;
 
             check_actor = &reference_tile_object;
@@ -231,16 +225,12 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
 
         check_actor = actor;
 second_call:
-        if ((s16)get_entity_effect_value(check_actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(check_actor, STATUS_SLEEP) != 0) {
             return;
         }
 
         exit_table = mandara_frame_set_1;
-        sprite->frameTable = exit_table;
-        select_sprite_entry(
-            sprite,
-            exit_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, exit_table, actor->facing);
 
         effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
@@ -267,9 +257,7 @@ second_call:
     {
         s32 angle_shifted;
         s32 signed_angle;
-        s32 rounded_angle;
         s32 angle_remainder;
-        u16 timer;
 
         angle_shifted = (unsigned short)body->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
@@ -289,7 +277,7 @@ second_call:
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
-        body->action_callback.address = mandara_action_resume_address;
+        body->action_callback.address = update_mandara_behavior;
         sprite->clut = body->tail.scratch.mandara.palette;
     }
     }

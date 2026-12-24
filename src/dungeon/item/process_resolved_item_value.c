@@ -106,10 +106,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             node_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             node->update_callback = update_effect_cycle_and_bursts;
             register_node(node, project_sprite_chain);
-            node_sprite->frameTable = directional_projectile_frame_indices;
-            select_sprite_entry(node_sprite,
-                                directional_projectile_frame_indices[
-                                    VIEW_DIRECTION(owner->facing)], 0);
+            SELECT_VIEW_FRAMES(node_sprite, directional_projectile_frame_indices, owner->facing);
             node_position = node->position;
             node_position->x.v = motion->x.v;
             node_position->y.v = motion->y.v;

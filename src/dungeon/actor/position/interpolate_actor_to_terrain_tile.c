@@ -6,6 +6,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Update movement toward the target tile and finalize position and height when the timer expires. */
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -24,7 +25,7 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion,
         x_step = (delta << 0x10) / ticks_left;
         coord = motion->y.w.i;
         motion->velocity_x.v = x_step;
-        delta = sprite->tile_y << 6;
+        delta = tile_origin(sprite->tile_y);
         coord -= TILE_SIZE / 2;
         delta -= coord;
         motion->velocity_y.v = (delta << 0x10) / body->action_timer;

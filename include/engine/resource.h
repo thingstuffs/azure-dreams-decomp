@@ -100,7 +100,6 @@ void scale_quad_points_about_center(s16 *points, s32 scale_num, s32 scale_den);
 void set_fade_has_source(struct FadeManagerBody *dest, struct SpriteFrameState *sprite);
 
 /* Data declarations. */
-extern void *runtime_resource_load_target;
 extern u8 *image_load_data_base;
 
 #endif

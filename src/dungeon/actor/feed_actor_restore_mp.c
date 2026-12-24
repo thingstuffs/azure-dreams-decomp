@@ -23,7 +23,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
 
     base_message = get_unused_text_buffer();
     message = base_message;
-    if ((s16)get_entity_effect_value(actor, STATUS_ANOREXIA) != 0) {
+    if (get_entity_effect_value(actor, STATUS_ANOREXIA) != 0) {
         clear_byte_and_advance(expand_text_control_codes(feed_period,
                                     append_entity_display_text(actor,
                                                   expand_text_control_codes(feed_refused_anorexia_text, base_message))));

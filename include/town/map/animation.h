@@ -67,15 +67,15 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *body);
 void advance_building_texture_frame(BuildingSelectionHandlerBody *body);
 
 
-extern u16 building_palette_frame_one[];
-extern u16 building_palette_frame_two[];
+extern u32 building_palette_frame_one[];
+extern u32 building_palette_frame_two[];
 
-extern u8 building_texture_phase_4[];
-extern u8 building_texture_phase_8[];
-extern u8 building_texture_phase_12[];
-extern u8 building_palette_phase_2[];
-extern u8 building_palette_phase_4[];
-extern u8 building_palette_phase_6[];
+extern u32 building_texture_phase_4[];
+extern u32 building_texture_phase_8[];
+extern u32 building_texture_phase_12[];
+extern u32 building_palette_phase_2[];
+extern u32 building_palette_phase_4[];
+extern u32 building_palette_phase_6[];
 extern SpriteSourceEntry yorozu_pose_return_sprite_source[];
 
 #endif

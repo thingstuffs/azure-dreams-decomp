@@ -6,18 +6,10 @@
 #include "town/scene/object.h"
 #include "town/scene.h"
 #include "town/data.h"
-#define AZ_FOREIGN_LOCAL_ALLOCATE_FLAGGED_OBJECT_NODE_800373DC
-#define AZ_FOREIGN_LOCAL_FUNC_8023FA58
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_FUNC_8023FA58
-#undef AZ_FOREIGN_LOCAL_ALLOCATE_FLAGGED_OBJECT_NODE_800373DC
 
-extern void *allocate_flagged_object_node_800373DC(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
-extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
-extern const u8 devkit_score_empty_interaction_script[];
 
-extern u8 betting_panel_trigger_bounds[24];
 
 /* Creates and initializes a group of town objects and loads their graphics. */
 void create_collection_center_group(void)
@@ -32,11 +24,8 @@ void create_collection_center_group(void)
     s32 unit_scale;
 
     game = 0;
-    /* BYTES: Removing the one-trip loop reschedules the rectangle copy. */
-    do {
-        upload_rect = collection_center_upload_rectangles[0];
-    } while (0);
-    object = allocate_flagged_object_node_800373DC(2, collection_center_upload_rectangles);
+    upload_rect = collection_center_upload_rectangles[0];
+    object = allocate_flagged_object_node_800373DC(2);
     interaction_script = devkit_score_empty_interaction_script;
     if (object != 0) {
         game = NODE_BODY(object);
@@ -124,7 +113,7 @@ void create_collection_center_group(void)
             object_state->y.v = 0x03600000;
             object_state->z.v = 0;
             panel->interaction_script = interaction_script;
-            func_8023FA58(setup_target, object_state, setup_table, render_part);
+            func_8023FA58(setup_target, object_state, setup_table);
         }
         child_index--;
     }

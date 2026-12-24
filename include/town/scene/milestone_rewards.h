@@ -40,4 +40,8 @@ extern s32 town_map_gift_unavailable_response;
 
 extern DungeonItemEntry town_map_gift_item_descriptor;
 
+extern char bar_selector_12_pad11_message[];
+
+extern char bar_selector_12_pad12_message[];
+
 #endif

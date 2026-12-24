@@ -51,11 +51,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         if (sprite->frameTable == manoeva_sleep_frames) {
             return;
         }
-        sprite->frameTable = manoeva_frame_set_3;
-        select_sprite_entry(
-            sprite,
-            manoeva_frame_set_3[VIEW_DIRECTION(actor_data->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_3, actor_data->facing);
         return;
     }
 
@@ -80,11 +76,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
         if (body->action_id != ACTOR_STATE_NO_OP) {
             if (sprite->frameTable != manoeva_frame_set_1) {
-                sprite->frameTable = manoeva_frame_set_1;
-                select_sprite_entry(
-                    sprite,
-                    manoeva_frame_set_1[VIEW_DIRECTION(actor_data->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_1, actor_data->facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -165,7 +157,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             target_actor = primary_actor_record;
             actor_data->facing = facing_angle;
             if (target_actor->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, manoeva_spell_direction_frames, manoeva_action_resume_address);
+                begin_actor_spell_action(body, position, sprite, manoeva_spell_direction_frames, update_manoeva_behavior);
                 return;
             }
 
@@ -177,7 +169,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, manoeva_spell_direction_frames, manoeva_action_resume_address);
+            begin_actor_spell_action(body, position, sprite, manoeva_spell_direction_frames, update_manoeva_behavior);
             return;
 
         case TURN_ACTION_MOVE:
@@ -213,9 +205,5 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
     if (sprite->frameTable == animation_table) {
         return;
     }
-    sprite->frameTable = animation_table;
-    select_sprite_entry(
-        sprite,
-        animation_table[VIEW_DIRECTION(actor_data->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, animation_table, actor_data->facing);
 }

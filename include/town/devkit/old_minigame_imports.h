@@ -35,14 +35,14 @@ typedef struct DevkitGameWork {
 
 extern DevkitGameWork devkit_game_work;
 
+struct TownRoundAnimation;
+struct ObjectPosition;
+struct SpriteFrameState;
+
 /* Imported declarations, one per address. */
-#ifndef AZ_FOREIGN_LOCAL_SELECT_RECORD_ENTRY_AND_VALUE_80034A1C
 void select_record_entry_and_value_80034A1C(void *, void *, s32);
-#endif
 void func_800351A8(s32, s32);
-#ifndef AZ_FOREIGN_LOCAL_ALLOCATE_FLAGGED_OBJECT_NODE_800373DC
 void *allocate_flagged_object_node_800373DC(s32);
-#endif
 void *allocate_list_node_800374FC(s32, void *);   /* now allocate_list_node at 0x8003FD64 */
 void func_8003B0B8(void *, void *);
 void register_node_8003BC18(void *, void *);
@@ -50,9 +50,7 @@ void advance_sprite_animation_and_textures_8003EA54(void *);
 void clear_alternate_texture_regions_8003F75C(s32);
 void load_default_object_palette_8003F8A8(s32);
 void clear_resident_bit_80050BD8(s32);
-#ifndef AZ_FOREIGN_LOCAL_SET_RESIDENT_BIT_80050BFC
 void set_resident_bit_80050BFC(s32);
-#endif
 void func_80050D68(void *);
 s32 service_script_controller_80052374(s32);
 void format_decimal_field_space_padded_80058588(s32, s32, char *);
@@ -86,22 +84,18 @@ void func_8023FAE8(void *, void *, void *);
 void unlink_scene_list_node_8023FB18(void *);
 s32 offset_boxes_overlap_80240810(void *, void *, void *, void *);
 s32 func_80243A38();
-#ifndef AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
-void initialize_town_context_action_802441A4(void *);
-#endif
+void initialize_town_context_action_802441A4(void);
 void stop_scene_player_and_defer_action_setup_80244588(void);
 void apply_global_scene_value_802445FC(u8 **entries);
-void initialize_scene_action_record_80244660();
+void initialize_scene_action_record_80244660(struct TownRoundAnimation *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void add_motion_deltas_to_position_80245C10(void *);
-s32 invoke_object_state_callback_802483B8();
+void invoke_object_state_callback_802483B8(struct TownRoundAnimation *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void initialize_global_player_object_8024A884(void);
 void func_8024A900(void);
 s32 test_three_axis_box_overlap_80252550(void *, void *);
 void func_8028E170(void);
 s32 rsin_8006A3A4(s32);
 s32 rcos_8006A470(s32);
-/* Win flag of each indicator kind. */
-extern u16 D_805301E4[];
 /* --- end of imports --- */
 
 extern u16 D_805301E4[]; /* the win flag each indicator kind blinks for */

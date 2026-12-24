@@ -94,8 +94,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         effect->angle -= 12;
         break;
     case 0xFF:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     default:
         break;

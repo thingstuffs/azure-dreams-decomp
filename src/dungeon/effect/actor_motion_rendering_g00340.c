@@ -85,7 +85,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
     }
 
     old_state = actor->pending_turn_updates;
-    actor->action_state_flags &= 0xFBFF;
+    actor->action_state_flags &= ~ACTION_WAS_OFFSCREEN;
 
     if (actor->flags14 & ACTOR_MOTION_HELD) {
         return;

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_MOVEMENT_OVERLAP_WAIT_G00334_H
 #define DUNGEON_ACTOR_MOVEMENT_OVERLAP_WAIT_G00334_H
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 struct ActorRecord;
 #include "dungeon/level.h"
 
@@ -11,7 +12,6 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 
 #include "dungeon/player/object/action_state.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 struct ObjectPosition;
 extern void begin_actor_random_warp(struct ActorRecord *entity, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite, struct ActorRecord *entity_state);
 

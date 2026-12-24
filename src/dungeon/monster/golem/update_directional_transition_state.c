@@ -9,6 +9,12 @@
 
 
 
+/* ActorRecord.action_phase of the pose that goes with PLAYER_STATE_IDLE_POSE. */
+enum GolemIdlePosePhase {
+    GOLEM_IDLE_POSE_WAIT_FRAMES = 0, /* wait for the end of the running frames */
+    GOLEM_IDLE_POSE_HOLD = 1, /* hold the pose until a button is pressed */
+};
+
 /* Updates directional animation and entity state when the transition flags allow. */
 void update_directional_transition_state(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite,
     ActorRecord *actor)
@@ -17,7 +23,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
     u8 state = entity->action_phase;
 
     switch (state) {
-    case 0:
+    case GOLEM_IDLE_POSE_WAIT_FRAMES:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = golem_alt_direction_frames;
             select_sprite_entry(sprite,
@@ -26,7 +32,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
             entity->action_phase++;
         }
         break;
-    case 1:
+    case GOLEM_IDLE_POSE_HOLD:
     {
         s32 scene_flags = scene_data->buttons;
 
@@ -41,7 +47,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
             select_sprite_entry(sprite,
                 golem_direction_frames[((scene_data->view.camera_rotation.parts.viewAngle +
                     actor->facing + 0x100) >> 9) & 7], 0);
-            entity->action_callback.handler = golem_action_continuation_address;
+            entity->action_callback.handler = update_golem_actor_behavior;
             entity->action_data.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }

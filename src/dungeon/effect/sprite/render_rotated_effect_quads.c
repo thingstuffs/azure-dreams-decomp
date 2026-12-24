@@ -108,172 +108,172 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     SetRotMatrix(&scratch->matrix_50);
     scratch->sprite_flags = sprite->flags;
     do {
-    if (!(frame->flags & 0x20)) {
+        if (!(frame->flags & 0x20)) {
 
-        scratch->uv_u_start = frame->data.texture.u0;
-        scratch->uv_v_start = frame->data.texture.v0;
-        scratch->uv_u_extent = frame->data.texture.width;
-        scratch->uv_v_extent = frame->data.texture.height;
-        if ((frame->flags ^ scratch->sprite_flags) & 1) {
-            mirrored_x = (0 - frame->offset_x) - scratch->extent_x;
-            scratch->vertices[0].vx = scratch->vertices[2].vx = mirrored_x;
-            mirrored_x = mirrored_x - scratch->uv_u_extent;
-            scratch->vertices[1].vx = scratch->vertices[3].vx = mirrored_x;
-        }
-        else {
-            quad_x = frame->offset_x - scratch->extent_x;
-            scratch->vertices[0].vx = scratch->vertices[2].vx = quad_x;
-            quad_x = quad_x + scratch->uv_u_extent;
-            scratch->vertices[1].vx = scratch->vertices[3].vx = quad_x;
-        }
-        if ((frame->flags ^ scratch->sprite_flags) & 2) {
-            mirrored_y = (0 - frame->offset_y) - scratch->extent_y;
-            scratch->vertices[0].vy = scratch->vertices[1].vy = mirrored_y;
-            mirrored_y = mirrored_y - scratch->uv_v_extent;
-            scratch->vertices[2].vy = scratch->vertices[3].vy = mirrored_y;
-        }
-        else {
-            quad_y = frame->offset_y - scratch->extent_y;
-            scratch->vertices[0].vy = scratch->vertices[1].vy = quad_y;
-            quad_y = quad_y + scratch->uv_v_extent;
-            scratch->vertices[2].vy = scratch->vertices[3].vy = quad_y;
-        }
-        RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-            (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-            (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3], &scratch->depth_cue, &scratch->gte_flag);
-        packet->x0 = (scratch->projected_vertices[0].x) + scratch->screen_origin.x;
-        packet->y0 = ((scratch->projected_vertices[0].y)
-            + scratch->screen_origin.y);
-        packet->x1 = ((scratch->projected_vertices[1].x)
-            + scratch->screen_origin.x);
-        packet->y1 = ((scratch->projected_vertices[1].y)
-            + scratch->screen_origin.y);
-        packet->x2 = ((scratch->projected_vertices[2].x)
-            + scratch->screen_origin.x);
-        packet->y2 = ((scratch->projected_vertices[2].y)
-            + scratch->screen_origin.y);
-        packet->x3 = ((scratch->projected_vertices[3].x)
-            + scratch->screen_origin.x);
-        projected_y = scratch->projected_vertices[3].y;
-        screen_y = scratch->screen_origin.y;
-        setlen(packet, 9);
-        packet->y3 = (projected_y + screen_y);
-        width_minus_one = scratch->uv_u_extent - 1;
-        edge_value = width_minus_one + scratch->uv_u_start;
-        scratch->uv_u_extent = edge_value;
-        if (edge_value & 0x100) {
-            scratch->uv_u_extent = edge_value - 1;
-        }
-        height_minus_one = scratch->uv_v_extent - 1;
-        bottom_v = height_minus_one + scratch->uv_v_start;
-        scratch->uv_v_extent = bottom_v;
-        if (bottom_v & 0x100) {
-            scratch->uv_v_extent = bottom_v - 1;
-        }
-        scratch->uv_v_extent <<= 8;
-        scratch->uv_v_start <<= 8;
-        clut_offset = sprite->clut;
-        if (clut_offset != 0) {
-            if (scratch->sprite_flags & 0x100) {
-                packet->clut = clut_offset;
-            } else {
-            texture_word = clut_offset + frame->clut;
-            packet->clut = texture_word;
-            }
-        }
-        else {
-            packet->clut = frame->clut;
-        }
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(s16 *) &packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(s16 *) &packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
-        tpage_offset = sprite->tpage_abr;
-        if (tpage_offset != 0) {
-            packet->tpage = tpage_offset + (frame->tpage & 0xFF9F);
-        }
-        else {
-            packet->tpage = frame->tpage;
-        }
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(s16 *) &packet->u2 = scratch->uv_v_extent | scratch->uv_u_start;
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(s16 *) &packet->u3 = scratch->uv_v_extent | scratch->uv_u_extent;
-        left_x = packet->x0;
-        if (packet->x3 < left_x) {
-            right_u = packet->u3;
-            packet->u3 = right_u + 0xFF;
-            packet->u1 = right_u;
-        }
-        edge_value = packet->y0;
-        if (packet->y3 < edge_value) {
-            draw_flags = packet->v3; packet->v3 += 0xFF;
-            packet->v2 = draw_flags;
-        }
-        prim_code = frame->code;
-        sprite->color.c.code = prim_code;
-        draw_flags = scratch->sprite_flags;
-        if (draw_flags & 8) {
-            if (draw_flags & 4) {
-                sprite->color.c.code = prim_code | 2;
+            scratch->uv_u_start = frame->data.texture.u0;
+            scratch->uv_v_start = frame->data.texture.v0;
+            scratch->uv_u_extent = frame->data.texture.width;
+            scratch->uv_v_extent = frame->data.texture.height;
+            if ((frame->flags ^ scratch->sprite_flags) & 1) {
+                mirrored_x = (0 - frame->offset_x) - scratch->extent_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = mirrored_x;
+                mirrored_x = mirrored_x - scratch->uv_u_extent;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = mirrored_x;
             }
             else {
-                sprite->color.c.code = prim_code & 0xFD;
+                quad_x = frame->offset_x - scratch->extent_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = quad_x;
+                quad_x = quad_x + scratch->uv_u_extent;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = quad_x;
             }
-        }
-        /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-        *(s32 *) &packet->r0 = sprite->color.word;
-        quad_copies[0] = *packet;
-        quad_copies[1] = quad_copies[0];
-        row_index = 0;
-        wave_phase = effect->ramp_level;
-        do {
-
+            if ((frame->flags ^ scratch->sprite_flags) & 2) {
+                mirrored_y = (0 - frame->offset_y) - scratch->extent_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = mirrored_y;
+                mirrored_y = mirrored_y - scratch->uv_v_extent;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = mirrored_y;
+            }
+            else {
+                quad_y = frame->offset_y - scratch->extent_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = quad_y;
+                quad_y = quad_y + scratch->uv_v_extent;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = quad_y;
+            }
+            RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
+                (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3], &scratch->depth_cue, &scratch->gte_flag);
+            packet->x0 = (scratch->projected_vertices[0].x) + scratch->screen_origin.x;
+            packet->y0 = ((scratch->projected_vertices[0].y)
+                + scratch->screen_origin.y);
+            packet->x1 = ((scratch->projected_vertices[1].x)
+                + scratch->screen_origin.x);
+            packet->y1 = ((scratch->projected_vertices[1].y)
+                + scratch->screen_origin.y);
+            packet->x2 = ((scratch->projected_vertices[2].x)
+                + scratch->screen_origin.x);
+            packet->y2 = ((scratch->projected_vertices[2].y)
+                + scratch->screen_origin.y);
+            packet->x3 = ((scratch->projected_vertices[3].x)
+                + scratch->screen_origin.x);
+            projected_y = scratch->projected_vertices[3].y;
+            screen_y = scratch->screen_origin.y;
             setlen(packet, 9);
-            *packet = quad_copies[0];
-            packet->x0 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-            packet->x1 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-            wave_phase = wave_phase + effect->value_8e;
-            if (wave_phase >= 0x1001) {
-                wave_phase -= 0x1000;
+            packet->y3 = (projected_y + screen_y);
+            width_minus_one = scratch->uv_u_extent - 1;
+            edge_value = width_minus_one + scratch->uv_u_start;
+            scratch->uv_u_extent = edge_value;
+            if (edge_value & 0x100) {
+                scratch->uv_u_extent = edge_value - 1;
             }
-            packet->x2 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-            packet->x3 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-            packet->y0 = quad_copies[1].y0;
-            packet->y1 = quad_copies[1].y0;
-            packet->y2 = (quad_copies[1].y0 + 1);
-            packet->y3 = (quad_copies[1].y0 + 1);
-            packet->v0 = quad_copies[1].v0;
-            packet->v1 = quad_copies[1].v0;
-            row_index += 1;
-            packet->v2 = (quad_copies[1].v0) + 1;
-            packet->v3 = (quad_copies[1].v0) + 1;
-            addPrim(scratch->ordering_table, packet);
-            quad_copies[1] = *packet;
-            next_row_y = ++quad_copies[1].y0;
-            quad_copies[1].v0 += 1;
-            wave_phase = wave_phase + effect->value_8e;
-            packet++;
-            if (wave_phase >= 0x1001) {
-                wave_phase -= 0x1000;
+            height_minus_one = scratch->uv_v_extent - 1;
+            bottom_v = height_minus_one + scratch->uv_v_start;
+            scratch->uv_v_extent = bottom_v;
+            if (bottom_v & 0x100) {
+                scratch->uv_v_extent = bottom_v - 1;
+            }
+            scratch->uv_v_extent <<= 8;
+            scratch->uv_v_start <<= 8;
+            clut_offset = sprite->clut;
+            if (clut_offset != 0) {
+                if (scratch->sprite_flags & 0x100) {
+                    packet->clut = clut_offset;
+                } else {
+                    texture_word = clut_offset + frame->clut;
+                    packet->clut = texture_word;
+                }
+            }
+            else {
+                packet->clut = frame->clut;
+            }
+            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
+            *(s16 *) &packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
+            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
+            *(s16 *) &packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
+            tpage_offset = sprite->tpage_abr;
+            if (tpage_offset != 0) {
+                packet->tpage = tpage_offset + (frame->tpage & 0xFF9F);
+            }
+            else {
+                packet->tpage = frame->tpage;
+            }
+            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
+            *(s16 *) &packet->u2 = scratch->uv_v_extent | scratch->uv_u_start;
+            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
+            *(s16 *) &packet->u3 = scratch->uv_v_extent | scratch->uv_u_extent;
+            left_x = packet->x0;
+            if (packet->x3 < left_x) {
+                right_u = packet->u3;
+                packet->u3 = right_u + 0xFF;
+                packet->u1 = right_u;
+            }
+            edge_value = packet->y0;
+            if (packet->y3 < edge_value) {
+                draw_flags = packet->v3; packet->v3 += 0xFF;
+                packet->v2 = draw_flags;
+            }
+            prim_code = frame->code;
+            sprite->color.c.code = prim_code;
+            draw_flags = scratch->sprite_flags;
+            if (draw_flags & 8) {
+                if (draw_flags & 4) {
+                    sprite->color.c.code = prim_code | 2;
+                }
+                else {
+                    sprite->color.c.code = prim_code & 0xFD;
+                }
+            }
+            /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
+            *(s32 *) &packet->r0 = sprite->color.word;
+            quad_copies[0] = *packet;
+            quad_copies[1] = quad_copies[0];
+            row_index = 0;
+            wave_phase = effect->ramp_level;
+            do {
+
+                setlen(packet, 9);
+                *packet = quad_copies[0];
+                packet->x0 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
+                packet->x1 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
+                wave_phase = wave_phase + effect->value_8e;
+                if (wave_phase >= 0x1001) {
+                    wave_phase -= 0x1000;
+                }
+                packet->x2 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
+                packet->x3 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
+                packet->y0 = quad_copies[1].y0;
+                packet->y1 = quad_copies[1].y0;
+                packet->y2 = (quad_copies[1].y0 + 1);
+                packet->y3 = (quad_copies[1].y0 + 1);
+                packet->v0 = quad_copies[1].v0;
+                packet->v1 = quad_copies[1].v0;
+                row_index += 1;
+                packet->v2 = (quad_copies[1].v0) + 1;
+                packet->v3 = (quad_copies[1].v0) + 1;
+                addPrim(scratch->ordering_table, packet);
+                quad_copies[1] = *packet;
+                next_row_y = ++quad_copies[1].y0;
+                quad_copies[1].v0 += 1;
+                wave_phase = wave_phase + effect->value_8e;
+                packet++;
+                if (wave_phase >= 0x1001) {
+                    wave_phase -= 0x1000;
+                }
+            }
+            while (next_row_y < quad_copies[0].y2);
+        }
+        else {
+            draw_callback = frame->data.callback;
+            if (draw_callback != 0) {
+                draw_callback_arg = callback_arg;
+                packet = draw_callback(effect, draw_callback_arg, sprite, frame, packet);
             }
         }
-        while (next_row_y < quad_copies[0].y2);
-    }
-    else {
-        draw_callback = frame->data.callback;
-        if (draw_callback != 0) {
-            draw_callback_arg = callback_arg;
-            packet = draw_callback(effect, draw_callback_arg, sprite, frame, packet);
-        }
-    }
-    if ((s8) frame->flags < 0) break;
-    frame++;
+        if ((s8) frame->flags < 0) break;
+        frame++;
     } while (1);
     if (saved_draw_mode != 0) {
         priority = (DR_PRIO *)packet;
         SetPriority(priority, 0, 1);
-        addPrim(scratch->ordering_table, priority); 
+        addPrim(scratch->ordering_table, priority);
         packet = (POLY_FT4 *)(priority + 1);
     }
     PopMatrix();

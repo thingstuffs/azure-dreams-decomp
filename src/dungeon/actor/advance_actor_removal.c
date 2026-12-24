@@ -145,7 +145,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         mark_owned_linked_actor_actions(actor);
-        actor_slot4 = (s16)find_linked_object_slot_index(actor);
+        actor_slot4 = find_linked_object_slot_index(actor);
         if (actor_slot4 >= 0) {
 
             dungeon_actor_ring_anchor->tail.player.familiars[actor_slot4] = 0;
@@ -163,7 +163,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         } else {
             decrement_monster_entry_count(actor->species, 2);
         }
-        if ((s16)get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
@@ -198,7 +198,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         mark_owned_linked_actor_actions(actor);
         actor_type = actor->town_monster_slot;
         actor->unk_44 = 0;
-        if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
             actor->species = actor->tail.scratch.common.unk_A8;
         }
         template_base = GAME_STATE->town_monsters;
@@ -218,7 +218,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         globals16 = (PlayerRecord *)dungeon_actor_ring_anchor;
         familiar_record_slots[object_id16] = NULL;
         clear_item_slot(globals16->pending_item_action);
-        if ((s16)get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;

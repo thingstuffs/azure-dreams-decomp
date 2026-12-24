@@ -14,6 +14,8 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/monster/battnel.h"
 
 /* Advance arcing movement toward the destination tile and finalize the landing. */
 void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -38,11 +40,11 @@ void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, Spri
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
 
             motion->velocity_y.v =
@@ -93,7 +95,7 @@ void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, Spri
         }
 
         if (check_actor_floor_trap(sprite, entity) > 0) {
-            body->action_callback.handler = battnel_action_resume_address;
+            body->action_callback.handler = update_battnel_turn_action;
             on_actor_status_updated(entity);
         }
     }

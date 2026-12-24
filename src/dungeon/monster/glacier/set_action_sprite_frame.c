@@ -13,9 +13,5 @@ void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, Sprite
     body->action_phase = 0;
     sprite->scale_x = 0x1400;
     sprite->scale_y = 0xC00;
-    sprite->frameTable = glacier_hop_start_frames;
-    select_sprite_entry(
-        sprite,
-        glacier_hop_start_frames[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, glacier_hop_start_frames, actor->facing);
 }

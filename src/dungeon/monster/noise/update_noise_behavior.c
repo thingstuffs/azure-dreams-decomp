@@ -48,10 +48,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     if (actor->mp == 0) {
         advance_actor_pending_action(body, position, sprite, actor);
         if (sprite->frameTable != noise_frame_set) {
-            sprite->frameTable = noise_frame_set_3;
-            select_sprite_entry(sprite,
-                noise_frame_set_3[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, noise_frame_set_3, actor->facing);
             return;
         }
         return;
@@ -82,10 +79,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (body->action_id != idle_state) {
             anim_table = noise_direction_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
             body->action_count = 0;
             body->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
@@ -162,7 +156,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                     player = primary_actor_record;
                     actor->facing = facing_angle;
                     if (player->action_id == ACTOR_STATE_ATTACK) {
-                        begin_actor_spell_action(body, position, sprite, noise_spell_frame_set, noise_ability_resume_address);
+                        begin_actor_spell_action(body, position, sprite, noise_spell_frame_set, update_noise_behavior);
                         return;
                     }
                 }
@@ -175,7 +169,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                 case TURN_ACTION_ABILITY_1:
                 case TURN_ACTION_ABILITY_2:
                 case TURN_ACTION_ABILITY_3:
-                    begin_actor_spell_action(body, position, sprite, noise_spell_frame_set, noise_ability_resume_address);
+                    begin_actor_spell_action(body, position, sprite, noise_spell_frame_set, update_noise_behavior);
                     return;
 
                 case TURN_ACTION_MOVE:
@@ -215,8 +209,5 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
     if (sprite->frameTable == anim_table) {
         return;
     }
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
 }

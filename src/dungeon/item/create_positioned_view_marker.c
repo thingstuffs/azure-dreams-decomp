@@ -62,6 +62,7 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advances sprite animation and textures for the third argument, leaving the first two unused. */
 void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -560,6 +561,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
         }
         particle_offset = particle_index;
         quad = packet_cursor;
+        /* BYTES: Clearing the channels one by one adds stores. */
         *(u32 *)&quad->red0 = 0;
         *(u32 *)&quad->red1 = 0;
         scratch->x70 = scratch->values[0] +
@@ -590,11 +592,13 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
         scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,
             projection_param, projection_flags);
         quad = packet_cursor;
+        /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
         quad->x1 += 4;
         scratch->length += RotTransPers(&scratch->x78, (s32 *)&quad->x2,
             projection_param, projection_flags);
         quad = packet_cursor;
+        /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
         quad->x3 += 2;
         scratch->length >>= 1;
@@ -672,7 +676,6 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
 
 /* Advances position and selected color channels toward their targets and flags completion. */
 void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 steps_left;
     s32 color_bits;
     u8 next_level;
 
@@ -695,8 +698,7 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
     }
     transition->steps_left--;
     if (transition->steps_left <= 0) {
-        NODE_HEADER(transition)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(transition);
     }
 }
 
@@ -907,6 +909,14 @@ void finish_active_object_action(void) {
 
 
 
+/* ActorRecord.action_phase of the walk to a tile beside the player. */
+enum ActorJoinPlayerPhase {
+    ACTOR_JOIN_PLAYER_FIND_TILE = 0, /* look for a free tile and set the ticks */
+    ACTOR_JOIN_PLAYER_WALK = 1, /* walk there */
+    ACTOR_JOIN_PLAYER_ARRIVE = 2, /* stand on the tile */
+    ACTOR_JOIN_PLAYER_SKIP = 0x63, /* it is already near */
+};
+
 /* Move the entity to a passable tile near the room and update tile occupancy. */
 s32 move_actor_beside_player(void) {
     PackedDirectionOffsets offsets = dungeon_7ce800_directions;
@@ -922,10 +932,10 @@ s32 move_actor_beside_player(void) {
     s16 ground_height;
 
     switch (actor->action_phase) {
-    case 0:
+    case ACTOR_JOIN_PLAYER_FIND_TILE:
         if (abs(reference_tile_object.tile_x - sprite->tile_x) < 3
             && abs(reference_tile_object.tile_y - sprite->tile_y) < 3) {
-            actor->action_phase = 0x63;
+            actor->action_phase = ACTOR_JOIN_PLAYER_SKIP;
             actor->tail.scratch.kewne_uncached.event_state = 2;
             return 1;
         }
@@ -960,7 +970,7 @@ s32 move_actor_beside_player(void) {
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         /* fall through */
-    case 1:
+    case ACTOR_JOIN_PLAYER_WALK:
         x = tile_center(actor->tail.scratch.common.unk_AA);
         y = tile_center(actor->tail.scratch.common.unk_AC.halves.high);
         ground_height = sample_terrain_surface_height(x, y, TERRAIN_FROM_TOP);
@@ -988,7 +998,7 @@ s32 move_actor_beside_player(void) {
         actor->action_phase++;
         break;
 
-    case 2:
+    case ACTOR_JOIN_PLAYER_ARRIVE:
         sprite->tile_x = actor->tail.scratch.common.unk_AA;
         sprite->tile_y = actor->tail.scratch.common.unk_AC.halves.high;
         position->x.v = tile_center(sprite->tile_x) << 16;
@@ -1024,8 +1034,8 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
         object->update_callback = emit_scattered_animated_particles;
         register_node(object, render_particle_effect_object);
         state = NODE_BODY(object);
-        state->origin_x = tile_x * 0x40 + 0x20;
-        state->origin_y = tile_y * 0x40 + 0x20;
+        state->origin_x = tile_center(tile_x);
+        state->origin_y = tile_center(tile_y);
         state->height = sample_terrain_surface_height(state->origin_x, state->origin_y, TERRAIN_FROM_TOP);
         state->facing = initial_value;
         state->tick_count = 0;
@@ -1139,6 +1149,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
 
         flame = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = flame + 1;
+        /* BYTES: Setting the channels one by one adds stores; SetPolyGT4 writes the code byte afterwards. */
         *(u32 *)&flame->r0 = *(u32 *)&flame->r2 = 0;
         *(u32 *)&flame->r1 = *(u32 *)&flame->r3 = 0xA0A0A0;
         SetPolyGT4(flame);
@@ -1146,6 +1157,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
         flame->tpage = GetTPage(0, 1, 0x280, 0x100);
         flame->clut = GetClut(0x90, 0x1F7);
         left = screen_xy[0];
+        /* BYTES: Storing x and y separately splits the screen words of the projection. */
         *(u32 *)&flame->x0 = left;
         *(u32 *)&flame->x1 = screen_xy[1];
         *(u32 *)&flame->x2 = screen_xy[2];
@@ -1212,12 +1224,14 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
             glow = work->draw_buffer->packetCursor;
             value = colors[0].word;
             work->draw_buffer->packetCursor = glow + 1;
+            /* BYTES: Copying the channels one by one splits the color words. */
             *(u32 *)&glow->red0 = value;
             *(u32 *)&glow->red1 = colors[1].word;
             *(u32 *)&glow->red2 = colors[2].word;
             *(u32 *)&glow->red3 = colors[3].word;
             SetPolyG4(glow);
             SetSemiTrans(glow, 1);
+            /* BYTES: Storing x and y separately splits the screen words of the projection. */
             *(u32 *)&glow->x0 = screen_xy[0];
             *(u32 *)&glow->x1 = screen_xy[1];
             *(u32 *)&glow->x2 = screen_xy[2];

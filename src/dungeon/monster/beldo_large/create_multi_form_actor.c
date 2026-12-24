@@ -59,7 +59,7 @@ ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s
             initialize_actor_sprite_and_animation(obj, first, second, init_flags);
             child->action_id = ACTOR_STATE_NONE;
             child->route_room = -1;
-            child->action_callback.handler = beldo_large_action_resume_address;
+            child->action_callback.handler = update_multi_form_actor_control;
             child->tail.scratch.beldo_large.shake_step = 0;
             second->flags |= SPRITE_HIDDEN;
             try_move_actor_to_valid_position(child, first, second, result);

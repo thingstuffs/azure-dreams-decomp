@@ -28,8 +28,7 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = cyclone_attack_start_direction_frames;
-            select_sprite_entry(sprite, cyclone_attack_start_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, cyclone_attack_start_direction_frames, actor->facing);
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->accuracy = 0x7C;

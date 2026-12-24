@@ -73,7 +73,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
     }
 
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-        if (body->action_state_flags & 0x400) {
+        if (body->action_state_flags & ACTION_WAS_OFFSCREEN) {
             direction = VIEW_DIRECTION(entity->facing);
             if (has_direct_actor_sprite_frames(entity) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
@@ -84,10 +84,10 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                 select_indirect_table_entry(sprite, frames[direction],
                               sprite->frame_index);
             }
-            body->action_state_flags &= 0xFBFF;
+            body->action_state_flags &= ~ACTION_WAS_OFFSCREEN;
         }
     } else {
-        body->action_state_flags |= 0x400;
+        body->action_state_flags |= ACTION_WAS_OFFSCREEN;
     }
 
     if ((entity->flags1C & ACTOR_PLAYER_SIDE) ||

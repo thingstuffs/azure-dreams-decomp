@@ -11,7 +11,7 @@
 
 
 /* Creates an object and initializes its position and sprite data. */
-void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position)
+void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused)
 {
     ObjectPosition *position;
     ObjectNodeHeader *object;

@@ -14,6 +14,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advance the actor action state, updating its animation and the dungeon action count. */
@@ -21,7 +22,7 @@ void advance_actor_action_count(ActorRecord *body, ObjectPosition *position, Spr
     s32 actor_flags;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_REST_BEGIN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -32,7 +33,7 @@ void advance_actor_action_count(ActorRecord *body, ObjectPosition *position, Spr
             0);
         body->action_phase++;
         return;
-    case 1:
+    case ACTOR_REST_WAIT:
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
@@ -76,7 +77,7 @@ void advance_actor_action_count(ActorRecord *body, ObjectPosition *position, Spr
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
         return;
-    case 2:
+    case ACTOR_REST_END:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

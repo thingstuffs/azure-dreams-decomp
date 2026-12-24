@@ -29,11 +29,7 @@ void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, Spr
         body->action_id = GARUDA_STATE_ABDUCT;
         body->action_callback.handler = 0;
         body->action_phase = 0;
-        part->frameTable = table;
-        select_sprite_entry(
-            part,
-            table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(part, table, actor->facing);
         actor->pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         adjusted_value = append_entity_display_text(actor, current_value = get_unused_text_buffer());

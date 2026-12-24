@@ -7,6 +7,7 @@
 #include "town/shop/item.h"
 #include "slus.h"
 #include "shared/pad_state.h"
+#include "town/system_callbacks_api.h"
 
 
 

@@ -26,6 +26,7 @@ struct SpriteFrameState;
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/tile.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Attempts a move and updates the actor position, animation, and movement state. */
@@ -76,7 +77,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             sprite->flags |= SPRITE_ANIM_ENDED;
             check_tile_entry_at_adjusted_height(player, motion, sprite, actor_data);
             if (move_result == 2) {
-                player->actor.action_phase = 8;
+                player->actor.action_phase = PLAYER_HOP_LOW_BEGIN;
             }
             g_dungeon_status.movement_frames_left = 8;
             player->actor.action_id = PLAYER_STATE_CARRY_STEP;

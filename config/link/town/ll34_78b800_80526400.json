@@ -18,7 +18,7 @@
       "foff": "0x78bd70",
       "vma": "0x80526970",
       "size": 156,
-      "evidence": "In the earlier minigame program at TOWN +0x78b800 (linked at 0x80526400), the panel initializer passes this entry to allocate_record_and_store_three_blocks for the score label and text rows. Address operands at TOWN +0x78c568 and +0x78c5d8."
+      "evidence": "In the earlier minigame program at TOWN +0x78b800 (linked at 0x80526400), the panel initializer passes this entry to create_record_with_three_data_blocks for the score label and text rows. Address operands at TOWN +0x78c568 and +0x78c5d8."
     },
     {
       "row": "town/func_8080BFFC",

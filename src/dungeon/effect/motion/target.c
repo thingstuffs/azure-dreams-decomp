@@ -16,7 +16,6 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
     s32 current_y;
     s32 current_z;
     s32 delta;
-    u16 ticks_left;
     DirectionalEffectWork *owner;
 
     owner = motion->owner;
@@ -52,8 +51,7 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
     }
 
     if (visual->color.c.r >= 0x60) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
         return;
     }
 

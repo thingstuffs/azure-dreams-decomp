@@ -18,6 +18,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -33,10 +34,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if (body->tail.scratch.baloon.timer < 2) {
             break;
         }
-        sprite->frameTable = baloon_hop_frames;
-        select_sprite_entry(sprite,
-            baloon_hop_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, baloon_hop_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.baloon.timer = 5;
@@ -47,12 +45,12 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         body->height_offset.value -= body->action_data.height;
         if (body->tail.scratch.baloon.timer != 0) {
             position->velocity_x.v =
-                (((sprite->tile_x << 6) -
+                ((tile_origin(sprite->tile_x) -
                   ({ position->x.w.i - TILE_SIZE / 2; })) << 16) /
                 body->tail.scratch.baloon.timer;
             y_offset = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v =
-                (((sprite->tile_y << 6) - y_offset) << 16) /
+                ((tile_origin(sprite->tile_y) - y_offset) << 16) /
                 body->tail.scratch.baloon.timer;
             body->action_data.height =
                 (-rsin(body->tail.scratch.baloon.timer * 0x199)) << 10;
@@ -71,20 +69,14 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = baloon_landing_direction_frames;
-            select_sprite_entry(sprite,
-                baloon_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, baloon_landing_direction_frames, actor->facing);
             body->action_phase++;
         }
         break;
         break;
     case ACTOR_HOP_RECOVER:
         if (sprite->frameTable != baloon_default_frames) {
-            sprite->frameTable = baloon_default_frames;
-            select_sprite_entry(sprite,
-                baloon_default_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->facing);
             body->action_count = 0;
         }
         break;

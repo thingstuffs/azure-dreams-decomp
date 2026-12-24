@@ -12,6 +12,7 @@
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/actor_status_flags.h"
+#include "shared/direction.h"
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
 void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *sprite)
@@ -55,7 +56,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
         frames = sprite->frameTable;
         select_sprite_entry(
             sprite,
-            frames[(g_game_work.view.camera_rotation.parts.viewAngle + effect_angle + 0x100) >> 9 & 7],
+            frames[VIEW_DIRECTION(effect_angle)],
             0);
     }
 
@@ -100,7 +101,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
             saved_actor->tail.scratch.u_boat.state--;
             return;
         }
-        if ((s16)get_entity_effect_value(effect, STATUS_FROG) == 0) {
+        if (get_entity_effect_value(effect, STATUS_FROG) == 0) {
             return;
         }
     }

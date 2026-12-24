@@ -6,8 +6,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-extern s32 home_selected_event_in_ending;
-extern u8 home_selected_event_response[];
 
 /* Selects a response buffer by request type, refreshing state for the initial request. */
 u8 *select_response_buffer(struct TownObjectSet *set, s32 entry_index, s32 request) {

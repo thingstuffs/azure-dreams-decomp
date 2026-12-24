@@ -344,8 +344,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
         count_or_step = 0x10;
         if (count_or_step >= sprite->color.c.r) {
             sprite->color.word = 0;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         fade_level = sprite->color.c.b - 0x10;

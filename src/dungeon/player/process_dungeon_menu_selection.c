@@ -67,7 +67,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         read_vram_blocks_to_buffer();
         menu_action = &dungeon_menu_action_state;
         if (menu_action->open != create_animated_selection_menu_owner) {
-            if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
+            if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
                 sprite->frameTable = actor_default_frames;
                 select_record_entry_and_value(sprite,
                     actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);

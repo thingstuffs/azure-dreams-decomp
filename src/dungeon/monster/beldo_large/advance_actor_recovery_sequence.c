@@ -18,6 +18,16 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/level/movement_limits.h"
 
+/* ActorRecord.action_phase of ACTOR_STATE_RECOIL. */
+enum BeldoRecoilPhase {
+    BELDO_RECOIL_HIT = 0, /* clear the damage, turn to the player */
+    BELDO_RECOIL_KNOCK_BACK = 1, /* fly back for six ticks */
+    BELDO_RECOIL_GLIDE_BACK = 2, /* glide back to the tile for nine ticks */
+    BELDO_RECOIL_WAIT_SCENE = 3, /* wait for the scripted scene, if one was asked for */
+    BELDO_RECOIL_WAIT_CUE = 4, /* wait 80 ticks after the CD cue */
+    BELDO_RECOIL_FINISH = 5, /* start the defeat without HP, or give control back */
+};
+
 /* Move the actor back to its tile, update its animation, and advance its recovery state. */
 void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor)
@@ -31,7 +41,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
     DungeonGlobalStatus *world_state;
 
     switch (body->action_phase) {
-    case 0:
+    case BELDO_RECOIL_HIT:
         actor->hp_delta = 0;
         body->action_phase++;
         encounter_recovery_flag = 0;
@@ -45,7 +55,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         body->sprite_direction = 1;
         return;
 
-    case 1:
+    case BELDO_RECOIL_KNOCK_BACK:
         frame_count = --body->action_timer;
         if (frame_count > 0) {
             motion->velocity_x.v =
@@ -65,7 +75,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         body->action_phase++;
         return;
 
-    case 2:
+    case BELDO_RECOIL_GLIDE_BACK:
         frame_count = body->action_timer;
         if (frame_count != 0) {
             tile_pos = sprite->tile_x << 6;
@@ -91,11 +101,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             if (sprite->frameTable == anim_table) {
                 return;
             }
-            sprite->frameTable = anim_table;
-            select_sprite_entry(
-                sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             return;
         case BELDO_FORM_UNUSED:
             current_anim = sprite->frameTable;
@@ -103,11 +109,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             if (current_anim == anim_table) {
                 return;
             }
-            sprite->frameTable = anim_table;
-            select_sprite_entry(
-                sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             return;
         case BELDO_FORM_SECOND:
             current_anim = sprite->frameTable;
@@ -115,28 +117,20 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             if (current_anim == anim_table) {
                 return;
             }
-            sprite->frameTable = anim_table;
-            select_sprite_entry(
-                sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             return;
         case BELDO_FORM_THIRD:
             anim_table = beldo_large_frame_set_3;
             if (sprite->frameTable == anim_table) {
                 return;
             }
-            sprite->frameTable = anim_table;
-            select_sprite_entry(
-                sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             return;
         default:
             return;
         }
 
-    case 3:
+    case BELDO_RECOIL_WAIT_SCENE:
         if (encounter_recovery_flag != 0) {
             if (beldo_large_recovery_ready_flag == 0) {
                 return;
@@ -154,7 +148,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         body->action_phase += 2;
         return;
 
-    case 4:
+    case BELDO_RECOIL_WAIT_CUE:
         frame_count = ++body->action_timer;
         if (frame_count < 0x50) {
             return;
@@ -162,7 +156,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         body->action_phase++;
         return;
 
-    case 5:
+    case BELDO_RECOIL_FINISH:
         if (actor->hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             switch (body->tail.scratch.beldo_large.pose) {
@@ -189,7 +183,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         if (world_state->pending_display_owner == NODE_HEADER(actor)) {
             (*(u32 *)&world_state->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = update_multi_form_actor_control;
         return;
     }
 }

@@ -14,6 +14,11 @@ extern TownIndexedHandler town_slot_8_indexed_handlers[];
 extern void **town_slot_8_animation_tables[];
 extern PersonDescriptor town_slot_8_descriptor[];
 
+extern TownStateHandler town_slot_10_state_handlers[];
+extern TownIndexedHandler town_slot_10_indexed_handlers[];
+extern void **town_slot_10_animation_tables[];
+extern PersonDescriptor town_slot_10_descriptor;
+
 /* Scene slots 50, 64, 65 and 66. */
 extern TownStateHandler town_slot_50_shared_state_handlers[];
 extern TownIndexedHandler town_slot_50_shared_indexed_handlers[];

@@ -17,6 +17,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 struct SpriteFrameState;
 
@@ -50,13 +51,13 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             s32 x_velocity;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             x_velocity = ((target_x - current_x) << 16) /
                          body->action_count;
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_velocity;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) /
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) /
                          body->action_count;
             body->action_work.height = -rsin(body->action_count * 0x199) << 10;
         }

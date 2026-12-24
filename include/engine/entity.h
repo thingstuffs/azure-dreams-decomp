@@ -25,7 +25,7 @@ extern s32 monster_native_trait_masks[];
 struct DungeonItemEntry;
 
 /* apply_entity_effects.c */
-void apply_entity_effects(void *entity);
+void apply_entity_effects(struct ActorRecord *actor);
 void func_80041E70(void *entity);
 
 /* build_cubic_cumulative_table.c */
@@ -83,7 +83,6 @@ void update_owner_class_bits(struct ActorRecord *entity);
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 
 void map_familiar_spawn_variant_code(DungeonItemEntry *input);
 

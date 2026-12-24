@@ -114,8 +114,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
             unlink_scene_list_node(&entity->scene);
-            (NODE_HEADER(entity))->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entity);
         }
     }
 

@@ -163,8 +163,6 @@ void start_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
 
 struct RadialEffectSegmentBody;
 s32 D_8016E450(struct RadialEffectSegmentBody *, struct ObjectPosition *, struct SpriteFrameState *);
-struct RibbonSegmentBody;
-void D_8016E4A4(struct RibbonSegmentBody *);
 extern u8 beldo_final_form_spell_direction_frames[];
 extern u8 beldo_variant_form_hurt_direction_frames[];
 extern u8 beldo_mid_form_hurt_direction_frames[];
@@ -212,9 +210,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 void update_phase_driven_motion_offset(struct ActorRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
-/* update_multi_form_actor_control at 0x8016A36C. */
-void beldo_large_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Called on the two linked actors before their node updates are disabled. */
 void func_80164BA4(ActorRecord *actor);

@@ -138,7 +138,6 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
 
 /* Projects depth strips and queues visible textured quad pairs with distance shading. */
 POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, POLY_GT4 *packet_buffer, s16 texture_arg) {
-    s32 depth_step;
     u32 cached_v;
     s32 shade_uv;
     s32 info_byte;

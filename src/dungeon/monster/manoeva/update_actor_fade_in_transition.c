@@ -24,6 +24,14 @@
 #include "dungeon/level/tile.h"
 
 
+/* ActorRecord.action_phase of the fade-in after a change of form. */
+enum ManoevaFadeInPhase {
+    MANOEVA_FADE_IN_BEGIN = 0, /* set the ticks */
+    MANOEVA_FADE_IN_FADE = 1, /* fade in */
+    MANOEVA_FADE_IN_CREATE_EFFECT = 2, /* after eight ticks draw it normally again and create the effect */
+    MANOEVA_FADE_IN_FINISH = 3, /* give control back, or start the defeat without HP */
+};
+
 /* Advances an actor's fade-in sequence and applies its completion updates. */
 void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     void *actor_base;
@@ -37,7 +45,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
     s16 fade_ticks;
 
     switch (actor_state->action_phase) {
-    case 0:
+    case MANOEVA_FADE_IN_BEGIN:
         actor_base = NODE_HEADER(actor_state);
         actor_state->action_timer = 0x10;
         register_node(actor_base, process_linked_states_mode_zero);
@@ -49,7 +57,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         actor_state->action_phase++;
                         /* fall through */
 
-    case 1:
+    case MANOEVA_FADE_IN_FADE:
         fade_ticks = actor_state->action_timer;
         if (fade_ticks == 0) {
             actor_state->action_phase++;
@@ -63,7 +71,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         actor_state->action_timer--;
         break;
 
-    case 2:
+    case MANOEVA_FADE_IN_CREATE_EFFECT:
         actor_base = NODE_HEADER(actor_state);
         fade_delay = sprite->color.c.code;
         if (fade_delay >= 2) {
@@ -81,8 +89,8 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         actor_state->action_phase++;
         break;
 
-    case 3:
-        actor_state->action_callback.handler = manoeva_action_resume_address;
+    case MANOEVA_FADE_IN_FINISH:
+        actor_state->action_callback.handler = update_manoeva_behavior;
         actor_flags = actor_data->flags1C;
         actor_data->flags1C = actor_flags & ~ACTOR_NO_STATUS_TINT;
         if (!(actor_data->flags1C & ACTOR_LEAVE_PENDING)) {
@@ -102,7 +110,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         }
         if ((actor_data->flags14 & ACTOR_PARTY_MEMBER) &&
             (actor_data->flags1C & 0x10000)) {
-            entry_index = (s16)find_linked_object_slot_index(actor_data);
+            entry_index = find_linked_object_slot_index(actor_data);
             if (entry_index < 0) {
                 break;
             }
@@ -112,7 +120,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
             actor_data->flags1C &= 0xFFFEFFFF;
             break;
         }
-        if ((s16)get_entity_effect_value(actor_data, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(actor_data, STATUS_FROG) != 0) {
             set_or_clear_actor_status_slot(actor_data, STATUS_FROG, take_status_slot_value(actor_data, 0xA));
         }
         break;

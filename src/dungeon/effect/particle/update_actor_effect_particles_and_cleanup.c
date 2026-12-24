@@ -192,15 +192,24 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused_
     }
 
     if (body->ticks_left <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
+
+/* spell.phase of the spell that blinds its target. */
+enum BlindSpellPhase {
+    BLIND_SPELL_BEGIN = 0, /* set up */
+    BLIND_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    BLIND_SPELL_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    BLIND_SPELL_GROW = 3, /* grow for four ticks, then shrink, 81 ticks in all */
+    BLIND_SPELL_BLIND = 4, /* turn and draw particles in, then set the status */
+    BLIND_SPELL_TURN_ON = 5, /* shrink and turn on for 20 ticks */
+    BLIND_SPELL_FINISH = 6, /* wait until no part was updated, then remove */
+};
 
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
 void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -238,7 +247,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
     timer++;
     actor->timer82 = timer;
     switch (state) {
-    case 0:
+    case BLIND_SPELL_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         actor->image_data = actor_particle_images;
@@ -248,7 +257,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         actor->direction = FACING_DIRECTION(direction_bits);
         actor->spell.phase++;
     /* fallthrough */
-    case 1:
+    case BLIND_SPELL_AT_CASTER:
         if (get_sprite_attachment_vector(owner->sprite->source, owner->sprite, &position_delta, 0) == 0 &&
             !(owner->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
@@ -312,7 +321,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         actor->spell.phase++;
         return;
 
-    case 2:
+    case BLIND_SPELL_FLY:
         if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                            motion->z.w.i, entity->target) != 0) {
             goto state1_cleanup;
@@ -369,7 +378,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             }
 state1_cleanup:
             unlink_node(NODE_HEADER(actor));
-            actor->spell.phase = 6;
+            actor->spell.phase = BLIND_SPELL_FINISH;
             actor->timer82 = actor->timer84 = 0;
             return;
         }
@@ -378,7 +387,7 @@ state1_cleanup:
         motion->z.v += motion->velocity_z.v;
         return;
 
-    case 3:
+    case BLIND_SPELL_GROW:
         actor->timer84++;
         if (actor->timer84 < 5) {
             sprite->scale_y += 3000;
@@ -434,7 +443,7 @@ state1_cleanup:
             }
         } while (1);
 
-    case 4:
+    case BLIND_SPELL_BLIND:
         for (particle_count = 0; particle_count < 2; particle_count++) {
             s32 shade;
             s32 offset_x;
@@ -466,7 +475,7 @@ state1_cleanup:
         }
         return;
 
-    case 5:
+    case BLIND_SPELL_TURN_ON:
         if (sprite->scale_x >= 51) {
             sprite->scale_x -= actor->step88 * 2;
             sprite->scale_y -= actor->step88 * 2;
@@ -485,7 +494,7 @@ state1_cleanup:
         }
         return;
 
-    case 6:
+    case BLIND_SPELL_FINISH:
         {
             s32 old_timer;
             old_timer = actor->timer82;

@@ -77,6 +77,18 @@ view that the build links on its own) is checked in the one view that
 registers it at its offset. When several homes have address `H`, use
 `"func_<H>": {"copy": "func_<X>", "source": "src/path/to/callee.c"}`.
 The address and source path must identify one home.
+
+A caller that no load image contains, or whose image holds several instances of
+the callee, states the copy by its file offset as well:
+`"func_<H>": {"copy": "func_<X>", "source": "<callee source>", "foff": "0x<F>"}`.
+The link takes such a record only when a link list places an instance of that
+home at `F`, running at `X`; the instance lies in the caller's own load (`X`
+and `F` are equally far from the caller's address and file offset); and its
+retail words are those of the home, apart from address fields that correspond
+one to one, and are not those of another home as well. It refuses when a word
+differs, when two homes have the address or the words, when the place
+holds the home itself, and when the retail container is missing.
+
 Unrecorded references keep their home address, so a home unit may
 still call the home of a TU that also has a copy in its image. The record is a
 link input, the link graph carries it as the TU identity's `copy_links`

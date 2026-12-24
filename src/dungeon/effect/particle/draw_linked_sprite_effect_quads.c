@@ -29,6 +29,7 @@
 #include "shared/entity_objects.h"
 #include "shared/audio_commands.h"
 #include "shared/slus_callbacks.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
@@ -38,13 +39,8 @@ void (*const dungeon_19d2800_entry)(DirectionalTargetSpell *, ObjectPosition *) 
 /* Advances a timed effect, spawns its visuals, and applies it to nearby targets. */
 void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, ObjectPosition *position) {
     SVECTOR offset;
-    u16 timer;
     s32 effect_code;
     s16 direction;
-    s32 phase_or_delay;
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
     ActorRecord *target;
     void *visual;
     SpriteEffect *sprite_effect;
@@ -386,8 +382,8 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *body) {
         tile_x = body->origin_x;
         tile_y = body->origin_y;
         body->age = 0;
-        body->center_x = (tile_x << 6) + 0x20;
-        body->center_y = (tile_y << 6) + 0x20;
+        body->center_x = tile_center(tile_x);
+        body->center_y = tile_center(tile_y);
         offset_tile_x = body->origin_x;
         offset_tile_y = body->origin_y;
         body->origin_x = (offset_tile_x - 7) << 6;
@@ -395,8 +391,7 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *body) {
         body->initialized++;
     }
     if (body->age >= 0x20) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -437,7 +432,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
         shade_2 += upper_channels;
         *seed_color = shade_2;
         seed_color--;
-         if (--seed_index >= 0) goto seed_loop;
+        if (--seed_index >= 0) goto seed_loop;
 
         for (row = 0; row < 16; row++) {
             s32 row_offset;

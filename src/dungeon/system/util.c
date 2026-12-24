@@ -303,13 +303,10 @@ void store_dungeon_turn_counter(void) {
 
 /* Advance the counter and mark completion at 16 ticks, decrementing the global count. */
 void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
-    u16 tick_count;
-
     counter->tick_count++;
     if (counter->tick_count >= 0x10) {
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(counter)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(counter);
     }
 }
 
@@ -463,20 +460,21 @@ void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
 }
 #include "shared/gpu_packets.h"
 
-typedef struct {
-    s32 unk0;
+/* Flat quad packet whose points are written as whole words. */
+typedef struct FlatQuadPacketWords {
+    s32 tag;
     s32 color;
     s32 xy0;
-    s32 width;
-    s32 start;
-    s32 end;
-} Work;
+    s32 xy1;
+    s32 xy2;
+    s32 xy3;
+} FlatQuadPacketWords;
 
 /* Queue a full-screen grayscale quad with its draw mode at the input ordering index. */
 s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
     GpuContext *arena;
     DR_MODE *draw_mode;
-    Work *quad;
+    FlatQuadPacketWords *quad;
     s16 color;
 
     arena = g_game_work.draw_buffer;
@@ -493,10 +491,10 @@ s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
 
-    quad->width = 0x140;
+    quad->xy1 = 0x140;
     quad->xy0 = 0;
-    quad->start = 0xE00000;
-    quad->end = 0xE00140;
+    quad->xy2 = 0xE00000;
+    quad->xy3 = 0xE00140;
 
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ramp->order_index], quad);
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ramp->order_index], draw_mode);
@@ -586,7 +584,7 @@ char *select_status_text(ActorRecord *actor) {
     state_index = 14;
     special_index = 7;
     for (; state_index >= 0; state_index--) {
-        state_result = (s16)get_entity_effect_value(actor, (s8)state_index);
+        state_result = get_entity_effect_value(actor, (s8)state_index);
         if (state_result > 0) {
             if (state_index == special_index) {
                 selected_value = positive_status_7_label;
@@ -634,13 +632,13 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     }
 
     if (handle->flags & 0x20) {
-        index = (s16)find_linked_object_slot_index(object);
+        index = find_linked_object_slot_index(object);
         if (index >= 0) {
             dungeon_actor_ring_anchor->tail.player.familiars[index] = 0;
             ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[index] = 0;
         }
 
-        if ((s16)get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) == 0) {
             owner = NODE_HEADER(object)->sprite;
             sound_x = owner->tile_x;
             sound_y = owner->tile_y;

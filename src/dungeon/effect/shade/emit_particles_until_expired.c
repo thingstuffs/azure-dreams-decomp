@@ -19,7 +19,6 @@ struct ObjectNodeHeader;
 /* Emit particles around the parent position and retire the emitter when its lifetime expires. */
 void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param) {
     s32 particle_index;
-    u16 age;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_motion;
     ObjectNodeHeader *particle;
@@ -58,8 +57,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
     }
     emitter->lifetime--;
     if (emitter->lifetime <= 0) {
-        NODE_HEADER(emitter)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(emitter);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

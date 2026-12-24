@@ -15,7 +15,7 @@ typedef void (*TownMapUpdate)(struct TownMapBody *, struct ObjectPosition *, str
 typedef struct TownMapBody {
     /* 0x00 */ WindowModel *context;
     /* 0x04 */ s32 unk_04;
-    /* 0x08 */ void *window_callback;
+    /* 0x08 */ void (*window_callback)(DRAW_DESC *);
     /* copy_window_params fills both layers of the window draw descriptor. */
     /* 0x0C */ TEX_RECT textured;
     /* 0x28 */ TEX_RECT solid;

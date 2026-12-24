@@ -17,6 +17,7 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Fade the entity to dark gray, then remove it and update its tile flags. */
 s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual, ActorRecord *entity) {
@@ -31,7 +32,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
     u8 tile_y;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_SHORT_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return 0;
         }
@@ -44,7 +45,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
-    case 1:
+    case ACTOR_SHORT_DEFEAT_REMOVE:
         break;
     default:
         return 0;
@@ -64,7 +65,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
             g_dungeon_status.pending_display_owner = entity_ref & ~DISPLAY_OWNER_BUSY;
         }
         detach_record_and_update_slot_state(entity);
-        if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
             tile_x = visual->tile_x;
             tile_y = visual->tile_y;
             tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
@@ -74,8 +75,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
         }
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         return 1;
     }
     return 0;

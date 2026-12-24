@@ -47,4 +47,10 @@ void card_dev_clear_slot_words(CardDevSlotDetails *details);
 
 extern struct CardSlotScreenEffect card_slot_screen_effect_node;
 
+extern u8 card_dev_slot_details_piece_0_parts[];
+
+extern u8 card_dev_slot_details_piece_1_parts[];
+
+extern u8 card_dev_slot_details_piece_2_parts[];
+
 #endif

@@ -15,7 +15,7 @@
 
 /*
  * Allocates a type-0x212 sprite with a random 12-bit angle, radius 0x20, and nonpositive random Z
- * offset modulo 32 around effect_position_source. Selects expand_fade and registers sprite
+ * offset modulo 32 around effect_position_source. Selects update_expanding_fade_effect and registers sprite
  * projection.
  */
 void create_expand_fade_sprite_effect(void)
@@ -37,7 +37,7 @@ void create_expand_fade_sprite_effect(void)
         MeshEffectOrigin *origin;
 
         motion = NODE_BODY(obj);
-        obj->update_callback = &expand_fade;
+        obj->update_callback = &update_expanding_fade_effect;
         motion->age = 0;
         motion->radius = 0x20;
         angle_random = rand();

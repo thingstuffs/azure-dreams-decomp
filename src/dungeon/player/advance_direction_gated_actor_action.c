@@ -12,6 +12,8 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/player/action_handlers_data.h"
+#include "shared/direction.h"
 
 /* Advance the actor's directional animation state and delayed transition. */
 void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -19,24 +21,24 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
     s32 direction;
 
     switch (controller->actor.action_phase) {
-    case 0:
-        if ((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
+    case DIRECTED_POSE_TURN:
+        if (VIEW_DIRECTION(actor->facing) == 2) {
             u8 *animation_table;
 
             animation_table = controller->action_frames;
             sprite->frameTable = animation_table;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             set_sprite_animation_frame(sprite, animation_table[direction], controller->action_frame_index, 1);
             controller->actor.action_phase++;
         } else {
             actor->facing += ANGLE_STEP;
         }
         break;
-    case 1:
+    case DIRECTED_POSE_POSE:
         if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
             if (sprite->flags & SPRITE_ANIM_DONE) {
                 if (sprite->frameTable == player_facing_camera_direction_frames) {
-                    controller->actor.action_phase = 0x10;
+                    controller->actor.action_phase = DIRECTED_POSE_HOLD_POSE;
                 } else {
                     controller->actor.action_callback.player_handler = handle_player_input;
                 }
@@ -46,18 +48,18 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
             controller->actor.action_phase++;
         }
         break;
-    case 2:
+    case DIRECTED_POSE_WAIT_ACTIONS:
         if ((sprite->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->pending_item_action != 0) {
                 begin_deferred_player_item_effect(controller, position, sprite, actor);
                 return;
             }
             sprite->frameTable = player_facing_camera_end_direction_frames;
-            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 2, 1);
+            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->facing)], 2, 1);
             controller->actor.action_callback.player_handler = handle_player_input;
         }
         break;
-    case 0x10:
+    case DIRECTED_POSE_HOLD_POSE:
     {
         controller->actor.action_timer--;
         if (controller->actor.action_timer <= 0) {

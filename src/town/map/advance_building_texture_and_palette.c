@@ -1,12 +1,10 @@
 #include "common.h"
 #include "town/map.h"
 #include "town/data.h"
-
-
-extern void LoadImage();
+#include "sdk/libgpu.h"
 
 /* Advance the animation tick and upload the current texture and palette frames. */
-void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s32 unused, s32 upload_arg) {
+void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 phase;
     s32 dispatch_index;
     RECT *rect;
@@ -28,7 +26,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s3
         rect->y = 0x80;
         rect->w = 8;
         rect->h = 0x20;
-        LoadImage(rect, building_texture_frame_zero, upload_arg);
+        LoadImage(rect, building_texture_frame_zero);
         break;
 
     case 4:
@@ -38,7 +36,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s3
         rect->y = 0x80;
         rect->w = 8;
         rect->h = 0x20;
-        LoadImage(rect, building_texture_frame_one, upload_arg);
+        LoadImage(rect, building_texture_frame_one);
         break;
 
     case 8:
@@ -48,7 +46,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s3
         rect->y = 0x80;
         rect->w = 8;
         rect->h = 0x20;
-        LoadImage(rect, building_texture_frame_two, upload_arg);
+        LoadImage(rect, building_texture_frame_two);
         break;
 
     case 12:
@@ -58,7 +56,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s3
         rect->y = 0x80;
         rect->w = 8;
         rect->h = 0x20;
-        LoadImage(rect, building_texture_frame_three, upload_arg);
+        LoadImage(rect, building_texture_frame_three);
         break;
 
     default:

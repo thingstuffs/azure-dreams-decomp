@@ -51,12 +51,12 @@ typedef struct MapSecondaryCallbackState {
 
 /* Data declarations. */
 extern ObjectNodeHeader *betting_display_object;
-extern u8 building_palette_backup[ ];
-extern u8 building_texture_backup[ ];
-extern u8 building_texture_frame_one[ ];
-extern u8 building_texture_frame_three[ ];
-extern u8 building_texture_frame_two[ ];
-extern u8 building_texture_frame_zero[ ];
+extern u32 building_palette_backup[];
+extern u32 building_texture_backup[];
+extern u32 building_texture_frame_one[];
+extern u32 building_texture_frame_three[];
+extern u32 building_texture_frame_two[];
+extern u32 building_texture_frame_zero[];
 extern struct Entry *catalog_cache_head;
 extern u8 catalog_detail_fallback[ 16 ];
 extern void *catalog_detail_pages[ 4 ];
@@ -124,7 +124,6 @@ struct SpriteSourceEntry;
 extern struct SpriteSourceEntry *town_item_layout_coordinates[][3];
 extern void *town_map_entry_list[ ];
 extern u8 town_map_event_kind;
-extern u32 town_map_shared_second_resource[2];
 extern u8 *town_map_place_texts[];
 extern u8 town_minigame_directional_frames[ ];
 extern struct SpriteSourceEntry *town_object_defaults[3];
@@ -264,13 +263,18 @@ extern TownStateHandler mia_state_handlers[];
 extern void *mother_event_default_entries[];
 extern DungeonItemEntry scene_command_records[];
 extern s32 scene_entry_rescan_requested;
+
+/* One script flag for each scene entry: select_data_pointer_by_conditions picks its message by it. */
+typedef struct SceneEntryFlagIds {
+    u16 values[4];
+} SceneEntryFlagIds;
+extern SceneEntryFlagIds scene_entry_message_flag_ids;
 extern u8 script_camera_target_slot;
 extern s16 snowball_round_score_text[];
 extern void *timed_reaction_entries[];
 extern u8 town_map_square_flag_override_response;
 extern u16 card_slot_screen_effect_flags_load_alias[5];
 extern u16 card_slot_screen_effect_flags_store_alias[5];
-extern TownFlagTable D_FFFFFE94;
 extern s32 casino_slot_scene_record;
 extern u8 collection_cutscene_angle_format[];
 
@@ -316,11 +320,6 @@ extern M2C_UNK scene_request_default_data;
 extern M2C_UNK scene_service_map_change_input;
 extern M2C_UNK shared_town_service_record;
 extern s32 *shop_selected_active_sets[];
-extern u32 town_map_kind_5_default_resource[2];
-extern void **town_slot_10_animation_tables[];
-extern PersonDescriptor town_slot_10_descriptor;
-extern TownIndexedHandler town_slot_10_indexed_handlers[];
-extern TownStateHandler town_slot_10_state_handlers[];
 extern u8 casino_build_response_entries[];
 extern u8 scene_event_terminal_spawn_entries[];
 extern u8 town_map_square_gate_spawn_entries[];
@@ -425,6 +424,7 @@ extern u8 town_map_kind_16_variant_13_resource[];
 extern u8 town_map_kind_5_variant_11_resource[];
 extern u8 town_map_kind_5_variant_12_resource[];
 extern u8 town_map_kind_5_variant_13_resource[];
+extern s32 scene_entry_ab_rescan_requested;
 extern s32 scene_entry_ac_rescan_requested;
 extern s32 scene_entry_b_rescan_requested;
 extern s32 scene_entry_b_value;
@@ -437,6 +437,7 @@ extern s32 scene_entry_f_rescan_requested;
 extern s32 scene_entry_f_value;
 extern u8 scene_entry_g_buffer[];
 extern s32 scene_entry_g_rescan_requested[];
+extern s32 scene_entry_g_value;
 extern u8 scene_entry_h_buffer[];
 extern u8 scene_entry_i_buffer[];
 extern s32 scene_entry_i_rescan_requested;

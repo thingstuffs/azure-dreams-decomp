@@ -92,7 +92,7 @@ void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosit
 struct Other;
 s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source);
 s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite);
-s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value);
+s16 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value);
 void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
 
 struct ObjectNodeHeader;

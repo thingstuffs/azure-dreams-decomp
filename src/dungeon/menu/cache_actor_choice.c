@@ -491,8 +491,7 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
 
 void complete_cached_message_transition(CachedFamiliarBehaviorPanel *panel)
 {
-    NODE_HEADER(panel)->flags |= OBJECT_REMOVE_PENDING;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(panel);
     release_null_terminated_entries(panel->resources);
 }
 
@@ -537,7 +536,7 @@ ObjectNodeHeader *create_familiar_behavior_panel(ObjectNodeHeader *owner, ActorR
             return node;
         }
         release_null_terminated_entries(panel->resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -560,7 +559,7 @@ void release_actor_choice(ObjectNodeHeader *node)
             s32 global_flags = object_flag_block.flags;
             u16 node_flags = node->flags;
 
-            node->flags = node_flags | OBJECT_REMOVE_PENDING;
+            node->flags = node_flags | NODE_REMOVE;
             object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         }
     }

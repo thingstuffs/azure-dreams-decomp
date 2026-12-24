@@ -8,8 +8,6 @@ from source_layout import (row_path as layout_row_path, source_files as layout_s
                            source_segments as layout_source_segments)
 from pin_census import sites_of, arm_labels, HAS_PP_RE
 
-PIN_RE = re.compile(r"\bASM_([A-Z0-9_]+)\(")
-REG_RE = re.compile(r'ASM_REG\("\$?([a-z0-9]+)"\)')
 M2C_LOCAL_RE = re.compile(r"\b(temp_[a-z0-9_]+|arg[0-9]|sp[0-9A-F]{2,}|var_[a-z0-9_]+|phi_[a-z0-9_]+)\b")
 LOCAL_STRUCT_RE = re.compile(r"\b((?:S_|Struct|Func)[0-9A-F]{7,8}[A-Za-z0-9_]*)\b")
 CALL_RE = re.compile(r"\b(func_[0-9A-F]{8})\s*\(")
@@ -228,14 +226,8 @@ def census_one(row, audit):
     text = p.read_text(errors="replace")
     body = text
     defs = set(DEF_RE.findall(text))
-    # Count what the pin MACHINERY can see, not what the text mentions.  PIN_RE matches any
-    # `ASM_x(` including a pin note in a comment and a local wrapper `#define` - so a row the
-    # campaign had already freed went on being counted as pinned, and STATUS drifted further
-    # from pin_watch/pin_probe/the sweep the more rows were cleared.  `sites_of` is the
-    # detector every one of those tools acts on, so counting through it makes them agree by
-    # construction.  Verified 2026-09-10 to miss no real site anywhere in src/.
+    # `sites_of`, not a text search: a pin note in a comment or a local wrapper `#define` is not a pin.
     pins = collections.Counter(s[1][4:] for s in sites_of(text))
-    regs = collections.Counter(REG_RE.findall(text))
     labels = [l for l in LABEL_RE.findall(text) if l not in ("default", "case")]
     keys = [f"{row['container']}/{f}" for f in (row.get("defs") or [row["func"]])]
     aud = collections.Counter()
@@ -247,7 +239,7 @@ def census_one(row, audit):
         "id": row["id"], "lines": text.count("\n"), "chars": len(text),
         "boiler": "This header contains macros emitted by m2c" in text or "typedef float f32;" in text,
         "m2c_field": len(re.findall(r"(?<![A-Za-z0-9_])(?:M2C_)?FIELD\(", "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#")))),
-        "pins": dict(pins), "pin_total": sum(pins.values()), "pin_regs": dict(regs),
+        "pins": dict(pins), "pin_total": sum(pins.values()),
         "gotos": len(re.findall(r"\bgoto\s+[A-Za-z_]", text)), "computed_goto": len(re.findall(r"\bgoto\s*\*", text)),
         "labels": len(labels), "jt_keep": "jt_keep" in text or "&&" in text,
         "m2c_locals": len(set(M2C_LOCAL_RE.findall(text))),
@@ -258,9 +250,8 @@ def census_one(row, audit):
         "nonmatching": "NON_MATCHING" in text,
         "inline_asm": len(re.findall(r"__asm__|\basm\s*\(", text)), "include_asm": "INCLUDE_ASM(" in text,
         "noreturn": text.count("noreturn"), "register_decls": len(re.findall(r"\bregister\b", text)),
-        # scaffolding debt (docs/FIDELITY.md): the noreturn tail-call spelling and the maspsx markers
+        # scaffolding debt (docs/FIDELITY.md): the noreturn tail-call spelling
         "tail_idiom": _real_tail_count(text),   # r95: real noreturn tail calls only (levels.real_tail_call_targets), not composite data aliases
-        "markers": sum(pins.get(k, 0) for k in ("TAILSLOT_PIN", "TAILSLOT_PIN_TIED", "PAGEBASE_PIN", "JALDELAY_PIN", "LIVE_SIBCALL_PIN", "SHAPE_D_SIBCALL_PIN", "BRANCH_LABEL_SPLIT")),
         # a `do { one statement } while (0)` is not a loop: it is a zero-byte scheduling barrier
         # (a bare block does NOT reproduce it - only the loop note does), so it is scaffolding in C
         # clothing and is counted like a pin, never silently traded for one.  Two corrections from

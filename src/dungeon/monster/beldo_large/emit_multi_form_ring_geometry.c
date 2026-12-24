@@ -91,7 +91,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         if (object != NULL) {
             part->ticks_left = one;
             part->unk_1A = one;
-            object->update_callback = D_8016E4A4;
+            object->update_callback = expire_ribbon_segment;
             register_node(object, D_8016E450);
 
             effect = object->sprite;

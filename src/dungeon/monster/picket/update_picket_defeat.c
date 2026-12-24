@@ -6,6 +6,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/picket.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /*
  * Waits for pending actions, creates an optional display, applies the defeat tint/flags with a
@@ -16,13 +17,13 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
 
     phase = body->action_phase;
     switch (phase) {
-    case 0:
+    case ACTOR_FADE_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        body->action_phase = 1;
+        body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
-    case 1:
+    case ACTOR_FADE_DEFEAT_BEGIN:
         if (entity->carried_item.kind != 0) {
             create_picket_held_item_sprite(position, sprite, entity);
             entity->carried_item.subtype = 0;
@@ -38,7 +39,7 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->action_phase++;
         play_sound_if_enabled(0x805);
         return;
-    case 2:
+    case ACTOR_FADE_DEFEAT_FADE_OUT:
         update_actor_defeat_removal(body, position, sprite, entity);
         return;
     }

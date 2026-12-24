@@ -17,6 +17,7 @@
 #include "dungeon/monster/nyuel_frames.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Moves the actor to its tile with a vertical arc and completes the timed action. */
@@ -56,7 +57,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
             motion->velocity_x.v = x_delta / move_ticks;
             axis_pos = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - axis_pos) << 16) /
+                ((tile_origin(sprite->tile_y) - axis_pos) << 16) /
                 body->action_count;
             body->action_work.height =
                 (-rsin(body->action_count * 0x155)) << 9;
@@ -76,11 +77,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = nyuel_frame_set_2;
-            select_sprite_entry(
-                sprite,
-                nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_2, actor->facing);
             body->action_phase++;
         }
 
@@ -113,7 +110,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
             }
         }
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = nyuel_action_resume_address;
+            body->action_callback.handler = update_nyuel_behavior;
             on_actor_status_updated(actor);
         }
     }

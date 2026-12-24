@@ -20,14 +20,14 @@ s32 dispatch_by_leading_id_flags(void) {
         flag_bits = devkit_state_block_pointer->flag_bits;
         flag_cursor = flag_ids;
         do {
-        flag_id = *flag_cursor;
-        flag_group = flag_id / 32;
-        flag_cursor++;
-        if ((flag_bits[flag_group] >> (flag_id % 32)) & 1) {
-            set_count++;
-        } else {
-            break;
-        }
+            flag_id = *flag_cursor;
+            flag_group = flag_id / 32;
+            flag_cursor++;
+            if ((flag_bits[flag_group] >> (flag_id % 32)) & 1) {
+                set_count++;
+            } else {
+                break;
+            }
         } while (*flag_cursor != 0);
     }
     return callbacks.entry[set_count](set_count);

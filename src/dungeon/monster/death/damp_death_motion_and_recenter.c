@@ -73,7 +73,7 @@ void damp_death_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
         if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
             g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = death_action_resume_address;
+        body->action_callback.handler = dispatch_death_actions;
         return;
 
     default:

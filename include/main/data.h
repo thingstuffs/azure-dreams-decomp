@@ -1,5 +1,6 @@
 #ifndef MAIN_DATA_H
 #define MAIN_DATA_H
+#include "frontend/card/save.h"
 /* Data declarations for this image. */
 
 #include "common.h"
@@ -16,16 +17,11 @@ extern s16 D_80011F48;
 
 
 /* Address alias for card_boot_apply_slot_deletion_response. */
-struct CardSlotMenuState;
 /* Installed address of card_boot_restore_saved_selection_callback. */
-void D_800261C0(void *object_data);
 /* Installed address of card_boot_poll_status_and_dismiss_dialog. */
-void D_800261F0(struct CardSlotMenuState *menu);
-void D_800263C0(struct CardSlotMenuState *);
 struct CardSaveMenuBody;
 
 struct CardChooserBody;
-void D_800274D8(struct CardChooserBody *menu);
 
 
 
@@ -113,22 +109,16 @@ extern u8 card_dev_low_blocks_top_message[ ];
 extern u8 card_dev_low_blocks_bottom_message[ ];
 extern u8 card_dev_remaining_saves_suffix_text[ ];
 extern short card_dev_save_title_template[ ];
-void D_80402F04(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct CardSaveOperationBody;
 /* Installed address of finish_save_slot_check. */
-void finish_save_slot_check(struct CardSaveOperationBody *operation);
 
 
 
-void D_80407D90(struct CardChooserBody *menu);
-void D_80407DB8(struct CardChooserBody *menu);
 
-void D_80407F40(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
 extern u8 card_dev_dialog_layouts[ ];
-extern u8 D_80408ADD[ ] [ 4 ];
 /* First packed word of the dialog link indices. The panel linker takes a separate entry limit. */
 /* First pointer of the four row labels. */
 extern u8 *card_dev_command_panel_row_label_pointers;

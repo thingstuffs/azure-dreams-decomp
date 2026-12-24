@@ -1,5 +1,6 @@
 #ifndef TOWN_PERSON_H
 #define TOWN_PERSON_H
+#include "town/person/motion.h"
 
 struct GameWork;
 struct MovingCollider;
@@ -153,7 +154,6 @@ extern TownIndexedHandler slot_81_second_registration_table[];
 void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 
-void move_mother_event_output_to_target(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 void restore_heading_when_timer_ends(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void lower_reaction_output_until_expiry(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void advance_nico_reaction(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

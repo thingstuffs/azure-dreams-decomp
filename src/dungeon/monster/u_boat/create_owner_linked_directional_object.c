@@ -31,9 +31,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
 
         register_node(object, project_sprite_chain);
         direction_table = u_boat_linked_effect_direction_frames;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(sprite,
-            direction_table[VIEW_DIRECTION(owner_data->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, owner_data->facing);
 
         position = object->position;
         position->x.w.i = source_position->x.w.i;

@@ -31,10 +31,7 @@ void advance_ashra_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        sprite->frameTable = ashra_frame_set_3;
-        select_sprite_entry(sprite,
-            ashra_frame_set_3[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, ashra_frame_set_3, actor->facing);
         body->action_phase++;
         return;
 

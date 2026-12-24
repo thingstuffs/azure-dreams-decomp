@@ -87,7 +87,6 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case 2:
     {
-        s32 duration;
         if (actor->ticks <= 0) {
             s32 initial_duration;
             u16 actor_type;

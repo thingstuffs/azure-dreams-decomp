@@ -31,7 +31,6 @@ s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 e
     s16 remaining;
     u8 counter;
     void *message_handle;
-    const void *message;
     u16 *kind_flags;
 
     effect_state = 0;

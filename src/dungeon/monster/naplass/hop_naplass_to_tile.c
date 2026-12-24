@@ -20,6 +20,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -34,11 +35,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        sprite->frameTable = naplass_frame_set_2;
-        select_sprite_entry(
-            sprite,
-            naplass_frame_set_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, naplass_frame_set_2, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = -0x120000;
         actor->flags1C &= ~ACTOR_GROUNDED;
@@ -55,11 +52,11 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / jump_ticks;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
@@ -81,11 +78,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = naplass_frame_set_3;
-            select_sprite_entry(
-                sprite,
-                naplass_frame_set_3[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, naplass_frame_set_3, actor->facing);
             body->action_phase++;
         }
 

@@ -40,9 +40,7 @@ void initialize_message_window_runtime_task(void)
     state_data = message_window_state_data;
     controller->default_script = state_data;
     controller->script_start = 0;
-    do {
-        linked_controller = links->controller;
-    } while (0);
+    linked_controller = links->controller;
     linked_controller->text_speed = GAME_STATE->message_speed;
     init_message_window(links->controller, 3);
     links->window->skip_disabled = 0;

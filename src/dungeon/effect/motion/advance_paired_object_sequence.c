@@ -23,6 +23,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "engine/cd_commands.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Advance the paired-object sequence, animating both objects and displaying the result. */
@@ -294,7 +295,6 @@ update_familiar_slot:
             s32 index;
             s32 x;
             s32 y;
-            s32 z;
             child_position = NODE_HEADER(familiar)->position;
             child_sprite = NODE_HEADER(familiar)->sprite;
             child_sprite->color.word = COLOR_NEUTRAL;
@@ -331,7 +331,6 @@ update_familiar_slot:
     case 11:
     {
         s32 shade;
-        s32 x;
 
         tint = &scene->view.tint;
         shade = scene->view.tint.parts.tint_r + (128 - scene->view.tint.parts.tint_r) / body->action_timer;
@@ -341,7 +340,6 @@ update_familiar_slot:
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             familiar = body->tail.player.familiars[object_index_m];
             if (familiar != 0) {
-                s32 y;
 
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 child_position = NODE_HEADER(familiar)->position;
@@ -365,8 +363,8 @@ update_familiar_slot:
             if (familiar != 0) {
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 child_position = NODE_HEADER(familiar)->position;
-                child_position->x.w.i = (child_sprite->tile_x << 6) + TILE_SIZE / 2;
-                child_position->y.w.i = (child_sprite->tile_y << 6) + TILE_SIZE / 2;
+                child_position->x.w.i = tile_center(child_sprite->tile_x);
+                child_position->y.w.i = tile_center(child_sprite->tile_y);
                 child_position->z.w.i = familiar->ground_height;
                 familiar->flags14 &= ~ACTOR_MOTION_HELD;
             }

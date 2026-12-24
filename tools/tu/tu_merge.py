@@ -94,7 +94,7 @@ MEMBER_CELLS = dict(RECIPES, **{
     '2.6.3': ('2.6.3', ('-O2',)),
     '2.7.2-cdk': ('2.7.2-cdk', ('-O2',)),
 })
-MEMBER_ASFLAGS = {'--preserve-return-delay', '--expand-div'}
+MEMBER_ASFLAGS = {'--expand-div'}
 
 
 def member_asflags(value):
@@ -322,7 +322,7 @@ def compile_obj(root, src, cfg, work, name, includes=(), row_asflags=""):
                            str(root / 'config/names.tsv')], input=s.read_bytes(), check=True,
                           capture_output=True).stdout
     o = work / (name + '.o')
-    r = subprocess.run([str(root / '.venv/bin/python'), str(root / 'toolchain/maspsx/maspsx.py'),
+    r = subprocess.run([str(root / '.venv/bin/python'), str(root / 'tools/maspsx/maspsx.py'),
                         '--aspsx-version=2.79', *asflags, '--run-assembler', '--gnu-as-path=mipsel-linux-gnu-as',
                         '-I' + str(root), '-I' + str(root / 'include'), '-EL', '-march=r3000', '-G0', '-o', str(o)],
                        input=proc, capture_output=True)

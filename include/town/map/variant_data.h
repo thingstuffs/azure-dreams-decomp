@@ -75,4 +75,9 @@ extern TownBuildingSlotRectangle town_building_slot_rectangles[34];
 extern TownBuildingRecord town_map_variants[];
 
 extern u16 building_map_grid_cells[];
+
+extern u32 town_map_kind_5_default_resource[2];
+
+extern u32 town_map_shared_second_resource[2];
+
 #endif

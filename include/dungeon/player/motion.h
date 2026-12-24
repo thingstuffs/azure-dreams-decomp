@@ -10,7 +10,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
 void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* Functions and data declared for other files. */
-s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle);
+u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle);
 
 extern s16 dungeon_status_movement_frames_alias[];
 extern u8 player_carry_move_frames[8];

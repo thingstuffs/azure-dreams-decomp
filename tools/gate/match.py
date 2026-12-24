@@ -26,7 +26,7 @@ VENV_PY = os.path.join(ROOT, ".venv/bin/python")
 # the scored pipeline reaches maspsx through this one constant, and $AZURE_MASPSX
 # is inherited by the subprocesses (overlay_func_compare, aligned_score) that
 # import this module, so a single export covers the whole chain.
-MASPSX  = os.environ.get("AZURE_MASPSX") or os.path.join(ROOT, "toolchain/maspsx/maspsx.py")
+MASPSX  = os.environ.get("AZURE_MASPSX") or os.path.join(ROOT, "tools/maspsx/maspsx.py")
 COMPILERS = sorted(glob.glob(os.path.join(ROOT, "toolchain/compilers/gcc-*")))
 
 

@@ -28,12 +28,12 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     if ((s8)entity->species > 0) {
         remaining_amount = *(u16 *)&entity->mp_fraction;
         initial_level = entity->mp;
-        if ((s16)get_entity_effect_value(entity, STATUS_NO_MP_DRAIN) != 0) {
+        if (get_entity_effect_value(entity, STATUS_NO_MP_DRAIN) != 0) {
             reduction = 0;
         } else if (entity->status_flags & 0x100) {
             reduction = (reduction + 1) >> 1;
         }
-        if ((s16)get_entity_effect_value(entity, STATUS_MP_DRAIN) != 0) {
+        if (get_entity_effect_value(entity, STATUS_MP_DRAIN) != 0) {
             reduction *= 2;
         }
         remaining_amount -= reduction;

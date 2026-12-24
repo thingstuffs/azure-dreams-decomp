@@ -8,7 +8,6 @@
 void tick_timed_sound(TimedSoundObject *object)
 {
     s16 state;
-    u16 timer;
 
     state = object->state;
     if (state != 0) {

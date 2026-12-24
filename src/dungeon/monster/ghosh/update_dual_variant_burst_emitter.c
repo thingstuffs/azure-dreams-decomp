@@ -22,7 +22,6 @@ void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *record_data, Obje
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
     record_data->countdown.remaining_ticks--;
     if (record_data->countdown.remaining_ticks <= 0) {
-        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record_data);
     }
 }

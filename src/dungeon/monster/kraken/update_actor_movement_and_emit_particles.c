@@ -30,7 +30,6 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
     SpriteFrameState *particle_sprite;
     void (*particle_update)(KrakenParticleBody *, ObjectPosition *, SpriteFrameState *);
     s32 particle_or_dir_index;
-    s32 unused_value2;
     struct SpriteBundle **sprite_flags;
     s16 state_timer;
     s32 velocity_x;
@@ -165,14 +164,11 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         if (actor->action_timer <= 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = kraken_frame_set_1;
-            select_sprite_entry(sprite,
-                          kraken_frame_set_1[VIEW_DIRECTION(entity->facing)],
-                          0);
+            SELECT_VIEW_FRAMES(sprite, kraken_frame_set_1, entity->facing);
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
             }
-            actor->action_callback.address = kraken_action_resume_address;
+            actor->action_callback.address = update_actor_animation_and_dispatch;
         }
     }
 }

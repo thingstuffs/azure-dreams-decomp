@@ -158,26 +158,22 @@ check_idle_state:
             switch (anim_state) {
             case 0:
                 if (sprite->frameTable != beldo_large_frame_set_2) {
-                    sprite->frameTable = beldo_large_frame_set_2;
-                    select_sprite_entry(sprite, beldo_large_frame_set_2[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, entity->facing);
                 }
                 break;
             case 1:
                 if (sprite->frameTable != beldo_large_frame_set_5) {
-                    sprite->frameTable = beldo_large_frame_set_5;
-                    select_sprite_entry(sprite, beldo_large_frame_set_5[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_5, entity->facing);
                 }
                 break;
             case 2:
                 if (sprite->frameTable != beldo_large_frame_set_1) {
-                    sprite->frameTable = beldo_large_frame_set_1;
-                    select_sprite_entry(sprite, beldo_large_frame_set_1[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, entity->facing);
                 }
                 break;
             case 3:
                 if (sprite->frameTable != beldo_large_frame_set_3) {
-                    sprite->frameTable = beldo_large_frame_set_3;
-                    select_sprite_entry(sprite, beldo_large_frame_set_3[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_3, entity->facing);
                 }
                 break;
             }
@@ -376,16 +372,14 @@ check_idle_state:
     case 2:
         pose2_table = sprite->frameTable;
         if (pose2_table != beldo_large_frame_set_1 && pose2_table != beldo_large_frame_set_12) {
-            sprite->frameTable = beldo_large_frame_set_1;
-            select_sprite_entry(sprite, beldo_large_frame_set_1[VIEW_DIRECTION(entity->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, entity->facing);
             pose_actor->action_count = 0;
             pose_actor->action_work.parts.ticks = (rand() & 0x3F) + 0x3C;
         }
         if (pose2_table == beldo_large_frame_set_1 || sprite->frameTable == beldo_large_frame_set_1) {
             pose2_idle_ticks = pose_actor->action_count++;
             if (pose2_idle_ticks >= pose_actor->action_work.parts.ticks) {
-                sprite->frameTable = beldo_large_frame_set_12;
-                select_sprite_entry(sprite, beldo_large_frame_set_12[VIEW_DIRECTION(entity->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_12, entity->facing);
                 advance_sprite_animation_and_textures(sprite);
                 pose_actor->action_count = 0;
             }
@@ -408,16 +402,14 @@ check_idle_state:
         pose3_table = sprite->frameTable;
         idle_table = beldo_large_frame_set_3;
         if (pose3_table != idle_table && pose3_table != beldo_large_frame_set_9) {
-            sprite->frameTable = idle_table;
-            select_sprite_entry(sprite, idle_table[VIEW_DIRECTION(entity->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, idle_table, entity->facing);
             pose_actor->action_count = 0;
             pose_actor->action_work.parts.ticks = (rand() & 0x3F) + 0x3C;
         }
         if (pose3_table == idle_table || sprite->frameTable == idle_table) {
             pose3_idle_ticks = pose_actor->action_count++;
             if (pose3_idle_ticks >= pose_actor->action_work.parts.ticks) {
-                sprite->frameTable = beldo_large_frame_set_9;
-                select_sprite_entry(sprite, beldo_large_frame_set_9[VIEW_DIRECTION(entity->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_9, entity->facing);
                 advance_sprite_animation_and_textures(sprite);
                 pose_actor->action_count = 0;
             }

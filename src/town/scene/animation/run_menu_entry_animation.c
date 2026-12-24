@@ -78,7 +78,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = D_8052BC34;
+            obj->update_callback = raise_object_flag_when_countdown_expires;
             register_node_8003BC18(obj, menu_entry_draw_callback_address);
             label->x = 0x7C;
             label->y = 0x78;
@@ -108,7 +108,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = D_8052BC34;
+            obj->update_callback = raise_object_flag_when_countdown_expires;
             register_node_8003BC18(obj, menu_entry_draw_callback_address);
             label->x = 0x80;
             label->y = 0x78;

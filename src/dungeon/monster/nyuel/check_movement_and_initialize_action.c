@@ -61,8 +61,7 @@ s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *posi
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         direction_table = nyuel_frame_set_8;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;

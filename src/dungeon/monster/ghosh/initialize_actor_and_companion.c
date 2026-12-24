@@ -76,7 +76,7 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 tile_x, s32 tile_y, s32
 
         work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
-        work_copy->action_callback.handler = ghosh_action_resume_address;
+        work_copy->action_callback.handler = update_main_actor_action_and_facing;
         work_copy->tail.scratch.ghosh.relink_enabled = 0;
         /* Reset the low bytes of the callback scratch words. */
         work_copy->tail.scratch.ghosh.progress.parts.mode = 0;

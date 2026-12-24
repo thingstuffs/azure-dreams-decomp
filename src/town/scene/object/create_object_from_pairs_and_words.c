@@ -5,7 +5,7 @@
 
 /* Register a two-color line owned by the collection sequence. */
 void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const CollectionLineVector *points,
-                                        const s32 *colors, TownCollectionSequence *owner)
+                                        const SpriteColor *colors, TownCollectionSequence *owner)
 {
     ObjectNodeHeader *object;
     TownCollectionLine *line;
@@ -17,7 +17,7 @@ void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const
         line->sequence = owner;
         for (index = 1; index >= 0; index--) {
             line->points[index] = points[index];
-            ((CollectionColorCopy *)line->colors)[index] = ((const CollectionColorCopy *)colors)[index];
+            line->colors[index].c = colors[index].c;
         }
         object->update_callback = callback;
         register_node_8003BC18(object, draw_projected_linked_records);

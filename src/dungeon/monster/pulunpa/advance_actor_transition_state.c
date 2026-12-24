@@ -112,7 +112,7 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
         work->ai_mode = state;
         display_record_name_message(work->target);
         work->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_callback.handler = pulunpa_variant_action_address;
+        body->action_callback.handler = update_pulunpa_behavior;
         advance_status_timers(work);
         work->pending_turn_updates--;
 

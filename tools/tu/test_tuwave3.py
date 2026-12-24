@@ -13,8 +13,7 @@ import tu_merge as M
 
 class RegisteredFlagsTests(unittest.TestCase):
     def test_only_known_registered_treatments_are_accepted(self):
-        self.assertEqual(M.member_asflags('--expand-div --preserve-return-delay'),
-                         ['--expand-div', '--preserve-return-delay'])
+        self.assertEqual(M.member_asflags('--expand-div'), ['--expand-div'])
         for flags in ('--anything', '--expand-div --expand-div', '--gnu-as-path=other'):
             with self.assertRaises(M.Refused):
                 M.member_asflags(flags)
@@ -29,9 +28,9 @@ class RegisteredFlagsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td, patch.object(M.subprocess, 'run', side_effect=run):
             root=Path(td)
             M.compile_obj(root, root/'source.c', '2.7.2-cdk-G0', root, 'member',
-                          row_asflags='--preserve-return-delay')
-        self.assertIn('--preserve-return-delay', calls[-1])
-        self.assertNotIn('--preserve-return-delay', calls[0])
+                          row_asflags='--expand-div')
+        self.assertIn('--expand-div', calls[-1])
+        self.assertNotIn('--expand-div', calls[0])
 
     def test_flag_removal_needs_equal_original_objects(self):
         with tempfile.TemporaryDirectory() as td:

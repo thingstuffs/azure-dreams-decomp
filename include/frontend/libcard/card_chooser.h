@@ -30,4 +30,9 @@ struct CardSlotScreenEffect {
     ObjectNodeHeader node;
     CardChooserBody body;
 };
+
+extern const char card_memory_assert_format[];
+
+extern const char card_memory_assert_filename[];
+
 #endif

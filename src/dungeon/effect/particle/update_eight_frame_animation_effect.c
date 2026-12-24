@@ -51,6 +51,5 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
     if (anim_state->timer > 0) {
         return;
     }
-    NODE_HEADER(anim_state)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(anim_state);
 }

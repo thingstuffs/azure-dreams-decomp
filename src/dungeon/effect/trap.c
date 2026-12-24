@@ -58,6 +58,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/monster_ids.h"
 #include "engine/node.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 struct Dst;
 struct Elem;
@@ -171,14 +172,14 @@ void advance_timed_z_transition(s16 *transition) {
         return;
 
     case 1:
-    if ((g_dungeon_status.flags & TURN_PLAYER_ACTED) &&
-        ((s16)get_entity_effect_value(dungeon_actor_ring_anchor, 0x1C) == 0)) {
-        transition[2] = 0x10;
-        transition[1]++;
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
-        initialize_timed_motion_step(0x10, 8);
-        play_sound_if_enabled(0x818);
-    }
+        if ((g_dungeon_status.flags & TURN_PLAYER_ACTED) &&
+            (get_entity_effect_value(dungeon_actor_ring_anchor, 0x1C) == 0)) {
+            transition[2] = 0x10;
+            transition[1]++;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            initialize_timed_motion_step(0x10, 8);
+            play_sound_if_enabled(0x818);
+        }
         return;
 
     case 2:
@@ -258,8 +259,8 @@ s32 attempt_random_status_effect(ActorRecord *entity)
     if (roll_or_failure < 0x30 && set_or_clear_actor_status_slot(entity, STATUS_SPEED, -0x10) >= 0) {
         parent = NODE_HEADER(entity)->sprite;
         if (!(parent->flags & SPRITE_OFFSCREEN)) {
-            spawn_randomized_particle_burst((parent->tile_x << 6) | 0x20,
-                          (parent->tile_y << 6) | 0x20,
+            spawn_randomized_particle_burst(tile_origin(parent->tile_x) | 0x20,
+                          tile_origin(parent->tile_y) | 0x20,
                           entity->ground_height, 0x202020, 0x40, 0);
             play_sound_if_enabled(0x615);
         }
@@ -349,8 +350,8 @@ s32 attempt_confusion_trap(ActorRecord *actor) {
     }
     entry = NODE_HEADER(actor)->sprite;
     if (!(entry->flags & SPRITE_OFFSCREEN)) {
-        spawn_randomized_particle_burst((entry->tile_x << 6) | 0x20,
-                      (entry->tile_y << 6) | 0x20,
+        spawn_randomized_particle_burst(tile_origin(entry->tile_x) | 0x20,
+                      tile_origin(entry->tile_y) | 0x20,
                       actor->ground_height, 0x802020, 0x20, 0);
         play_sound_if_enabled(0x611);
     }
@@ -390,8 +391,6 @@ void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect
 
 /* Updates directional motion, emits paired effects, and marks completion when the timer expires. */
 void update_directional_trap_effect(DirectionalTrapBody *effect, ObjectPosition *position) {
-    u16 ticks_left;
-
     position->velocity_x.w.i = (position->velocity_x.w.i + (rcos(effect->direction)
         >> 6));
     position->velocity_y.w.i = (position->velocity_y.w.i + (rsin(effect->direction)
@@ -404,8 +403,7 @@ void update_directional_trap_effect(DirectionalTrapBody *effect, ObjectPosition 
     }
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -529,8 +527,7 @@ void tick_trap_effect_timer(FivePartTargetEffectBody *effect) {
     effect->ticks_remaining--;
     if (!(effect->ticks_remaining & 0xFF)) {
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -778,8 +775,8 @@ s32 spawn_source_sprite_effect(ActorRecord *actor)
             map = NODE_HEADER(actor)->sprite;
             tile_x = map->tile_x;
             quad = effect->position;
-            quad->x.w.i = (tile_x << 6) + TILE_SIZE / 2;
-            quad->y.w.i = (map->tile_y << 6) + TILE_SIZE / 2;
+            quad->x.w.i = tile_center(tile_x);
+            quad->y.w.i = tile_center(map->tile_y);
             quad->z.w.i = actor->ground_height - 0x200;
 
             sprite = effect->sprite;
@@ -838,8 +835,8 @@ s32 resolve_trap_hit(ActorRecord *actor) {
     }
     sprite = NODE_HEADER(actor)->sprite;
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-        spawn_randomized_particle_burst((sprite->tile_x << 6) | 0x20,
-                      (sprite->tile_y << 6) | 0x20,
+        spawn_randomized_particle_burst(tile_origin(sprite->tile_x) | 0x20,
+                      tile_origin(sprite->tile_y) | 0x20,
                       actor->ground_height, 0x808080, 0x20, 0);
         play_sound_if_enabled(0x520);
     }
@@ -871,7 +868,7 @@ s32 check_trap_record_and_trigger_effects(ActorRecord *actor) {
     }
     entity = NODE_HEADER(actor)->sprite;
     if (!(entity->flags & SPRITE_OFFSCREEN)) {
-        spawn_randomized_particle_burst((entity->tile_x << 6) | 0x20, (entity->tile_y << 6) | 0x20,
+        spawn_randomized_particle_burst(tile_origin(entity->tile_x) | 0x20, tile_origin(entity->tile_y) | 0x20,
             actor->ground_height, 0xFFFFFF, 0x40, 0);
         play_sound_if_enabled(0x612);
     }
@@ -902,8 +899,8 @@ s32 attempt_poison_trap(ActorRecord *actor) {
     }
     entry = NODE_HEADER(actor)->sprite;
     if (!(entry->flags & SPRITE_OFFSCREEN)) {
-        spawn_randomized_particle_burst((entry->tile_x << 6) | 0x20,
-                      (entry->tile_y << 6) | 0x20,
+        spawn_randomized_particle_burst(tile_origin(entry->tile_x) | 0x20,
+                      tile_origin(entry->tile_y) | 0x20,
                       actor->ground_height, 0x802080, 0x20, 1);
     }
     return 1;
@@ -1085,7 +1082,7 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
     initial_state = entity->species;
     if (initial_state != MONSTER_FROG) {
         if (((initial_state != MONSTER_MANOEVA) || ((entity->action_data.address == 0) && (entity->tail.scratch.common.unk_AA == 0)))
-            && ((s16)get_entity_effect_value(entity, STATUS_FROG) == 0)) {
+            && (get_entity_effect_value(entity, STATUS_FROG) == 0)) {
             prior_state = entity->species;
             if (set_or_clear_actor_status_slot(entity, STATUS_FROG, action_arg) >= 0) {
                 if (entity->flags14 & ACTOR_PARTY_MEMBER) {
@@ -1112,7 +1109,7 @@ s32 trigger_step_trap_effect(ActorRecord *actor) {
     TrapOwnedTimedEffectBody *effect_body;
 
     result = 1;
-    if ((s16)get_entity_effect_value(actor, STATUS_FROG) == 0) {
+    if (get_entity_effect_value(actor, STATUS_FROG) == 0) {
         index = 0;
         for (; index < 4; index++) {
             if (actor->status[index].type == 0) {
@@ -1146,8 +1143,8 @@ s32 trigger_step_trap_effect(ActorRecord *actor) {
                 effect_body->owner = actor;
                 effect_body->ticks_remaining = 0xC;
                 spawn_vertical_particle_burst(
-                    (entry->tile_x << 6) | 0x20,
-                    (entry->tile_y << 6) | 0x20,
+                    tile_origin(entry->tile_x) | 0x20,
+                    tile_origin(entry->tile_y) | 0x20,
                     actor->ground_height, step_trap_burst_parameters, 0);
                 play_sound_if_enabled(0x613);
                 {
@@ -1185,7 +1182,7 @@ s32 roll_trap_trigger_chance(ActorRecord *actor)
             }
         }
 
-        if (get_entity_effect_value(actor, STATUS_FROG) << 16) {
+        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
             value = 0xFF;
         }
 
@@ -1230,8 +1227,8 @@ s32 apply_chance_based_trap_effect(ActorRecord *actor, s16 unused_slot, s32 unus
 
         tile = NODE_HEADER(actor)->sprite;
         if (!(tile->flags & SPRITE_OFFSCREEN)) {
-            spawn_vertical_particle_burst((tile->tile_x << 6) | 0x20,
-                          (tile->tile_y << 6) | 0x20,
+            spawn_vertical_particle_burst(tile_origin(tile->tile_x) | 0x20,
+                          tile_origin(tile->tile_y) | 0x20,
                           actor->ground_height, chance_trap_burst_parameters, 0);
             play_sound_if_enabled(0x70A);
             return 1;
@@ -1435,7 +1432,7 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
     mode = reverse_offset;
     if (object != NULL) {
         trap = NODE_BODY(object);
-        object->update_callback = floor_trap_update_address;
+        object->update_callback = update_long_lived_trap_effect;
         trap->x = center_x - 2;
         trap->y = center_y - 2;
         for (row = 0; row < 5; row++) {
@@ -1616,7 +1613,7 @@ s32 update_trap_effect_grid(ActorRecord *actor) {
     if (triggerFlags != 0) {
         objectData = NODE_HEADER(actor)->sprite;
         if (!(objectData->flags & SPRITE_OFFSCREEN)) {
-            spawn_randomized_particle_burst((objectData->tile_x << 6) | 0x20, (objectData->tile_y << 6) | 0x20,
+            spawn_randomized_particle_burst(tile_origin(objectData->tile_x) | 0x20, tile_origin(objectData->tile_y) | 0x20,
                 actor->ground_height, 0xC0C040, 0x20, 0);
             play_sound_if_enabled(0x615);
         }
@@ -1649,7 +1646,6 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
     FloorMonsterSpawn *monster_entry;
     ActorRecord *monster;
     u32 *level_thresholds;
-    u16 delay_timer;
     DungeonRoom *areas;
 
     state = den_event->state;

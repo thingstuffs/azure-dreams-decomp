@@ -22,6 +22,7 @@ struct ObjectPosition;
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
 void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
@@ -56,7 +57,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         } else {
             player->trail_sprite_source = 0;
         }
-        player->actor.action_state_flags &= 0xDFFF;
+        player->actor.action_state_flags &= ~PLAYER_ATTACK_JOINABLE;
         player->actor.action_phase++;
     /* fallthrough */
     case 2:
@@ -239,7 +240,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             delta_x -= delta_y;
             motion->velocity_x.v = ((delta_x << 0x10) / player->actor.action_timer);
             delta_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (((animation->tile_y << 6) - delta_y)
+            motion->velocity_y.v = ((tile_origin(animation->tile_y) - delta_y)
                 << 0x10) / player->actor.action_timer;
 load_state_9b:
 bump_state_9b:

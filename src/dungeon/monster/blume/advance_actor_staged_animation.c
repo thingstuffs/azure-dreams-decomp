@@ -36,8 +36,7 @@ void advance_actor_staged_animation(ActorRecord *body, ObjectPosition *motion, S
         if (body->action_timer != 4 && !(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        animation->frameTable = blume_strike_direction_frames;
-        select_sprite_entry(animation, blume_strike_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(animation, blume_strike_direction_frames, actor->facing);
         play_sound_if_enabled(0x808);
         body->action_timer = 0; body->action_phase++;
         return;

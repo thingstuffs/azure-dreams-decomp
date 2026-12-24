@@ -44,8 +44,7 @@ typedef struct TownResourceLinks {
     /* 0x74 */ struct MapRuntimeState *map_state; /* 0x8006ADBC = map_runtime_state; the Mia scene tests the map left */
 } TownResourceLinks;
 
-/* The saved game keeps one eight-byte progress entry per town scene, by scene entry index. Each scene lays out
- * its own entry; entries 13, 22 and 34 are also read by their number from other scenes. */
+/* The saved game keeps one eight-byte progress entry per town scene, by scene entry index; entries 13, 22 and 34 are also read by their number from other scenes. */
 typedef struct TownProgressRecord {
     int value; /* a choice, a total or a charge */
     unsigned char state;
@@ -62,6 +61,9 @@ typedef struct TownEntryStatus {
     unsigned char pad_03[5];
 } TownEntryStatus;
 
+/* UNION: One saved entry per town scene, and each scene lays out its own: call_reset_dispatch_state_flags_g01229.c points
+ * town_event_state at entry 1, toggle.c flips the first byte and context_callback_g00713.c keeps the next
+ * step there; the other scenes read the choice, state and count bytes. */
 typedef union TownProgressEntry {
     TownProgressRecord progress;
     TownEntryStatus status;

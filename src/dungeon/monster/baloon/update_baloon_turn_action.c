@@ -49,10 +49,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         anim_table = baloon_reset_direction_frames;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         return;
     }
 
@@ -89,10 +86,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         current_anim = sprite->frameTable;
         anim_table = baloon_default_frames;
         if (current_anim != anim_table) {
-            sprite->frameTable = anim_table;
-            select_sprite_entry(sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             sprite->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;

@@ -44,10 +44,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
             return;
         }
         anim_table = kewne_uncached_slot_b_reset_direction_frames;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
         return;
     }
 
@@ -79,10 +76,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         current_anim = sprite->frameTable;
         if (current_anim == kewne_uncached_slot_b_turn_direction_frames) {
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-                sprite->frameTable = kewne_uncached_frame_set;
-                select_sprite_entry(sprite,
-                    kewne_uncached_frame_set[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, kewne_uncached_frame_set, entity->facing);
                 sprite->frame_ticks = 1;
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;
@@ -90,10 +84,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         } else {
             u8 *idle_anim = kewne_uncached_frame_set;
             if (current_anim != idle_anim) {
-                sprite->frameTable = idle_anim;
-                select_sprite_entry(sprite,
-                    idle_anim[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, idle_anim, entity->facing);
                 sprite->frame_ticks = 1;
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;
@@ -175,7 +166,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                     player = primary_actor_record;
                     entity->facing = facing_angle;
                     if (player->action_id == ACTOR_STATE_ATTACK) {
-                        begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_b_spell_direction_frames, kewne_uncached_slot_b_action_resume_address);
+                        begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_b_spell_direction_frames, update_actor_animation_dungeon_actions);
                         return;
                     }
                 }
@@ -188,7 +179,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                 case TURN_ACTION_ABILITY_1:
                 case TURN_ACTION_ABILITY_2:
                 case TURN_ACTION_ABILITY_3:
-                    begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_b_spell_direction_frames, kewne_uncached_slot_b_action_resume_address);
+                    begin_actor_spell_action(actor, position, sprite, kewne_uncached_slot_b_spell_direction_frames, update_actor_animation_dungeon_actions);
                     return;
 
                 case TURN_ACTION_MOVE:

@@ -98,7 +98,6 @@ typedef struct AttachedRandomAngleEffectBody {
 
 /* Advance the seven-stage action and its attached movement and effects. Every finished stage clears the tick
  * counter and steps to the next phase. */
-void view_interpolation_update_address(void);
 #include "engine/node/registration.h"
 void SetTile(void *);
 void AddPrim(void *, void *);

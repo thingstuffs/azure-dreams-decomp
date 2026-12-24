@@ -68,7 +68,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            init_threshold_countdown_action(action_state, motion, sprite);
+            begin_town_attack_wind_up(action_state, motion, sprite);
             return;
         }
         return;

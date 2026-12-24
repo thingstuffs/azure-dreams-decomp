@@ -26,8 +26,6 @@ void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPositio
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
 void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
-    s16 timer;
-
     spin->spell->active_children++;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -139,8 +137,7 @@ void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
     counter_state->linked_counter->active_children++;
     counter_state->frame++;
     if (counter_state->frame >= counter_state->frame_limit) {
-        NODE_HEADER(counter_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(counter_state);
     }
 }
 
@@ -298,8 +295,7 @@ void emit_animated_transform_copies(AnimatedSpriteBurstBody *body, ObjectPositio
         create_timed_transform_copy_effect(body->counter_state, position, 8, (frame * 0x10) - 0x40);
     }
     if (body->update_count > body->update_limit) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -312,8 +308,7 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosit
     position->z.w.i -= 4;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -366,6 +361,18 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
 }
 
 
+/* spell.phase of the spell that creates an actor on a tile. */
+enum SummonSpellPhase {
+    SUMMON_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
+    SUMMON_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
+    SUMMON_SPELL_FLY = 2, /* fly to the tile */
+    SUMMON_SPELL_LAND = 3, /* wait eight ticks, then play the CD cue */
+    SUMMON_SPELL_BURST = 4, /* wait five ticks, then create the burst */
+    SUMMON_SPELL_CREATE_ACTOR = 5, /* wait 17 ticks, then create the actor */
+    SUMMON_SPELL_WAIT_PARTS = 6, /* wait until no part is left, then remove */
+    SUMMON_SPELL_FLY_IN_VAIN = 7, /* fly to a tile that cannot take an actor */
+};
+
 /* Updates the effect's launch, travel, impact, and cleanup states. */
 void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
 {
@@ -393,7 +400,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     state_id = effect_state->spell.phase;
     owner = effect_state->spell.caster;
     switch (state_id) {
-    case 0:
+    case SUMMON_SPELL_BEGIN:
         origin = &reference_tile_object;
         node = NODE_HEADER(owner)->sprite;
         offset = (primary_actor_record->facing >> 8) & 0xE;
@@ -409,7 +416,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         color_part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case SUMMON_SPELL_AT_CASTER:
         owner_data = NODE_HEADER(owner);
         owner_node = owner_data->sprite;
         if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, scratch.probe, 0) == 0) {
@@ -467,7 +474,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             (target_z = target_pos->z.w.i) > 0x200 ||
             check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0 ||
             increment_bounded_counter() == 0) {
-            effect_state->spell.phase = 7;
+            effect_state->spell.phase = SUMMON_SPELL_FLY_IN_VAIN;
         } else {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
@@ -500,7 +507,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         effect_state->timer = 0;
         break;
 
-    case 2:
+    case SUMMON_SPELL_FLY:
         effect_motion->x.v += effect_motion->velocity_x.v;
         effect_motion->y.v += effect_motion->velocity_y.v;
         effect_motion->z.v += effect_motion->velocity_z.v;
@@ -512,7 +519,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         effect_state->spell.phase++;
         break;
 
-    case 3:
+    case SUMMON_SPELL_LAND:
         if (effect_state->timer < 8) {
             break;
         }
@@ -521,7 +528,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         effect_state->spell.phase++;
         break;
 
-    case 4:
+    case SUMMON_SPELL_BURST:
         if (effect_state->timer < 5) {
             break;
         }
@@ -531,7 +538,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         effect_state->spell.phase++;
         break;
 
-    case 5:
+    case SUMMON_SPELL_CREATE_ACTOR:
         if (effect_state->timer < 0x11) {
             break;
         }
@@ -560,7 +567,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         effect_state->spell.phase++;
         break;
 
-    case 6:
+    case SUMMON_SPELL_WAIT_PARTS:
         if (effect_state->active_children != 0) {
             break;
         }
@@ -568,11 +575,11 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         NODE_MARK_REMOVE(effect_state);
         break;
 
-    case 7:
+    case SUMMON_SPELL_FLY_IN_VAIN:
         effect_motion->x.v += effect_motion->velocity_x.v;
         effect_motion->y.v += effect_motion->velocity_y.v;
         if (effect_state->timer >= effect_state->duration) {
-            effect_state->spell.phase = 6;
+            effect_state->spell.phase = SUMMON_SPELL_WAIT_PARTS;
             effect_state->timer = 0;
         }
     }

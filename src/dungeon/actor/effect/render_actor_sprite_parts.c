@@ -239,8 +239,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     packet->code = 0x3C;
                     /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r3 = color3;
-                    /* BYTES: the flag halfword is read as a word; its member is loaded as a halfword. */
-                    if (((*(u32 *)&scratch->sprite_flags) & 0xC) == 0xC) {
+                    if ((scratch->sprite_flags & 4) && (scratch->sprite_flags & 8)) {
                         packet->code = 0x3E;
                     }
                     addPrim(&scratch->ordering_table[scratch->sort_depth], packet);

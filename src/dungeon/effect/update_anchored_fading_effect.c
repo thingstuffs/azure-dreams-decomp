@@ -76,8 +76,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             next_brightness = fade_out_brightness + ((0 - fade_out_brightness) / fade_out_ticks);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_brightness;
         } else {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     case 2:

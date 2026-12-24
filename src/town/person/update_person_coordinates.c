@@ -6,8 +6,6 @@
 
 /* Updates coordinates and selects the state handler based on the threshold and timer. */
 void update_person_coordinates(TownObjectRecord *object, ObjectPosition *coords) {
-    u16 timer;
-
     if (object->unk_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }

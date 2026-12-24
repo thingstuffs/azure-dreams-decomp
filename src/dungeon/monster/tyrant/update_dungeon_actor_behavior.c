@@ -52,10 +52,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
         advance_actor_pending_action(body, position, sprite, actor);
         if (sprite->frameTable != tyrant_sleep_direction_frames) {
             inactive_anims = tyrant_dormant_direction_frames;
-            sprite->frameTable = inactive_anims;
-            select_sprite_entry(sprite,
-                inactive_anims[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, inactive_anims, actor->facing);
         }
         body->tail.scratch.tyrant.duration = 0;
         clear_slots_of_type(actor, 0x1A);
@@ -85,10 +82,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
 
             anim_table = tyrant_direction_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -138,7 +132,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 choose_tyrant_move_direction(body, position, sprite, actor);
-            return;
+                return;
             }
         }
 
@@ -166,7 +160,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
                 player = primary_actor_record;
                 actor->facing = direction;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
-                    begin_actor_spell_action(body, position, sprite, tyrant_spell_direction_frames, tyrant_action_resume_address);
+                    begin_actor_spell_action(body, position, sprite, tyrant_spell_direction_frames, update_dungeon_actor_behavior);
                     return;
                 }
             }
@@ -177,7 +171,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, tyrant_spell_direction_frames, tyrant_action_resume_address);
+            begin_actor_spell_action(body, position, sprite, tyrant_spell_direction_frames, update_dungeon_actor_behavior);
             return;
         default:
             choose_tyrant_move_direction(body, position, sprite, actor);

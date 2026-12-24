@@ -208,7 +208,7 @@ ObjectNodeHeader *release_item_display(ObjectNodeHeader *node)
         panel = NODE_BODY(node);
         release_null_terminated_entries(panel->part_resources);
         clear_item_menu_entry_groups(panel->parts);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -349,7 +349,7 @@ ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
             return node;
         }
         release_null_terminated_entries(display->part_resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

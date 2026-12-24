@@ -53,7 +53,6 @@ extern void RotMatrix(void *, void *);
 extern s32 RotTransPers(void *, void *, void *, void *);
 extern s16 traveling_strip_effect_updated[5];
 extern u16 strip_mask_pixels[0x18 * 0x15]; /* one block of the image read back by update_inverted_mask_strip_effect */
-extern s32 rsin(s32);
 extern SpritePartTexture traveling_strip_control_command;
 extern SpritePartTexture traveling_strip_mask_command;
 extern SpritePartTexture traveling_strip_pulse_command;

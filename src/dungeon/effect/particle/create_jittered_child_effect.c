@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/shade.h"
 
 /* Create an effect at a randomized offset from its parent and initialize its state. */
 void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,
@@ -21,7 +22,7 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
 
     effect = allocate_list_node(0x211, parent);
     if (effect != 0) {
-        effect->update_callback = D_80164DA4;
+        effect->update_callback = advance_damped_effect_and_expire;
         jitter = rand() & 7;
         coordinate = parent->position->x.w.i + offset_x;
         coordinate -= 3;

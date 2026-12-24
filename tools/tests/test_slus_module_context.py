@@ -106,26 +106,6 @@ class ModuleContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'verify all members together'):
             C.require_individual_recipe(self.row, self.root)
 
-    def test_recipe_lander_refuses_before_verification_or_writes(self):
-        from fidelity.land_recipe_move import Lander
-        import common
-        lane = self.root / 'lane'
-        candidate = lane / 'out/slus/a.c'
-        candidate.parent.mkdir(parents=True)
-        original = (self.root / 'src/slus/a.c').read_text()
-        candidate.write_text(original)
-        candidate.with_name('a.c.base_sha').write_text(common.sha_text(original))
-        (lane / 'cells.jsonl').write_text(json.dumps({'id': 'slus/a', 'to': '2.8.1'}) + '\n')
-        row = dict(self.row, container='slus', cfg='2.7.2-cdk')
-        def unexpected(_):
-            self.fail('grouped recipe reached individual verification')
-        logs = []
-        lander = Lander(self.root, 'test', lane, verify_slus=unexpected, log=lambda *s: logs.append(str(s)))
-        with patch.object(common, 'rows', return_value=[row]):
-            self.assertEqual(lander.plan(), [])
-        self.assertTrue(any('skip grouped recipe move' in s for s in logs))
-        self.assertEqual((self.root / 'src/slus/a.c').read_text(), original)
-
     def test_conflicting_and_incomplete_recipe_trials_refused_before_build(self):
         view = object.__new__(SlusView)
         view.modules = [self.module]

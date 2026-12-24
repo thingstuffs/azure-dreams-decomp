@@ -10,9 +10,8 @@ struct Struct_func_8009BDDC_arg0;
 struct TownObjectRecord;
 
 void update_actor_and_select_ground_handler(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_ground_countdown_action(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-/* Placed copies of update_ground_countdown_action, installed by address. */
-void D_80091AF0(struct TownPlayerRecord *state, struct ObjectPosition *object, struct SpriteFrameState *context);
+void update_town_attack_wind_up(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+/* One source stands three times in the town: the wind-up under this name, the attack itself (update_town_attack) and update_movement_and_expire_state. */
 void invoke_handler_when_countdown_expires(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void accelerate_toward_input_keep_speed(struct ObjectPosition *motion);
 void set_player_y_and_sync_collision(struct ObjectPosition *motion, int initial_value);

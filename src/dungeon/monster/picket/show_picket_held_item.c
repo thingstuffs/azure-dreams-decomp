@@ -14,6 +14,12 @@
 #include "dungeon/monster/picket_frames.h"
 
 
+/* ActorRecord.action_phase of the action with which Picket shows the stolen item. */
+enum PicketThrowUpPhase {
+    PICKET_THROW_UP_BEGIN = 0, /* play the sound and create the item sprite */
+    PICKET_THROW_UP_HOLD = 1, /* wait eleven ticks, then spend MP and give control back */
+};
+
 /* Picket throws the carried item out: the item's own update puts it on the floor, and Picket carries nothing. After ten
  * ticks it stands again, spends 0x200 MP and ends its turn. */
 void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
@@ -22,7 +28,7 @@ void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteF
     s16 ticks_left;
 
     switch (body->action_phase) {
-    case 0:
+    case PICKET_THROW_UP_BEGIN:
         play_sound_if_enabled(0x50C);
         body->action_timer = 10;
         create_picket_held_item_sprite(position, animation, entity);
@@ -30,7 +36,7 @@ void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteF
         entity->carried_item.kind = 0;
         body->action_phase++;
     /* fallthrough */
-    case 1:
+    case PICKET_THROW_UP_HOLD:
         break;
     default:
         return;

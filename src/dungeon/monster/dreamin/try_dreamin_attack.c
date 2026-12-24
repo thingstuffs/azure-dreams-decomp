@@ -56,7 +56,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    if (body->action_state_flags & 0x8000) {
+    if (body->action_state_flags & DREAMIN_HYPNOSIS_CHOSEN) {
         body->action_id = DREAMIN_STATE_HYPNOSIS;
         actor->accuracy = 0x10;
         actor->attack_bonus = 0x10;
@@ -66,10 +66,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor->attack_bonus = 0;
     }
 
-    sprite->frameTable = dreamin_direction_frames;
-    select_sprite_entry(sprite,
-                  dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
-                  0);
+    SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
     actor->pending_turn_updates--;
     if (body->action_id != ACTOR_STATE_ATTACK) {
         return transitioned;

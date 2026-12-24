@@ -74,20 +74,12 @@ extern u8 mandara_hop_direction_frames[];
 extern u8 mandara_landing_direction_frames[];
 extern u8 func_80175258[];
 extern u8 func_80175298[];
-void mandara_action_resume_address(ActorRecord *body, ObjectPosition *position,
-                                   struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 mandara_hurt_direction_frames[];
 void mandara_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void mandara_slot_c_action_resume_address(ActorRecord *body, ObjectPosition *position,
-                                          struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 mandara_slot_c_direction_frames[];
 extern u8 mandara_slot_c_sleep_direction_frames[];
-void mandara_slot_d_action_resume_address(ActorRecord *body, ObjectPosition *position,
-                                          struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 mandara_slot_d_direction_frames[];
 extern u8 mandara_slot_d_sleep_direction_frames[];
-void mandara_slot_f_action_resume_address(ActorRecord *body, ObjectPosition *position,
-                                          struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 mandara_slot_f_direction_frames[];
 extern u8 mandara_slot_f_sleep_direction_frames[];
 extern u8 mandara_spell_direction_frames[];
@@ -101,6 +93,9 @@ struct SpriteFrameState;
 
 /* update_mandara_behavior at 0x8014CF6C. */
 void update_creature_action_and_animation(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* ActorRecord.action_state_flags of this monster. */
+#define MANDARA_SPIN_CHOSEN 0x8000 /* the next attack is MANDARA_STATE_SPIN */
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum MandaraState {

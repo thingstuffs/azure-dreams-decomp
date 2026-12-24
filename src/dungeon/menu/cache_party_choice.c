@@ -347,7 +347,7 @@ void release_party_actor_choice(ObjectNodeHeader *node)
         s32 global_flags = object_flag_block.flags;
         u16 flags = node->flags;
 
-        node->flags = flags | OBJECT_REMOVE_PENDING;
+        node->flags = flags | NODE_REMOVE;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         do {
             if (choice->entries[index] != 0) {

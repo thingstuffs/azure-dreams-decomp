@@ -24,8 +24,7 @@ void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *p
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
     update = object->state_callback;

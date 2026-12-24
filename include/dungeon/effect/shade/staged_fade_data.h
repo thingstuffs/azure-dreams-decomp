@@ -12,7 +12,7 @@ extern s16 path_effect_release_flag;
 
 #include "shared/sprite_part_command.h"
 extern SpritePartCommand glow_texture_sprite_commands[];
-/* Ellipse drawn into the glow texture; its radii are the bytes at +8 and +9, the color of its center is at +0x0C. */
-extern u8 glow_texture_ellipse_parameters[];
+#include "dungeon/effect/screen/menu.h"
+extern DungeonParameters glow_texture_ellipse_parameters; /* the ellipse drawn into the glow texture */
 
 #endif

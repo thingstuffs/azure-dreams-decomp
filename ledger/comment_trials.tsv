@@ -160,7 +160,6 @@ src/town/player/draw_entry_overlays.c	draw_entry_overlays	bytes-20261221-tf3	BYT
 src/town/scene/event/give_and_equip_event15_kewne.c	give_and_equip_event15_kewne	bytes-20261220-649	BYTES: Keeping a separate state pointer changes the load after the flag write.
 src/town/scene/event_selection_g00721.c	start_event_or_init_selection	bytes-20261220-650	BYTES: Reading the named root member changes the script store.
 src/town/scene/flags/dispatch_flag_test_state.c	dispatch_flag_test_state	bytes-20261220-651	BYTES: Indexing the table directly changes the address calculation.
-src/town/scene/object/create_collection_center_group.c	create_collection_center_group	bytes-20261220-652	BYTES: Removing the one-trip loop reschedules the rectangle copy.
 src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-654	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-655	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-656	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.

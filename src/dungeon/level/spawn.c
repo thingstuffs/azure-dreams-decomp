@@ -85,7 +85,7 @@ void populate_floor_item_records(void)
 
     if (GAME_STATE->dungeon_mode_state == 0 && count_matching_packed_entity_keys(6, 3) < 2
         && (generate_random_value() & 3) == 0) {
-        empty_slot = (s16)find_first_empty_floor_item_slot();
+        empty_slot = find_first_empty_floor_item_slot();
         if (empty_slot >= 0) {
             do {
                 do {
@@ -466,7 +466,7 @@ void generate_random_dungeon_item_drops(void)
         budget -= random_dungeon_range_16(0, (budget / 2) & 0xFFFF);
     }
     while (budget >= 0) {
-        slot = (s16)find_first_empty_floor_item_slot();
+        slot = find_first_empty_floor_item_slot();
         if (slot < 0) {
             return;
         }

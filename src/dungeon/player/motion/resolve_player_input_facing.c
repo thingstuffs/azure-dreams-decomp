@@ -4,7 +4,7 @@
 #include "shared/pad_state.h"
 
 /* Converts directional input to an angle, optionally stepping from the current angle, and updates flags. */
-s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
+u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
     u32 input = (u16)g_game_work.buttons;
     s32 directions;
     s16 result = -1;

@@ -27,8 +27,6 @@ const SpriteDirectionSteps interpolation_direction_offsets = {{{32,0},{32,32},{0
 /* Moves and animates an expanding sprite, removing it when its lifetime ends or its hidden flag is set. */
 void drift_and_grow_particle(ExpandingParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    u16 life;
-
     position->x.v += body->x;
     position->y.v += body->y;
     moving_particle_effect_updated = 1;
@@ -48,9 +46,6 @@ void drift_and_grow_particle(ExpandingParticleBody *body, ObjectPosition *positi
    /* Advance effect motion and lifetime, updating its object and marking completion. */
 void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    u16 timer;
-    u16 life;
-
     effect->x += effect->vx;
     effect->y += effect->vy;
     effect->z += effect->vz;
@@ -124,8 +119,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 effect->ticks = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             } else {
-                NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect);
             }
         }
         if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, effect->target) == 0) {
@@ -133,8 +127,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             position->y.v += effect->step_y;
             position->z.v += effect->step_z;
         } else {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
     }
@@ -207,11 +200,18 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
     if (effect->phase == 2) {
         effect->ticks++;
         if (effect->ticks >= 0x15) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
 }
+
+/* spell.phase of the spell. */
+enum AttachedMotionSpellPhase {
+    ATTACHED_MOTION_BEGIN = 0, /* set up */
+    ATTACHED_MOTION_AT_CASTER = 1, /* stay at the caster until it lets the spell go */
+    ATTACHED_MOTION_LAUNCH = 2, /* send off the particle */
+    ATTACHED_MOTION_FOLLOW = 3, /* follow it; when the ticks are over and no particle was updated, remove */
+};
 
 /* Updates an effect through attachment, motion, and timed cleanup. */
 void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosition *output_pos, SpriteFrameState *part)
@@ -242,7 +242,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
     body->frame_count = frame_count;
 
     switch (mode) {
-    case 0:
+    case ATTACHED_MOTION_BEGIN:
         part->color.word = COLOR_NEUTRAL;
         part->scale_x = part->scale_y = ONE;
         select_record_entry_and_value(part, directional_sprite_entries, 0);
@@ -251,7 +251,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
         body->direction = FACING_DIRECTION(angle);
         body->spell.phase++;
     /* fallthrough */
-    case 1:
+    case ATTACHED_MOTION_AT_CASTER:
         {
             SpriteFrameState *owner_part;
             u16 position_z;
@@ -287,7 +287,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
             }
             return;
         }
-    case 2:
+    case ATTACHED_MOTION_LAUNCH:
         {
 
             effect_node = allocate_flagged_object_node(0x12);
@@ -375,7 +375,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
             body->spell.phase++;
             return;
         }
-    case 3:
+    case ATTACHED_MOTION_FOLLOW:
         if (body->tracking_state == 0x63) {
             effect_node = body->child;
             effect_pos = body->child_position;

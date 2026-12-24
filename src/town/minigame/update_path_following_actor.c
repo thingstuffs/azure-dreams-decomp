@@ -100,8 +100,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         actor->state++;
         break;
     case 3:
-        sprite->frameTable = path_actor_direction_frames - 8;
-        select_sprite_entry(sprite, (path_actor_direction_frames - 8)[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, path_actor_direction_frames - 8, actor->facing);
         actor->state = idle_state;
         break;
     case 0x100:

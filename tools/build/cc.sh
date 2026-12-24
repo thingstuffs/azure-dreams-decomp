@@ -15,8 +15,12 @@ IN="$1"; OUT="$2"; CCVER="${3:-2.7.2}"; CCFLAGS="${4:-}"; MASPSX_FLAGS="${5:-}"
 CC_DIR="$ROOT/toolchain/compilers/gcc-$CCVER"
 # $AZURE_MASPSX_COMPANION is the long-standing per-TU companion hook; $AZURE_MASPSX
 # is the whole-pipeline override tools/match.py honours (name-blind measurement
-# runs).  Companion wins when both are set; neither -> the live toolchain copy.
-MASPSX_BIN="${AZURE_MASPSX_COMPANION:-${AZURE_MASPSX:-$ROOT/toolchain/maspsx/maspsx.py}}"
+# runs).  Companion wins when both are set.
+# The assembler front end is this checkout's own copy, never the one behind the shared toolchain link: beside
+# this script in the gate view, else beside tools/build.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+OWN="$HERE/maspsx/maspsx.py"; [ -f "$OWN" ] || OWN="$HERE/../maspsx/maspsx.py"
+MASPSX_BIN="${AZURE_MASPSX_COMPANION:-${AZURE_MASPSX:-$OWN}}"
 TMP="$(mktemp --suffix=.s)"
 trap 'rm -f "$TMP"' EXIT
 # $CCFLAGS is intentionally unquoted so a multi-flag string word-splits.

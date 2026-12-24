@@ -84,13 +84,14 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         value = monster->clut;
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = mandara_slot_d_action_resume_address;
+        actor->action_callback.handler = update_mandara_behavior;
         actor->tail.scratch.mandara.palette = value;
 
         entry = monster->source;
         while (1) {
             if (!(entry[i].flags & 0x20)) {
-                rect.y = ((SpritePartCommand *)monster->source)[i].clut >> 6;
+                entry = monster->source;
+                rect.y = entry[i].clut >> 6;
                 break;
             }
             i++;

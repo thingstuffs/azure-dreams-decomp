@@ -3,6 +3,10 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
 struct ActorRecord;
 
 #include "shared/dungeon_effect_status.h"
@@ -251,7 +255,6 @@ s32 Control_CD();
 
 /* Resume the action dispatcher after the resident action completes. */
 #include "dungeon/data.h"
-extern u8 dungeon_resource_buffer[];
 extern u8 block_frame_set_2[];
 extern u8 block_slot_g_direction_frames[];
 extern u8 block_hurt_direction_frames[8];
@@ -277,16 +280,13 @@ extern void *block_transition_sprite_source;
 #include "engine/cd.h"
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "engine/graphics.h"
-extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern void unlink_node(ObjectNodeHeader *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/item.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"

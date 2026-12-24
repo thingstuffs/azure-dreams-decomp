@@ -11,7 +11,7 @@
 #include "engine/scene.h"
 
 #include "engine/node/allocation.h"
-extern s32 register_node();
+#include "engine/node/registration.h"
 
 /* Creates an attached sprite object with copied appearance and an optional position offset. */
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id) {

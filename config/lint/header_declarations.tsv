@@ -6,7 +6,6 @@
 LoadImage	include/modules/dungeon_engine_transition_effects_fragment_b7c20.h	header	return, parameter 2
 LoadImage	include/town/shop/stat_panel.h	header	return, parameter 2
 PushMatrix	include/dungeon/effect/oriented_mesh_quads_g00367.h	header	return
-ResetCallback	include/engine/audio/spu/sound_reset_state.h	header	return, count
 RotMatrix	include/dungeon/effect/mesh/build_textured_sprite_strips.h	header	return
 RotMatrix	include/dungeon/effect/oriented_mesh_quads_g00367.h	header	return
 RotMatrix	include/dungeon/monster/blume/project_sprite_entries_to_quads.h	header	return

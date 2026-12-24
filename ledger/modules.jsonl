@@ -5416,7 +5416,6 @@
 {"id": "slus/w_8004E478", "container": "slus", "module": "unlocated_runtime.c", "module_index": 0, "confidence": "weak"}
 {"id": "slus/w_8004E5A0", "container": "slus", "module": "unlocated_runtime.c", "module_index": 0, "confidence": "weak"}
 {"id": "slus/w_8004E634", "container": "slus", "module": "unlocated_runtime.c", "module_index": 0, "confidence": "weak"}
-{"id": "slus/w_8005D550", "container": "slus", "module": "unlocated_runtime.c", "module_index": 0, "confidence": "weak"}
 {"id": "slus/w_8004FC98", "container": "slus", "module": "konami_runtime.c", "module_index": 1, "confidence": "weak"}
 {"id": "slus/w_8004FE78", "container": "slus", "module": "konami_runtime.c", "module_index": 1, "confidence": "weak"}
 {"id": "slus/code", "container": "slus", "module": "game_core.c", "module_index": 2, "confidence": "weak"}
@@ -6256,41 +6255,8 @@
 {"id": "slus/w_8005C6B4", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
 {"id": "slus/w_8005C710", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
 {"id": "slus/w_8005C784", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005CA90", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005CB88", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005CC04", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005CE98", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D460", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D064", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D124", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D1D0", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D4E8", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005E7E0", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005EC40", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005DA88", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D598", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005ECA0", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
 {"id": "slus/w_8005F134", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D63C", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D678", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D730", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D7BC", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D838", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D88C", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D95C", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005D9DC", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005E450", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005DF80", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
 {"id": "slus/w_8005E4C4", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/code15", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005E97C", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005EB78", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005ECF8", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005EDA0", "container": "slus", "module": "spu_playback.c", "module_index": 27, "confidence": "strong"}
-{"id": "slus/w_8005F740", "container": "slus", "module": "sound_pitch.c", "module_index": 28, "confidence": "strong"}
-{"id": "slus/w_8005F7D0", "container": "slus", "module": "sound_pitch.c", "module_index": 28, "confidence": "strong"}
-{"id": "slus/w_8005F90C", "container": "slus", "module": "sound_pitch.c", "module_index": 28, "confidence": "strong"}
-{"id": "slus/w_8005FA34", "container": "slus", "module": "sound_pitch.c", "module_index": 28, "confidence": "strong"}
 {"id": "dungeon/func_80A1D684", "container": "dungeon", "module": "ovl_a3d000.c", "module_index": 17, "confidence": "weak", "evidence": "provisional carrier association from r99/r100; no TU ownership claim", "reviewer": "orchestrator-r101"}
 {"id": "dungeon/D_80A1D000", "container": "dungeon", "module": "ovl_a3d000.c", "module_index": 17, "confidence": "weak", "evidence": "physical carrier association only; data owner separately recorded", "reviewer": "orchestrator-r101"}
 {"id": "dungeon/D_80A1D004", "container": "dungeon", "module": "ovl_a3d000.c", "module_index": 17, "confidence": "weak", "evidence": "physical carrier association only; data owner separately recorded", "reviewer": "orchestrator-r101"}

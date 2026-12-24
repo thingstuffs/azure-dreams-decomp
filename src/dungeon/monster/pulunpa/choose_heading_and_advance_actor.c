@@ -16,13 +16,13 @@
 #include "dungeon/item/state.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/item/position.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
 #include "dungeon/actor/state.h"
 
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/actor_action_flags.h"
@@ -53,7 +53,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
     state_flags = g_dungeon_status.flags;
 
     if ((state_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
-        if ((s8)actor->movement_queue_state >= 0 || (s16)func_80174BCC(body, position, sprite, actor) == 0) {
+        if ((s8)actor->movement_queue_state >= 0 || func_80174BCC(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
         } else {
             actor->action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;

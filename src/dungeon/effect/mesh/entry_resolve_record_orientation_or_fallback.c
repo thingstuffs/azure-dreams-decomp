@@ -31,7 +31,6 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     ActorRecord *scene;
     void *object;
     s32 z_offset;
-    s16 frames_left;
     u16 source_z;
     u8 brightness;
 

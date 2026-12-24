@@ -46,16 +46,16 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
         if (item->kind == ITEM_KIND_FAMILIAR) {
             item_text = GAME_STATE->item_monsters[item->flags & 0x1F].name;
         }
-    else {
-        ItemCategory *category_table;
-        if (item->kind == ITEM_KIND_SHOP_BUTTON) {
-            *out_mode = 7;
+        else {
+            ItemCategory *category_table;
+            if (item->kind == ITEM_KIND_SHOP_BUTTON) {
+                *out_mode = 7;
+            }
+            category_table = itemCategoryTable;
+            category = category_table + item->kind;
+            item_text = (category->record_format == 0)
+                ? category->records.full[item->subtype].text_04
+                : category->records.brief[item->subtype].text_04;
         }
-        category_table = itemCategoryTable;
-        category = category_table + item->kind;
-        item_text = (category->record_format == 0)
-            ? category->records.full[item->subtype].text_04
-            : category->records.brief[item->subtype].text_04;
-    }
     return item_text;
 }

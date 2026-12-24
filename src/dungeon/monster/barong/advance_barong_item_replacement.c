@@ -15,6 +15,16 @@
 #include "shared/actor_action_flags.h"
 
 
+/* ActorRecord.action_phase of the action with which Barong takes an item and gives another. */
+enum BarongReplaceItemPhase {
+    BARONG_REPLACE_ITEM_WAIT_ITEM = 0, /* turn to the player and wait up to 120 ticks for the item */
+    BARONG_REPLACE_ITEM_TAKE = 1, /* play the first frames */
+    BARONG_REPLACE_ITEM_HOLD = 2, /* wait fifteen ticks */
+    BARONG_REPLACE_ITEM_STRETCH = 3, /* stretch and squeeze, then create the new item */
+    BARONG_REPLACE_ITEM_REST = 4, /* wait nine ticks */
+    BARONG_REPLACE_ITEM_FINISH = 5, /* spend MP, give control back */
+};
+
 /*
  * Runs Barong's item replacement action: turns toward the target, plays the squash and stretch
  * animation, creates a random item object, then releases the action.
@@ -22,11 +32,11 @@
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in)
 {
     void *direction_data = position;
-    SpriteFrameState *sprite= sprite_in;
+    SpriteFrameState *sprite = sprite_in;
     ActorRecord *actor = actor_in;
 
     switch (body->action_phase) {
-    case 0:
+    case BARONG_REPLACE_ITEM_WAIT_ITEM:
     {
         s32 facing_angle;
         s16 timer;
@@ -38,7 +48,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
 
         timer = ++body->action_timer;
         if (timer >= 0x78) {
-            body->action_phase = 5;
+            body->action_phase = BARONG_REPLACE_ITEM_FINISH;
             body->action_timer = 0;
             return;
         }
@@ -50,28 +60,22 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         actor->flags14 = actor_flags & 0xFF7FFFFF;
         body->action_timer = 0;
         body->action_phase++;
-        sprite->frameTable = barong_item_replacement_start_frames;
-        select_sprite_entry(sprite,
-            barong_item_replacement_start_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, barong_item_replacement_start_frames, actor->facing);
         play_sound_if_enabled(0x51E);
         return;
     }
 
-    case 1:
+    case BARONG_REPLACE_ITEM_TAKE:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         body->action_timer = 0;
         body->action_phase++;
-        sprite->frameTable = barong_frame_set_3;
-        select_sprite_entry(sprite,
-            barong_frame_set_3[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, barong_frame_set_3, actor->facing);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         return;
 
-    case 2:
+    case BARONG_REPLACE_ITEM_HOLD:
     {
         s16 timer;
 
@@ -85,7 +89,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         return;
     }
 
-    case 3:
+    case BARONG_REPLACE_ITEM_STRETCH:
     {
         s32 scale_x;
         s32 scale_y;
@@ -133,16 +137,13 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         body->action_timer = 0;
         body->action_phase++;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->frameTable = barong_item_replacement_restored_scale_frames;
-        select_sprite_entry(sprite,
-            barong_item_replacement_restored_scale_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, barong_item_replacement_restored_scale_frames, actor->facing);
         play_sound_if_enabled(0x509);
         create_randomized_item_object(body, direction_data, sprite, actor);
         return;
     }
 
-    case 4:
+    case BARONG_REPLACE_ITEM_REST:
     {
         s16 timer;
 
@@ -155,16 +156,13 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         return;
     }
 
-    case 5:
+    case BARONG_REPLACE_ITEM_FINISH:
     {
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->frameTable = barong_frame_set_1;
-        select_sprite_entry(sprite,
-            barong_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, barong_frame_set_1, actor->facing);
         spend_actor_mp(actor, MP_POINTS(16));
-        body->action_callback.handler = barong_action_resume_address;
+        body->action_callback.handler = update_barong_turn_action;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }

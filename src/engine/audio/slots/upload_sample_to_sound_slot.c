@@ -45,7 +45,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
         return -1;
     }
     sound_addr = SpuSetTransferStartAddr(reserved_addr);
-    size = write_spu_transfer_data(samples, slot->transfer.body_size);
+    size = SpuWrite(samples, slot->transfer.body_size);
     if (size != slot->transfer.body_size) {
         return -1;
     }

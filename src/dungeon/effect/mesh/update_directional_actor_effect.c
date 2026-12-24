@@ -35,6 +35,15 @@ extern u16 child_effects_alive_count[];
  * follows it, and then the code. */
 void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_directional_actor_effect;
 
+/* spell.phase of the spell. */
+enum TargetTintSpellPhase {
+    TARGET_TINT_BEGIN = 0, /* create the effect at the caster */
+    TARGET_TINT_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    TARGET_TINT_DELAY = 2, /* wait 18 ticks */
+    TARGET_TINT_TINT_TARGET = 3, /* let the target flicker for 17 ticks; with the player off screen go on at once */
+    TARGET_TINT_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Advances a timed effect sequence, updates the entry tint, and draws the animation. */
 void update_directional_actor_effect(TargetTintWork *state_data)
 {
@@ -49,12 +58,12 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     phase = state_data->spell.phase;
     effect_flags = &g_game_work;
     switch (phase) {
-    case 0:
+    case TARGET_TINT_BEGIN:
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = player_trail_sprite_commands;
         create_linked_effect_controller(NODE_HEADER(state_data->spell.caster), state_data->spell.context);
         state_data->spell.phase++;
     /* fallthrough */
-    case 1:
+    case TARGET_TINT_WAIT_RELEASE:
         if ((*state_data->spell.context & 0x80) == 0) {
             break;
         }
@@ -73,7 +82,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         state_data->spell.phase++;
         break;
 
-    case 2:
+    case TARGET_TINT_DELAY:
         state_data->timer--;
         if (state_data->timer > 0) {
             break;
@@ -82,7 +91,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         state_data->spell.phase++;
         break;
 
-    case 3:
+    case TARGET_TINT_TINT_TARGET:
         entry = primary_actor_record->target;
         if (entry != 0) {
             s32 entry_flags = entry->flags1C | ACTOR_NO_STATUS_TINT;
@@ -105,7 +114,6 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         if (entry != 0) {
             u32 clear_effect_mask = 0xEFFFFFFF;
             u32 tint = 0x00808080;
-            s32 entry_flags;
 
             child = NODE_HEADER(entry)->sprite;
             entry->flags1C &=
@@ -115,14 +123,14 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         state_data->spell.phase++;
         break;
 
-    case 4:
+    case TARGET_TINT_WAIT_PARTS:
         if ((s16)child_effects_alive_count[0] == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(state_data);
         }
     }
-    if (state_data->spell.phase >= 2) {
+    if (state_data->spell.phase >= TARGET_TINT_DELAY) {
         u8 *draw_data = (u8 *)&child_effects_alive_count[2];
         GpuRectBuffer draw_params;
 

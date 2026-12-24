@@ -89,8 +89,7 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
     if (x_distance < 0x10) {
         y_distance = abs(effect->target_y - position->y.w.i);
         if (y_distance < 0x10) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
     scaled_red = (u8)effect->base_color * effect->fade_level;
@@ -103,33 +102,32 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
     effect->fade_level = fade_level;
     effect->output_color = effect->color.packed;
     if (fade_level <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
 /* Moves the effect with halved velocity each frame, fades its color, and removes it when its timer
  * expires. */
-void advance_damped_motion_and_fade_effect(DampedFadeBody *effect,ObjectPosition *motion) {
- s32 red,green,blue;
- s16 remaining;
- motion->x.v+=motion->velocity_x.v;
- motion->y.v+=motion->velocity_y.v;
- motion->z.v+=motion->velocity_z.v;
- motion->velocity_x.v/=2;
- motion->velocity_y.v/=2;
- motion->velocity_z.v/=2;
- red=effect->base_color.c.r*effect->remaining;
- effect->current.color.red=red/effect->total;
- green=effect->base_color.c.g*effect->remaining;
- effect->current.color.green=green/effect->total;
- blue=effect->base_color.c.b*effect->remaining;
- effect->current.color.blue=blue/effect->total;
- remaining = --effect->remaining;
- effect->output=effect->current.packed;
- if(remaining<=0) {
-  NODE_MARK_REMOVE(effect);
- }
+void advance_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPosition *motion) {
+    s32 red, green, blue;
+    s16 remaining;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v /= 2;
+    motion->velocity_y.v /= 2;
+    motion->velocity_z.v /= 2;
+    red = effect->base_color.c.r * effect->remaining;
+    effect->current.color.red = red / effect->total;
+    green = effect->base_color.c.g * effect->remaining;
+    effect->current.color.green = green / effect->total;
+    blue = effect->base_color.c.b *effect->remaining;
+    effect->current.color.blue = blue / effect->total;
+    remaining = --effect->remaining;
+    effect->output = effect->current.packed;
+    if (remaining <= 0) {
+        NODE_MARK_REMOVE(effect);
+    }
 }
 
 /* Creates a timed point effect offset from its owner with motion that converges toward the source
@@ -222,7 +220,6 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, register
 void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     DepthProjectionWork projection;
-    s16 ticks_left;
 
     sprite->scale_x -= 500;
     sprite->scale_y -= 500;

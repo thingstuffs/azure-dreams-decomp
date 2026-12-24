@@ -91,40 +91,28 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
         old_anim = entity->frameTable;
         anim = ghosh_direction_frames;
         if (old_anim != anim) {
-            entity->frameTable = anim;
-            select_sprite_entry(entity,
-                anim[VIEW_DIRECTION(obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
         }
         break;
     case 0xF8:
         old_anim = entity->frameTable;
         anim = ghosh_command_f8_frames;
         if (old_anim != anim) {
-            entity->frameTable = anim;
-            select_sprite_entry(entity,
-                anim[VIEW_DIRECTION(obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
         }
         break;
     case 0xF0:
         old_anim = entity->frameTable;
         anim = ghosh_command_f0_frames;
         if (old_anim != anim) {
-            entity->frameTable = anim;
-            select_sprite_entry(entity,
-                anim[VIEW_DIRECTION(obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
         }
         break;
     case 0xE8:
         old_anim = entity->frameTable;
         anim = ghosh_command_e8_d8_frames;
         if (old_anim != anim) {
-            entity->frameTable = anim;
-            select_sprite_entry(entity,
-                anim[VIEW_DIRECTION(obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
             create_ghosh_pulunpa_actor(entity->tile_x, entity->tile_y,
                 position->z.w.i);
             retain_spawn_resource(0x15, 1);
@@ -134,10 +122,7 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
         old_anim = entity->frameTable;
         anim = ghosh_command_e8_d8_frames;
         if (old_anim != anim) {
-            entity->frameTable = anim;
-            select_sprite_entry(entity,
-                anim[VIEW_DIRECTION(obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
             entity->flags |= SPRITE_ANIM_PAUSED;
         }
         break;
@@ -151,10 +136,7 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
     case 0xE0:
         anim = ghosh_direction_frames + 0x50;
         if (entity->frameTable != anim) {
-            entity->frameTable = anim;
-            select_sprite_entry(entity,
-                anim[VIEW_DIRECTION(obj->facing)],
-                0);
+            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
             create_sprite_above_boss();
             audio_x = entity->tile_x;
             audio_y = entity->tile_y;

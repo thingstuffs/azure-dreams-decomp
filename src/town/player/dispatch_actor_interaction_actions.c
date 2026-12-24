@@ -67,11 +67,11 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            init_threshold_countdown_action(actor, position, sprite);
+            begin_town_attack_wind_up(actor, position, sprite);
             return;
         }
     } else {
-            interaction_result = select_entry_by_input_direction(&town_actor_control.collider);
+        interaction_result = select_entry_by_input_direction(&town_actor_control.collider);
         if (interaction_result != 0) {
             if (interaction_result == -1) {
                 store_input_angle(actor);

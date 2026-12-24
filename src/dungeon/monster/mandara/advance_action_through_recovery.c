@@ -158,10 +158,7 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
         direction_table = mandara_direction_frames;
 
         if (sprite->frameTable != direction_table) {
-            sprite->frameTable = direction_table;
-            select_sprite_entry(sprite,
-                direction_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;

@@ -24,17 +24,17 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
 
     switch (body->action_phase) {
 
-    case 0:
+    case KEWNE_ELLIPSE_ATTACK_BEGIN:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80E);
         }
         body->action_phase++;
 
     /* fallthrough */
-    case 1:
+    case KEWNE_ELLIPSE_ATTACK_DRAW_BACK:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0x100;
-            body->action_phase = 5;
+            body->action_phase = KEWNE_ELLIPSE_ATTACK_FINISH;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -46,16 +46,12 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         motion->velocity_y.v -=
             dir_step_y[direction_offset >> 1] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            sprite->frameTable = kewne_uncached_ellipse_attack_rise_direction_frames;
-            select_sprite_entry(
-                sprite,
-                kewne_uncached_ellipse_attack_rise_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_rise_direction_frames, actor->facing);
             body->action_phase++;
         }
 
     /* fallthrough */
-    case 2:
+    case KEWNE_ELLIPSE_ATTACK_RISE:
         body->action_work.parts.high += 0x10;
         if (body->action_work.parts.high >= 0x31) {
             body->action_work.parts.high = 0x30;
@@ -70,7 +66,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         }
 
         body->action_timer = 0;
-        if (body->action_phase == 0) {
+        if (body->action_phase == KEWNE_ELLIPSE_ATTACK_BEGIN) {
             return;
         }
         play_sound_if_enabled(0x808);
@@ -79,7 +75,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
                       &body->action_phase);
         return;
 
-    case 3:
+    case KEWNE_ELLIPSE_ATTACK_DIVE:
     {
         short *direction_x = dir_step_x;
         short *direction_y = dir_step_y;
@@ -97,11 +93,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         }
 
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-        sprite->frameTable = kewne_uncached_ellipse_attack_strike_direction_frames;
-        select_sprite_entry(
-            sprite,
-            kewne_uncached_ellipse_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_strike_direction_frames, actor->facing);
 
         motion->velocity_x.v =
             -direction_x[FACING_DIRECTION(actor->facing)] << 20;
@@ -115,14 +107,14 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         return;
     }
 
-    case 4:
+    case KEWNE_ELLIPSE_ATTACK_GLIDE_BACK:
         motion->velocity_x.v -= body->tail.scratch.kewne_uncached.velocity_step_x;
         motion->velocity_y.v -= body->tail.scratch.kewne_uncached.velocity_step_y;
         body->action_work.height =
             rsin(body->action_timer * 146) * 160 + 0x100000;
 
     /* fallthrough */
-    case 5:
+    case KEWNE_ELLIPSE_ATTACK_FINISH:
         body->action_timer++;
         if (body->action_timer < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;

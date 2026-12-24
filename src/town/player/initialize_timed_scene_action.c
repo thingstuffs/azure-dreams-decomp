@@ -8,10 +8,10 @@
 #include "shared/sprite_frame_state.h"
 #include "town/player/position_handlers.h"
 
-/* Initialize the record with its handler and a count of twelve. */
-void initialize_timed_scene_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Starts the attack in the town: its sound, its frames, and twelve ticks of ground movement. The routine named here is the one source of the wind-up and of the attack; this file is linked with the copy for the attack, update_town_attack. */
+void begin_town_attack(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(0x510);
     dispatch_selected_entry_if_nonzero(attack_direction_frames, player, sprite);
-    player->action_callback = &D_80091AF0;
+    player->action_callback = update_town_attack_wind_up;
     player->timer = 0xC;
 }

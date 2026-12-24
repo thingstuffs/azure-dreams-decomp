@@ -20,6 +20,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -37,11 +38,11 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
 
     special = 0;
     state = body->action_phase;
-    if (state >= 5) {
+    if (state > ACTOR_CHARGED_SPELL_FINISH) {
         return;
     }
     switch (state) {
-    case 0:
+    case ACTOR_CHARGED_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
@@ -115,11 +116,11 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
                 }
             }
 
-                if (create_actor_spell_effect(actor, item_slot, special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, item_slot, special, &body->action_state_flags) == 0) {
                 return;
-        }
-        body->action_phase++;
-        return;
+            }
+            body->action_phase++;
+            return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -133,7 +134,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_CHARGED_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -143,7 +144,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
-    case 2:
+    case ACTOR_CHARGED_SPELL_CHARGE:
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0; body->action_phase++;
@@ -181,7 +182,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
         }
         return;
 
-    case 3:
+    case ACTOR_CHARGED_SPELL_RELEASE:
         if ((sprite->frame_index == 4 &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -198,7 +199,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
             }
         }
     /* fallthrough */
-    case 4:
+    case ACTOR_CHARGED_SPELL_FINISH:
         {
             if (g_dungeon_status.active_actor == 0) {
                 body->action_timer = 0;
@@ -217,8 +218,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
                 u8 *animation_table;
 
                 animation_table = metal_frame_set_1;
-                sprite->frameTable = animation_table;
-                select_sprite_entry(sprite, animation_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, animation_table, actor->facing);
             }
             if (g_dungeon_status.active_actor != 0) {
                 return;

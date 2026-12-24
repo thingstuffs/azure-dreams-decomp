@@ -217,8 +217,8 @@ s32 poll_movie_frame_and_update_dimensions(MovieBuffer *display) {
     s32 rounded;
     MovieState *movie;
     MovieState *dimensions;
-    while (func_80063828(&data,&info)) {
-        func_80060D90(1,movie_cd_status);
+    while (func_80063828(&data, &info)) {
+        func_80060D90(1, movie_cd_status);
         if (movie_cd_status[0] & 0x10) return 1;
         if (--polls_left == 0) return 0;
     }
@@ -277,7 +277,7 @@ void start_movie_cd_stream_and_wait_ready(MovieState *movie) {
  * Accepts any held button in scene modes 30, 32, or 1; other modes require a newly pressed button
  * in mask 0x9F0.
  */
-static inline s32 movie_skip_requested(s32 buttons,s32 previous) {
+static inline s32 movie_skip_requested(s32 buttons, s32 previous) {
     s32 requested = 0;
     if (scene_mode_code == 30 || scene_mode_code == 32 || scene_mode_code == 1) {
         if (buttons) requested = 1;
@@ -286,7 +286,7 @@ static inline s32 movie_skip_requested(s32 buttons,s32 previous) {
 }
 
 /* Streams and displays movie frames, fading the audio when skipped or near the frame limit. */
-s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 mode) {
+s32 play_movie_frames_with_skip_fade(s32 unused, s32 frame_limit, s32 stream, s32 mode) {
     DISPENV display;
     DRAWENV draw;
     s32 fade_started = 0;
@@ -298,15 +298,15 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
     movie_stop_frame = frame_limit - 8;
     movie_frame_number = 0;
     active_movie = movie_work_buffer;
-    func_8006124C(stream,movie_work_buffer);
-    if (mode) initialize_movie_frame_buffers(&active_movie->buffers,0,0,0,240);
-    else initialize_movie_frame_buffers(&active_movie->buffers,0,0,0,224);
-    initialize_movie_decoder_and_start_stream(active_movie,upload_movie_strip_and_advance_buffer);
+    func_8006124C(stream, movie_work_buffer);
+    if (mode) initialize_movie_frame_buffers(&active_movie->buffers, 0, 0, 0, 240);
+    else initialize_movie_frame_buffers(&active_movie->buffers, 0, 0, 0, 224);
+    initialize_movie_decoder_and_start_stream(active_movie, upload_movie_strip_and_advance_buffer);
     if (decode_next_movie_frame(&active_movie->buffers)) {
         SetDispMask(1);
         if (active_movie->height >= 225) {
-            func_80066424(&display,active_movie->buffers.screen[1].x,active_movie->buffers.screen[1].y,active_movie->buffers.screen[1].w,active_movie->buffers.screen[1].h);
-            func_8006636C(&draw,active_movie->buffers.screen[1].x,active_movie->buffers.screen[1].y,active_movie->buffers.screen[1].w,active_movie->buffers.screen[1].h);
+            func_80066424(&display, active_movie->buffers.screen[1].x, active_movie->buffers.screen[1].y, active_movie->buffers.screen[1].w, active_movie->buffers.screen[1].h);
+            func_8006636C(&draw, active_movie->buffers.screen[1].x, active_movie->buffers.screen[1].y, active_movie->buffers.screen[1].w, active_movie->buffers.screen[1].h);
         }
         if (movie_rgb24_mode & 1) {
             display.isrgb24 = 1;
@@ -321,15 +321,15 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
         }
         previous_buttons = 0;
         while (1) {
-            configure_decoder_command_flags(active_movie->buffers.mdec_input_buffers[active_movie->buffers.frame_buffer_index],(movie_rgb24_mode & 1) | 2);
-            request_decoder_output_dma((s32)active_movie->buffers.output,(active_movie->buffers.strip.w * active_movie->buffers.strip.h) / 2);
+            configure_decoder_command_flags(active_movie->buffers.mdec_input_buffers[active_movie->buffers.frame_buffer_index], (movie_rgb24_mode & 1) | 2);
+            request_decoder_output_dma((s32)active_movie->buffers.output, (active_movie->buffers.strip.w * active_movie->buffers.strip.h) / 2);
             if (!decode_next_movie_frame(&active_movie->buffers)) break;
-            wait_for_movie_strip_completion(&active_movie->buffers,0);
+            wait_for_movie_strip_completion(&active_movie->buffers, 0);
             VSync(2);
             if (active_movie->height >= 225) {
                 s32 index = !active_movie->buffers.screen_index;
-                func_80066424(&display,active_movie->buffers.screen[index].x,active_movie->buffers.screen[index].y,active_movie->buffers.screen[index].w,active_movie->buffers.screen[index].h);
-                func_8006636C(&draw,active_movie->buffers.screen[index].x,active_movie->buffers.screen[index].y,active_movie->buffers.screen[index].w,active_movie->buffers.screen[index].h);
+                func_80066424(&display, active_movie->buffers.screen[index].x, active_movie->buffers.screen[index].y, active_movie->buffers.screen[index].w, active_movie->buffers.screen[index].h);
+                func_8006636C(&draw, active_movie->buffers.screen[index].x, active_movie->buffers.screen[index].y, active_movie->buffers.screen[index].w, active_movie->buffers.screen[index].h);
             } else {
                 GpuContext *buffer = upper_draw_context;
                 if (active_movie->buffers.screen_index) buffer++;
@@ -354,7 +354,7 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
                 s32 skip;
                 previous_buttons = read_combined_controller_buttons(1);
                 skip = 0;
-                skip = movie_skip_requested(previous_buttons,old_buttons);
+                skip = movie_skip_requested(previous_buttons, old_buttons);
                 if (skip) {
                     fade_started = 1;
                     fade_step = (movie_volume + 9) / 10;
@@ -372,9 +372,9 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
             }
             movie_volume -= fade_step;
             if (movie_volume < 0) movie_volume = 0;
-            set_spu_cd_or_ext_volume(0,movie_volume,movie_volume);
+            set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
             if (!movie_volume) {
-                set_cd_ext_reverb_or_mix(0,0,0);
+                set_cd_ext_reverb_or_mix(0, 0, 0);
                 break;
             }
         }

@@ -56,7 +56,7 @@ s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *pos
 
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    if (body->action_state_flags & 0x8000) {
+    if (body->action_state_flags & MANDARA_SPIN_CHOSEN) {
         body->action_id = MANDARA_STATE_SPIN;
         actor->accuracy = 0x28;
         actor->attack_bonus = 0x10;
@@ -66,10 +66,7 @@ s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *pos
         actor->attack_bonus = 0;
     }
 
-    sprite->frameTable = mandara_direction_frames;
-    select_sprite_entry(sprite,
-                  mandara_direction_frames[VIEW_DIRECTION(actor->facing)],
-                  0);
+    SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->facing);
     actor->pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     return transitioned;

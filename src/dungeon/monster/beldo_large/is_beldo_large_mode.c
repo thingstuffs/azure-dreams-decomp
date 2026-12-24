@@ -5,4 +5,4 @@
 /* Returns whether the Beldo script node mode equals the supplied value. */
 s32 is_beldo_large_mode(s32 action_id) {
     ActorRecord *actor = NODE_BODY(beldo_script_node);
- return actor->action_id == action_id; }
+    return actor->action_id == action_id; }

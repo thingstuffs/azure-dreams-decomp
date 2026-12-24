@@ -16,6 +16,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
+#include "shared/direction.h"
 
 /* Validates the actor's direction and state, then initializes its action and animation. */
 s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -62,12 +63,12 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
 
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    if (body->action_state_flags & 0x8000) {
+    if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
         body->action_id = KILLER_STATE_GET_SERIOUS;
         if (actor->flags1C & ACTOR_ANGRY) {
-            body->action_state_flags |= 0x4000;
+            body->action_state_flags |= KILLER_WAS_ANGRY;
         } else {
-            body->action_state_flags &= 0xBFFF;
+            body->action_state_flags &= ~KILLER_WAS_ANGRY;
         }
         body->tail.scratch.killer.saved_luck = actor->luck;
         actor->luck = 0xFF;
@@ -81,10 +82,10 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
 
     direction_frames = killer_direction_frames;
     sprite->frameTable = direction_frames;
-    select_sprite_entry(sprite, direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+    select_sprite_entry(sprite, direction_frames[VIEW_DIRECTION(actor->facing)], 0);
     actor->pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-    if ((body->action_state_flags & 0x8000) == 0) {
+    if ((body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) == 0) {
         actor->flags1C &= ~ACTOR_CRITICAL_HIT;
     }
     return result;

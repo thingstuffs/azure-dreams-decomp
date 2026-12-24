@@ -31,10 +31,7 @@ void advance_maximum_attack_animation(ActorRecord *body, ObjectPosition *positio
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
-        animation->frameTable = maximum_frame_set;
-        select_sprite_entry(animation,
-            maximum_frame_set[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, maximum_frame_set, actor->facing);
         body->action_phase++;
         return;
 

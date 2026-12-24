@@ -9,7 +9,6 @@
 /* Waits for the linked object flag, then dims the color and sets completion flags. */
 void fade_linked_object_color(SceneTileObject *fade) {
     KeimaSelectionMenu *menu;
-    s32 color;
 
     menu = fade->linked;
 

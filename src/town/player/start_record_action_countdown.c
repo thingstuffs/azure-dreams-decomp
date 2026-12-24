@@ -9,7 +9,7 @@
 
 /*
  * Selects the table from the linked record, clears the indexed object slot, and installs
- * record_action_update_address with count 0x15.
+ * tick_countdown_and_initialize_object with count 0x15.
  */
 #include "town/player/action_initializers.h"
 #include "town/player/object.h"
@@ -17,6 +17,6 @@
 void start_record_action_countdown(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[3], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
-    player->sub_callback = &record_action_update_address;
+    player->sub_callback = &tick_countdown_and_initialize_object;
     player->timer = 0x15;
 }

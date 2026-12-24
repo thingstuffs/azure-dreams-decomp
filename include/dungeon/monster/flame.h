@@ -8,6 +8,10 @@
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "common.h"
@@ -124,10 +128,9 @@ s32 select_sprite_entry();
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
+s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -136,8 +139,6 @@ struct ObjectNodeHeader;
 #include "engine/cd.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
@@ -156,7 +157,6 @@ extern u8 flame_frame_set[];
 extern s16 flame_sprite_vertex_y_offset[];
 extern u8 flame_strip_sprite_source[];
 extern void *flame_transition_sprite_source[];
-extern u8 dungeon_resource_buffer[];
 extern u32 flame_image_commands[];
 extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
@@ -207,6 +207,12 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
 void advance_flame_transition(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+/* ActorRecord.action_state_flags of this monster. */
+#define FLAME_CAST_CLIP_DUE 0x1000 /* a spell was cast; its clip replaces the running one */
+#define FLAME_CLIPS_REPEAT 0x2000 /* set until defeat: a new clip starts when one ends */
+#define FLAME_SLEEP_FORM 0x4000 /* asleep and faded once; cleared on waking */
+#define FLAME_SLEEP_HIDDEN 0x8000 /* asleep, between two clips */
+
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum FlameState {
     FLAME_STATE_REPLACEMENT = 0x17, /* replaced by another monster */

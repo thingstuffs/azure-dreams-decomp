@@ -24,7 +24,7 @@ s32 get_monster_status_species_code(ActorRecord *actor) {
     s32 code = actor->species;
 
     if (code != 0) {
-        if ((s16)get_entity_effect_value(actor, 10) != 0) {
+        if (get_entity_effect_value(actor, 10) != 0) {
             code = 47;
         } else {
             code = normalize_monster_status_species_code(code);

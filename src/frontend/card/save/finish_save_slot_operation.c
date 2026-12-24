@@ -26,7 +26,7 @@ void finish_save_slot_operation(CardSaveOperationBody *menu)
         }
     } else {
         menu->completion_callback = handle_object_menu_input;
-        initialize_card_message_object_with_code_0x13(NODE_HEADER(menu));
+        card_dev_show_delete_failure_notice(NODE_HEADER(menu));
         NODE_HEADER(menu)->update_callback = func_80405A64;
     }
 

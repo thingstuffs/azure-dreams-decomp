@@ -15,10 +15,21 @@
 #include "sdk/libc.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
 void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *) = run_ground_trail_projectile;
+
+/* spell.phase of the spell with the trail on the ground. */
+enum GroundTrailSpellPhase {
+    GROUND_TRAIL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim; with the spell and its target off screen go to HIT */
+    GROUND_TRAIL_TRAIL = 1, /* run to the target tile and create the trail */
+    GROUND_TRAIL_TRAIL_END = 2, /* with a target go on for five ticks more */
+    GROUND_TRAIL_HIT = 3, /* do the damage */
+    GROUND_TRAIL_WAIT = 4, /* wait 16 ticks */
+    GROUND_TRAIL_FINISH = 5, /* wait until no part was updated, then remove */
+};
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
 void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -54,7 +65,7 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     actor_data = NODE_HEADER(actor)->sprite;
     step_x = dir_step_x[dir_offset >> 1];
     step_y = dir_step_y[dir_offset / 2];
-    if (spell->spell.phase == 1) {
+    if (spell->spell.phase == GROUND_TRAIL_TRAIL) {
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         coord_x = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
@@ -66,136 +77,135 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     phase = state_obj->spell.phase;
     state_obj->phase_ticks--;
     switch (phase) {
-    case 0:
-    if (!(*state_obj->spell.context & 0x80)) {
+    case GROUND_TRAIL_WAIT_RELEASE:
+        if (!(*state_obj->spell.context & 0x80)) {
+            return;
+        }
+        search_mode = get_spell_range(3) << 0x10;
+        end_x = actor_data->tile_x;
+        target = scan_actor_along_heading(actor, end_x, actor_data->tile_y,
+                                                    actor->facing, search_mode >> 0x10);
+        actor->target = target;
+        if (target == 0) {
+            distance_or_script = 0;
+            offset_y = 0;
+            offset_x = 0;
+            while (distance_or_script < 2) {
+                coord_x = ((actor_data->tile_x + offset_x) << 6) + TILE_SIZE / 2;
+                coord_y = ((actor_data->tile_y + offset_y) << 6) + TILE_SIZE / 2;
+                effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
+                if (check_enabled_neighbor_height((u32)effect, (u16)coord_y,
+                    sample_terrain_surface_height((u32)effect, coord_y, TERRAIN_FROM_TOP),
+                    actor->facing, actor->target) != 0) {
+                    break;
+                }
+                distance_or_script++;
+                offset_y += step_y;
+                offset_x += step_x;
+            }
+            actor->target_tile_x = actor_data->tile_x + (step_x * distance_or_script);
+            actor->target_tile_y = actor_data->tile_y + (step_y * distance_or_script);
+        } else {
+            target_data = NODE_HEADER(target)->sprite;
+            actor->target_tile_x = target_data->tile_x;
+            actor->target_tile_y = target_data->tile_y;
+            if (target_data->flags & SPRITE_OFFSCREEN) {
+                if (source->flags & SPRITE_OFFSCREEN) {
+                    goto start_hit;
+                }
+            }
+        }
+
+        end_x = actor->target_tile_x;
+        abs_y = actor->target_tile_y;
+        phase = actor_data->tile_x;
+        coord_x = end_x - phase;
+        coord_y = abs_y - actor_data->tile_y;
+        distance_or_script = abs(coord_x);
+        abs_y = coord_y;
+        abs_y = abs(abs_y);
+        if (distance_or_script < abs_y) {
+            distance_or_script = abs_y;
+        }
+        state_obj->phase_ticks = distance_or_script * 0xC;
+        motion->x.v = tile_center(actor_data->tile_x) << 0x10;
+        motion->y.v = tile_center(actor_data->tile_y) << 0x10;
+        motion->velocity_x.v = (step_x << 0x16) / 12;
+        motion->velocity_y.v = (step_y << 0x16) / 12;
+        play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+        state_obj->spell.phase++;
         return;
-    }
-    search_mode = get_spell_range(3) << 0x10;
-    end_x = actor_data->tile_x;
-    target = scan_actor_along_heading(actor, end_x, actor_data->tile_y,
-                                                actor->facing, search_mode >> 0x10);
-    actor->target = target;
-    if (target == 0) {
-        distance_or_script = 0;
-        offset_y = 0;
-        offset_x = 0;
-        while (distance_or_script < 2) {
-            coord_x = ((actor_data->tile_x + offset_x) << 6) + TILE_SIZE / 2;
-            coord_y = ((actor_data->tile_y + offset_y) << 6) + TILE_SIZE / 2;
-            effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
-            if (check_enabled_neighbor_height((u32)effect, (u16)coord_y,
-                sample_terrain_surface_height((u32)effect, coord_y, TERRAIN_FROM_TOP),
-                actor->facing, actor->target) != 0) {
-                break;
-            }
-            distance_or_script++;
-            offset_y += step_y;
-            offset_x += step_x;
-        }
-        actor->target_tile_x = actor_data->tile_x + (step_x * distance_or_script);
-        actor->target_tile_y = actor_data->tile_y + (step_y * distance_or_script);
-    } else {
-        target_data = NODE_HEADER(target)->sprite;
-        actor->target_tile_x = target_data->tile_x;
-        actor->target_tile_y = target_data->tile_y;
-        if (target_data->flags & SPRITE_OFFSCREEN) {
-            if (source->flags & SPRITE_OFFSCREEN) {
-                goto start_hit;
-            }
-        }
-    }
 
-    end_x = actor->target_tile_x;
-    abs_y = actor->target_tile_y;
-    phase = actor_data->tile_x;
-    coord_x = end_x - phase;
-    coord_y = abs_y - actor_data->tile_y;
-    distance_or_script = abs(coord_x);
-    abs_y = coord_y;
-    abs_y = abs(abs_y);
-    if (distance_or_script < abs_y) {
-        distance_or_script = abs_y;
-    }
-    state_obj->phase_ticks = distance_or_script * 0xC;
-    motion->x.v = ((actor_data->tile_x << 6) + TILE_SIZE / 2) << 0x10;
-    motion->y.v = ((actor_data->tile_y << 6) + TILE_SIZE / 2) << 0x10;
-    motion->velocity_x.v = (step_x << 0x16) / 12;
-    motion->velocity_y.v = (step_y << 0x16) / 12;
-    play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-    state_obj->spell.phase++;
-    return;
-
-    case 1:
-    case 2:
-    motion->velocity_z.v += 0x100;
-    coord_y = 0;
-    if (actor->target == 0) {
-        coord_y = -1;
-    }
-    coord_x = 2;
-    distance_or_script = (s32)&update_flickering_effect_vertices;
+    case GROUND_TRAIL_TRAIL:
+    case GROUND_TRAIL_TRAIL_END:
+        motion->velocity_z.v += 0x100;
+        coord_y = 0;
+        if (actor->target == 0) {
+            coord_y = -1;
+        }
+        coord_x = 2;
+        distance_or_script = (s32)&update_flickering_effect_vertices;
 next_effect:
-    effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
-    if (effect != 0) {
-        effect->update_callback = (void *)distance_or_script;
-        register_node(effect, draw_jittered_triangle_trails);
-        duration = state_obj->phase_ticks;
-        effect_data = NODE_BODY(effect);
-        effect_data->aux = coord_y;
-        effect_data->timer = duration;
-        effect_data->angle = rand() & 0xFFF;
-        effect_data->angle2 = motion->velocity_z.v;
-        effect_data->x.v = motion->x.v;
-        effect_data->y.v = motion->y.v;
-        effect_data->z.v = 0;
-        effect_data->dx.v = effect_data->initial_dx = motion->velocity_x.v;
-        velocity_y = motion->velocity_y.v;
-        effect_data->initial_dz = -0x30000;
-        effect_data->dz = -0x30000;
-        effect_data->initial_dy = velocity_y;
-        effect_data->dy.v = velocity_y;
-        effect_data->height = motion->z.w.i;
-        effect_data->parent = state_obj;
-        effect_data->state = state_obj->spell.phase - 1;
-    }
-    coord_x--;
-    if (coord_x >= 0) {
-        goto next_effect;
-    }
-    if (state_obj->phase_ticks > 0) {
-        return;
-    }
-    state_obj->phase_ticks = 5;
-    state_obj->spell.phase++;
-    if (actor->target != 0) {
-        return;
-    }
+        effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
+        if (effect != 0) {
+            effect->update_callback = (void *)distance_or_script;
+            register_node(effect, draw_jittered_triangle_trails);
+            duration = state_obj->phase_ticks;
+            effect_data = NODE_BODY(effect);
+            effect_data->aux = coord_y;
+            effect_data->timer = duration;
+            effect_data->angle = rand() & 0xFFF;
+            effect_data->angle2 = motion->velocity_z.v;
+            effect_data->x.v = motion->x.v;
+            effect_data->y.v = motion->y.v;
+            effect_data->z.v = 0;
+            effect_data->dx.v = effect_data->initial_dx = motion->velocity_x.v;
+            velocity_y = motion->velocity_y.v;
+            effect_data->initial_dz = -0x30000;
+            effect_data->dz = -0x30000;
+            effect_data->initial_dy = velocity_y;
+            effect_data->dy.v = velocity_y;
+            effect_data->height = motion->z.w.i;
+            effect_data->parent = state_obj;
+            effect_data->state = state_obj->spell.phase - 1;
+        }
+        coord_x--;
+        if (coord_x >= 0) {
+            goto next_effect;
+        }
+        if (state_obj->phase_ticks > 0) {
+            return;
+        }
+        state_obj->phase_ticks = 5;
+        state_obj->spell.phase++;
+        if (actor->target != 0) {
+            return;
+        }
 start_hit:
-    state_obj->spell.phase = 3;
-    return;
-    case 3:
-    if (actor->target != 0) {
-        apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, 4, actor->facing,
-            actor, 2);
-    }
-    state_obj->phase_ticks = 0x10;
-    state_obj->spell.phase++;
-    return;
-    case 4:
-    if (state_obj->phase_ticks > 0) {
+        state_obj->spell.phase = GROUND_TRAIL_HIT;
         return;
-    }
-    state_obj->spell.phase++;
-    return;
-    case 5:
-    if (state_obj->child_flags & 0x8000) {
-        state_obj->child_flags &= 0x7FFF;
+    case GROUND_TRAIL_HIT:
+        if (actor->target != 0) {
+            apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, 4, actor->facing,
+                actor, 2);
+        }
+        state_obj->phase_ticks = 0x10;
+        state_obj->spell.phase++;
         return;
-    }
-    g_dungeon_status.active_actor = 0;
-    NODE_HEADER(state_obj)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    return;
+    case GROUND_TRAIL_WAIT:
+        if (state_obj->phase_ticks > 0) {
+            return;
+        }
+        state_obj->spell.phase++;
+        return;
+    case GROUND_TRAIL_FINISH:
+        if (state_obj->child_flags & 0x8000) {
+            state_obj->child_flags &= 0x7FFF;
+            return;
+        }
+        g_dungeon_status.active_actor = 0;
+        NODE_MARK_REMOVE(state_obj);
+        return;
     }
 }
 

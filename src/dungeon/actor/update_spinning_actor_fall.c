@@ -17,6 +17,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/actor/state_ids.h"
 
 /* The random warp of an actor: it spins and rises. An actor outside the party is then removed; a party member lands
  * on its new tile. Returns 1 when a party member has landed. */
@@ -27,11 +28,11 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
     s32 finished;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_RANDOM_WARP_BEGIN:
         actor->movement_facing = actor->facing & 0xFFF;
         body->action_phase++;
                 /* fall through */
-    case 1:
+    case ACTOR_RANDOM_WARP_RISE:
         actor->facing += ANGLE_STEP;
         position->velocity_z.v -= 0x10000;
 
@@ -59,7 +60,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
             body->action_phase++;
         }
         break;
-    case 2:
+    case ACTOR_RANDOM_WARP_FALL:
         actor->facing += ANGLE_STEP;
         body->action_timer--;
         if (body->action_timer > 0) {

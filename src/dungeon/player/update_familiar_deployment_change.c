@@ -118,8 +118,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         decrement_monster_entry_count(actor->target->species, 3);
         unlink_entity_node(actor->target);
         removed_object = actor->target;
-        NODE_HEADER(removed_object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(removed_object);
         if (selected_item_record_alias.item == NULL) {
             player->actor.action_timer = 0;
             next_state = player->actor.action_phase + 4;

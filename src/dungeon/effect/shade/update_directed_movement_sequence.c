@@ -16,6 +16,17 @@
 
 
 
+/* spell.phase of the spell that gives its target HP. */
+enum HealSpellPhase {
+    HEAL_SPELL_BEGIN = 0, /* set colour and direction */
+    HEAL_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create the sprite that flies */
+    HEAL_SPELL_FLY = 2, /* fly to the target */
+    HEAL_SPELL_ARRIVE = 3, /* wait twelve ticks, then create the copy */
+    HEAL_SPELL_HEAL = 4, /* wait 49 ticks, then give HP */
+    HEAL_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+    HEAL_SPELL_FLY_ASTRAY = 6, /* without a target, fly up to eight tiles ahead */
+};
+
 /* Updates an owner-directed movement sequence and its timed action states. */
 void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *aux_sprite)
 {
@@ -35,14 +46,14 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
     owner = action->spell.caster;
     action->timer++;
     switch (dispatch_state) {
-    case 0:
+    case HEAL_SPELL_BEGIN:
         action->timer = 0;
         action->spell.phase++;
         action->direction = FACING_DIRECTION(owner->facing);
         aux_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case HEAL_SPELL_AT_CASTER:
         owner_node = NODE_HEADER(owner);
         if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, &offset.orientation, 0) == 0 &&
             !(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -177,14 +188,14 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;
                 motion->velocity_z.v = (target->z.v - motion->z.v) / action->duration;
                 create_scaled_rotation_effect(action, motion);
-                next_state = 6;
+                next_state = HEAL_SPELL_FLY_ASTRAY;
             }
             action->spell.phase = next_state;
             action->timer = 0;
         }
         break;
 
-    case 2:
+    case HEAL_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -195,7 +206,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
         }
         break;
 
-    case 3:
+    case HEAL_SPELL_ARRIVE:
         if (action->timer >= 12) {
             create_motion_copy_sprite(action, motion);
             action->timer = 0;
@@ -203,7 +214,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
         }
         break;
 
-    case 4:
+    case HEAL_SPELL_HEAL:
         if (action->timer >= 49) {
             apply_random_hp_gain(owner->target, action->spell.variant, owner);
             action->timer = 0;
@@ -211,19 +222,19 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
         }
         break;
 
-    case 5:
+    case HEAL_SPELL_WAIT_PARTS:
         if (action->active_child_count == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(action);
         }
         break;
 
-    case 6:
+    case HEAL_SPELL_FLY_ASTRAY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (action->timer >= action->duration) {
-            action->spell.phase = 5;
+            action->spell.phase = HEAL_SPELL_WAIT_PARTS;
             action->timer = 0;
         }
     }

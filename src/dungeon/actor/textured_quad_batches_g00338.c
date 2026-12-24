@@ -37,133 +37,133 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
     for (;;) {
-    quad_batch_callbacks[batch->projection_mode & 1](position, params, scratch);
+        quad_batch_callbacks[batch->projection_mode & 1](position, params, scratch);
 
-    primitive_list = batch->commands;
-    depth = scratch->unk_C0;
-    tint = batch->tints;
+        primitive_list = batch->commands;
+        depth = scratch->unk_C0;
+        tint = batch->tints;
 
-    if (depth < 0x1E0U) {
-        /* BYTES: the address of ordering_table[depth] loads the base into the other register. */
-        scratch->unk_C0 = depth * 4 + (u32)scratch->ordering_table;
-        scratch->screen_origin.x -= 0xA0;
-        scratch->screen_origin.y -= 0x78;
-        PushMatrix();
+        if (depth < 0x1E0U) {
+            /* BYTES: the address of ordering_table[depth] loads the base into the other register. */
+            scratch->unk_C0 = depth * 4 + (u32)scratch->ordering_table;
+            scratch->screen_origin.x -= 0xA0;
+            scratch->screen_origin.y -= 0x78;
+            PushMatrix();
 
-        scratch->rotation.vx = params->angle_x;
-        scratch->rotation.vy = params->angle_y;
-        scratch->rotation.vz = params->angle_z;
-        scratch->transform.t[0] = params->offset_x;
-        scratch->transform.t[1] = params->offset_y;
-        scratch->scale.vx = params->scale_x;
-        scratch->scale.vy = params->scale_y;
-        scratch->scale.vz = 0x1000;
+            scratch->rotation.vx = params->angle_x;
+            scratch->rotation.vy = params->angle_y;
+            scratch->rotation.vz = params->angle_z;
+            scratch->transform.t[0] = params->offset_x;
+            scratch->transform.t[1] = params->offset_y;
+            scratch->scale.vx = params->scale_x;
+            scratch->scale.vy = params->scale_y;
+            scratch->scale.vz = 0x1000;
 
-        RotMatrix(&scratch->rotation, &scratch->transform);
-        ScaleMatrix(&scratch->transform, &scratch->scale);
-        SetTransMatrix(&scratch->transform);
-        SetRotMatrix(&scratch->transform);
+            RotMatrix(&scratch->rotation, &scratch->transform);
+            ScaleMatrix(&scratch->transform, &scratch->scale);
+            SetTransMatrix(&scratch->transform);
+            SetRotMatrix(&scratch->transform);
 
-        primitive = *primitive_list;
-        while (primitive != 0) {
-            scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
-                scratch->vertices[3].vz = 0;
+            primitive = *primitive_list;
+            while (primitive != 0) {
+                scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
+                    scratch->vertices[3].vz = 0;
 
-            primitive = (DisplayCommand *)((u32)primitive | 0x80000000U);
+                primitive = (DisplayCommand *)((u32)primitive | 0x80000000U);
 
-            if ((primitive->flags ^ params->flags) & 1) {
-                vertex_x = -primitive->x - params->offset_x;
-                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
-                vertex_x -= primitive->width;
-                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
-            } else {
-                vertex_x = primitive->x - params->offset_x;
-                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
-                vertex_x += primitive->width;
-                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
-            }
+                if ((primitive->flags ^ params->flags) & 1) {
+                    vertex_x = -primitive->x - params->offset_x;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
+                    vertex_x -= primitive->width;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
+                } else {
+                    vertex_x = primitive->x - params->offset_x;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
+                    vertex_x += primitive->width;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
+                }
 
-            if ((primitive->flags ^ params->flags) & 2) {
-                vertex_y = -primitive->y - params->offset_y;
-                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
-                vertex_y -= primitive->height;
-                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
-            } else {
-                vertex_y = primitive->y - params->offset_y;
-                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
-                vertex_y += primitive->height;
-                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
-            }
+                if ((primitive->flags ^ params->flags) & 2) {
+                    vertex_y = -primitive->y - params->offset_y;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
+                    vertex_y -= primitive->height;
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
+                } else {
+                    vertex_y = primitive->y - params->offset_y;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
+                    vertex_y += primitive->height;
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
+                }
 
-            RotTransPers4(
-                &scratch->vertices[0], &scratch->vertices[1],
-                &scratch->vertices[2], &scratch->vertices[3],
-                (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-                (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
-                &scratch->depth_cue, &scratch->gte_flag);
+                RotTransPers4(
+                    &scratch->vertices[0], &scratch->vertices[1],
+                    &scratch->vertices[2], &scratch->vertices[3],
+                    (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
+                    (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                    &scratch->depth_cue, &scratch->gte_flag);
 
-            if ((s8)primitive->flags >= 0 && (primitive->flags & 8)) {
-                reverse_winding = primitive->flags & 4;
-                /* BYTES: Packing the three screen points from their components changes the facing test. */
-                if (NormalClip(
-                        *(s32 *)&scratch->projected_vertices[0],
-                        *(s32 *)&scratch->projected_vertices[1],
-                        *(s32 *)&scratch->projected_vertices[2]) <= 0
-                            ? reverse_winding == 0 : reverse_winding != 0) {
-                    if (primitive->code == 0x2C) {
+                if ((s8)primitive->flags >= 0 && (primitive->flags & 8)) {
+                    reverse_winding = primitive->flags & 4;
+                    /* BYTES: Packing the three screen points from their components changes the facing test. */
+                    if (NormalClip(
+                            *(s32 *)&scratch->projected_vertices[0],
+                            *(s32 *)&scratch->projected_vertices[1],
+                            *(s32 *)&scratch->projected_vertices[2]) <= 0
+                                ? reverse_winding == 0 : reverse_winding != 0) {
+                        if (primitive->code == 0x2C) {
+                            tint++;
+                        }
+                        primitive_list++;
+                        primitive = *primitive_list;
+                        continue;
+                    }
+                }
+
+                if (primitive->flags & 4) {
+                    swap_int_values((s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1]);
+                    swap_int_values((s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3]);
+                }
+
+                packet->x0 = scratch->projected_vertices[0].x
+                    + scratch->screen_origin.x;
+                packet->y0 = scratch->projected_vertices[0].y
+                    + scratch->screen_origin.y;
+                packet->x1 = scratch->projected_vertices[1].x
+                    + scratch->screen_origin.x;
+                packet->y1 = scratch->projected_vertices[1].y
+                    + scratch->screen_origin.y;
+                packet->x2 = scratch->projected_vertices[2].x
+                    + scratch->screen_origin.x;
+                packet->y2 = scratch->projected_vertices[2].y
+                    + scratch->screen_origin.y;
+                packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
+                packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
+
+                if ((primitive->code & 0xFC) == 0x2C) {
+                    packet = submit_textured_quad((u32 *)scratch->unk_C0, params,
+                                                  (SpritePartTexture **)&primitive, packet);
+                    multiply_rgb_tint_saturated(&packet[-1].r0, tint);
+                    if (primitive == 0) {
                         tint++;
                     }
+                } else {
+                    packet = emit_gpu_packets((u32 *)scratch->unk_C0, params, &primitive, (u8 *)packet);
+                }
+                if (primitive == 0) {
                     primitive_list++;
                     primitive = *primitive_list;
-                    continue;
                 }
             }
-
-            if (primitive->flags & 4) {
-                swap_int_values((s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1]);
-                swap_int_values((s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3]);
-            }
-
-            packet->x0 = scratch->projected_vertices[0].x
-                + scratch->screen_origin.x;
-            packet->y0 = scratch->projected_vertices[0].y
-                + scratch->screen_origin.y;
-            packet->x1 = scratch->projected_vertices[1].x
-                + scratch->screen_origin.x;
-            packet->y1 = scratch->projected_vertices[1].y
-                + scratch->screen_origin.y;
-            packet->x2 = scratch->projected_vertices[2].x
-                + scratch->screen_origin.x;
-            packet->y2 = scratch->projected_vertices[2].y
-                + scratch->screen_origin.y;
-            packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-            packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-
-            if ((primitive->code & 0xFC) == 0x2C) {
-                packet = submit_textured_quad((u32 *)scratch->unk_C0, params,
-                                              (SpritePartTexture **)&primitive, packet);
-                multiply_rgb_tint_saturated(&packet[-1].r0, tint);
-                if (primitive == 0) {
-                    tint++;
-                }
-            } else {
-                packet = emit_gpu_packets((u32 *)scratch->unk_C0, params, &primitive, (u8 *)packet);
-            }
-            if (primitive == 0) {
-                primitive_list++;
-                primitive = *primitive_list;
-            }
+            PopMatrix();
         }
-        PopMatrix();
-    }
 
-    next_batch = NODE_HEADER(batch)->chain_next;
-    if (next_batch == 0) {
-        break;
-    }
-    batch = NODE_BODY(next_batch);
-    position = next_batch->position;
-    params = next_batch->sprite;
+        next_batch = NODE_HEADER(batch)->chain_next;
+        if (next_batch == 0) {
+            break;
+        }
+        batch = NODE_BODY(next_batch);
+        position = next_batch->position;
+        params = next_batch->sprite;
     }
     manager = global_addr->draw_buffer;
     manager->packetCursor = packet;

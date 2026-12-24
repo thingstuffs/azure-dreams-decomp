@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "dungeon/system/resource.h"
 
-/* Copy words backward from the supplied byte offset in the source and destination. */
+/* Copies byte_count / 4 words backward, starting at source + byte_count and destination + byte_count. */
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count) {
     s32 *dest_word = (s32 *)(dest_addr + byte_count);
     s32 *src_word = (s32 *)(src_addr + byte_count);

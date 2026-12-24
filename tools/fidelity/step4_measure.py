@@ -28,7 +28,7 @@ whose retail shows the split-address fingerprint; step 2).  Per row:
 4. The CURRENT pinned text is scored at every recipe too (rule 2: exact there = a plain byte-neutral switch).
 5. Exact candidates that pass tools/pin_census.landing_refusal are STAGED in the lane kit's convention:
    <stage>/out/<container>/<file>.c + .c.base_sha (sha of the current src text) and <stage>/cells.jsonl
-   {"id","to","coherence"} - nothing lands; the orchestrator runs tools/fidelity/land_recipe_move.py.
+   {"id","to","coherence"} - nothing lands.
 
 Output: <out>/results.jsonl (one record per row), <out>/cands/<container>/<file>.<label>.c (best candidate per
 row), <out>/progress.log.  Read-only on src/, ledger/, config/ and every recipe.
@@ -440,7 +440,7 @@ def landable(r):
 
 
 def stage(results, stage_dir):
-    """Stage exact, refusal-free candidates for tools/fidelity/land_recipe_move.py."""
+    """Stage exact, refusal-free candidates."""
     stage_dir = Path(stage_dir)
     lines = []
     for r in results:

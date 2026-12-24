@@ -27,7 +27,6 @@ void SetRotMatrix(struct MATRIX *);
 void SetTransMatrix(struct MATRIX *);
 struct MATRIX * TransMatrix(struct MATRIX *, struct VECTOR *);
 struct MATRIX * TransposeMatrix(struct MATRIX *, struct MATRIX *);
-s32 rsin(s32);
 s32 rcos(s32);
 void SetFogFar(s32, s32);
 s32 SquareRoot0(s32);

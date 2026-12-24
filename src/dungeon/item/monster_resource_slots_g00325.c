@@ -1,11 +1,10 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/item.h"
+#include "engine/texture.h"
 
-/* BYTES: the key is passed as a full s32; a prototype with a narrower parameter does not match. */
-extern void mark_sprite_resource_for_purge(s32 lookup_key); /* Unprototyped: param_width */
 
 /* Return whether one of six entries matches the ID, treating 0x39 as 2. */
-s32 has_matching_six_slot_entry(s32 entry_id)
+s16 has_matching_six_slot_entry(s32 entry_id)
 {
     s16 match_id = entry_id;
     u8 *entry = monster_resource_cache_slots;
@@ -184,7 +183,7 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
         for (slot = 0; slot < 6; slot++, entry += 8) {
             u8 *count = entry + 2;
             u8 entry_type = entry[0];
-            u8 entry_id;
+            s16 entry_id;
 
             if (entry_type == requested_type && (entry_id = count[-1], entry_id == match_id)) {
                 if ((s8)count[0] > 0) {
@@ -192,7 +191,7 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
                         if ((s8)--count[0] <= 0) {
                             count[-1] = 0;
                             count[0] = 0;
-                            if ((s16)has_matching_six_slot_entry(entry_id) == 0) {
+                            if (has_matching_six_slot_entry(entry_id) == 0) {
                                 mark_sprite_resource_for_purge(entry_id);
                                 return;
                             }

@@ -10,6 +10,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates decaying movement and tile alignment before advancing or finishing the action. */
@@ -76,11 +77,11 @@ void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *m
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - current_x) << 16) / timer;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - current_y) << 16) / body->action_timer;
@@ -102,7 +103,7 @@ void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *m
             if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
                 g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
             }
-            body->action_callback.handler = nyuel_action_resume_address;
+            body->action_callback.handler = update_nyuel_behavior;
             return;
         }
 

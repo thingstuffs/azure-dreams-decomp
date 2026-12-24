@@ -468,10 +468,6 @@
       "vma": 2148317660,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
-    "D_800CE028": {
-      "vma": 2148327464,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
     "D_800CEEFC": {
       "vma": 2148331260,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."

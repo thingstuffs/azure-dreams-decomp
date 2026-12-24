@@ -8,63 +8,39 @@
 
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
 void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 product;
-    s32 coordinate;
     s32 spawn_count;
-    u16 age;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_pos;
     EmitterParticleNode *particle;
 
     parent = emitter->anchor;
-    position->x.w.i = (parent->position->x.w.i
-        + emitter->offset_x);
-    position->y.w.i = (parent->position->y.w.i
-        + emitter->offset_y);
-    position->z.w.i = (parent->position->z.w.i
-        + emitter->offset_z);
-    emitter->age++;
-    if (emitter->age < 0x14) {
-        spawn_count = 0;
-        while (spawn_count < 4) {
+    position->x.w.i = parent->position->x.w.i + emitter->offset_x;
+    position->y.w.i = parent->position->y.w.i + emitter->offset_y;
+    position->z.w.i = parent->position->z.w.i + emitter->offset_z;
+    if (++emitter->age < 20) {
+        for (spawn_count = 0; spawn_count < 4; spawn_count++) {
             particle = func_7003CF18(0x212);
-            spawn_count += 1;
             if (particle != NULL) {
                 func_7010AE28(particle, emitter, position, sprite);
-                product = 0x28;
-                particle->body.remaining_ticks = product;
-                particle->body.initial_ticks = product;
-                product = (func_700750E0() & 0x1F) << 7;
-                particle->body.angle = product;
-                product = 0x32;
-                particle->body.radius = product;
+                particle->body.remaining_ticks = 40;
+                particle->body.initial_ticks = 40;
+                particle->body.angle = (func_700750E0() & 0x1F) << 7;
+                particle->body.radius = 50;
                 particle_pos = particle->header.position;
                 particle->body.origin_x = position->x.w.i;
                 particle->body.origin_y = position->y.w.i;
                 particle->header.update_callback = D_8010AA44;
-                product = particle->body.radius * func_7006DD28(particle->body.angle);
-                coordinate = particle->body.origin_x;
-                coordinate += product >> 0xC;
-                particle_pos->x.w.i = coordinate;
-                product = particle->body.radius * func_7006DC5C(particle->body.angle);
-                coordinate = particle->body.origin_y;
-                coordinate += product >> 0xC;
-                particle_pos->y.w.i = coordinate;
-                product = func_700750E0() & 0x3F;
-                particle_pos->z.w.i = position->z.w.i - product;
+                particle_pos->x.w.i = particle->body.origin_x + (particle->body.radius * func_7006DD28(particle->body.angle) >> 12);
+                particle_pos->y.w.i = particle->body.origin_y + (particle->body.radius * func_7006DC5C(particle->body.angle) >> 12);
+                particle_pos->z.w.i = position->z.w.i - (func_700750E0() & 0x3F);
             }
         }
     }
-    emitter->lifetime--;
-    if (emitter->lifetime <= 0) {
-        u16 *counter = emitted_effect_counter;
-        u16 next_counter;
-
+    if (--emitter->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= 0x8000;
-        next_counter = *counter - 1;
         particle_object_flags |= 0x8000;
-        *counter = next_counter;
+        emitted_effect_counter[0]--;
     }
 }

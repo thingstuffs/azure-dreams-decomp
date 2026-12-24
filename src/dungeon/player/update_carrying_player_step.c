@@ -13,6 +13,8 @@
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates timed movement and directional animation, then selects the next handler. */
@@ -31,15 +33,15 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
 
     phase = entity->actor.action_phase;
     switch (phase) {
-    case 0:
-    case 8:
-    case 10:
+    case PLAYER_HOP_BEGIN:
+    case PLAYER_HOP_LOW_BEGIN:
+    case PLAYER_HOP_HIGH_BEGIN:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         phase = entity->actor.action_phase;
-        vertical_speed = 8;
-        if (phase == 0) {
+        vertical_speed = PLAYER_HOP_LOW_BEGIN;
+        if (phase == PLAYER_HOP_BEGIN) {
             vertical_speed = -0x100000;
         } else {
             if (phase != vertical_speed) {
@@ -63,9 +65,9 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->actor.facing)], 0, 1);
         entity->actor.action_phase++;
         return;
-    case 1:
-    case 9:
-    case 11:
+    case PLAYER_HOP_MOVE:
+    case PLAYER_HOP_LOW_MOVE:
+    case PLAYER_HOP_HIGH_MOVE:
         if (g_dungeon_status.movement_frames_left != 0) {
             s32 target_x;
             s32 start_x;
@@ -75,7 +77,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             start_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - start_x) << 0x10) / g_dungeon_status.movement_frames_left;
             start_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - start_y)
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - start_y)
                 << 0x10) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;
@@ -94,13 +96,13 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             entity->actor.action_callback.player_handler = next_handler;
             return;
         }
-        if (entity->actor.action_phase < 0xA) {
-        if (collect_ground_item(entity, motion, sprite, &actor->actor) <= 0) {
+        if (entity->actor.action_phase < PLAYER_HOP_HIGH_BEGIN) {
+            if (collect_ground_item(entity, motion, sprite, &actor->actor) <= 0) {
+                return;
+            }
+            next_handler = handle_player_input;
+            entity->actor.action_callback.player_handler = next_handler;
             return;
-        }
-        next_handler = handle_player_input;
-        entity->actor.action_callback.player_handler = next_handler;
-        return;
         }
         sprite->frameTable = player_landing_frame_set;
         landing_frames = sprite->frameTable;
@@ -109,7 +111,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
 block_19:
         entity->actor.action_phase++;
         return;
-    case 12:
+    case PLAYER_HOP_HIGH_LAND:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }

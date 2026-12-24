@@ -31,10 +31,7 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
             actor_state->action_callback.handler = 0;
             actor_state->action_phase = 0;
             direction_frames = kewne_frame_set;
-            sprite->frameTable = direction_frames;
-            select_sprite_entry(sprite,
-                          direction_frames[VIEW_DIRECTION(actor->facing)],
-                          0);
+            SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
             actor_state->tail.scratch.kewne.saved_facing = actor->facing;
             actor->flags1C &= ~ACTOR_HOVERING;
             counter_value = actor_state->height_offset.parts.high - actor_state->action_work.parts.high;

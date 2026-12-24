@@ -35,8 +35,7 @@
  * relative to the camera.
  */
 static __inline__ void set_map(SpriteFrameState *sprite, ActorRecord *creature, u8 *direction_map) {
-    sprite->frameTable = direction_map;
-    select_sprite_entry(sprite, direction_map[VIEW_DIRECTION(creature->facing)], 0);
+    SELECT_VIEW_FRAMES(sprite, direction_map, creature->facing);
 }
 
 /* Updates dungeon creature actions, facing direction, and animation. */

@@ -17,8 +17,6 @@
 #define DIGIT2 (slot_machine_payout_digits[2])
 
 #include "town/scene/value_total_data.h"
-extern const u8 devkit_slot_machine_empty_interaction_script[];
-extern u8 devkit_slot_machine_trigger_bounds[24];
 
 /* Updates slot machine bets, reels, winning lines, and payout effects. */
 void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
@@ -48,7 +46,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     case 0:
         self->win_flags = 0;
         self->bet = 0;
-        initialize_town_context_action_802441A4(input);
+        initialize_town_context_action_802441A4();
         bet_state = 1;
         self->state = bet_state;
     /* fallthrough */
@@ -199,6 +197,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 
             for (scan_index = 2; scan_index >= 0; scan_index--) {
                 for (row_or_digit_sum = 2; row_or_digit_sum >= 0; row_or_digit_sum--) {
+                    /* BYTES: The reel is reached through its node; a local or a helper function changes the code. */
                     matrix_frame.values[scan_index][row_or_digit_sum] = slot_machine_symbol_strips[scan_index]
                         [(row_or_digit_sum + ((SlotReelBody *)NODE_BODY(self->reels[scan_index]))->symbol) % 12];
                 }
@@ -307,7 +306,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     {
         self->ticks++;
         if (self->ticks == 9) {
-            initialize_town_context_action_802441A4(input);
+            initialize_town_context_action_802441A4();
         }
         if (self->ticks & 3) {
             return;

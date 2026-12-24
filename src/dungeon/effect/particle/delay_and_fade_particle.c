@@ -23,6 +23,7 @@
 #include "dungeon/data.h"
 #include "engine/node.h"
 #include "shared/slus_callbacks.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ground_trail_strike_spell;
 
@@ -44,7 +45,6 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     s32 tile_x;
     s32 tile_y;
     s32 color;
-    s32 caster_tile_x;
     s32 coordinate;
     void *commands;
     u32 tile_step_x;
@@ -52,7 +52,6 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     s32 pixel_step_x;
     s16 timer;
     u16 flags;
-    u32 base_y;
     s16 ground_height;
     ActorRecord *caster_data;
     SpriteFrameState *caster_sprite;
@@ -67,7 +66,6 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *spawn_cb;
     SpriteSourceEntry *particle_anim;
-    s16 *step_y_table;
     s32 pix_x;
     s32 origin_y;
     u8 origin_x;
@@ -223,10 +221,10 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                 owner->ticks_left = 4;
                 owner->effect.phase++;
                 tile_x = caster_data->target_tile_x;
-                motion->x.w.i = (tile_x << 6) + 0x20;
+                motion->x.w.i = tile_center(tile_x);
                 tile_y = caster_data->target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = 0;
-                motion->y.w.i = (tile_y << 6) + 0x20;
+                motion->y.w.i = tile_center(tile_y);
                 obj = allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
                     ObjectPosition *spawn_position;

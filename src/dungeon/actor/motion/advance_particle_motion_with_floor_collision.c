@@ -8,7 +8,6 @@
 /* Update damped motion with gravity, clamp to the floor, and flag expiration. */
 void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion) {
     s16 floor_height;
-    u16 lifetime;
 
     floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i + 2);
     if (motion->z.w.i < floor_height) {

@@ -56,7 +56,7 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
         }
         break;
     case 15:
-        if (is_tone_parameter_flag_set() == 1) {
+        if (SpuGetReverb() == 1) {
             SpuSetReverb(0);
         }
         if (command->tone_value != 0) {

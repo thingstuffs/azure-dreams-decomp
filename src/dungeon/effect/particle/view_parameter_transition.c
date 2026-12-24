@@ -98,10 +98,8 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;
@@ -327,18 +325,26 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
     case 3:
         anim->timer--;
         if (anim->timer <= 0) {
-            NODE_HEADER(anim)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(anim);
         }
         break;
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        NODE_HEADER(anim)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(anim);
     }
 
 }
 
+
+/* spell.phase of the spell that protects its target from fire. */
+enum FireProtectSpellPhase {
+    FIRE_PROTECT_BEGIN = 0, /* set up */
+    FIRE_PROTECT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    FIRE_PROTECT_FLY = 2, /* fly on, growing brighter; at a wall or without a target go to the end */
+    FIRE_PROTECT_RIBBONS = 3, /* create ribbons around the target for eight ticks */
+    FIRE_PROTECT_TINT_TARGET = 4, /* fade, tint the target, set the status at tick 101 */
+    FIRE_PROTECT_FINISH = 8, /* wait until no part was updated, then remove */
+};
 
 /* Updates a moving effect, its particles, target color animation, and cleanup. */
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
@@ -359,7 +365,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
     entity = NODE_HEADER(owner);
     source_position = entity->position;
     switch (state) {
-    case 0:
+    case FIRE_PROTECT_BEGIN:
         effect_display->color.word = COLOR_NEUTRAL;
         effect_display->scale_x = effect_display->scale_y = ONE;
         memcpy(&effect_data->sprite_data, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
@@ -371,7 +377,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         effect_data->spell.phase++;
 
     /* fallthrough */
-    case 1:
+    case FIRE_PROTECT_AT_CASTER:
     {
         ActorRecord *target;
         s8 timer;
@@ -473,7 +479,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         break;
     }
 
-    case 2:
+    case FIRE_PROTECT_FLY:
     {
         s32 timer_4;
         s32 remaining;
@@ -521,7 +527,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         if (check_adjacent_tile_height_clearance(effect_pos->x.w.i, effect_pos->y.w.i,
                 effect_pos->z.w.i, owner->target) != 0) {
-            effect_data->spell.phase = 8;
+            effect_data->spell.phase = FIRE_PROTECT_FINISH;
             effect_data->timer = 0;
             effect_display->color.c.b = 0;
             effect_display->color.c.g = 0;
@@ -534,7 +540,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             if (owner->target != 0) {
                 ObjectPosition *target_pos;
 
-                effect_data->spell.phase = 3;
+                effect_data->spell.phase = FIRE_PROTECT_RIBBONS;
                 effect_data->timer = 0;
                 copy_source = NODE_HEADER(owner->target)->position;
                 target_pos = copy_source;
@@ -545,7 +551,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 break;
             }
 
-            effect_data->spell.phase = 8;
+            effect_data->spell.phase = FIRE_PROTECT_FINISH;
             effect_data->timer = 0;
             effect_display->color.c.b = 0;
             effect_display->color.c.g = 0;
@@ -559,7 +565,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         break;
     }
 
-    case 3:
+    case FIRE_PROTECT_RIBBONS:
     {
         if (effect_data->sprite_phase == 0) {
             effect_data->sprite_phase = 1;
@@ -615,13 +621,13 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         effect_data->timer++;
         if (effect_data->timer == 8) {
-            effect_data->spell.phase = 4;
+            effect_data->spell.phase = FIRE_PROTECT_TINT_TARGET;
             effect_data->timer = 0;
         }
         break;
     }
 
-    case 4:
+    case FIRE_PROTECT_TINT_TARGET:
     {
         s32 fade_frame;
         SpriteFrameState *target_display;
@@ -679,13 +685,13 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             target_display->color.c.r = target_display->color.c.g = target_display->color.c.b =
                 COLOR_NEUTRAL_LEVEL;
             try_apply_fire_protect_status(owner->target, effect_data->spell.variant, owner);
-            effect_data->spell.phase = 8;
+            effect_data->spell.phase = FIRE_PROTECT_FINISH;
             effect_data->timer = 0x1E;
         }
         break;
     }
 
-    case 8:
+    case FIRE_PROTECT_FINISH:
     {
         u16 old_frame = effect_data->timer;
         s16 next_frame = old_frame + 1;

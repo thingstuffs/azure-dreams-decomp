@@ -51,10 +51,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
             return;
         }
         anim_table = kid_frame_set_3;
-        sprite->frameTable = anim_table;
-        select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
         return;
     }
 

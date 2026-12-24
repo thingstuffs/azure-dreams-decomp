@@ -21,11 +21,18 @@
 
 
 
+/* ActorRecord.action_phase of the attack with a projectile. */
+enum WeadogThrowPhase {
+    WEADOG_THROW_WIND_UP = 0, /* wait twenty ticks, then set the frames */
+    WEADOG_THROW_THROW = 1, /* create the projectile */
+    WEADOG_THROW_PLAY_OUT = 2, /* hold a frame, then wait for the end of the frames */
+    WEADOG_THROW_WAIT_LANDING = 3, /* wait until the projectile lands and clears its mark, spend MP, give control back */
+};
+
 /* Spawns a moving actor and advances the action through animation and recovery. */
 void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SignedPair16 direction_vectors[8];
     s32 state;
-    u16 flags;
     u8 *animations;
     s32 direction_index;
     ObjectNodeHeader * spawned_actor;
@@ -37,20 +44,18 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
     __builtin_memcpy(direction_vectors, weadog_slot_g_direction_steps, sizeof(direction_vectors));
     state = body->action_phase;
     switch (state) {
-    case 0:
+    case WEADOG_THROW_WIND_UP:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_timer++;
         if ((body->action_timer < 0x14) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         animations = weadog_projectile_attack_direction_frames;
-        sprite->frameTable = animations;
-        select_sprite_entry(sprite,
-            animations[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
         body->action_timer = 0x14;
         body->action_phase++;
     /* fallthrough */
-    case 1:
+    case WEADOG_THROW_THROW:
         if ((body->action_timer == 0x13) || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x707);
@@ -93,7 +98,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
             return;
         }
         return;
-    case 2:
+    case WEADOG_THROW_PLAY_OUT:
         if (((sprite->frame_index == state) && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -119,7 +124,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
         select_sprite_entry(sprite, facing_frames[direction_index], 0);
         body->action_phase++;
         return;
-    case 3:
+    case WEADOG_THROW_WAIT_LANDING:
         if (body->action_data.halves.low != 0x4D) {
             spend_actor_mp(actor, MP_POINTS(32));
             body->action_callback.handler = weadog_action_resume_address;

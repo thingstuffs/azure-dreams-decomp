@@ -6,8 +6,8 @@
 #include "frontend/card/save.h"
 #include "frontend/card/save_operation.h"
 #include "shared/object_node.h"
+#include "frontend/card/service.h"
 
-extern s32 get_table_entry_by_flag();
 
 
 /* Chooses the next card operation and message callbacks from the selected slot header and table result. */
@@ -20,12 +20,12 @@ void select_save_slot_callback(CardSaveOperationBody *base)
     index = base->entry_index;
     node = NODE_HEADER(base);
     if (card_slot_header_cache[index].marker == 0) {
-        result = get_table_entry_by_flag(node);
+        result = get_table_entry_by_flag();
         node = 0;
         node = NODE_HEADER(base);
         if (result < 3) {
             base->completion_callback = handle_object_menu_input;
-            forward_value_initcardmessageobject_arguments(node);
+            card_dev_show_insufficient_space_card_advice(node);
         } else {
             card_dev_enter_copying_progress(base);
             return;

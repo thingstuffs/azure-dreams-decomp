@@ -33,7 +33,7 @@ typedef struct CardDevSaveWork {
         u8 prefix[4];
         char title_and_reserved[0x1FC];
     } header;
-    u8 pad_200[4];
+    u8 slot_header[4]; /* the marker word of the slot's 128-byte header (CardDevSaveSlot), which runs on from here */
     s32 checksum;
     s32 words[6018];
 } CardDevSaveWork;

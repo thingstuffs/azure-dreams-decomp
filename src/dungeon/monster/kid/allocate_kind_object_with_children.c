@@ -66,7 +66,7 @@ void *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         body->height_offset.parts.high = -0x20;
         body->tail.scratch.kid.bob_frame = 0;
         body->action_count = 1;
-        body->action_state_flags |= 0x4000;
+        body->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */
 
         do {
             ObjectNodeHeader *child = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -86,8 +86,7 @@ void *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                     entry->color.word = COLOR_NEUTRAL;
                     entry->animation_resource = bundle;
                     body->action_data.child_nodes[child_index]->update_callback = child_object_update_address;
-                    entry->frameTable = kid_slot_c_child_display_direction_frames;
-                    select_sprite_entry(entry, kid_slot_c_child_display_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+                    SELECT_VIEW_FRAMES(entry, kid_slot_c_child_display_direction_frames, actor->facing);
                     block->source_id = 1;
                     set_animation_child_source(sprite, draw_sprite_effect_quads, 1);
                     block->owner_flags = &node->flags;

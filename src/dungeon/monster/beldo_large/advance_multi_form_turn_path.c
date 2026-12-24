@@ -38,34 +38,22 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     switch (behavior) {
     case BELDO_FORM_FIRST:
         if (sprite->frameTable != beldo_large_frame_set_10) {
-            sprite->frameTable = beldo_large_frame_set_10;
-            select_sprite_entry(sprite,
-                beldo_large_frame_set_10[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_10, actor->facing);
         }
         break;
     case BELDO_FORM_UNUSED:
         if (sprite->frameTable != beldo_large_frame_set) {
-            sprite->frameTable = beldo_large_frame_set;
-            select_sprite_entry(sprite,
-                beldo_large_frame_set[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set, actor->facing);
         }
         break;
     case BELDO_FORM_SECOND:
         if (sprite->frameTable != beldo_large_frame_set_15) {
-            sprite->frameTable = beldo_large_frame_set_15;
-            select_sprite_entry(sprite,
-                beldo_large_frame_set_15[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_15, actor->facing);
         }
         break;
     case BELDO_FORM_THIRD:
         if (sprite->frameTable != beldo_large_frame_set_16) {
-            sprite->frameTable = beldo_large_frame_set_16;
-            select_sprite_entry(sprite,
-                beldo_large_frame_set_16[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_16, actor->facing);
         }
         break;
     }

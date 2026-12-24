@@ -57,8 +57,7 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
         body->action_id = PICKET_STATE_STEAL;
         body->action_callback.handler = 0;
         body->action_phase = 0;
-        part->frameTable = picket_frame_set_8;
-        select_sprite_entry(part, picket_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(part, picket_frame_set_8, actor->facing);
         actor->pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }

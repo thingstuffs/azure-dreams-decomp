@@ -165,211 +165,211 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
         part = sprite->source;
         scratch->sprite_flags = sprite->flags;
         for (;;) {
-        if (!(part->flags & 0x20)) {
-            s16 x_edge;
-            s8 part_x;
-            u16 x_adjust;
-            s32 width;
-            s16 y_edge;
-            s8 part_y;
-            u16 y_adjust;
-            s32 height;
+            if (!(part->flags & 0x20)) {
+                s16 x_edge;
+                s8 part_x;
+                u16 x_adjust;
+                s32 width;
+                s16 y_edge;
+                s8 part_y;
+                u16 y_adjust;
+                s32 height;
 
-            scratch->texture_u = part->data.texture.u0;
-            scratch->texture_v = part->data.texture.v0;
-            scratch->texture_width = part->data.texture.width;
-            scratch->texture_height = part->data.texture.height;
-            if ((part->flags ^ scratch->sprite_flags) & 1) {
-                part_x = part->offset_x;
-                x_adjust = scratch->sprite_offset_x;
-                width = (u16) scratch->texture_width;
-                x_edge = -part_x - x_adjust;
-                scratch->unk_070 = scratch->unk_080 = x_edge;
-                x_edge -= width;
-                scratch->unk_078 = scratch->unk_088 = x_edge;
-            } else {
-                part_x = part->offset_x;
-                x_adjust = scratch->sprite_offset_x;
-                width = (u16) scratch->texture_width;
-                x_edge = part_x - x_adjust;
-                scratch->unk_070 = scratch->unk_080 = x_edge;
-                x_edge += width;
-                scratch->unk_078 = scratch->unk_088 = x_edge;
-            }
-            if ((part->flags ^ scratch->sprite_flags) & 2) {
-                part_y = part->offset_y;
-                y_adjust = scratch->sprite_offset_y;
-                height = (u16) scratch->texture_height;
-                y_edge = -part_y - y_adjust;
-                scratch->unk_07A = y_edge;
-                scratch->unk_072 = y_edge;
-                y_edge -= height;
-                scratch->unk_08A = y_edge;
-                scratch->unk_082 = y_edge;
-            } else {
-                part_y = part->offset_y;
-                y_adjust = scratch->sprite_offset_y;
-                height = (u16) scratch->texture_height;
-                y_edge = part_y - y_adjust;
-                scratch->unk_07A = y_edge;
-                scratch->unk_072 = y_edge;
-                y_edge += height;
-                scratch->unk_08A = y_edge;
-                scratch->unk_082 = y_edge;
-            }
-            RotTransPers4(&scratch->unk_070, &scratch->unk_078, &scratch->unk_080, &scratch->unk_088,
-                          &packet_next->x0, &packet_next->x1, &packet_next->x2,
-                          &packet_next->x3, &scratch->depth_cue, &scratch->gte_flag);
-            if (draw_mode != 0) {
-                if ((scratch->start_screen_y << 0x10) < (scratch->end_screen_y << 0x10)) {
-                    packet_next->x0 = packet_next->x0 + scratch->start_screen_x;
-                    packet_next->x1 = (packet_next->x1 + scratch->start_screen_x);
-                    packet_next->y0 = (packet_next->y0 + scratch->start_screen_y);
-                    packet_next->y1 = (packet_next->y1 + scratch->start_screen_y);
-                    packet_next->x2 = (packet_next->x2 + scratch->end_screen_x);
-                    packet_next->x3 = packet_next->x3 + scratch->end_screen_x;
-                    packet_next->y2 = (packet_next->y2 + scratch->end_screen_y);
-                    packet_next->y3 = (packet_next->y3 + scratch->end_screen_y);
+                scratch->texture_u = part->data.texture.u0;
+                scratch->texture_v = part->data.texture.v0;
+                scratch->texture_width = part->data.texture.width;
+                scratch->texture_height = part->data.texture.height;
+                if ((part->flags ^ scratch->sprite_flags) & 1) {
+                    part_x = part->offset_x;
+                    x_adjust = scratch->sprite_offset_x;
+                    width = (u16) scratch->texture_width;
+                    x_edge = -part_x - x_adjust;
+                    scratch->unk_070 = scratch->unk_080 = x_edge;
+                    x_edge -= width;
+                    scratch->unk_078 = scratch->unk_088 = x_edge;
+                } else {
+                    part_x = part->offset_x;
+                    x_adjust = scratch->sprite_offset_x;
+                    width = (u16) scratch->texture_width;
+                    x_edge = part_x - x_adjust;
+                    scratch->unk_070 = scratch->unk_080 = x_edge;
+                    x_edge += width;
+                    scratch->unk_078 = scratch->unk_088 = x_edge;
+                }
+                if ((part->flags ^ scratch->sprite_flags) & 2) {
+                    part_y = part->offset_y;
+                    y_adjust = scratch->sprite_offset_y;
+                    height = (u16) scratch->texture_height;
+                    y_edge = -part_y - y_adjust;
+                    scratch->unk_07A = y_edge;
+                    scratch->unk_072 = y_edge;
+                    y_edge -= height;
+                    scratch->unk_08A = y_edge;
+                    scratch->unk_082 = y_edge;
+                } else {
+                    part_y = part->offset_y;
+                    y_adjust = scratch->sprite_offset_y;
+                    height = (u16) scratch->texture_height;
+                    y_edge = part_y - y_adjust;
+                    scratch->unk_07A = y_edge;
+                    scratch->unk_072 = y_edge;
+                    y_edge += height;
+                    scratch->unk_08A = y_edge;
+                    scratch->unk_082 = y_edge;
+                }
+                RotTransPers4(&scratch->unk_070, &scratch->unk_078, &scratch->unk_080, &scratch->unk_088,
+                              &packet_next->x0, &packet_next->x1, &packet_next->x2,
+                              &packet_next->x3, &scratch->depth_cue, &scratch->gte_flag);
+                if (draw_mode != 0) {
+                    if ((scratch->start_screen_y << 0x10) < (scratch->end_screen_y << 0x10)) {
+                        packet_next->x0 = packet_next->x0 + scratch->start_screen_x;
+                        packet_next->x1 = (packet_next->x1 + scratch->start_screen_x);
+                        packet_next->y0 = (packet_next->y0 + scratch->start_screen_y);
+                        packet_next->y1 = (packet_next->y1 + scratch->start_screen_y);
+                        packet_next->x2 = (packet_next->x2 + scratch->end_screen_x);
+                        packet_next->x3 = packet_next->x3 + scratch->end_screen_x;
+                        packet_next->y2 = (packet_next->y2 + scratch->end_screen_y);
+                        packet_next->y3 = (packet_next->y3 + scratch->end_screen_y);
+                    } else {
+                        packet_next->x2 = (packet_next->x2 + scratch->start_screen_x);
+                        packet_next->x3 = packet_next->x3 + scratch->start_screen_x;
+                        packet_next->y2 = (packet_next->y2 + scratch->start_screen_y);
+                        packet_next->y3 = (packet_next->y3 + scratch->start_screen_y);
+                        packet_next->x0 = packet_next->x0 + scratch->end_screen_x;
+                        packet_next->x1 = (packet_next->x1 + scratch->end_screen_x);
+                        packet_next->y0 = (packet_next->y0 + scratch->end_screen_y);
+                        packet_next->y1 = (packet_next->y1 + scratch->end_screen_y);
+                    }
                 } else {
                     packet_next->x2 = (packet_next->x2 + scratch->start_screen_x);
-                    packet_next->x3 = packet_next->x3 + scratch->start_screen_x;
                     packet_next->y2 = (packet_next->y2 + scratch->start_screen_y);
-                    packet_next->y3 = (packet_next->y3 + scratch->start_screen_y);
-                    packet_next->x0 = packet_next->x0 + scratch->end_screen_x;
                     packet_next->x1 = (packet_next->x1 + scratch->end_screen_x);
-                    packet_next->y0 = (packet_next->y0 + scratch->end_screen_y);
                     packet_next->y1 = (packet_next->y1 + scratch->end_screen_y);
+                    packet_next->x0 = packet_next->x0 + scratch->start_screen_x;
+                    packet_next->y0 = (packet_next->y0 + scratch->start_screen_y);
+                    packet_next->x3 = packet_next->x3 + scratch->end_screen_x;
+                    packet_next->y3 = (packet_next->y3 + scratch->end_screen_y);
                 }
-            } else {
-                packet_next->x2 = (packet_next->x2 + scratch->start_screen_x);
-                packet_next->y2 = (packet_next->y2 + scratch->start_screen_y);
-                packet_next->x1 = (packet_next->x1 + scratch->end_screen_x);
-                packet_next->y1 = (packet_next->y1 + scratch->end_screen_y);
-                packet_next->x0 = packet_next->x0 + scratch->start_screen_x;
-                packet_next->y0 = (packet_next->y0 + scratch->start_screen_y);
-                packet_next->x3 = packet_next->x3 + scratch->end_screen_x;
-                packet_next->y3 = (packet_next->y3 + scratch->end_screen_y);
-            }
-            visible_a = 0;
-            if ((u32) (((u16)packet_next->x0 + 0x20) & 0xFFFF) < 0x181U) {
-                coord_work = ((u16)packet_next->y0 + 0x20) & 0xFFFF;
-                visible_a = (u32) coord_work < 0x121U;
-            }
-            visible_b = 0;
-            if ((u32) (((u16)packet_next->x1 + 0x20) & 0xFFFF) < 0x181U) {
-                coord_work = ((u16)packet_next->y1 + 0x20) & 0xFFFF;
-                visible_b = (u32) coord_work < 0x121U;
-            }
-            visible_c = 0;
-            visible_ab = visible_a | visible_b;
-            if ((u32) (((u16)packet_next->x2 + 0x20) & 0xFFFF) < 0x181U) {
-                coord_work = ((u16)packet_next->y2 + 0x20) & 0xFFFF;
-                visible_c = (u32) coord_work < 0x121U;
-            }
-            visible_d = 0;
-            visible_abc = visible_ab | visible_c;
-            if ((u32) (((u16)packet_next->x3 + 0x20) & 0xFFFF) < 0x181U) {
-                coord_work = ((u16)packet_next->y3 + 0x20) & 0xFFFF;
-                visible_d = (u32) coord_work < 0x121U;
-            }
-            coord_work = visible_abc | visible_d;
-            if (coord_work != 0) {
-                s32 u_end;
-                s32 v_end;
-                s32 left_x;
-                s32 packed_uv;
-                s32 right_uv;
+                visible_a = 0;
+                if ((u32) (((u16)packet_next->x0 + 0x20) & 0xFFFF) < 0x181U) {
+                    coord_work = ((u16)packet_next->y0 + 0x20) & 0xFFFF;
+                    visible_a = (u32) coord_work < 0x121U;
+                }
+                visible_b = 0;
+                if ((u32) (((u16)packet_next->x1 + 0x20) & 0xFFFF) < 0x181U) {
+                    coord_work = ((u16)packet_next->y1 + 0x20) & 0xFFFF;
+                    visible_b = (u32) coord_work < 0x121U;
+                }
+                visible_c = 0;
+                visible_ab = visible_a | visible_b;
+                if ((u32) (((u16)packet_next->x2 + 0x20) & 0xFFFF) < 0x181U) {
+                    coord_work = ((u16)packet_next->y2 + 0x20) & 0xFFFF;
+                    visible_c = (u32) coord_work < 0x121U;
+                }
+                visible_d = 0;
+                visible_abc = visible_ab | visible_c;
+                if ((u32) (((u16)packet_next->x3 + 0x20) & 0xFFFF) < 0x181U) {
+                    coord_work = ((u16)packet_next->y3 + 0x20) & 0xFFFF;
+                    visible_d = (u32) coord_work < 0x121U;
+                }
+                coord_work = visible_abc | visible_d;
+                if (coord_work != 0) {
+                    s32 u_end;
+                    s32 v_end;
+                    s32 left_x;
+                    s32 packed_uv;
+                    s32 right_uv;
 
-                setlen(packet_next, 9);
-                sprite->flags &= ~SPRITE_OFFSCREEN;
-                coord_work = scratch->texture_width;
-                coord_end = scratch->texture_u;
-                coord_work -= 1;
-                u_end = coord_work + coord_end;
-                coord_end = u_end;
-                scratch->texture_width = coord_end;
-                if (coord_end & 0x100) {
-                    coord_work = coord_end - 1;
-                    scratch->texture_width = coord_work;
-                }
-                coord_work = scratch->texture_height;
-                coord_end = scratch->texture_v;
-                coord_work -= 1;
-                v_end = coord_work + coord_end;
-                coord_end = v_end;
-                scratch->texture_height = coord_end;
-                if (coord_end & 0x100) {
-                    coord_work = coord_end - 1;
-                    scratch->texture_height = coord_work;
-                }
-                scratch->texture_height <<= 8;
-                scratch->texture_v <<= 8;
-                texture_override = sprite->clut;
-                if (texture_override != 0) {
-                    if (scratch->sprite_flags & 0x100) {
-                        packet_next->clut = texture_override;
+                    setlen(packet_next, 9);
+                    sprite->flags &= ~SPRITE_OFFSCREEN;
+                    coord_work = scratch->texture_width;
+                    coord_end = scratch->texture_u;
+                    coord_work -= 1;
+                    u_end = coord_work + coord_end;
+                    coord_end = u_end;
+                    scratch->texture_width = coord_end;
+                    if (coord_end & 0x100) {
+                        coord_work = coord_end - 1;
+                        scratch->texture_width = coord_work;
+                    }
+                    coord_work = scratch->texture_height;
+                    coord_end = scratch->texture_v;
+                    coord_work -= 1;
+                    v_end = coord_work + coord_end;
+                    coord_end = v_end;
+                    scratch->texture_height = coord_end;
+                    if (coord_end & 0x100) {
+                        coord_work = coord_end - 1;
+                        scratch->texture_height = coord_work;
+                    }
+                    scratch->texture_height <<= 8;
+                    scratch->texture_v <<= 8;
+                    texture_override = sprite->clut;
+                    if (texture_override != 0) {
+                        if (scratch->sprite_flags & 0x100) {
+                            packet_next->clut = texture_override;
+                        } else {
+                            s32 texture_sum;
+
+                            coord_work = part->clut;
+                            texture_sum = texture_override + coord_work;
+                            coord_work = texture_sum;
+                            packet_next->clut = coord_work;
+                        }
                     } else {
-                        s32 texture_sum;
-
                         coord_work = part->clut;
-                        texture_sum = texture_override + coord_work;
-                        coord_work = texture_sum;
                         packet_next->clut = coord_work;
                     }
-                } else {
-                    coord_work = part->clut;
-                    packet_next->clut = coord_work;
-                }
-                /* BYTES: the texture coordinates are stored in pairs. */
-                *(s16 *)&packet_next->u0 = scratch->texture_v + scratch->texture_u;
-                *(s16 *)&packet_next->u1 = scratch->texture_v + scratch->texture_width;
-                texture_override = sprite->tpage_abr;
-                if (texture_override != 0) {
-                    s32 texture_sum;
+                    /* BYTES: the texture coordinates are stored in pairs. */
+                    *(s16 *)&packet_next->u0 = scratch->texture_v + scratch->texture_u;
+                    *(s16 *)&packet_next->u1 = scratch->texture_v + scratch->texture_width;
+                    texture_override = sprite->tpage_abr;
+                    if (texture_override != 0) {
+                        s32 texture_sum;
 
-                    coord_work = part->tpage;
-                    coord_work &= 0xFF9F;
-                    texture_sum = texture_override + coord_work;
-                    coord_work = texture_sum;
-                } else {
-                    coord_work = part->tpage;
-                }
-                packet_next->tpage = coord_work;
-                *(s16 *)&packet_next->u2 = scratch->texture_height | scratch->texture_u;
-                left_x = packet_next->x0;
-                packed_uv = (u16) scratch->texture_height;
-                right_uv = (u16) scratch->texture_width;
-                packed_uv |= right_uv;
-                *(s16 *)&packet_next->u3 = packed_uv;
-                if (packet_next->x3 < left_x) {
-                    right_u = packet_next->u3; packet_next->u3 += 0xFF;
-                    packet_next->u1 = right_u;
-                }
-                if (packet_next->y0 > packet_next->y3) {
-                    bottom_v = packet_next->v3; packet_next->v3 += 0xFF;
-                    packet_next->v2 = bottom_v;
-                }
-                packet_code = part->code;
-                sprite->color.c.code = packet_code;
-                sprite_flags = scratch->sprite_flags;
-                if (sprite_flags & 8) {
-                    if (sprite_flags & 4) {
-                        coord_work = packet_code | 2;
+                        coord_work = part->tpage;
+                        coord_work &= 0xFF9F;
+                        texture_sum = texture_override + coord_work;
+                        coord_work = texture_sum;
                     } else {
-                        coord_work = packet_code & 0xFD;
+                        coord_work = part->tpage;
                     }
-                    sprite->color.c.code = coord_work;
+                    packet_next->tpage = coord_work;
+                    *(s16 *)&packet_next->u2 = scratch->texture_height | scratch->texture_u;
+                    left_x = packet_next->x0;
+                    packed_uv = (u16) scratch->texture_height;
+                    right_uv = (u16) scratch->texture_width;
+                    packed_uv |= right_uv;
+                    *(s16 *)&packet_next->u3 = packed_uv;
+                    if (packet_next->x3 < left_x) {
+                        right_u = packet_next->u3; packet_next->u3 += 0xFF;
+                        packet_next->u1 = right_u;
+                    }
+                    if (packet_next->y0 > packet_next->y3) {
+                        bottom_v = packet_next->v3; packet_next->v3 += 0xFF;
+                        packet_next->v2 = bottom_v;
+                    }
+                    packet_code = part->code;
+                    sprite->color.c.code = packet_code;
+                    sprite_flags = scratch->sprite_flags;
+                    if (sprite_flags & 8) {
+                        if (sprite_flags & 4) {
+                            coord_work = packet_code | 2;
+                        } else {
+                            coord_work = packet_code & 0xFD;
+                        }
+                        sprite->color.c.code = coord_work;
+                    }
+                    draw_packet = packet_next;
+                    __builtin_memcpy(&packet_next->r0, &sprite->color.word, sizeof(sprite->color.word));
+                    packet_next++;
+                    AddPrim(scratch->ordering_table + scratch->sort_depth, draw_packet);
                 }
-                draw_packet = packet_next;
-                __builtin_memcpy(&packet_next->r0, &sprite->color.word, sizeof(sprite->color.word));
-                packet_next++;
-                AddPrim(scratch->ordering_table + scratch->sort_depth, draw_packet);
             }
-        }
-        if ((s8) part->flags < 0) {
-            break;
-        }
-        part++;
+            if ((s8) part->flags < 0) {
+                break;
+            }
+            part++;
         }
         PopMatrix();
     }

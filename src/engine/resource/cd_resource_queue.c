@@ -12,14 +12,3 @@ void *allocate_node_body(int value)
 {
     return create_node_with_record_pair(0, 0, value);
 }
-
-
-/* Fixed input buffers and the shared texture-result pointer. */
-
-
-/* Registers callbacks for the fixed buffers and returns the result-pointer slot. */
-SpriteBundle **queue_cd_resource(s32 id)
-{
-    queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, &resource_queue_image_buffer, (u16)id);
-    return &runtime_texture_resource_handle;
-}

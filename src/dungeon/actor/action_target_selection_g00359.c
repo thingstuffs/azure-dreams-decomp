@@ -19,6 +19,7 @@
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Checks whether a directional step is in bounds and clear of obstacles. */
 s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorRecord *actor, u16 height_offset) {
@@ -42,8 +43,8 @@ s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
     if (target_y == 0 || ((1 << map->shiftY) - 1) < target_y) {
         return -1;
     }
-    world_x = sprite->tile_x << 6;
-    world_y = sprite->tile_y << 6;
+    world_x = tile_origin(sprite->tile_x);
+    world_y = tile_origin(sprite->tile_y);
     target_x = world_x + 0x20;
     height = actor->ground_height;
     target_y = world_y + 0x20;
@@ -69,7 +70,7 @@ s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
 }
 
 /* Find a movement direction, record the tile, and update the actor's position and height. */
-void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor) {
+void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 next_heading;
     s16 scan_result;
     s32 heading;
@@ -206,7 +207,7 @@ check_flag_8:
 }
 
 /* Selects a target and updates the object's state before dispatching its action. */
-s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *sprite) {
+s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor;
     s32 clear_flag_mask;
     SpriteFrameState *target;
@@ -233,7 +234,7 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
         actor->flags14 &= clear_flag_mask;
         actor->flags1C &= clear_flag_mask;
         if (found_entry == actor->target) {
-            try_attack_target_tile(actor, action_arg, sprite, actor);
+            try_attack_target_tile(actor, position, sprite, actor);
             return 0;
         }
         actor->facing = get_rounded_facing_and_rounding_flag(
@@ -245,6 +246,6 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
         actor->action_flags |= ACTOR_ACTION_PENDING;
     }
 
-    step_actor_along_route(actor_arg, action_arg, sprite, actor);
+    step_actor_along_route(actor_arg, position, sprite, actor);
     return 0;
 }

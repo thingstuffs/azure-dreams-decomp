@@ -55,7 +55,7 @@ def load_plan(file):
     ids, sources, owned = set(), set(), set()
     result = []
     for parent in doc['parents']:
-        keys(parent, {'id','source','raw_sha256','recipe','functions','parts'}, 'parent')
+        keys(parent, {'id','source','raw_sha256','recipe','functions','parts'} | ({'library'} & set(parent)), 'parent')
         src = path(parent['source'], 'parent.source', 'src', '.c')
         rid = parent['id']
         if rid != 'slus/' + PurePosixPath(src).stem or rid in ids or src in sources:
@@ -67,12 +67,21 @@ def load_plan(file):
         if owned.intersection(base):
             raise PartitionError('parent: overlapping original emitted functions')
         owned.update(base)
+        if 'library' in parent:
+            # Frozen definitions that are SDK library spans of the executable now: no C, no part.
+            library = functions(parent['library'],'parent.library')
+            if owned.intersection(library):
+                raise PartitionError('parent: library function is also in C')
+            owned.update(library)
         recipe(parent['recipe'],'parent.recipe')
         if not isinstance(parent['parts'],list) or not parent['parts']:
             raise PartitionError('parent: expected parts')
         moved, owners = set(), set()
         for part in parent['parts']:
-            keys(part, {'module','functions'}, 'part')
+            # source "module": the C is written in the module's own file, not taken out of the parent's.
+            keys(part, {'module','functions'} | ({'source'} & set(part)), 'part')
+            if part.get('source','module') != 'module':
+                raise PartitionError('part: source can only be "module"')
             module = part['module']
             if not isinstance(module,str) or not re.fullmatch(r'[A-Za-z0-9_-]+',module) or module in owners:
                 raise PartitionError('part: duplicate or invalid module')
@@ -130,7 +139,7 @@ def validate_context(plan, modules, logical_edges, raw_root, aliases=None):
             if not raw.is_file() or hashlib.sha256(raw.read_bytes()).hexdigest() != parent['raw_sha256']:
                 raise PartitionError('partition frozen source mismatch: '+parent['id'])
             actual = set(spans(raw.read_text(),aliases))
-        if actual != set(parent['functions']):
+        if actual != set(parent['functions']) | set(parent.get('library', ())):
             raise PartitionError('partition functions differ from frozen definitions: '+parent['id'])
         if whole_functions.intersection(parent['functions']):
             raise PartitionError('partition function is also owned by a whole module member')
@@ -228,9 +237,11 @@ def spans(source, aliases=None):
 def render_parent(parent, source, aliases=None):
     """Return remainder plus function-only include fragments, with total coverage."""
     found=spans(source,aliases)
-    if set(found)!=set(parent['functions']):
-        raise PartitionError('source definition coverage differs: missing='+str(sorted(set(parent['functions'])-set(found)))+' extra='+str(sorted(set(found)-set(parent['functions']))))
-    moved={f for part in parent['parts'] for f in part['functions']}
+    taken=[part for part in parent['parts'] if 'source' not in part]
+    here=set(parent['functions'])-{f for part in parent['parts'] if 'source' in part for f in part['functions']}
+    if set(found)!=here:
+        raise PartitionError('source definition coverage differs: missing='+str(sorted(here-set(found)))+' extra='+str(sorted(set(found)-here)))
+    moved={f for part in taken for f in part['functions']}
     chunks=[];last=0
     for f,(a,b,c) in sorted(found.items(),key=lambda item:item[1][0]):
         if f not in moved:continue
@@ -239,7 +250,7 @@ def render_parent(parent, source, aliases=None):
         replacement+='\n'*(source[a:c].count('\n')-replacement.count('\n'))
         chunks.extend((source[last:a],replacement));last=c
     chunks.append(source[last:])
-    parts={part['module']:'\n\n'.join(source[found[f][0]:found[f][2]] for f in part['functions'])+'\n' for part in parent['parts']}
+    parts={part['module']:'\n\n'.join(source[found[f][0]:found[f][2]] for f in part['functions'])+'\n' for part in taken}
     return {'remainder':''.join(chunks),'parts':parts}
 
 def expected_units(plan, modules):
@@ -341,7 +352,7 @@ def output_paths(plan, out_dir='build/partition_sources'):
     for parent in plan:
         stem=PurePosixPath(parent['source']).stem
         remainder=str(out/(stem+'.c'));remainders[parent['source']]=remainder
-        one={part['module']:str(out/(stem+'__'+part['module']+'.c')) for part in parent['parts']}
+        one={part['module']:str(out/(stem+'__'+part['module']+'.c')) for part in parent['parts'] if 'source' not in part}
         paths=[remainder,*one.values()]
         if seen.intersection(paths) or len(paths)!=len(set(paths)):
             raise PartitionError('generated partition path collision')

@@ -43,7 +43,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         pause_callback = entity->action_callback.handler;
-        if (pause_callback == D_8016B4D4) {
+        if (pause_callback == update_hikewne_actor_behavior) {
             pause_callback(entity, motion, sprite, entity);
             return;
         }
@@ -136,8 +136,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_frame_set_15;
-                        select_sprite_entry(sprite, hikewne_frame_set_15[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_15, entity_state->facing);
                     }
                 } else if (sprite->frameTable == hikewne_frame_set_15) {
                     bob_tick = entity->action_count++;
@@ -145,8 +144,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_frame_set_14;
-                        select_sprite_entry(sprite, hikewne_frame_set_14[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_14, entity_state->facing);
                     }
                 }
             }
@@ -199,8 +197,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_frame_set_15;
-                        select_sprite_entry(sprite, hikewne_frame_set_15[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_15, entity_state->facing);
                     }
                 } else if (sprite->frameTable == hikewne_frame_set_15) {
                     bob_tick = entity->action_count++;
@@ -208,8 +205,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     bob_angle = signed_tick * 0xE3;
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-                        sprite->frameTable = hikewne_frame_set_14;
-                        select_sprite_entry(sprite, hikewne_frame_set_14[VIEW_DIRECTION(entity_state->facing)], 0);
+                        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_14, entity_state->facing);
                     }
                 }
             }

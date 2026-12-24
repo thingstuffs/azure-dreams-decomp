@@ -27,8 +27,7 @@ s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                     body->action_id = GOLEM_STATE_CHARGE;
                     body->action_phase = 0;
                     body->action_callback.handler = 0;
-                    sprite->frameTable = golem_charge_direction_frames;
-                    select_sprite_entry(sprite, golem_charge_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
+                    SELECT_VIEW_FRAMES(sprite, golem_charge_direction_frames, entity->facing);
                     advance_status_timers(entity);
                     entity->pending_turn_updates--;
                     return 0;

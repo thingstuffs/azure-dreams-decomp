@@ -34,10 +34,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        animation->frameTable = stealth_attack_direction_frames;
-        select_sprite_entry(animation,
-            stealth_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, stealth_attack_direction_frames, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
         return;

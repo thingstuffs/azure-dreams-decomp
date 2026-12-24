@@ -56,7 +56,7 @@
   }
  },
  "assembler": {
-  "maspsx": "vendored at tools/maspsx (MIT, base github.com/mkst/maspsx; carries the delay-slot store scheduling and %lo-fold fixes the matches depend on; function-blind: no name tables, no per-function options); toolchain/maspsx is a symlink to it",
+  "maspsx": "vendored at tools/maspsx (MIT, base github.com/mkst/maspsx; adds the unaligned-access hazard and the small-data address form of later assembler versions; no function names, no per-function options); toolchain/maspsx is a symlink to it",
   "gnu_as": "mipsel-linux-gnu-as from the host binutils-mipsel-linux-gnu package (2.42 observed); invoked by maspsx --run-assembler and by tools/build/as.sh"
  },
  "genuine": {

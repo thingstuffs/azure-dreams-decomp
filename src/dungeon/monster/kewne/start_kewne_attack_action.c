@@ -23,8 +23,7 @@ void start_kewne_attack_action(ActorRecord *body, ObjectPosition *position, Spri
             body->action_id = KEWNE_STATE_ELLIPSE_ATTACK;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = kewne_frame_set_3;
-            select_sprite_entry(sprite, kewne_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, kewne_frame_set_3, actor->facing);
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

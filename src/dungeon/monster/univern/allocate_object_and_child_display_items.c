@@ -66,7 +66,7 @@ void *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y,
         body->height_offset.parts.high = -48;
         body->tail.scratch.univern.bob_frame = 0;
         body->action_count = 1;
-        body->action_state_flags |= 0x4000;
+        body->action_state_flags |= UNIVERN_HOVER_SETTLED;
 
         do {
             ObjectNodeHeader *child = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -86,8 +86,7 @@ void *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y,
                     entry->color.word = COLOR_NEUTRAL;
                     entry->animation_resource = bundle;
                     body->action_data.child_nodes[child_index]->update_callback = child_object_update_address;
-                    entry->frameTable = univern_slot_f_direction_frames + 0x50;
-                    select_sprite_entry(entry, (univern_slot_f_direction_frames + 0x50)[VIEW_DIRECTION(actor->facing)], 0);
+                    SELECT_VIEW_FRAMES(entry, univern_slot_f_direction_frames + 0x50, actor->facing);
                     block->source_id = 1;
                     set_animation_child_source(sprite, draw_sprite_effect_quads, 1);
                     block->owner_flags = &node->flags;

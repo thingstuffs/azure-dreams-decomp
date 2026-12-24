@@ -94,9 +94,7 @@
       },
       "review_inputs": [
         "docs/evidence/dungeon_cd_control_d79c4.md",
-        "src/slus/w_8003E4FC.c",
-        "src/engine/cd/enqueue_cd_command_record.c",
-        "src/engine/cd/drain_cd_command_queue.c",
+        "src/engine/cd/cd_command_queue.c",
         "src/engine/graphics/begin_sprite_resource_load.c",
         "src/engine/cd/start_cd_read.c",
         "docs/evidence/overlay_control_cd_abi.json"
@@ -343,9 +341,7 @@
       },
       "review_inputs": [
         "docs/evidence/town_minigame_dispatch_44b44.md",
-        "src/slus/w_8003E4FC.c",
-        "src/engine/cd/enqueue_cd_command_record.c",
-        "src/engine/cd/drain_cd_command_queue.c",
+        "src/engine/cd/cd_command_queue.c",
         "src/engine/graphics/begin_sprite_resource_load.c",
         "src/engine/cd/start_cd_read.c",
         "docs/evidence/overlay_control_cd_abi.json"
@@ -21280,11 +21276,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_engine_trap_effects.imports.json",
           "declaration": "src/dungeon/effect/trap.c"
-        },
-        {
-          "symbol": "D_800CE028",
-          "kind": "function",
-          "vma": 2148327464
         },
         {
           "symbol": "D_800DCF0C",
@@ -45104,17 +45095,6 @@
       ],
       "imports": [
         {
-          "symbol": "D_8002445C",
-          "kind": "data",
-          "vma": 2147632220,
-          "foff": 26561628,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_1954800_80024000",
-          "evidence": "docs/evidence/dungeon_ovl_1954800.imports.json"
-        },
-        {
           "symbol": "D_80073414",
           "kind": "data",
           "vma": 2147955732,
@@ -46622,17 +46602,6 @@
         }
       ],
       "imports": [
-        {
-          "symbol": "D_80024024",
-          "kind": "data",
-          "vma": 2147631140,
-          "foff": 26437668,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_1936800_map",
-          "evidence": "docs/evidence/dungeon_ovl_1936800.imports.json"
-        },
         {
           "symbol": "D_80025B10",
           "kind": "data",
@@ -84511,22 +84480,6 @@
           "basis": "respelled callback address: update_actor_movement_and_interaction, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800927EC"
         },
         {
-          "symbol": "D_8009B454",
-          "kind": "data",
-          "vma": 2148119636,
-          "foff": 122100,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
-          "symbol": "D_8009B594",
-          "kind": "data",
-          "vma": 2148119956,
-          "foff": 122420,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_800CFCB4",
           "kind": "data",
           "vma": 2148334772,
@@ -88297,14 +88250,6 @@
           "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
         },
         {
-          "symbol": "D_80171058",
-          "kind": "data",
-          "vma": 2148995160,
-          "foff": 16930904,
-          "view_bytes": 14,
-          "owner": "retail_asset:dungeon:link_bank_1025000"
-        },
-        {
           "symbol": "D_801748E0",
           "kind": "data",
           "vma": 2149009632,
@@ -88384,6 +88329,12 @@
           "symbol": "func_800AA888",
           "kind": "function",
           "vma": 2148182152
+        },
+        {
+          "symbol": "func_80171058",
+          "kind": "function",
+          "vma": 2148995160,
+          "basis": "respelled callback address: update_creature_animation_action, the C function linked at this address (config/names.tsv); formerly the address-only view D_80171058"
         },
         {
           "symbol": "func_80173834",
@@ -88598,14 +88549,6 @@
           "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
         },
         {
-          "symbol": "D_801719DC",
-          "kind": "data",
-          "vma": 2148997596,
-          "foff": 12460508,
-          "view_bytes": 4,
-          "owner": "retail_asset:dungeon:w4d1_be1000_bank"
-        },
-        {
           "symbol": "D_80174684",
           "kind": "data",
           "vma": 2149009028,
@@ -88685,6 +88628,12 @@
           "symbol": "func_800AA888",
           "kind": "function",
           "vma": 2148182152
+        },
+        {
+          "symbol": "func_801719DC",
+          "kind": "function",
+          "vma": 2148997596,
+          "basis": "respelled callback address: dispatch_death_actions, the C function linked at this address (config/names.tsv); formerly the address-only view D_801719DC"
         },
         {
           "symbol": "func_801743F0",
@@ -88939,14 +88888,6 @@
           "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json"
         },
         {
-          "symbol": "D_80174CCC",
-          "kind": "data",
-          "vma": 2149010636,
-          "foff": 15054028,
-          "view_bytes": 4,
-          "owner": "retail_asset:dungeon:link_bank_e56c58"
-        },
-        {
           "symbol": "D_801766F0",
           "kind": "data",
           "vma": 2149017328,
@@ -88993,6 +88934,12 @@
           "symbol": "func_800BCB04",
           "kind": "function",
           "vma": 2148256516
+        },
+        {
+          "symbol": "func_80174CCC",
+          "kind": "function",
+          "vma": 2149010636,
+          "basis": "respelled callback address: update_knockback_travel_object, the C function linked at this address (config/names.tsv); formerly the address-only view D_80174CCC"
         }
       ],
       "review": {

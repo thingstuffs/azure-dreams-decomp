@@ -48,7 +48,7 @@ void release_familiar_prompt(ObjectNodeHeader *node)
         release_null_terminated_entries(prompt->resources);
         flags = node->flags;
         pending = object_flag_block.flags;
-        node->flags = flags | OBJECT_REMOVE_PENDING;
+        node->flags = flags | NODE_REMOVE;
         object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
     }
 }
@@ -125,7 +125,7 @@ ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s3
     release_familiar_prompt_flow_children(flow);
     flags = node->flags;
     pending = object_flag_block.flags;
-    node->flags = flags | OBJECT_REMOVE_PENDING;
+    node->flags = flags | NODE_REMOVE;
     object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
     return 0;
 }
@@ -161,7 +161,7 @@ ObjectNodeHeader *release_familiar_prompt_owner(ObjectNodeHeader *header)
     release_familiar_prompt_flow_children(NODE_BODY(header));
     flags = header->flags;
     pending = object_flag_block.flags;
-    header->flags = flags | OBJECT_REMOVE_PENDING;
+    header->flags = flags | NODE_REMOVE;
     /* BYTES: a typed local for the flow body, used at the call and here, changes the compiled unit. */
     owner = ((CachedFamiliarPromptFlow *)NODE_BODY(header))->owner_link.owner;
     object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
@@ -175,8 +175,7 @@ void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
         release_menu_entry_object(flow->actor_status);
         destroy_selection_menu_and_release_owner(flow->owner_link.owner);
         enqueue_script_message_command();
-        NODE_HEADER(flow)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(flow);
     }
 }
 

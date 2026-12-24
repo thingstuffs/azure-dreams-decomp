@@ -135,7 +135,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = update_multi_form_actor_control;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -176,32 +176,28 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             current_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_2;
             if (current_table != direction_table) {
-                sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
             }
             break;
         case BELDO_FORM_UNUSED:
             current_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_5;
             if (current_table != direction_table) {
-                sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
             }
             break;
         case BELDO_FORM_SECOND:
             current_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_1;
             if (current_table != direction_table) {
-                sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
             }
             break;
         case BELDO_FORM_THIRD:
             current_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_3;
             if (current_table != direction_table) {
-                sprite->frameTable = direction_table;
-                select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
             }
             break;
         default:
@@ -213,7 +209,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
             return;
         }
         status_block->activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = update_multi_form_actor_control;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         actor->target_tile_x = actor->target_tile_y = 0;

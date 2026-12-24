@@ -28,7 +28,6 @@ extern s32 audio_sequence_format;
 extern s32 audio_stream_request_count[];
 
 /* The sound bank or sequence data in main memory that the next load command hands to the sound slots. */
-extern void *sound_payload_buffer;
 void *read_sound_payload_slot(void);
 void set_sound_payload_slot(void *payload);
 

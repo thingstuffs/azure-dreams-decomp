@@ -105,52 +105,52 @@ mark_removed:
         return;
     } while (sprite->flags & SPRITE_OFFSCREEN);
     do {
-            if (motion->phase != 0) {
-                return;
-            }
-            position->x.v += motion->velocity_x;
-            motion->velocity_x += motion->acceleration_x;
-            position->y.v += motion->velocity_y;
-            direction_table = ghosh_effect_direction_offsets;
-            motion->velocity_y += motion->acceleration_y;
-            direction_step = &direction_table[motion->direction];
-            if (motion->tile_x + direction_step->x == position->x.w.i / 64) {
-                if (motion->tile_y + direction_step->y == position->y.w.i / 64) {
-                    if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i, position->z.w.i) != 0) ||
-                        sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) >= TERRAIN_NO_FLOOR) {
-                        position->x.v -= motion->velocity_x;
-                        motion->velocity_x = 0;
-                        motion->acceleration_x = 0;
-                        position->y.v -= motion->velocity_y;
-                        motion->velocity_y = 0;
-                        motion->acceleration_y = 0;
-                    } else {
-                        motion->tile_x += ghosh_effect_direction_offsets[motion->direction].x;
-                        motion->tile_y += ghosh_effect_direction_offsets[motion->direction].y;
-                    }
-                    sprite->depth_bias = 0;
+        if (motion->phase != 0) {
+            return;
+        }
+        position->x.v += motion->velocity_x;
+        motion->velocity_x += motion->acceleration_x;
+        position->y.v += motion->velocity_y;
+        direction_table = ghosh_effect_direction_offsets;
+        motion->velocity_y += motion->acceleration_y;
+        direction_step = &direction_table[motion->direction];
+        if (motion->tile_x + direction_step->x == position->x.w.i / 64) {
+            if (motion->tile_y + direction_step->y == position->y.w.i / 64) {
+                if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i, position->z.w.i) != 0) ||
+                    sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) >= TERRAIN_NO_FLOOR) {
+                    position->x.v -= motion->velocity_x;
+                    motion->velocity_x = 0;
+                    motion->acceleration_x = 0;
+                    position->y.v -= motion->velocity_y;
+                    motion->velocity_y = 0;
+                    motion->acceleration_y = 0;
+                } else {
+                    motion->tile_x += ghosh_effect_direction_offsets[motion->direction].x;
+                    motion->tile_y += ghosh_effect_direction_offsets[motion->direction].y;
                 }
+                sprite->depth_bias = 0;
             }
-            position->z.v += motion->velocity_z;
-            motion->velocity_z += motion->acceleration_z;
-            move_height = position->z.w.i;
-            if ((sample_terrain_surface_height(tile_center(motion->tile_x), tile_center(motion->tile_y),
-                move_height) - 0x10) < move_height) {
-                position->z.w.i = sample_terrain_surface_height(tile_center(motion->tile_x),
-                    tile_center(motion->tile_y),
-                    position->z.w.i);
-                position->z.w.frac = 0;
-                motion->acceleration_y = 0;
-                motion->velocity_y = 0;
-                motion->acceleration_x = 0;
-                motion->velocity_x = 0;
-                motion->phase++;
-                if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
-                    position->z.w.i - 0x20, &position->velocity_x.w.i, &position->velocity_y.w.i,
-                    &position->velocity_z.w.i) == 0) {
-                    motion->phase = 2;
-                    motion->velocity_z = -0x80000;
-                }
+        }
+        position->z.v += motion->velocity_z;
+        motion->velocity_z += motion->acceleration_z;
+        move_height = position->z.w.i;
+        if ((sample_terrain_surface_height(tile_center(motion->tile_x), tile_center(motion->tile_y),
+            move_height) - 0x10) < move_height) {
+            position->z.w.i = sample_terrain_surface_height(tile_center(motion->tile_x),
+                tile_center(motion->tile_y),
+                position->z.w.i);
+            position->z.w.frac = 0;
+            motion->acceleration_y = 0;
+            motion->velocity_y = 0;
+            motion->acceleration_x = 0;
+            motion->velocity_x = 0;
+            motion->phase++;
+            if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
+                position->z.w.i - 0x20, &position->velocity_x.w.i, &position->velocity_y.w.i,
+                &position->velocity_z.w.i) == 0) {
+                motion->phase = 2;
+                motion->velocity_z = -0x80000;
             }
+        }
     } while (sprite->flags & SPRITE_OFFSCREEN);
 }

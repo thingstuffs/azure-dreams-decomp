@@ -1,5 +1,5 @@
+#include "town/data.h"
 #include "common.h"
 #include "town.h"
 
-extern s32 D_800174D8;
-void set_scene_entry_value_g(s32 value) { D_800174D8 = value; }
+void set_scene_entry_value_g(s32 value) { scene_entry_g_value = value; }

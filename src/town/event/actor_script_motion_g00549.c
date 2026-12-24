@@ -77,12 +77,12 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_z.v = 0;
-            actor->state_callback = actor_output_update_address;
+            actor->state_callback = update_actor_slots_and_output;
         }
     }
     dispatch_active_town_object_script(actor, subject, motion, sprite);
     actor_callback = actor->state_callback;
-    if (actor_callback != actor_surface_callback_address && actor_callback != actor_output_update_address && actor_callback != update_actor_with_controlled_motion) {
+    if (actor_callback != update_actor_surface_motion && actor_callback != update_actor_slots_and_output && actor_callback != update_actor_with_controlled_motion) {
         values = actor->animation_tables.bands;
         if (values != 0)
             sprite->source = values->sources[0];
@@ -108,7 +108,7 @@ void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider
         dispatch_active_town_object_script(state_owner, update_target, position, sprite);
     }
     current_state = state_owner->state_callback;
-    if (current_state != actor_surface_callback_address && current_state != actor_output_update_address && current_state != update_actor_with_controlled_motion) {
+    if (current_state != update_actor_surface_motion && current_state != update_actor_slots_and_output && current_state != update_actor_with_controlled_motion) {
         values = state_owner->animation_tables.bands;
         if (values != 0) {
             sprite->source = values->sources[0];

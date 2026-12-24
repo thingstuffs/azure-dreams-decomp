@@ -11,6 +11,7 @@ void process_message_control_bytes(MessageWindow *window) {
     u8 *command_ptr;
     u8 *operand_ptr;
     u8 *decimal_operand;
+    u8 **text;
 
     opcode = *window->cursor;
     controller = window->controller;
@@ -37,7 +38,8 @@ void process_message_control_bytes(MessageWindow *window) {
             operand_ptr = command_ptr + 1;
             window->returns.next++;
             window->cursor = operand_ptr;
-            window->cursor = *(u8 **)read_script_address(operand_ptr);
+            text = read_script_address(operand_ptr);
+            window->cursor = *text;
         } else {
             script_return(window);
         }

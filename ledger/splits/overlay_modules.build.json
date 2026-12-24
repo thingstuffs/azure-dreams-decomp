@@ -10253,7 +10253,7 @@
     {
       "source": "src/dungeon/effect/particle/advance_centered_fading_effect.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
       },
       "rows": [
@@ -10263,7 +10263,7 @@
     {
       "source": "src/dungeon/effect/particle/update_emitter_and_spawn_particles.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10273,7 +10273,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10283,7 +10283,7 @@
     {
       "source": "src/dungeon/effect/particle/create_colored_source_effect.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10293,7 +10293,7 @@
     {
       "source": "src/dungeon/effect/particle/emit_early_scattered_particles.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10303,7 +10303,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10313,7 +10313,7 @@
     {
       "source": "src/dungeon/effect/motion/create_positioned_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10323,7 +10323,7 @@
     {
       "source": "src/dungeon/effect/particle/emit_parent_relative_particles.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10333,7 +10333,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10343,7 +10343,7 @@
     {
       "source": "src/dungeon/effect/shade/create_parent_particle_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10353,7 +10353,7 @@
     {
       "source": "src/dungeon/effect/particle/spawn_scattered_emitter_particles.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10363,7 +10363,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10373,7 +10373,7 @@
     {
       "source": "src/dungeon/effect/motion/create_long_positioned_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10383,7 +10383,7 @@
     {
       "source": "src/dungeon/effect/particle/spawn_odd_tick_emitter_effects.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10393,7 +10393,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10403,7 +10403,7 @@
     {
       "source": "src/dungeon/effect/shade/color.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10413,7 +10413,7 @@
     {
       "source": "src/dungeon/effect/particle/spawn_periodic_source_effect.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10423,7 +10423,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10433,7 +10433,7 @@
     {
       "source": "src/dungeon/effect/shade/create_periodic_source_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10443,7 +10443,7 @@
     {
       "source": "src/dungeon/effect/particle/spawn_young_emitter_particles.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10453,7 +10453,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10463,7 +10463,7 @@
     {
       "source": "src/dungeon/effect/motion/create_medium_positioned_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10473,7 +10473,7 @@
     {
       "source": "src/dungeon/effect/particle/spawn_alternating_tick_effects.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10483,7 +10483,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10493,7 +10493,7 @@
     {
       "source": "src/dungeon/effect/shade/create_alternating_tick_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10503,7 +10503,7 @@
     {
       "source": "src/dungeon/effect/particle/emit_scattered_particles_until_expired.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10513,7 +10513,7 @@
     {
       "source": "src/dungeon/effect/particle/initialize_source_position_object.c",
       "recipe": {
-        "cfg": "2.7.2-G0",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -10523,7 +10523,7 @@
     {
       "source": "src/dungeon/effect/motion/create_short_positioned_color_effect.c",
       "recipe": {
-        "cfg": "2.7.2",
+        "cfg": "2.6.3-G0",
         "row_asflags": ""
       },
       "rows": [
@@ -23771,7 +23771,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -24091,7 +24091,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -24421,7 +24421,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -24741,7 +24741,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -25061,7 +25061,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -25391,7 +25391,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -25711,7 +25711,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "source": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -139114,7 +139114,7 @@
       "source": "src/town/player/motion/move_entity_in_current_direction.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
-        "row_asflags": "--preserve-live-sibcall-tail"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_8009AC5C"
@@ -141214,7 +141214,7 @@
       "source": "src/town/player/effect/fade_and_grow_effect.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
-        "row_asflags": "--preserve-return-delay"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_800A93B0"
@@ -183264,7 +183264,7 @@
       "source": "src/town/scene/run_collection_round_sequence.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--expand-div --preserve-immediate-funcaddr-la"
+        "row_asflags": "--expand-div"
       },
       "rows": [
         "town/func_8080D15C"
@@ -183394,7 +183394,7 @@
       "source": "src/town/scene/update_betting_game.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--expand-div --preserve-casesi-at"
+        "row_asflags": "--expand-div"
       },
       "rows": [
         "town/func_8080F4A4"
@@ -183464,7 +183464,7 @@
       "source": "src/town/scene/animation/run_menu_entry_animation.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--expand-div --preserve-casesi-at"
+        "row_asflags": "--expand-div"
       },
       "rows": [
         "town/func_808109A4"
@@ -183494,7 +183494,7 @@
       "source": "src/town/scene/flags/fade_scene_color_after_linked_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--retain-tail-frame=8"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_80810F98"
@@ -183554,7 +183554,7 @@
       "source": "src/town/scene/update_slot_machine.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--preserve-casesi-at"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_80811C54"
@@ -183684,7 +183684,7 @@
       "source": "src/town/scene/advance_shop_item_panel.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--preserve-casesi-at"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_80813E14"
@@ -183794,7 +183794,7 @@
       "source": "src/town/scene/effect/fade_effect_color_until_done.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--retain-tail-frame=8"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_808151F8"
@@ -187004,7 +187004,7 @@
       "source": "src/town/scene/run_callbacks_until_zero.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--allow-noreturn-epilogue=func_8001672C"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_8094D708"
@@ -187234,7 +187234,7 @@
       "source": "src/town/scene/run_callbacks_until_zero.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--allow-noreturn-epilogue=func_8001672C"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_8094E708"
@@ -187464,7 +187464,7 @@
       "source": "src/town/scene/run_callbacks_until_zero.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--allow-noreturn-epilogue=func_8001672C"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_8094F704"
@@ -187694,7 +187694,7 @@
       "source": "src/town/scene/run_callbacks_until_zero.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--allow-noreturn-epilogue=func_8001672C"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_80950704"
@@ -187924,7 +187924,7 @@
       "source": "src/town/scene/run_callbacks_until_zero.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--allow-noreturn-epilogue=func_8001672C"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_80951704"
@@ -188164,7 +188164,7 @@
       "source": "src/town/scene/run_callbacks_until_zero.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--allow-noreturn-epilogue=func_8001672C"
+        "row_asflags": ""
       },
       "rows": [
         "town/func_809527C8"

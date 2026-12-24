@@ -35,7 +35,7 @@ void card_boot_update_object_state_and_callback(CardChooserBody *chooser)
         return;
     }
     if ((card_dev_get_op_state() == 3) && (chooser->wait_notice_state == 0)) {
-        forward_target_value_initcardmessageobject(NODE_HEADER(chooser), &chooser->wait_notice_state);
+        card_dev_show_please_wait_notice(NODE_HEADER(chooser), &chooser->wait_notice_state);
         chooser->wait_notice_state = 1;
     }
     (void)table_offset;

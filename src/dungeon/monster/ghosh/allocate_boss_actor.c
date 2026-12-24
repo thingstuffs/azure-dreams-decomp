@@ -65,7 +65,7 @@ void *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
         actor_state = actor;
         actor_state->action_id = ACTOR_STATE_NONE;
         actor_state->route_room = -1;
-        actor_state->action_callback.handler = ghosh_motion_resume_address;
+        actor_state->action_callback.handler = update_boss_actor_action;
         actor_state->action_phase = 0;
         actor_state->tail.scratch.ghosh_boss.boss_active = 0;
         part_b->flags |= SPRITE_HIDDEN;

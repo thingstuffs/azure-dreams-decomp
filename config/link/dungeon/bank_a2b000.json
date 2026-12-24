@@ -297,7 +297,7 @@
     },
     {
       "row": "dungeon/func_80A0EB7C",
-      "tu": "src/dungeon/monster/kid/resume_kid_behavior_after_spinning_fall.c",
+      "tu": "src/dungeon/monster/kid/update_kid_random_warp.c",
       "home": "dungeon/func_809F6B7C",
       "foff": "0xA2EB7C",
       "vma": "0x8015C37C",

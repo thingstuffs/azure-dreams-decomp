@@ -45,7 +45,7 @@ ObjectNodeHeader *create_party_menu(ObjectNodeHeader *owner, s32 actor_index, s3
                 return node;
             }
             release_party_menu_children(menu);
-            node->flags |= OBJECT_REMOVE_PENDING;
+            node->flags |= NODE_REMOVE;
             node = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else {
@@ -83,8 +83,7 @@ void start_party_menu_close(CachedPartyMenu *menu)
             NODE_HEADER(menu)->update_callback = (void (*)())ensure_party_menu_close;
         }
     } else {
-        NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(menu);
     }
 }
 
@@ -94,7 +93,7 @@ void finish_party_menu_cleanup(CachedPartyMenu *menu)
     s32 preserve_owner;
 
     release_party_menu_children(menu);
-    NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
+    NODE_HEADER(menu)->flags |= NODE_REMOVE;
     flags = object_flag_block.flags;
     preserve_owner = menu->preserve_owner;
     object_flag_block.flags = flags | OBJECT_REMOVE_PENDING;
@@ -154,7 +153,7 @@ void finish_party_preview(CachedPartyMenu *menu)
 
 void wait_for_party_preview_close(CachedPartyMenu *menu)
 {
-    if (menu->preview_controller->flags & OBJECT_REMOVE_PENDING) {
+    if (menu->preview_controller->flags & NODE_REMOVE) {
         menu->preview_controller = 0;
         NODE_HEADER(menu)->update_callback = finish_party_preview;
     }
@@ -200,7 +199,7 @@ void update_party_preview_target(ObjectNodeHeader *node, s32 actor_index)
     CachedPartyMenu *menu = NODE_BODY(node);
     ObjectNodeHeader *preview = menu->preview_controller;
 
-    if (preview != 0 && !(preview->flags & OBJECT_REMOVE_PENDING)) {
+    if (preview != 0 && !(preview->flags & NODE_REMOVE)) {
         switch_selected_preview(preview, actor_index);
     }
 }

@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/motion.h"
+#include "dungeon/effect/sprite_callbacks_api.h"
 
 struct ObjectNodeHeader;
 void spawn_directional_random_velocity_effect(struct ObjectNodeHeader *source, s32 angle);
@@ -69,7 +70,6 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct SpriteDecayState;
-void advance_damped_effect_motion_and_color(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern ActorDirectionStep baloon_motion_direction_vectors[8];
 extern u8 baloon_hurt_direction_frames[];
@@ -101,9 +101,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 void create_timed_collision_effect(struct ActorRecord *unused_actor, struct ObjectPosition *origin_ptr_in, struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
-
-/* update_baloon_turn_action at 0x80171F1C. */
-void baloon_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of random_below_limit. */
 s32 func_80167088(s32);

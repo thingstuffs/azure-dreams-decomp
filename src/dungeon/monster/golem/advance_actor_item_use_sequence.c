@@ -125,7 +125,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             active_object->action_data.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_callback.handler = golem_action_continuation_address;
+            body->action_callback.handler = update_golem_actor_behavior;
             actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             break;
@@ -170,10 +170,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != golem_direction_frames) {
-            sprite->frameTable = golem_direction_frames;
-            select_sprite_entry(sprite,
-                golem_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
         }
 
         action_status = &g_dungeon_status;
@@ -181,7 +178,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             break;
         }
         action_status->activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = golem_action_continuation_address;
+        body->action_callback.handler = update_golem_actor_behavior;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

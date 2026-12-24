@@ -24,7 +24,7 @@ void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPositi
 void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height);
 
 /* create_actor_graphics_at_tile.c */
-void *create_actor_graphics_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height);
+void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16 height);
 
 /* create_actor_sprite_at_tile.c */
 struct SpritePartCommand;
@@ -75,7 +75,6 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
 /* update_position_history_and_shading.c */
 void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite);
 
-void D_800D20D8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void update_actor_motion_and_brightness(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 void process_actor_status_transitions(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);

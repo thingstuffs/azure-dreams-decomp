@@ -15,7 +15,6 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 {
     GymState *controller;
     s16 ticks_left;
-    u16 state;
 
     controller = obj->controller;
     motion->x.v += motion->velocity_x.v;

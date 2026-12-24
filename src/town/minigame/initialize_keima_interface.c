@@ -131,6 +131,7 @@ s32 initialize_race_track_interface(void) {
 
     sprite_index = 7;
     sprite_handler = keima_sprite_callback;
+    /* BYTES: The scale waits in the local of the later sprites; the constant or a local of its own changes the code. */
     sprite = (u8 *)ONE;
     while (sprite_index >= 0) {
         obj = allocate_flagged_object_node(0x136);
@@ -172,7 +173,7 @@ s32 initialize_race_track_interface(void) {
 
     for (index = 2; index >= 0; index--) {
         new_obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
-        owner->node[index] = new_obj;
+        owner->node[index] = (KeimaPathActorNode *)new_obj;
         obj = new_obj;
         if (obj != 0) {
             obj->update_callback = update_path_following_actor;

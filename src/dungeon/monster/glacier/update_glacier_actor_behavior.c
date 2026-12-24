@@ -74,10 +74,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
         if (sprite->frameTable != glacier_frame_set_2) {
             u8 *state_table = glacier_zero_mp_direction_frames;
 
-            sprite->frameTable = state_table;
-            select_sprite_entry(sprite,
-                state_table[VIEW_DIRECTION(stats->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, state_table, stats->facing);
             return;
         }
         return;
@@ -106,10 +103,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
             u8 *state_table = glacier_direction_frames;
 
             if (sprite->frameTable != state_table) {
-                sprite->frameTable = state_table;
-                select_sprite_entry(sprite,
-                    state_table[VIEW_DIRECTION(stats->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, state_table, stats->facing);
             }
             actor->action_count = 0;
             actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
@@ -245,10 +239,7 @@ ordinary_cleanup:
 
     if (sprite->frameTable != main_table) {
         if (sprite->frameTable != glacier_frame_set_1) {
-            sprite->frameTable = main_table;
-            select_sprite_entry(sprite,
-                main_table[VIEW_DIRECTION(stats->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, main_table, stats->facing);
             actor->action_count = 0;
             actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
         }
@@ -262,10 +253,7 @@ ordinary_cleanup:
 
             u8 *alt_table = glacier_frame_set_1;
 
-            sprite->frameTable = alt_table;
-            select_sprite_entry(sprite,
-                alt_table[VIEW_DIRECTION(stats->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, alt_table, stats->facing);
             advance_sprite_animation_and_textures(sprite);
 
             /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
@@ -303,10 +291,7 @@ ordinary_cleanup:
         (sprite->flags & SPRITE_ANIM_DONE)) {
         u8 *state_table = glacier_direction_frames;
 
-        sprite->frameTable = state_table;
-        select_sprite_entry(sprite,
-            state_table[VIEW_DIRECTION(stats->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, state_table, stats->facing);
         actor->action_count = 0;
         actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
     }

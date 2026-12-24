@@ -11,7 +11,7 @@ void finish_pulunpa_floor_trap_check(ActorRecord *body, ObjectPosition *position
 
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > 0) {
         if (body->action_data.bytes[3] != 0) {
-            selected_action = pulunpa_variant_action_address;
+            selected_action = update_pulunpa_behavior;
         } else {
             selected_action = pulunpa_action_resume_address;
         }

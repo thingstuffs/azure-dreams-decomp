@@ -33,6 +33,9 @@ def inputs(root):
     for name in ('cc.sh', 'ccproc.py', 'as.sh', 'compile_slots.py'):
         if (root/'tools/build'/name).is_file():
             wanted[Path('tools')/name] = root/'tools/build'/name
+    for name in ('maspsx.py', 'maspsx/__init__.py'):
+        if (root/'tools/maspsx'/name).is_file():
+            wanted[Path('tools/maspsx')/name] = root/'tools/maspsx'/name
     if (root/'tools/learnings').is_dir():
         collect(root/'tools/learnings', Path('tools/learnings'))
     for name in ('aspsx_diff.py', 'objread.py', 'certify_overlay_module.py'):

@@ -31,57 +31,58 @@
 void *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_mode_dependent_112_object;
 #include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Creates a Volcano actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_mode_dependent_112_object(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height) {
- SpriteFrameState *sprite;
- ActorRecord *state;
- ActorRecord *actor=0;
- ObjectNodeHeader *object;
- ObjectPosition *motion;
- s32 kind;
- s8 saved_tile_x; s16 height; s8 saved_tile_y;
- saved_tile_x=tile_x; saved_tile_y=tile_y;
- object=allocate_list_node(0x112,&scene_object_list_anchor.next);
- if(object) {
-  actor=NODE_BODY(object);
-  actor->species=MONSTER_VOLCANO;
-  register_node(object,project_sprite_chain);
-  motion=object->position;
-  kind=flags&3;
-  motion->z.w.i=spawn_height;
-  sprite=object->sprite;
-  sprite->tile_x=saved_tile_x;
-  sprite->tile_y=saved_tile_y;
-  state=actor;
-  if(kind==1) {
-   actor->action_callback.handler=update_volcano_turn_action;
-   actor->flags14|=(ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-   actor->flags1C|=(ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-   sprite->frameTable=volcano_frame_set_6;
-  } else if(kind>=2) {
-   actor->action_callback.handler=update_volcano_turn_action;
-   actor->flags14|=ACTOR_CLASS_ENABLED;
-   actor->flags1C|=ACTOR_PLAYER_SIDE;
-   sprite->frameTable=volcano_frame_set_6;
-  } else if((flags&~3)==0) {
-   if(!(actor->flags14&ACTOR_RESIST_SLEEP) && (generate_random_value()&1)) {
-    set_or_clear_actor_status_slot(actor,STATUS_SLEEP,(generate_random_value()&0x3F)|0x20);
-    sprite->frameTable=volcano_frame_set_2;
-   }
-   state->action_callback.handler=update_volcano_turn_action;
-   sprite->frameTable=volcano_frame_set_6;
-  } else { actor->action_callback.handler=update_volcano_turn_action;
-   sprite->frameTable=volcano_frame_set_6;
-  }
-  object->update_callback=update_volcano_motion_and_facing;
-  initialize_actor_sprite_and_animation(object,motion,sprite,flags);
-  state->action_id=ACTOR_STATE_NONE;
-  state->route_room=-1;
-  try_move_actor_to_valid_position(state,motion,sprite,actor);
- }
- return actor;
+void *spawn_mode_dependent_112_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+    SpriteFrameState *sprite;
+    ActorRecord *state;
+    ActorRecord *actor = 0;
+    ObjectNodeHeader *object;
+    ObjectPosition *motion;
+    s32 kind;
+    s8 saved_tile_x; s8 saved_tile_y;
+    saved_tile_x = tile_x; saved_tile_y = tile_y;
+    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    if (object) {
+        actor = NODE_BODY(object);
+        actor->species = MONSTER_VOLCANO;
+        register_node(object, project_sprite_chain);
+        motion = object->position;
+        kind = flags & 3;
+        motion->z.w.i = spawn_height;
+        sprite = object->sprite;
+        sprite->tile_x = saved_tile_x;
+        sprite->tile_y = saved_tile_y;
+        state = actor;
+        if (kind == 1) {
+            actor->action_callback.handler = update_volcano_turn_action;
+            actor->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            actor->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            sprite->frameTable = volcano_frame_set_6;
+        } else if (kind >= 2) {
+            actor->action_callback.handler = update_volcano_turn_action;
+            actor->flags14 |= ACTOR_CLASS_ENABLED;
+            actor->flags1C |= ACTOR_PLAYER_SIDE;
+            sprite->frameTable = volcano_frame_set_6;
+        } else if ((flags & ~3) == 0) {
+            if (!(actor->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
+                set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                sprite->frameTable = volcano_frame_set_2;
+            }
+            state->action_callback.handler = update_volcano_turn_action;
+            sprite->frameTable = volcano_frame_set_6;
+        } else { actor->action_callback.handler = update_volcano_turn_action;
+            sprite->frameTable = volcano_frame_set_6;
+        }
+        object->update_callback = update_volcano_motion_and_facing;
+        initialize_actor_sprite_and_animation(object, motion, sprite, flags);
+        state->action_id = ACTOR_STATE_NONE;
+        state->route_room = -1;
+        try_move_actor_to_valid_position(state, motion, sprite, actor);
+    }
+    return actor;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -238,10 +239,7 @@ void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         if (sprite_in->frameTable == volcano_frame_set_2) {
             return;
         }
-        sprite_in->frameTable = volcano_frame_set_7;
-        select_sprite_entry(sprite_in,
-            volcano_frame_set_7[VIEW_DIRECTION(status->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite_in, volcano_frame_set_7, status->facing);
         return;
     }
 
@@ -269,10 +267,7 @@ void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         if (body->action_id != ACTOR_STATE_NO_OP) {
             anim_table = volcano_frame_set_1;
             if (sprite_in->frameTable != anim_table) {
-                sprite_in->frameTable = anim_table;
-                select_sprite_entry(sprite_in,
-                    anim_table[VIEW_DIRECTION(status->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite_in, anim_table, status->facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -419,10 +414,7 @@ void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, Spr
     }
 
 update_table:
-    sprite_in->frameTable = anim_table;
-    select_sprite_entry(sprite_in,
-        anim_table[VIEW_DIRECTION(status->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite_in, anim_table, status->facing);
 }
 #include "dungeon/monster/volcano.h"
 #include "dungeon/item/actor_target.h"
@@ -665,11 +657,7 @@ void advance_actor_path_step(ActorRecord *body, ObjectPosition *position, Sprite
     }
 
     if (entity->frameTable != volcano_frame_set_3) {
-        entity->frameTable = volcano_frame_set_3;
-        select_sprite_entry(
-            entity,
-            volcano_frame_set_3[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(entity, volcano_frame_set_3, actor->facing);
     }
 
     x = entity->tile_x;
@@ -736,8 +724,7 @@ void set_actor_directional_animation(ActorRecord *body, ObjectPosition *unused_p
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     directionTable = volcano_hop_start_direction_frames;
-    display->frameTable = directionTable;
-    select_sprite_entry(display, directionTable[VIEW_DIRECTION(actor->facing)], 0);
+    SELECT_VIEW_FRAMES(display, directionTable, actor->facing);
 }
 #include "dungeon/monster/volcano.h"
 
@@ -782,8 +769,7 @@ s16 begin_actor_directional_attack(ActorRecord *body, ObjectPosition *position, 
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         direction_table = volcano_frame_set_10;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;
@@ -802,8 +788,7 @@ void begin_actor_attack_after_status_check(ActorRecord *body, ObjectPosition *po
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = volcano_frame_set_10;
-            select_sprite_entry(sprite, volcano_frame_set_10[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, volcano_frame_set_10, actor->facing);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
             actor->pending_turn_updates--;
@@ -893,10 +878,7 @@ return_tail:
     body->action_phase = 0;
     body->action_callback.handler = 0;
     body->action_id = VOLCANO_STATE_CREATE_ROCK;
-    sprite->frameTable = volcano_frame_set_9;
-    select_sprite_entry(sprite,
-                  volcano_frame_set_9[VIEW_DIRECTION(actor->facing)],
-                  0);
+    SELECT_VIEW_FRAMES(sprite, volcano_frame_set_9, actor->facing);
     advance_status_timers(actor);
     /* result is never reassigned, so this test leaves no code. It still affects where next_x and next_y are
      * kept, so it is needed. The original shows only the shape of the branch body, which is a guess. */
@@ -938,14 +920,14 @@ void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition 
  * the timer only after a positive signed floor-trap result. /
  */
 void move_volcano_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(update_actor_movement_to_tile(body,motion,sprite,actor)!=0) {
-  spend_actor_mp(actor,4);
-  advance_status_timers(actor);
-  if(check_actor_floor_trap(sprite,actor)>0) {
-   body->action_callback.handler=update_volcano_turn_action;
-   body->height_offset.value=0;
-  }
- }
+    if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
+        spend_actor_mp(actor, 4);
+        advance_status_timers(actor);
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            body->action_callback.handler = update_volcano_turn_action;
+            body->height_offset.value = 0;
+        }
+    }
 }
 #include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"
@@ -976,9 +958,9 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->height_offset.value -= body->action_work.height;
         if (hop_frames != 0) {
             motion->velocity_x.v =
-                (((actor->tile_x << 6) - ({ motion->x.w.i - TILE_SIZE / 2; })) << 16) / hop_frames;
+                ((tile_origin(actor->tile_x) - ({ motion->x.w.i - TILE_SIZE / 2; })) << 16) / hop_frames;
             motion->velocity_y.v =
-                (((actor->tile_y << 6) - (tile_origin_y = motion->y.w.i - TILE_SIZE / 2)) << 16) /
+                ((tile_origin(actor->tile_y) - (tile_origin_y = motion->y.w.i - TILE_SIZE / 2)) << 16) /
                 body->action_count;
             body->action_work.height =
                 (-rsin(body->action_count * 0x199)) << 9;
@@ -998,11 +980,7 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
-            actor->frameTable = volcano_frame_set_1;
-            select_sprite_entry(
-                actor,
-                volcano_frame_set_1[VIEW_DIRECTION(actor_state->facing)],
-                0);
+            SELECT_VIEW_FRAMES(actor, volcano_frame_set_1, actor_state->facing);
             body->action_phase++;
         }
         break;
@@ -1058,7 +1036,7 @@ void update_linked_actor_motion_and_trap(ActorRecord *body, ObjectPosition *posi
 /* Times the attack animation and damage, spends MP, and restores normal actor movement and status. */
 void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_QUICK_ATTACK_WIND_UP:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
@@ -1104,9 +1082,7 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
 /* Starts a targeted spell and linked effect, then restores movement and status after loading and
  * animation. */
 void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 next_ticks;
     s16 use_player_target;
-    s8 unused_state_byte;
     u8 *action_entry;
     u8 phase;
     SpriteFrameState *target_position;
@@ -1118,23 +1094,23 @@ void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, Spri
     case ACTOR_SPELL_CAST:                                         /* switch 1 */
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case TURN_ACTION_COMBINED_3: use_player_target=1;
+            case TURN_ACTION_COMBINED_3: use_player_target = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3: action_entry=&actor->abilities[2].id; break;
-            case TURN_ACTION_COMBINED_2: use_player_target=1;
+            case TURN_ACTION_ABILITY_3: action_entry = &actor->abilities[2].id; break;
+            case TURN_ACTION_COMBINED_2: use_player_target = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2: action_entry=&actor->abilities[1].id; break;
-            case TURN_ACTION_COMBINED_1: use_player_target=1;
+            case TURN_ACTION_ABILITY_2: action_entry = &actor->abilities[1].id; break;
+            case TURN_ACTION_COMBINED_1: use_player_target = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1: action_entry=&actor->abilities[0].id; break;
-            default: action_entry=0; break;
+            case TURN_ACTION_ABILITY_1: action_entry = &actor->abilities[0].id; break;
+            default: action_entry = 0; break;
             }
         } else {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case TURN_ACTION_ABILITY_3: action_entry=&actor->abilities[2].id; break;
-            case TURN_ACTION_ABILITY_2: action_entry=&actor->abilities[1].id; break;
-            case TURN_ACTION_ABILITY_1: action_entry=&actor->abilities[0].id; break;
-            default: action_entry=0; break;
+            case TURN_ACTION_ABILITY_3: action_entry = &actor->abilities[2].id; break;
+            case TURN_ACTION_ABILITY_2: action_entry = &actor->abilities[1].id; break;
+            case TURN_ACTION_ABILITY_1: action_entry = &actor->abilities[0].id; break;
+            default: action_entry = 0; break;
             }
         }
         if (*action_entry != 0) {
@@ -1142,9 +1118,9 @@ void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, Spri
             if (use_player_target != 0) {
                 target_link = primary_actor_record;
                 actor->target = target_link;
-                    target_position = NODE_HEADER(target_link)->sprite;
-                    actor->target_tile_x = target_position->tile_x;
-                    actor->target_tile_y = target_position->tile_y;
+                target_position = NODE_HEADER(target_link)->sprite;
+                actor->target_tile_x = target_position->tile_x;
+                actor->target_tile_y = target_position->tile_y;
             } else if (item_action_definitions[*action_entry].kind == SPELL_AIM_TARGET) {
                 target_link = actor->target;
                 if (target_link != NULL) {
@@ -1197,8 +1173,7 @@ void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, Spri
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != volcano_frame_set_1) {
-                sprite->frameTable = volcano_frame_set_1;
-                select_sprite_entry(sprite, volcano_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, volcano_frame_set_1, actor->facing);
             }
             if (g_dungeon_status.active_actor == 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -1280,11 +1255,11 @@ void dampen_actor_movement_to_tile(ActorRecord *body, ObjectPosition *motion, Sp
             s32 target_y;
             s32 current_y;
 
-            target_x = tile_state->tile_x << 6;
+            target_x = tile_origin(tile_state->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
                 ((target_x - current_x) << 16) / timer;
-            target_y = tile_state->tile_y << 6;
+            target_y = tile_origin(tile_state->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - current_y) << 16) / body->action_timer;
@@ -1317,14 +1292,14 @@ void dampen_actor_movement_to_tile(ActorRecord *body, ObjectPosition *motion, Sp
 #include "dungeon/monster/volcano.h"
 
 /* Runs the shared actor defeat and removal sequence with the supplied callback arguments. */
-void remove_defeated_volcano(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
-    update_actor_defeat_removal(body,position,render_state,entity);
+void remove_defeated_volcano(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
+    update_actor_defeat_removal(body, position, render_state, entity);
 }
 #include "dungeon/monster/volcano.h"
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void shrink_hopping_volcano(ActorRecord *body,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor) {
- update_actor_hop_and_shrink(body,motion,sprite,actor);
+void shrink_hopping_volcano(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    update_actor_hop_and_shrink(body, motion, sprite, actor);
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1340,7 +1315,7 @@ void advance_volcano_removal(ActorRecord *body, ObjectPosition *position, Sprite
  * returns nonzero.
  */
 void finish_volcano_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(update_actor_hop_and_grow(body,motion,sprite,actor) != 0) body->action_callback.handler=update_volcano_turn_action;
+    if (update_actor_hop_and_grow(body, motion, sprite, actor) != 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1360,16 +1335,13 @@ void wait_volcano_pending_action(ActorRecord *body, ObjectPosition *context, Spr
             u8 *direction_anims;
 
             direction_anims = volcano_frame_set_2;
-            sprite->frameTable = direction_anims;
-            select_sprite_entry(sprite,
-                direction_anims[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_anims, entity->facing);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             body->action_phase++;
         }
         return;
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             s32 entity_flags;
 
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
@@ -1424,7 +1396,7 @@ void wait_volcano_pending_action(ActorRecord *body, ObjectPosition *context, Spr
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
 
-            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin;
                 s8 coordinate;
 
@@ -1438,16 +1410,13 @@ void wait_volcano_pending_action(ActorRecord *body, ObjectPosition *context, Spr
                 }
             }
 
-            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 return;
             }
         }
 
         direction_anims_2 = volcano_frame_set_1;
-        sprite->frameTable = direction_anims_2;
-        select_sprite_entry(sprite,
-            direction_anims_2[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_anims_2, entity->facing);
         entity->flags1C &= ~ACTOR_ASLEEP;
         body->action_callback.address = update_volcano_turn_action;
     }
@@ -1469,15 +1438,13 @@ void wait_for_volcano_mp(ActorRecord *body, ObjectPosition *context, SpriteFrame
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = volcano_frame_set_2;
-        sprite->frameTable = direction_anims;
-        select_sprite_entry(sprite, direction_anims[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, direction_anims, actor->facing);
         body->action_phase++;
         return;
     }
     case ACTOR_REST_WAIT:
         if (actor->mp != 0) {
-            sprite->frameTable = volcano_frame_set_1;
-            select_sprite_entry(sprite, volcano_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, volcano_frame_set_1, actor->facing);
             body->action_callback.address = update_volcano_turn_action;
             actor->flags1C &= ~ACTOR_ASLEEP;
             return;
@@ -1515,8 +1482,7 @@ void wait_for_volcano_mp(ActorRecord *body, ObjectPosition *context, SpriteFrame
         if (actor->mp == 0) {
             return;
         }
-        sprite->frameTable = volcano_frame_set_1;
-        select_sprite_entry(sprite, volcano_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, volcano_frame_set_1, actor->facing);
         body->action_callback.address = update_volcano_turn_action;
         actor->flags1C &= ~ACTOR_ASLEEP;
     }
@@ -1529,12 +1495,11 @@ void wait_for_volcano_mp(ActorRecord *body, ObjectPosition *context, SpriteFrame
  * clear.
  */
 void update_actor_landing_and_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(update_actor_transform_from_parent(body,motion,sprite,actor)!=0) {
-  if(check_actor_floor_trap(sprite,actor)>0) body->action_callback.handler=update_volcano_turn_action;
- } else if(sprite->frameTable==volcano_frame_set_2 && !(actor->flags1C&(ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
-  sprite->frameTable=volcano_frame_set_3;
-  select_sprite_entry(sprite,volcano_frame_set_3[VIEW_DIRECTION(actor->facing)],0);
- }
+    if (update_actor_transform_from_parent(body, motion, sprite, actor) != 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) body->action_callback.handler = update_volcano_turn_action;
+    } else if (sprite->frameTable == volcano_frame_set_2 && !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
+        SELECT_VIEW_FRAMES(sprite, volcano_frame_set_3, actor->facing);
+    }
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1554,7 +1519,7 @@ void update_thrown_actor_and_trap(ActorRecord *body, ObjectPosition *position, S
  * when it returns nonzero.
  */
 void finish_volcano_terrain_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(interpolate_actor_to_terrain_tile(body,motion,sprite,actor) != 0) body->action_callback.handler=update_volcano_turn_action;
+    if (interpolate_actor_to_terrain_tile(body, motion, sprite, actor) != 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1563,7 +1528,7 @@ void finish_volcano_terrain_interpolation(ActorRecord *body, ObjectPosition *mot
  * it returns nonzero.
  */
 void update_volcano_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(update_actor_random_warp(body,motion,sprite,actor) != 0) body->action_callback.handler=update_volcano_turn_action;
+    if (update_actor_random_warp(body, motion, sprite, actor) != 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1572,7 +1537,7 @@ void update_volcano_random_warp(ActorRecord *body, ObjectPosition *motion, Sprit
  * returns nonzero.
  */
 void finish_volcano_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(update_actor_fade_in(body,motion,sprite) != 0) body->action_callback.handler=update_volcano_turn_action;
+    if (update_actor_fade_in(body, motion, sprite) != 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1581,7 +1546,7 @@ void finish_volcano_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFra
  * when it returns positive.
  */
 void finish_volcano_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(resolve_actor_floor_trap_once(body,motion,sprite,actor) > 0) body->action_callback.handler=update_volcano_turn_action;
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1590,7 +1555,7 @@ void finish_volcano_floor_trap(ActorRecord *body, ObjectPosition *motion, Sprite
  * it returns nonzero.
  */
 void finish_volcano_flag_propagation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(propagate_actor_action_flag(body,motion,sprite,actor) != 0) body->action_callback.handler=update_volcano_turn_action;
+    if (propagate_actor_action_flag(body, motion, sprite, actor) != 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"
 
@@ -1598,19 +1563,19 @@ void finish_volcano_flag_propagation(ActorRecord *body, ObjectPosition *motion, 
 void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature)
 {
     switch (actor->action_phase) {
-    case 0:
+    case VOLCANO_SUMMON_BEGIN:
     {
         u16 entity_flags = sprite->flags;
 
         if (entity_flags & SPRITE_OFFSCREEN) {
             sprite->flags = entity_flags | SPRITE_ANIM_DONE;
-            actor->action_phase = 2;
+            actor->action_phase = VOLCANO_SUMMON_FINISH;
             return;
         }
-        actor->action_phase = 1;
+        actor->action_phase = VOLCANO_SUMMON_CALL;
     }
                         /* fall through */
-    case 1:
+    case VOLCANO_SUMMON_CALL:
         if (((sprite->frame_index == 8) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -1622,7 +1587,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         }
         return;
 
-    case 2:
+    case VOLCANO_SUMMON_FINISH:
     {
         s16 object_value;
         s32 value_total;
@@ -1699,17 +1664,17 @@ void advance_actor_state_when_allowed(ActorRecord *body, ObjectPosition *positio
     u16 flags;
 
     switch (body->action_phase) {
-    case 0:
+    case VOLCANO_SUMMON_BEGIN:
         flags = action->flags;
         if (flags & SPRITE_OFFSCREEN) {
             action->flags = flags | SPRITE_ANIM_DONE;
-            body->action_phase = 2;
+            body->action_phase = VOLCANO_SUMMON_FINISH;
             return;
         }
-        body->action_phase = 1;
+        body->action_phase = VOLCANO_SUMMON_CALL;
 
     /* fallthrough */
-    case 1:
+    case VOLCANO_SUMMON_CALL:
         if (!((action->frame_index == 8) &&
               (action->flags & SPRITE_ANIM_STEPPED)) &&
             !(action->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -1721,7 +1686,7 @@ void advance_actor_state_when_allowed(ActorRecord *body, ObjectPosition *positio
         body->action_phase++;
         return;
 
-    case 2:
+    case VOLCANO_SUMMON_FINISH:
         if (action->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(entity, MP_POINTS(4));
             set_record_integer_tile_center(position, action->tile_x, action->tile_y);

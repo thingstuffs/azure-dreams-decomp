@@ -15,13 +15,13 @@
 #include "dungeon/level.h"
 #include "engine/entity.h"
 #include "dungeon/monster/blume/directional_action_frames.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 /* Sparse views for fields not covered by the existing record types. */
 
 
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
@@ -36,9 +36,6 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
     ActorRecord *actor;
     u8 state;
     DungeonGlobalStatus *global_state;
-    void *check_target;
-    void *active_actor;
-    s8 tile;
 
     state = body->action_phase;
     actor = actor_in;
@@ -47,10 +44,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter;
 
-            sprite->frameTable = blume_direction_frames_2;
-            select_sprite_entry(sprite,
-                blume_direction_frames_2[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, blume_direction_frames_2, actor->facing);
             counter = &g_dungeon_status;
             counter->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -59,89 +53,76 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         break;
 
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
-        global_state = &g_dungeon_status;
-        if (global_state->flags & TURN_ACTORS_MOVE) {
-            break;
-        }
-
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            global_state = &g_dungeon_status;
+            if (global_state->flags & TURN_ACTORS_MOVE) {
                 break;
             }
-        }
 
-        if (actor->mp == 0) {
-            if (global_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+            if (actor->hp_delta != 0) {
+                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+                    break;
+                }
+            }
+
+            if (actor->mp == 0) {
+                if (global_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                    break;
+                }
+                advance_actor_pending_action(body, position, sprite, actor);
                 break;
             }
-            advance_actor_pending_action(body, position, sprite, actor);
-            break;
-        }
 
-        if (has_pending_actor_or_turn_action(actor) != 0) {
-            break;
-        }
-
-        if (actor->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, position, sprite, actor);
-            break;
-        }
-
-        if (has_pending_actor_or_turn_action(actor) != 0) {
-            break;
-        }
-
-        if (actor->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, sprite, actor);
-            func_80174890(body, position, sprite, actor);
-            break;
-        }
-
-        if (actor->pending_turn_updates == 0) {
-            break;
-        }
-
-        if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (check_entity_relation(
-                    actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 break;
             }
-        }
 
-        update_actor_status_and_mp(actor);
-        on_actor_status_updated(actor);
-        do {
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
-                check_target = &reference_tile_object;
-                tile = sprite->room_index;
-            if (tile != reference_tile_object.room_index || tile < 0) {
-                    s16 distance;
+            if (actor->flags1C & ACTOR_PUSH_PENDING) {
+                begin_pushed_actor_move(body, position, sprite, actor);
+                break;
+            }
 
-                    distance = get_tile_chebyshev_distance(&reference_tile_object, sprite);
-                    active_actor = actor;
-                    if (distance >= 2) {
-                        break;
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                break;
+            }
+
+            if (actor->flags1C & ACTOR_LIFTED) {
+                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                func_80174890(body, position, sprite, actor);
+                break;
+            }
+
+            if (actor->pending_turn_updates == 0) {
+                break;
+            }
+
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                if (check_entity_relation(
+                        actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                    break;
+                }
+            }
+
+            update_actor_status_and_mp(actor);
+            on_actor_status_updated(actor);
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+                SpriteFrameState *origin = &reference_tile_object;
+                s8 tile = sprite->room_index;
+
+                if (((tile == origin->room_index) && (tile >= 0)) ||
+                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
+                    if (!(generate_random_value() & 7)) {
+                        clear_slots_of_type(actor, STATUS_SLEEP);
                     }
-                    check_target = active_actor;
-                }
-                if ((generate_random_value() & 7) == 0) {
-                    clear_slots_of_type(actor, STATUS_SLEEP);
                 }
             }
-            active_actor = actor;
 
-        } while (0);
-
-        if ((s16)get_entity_effect_value(active_actor, STATUS_SLEEP) != 0) {
-            break;
-        }
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+                break;
+            }
         }
 
-        sprite->frameTable = blume_status_wait_frames;
-        select_sprite_entry(sprite,
-            blume_status_wait_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, blume_status_wait_frames, actor->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = dispatch_blume_actions;
             break;

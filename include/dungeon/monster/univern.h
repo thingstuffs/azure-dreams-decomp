@@ -28,6 +28,9 @@
 #include "dungeon/player/object.h"
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "engine/entity/effect_slots.h"
 struct SpriteFrameState;
 
 typedef unsigned long R17_8017089C_uptr;
@@ -49,10 +52,9 @@ struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
+s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -61,8 +63,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/sprite.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 univern_frame_set[];
@@ -109,4 +109,19 @@ void update_univern_random_warp(ActorRecord *body, ObjectPosition *motion, Sprit
 void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
+enum UnivernSleepPhase {
+    UNIVERN_SLEEP_BEGIN = 0, /* wait for the end of the running frames; off screen go to WAIT */
+    UNIVERN_SLEEP_SINK = 1, /* rise a little, then sink until the height is 0 */
+    UNIVERN_SLEEP_WAIT = 2, /* wait asleep */
+    UNIVERN_SLEEP_WAKE = 3, /* wait for the end of the first frames after the sleep */
+    UNIVERN_SLEEP_GET_UP = 4, /* wait for the end of the next ones, then take off */
+    UNIVERN_SLEEP_END = 0x10, /* wait for the end of the last ones, then give control back */
+};
+
+/* ActorRecord.action_state_flags of this monster. */
+#define UNIVERN_HOVER_SETTLED 0x4000 /* hovering in rhythm again; a spell ends only then */
+#define UNIVERN_CLIP_ENDED 0x8000 /* the hover clip ended; the other of the pair starts */
+
 #endif

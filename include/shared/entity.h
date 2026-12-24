@@ -13,12 +13,15 @@
 #define PLAYER_ON_MENU_TILE 0x200 /* the tile opens a menu, as an elevator does */
 #define PLAYER_AIRBORNE 0x800 /* was above the ground in the last frame */
 
-/* ActorRecord.action_state_flags. The bits from 0x1000 up mean something else for each species. */
+/* ActorRecord.action_state_flags. The bits from 0x1000 up mean something else for each species; its header names them. */
 #define ACTION_FACING_ROUNDED_UP 0x2 /* the target's direction is a little below the facing chosen: detours turn to the lower side first */
 #define ACTION_NO_LANDING 0x4 /* the actor passes through the ground */
 #define ACTION_NO_GRAVITY 0x8 /* height speed is not increased by falling */
 #define ACTION_SPELL_RELEASED 0x80 /* the caster lets the waiting spell effect start */
 #define ACTION_ROLL_WON 0x100 /* this turn's one-in-n ability roll succeeded */
+#define ACTION_WAS_OFFSCREEN 0x400 /* the frame for the present facing is chosen when the sprite comes into view */
+#define PLAYER_ATTACK_JOINED 0x1000 /* player only: an ally acts together with this attack */
+#define PLAYER_ATTACK_JOINABLE 0x2000 /* player only: the attack has begun and has not struck yet */
 
 #define MP_POINTS(n) ((n) * 0x100) /* n MP, in the 1/256 MP of ActorRecord.mp_fraction and mp together */
 

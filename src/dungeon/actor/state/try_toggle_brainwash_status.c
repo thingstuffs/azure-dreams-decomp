@@ -38,7 +38,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
     if (chance >= 0x30) {
         if (attacker->flags1C & ACTOR_PLAYER_SIDE) {
             if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
-                if ((s16)get_entity_effect_value(target, STATUS_BRAINWASH) != 0) {
+                if (get_entity_effect_value(target, STATUS_BRAINWASH) != 0) {
                     clear_slots_of_type(target, STATUS_BRAINWASH);
                     status = 0;
                 } else {
@@ -57,7 +57,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                 }
             }
         } else if (target->flags1C & ACTOR_PLAYER_SIDE) {
-            if ((s16)get_entity_effect_value(target, STATUS_PLAYER_SIDE) != 0) {
+            if (get_entity_effect_value(target, STATUS_PLAYER_SIDE) != 0) {
                 clear_slots_of_type(target, STATUS_PLAYER_SIDE);
                 status = 0;
             } else {

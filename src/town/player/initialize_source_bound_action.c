@@ -6,8 +6,8 @@
 #include "shared/position_views.h"
 #include "town/player.h"
 
-   /* Initialize the record with its handler, count, and a value from the source record. */
-void initialize_source_bound_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Starts the wind-up of the attack with a leap: five ticks of update_ground_timed_action. Keeps the height at the start. */
+void begin_town_leap_attack_wind_up(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(attack_wind_up_direction_frames, player, sprite);
     player->action_callback = &update_ground_timed_action;
     player->timer = 5;

@@ -176,12 +176,12 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 else {
                     voice_req.sample_note = (tone->center << 8) | tone->shift;
                 }
-                apply_voice_attributes_and_key_on(&voice_req);
+                SpuSetKeyOnWithAttr(&voice_req);
                 if ((tone->mode & 4) || (force_effect != 0)) {
-                    set_reverb_voice_mask(1, audio_voice_masks[voice_slot]);
+                    SpuSetReverbVoice(1, audio_voice_masks[voice_slot]);
                 }
                 else {
-                    set_reverb_voice_mask(0, audio_voice_masks[voice_slot]);
+                    SpuSetReverbVoice(0, audio_voice_masks[voice_slot]);
                 }
             }
         }

@@ -31,6 +31,21 @@
 
 
 
+/* ActorRecord.action_phase of the action with which Glacier creates a block of ice. */
+enum GlacierIcePhase {
+    GLACIER_ICE_BEGIN = 0, /* play the sound and set the ticks; off screen go to CREATE */
+    GLACIER_ICE_BLOW = 1, /* blow cold particles */
+    GLACIER_ICE_CREATE = 2, /* create the ice when the tile ahead is free */
+    GLACIER_ICE_TURN_AWAY = 3, /* turn half around */
+    GLACIER_ICE_PAUSE = 4, /* wait ten ticks */
+    GLACIER_ICE_PLAY = 5, /* play the frames */
+    GLACIER_ICE_HOLD = 6, /* wait twenty ticks */
+    GLACIER_ICE_TURN_BACK = 7, /* turn half around again */
+    GLACIER_ICE_WAIT_ICE = 8, /* wait for the mark that the ice sets in scratch.glacier.mode */
+    GLACIER_ICE_END = 9, /* spend MP, give control back */
+    GLACIER_ICE_NO_ROOM = 0x10, /* the tile ahead is taken: wait thirty ticks, then end */
+};
+
 /* Glacier makes ice on the tile ahead, which slides on and pushes an actor along, then spins and spends MP. If the
  * tile is blocked there is no ice and no spin, but the MP is spent. */
 void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
@@ -53,9 +68,9 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 #define motion motion
 
     switch (actor->action_phase) {
-    case 0:
+    case GLACIER_ICE_BEGIN:
         if (animation->flags & SPRITE_OFFSCREEN) {
-            actor->action_phase = 2;
+            actor->action_phase = GLACIER_ICE_CREATE;
             animation->flags |= SPRITE_ANIM_DONE;
             return;
         }
@@ -67,7 +82,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         play_sound_if_enabled(0x80A);
         return;
 
-    case 1:
+    case GLACIER_ICE_BLOW:
         for (particle_index = 0; particle_index < 2; particle_index++) {
             particle = allocate_flagged_object_node(0x212);
             if (particle != 0) {
@@ -122,7 +137,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_phase++;
         return;
 
-    case 2:
+    case GLACIER_ICE_CREATE:
         if ((animation->frame_index == 2 &&
              (animation->flags & SPRITE_ANIM_STEPPED)) ||
             (animation->flags & SPRITE_OFFSCREEN)) {
@@ -204,10 +219,10 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
             actor->action_phase++;
             return;
         }
-        actor->action_phase = 0x10;
+        actor->action_phase = GLACIER_ICE_NO_ROOM;
         return;
 
-    case 3:
+    case GLACIER_ICE_TURN_AWAY:
         actor->action_timer++;
         if ((actor->action_timer & 3) == 0) {
 
@@ -226,31 +241,25 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_phase++;
         return;
 
-    case 4:
+    case GLACIER_ICE_PAUSE:
         actor->action_timer++;
         if (actor->action_timer < 0x0A && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0;
         actor->action_phase++;
-        animation->frameTable = glacier_frame_set_1;
-        select_sprite_entry(animation,
-            glacier_frame_set_1[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, glacier_frame_set_1, entity->facing);
         return;
 
-    case 5:
+    case GLACIER_ICE_PLAY:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            animation->frameTable = glacier_direction_frames;
-            select_sprite_entry(animation,
-                glacier_direction_frames[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, glacier_direction_frames, entity->facing);
             actor->action_timer = 0;
             actor->action_phase++;
         }
         return;
 
-    case 6:
+    case GLACIER_ICE_HOLD:
         actor->action_timer++;
         if (actor->action_timer < 0x14 && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
@@ -259,7 +268,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_phase++;
         return;
 
-    case 7:
+    case GLACIER_ICE_TURN_BACK:
         actor->action_timer++;
         if ((actor->action_timer & 3) == 0) {
 
@@ -278,7 +287,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_phase++;
         return;
 
-    case 8:
+    case GLACIER_ICE_WAIT_ICE:
         if ((s8)actor->tail.scratch.glacier.mode != 0x4D) {
             return;
         }
@@ -286,17 +295,17 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_phase++;
         return;
 
-    case 9:
+    case GLACIER_ICE_END:
         spend_actor_mp(entity, MP_POINTS(8));
         actor->action_callback.handler = update_glacier_actor_behavior;
         g_dungeon_status.active_actor = 0;
         entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
     /* fallthrough */
-    case 16:
+    case GLACIER_ICE_NO_ROOM:
         actor->action_timer++;
         if (actor->action_timer >= 0x1E) {
-            actor->action_phase = 9;
+            actor->action_phase = GLACIER_ICE_END;
             actor->action_timer = 0;
         }
         return;

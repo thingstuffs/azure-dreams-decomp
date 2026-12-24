@@ -11,10 +11,6 @@
 void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 height;
-    u16 frame_count;
-    u16 scale_x;
-    u16 scale_y;
-    u16 life_ticks;
 
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;

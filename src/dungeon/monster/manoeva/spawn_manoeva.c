@@ -72,7 +72,7 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = manoeva_action_resume_address;
+        actor->action_callback.handler = update_manoeva_behavior;
         create_terrain_scaled_actor_effect(obj, &work->facing, &actor->action_id,
                                            &actor->action_state_flags);
         try_move_actor_to_valid_position(actor, position, sprite, work);

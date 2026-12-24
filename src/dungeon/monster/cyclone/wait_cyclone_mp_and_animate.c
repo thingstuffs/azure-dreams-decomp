@@ -36,10 +36,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = cyclone_direction_frames;
-        anim->frameTable = direction_anims;
-        select_sprite_entry(anim,
-            direction_anims[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(anim, direction_anims, entity->facing);
         actor->action_phase++;
         return;
     }
@@ -47,10 +44,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
     case ACTOR_REST_WAIT:
         if (entity->mp != 0) {
 
-            anim->frameTable = cyclone_frame_set_1;
-            select_sprite_entry(anim,
-                cyclone_frame_set_1[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(anim, cyclone_frame_set_1, entity->facing);
             entity->flags1C |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
@@ -108,10 +102,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             return;
         }
 
-        anim->frameTable = cyclone_frame_set_1;
-        select_sprite_entry(anim,
-            cyclone_frame_set_1[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(anim, cyclone_frame_set_1, entity->facing);
         entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 

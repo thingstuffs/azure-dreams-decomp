@@ -51,8 +51,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             return;
         }
         anim_table = garuda_zero_mp_direction_frames;
-        sprite_arg->frameTable = anim_table;
-        select_sprite_entry(sprite_arg, anim_table[VIEW_DIRECTION(creature->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite_arg, anim_table, creature->facing);
         return;
     }
     sprite = sprite_arg;
@@ -89,8 +88,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             current_anim = sprite->frameTable;
             anim_table = garuda_walk_direction_frames;
             if (current_anim != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite, anim_table[VIEW_DIRECTION(creature->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, creature->facing);
                 sprite->frame_ticks = 1;
                 actor->action_data.halves.high = 0;
                 actor->tail.scratch.garuda.bob_phase = 0;

@@ -100,7 +100,6 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/engine/object/draw_sprites_with_dimmed_copies.c	draw_sprites_with_dimmed_copies	12	CompMatrix,RotMatrix,RotTransPers,RotTransPers4,SetRotMatrix,SetTransMatrix
 -Wincompatible-pointer-types	src/engine/resource/entry_advance_timed_entity_motion.c	compose_and_install_camera_transform	7	RotMatrix,RotTrans,TransMatrix
 -Wincompatible-pointer-types	src/engine/resource/entry_decode_or_copy_resource_pixels.c	decode_upload_image_from_wrapping_buffer	1	LoadImage
--Wincompatible-pointer-types	src/engine/resource/move_entry_to_front.c	activate_resource_and_upload	2	LoadImage
 -Wincompatible-pointer-types	src/engine/scene/clear_image_rect_with_scratch_buffer.c	clear_image_rect_with_scratch_buffer	1	LoadImage
 -Wincompatible-pointer-types	src/engine/scene/decode_and_upload_image_array.c	decode_and_upload_image_array	1	LoadImage
 -Wincompatible-pointer-types	src/engine/scene/transform_vector_with_saved_matrix.c	transform_vector_with_saved_matrix	1	RotTrans

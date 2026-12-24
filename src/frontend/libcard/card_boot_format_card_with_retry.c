@@ -31,7 +31,7 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;
         card_boot_show_format_success_notice(context);
-        NODE_HEADER(operation)->update_callback = D_800274D8;
+        NODE_HEADER(operation)->update_callback = card_boot_poll_status_and_dismiss_dialog;
     } else if (status == 4) {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;
@@ -41,6 +41,6 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;
         card_boot_show_format_failure_notice(context);
-        NODE_HEADER(operation)->update_callback = D_800274D8;
+        NODE_HEADER(operation)->update_callback = card_boot_poll_status_and_dismiss_dialog;
     }
 }

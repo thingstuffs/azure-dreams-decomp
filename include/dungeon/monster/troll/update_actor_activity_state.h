@@ -11,6 +11,7 @@
 #include "dungeon/monster/action_effects.h"
 
 #include "shared/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
 
@@ -26,9 +27,8 @@
 
 
 
-extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
+#include "engine/entity/effect_slots.h"
 extern s32 generate_random_value(void);
 #include "dungeon/actor/motion.h"
 

@@ -738,6 +738,18 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
 
 
 
+/* spell.phase of the spell that protects its target from water. */
+enum WaterProtectSpellPhase {
+    WATER_PROTECT_BEGIN = 0, /* set colour, size and direction */
+    WATER_PROTECT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    WATER_PROTECT_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    WATER_PROTECT_ARRIVE = 3, /* create the sphere at the target */
+    WATER_PROTECT_SPLASH = 4, /* fade and throw particles for 30 ticks */
+    WATER_PROTECT_WAIT_BURST = 5, /* wait for the end of the burst */
+    WATER_PROTECT_TINT_TARGET = 6, /* tint the target and back, then set the status */
+    WATER_PROTECT_FINISH = 7, /* wait until no particle was updated, then remove */
+};
+
 /* Update the effect quad, copy its position and color, and flag completion based on owner state. */
 void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position_out, SpriteFrameState *sprite) {
     s32 y_factor;
@@ -779,7 +791,7 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
         if (next_angle < 0) {
             effect->angle = angle + 0xF9C;
         }
-        if (owner->spell.phase < 5) {
+        if (owner->spell.phase < WATER_PROTECT_WAIT_BURST) {
             return;
         }
     }
@@ -828,7 +840,7 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     caster_node = NODE_HEADER(obj);
     caster_position = caster_node->position;
     switch (state) {
-    case 0:
+    case WATER_PROTECT_BEGIN:
         setup = COLOR_NEUTRAL;
         sprite->color.word = setup;
         setup = ONE;
@@ -839,7 +851,7 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         effect->direction = FACING_DIRECTION(obj->facing);
         effect->spell.phase++;
     /* fallthrough */
-    case 1:
+    case WATER_PROTECT_AT_CASTER:
         result = get_sprite_attachment_vector(
             caster_node->sprite->source,
             caster_node->sprite, &delta, 0);
@@ -950,7 +962,7 @@ L0_adjust_z:
         }
         return;
 
-    case 2:
+    case WATER_PROTECT_FLY:
         if (effect->flicker_phase == 0) {
             effect->flicker_phase = 1;
             effect->sprite_part.u0 += 0x18;
@@ -975,7 +987,7 @@ L0_adjust_z:
                 goto L1_calc;
             }
             if (obj->target != 0) {
-                effect->spell.phase = 3;
+                effect->spell.phase = WATER_PROTECT_ARRIVE;
                 effect->phase_timer = 0;
                 target_position = NODE_HEADER(obj->target)->position;
                 motion->x.w.i = target_position->x.w.i;
@@ -985,7 +997,7 @@ L0_adjust_z:
                 return;
             }
         }
-        effect->spell.phase = 7;
+        effect->spell.phase = WATER_PROTECT_FINISH;
         effect->phase_timer = 0;
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
@@ -1006,7 +1018,7 @@ L1_calc:
         motion->z.v += motion->velocity_z.v;
         return;
 
-    case 3:
+    case WATER_PROTECT_ARRIVE:
         if (effect->flicker_phase == 0) {
             effect->flicker_phase = 1;
             effect->sprite_part.u0 += 0x18;
@@ -1047,11 +1059,11 @@ L1_calc:
             sphere->sprite_source = animated_effect_target_sprite_source;
             work->source = &sphere->sprite_source;
         }
-        effect->spell.phase = 4;
+        effect->spell.phase = WATER_PROTECT_SPLASH;
         effect->phase_timer = 0;
         return;
 
-    case 4:
+    case WATER_PROTECT_SPLASH:
         effect->phase_timer++;
         if (effect->phase_timer < 30) {
             sprite->color.c.r = ((30 - effect->phase_timer) * 0x80) / 30;
@@ -1080,7 +1092,7 @@ L1_calc:
         sprite->flags |= SPRITE_HIDDEN;
         return;
 
-    case 5:
+    case WATER_PROTECT_WAIT_BURST:
         if (effect->burst_done == 0) {
             return;
         }
@@ -1088,7 +1100,7 @@ L1_calc:
         effect->spell.phase++;
         return;
 
-    case 6:
+    case WATER_PROTECT_TINT_TARGET:
     {
         ActorRecord *tail_node;
         ActorRecord *fade_node;
@@ -1119,7 +1131,7 @@ L1_calc:
         return;
     }
 
-    case 7:
+    case WATER_PROTECT_FINISH:
         old_count = effect->phase_timer++;
         if (old_count < 15) {
             return;

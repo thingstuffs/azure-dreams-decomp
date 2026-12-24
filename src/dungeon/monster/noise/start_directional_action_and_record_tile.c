@@ -21,11 +21,7 @@ void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteF
             body->action_timer = 0xF;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            sprite->frameTable = noise_play_flute_direction_frames;
-            select_sprite_entry(
-                sprite,
-                noise_play_flute_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, noise_play_flute_direction_frames, actor->facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
@@ -38,6 +34,14 @@ void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteF
         }
     }
 }
+
+/* ActorRecord.action_phase of the action with the flute. */
+enum NoiseFlutePhase {
+    NOISE_FLUTE_WAIT = 0, /* wait for the ticks */
+    NOISE_FLUTE_PLAY = 1, /* play the sound and create the effect mesh */
+    NOISE_FLUTE_HOLD = 2, /* wait 45 ticks; off screen go on at once */
+    NOISE_FLUTE_FINISH = 3, /* bind the magic of the target, spend MP, give control back */
+};
 
 /* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks it tries to bind the target's
  * magic and spends 0x400 MP. */
@@ -63,7 +67,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
 
     owner = NODE_HEADER(body);
     switch (body->action_phase) {
-    case 0:
+    case NOISE_FLUTE_WAIT:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_timer--;
         if ((body->action_timer <= 0) ||
@@ -73,7 +77,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         return;
-    case 1:
+    case NOISE_FLUTE_PLAY:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80D);
         }
@@ -148,7 +152,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
         body->action_timer = 0x2D;
         body->action_phase++;
         return;
-    case 2:
+    case NOISE_FLUTE_HOLD:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (sprite->frameTable != noise_direction_frames) {
                 u8 *facing_frames;
@@ -177,7 +181,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
         }
         body->action_phase++;
         return;
-    case 3:
+    case NOISE_FLUTE_FINISH:
     {
         ActorRecord *target = actor->target;
         if (target != 0) {

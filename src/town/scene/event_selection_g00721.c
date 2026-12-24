@@ -25,7 +25,7 @@ void initialize_event_selection_state(s32 unused, s32 unused_second)
 
 /* Applies flag-dependent setup or forwards the arguments to the fallback handler. */
 s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
-    LocalValues indexed_values = event_selection_service_values;
+    EntryConditionValues indexed_values = event_selection_service_values;
 
     if (get_script_flag_mask(F_end_ending_step0) != 0) {
         if (get_script_flag_mask(F_sbs01_pad19) == 0) {

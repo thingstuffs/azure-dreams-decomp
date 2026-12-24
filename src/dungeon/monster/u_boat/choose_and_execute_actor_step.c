@@ -20,7 +20,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
-extern s32 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
+extern s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"
@@ -45,7 +45,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, 
     s32 base_angle;
     s16 move_angle;
     short *x_step;
-    s32 no_occupancy;
+    s16 no_occupancy;
     ActorRecord *found_target;
     SpriteFrameState *object;
 
@@ -118,7 +118,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, 
                     sprite->tile_y,
                                           target_x, target_y, &body->action_state_flags);
                 actor->facing = new_angle;
-                if ((s16)check_directional_move_and_terrain(new_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
+                if (check_directional_move_and_terrain(new_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
@@ -180,7 +180,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, 
 
             move_angle = base_angle + angle_delta;
         }
-        if ((s16)check_directional_move_and_terrain(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
+        if (check_directional_move_and_terrain(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             if (attempt >= 3) {
                 target_nearby = near_target;
 
@@ -196,7 +196,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, 
                 sprite->tile_y;
             actor->movement_queue_state++;
             no_occupancy = get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY);
-            if ((no_occupancy << 16) == 0) {
+            if (no_occupancy == 0) {
                 update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                     (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             }
@@ -205,7 +205,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, 
             x_step += direction_offset;
             sprite->tile_x += *x_step;
             sprite->tile_y += dir_step_y[direction_offset];
-            if ((no_occupancy << 16) == 0) {
+            if (no_occupancy == 0) {
                 cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                     (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             }

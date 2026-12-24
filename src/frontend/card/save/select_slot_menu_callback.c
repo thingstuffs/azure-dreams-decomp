@@ -24,7 +24,7 @@ void select_slot_menu_callback(CardSaveOperationBody *object_state)
         object_state->saved_entry_index = entry_index;
     } else {
         object_state->completion_callback = handle_object_menu_input;
-        initialize_card_message_object_with_code_7(object_base);
+        card_dev_show_no_saved_game_notice(object_base);
         next_callback = card_dev_poll_save_result_and_resume_menu_input;
     }
     (NODE_HEADER(object_state))->update_callback = next_callback;

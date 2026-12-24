@@ -13,7 +13,6 @@ void update_effect_until_animation_ends(void *dataAfterFlags, ObjectPosition *un
     retainedFlags = sprite->flags & SPRITE_ANIM_DONE;
     sprite->flags = retainedFlags;
     if (retainedFlags != 0) {
-        NODE_HEADER(dataAfterFlags)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(dataAfterFlags);
     }
 }

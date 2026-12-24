@@ -19,6 +19,17 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* spell.phase of the spell that draws a line to its target. */
+enum LineSpellPhase {
+    LINE_SPELL_BEGIN = 0, /* create the sprite at the caster */
+    LINE_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    LINE_SPELL_AIM = 2, /* wait ten ticks, then create the line */
+    LINE_SPELL_WAIT_LINE = 3, /* wait 16 ticks */
+    LINE_SPELL_HIT = 4, /* tint the target for 25 ticks, then do the damage; at once with the player off screen */
+    LINE_SPELL_FINISH = 5, /* wait until the line has ended, then remove */
+};
 
 /* Advances the object effect through placement, animation, and cleanup states. */
 void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition *position_out)
@@ -29,7 +40,6 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
     SpriteFrameState *tint_data;
     ObjectPosition fallback_pos;
     ActorRecord *spawned_object;
-    u16 timer;
     s32 state_index;
     s32 step_x;
     s32 step_y;
@@ -43,7 +53,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
 
     state_index = spell->spell.phase; spell->counter++;
     switch (state_index) {
-    case 0:
+    case LINE_SPELL_BEGIN:
         {
             ActorRecord *init_page;
 
@@ -53,7 +63,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             create_random_angle_sprite_effect(NODE_HEADER(spell->spell.caster), spell->spell.context);
         }
     /* fallthrough */
-    case 1:
+    case LINE_SPELL_WAIT_RELEASE:
         {
             ActorRecord *player_state;
             ActorRecord *facing_player;
@@ -77,7 +87,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             break;
         }
 
-    case 2:
+    case LINE_SPELL_AIM:
         spell->timer--;
         if (spell->timer > 0) {
             break;
@@ -95,8 +105,8 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
         } else {
             target_pos = &fallback_pos;
 
-            target_pos->x.w.i = (tile_map->tile_x << 6) + TILE_SIZE / 2;
-            target_pos->y.w.i = (tile_map->tile_y << 6) + TILE_SIZE / 2;
+            target_pos->x.w.i = tile_center(tile_map->tile_x);
+            target_pos->y.w.i = tile_center(tile_map->tile_y);
 
             for (step_count = 0; step_count < 8; step_count++) {
                 ActorRecord *step_player;
@@ -141,7 +151,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
         spell->spell.phase++;
         break;
 
-    case 3:
+    case LINE_SPELL_WAIT_LINE:
         spell->timer--;
         if (spell->timer > 0) {
             break;
@@ -155,7 +165,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
         }
         break;
 
-    case 4:
+    case LINE_SPELL_HIT:
         tinted_object = spell->object;
 
         if (tinted_object != 0) {
@@ -211,7 +221,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
         NODE_MARK_REMOVE(spell);
         return;
 
-    case 5:
+    case LINE_SPELL_FINISH:
         if (spell->line_activity != 0) {
             break;
         }

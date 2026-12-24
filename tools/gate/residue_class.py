@@ -297,7 +297,7 @@ def div_guard_words(dis: dict[int, str], n: int) -> tuple[set[int], list[str]]:
 
     Genuine ASPSX -- and our maspsx under ``--expand-div`` -- expands the `div`
     macro with trap guards; maspsx's DEFAULT (``expand_div=False``,
-    toolchain/maspsx/maspsx/__init__.py "# EXPAND_ZERO_DIV") emits only
+    tools/maspsx/maspsx/__init__.py "# EXPAND_ZERO_DIV") emits only
     ``div $zero,rs,rt`` + ``mflo rd``, so the guard words show up as a pure
     INSERTION against retail:
 

@@ -29,6 +29,14 @@ typedef struct {
 #include "shared/actor_action_flags.h"
 #include "engine/graphics.h"
 
+/* ActorRecord.action_phase of the brainwash attack. */
+enum BlumeBrainwashPhase {
+    BLUME_BRAINWASH_BEGIN = 0, /* stop and clear the count */
+    BLUME_BRAINWASH_SPREAD = 1, /* throw particles at ticks 0 and 7; at the end of the frames try the status on the target */
+    BLUME_BRAINWASH_WAIT_FRAMES = 2, /* wait for the end of the frames, then stand again */
+    BLUME_BRAINWASH_FINISH = 3, /* wait 21 ticks or for the end of the frames, spend MP, give control back */
+};
+
 /* Spawns directional particles, advances the actor animation, and resets its state after a delay. */
 /* Emits two directional particle bursts, toggles the target's paired status, and spends MP before
  * restoring movement. */
@@ -42,7 +50,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
     __builtin_memcpy(velocity_table, blume_slot_g_direction_steps, sizeof(velocity_table));
 
     switch (body->action_phase) {
-    case 0:
+    case BLUME_BRAINWASH_BEGIN:
         source_pos->velocity_z.v = 0;
         source_pos->velocity_y.v = 0;
         source_pos->velocity_x.v = 0;
@@ -51,7 +59,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
         sprite->flags &= ~SPRITE_ANIM_DONE;
 
     /* fallthrough */
-    case 1:
+    case BLUME_BRAINWASH_SPREAD:
         frame = body->action_timer;
         if (frame == 0 || frame == 7) {
             s16 particle_index;
@@ -192,7 +200,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
         }
         return;
 
-    case 2:
+    case BLUME_BRAINWASH_WAIT_FRAMES:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             s32 direction_index;
 
@@ -212,7 +220,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
         }
         return;
 
-    case 3:
+    case BLUME_BRAINWASH_FINISH:
         timer = body->action_timer--;
         if (timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, MP_POINTS(16));

@@ -1,9 +1,0 @@
-#ifndef SLUS_SOUND_EVENT_SERVICE_H
-#define SLUS_SOUND_EVENT_SERVICE_H
-#include "sdk/libspu.h"
-
-#include "engine/audio/spu/event_service_data.h"
-#include "slus/sound_dma_lifecycle.h"
-
-
-#endif

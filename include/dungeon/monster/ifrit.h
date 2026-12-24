@@ -65,4 +65,7 @@ void *queue_linked_point_packets(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
 void *queue_projected_point_primitives_2(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height);
 void *build_projected_tile_packets(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height);
 
+/* ActorRecord.action_state_flags of this monster. */
+#define IFRIT_IMPACT_SPARKS 0x8000 /* sparks are made every frame, for six frames from the release */
+
 #endif

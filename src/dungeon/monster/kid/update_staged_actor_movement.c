@@ -30,6 +30,16 @@ typedef u32 az_uptr;
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the attack. Phases 1 to 3 leave particles. */
+enum KidAttackPhase {
+    KID_ATTACK_WAIT_FRAMES = 0, /* wait for the end of the running frames; off screen do the damage at once and go to RETURN */
+    KID_ATTACK_LEAP_BACK = 1, /* leap back, faster and faster */
+    KID_ATTACK_SLOW_DOWN = 2, /* slow down in the air */
+    KID_ATTACK_STRIKE = 3, /* fly forward and do the damage */
+    KID_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
+};
 
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
@@ -124,10 +134,10 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
     }
 
     switch (body->action_phase) {
-    case 0:
+    case KID_ATTACK_WAIT_FRAMES:
         flags = tile->flags;
         if (flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 0xFF;
+            body->action_phase = KID_ATTACK_RETURN;
             tile->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, tile, actor->facing, 1);
             return;
@@ -150,7 +160,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         }
         return;
 
-    case 1:
+    case KID_ATTACK_LEAP_BACK:
         vertical_speed = motion->velocity_z.v;
         motion->velocity_z.v = vertical_speed + (vertical_speed >> 2);
         if (body->action_timer <= 0) {
@@ -160,7 +170,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         }
         return;
 
-    case 2:
+    case KID_ATTACK_SLOW_DOWN:
         x_speed = motion->velocity_x.v;
         y_speed = motion->velocity_y.v;
         motion->velocity_x.v = x_speed - (x_speed >> 2);
@@ -179,7 +189,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
         return;
 
-    case 3:
+    case KID_ATTACK_STRIKE:
         motion->velocity_x.v += x_step << 0x12;
         motion->velocity_y.v += y_step << 0x12;
         if (body->action_timer < 2) {
@@ -192,18 +202,18 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         if (body->action_timer <= 0) {
             motion->velocity_z.v = -0xA0000;
             body->action_timer = 0x14;
-            body->action_phase = 0xFF;
+            body->action_phase = KID_ATTACK_RETURN;
         }
         return;
 
-    case 0xFF:
+    case KID_ATTACK_RETURN:
         return_x_speed = tile->tile_x << 6;
         origin_x = motion->x.w.i - TILE_SIZE / 2;
         return_x_speed -= origin_x;
         return_x_speed <<= 0xF;
         return_x_speed >>= 1;
         motion->velocity_x.v = return_x_speed;
-        return_y_speed = tile->tile_y << 6;
+        return_y_speed = tile_origin(tile->tile_y);
         origin_y = motion->y.w.i - TILE_SIZE / 2;
         return_y_speed -= origin_y;
         return_y_speed <<= 0xF;

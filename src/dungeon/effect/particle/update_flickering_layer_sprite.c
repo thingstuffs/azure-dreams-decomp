@@ -44,7 +44,6 @@ void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, ObjectP
     }
     advance_sprite_animation_and_textures(sprite);
     if (effect_data->ticks_remaining <= 0) {
-        NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect_data);
     }
 }

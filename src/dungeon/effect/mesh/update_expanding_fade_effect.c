@@ -14,7 +14,6 @@
 
 /* Expand and fade a spiraling effect while updating its position. */
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 age;
     u8 brightness;
 
     effect->age++;
@@ -30,8 +29,7 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
     }
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
     position->x.v = effect_position_source->x.v + (((rsin(effect->angle)

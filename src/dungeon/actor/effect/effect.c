@@ -59,6 +59,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/system/random.h"
 #include "dungeon/level/tile.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -140,7 +141,7 @@ void remove_floor_items_at_tile(s16 target_x, s16 target_y) {
 
 
 /* Finds an active entry at the given tile within 64 height units if the left tile has flag 0x800. */
-s32 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z) {
+s16 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z) {
     s32 held_y;
     s32 entry_index;
     s32 y;
@@ -168,7 +169,7 @@ s32 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z) {
                 height_delta = 0 - height_delta;
             }
             if (height_delta < 0x40) {
-                return (s16)entry_index;
+                return entry_index;
             }
         }
     }
@@ -181,7 +182,7 @@ s32 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z) {
  * gives up after the last entry. */
 
 /* Returns the first entry index with a zero second byte among 64 entries, or -1. */
-s32 find_first_empty_floor_item_slot(void) {
+s16 find_first_empty_floor_item_slot(void) {
     DungeonItemEntry *entry;
     s32 entry_index;
 
@@ -193,7 +194,7 @@ s32 find_first_empty_floor_item_slot(void) {
             entry++;
             continue;
         }
-        return (s16)entry_index;
+        return entry_index;
     } while (entry_index < 0x40);
     return -1;
 }
@@ -278,8 +279,7 @@ void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *mot
         updated_value = visual->color.c.b - 4;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = updated_value;
         if ((s16)visual->scale_x <= 0) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -298,8 +298,8 @@ ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, Dun
     }
     descriptor->update_callback = &update_effect_bounce_and_fade;
     inner = descriptor->position;
-    inner->x.w.i = (tile_x << 6) + 0x20;
-    inner->y.w.i = (tile_y << 6) + 0x20;
+    inner->x.w.i = tile_center(tile_x);
+    inner->y.w.i = tile_center(tile_y);
     inner->z.w.i = z;
     body = NODE_BODY(descriptor);
     body->item_descriptor = *(s32 *)init_data;
@@ -319,11 +319,11 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
 
     x = pos->x.v;
     pos->x.v = x +
-        (((((obj->target_tile_x << 6) + 0x20) << 0x10) - x) /
+        (((tile_center(obj->target_tile_x) << 0x10) - x) /
          obj->remaining_steps);
     y = pos->y.v;
     pos->y.v = y +
-        (((((obj->target_tile_y << 6) + 0x20) << 0x10) - y) /
+        (((tile_center(obj->target_tile_y) << 0x10) - y) /
          obj->remaining_steps);
     z = pos->z.v;
     pos->z.v = z +
@@ -348,8 +348,7 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
         g_dungeon_status.activity_counts.parts.pending_action_count--;
                 /* flags is in the node header just before obj. A struct that includes the header does not
                  * match, so NODE_HEADER is used. */
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(obj);
     }
 }
 
@@ -368,8 +367,8 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, Dung
     }
     object->update_callback = update_floor_object_motion;
     position = object->position;
-    position->x.w.i = (tile_x << 6) + 0x20;
-    position->y.w.i = (tile_y << 6) + 0x20;
+    position->x.w.i = tile_center(tile_x);
+    position->y.w.i = tile_center(tile_y);
     position->z.w.i = height;
 
     fields = NODE_BODY(object);
@@ -479,7 +478,6 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
     s32 tex_bottom;
     s16 quad_left, quad_top, quad_right, quad_bottom;
     u8 offset_x_byte, offset_y_byte;
-    s32 visible;
     struct { u16 a, b, c; } camera_angles;
     VECTOR shadow_scale;
     DungeonItemPosition *entities;
@@ -875,15 +873,13 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) && (thrown_item_barong_catch != 0)) {
                 hit_object->flags14 |= 0x800000;
                 *(s32 *)&hit_object->carried_item = *(s32 *)body->item;
-                NODE_HEADER(body)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(body);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 return;
             }
             if (dispatch_dungeon_category_action(hit_object, body->item, 0xD, object_data) != 0) {
-                NODE_HEADER(body)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(body);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 return;
@@ -908,8 +904,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
         }
         place_item_at_valid_floor_position(sprite->tile_x, sprite->tile_y, land_height,
             sprite->source, body->item);
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     /* fallthrough */

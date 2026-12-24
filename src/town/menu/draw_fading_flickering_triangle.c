@@ -38,6 +38,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     FlickeringTriangleSpawner *params;
     GpuContext *render_state;
     POLY_G3 *triangle;
+    POLY_G4 *slot;
     DR_MODE *draw_packet;
 
     params = effect->parameters;
@@ -55,8 +56,9 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         NODE_MARK_REMOVE(effect);
     } else {
         render_state = g_game_work.draw_buffer;
+        slot = render_state->packetCursor;
         triangle = render_state->packetCursor;
-        render_state->packetCursor = (POLY_G4 *)triangle + 1; /* the original leaves room for a four-corner packet */
+        render_state->packetCursor = slot + 1; /* the original leaves room for a four-corner packet */
 
         fade_wave = rsin((effect->ticks_left << 11) /
                              effect->fade_period);

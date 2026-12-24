@@ -15,7 +15,6 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
     CollisionOverlap *adjustment;
     s32 axis;
     u16 angle;
-    u16 timer;
 
     if (select_object_setup_path(actor, position, sprite) != 0) {
         return;

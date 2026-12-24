@@ -8,8 +8,6 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-extern char bar_selector_12_pad11_message[];
-extern char bar_selector_12_pad12_message[];
 
 /*
  * Selects ID-12 dialogue from F_sbs32_pad11/F_sbs32_pad12 after processing F_sbs32_pad25; handles

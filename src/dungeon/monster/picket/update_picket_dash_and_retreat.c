@@ -32,6 +32,16 @@
 #include "dungeon/level/movement_limits.h"
 
 
+/* ActorRecord.action_phase of the theft. */
+enum PicketStealPhase {
+    PICKET_STEAL_BEGIN = 0, /* leave the tile */
+    PICKET_STEAL_DASH = 1, /* run at the target for four ticks */
+    PICKET_STEAL_BACK_OFF = 2, /* step back until the end of the frames; one on the player's side stays on its tile */
+    PICKET_STEAL_TURN = 3, /* turn to facing 0x400 */
+    PICKET_STEAL_CHOOSE_TILE = 4, /* look for a new tile */
+    PICKET_STEAL_APPEAR = 5, /* stretch to full size there, spend MP, give control back */
+};
+
 /* Updates movement, destination selection, and recovery animation for the object. */
 /* Animates Picket's dash and retreat, selects a new valid tile when allowed, then restores sprite scale
  * and spends MP. */
@@ -52,19 +62,17 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     x_step = dir_step_x[value];
     y_step = dir_step_y[value];
     switch (body->action_phase) {
-    case 0:
+    case PICKET_STEAL_BEGIN:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-        sprite->frameTable = picket_frame_set_2;
-        select_sprite_entry(sprite,
-            picket_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, picket_frame_set_2, actor->facing);
         motion->velocity_x.v = (x_step << 19) + (x_step << 18);
         motion->velocity_y.v = (y_step << 19) + (y_step << 18);
         body->action_timer = 4;
         play_sound_if_enabled(0x80E);
         body->action_phase++;
     /* fallthrough */
-    case 1:
+    case PICKET_STEAL_DASH:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer--;
             if (body->action_timer > 0) {
@@ -82,24 +90,22 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
         return;
 
-    case 2:
+    case PICKET_STEAL_BACK_OFF:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        sprite->frameTable = picket_frame_set_1;
-        select_sprite_entry(sprite,
-            picket_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, picket_frame_set_1, actor->facing);
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             body->action_timer = 7;
-            body->action_phase = 5;
+            body->action_phase = PICKET_STEAL_APPEAR;
             return;
         }
         actor->facing &= 0xFFF;
         body->action_phase++;
         return;
 
-    case 3:
+    case PICKET_STEAL_TURN:
         {
             u16 angle = actor->facing;
             if ((actor->facing == 0x400) ||
@@ -116,7 +122,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
 
-    case 4:
+    case PICKET_STEAL_CHOOSE_TILE:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -152,7 +158,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
         }
 
-    case 5:
+    case PICKET_STEAL_APPEAR:
         {
             u8 *facing_frames;
 

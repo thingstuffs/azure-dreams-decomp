@@ -128,7 +128,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
             } else {
                 target_link = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
-                if (!(body->action_state_flags & 0x8000)) {
+                if (!(body->action_state_flags & TYRANT_WILD)) {
                 } else if (target_link == 0) {
                 } else if (check_diagonal_side_height(
                          ((actor->facing >> 9) & 0xFFFF),

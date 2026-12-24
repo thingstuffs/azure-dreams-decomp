@@ -57,7 +57,7 @@ ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 position
             node->update_callback = 0;
             if (menu->actor_choice == 0 || menu->command_panel == 0) {
                 release_cached_linked_actor_children(menu);
-                node->flags |= OBJECT_REMOVE_PENDING;
+                node->flags |= NODE_REMOVE;
                 node = 0;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
@@ -97,8 +97,7 @@ void *ensure_cached_linked_actor_close(CachedMenuOwnerLink *link)
     void *selection = ensure_selection_menu_and_register_draw(link->owner);
 
     if (selection != 0) {
-        NODE_HEADER(link)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(link);
     }
     return selection;
 }
@@ -111,8 +110,7 @@ void start_cached_linked_actor_close(CachedLinkedActorMenu *menu)
             NODE_HEADER(menu)->update_callback = (void (*)())ensure_cached_linked_actor_close;
         }
     } else {
-        NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(menu);
     }
 }
 
@@ -122,7 +120,7 @@ void finish_cached_linked_actor_cleanup(CachedLinkedActorMenu *menu)
     s32 preserve_owner;
 
     release_cached_linked_actor_children(menu);
-    NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
+    NODE_HEADER(menu)->flags |= NODE_REMOVE;
     flags = object_flag_block.flags;
     preserve_owner = menu->preserve_owner;
     object_flag_block.flags = flags | OBJECT_REMOVE_PENDING;
@@ -273,7 +271,7 @@ s32 is_actor_command_input_disabled(ActorRecord *actor)
     s32 disabled;
 
     if (actor->flags1C & ACTOR_PLAYER_AWARE) {
-        disabled = (s16)get_entity_effect_value(actor, STATUS_BRAINWASH) != 0;
+        disabled = get_entity_effect_value(actor, STATUS_BRAINWASH) != 0;
     } else {
         disabled = 1;
     }
@@ -405,7 +403,7 @@ s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, Acto
 
     actions[0] = 11;
     actions[1] = 8;
-    if ((s16)get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
+    if (get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
         s32 ability_slot;
         u8 *next_action = &actions[count];
 
@@ -507,7 +505,7 @@ void release_cached_linked_actor_panel(ObjectNodeHeader *node)
             s32 global_flags = object_flag_block.flags;
             u16 node_flags = node->flags;
 
-            node->flags = node_flags | OBJECT_REMOVE_PENDING;
+            node->flags = node_flags | NODE_REMOVE;
             object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         }
     }
@@ -683,7 +681,7 @@ ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 
             return node;
         }
         release_null_terminated_entries(panel->resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

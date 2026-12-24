@@ -33,6 +33,22 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of the ride: Baloon carries the player to the next floor. */
+enum BaloonRidePhase {
+    BALOON_RIDE_BEGIN = 0, /* set the ticks by the distance to the player, spend MP */
+    BALOON_RIDE_APPROACH = 1, /* fly to the player */
+    BALOON_RIDE_POSE = 2, /* set the hop frames */
+    BALOON_RIDE_GRAB = 3, /* hold the pose for eight ticks, then hold the player */
+    BALOON_RIDE_LIFT = 4, /* rise with the player for 28 ticks */
+    BALOON_RIDE_LIFTED = 5, /* one tick more */
+    BALOON_RIDE_NEXT_FLOOR = 6, /* ask for the next floor */
+    BALOON_RIDE_REFUSE = 7, /* the level is too low or this is the top floor: let the player go with a message */
+    BALOON_RIDE_RETURN = 8, /* fly back to the own tile */
+    BALOON_RIDE_FINISH = 9, /* stand on the own tile, give control back */
+    BALOON_RIDE_LEAVING = 20, /* wait until the floor changes */
+};
 
 /* Updates the actor's approach, descent, and return sequence. */
 /* Spends MP to descend with the player, then saves party state for a scene change or returns with a
@@ -68,7 +84,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
     ActorRecord *companion;
 
     switch (body->action_phase) {
-    case 0:
+    case BALOON_RIDE_BEGIN:
         effect_actor = actor;
         tile_dx = reference_tile_object.tile_x - sprite->tile_x;
         tile_dx = __builtin_abs(tile_dx);
@@ -112,9 +128,9 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         }
 
     /* fallthrough */
-    case 1:
-        target_x = ((reference_tile_object.tile_x << 6) + TILE_SIZE / 2) << 16;
-        target_y = ((reference_tile_object.tile_y << 6) + TILE_SIZE / 2) << 16;
+    case BALOON_RIDE_APPROACH:
+        target_x = tile_center(reference_tile_object.tile_x) << 16;
+        target_y = tile_center(reference_tile_object.tile_y) << 16;
         target_z = view_reference_entity.z.v - 0x600000;
         approach_ticks = body->action_timer;
         if (approach_ticks >= 0xE) {
@@ -156,7 +172,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
 
-    case 2:
+    case BALOON_RIDE_POSE:
         sprite->frameTable = baloon_hop_frames;
         facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, baloon_hop_frames[facing & 7], 0);
@@ -165,7 +181,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         clear_player_linked_action_flags();
         return;
 
-    case 3:
+    case BALOON_RIDE_GRAB:
         old_timer = body->action_timer++;
         if (old_timer < 7) {
             return;
@@ -178,7 +194,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         play_sound_if_enabled(0x603);
         return;
 
-    case 4:
+    case BALOON_RIDE_LIFT:
         scene = &view_reference_entity;
         fall_speed = 0xFFF40000;
 
@@ -191,20 +207,20 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         body->action_timer = 0;
 
         if ((GAME_STATE->dungeon_mode_state == 0) && (current_dungeon_floor == 0x28)) {
-            body->action_phase = 7;
+            body->action_phase = BALOON_RIDE_REFUSE;
         } else if (actor->level >= current_dungeon_floor) {
             body->action_phase++;
         } else {
-            body->action_phase = 7;
+            body->action_phase = BALOON_RIDE_REFUSE;
         }
         return;
 
-    case 5:
+    case BALOON_RIDE_LIFTED:
         body->action_timer = 0;
         body->action_phase++;
         return;
 
-    case 6:
+    case BALOON_RIDE_NEXT_FLOOR:
         snapshot_inventory_and_familiars((dungeon_actor_ring_anchor));
         snapshot_inventory_familiar_records();
         check_action_boundary_and_set_flag();
@@ -220,11 +236,11 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         body->action_timer = 0;
-        body->action_phase = 0x14;
+        body->action_phase = BALOON_RIDE_LEAVING;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
 
-    case 7:
+    case BALOON_RIDE_REFUSE:
         player = dungeon_actor_ring_anchor;
 
 
@@ -258,9 +274,9 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         display_text_with_fullwidth_adjustment(text_start);
 
     /* fallthrough */
-    case 8:
-        target_x = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
-        target_y = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
+    case BALOON_RIDE_RETURN:
+        target_x = tile_center(sprite->tile_x) << 16;
+        target_y = tile_center(sprite->tile_y) << 16;
         target_z = (body->tail.scratch.baloon.saved_ground_height - 0x20) << 16;
         return_ticks = body->action_timer;
         if (return_ticks >= 0xE) {
@@ -302,7 +318,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
 
-    case 9:
+    case BALOON_RIDE_FINISH:
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         body->action_callback.handler = update_baloon_turn_action;
         body->action_id = ACTOR_STATE_NO_OP;
@@ -317,15 +333,15 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         body->action_count = 0;
         body->height_offset.parts.high = -0x20;
         actor->ground_height = body->tail.scratch.baloon.saved_ground_height;
-        motion->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
-        motion->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+        motion->x.w.i = tile_center(sprite->tile_x);
+        motion->y.w.i = tile_center(sprite->tile_y);
         motion->z.w.i = actor->ground_height +
             body->height_offset.parts.high - body->action_work.parts.high;
 
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
     /* fallthrough */
-    case 20:
+    case BALOON_RIDE_LEAVING:
     default:
         break;
     }

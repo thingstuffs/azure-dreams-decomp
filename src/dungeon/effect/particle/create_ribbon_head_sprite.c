@@ -12,6 +12,7 @@
 
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "dungeon/effect/sprite/moving_entries.h"
+#include "dungeon/effect/motion.h"
 
 /* Creates a visual object with a source-indexed position offset and appearance. */
 void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
@@ -21,7 +22,7 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
-        object->update_callback = &D_80167A2C;
+        object->update_callback = retire_finished_sprite_effect;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
         render_state->tpage_abr = BLEND_ADD;

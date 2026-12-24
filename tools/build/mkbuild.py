@@ -399,8 +399,16 @@ def _bootstrap():
     run(['bash', 'tools/build/mk_slus_root.sh'])
     view = ROOT / 'build_slus'
     split_script = view/'build/slus_006.14.ld'
-    if not split_script.exists() or (ROOT/'config/slus_006.14.yaml').stat().st_mtime_ns > split_script.stat().st_mtime_ns:
+    # By content: a checkout or a copy can bring another split with an older time than the script made from the last one.
+    split_of = view/'build/slus_006.14.split_sha256'
+    wanted = sha((ROOT/'config/slus_006.14.yaml').read_bytes())
+    if not split_script.exists() or not split_of.exists() or split_of.read_text() != wanted:
+        split_of.unlink(missing_ok=True)
+        for made in ('asm', 'assets'):          # splat leaves the pieces of the last split, configure.py links every piece it finds
+            shutil.rmtree(view/made, ignore_errors=True)
         run(['.venv/bin/splat', 'split', 'config/slus_006.14.yaml'], cwd=view)
+        split_of.parent.mkdir(parents=True, exist_ok=True)
+        split_of.write_text(wanted)
     run(['python3', 'tools/configure.py'], cwd=view)
     run(['bash', 'tools/build/mk_ovl_root.sh'])
     STATE.mkdir(parents=True, exist_ok=True)
@@ -1271,7 +1279,7 @@ def _generate():
     pipeline += ['config/names.tsv']
     pipeline += sorted(rel(p) for p in (ROOT/'tools/fidelity').glob('*.py'))
     pipeline += ['tools/overlay_module_evidence.py']
-    pipeline += sorted(rel(p) for p in (ROOT/'toolchain/maspsx').rglob('*.py') if p.is_file())
+    pipeline += sorted(rel(p) for p in (ROOT/'tools/maspsx').rglob('*.py') if p.is_file())
     compiletools = compile_tools.inputs(ROOT)
     linktools = [n for n in pipeline if n != 'config/names.tsv'
                  and (not n.startswith('tools/build/') or n in ('tools/build/mkbuild.py', 'tools/build/slus_rodata_trim.py'))]

@@ -36,7 +36,6 @@ typedef struct CardDevLoadNode {
     CardDevLoadSlotScreen body;
 } CardDevLoadNode;
 struct CardDevLoadNode *card_dev_create_load_screen(struct ObjectNodeHeader *request, s32 mode);
-struct CardDevLoadNode *allocate_initializes(struct ObjectNodeHeader *request, s32 mode);
 
 void card_dev_release_load_screen_parts(ObjectNodeHeader *screen);
 void card_dev_build_load_slot_windows(struct CardDevLoadSlotScreen *screen);
@@ -60,6 +59,5 @@ void resume_load_menu_input(CardDevLoadSlotScreen *screen);
 void finish_load_slot_check(CardDevLoadSlotScreen *screen);
 
 /* MAIN card server callback at 0x80406A74. Sets mode 2 and starts the default screen. */
-void set_global(void);
 
 #endif

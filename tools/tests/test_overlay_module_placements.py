@@ -83,23 +83,6 @@ class PlacementContract(unittest.TestCase):
             self.assertEqual(facade.physical_owner(rid,self.root)['key'],self.m['key'])
         self.assertEqual(P.valid_placements(self.root),{})
 
-    @unittest.skipUnless((TOOLS / 'lanes/native_package.py').exists(), 'lane tooling is not part of this tree')
-    def test_unadmitted_fileless_staging_is_rejected_before_ordinary_deferral(self):
-        from lanes import native_package as NP
-        lane=self.root/'lane';out=lane/'out/dungeon';out.mkdir(parents=True)
-        (out/'unadmitted.c').write_text('/* synthetic staged row */')
-        rid='dungeon/unadmitted';rows={rid:dict(id=rid,source_row=self.m['members'][0]['id'])}
-        self.write('config/overlays/modules.json',dict(modules=[self.m]))
-        self.manifest([])
-        with patch.object(NP,'ROOT',self.root),patch.object(NP.A,'context',return_value=(rows,{})):
-            with self.assertRaisesRegex(ValueError,'fileless placement'):
-                NP.collect([lane])
-        # A link-list copy of an ordinary (non-module) home keeps the ordinary deferral.
-        (out/'unadmitted.c').unlink();(out/'plain_copy.c').write_text('/* synthetic staged row */')
-        rows={'dungeon/plain_copy':dict(id='dungeon/plain_copy',source_row='dungeon/plain_home')}
-        with patch.object(NP,'ROOT',self.root),patch.object(NP.A,'context',return_value=(rows,{})):
-            self.assertEqual(NP.collect([lane]),({},[],['dungeon/plain_copy'],False))
-
     def test_membership_recipe_and_projection_rejections(self):
         cases = [lambda p:p['members'].pop(), lambda p:p['members'].reverse(),
                  lambda p:p['members'].append(p['members'][0]),

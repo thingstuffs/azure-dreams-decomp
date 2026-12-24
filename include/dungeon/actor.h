@@ -15,7 +15,6 @@ void reserve_tw_mon_load(s32 request);
 
 void jyotyu_set_reserve_all(void);
 void jyotyu_set_reserve_dngn(void);
-void actor_motion_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void announce_familiar_defeat(ActorRecord *actor);
 void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor);
 void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *target);
@@ -25,7 +24,7 @@ s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
 s16 check_entity_eligibility(ActorRecord *actor);
 s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source_sprite, SpriteFrameState *target_sprite);
 s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target);
-s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *sprite);
+s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, ObjectPosition *position, SpriteFrameState *sprite);
 void copy_species_name_to_actor(ActorRecord *entity);
 ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRecord *owner);
 void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor);

@@ -13,6 +13,5 @@ void begin_noise_directional_animation(ActorRecord *body, ObjectPosition *unused
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 2;
-    sprite->frameTable = noise_hop_start_direction_frames;
-    select_sprite_entry(sprite, noise_hop_start_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+    SELECT_VIEW_FRAMES(sprite, noise_hop_start_direction_frames, actor->facing);
 }

@@ -17,13 +17,23 @@
 
 /* Sparse views for fields not covered by the existing record types. */
 
+/* ActorRecord.action_phase of the ribbon attack. */
+enum BeldoRibbonAttackPhase {
+    BELDO_RIBBON_BEGIN = 0, /* create the light */
+    BELDO_RIBBON_CHARGE = 1, /* hold it for five ticks */
+    BELDO_RIBBON_STRIKE = 2, /* let the ribbon go, make the player react to it and shake the view */
+    BELDO_RIBBON_WAIT_FRAMES = 3, /* wait for the end of the frames, then stand */
+    BELDO_RIBBON_PAUSE = 4, /* stand for 81 ticks */
+    BELDO_RIBBON_FINISH = 5, /* give control back */
+};
+
 /* Advances a timed actor sequence, updating effects and directional animation before clearing completion flags. */
 void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 anim_mode;
     ActorRecord *effect_actor;
     s16 old_timer;
     switch (body->action_phase) {
-    case 0:
+    case BELDO_RIBBON_BEGIN:
         create_layered_sprite_pulse(transform);
         body->action_timer = 5;
         body->action_phase++;
@@ -31,7 +41,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
         encounter_blink_update_flag = 0;
         return;
 
-    case 1:
+    case BELDO_RIBBON_CHARGE:
         body->action_timer--;
         if (body->action_timer > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -39,7 +49,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 2:
+    case BELDO_RIBBON_STRIKE:
         body->action_timer++;
         if (body->action_timer == 1) {
             create_eight_part_textured_ribbon(body, transform, sprite, &view_reference_entity);
@@ -58,7 +68,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
         }
         return;
 
-    case 3:
+    case BELDO_RIBBON_WAIT_FRAMES:
         if (!( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -68,33 +78,29 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
         switch (anim_mode) {
         case BELDO_FORM_FIRST:
             if (sprite->frameTable != beldo_large_frame_set_2) {
-                sprite->frameTable = beldo_large_frame_set_2;
-                select_sprite_entry(sprite, beldo_large_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, actor->facing);
             }
             break;
         case BELDO_FORM_UNUSED:
             if (sprite->frameTable != beldo_large_frame_set_2 + 0x8) {
-                sprite->frameTable = beldo_large_frame_set_2 + 0x8;
-                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x8)[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2 + 0x8, actor->facing);
             }
             break;
         case BELDO_FORM_SECOND:
             if (sprite->frameTable != beldo_large_frame_set_2 + 0x10) {
-                sprite->frameTable = beldo_large_frame_set_2 + 0x10;
-                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x10)[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2 + 0x10, actor->facing);
             }
             break;
         case BELDO_FORM_THIRD:
             if (sprite->frameTable != beldo_large_frame_set_2 + 0x18) {
-                sprite->frameTable = beldo_large_frame_set_2 + 0x18;
-                select_sprite_entry(sprite, (beldo_large_frame_set_2 + 0x18)[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2 + 0x18, actor->facing);
             }
             break;
         }
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 4:
+    case BELDO_RIBBON_PAUSE:
         old_timer = body->action_timer++;
         if (old_timer < 0x50) {
             return;
@@ -102,9 +108,9 @@ void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *tran
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 5:
+    case BELDO_RIBBON_FINISH:
         actor->target_tile_x = actor->target_tile_y = 0;
-        body->action_callback.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = update_multi_form_actor_control;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 

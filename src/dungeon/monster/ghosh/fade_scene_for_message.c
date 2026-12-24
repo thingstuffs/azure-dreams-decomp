@@ -10,12 +10,12 @@
 #include "dungeon/system.h"
 
 
-void *get_unused_text_buffer(); /* K&R: this retail call passes three ignored arguments. */
 
 
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/item/message/buffer.h"
 
 
 
@@ -42,7 +42,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect) {
         }
         effect->state = state_arg + 1;
         effect->timer = 0;
-        result = get_unused_text_buffer(state_arg, fade_colors, effect);
+        result = get_unused_text_buffer();
         first_result = result;
         result = write_text_byte_and_advance(0xA, result);
         result = write_text_byte_and_advance(0xA, result);

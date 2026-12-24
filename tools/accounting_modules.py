@@ -16,8 +16,7 @@ def overlay_statuses(root):
     if workers < 1:
         raise ValueError('AZURE_ACCOUNTING_WORKERS must be positive')
     # certify_batch cancels its process group on a worker failure. Standalone
-    # accounting CLIs need the same private-group boundary as its own CLI;
-    # land_packages already starts every accounting child in a new session.
+    # accounting CLIs need the same private-group boundary as its own CLI.
     if workers > 1 and os.getpgrp() != os.getpid():
         os.setsid()
     return _statuses(Path(root),workers,details=True)

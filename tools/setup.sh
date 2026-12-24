@@ -8,7 +8,7 @@
 # Pieces (all under this tree, nothing borrowed):
 #   .venv/                     splat64 (the SLUS split) and its deps, pinned in the lock
 #   toolchain/compilers/       the seven stock cc1 drops (downloaded from decompals, sha256-checked) and nothing else
-#   toolchain/maspsx           -> tools/maspsx (vendored, function-blind assembler front end)
+#   tools/maspsx/              the assembler front end, vendored: each checkout builds with its own copy
 #   toolchain/bin/mkpsxiso,dumpsxiso   built from the pinned commit + tools/patches/ (disc round trip)
 #   bin/<disc image>           supplied by the user, SHA-1 checked; work/disc/ extracted from it (tools/disc.py)
 #   toolchain/genuine/         OPTIONAL: ASPSX.EXE 2.79 copied from the user's own Psy-Q SDK (--psyq DIR or
@@ -83,7 +83,6 @@ done
 
 say "== assembler =="
 [ -f "$ROOT/tools/maspsx/maspsx.py" ] || gap "tools/maspsx missing (vendored)"
-[ "$(readlink "$TC/maspsx" 2>/dev/null)" = "../tools/maspsx" ] || { [ $CHECK = 1 ] && gap "toolchain/maspsx link" || ln -sfn ../tools/maspsx "$TC/maspsx"; }
 maspsx_line="$(python3 - <<EOF
 import re, glob, ast
 fs = ['$ROOT/tools/maspsx/maspsx.py'] + sorted(glob.glob('$ROOT/tools/maspsx/maspsx/*.py'))

@@ -30,10 +30,7 @@ void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *mot
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         direction_table = pulunpa_attack_frames;
-        anim->frameTable = direction_table;
-        select_sprite_entry(anim,
-            direction_table[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(anim, direction_table, actor->facing);
         body->action_phase++;
         return;
 

@@ -63,8 +63,7 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
     }
     emitter->lifetime--;
     if (emitter->lifetime <= 0) {
-        NODE_HEADER(emitter)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(emitter);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

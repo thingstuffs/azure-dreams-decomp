@@ -17,6 +17,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
 void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -58,9 +59,9 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             spawned->update_callback = update_held_item_attachment;
             position = spawned->position;
             position->x.w.i =
-                (sprite->tile_x << 6) + TILE_SIZE / 2;
+                tile_center(sprite->tile_x);
             position->y.w.i =
-                (sprite->tile_y << 6) + TILE_SIZE / 2;
+                tile_center(sprite->tile_y);
             position->z.w.i =
                 actor->ground_height - 0x30;
             spawned_state = NODE_BODY(spawned);

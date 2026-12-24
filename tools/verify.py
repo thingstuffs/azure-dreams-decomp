@@ -16,7 +16,7 @@ slus rows    : compile the TU through the same three-step pipeline cc.sh uses (g
 slus re-baseline (fidelity step 4, 2026-09-24): the slus reference (ledger/cache/slus_obj.json +
 slus_dis/<tu>.txt) is built ONCE from raw/ at the registered recipe, so it goes stale when a slus row's
 text or recipe changes on purpose (slus/w_8005A1D0: a .word paste landed as C at 2.7.2-cdk reads
-`length-drift` although the SLUS SHA-1 gate matches; every recipe move of tools/fidelity/land_recipe_move.py
+`length-drift` although the SLUS SHA-1 gate matches; every change of a slus row's recipe
 does the same).  `rebaseline_slus(ids)` re-derives the reference of the NAMED rows only, from the LANDED
 src/slus text at the LANDED recipe, and only when the SLUS gate has proven exactly that object:
   1. the last ledger/gate_slus.jsonl record is MATCH, built the pinned recipe (`recipe_vs_pinned`
@@ -248,8 +248,7 @@ def run_window_gate(yaml_name, raw=False):
 _ROWBASE = None
 def _rowbase():
     """The build_ovl copy of rowbase.py, loaded BY PATH: tools/gate's copy resolves its own ROOT to
-    tools/, so its config/overlays lookup silently finds nothing (tools/lanes/promote_honest.py
-    asserts the same thing).  Loaded lazily so importing this module stays cheap."""
+    tools/, so its config/overlays lookup silently finds nothing.  Loaded lazily so importing this module stays cheap."""
     global _ROWBASE
     if _ROWBASE is None:
         import importlib.util

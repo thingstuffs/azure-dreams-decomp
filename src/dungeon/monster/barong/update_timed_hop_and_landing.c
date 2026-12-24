@@ -17,6 +17,7 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates a timed hop toward a tile and handles landing and completion. */
@@ -42,10 +43,7 @@ void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
         phase_anims = barong_slot_f_jump_takeoff_frames;
-        sprite->frameTable = phase_anims;
-        select_sprite_entry(sprite,
-            phase_anims[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, phase_anims, actor->facing);
         sprite->scale_y = ONE;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
@@ -67,7 +65,7 @@ void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, Spr
             pos_y = motion->y.w.i;
             pos_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - pos_y) << 16) /
+                ((tile_origin(sprite->tile_y) - pos_y) << 16) /
                 body->action_count;
 
             body->action_data.height =
@@ -95,10 +93,7 @@ void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, Spr
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             phase_anims = barong_slot_f_jump_landing_frames;
-            sprite->frameTable = phase_anims;
-            select_sprite_entry(sprite,
-                phase_anims[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, phase_anims, actor->facing);
             sprite->scale_y = 0xC00;
             body->action_phase++;
         }
@@ -107,10 +102,7 @@ void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, Spr
     case ACTOR_HOP_RECOVER:
         idle_anims = barong_slot_f_direction_frames;
         if (sprite->frameTable != idle_anims) {
-            sprite->frameTable = idle_anims;
-            select_sprite_entry(sprite,
-                idle_anims[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, idle_anims, actor->facing);
             sprite->scale_y = ONE;
         }
         break;
@@ -151,7 +143,7 @@ void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, Spr
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = D_8016B6F4;
+        body->action_callback.handler = update_barong_turn_action;
         on_actor_status_updated(actor);
     }
 }

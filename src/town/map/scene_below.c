@@ -32,7 +32,7 @@ void initialize_building_scene_assets(void) {
     MapGrid *asset_state;
     RuntimeDispatchState *shared_state;
     RECT *upload_rect;
-    u8 *image_data;
+    u32 *image_data;
 
     upload_rect = &building_upload_rect;
     image_data = building_texture_frame_zero;
@@ -62,16 +62,16 @@ void initialize_building_scene_assets(void) {
         if (!scene_below(kind, 0x21) && kind < 0x29) {
             scene_offset = kind < 0x26;
             if (!scene_offset) {
-            building_upload_rect.x = 0x330;
-            upload_rect->y = 0x80;
-            upload_rect->w = 8;
-            upload_rect->h = 0x80;
-            StoreImage(upload_rect, building_texture_backup);
-            building_upload_rect.x = 0;
-            upload_rect->y = 0x1FB;
-            upload_rect->w = 0x40;
-            upload_rect->h = single_row;
-            StoreImage(upload_rect, building_palette_backup);
+                building_upload_rect.x = 0x330;
+                upload_rect->y = 0x80;
+                upload_rect->w = 8;
+                upload_rect->h = 0x80;
+                StoreImage(upload_rect, building_texture_backup);
+                building_upload_rect.x = 0;
+                upload_rect->y = 0x1FB;
+                upload_rect->w = 0x40;
+                upload_rect->h = single_row;
+                StoreImage(upload_rect, building_palette_backup);
             }
         }
     } else {

@@ -88,7 +88,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
     clear_byte_and_advance(expand_text_control_codes(holy_beam_follow_up_message, handle));
     display_text_with_fullwidth_adjustment(handle);
 
-    if ((s16)get_entity_effect_value(body, STATUS_CONFUSION) != 0) {
+    if (get_entity_effect_value(body, STATUS_CONFUSION) != 0) {
         clear_slots_of_type(body, STATUS_CONFUSION);
     }
 

@@ -29,17 +29,6 @@
     }
   },
   "views": {
-    "D_8002445C": {
-      "symbol": "D_8002445C",
-      "kind": "data",
-      "vma": 2147632220,
-      "foff": 26561628,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_1954800_80024000",
-      "evidence": "docs/evidence/dungeon_ovl_1954800.imports.json"
-    },
     "D_80073414": {
       "symbol": "D_80073414",
       "kind": "data",

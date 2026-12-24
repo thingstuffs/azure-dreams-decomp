@@ -11,16 +11,13 @@
 #include "town/scene.h"
 #include "town/data.h"
 #define AZ_FOREIGN_LOCAL_SD_CALL_80058F88
-#define AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_INITIALIZE_TOWN_CONTEXT_ACTION_802441A4
 #undef AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 
 void SD_Call_80058F88();         /* SD_Call_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
-void initialize_town_context_action_802441A4();                        /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 typedef struct CollectionLineSpawnData {
     CollectionLineVector points[2];
-    s32 colors[2];
+    SpriteColor colors[2];
     u8 pad_18[0x10];
 } CollectionLineSpawnData;
 
@@ -126,7 +123,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         if (!(town_motion_state.z.w.i < height_or_index)) {
             if (work->angle == 0x800) {
                 sequence->state = 4;
-                create_initialize_eight_objects_table(sequence);
+                create_eight_objects_from_kind_table(sequence);
                 initialize_scene_action_record_80244660(work, position, &devkit_reference_tile_object);
             }
         }
@@ -187,19 +184,19 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         line_params.points[1].x = sequence->saved_x + orbit_offset;
         cosine = rcos_8006A470(sequence->angle);
         orbit_offset = cosine / 24;
-        line_params.colors[0] = line_params.colors[1] = 0x202020;
+        line_params.colors[0].word = line_params.colors[1].word = 0x202020;
         line_params.points[1].y = sequence->saved_y - orbit_offset;
         if (actor->state == 9) {
             stop_scene_player_and_defer_action_setup_80244588();
             apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
-            create_object_pair_word(&set_record_global_flags_object, line_params.points, line_params.colors, sequence);
+            create_object_from_pairs_and_words(&raise_object_flag_when_linked_state_7, line_params.points, line_params.colors, sequence);
             sequence->timer_or_angle = 0x200;
             sequence->angle_step = 0;
             sequence->state = 7;
             sequence->flags &= 0x7FFF;
             break;
         }
-        create_object_pair_word(&set_bit_preceding_flags_global, line_params.points, line_params.colors, sequence);
+        create_object_from_pairs_and_words(&set_bit_preceding_flags_global, line_params.points, line_params.colors, sequence);
         break;
 
     case 7:
@@ -244,7 +241,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             record_params.state = 0;
             record_params.sequence = sequence;
             record_params.value = round_count_addr;
-            allocate_record_and_store_three_blocks(&tick_timed_object_and_mark_complete, &record_params);
+            create_record_with_three_data_blocks(&tick_timed_object_and_mark_complete, &record_params);
             sequence->state = 8;
         }
         break;
@@ -296,7 +293,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
                 sequence->state = 0xFF;
                 break;
             }
-            create_initialize_eight_objects_table(sequence);
+            create_eight_objects_from_kind_table(sequence);
             sequence->state = 4;
         }
         break;

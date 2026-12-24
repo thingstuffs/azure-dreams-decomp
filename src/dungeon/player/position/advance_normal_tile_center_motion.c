@@ -14,6 +14,7 @@
 #include "dungeon/globals.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Move toward the target tile, update the animation, and finish when the timer expires. */
 void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
@@ -32,14 +33,14 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
     timer = g_dungeon_status.movement_frames_left;
     if (timer != 0) {
         x_velocity =
-            ((((sprite->tile_x << 6) + TILE_SIZE / 2) << 16) -
+            ((tile_center(sprite->tile_x) << 16) -
              motion->x.v) /
             timer;
         y_position = motion->y.v;
         motion->velocity_x.v = x_velocity;
         move_frames = g_dungeon_status.movement_frames_left;
         motion->velocity_y.v =
-            ((((sprite->tile_y << 6) + TILE_SIZE / 2) << 16) -
+            ((tile_center(sprite->tile_y) << 16) -
              y_position) /
             move_frames;
     }

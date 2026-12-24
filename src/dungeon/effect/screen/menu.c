@@ -126,7 +126,6 @@ typedef struct
     u16 cur_z;
 }
 EllipseWork;
-extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyGT4(void *);
@@ -828,7 +827,6 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
     return object;
 }
 
-extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 
 /* Updates entity selection, interpolates its position, and animates the rendered output. */
@@ -1227,7 +1225,6 @@ void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPo
     PopMatrix();
 }
 
-extern s32 rsin(s32, ...);
 
 /* Updates enabled output channels with a shared value and sets flags when active. */
 void update_pulsing_sprite_color(PulsingTileSpriteBody *channel_config, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -1406,7 +1403,6 @@ struct Scratch_800B5448 {
     s32 length;
 };
 
-extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 extern s32 RotTransPers(void *, void *, void *, void *);
 extern void AddPrim(void *, void *, ...);
@@ -1437,7 +1433,6 @@ s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectP
         s8 particle_level;
         POLY_G4 *quad_2;
         DR_MODE *mode;
-        u8 drawn_count;
         s32 particle_index;
 
         body->particle_values[particle] += 4;
@@ -1542,8 +1537,7 @@ void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *body) {
         body->stop_recycling = 1;
     }
     if (body->drawn_count == 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -1565,8 +1559,6 @@ void create_actor_linked_effect(ActorRecord *actor) {
 
 /* Updates the object's countdown and triggers an effect when it expires. */
 void update_timed_tile_effect(TimedTileEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u16 ticks_left;
-
     if (g_dungeon_status.flags & TURN_PLAYER_ACTED) {
         body->ticks_left--;
         if (body->ticks_left <= 0) {
@@ -1626,8 +1618,7 @@ void update_pulsing_color_fade(PulsingColorFade *effect, void *unused_position, 
         next_fade_ticks = effect->fade_ticks - 1;
         effect->fade_ticks = next_fade_ticks;
         if (next_fade_ticks < 0) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         break;
@@ -1736,7 +1727,6 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16
     }
 }
 
-extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 
 
@@ -1856,8 +1846,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             effect->phase_timer--;
             if (effect->phase_timer <= 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
-                NODE_HEADER(effect)->flags |= OBJECT_REMOVE_PENDING;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect);
             }
         }
     }
@@ -1922,7 +1911,6 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
 
 
 
-extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 
 /* Updates angular motion and fades three channels in, holds them, then fades them out. */

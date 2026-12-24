@@ -15,7 +15,7 @@
 
 /* Initializes object state and sets its starting position. */
 void initialize_object_state_and_position(TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite) {
-        s32 *position;
+    s32 *position;
 
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
     player->action_callback = update_input_motion_and_action;

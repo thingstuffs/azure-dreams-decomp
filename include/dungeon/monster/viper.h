@@ -14,6 +14,9 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part_b, ActorRecord *actor);
 void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+/* ActorRecord.action_state_flags of this monster. */
+#define VIPER_EGG_SEEN 0x8000 /* an egg lies in the room; an enemy ahead does not stop it */
+
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum ViperState {
     VIPER_STATE_GRAB_EGG = 0x17, /* take the item on the tile ahead if it is an egg; no bite and no poison */

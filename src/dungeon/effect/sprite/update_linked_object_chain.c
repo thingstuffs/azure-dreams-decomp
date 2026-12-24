@@ -21,6 +21,7 @@
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 extern s32 D_800C9034();
 
 
@@ -114,7 +115,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         case 2:
             if (effect_in->ticks_left == 0) {
                 probe_y = effect_in->tile_y;
-                tile_component = ((effect_in->tile_x << 6) + 0x20) & 0xFFE0;
+                tile_component = tile_center(effect_in->tile_x) & 0xFFE0;
                 if (check_layer_offset_height(tile_component, (probe_y << 6) + 0x20,
                     effect_in->ground_height - 0x20, effect_in->direction << 9) != 0
                     || (steps_left = effect_in->steps_left - 1,
@@ -133,7 +134,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                     effect_in->ticks_left = 3;
                 }
             }
-            target_x = effect_in->tile_x << 6;
+            target_x = tile_origin(effect_in->tile_x);
             delta_x = motion->x.w.i - TILE_SIZE / 2;
             motion->x.w.i += (target_x - delta_x) / effect_in->ticks_left;
             tile_component = effect_in->tile_y;

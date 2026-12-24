@@ -14,7 +14,7 @@ void initialize_building_graphics(void)
     GameWork *base;
     RuntimeDispatchState *status;
     RECT *image_rect, *first_rect, *palette_rect;
-    u8 *image_data;
+    u32 *image_data;
     MapGrid *draw;
     s32 width, color, draw_setting;
     u16 image_width;

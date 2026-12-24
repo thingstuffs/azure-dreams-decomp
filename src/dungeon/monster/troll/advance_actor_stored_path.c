@@ -17,6 +17,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advances the actor along its stored path and updates its movement state. */
 void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -46,35 +47,35 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     case TROLL_SWORD_THIRD:
         current_table = sprite->frameTable;
         direction_table = troll_stored_path_frames;
-    if (current_table != direction_table) {
-        sprite->frameTable = direction_table;
-        direction_addr =
-            VIEW_DIRECTION(actor->facing);
-        frame = direction_addr + direction_table;
-        select_sprite_entry(sprite, *frame, 0);
-    }
+        if (current_table != direction_table) {
+            sprite->frameTable = direction_table;
+            direction_addr =
+                VIEW_DIRECTION(actor->facing);
+            frame = direction_addr + direction_table;
+            select_sprite_entry(sprite, *frame, 0);
+        }
         break;
     case TROLL_SWORD_FIRST:
         current_table = sprite->frameTable;
         direction_table = troll_frame_set;
-    if (current_table != direction_table) {
-        sprite->frameTable = direction_table;
-        direction_addr =
-            VIEW_DIRECTION(actor->facing);
-        frame = direction_addr + direction_table;
-        select_sprite_entry(sprite, *frame, 0);
-    }
+        if (current_table != direction_table) {
+            sprite->frameTable = direction_table;
+            direction_addr =
+                VIEW_DIRECTION(actor->facing);
+            frame = direction_addr + direction_table;
+            select_sprite_entry(sprite, *frame, 0);
+        }
         break;
     case TROLL_SWORD_SECOND:
         current_table = sprite->frameTable;
         direction_table = troll_frame_set_4;
-    if (current_table != direction_table) {
-        sprite->frameTable = direction_table;
-        direction_addr =
-            VIEW_DIRECTION(actor->facing);
-        frame = direction_addr + direction_table;
-        select_sprite_entry(sprite, *frame, 0);
-    }
+        if (current_table != direction_table) {
+            sprite->frameTable = direction_table;
+            direction_addr =
+                VIEW_DIRECTION(actor->facing);
+            frame = direction_addr + direction_table;
+            select_sprite_entry(sprite, *frame, 0);
+        }
         break;
     default:
         break;
@@ -336,10 +337,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
         if (previous_table == direction_table) {
             return;
         }
-        display->frameTable = direction_table;
-        select_sprite_entry(display,
-                      direction_table[VIEW_DIRECTION(entity->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(display, direction_table, entity->facing);
         return;
     case TROLL_SWORD_FIRST:
         direction_table = troll_form_14_reset_direction_frames;
@@ -347,10 +345,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
         if (previous_table == direction_table) {
             return;
         }
-        display->frameTable = direction_table;
-        select_sprite_entry(display,
-                      direction_table[VIEW_DIRECTION(entity->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(display, direction_table, entity->facing);
         return;
     case TROLL_SWORD_SECOND:
         direction_table = troll_ranged_form_reset_direction_frames;
@@ -358,10 +353,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
         if (previous_table == direction_table) {
             return;
         }
-        display->frameTable = direction_table;
-        select_sprite_entry(display,
-                      direction_table[VIEW_DIRECTION(entity->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(display, direction_table, entity->facing);
     }
 }
 
@@ -488,9 +480,9 @@ loop:
         direction = FACING_DIRECTION(actor->movement_facing);
         setup_object_within_planar_range(
             NODE_HEADER(actor),
-            (sprite->tile_x << 6) +
+            tile_origin(sprite->tile_x) +
                 ((s16)direction_x_offsets[direction] >> 1) + 0x20,
-            (sprite->tile_y << 6) +
+            tile_origin(sprite->tile_y) +
                 ((s16)direction_y_offsets[direction] >> 1) + 0x20,
             actor->ground_height, 8, 0x300);
     } else {
@@ -592,9 +584,9 @@ loop:
         direction = FACING_DIRECTION(actor->movement_facing);
         setup_object_within_planar_range(
             NODE_HEADER(actor),
-            (sprite->tile_x << 6) +
+            tile_origin(sprite->tile_x) +
                 ((s16)direction_x_offsets[direction] >> 1) + 0x20,
-            (sprite->tile_y << 6) +
+            tile_origin(sprite->tile_y) +
                 ((s16)direction_y_offsets[direction] >> 1) + 0x20,
             actor->ground_height, 8, 0x300);
     } else {

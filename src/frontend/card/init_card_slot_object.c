@@ -27,7 +27,7 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
-        assert_card_slot_and_set_high_bit(base);
+        card_dev_flag_slot_dirty(base);
         card_slot_object_flags &= 0x7FFF;
         bzero_8007BFE0(slot_state, 0xE4);
     }

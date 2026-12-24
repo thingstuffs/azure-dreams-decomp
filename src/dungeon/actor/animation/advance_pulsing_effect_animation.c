@@ -55,8 +55,7 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
-            NODE_HEADER(actor)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(actor);
         }
         return;
     }

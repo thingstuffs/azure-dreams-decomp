@@ -166,7 +166,6 @@ void SetTransMatrix(void *);
 s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 void RotMatrix(void *, void *);
-s32 rsin(s32);
 s32 rcos(s32);
 #include "dungeon/level/tile_flags.h"
 s32 func_80069EF8(void);

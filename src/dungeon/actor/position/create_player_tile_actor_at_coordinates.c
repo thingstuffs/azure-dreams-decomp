@@ -27,6 +27,7 @@ struct ObjectNodeHeader;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/monster_ids.h"
+#include "dungeon.h"
 
 /* Creates an entity at the given tile and height and initializes its sprite state. */
 void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height) {
@@ -85,7 +86,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         tail = state_tail;
         tail->action_id = ACTOR_STATE_NONE;
         tail->route_room = -1;
-        tail->action_callback.handler = actor_motion_resume_address;
+        tail->action_callback.handler = dispatch_actor_behavior_state;
         tail->tail.scratch.common.unk_B4.halves.high = 0x10;
         state->flags1C |= ACTOR_HOVERING;
         tail->height_offset.parts.high = -0x20;

@@ -37,7 +37,6 @@ void *move_and_fade_effect_sprite(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
     void *body;
     s8 saved_tile_x;
     s8 saved_tile_y;
-    void *base_arg;
     s32 flags_14;
     s32 flags_1c;
 

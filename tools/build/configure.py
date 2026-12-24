@@ -124,6 +124,9 @@ def _orderld(bd):
             continue
         parts.append(f"s|build/src/{n}.o(\\.text)|{bd}/src/{n}*.o(SORT_BY_NAME(.text.func_*)) "
                      f"{bd}/src/{n}*.o(.text)|")
+        # The data sections that a module owns get their one slot from the module plan below.
+        for section in sorted({datum["section"] for m in MODULES if m["source"] == f"src/{n}.c" for datum in m["data"]}):
+            parts.append(f"s|build/src/{n}.o(\\{section});||")
     parts.append(f"s|build/src/code.o(\\.text)|{bd}/src/*.o(SORT_BY_NAME({ex}.text.func_*)) "
                  f"{bd}/src/*.o({ex}.text)|")
     if bd != "build":
@@ -185,7 +188,6 @@ CC_VER = {
     "src/code12.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/code13.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/code14.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
-    "src/code15.c": ("2.7.2", ""),
     "src/w_8005A3F0.c": ("2.7.2-cdk", "-G0"),
     "src/w_8004DCA8.c": ("2.7.2-cdk", ""),
     "src/w_8005AC30.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -197,7 +199,6 @@ CC_VER = {
     "src/w_8004FC2C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800509C4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800510A0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8005D63C.c": ("2.7.2", ""),
     "src/w_8004397C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (dec3): retail-proven splitting recipe
     "src/w_80047B80.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80047BC0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -257,7 +258,6 @@ CC_VER = {
     "src/w_8004E5A0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004E5E8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_8004E634.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8005D550.c": ("2.7.2", ""),
     "src/w_8003E70C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_8003F688.c": ("2.7.2-cdk", ""),
     "src/w_80041B98.c": ("2.7.2-cdk", ""),  # r86 module recipe move (slot_transition)
@@ -322,8 +322,6 @@ CC_VER = {
     "src/w_8005863C.c": ("2.7.2-cdk", "-G0"),
     "src/w_800585A0.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_80058800.c": ("2.7.2-cdk", "-G0"),
-    "src/w_8005E450.c": ("2.7.2", ""),
-    "src/w_8005E7E0.c": ("2.7.2", ""),
     "src/w_8003FFF0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_80040BB4.c": ("2.7.2-cdk", ""),
     "src/w_8004A784.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -340,13 +338,6 @@ CC_VER = {
     "src/w_800540A8.c": ("2.7.2-cdk", "-G0"),
     "src/w_80054C58.c": ("2.7.2-cdk", "-G0"),
     "src/w_8004F95C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (cdk211): retail-proven splitting recipe
-    "src/w_8005D838.c": ("2.7.2", ""),
-    "src/w_8005ECA0.c": ("2.7.2", ""),
-    "src/w_8005D4E8.c": ("2.7.2", ""),
-    "src/w_8005D95C.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005D460.c": ("2.7.2", ""),
-    "src/w_8005D9DC.c": ("2.7.2", ""),
-    "src/w_8005CA90.c": ("2.7.2", ""),
     "src/w_80040060.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800403BC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_80040190.c": ("2.7.2-cdk", ""),  # fidelity step 4 (dec3): retail-proven splitting recipe
@@ -390,12 +381,6 @@ CC_VER = {
     "src/w_80054D64.c": ("2.7.2-cdk", "-G0"),
     "src/w_800552C8.c": ("2.7.2-cdk", "-G0"),
     "src/w_8005B470.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8005D678.c": ("2.7.2", ""),
-    "src/w_8005D7BC.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005D88C.c": ("2.7.2", ""),
-    "src/w_8005EB78.c": ("2.7.2", ""),
-    "src/w_8005EC40.c": ("2.7.2", ""),
-    "src/w_8005ECF8.c": ("2.7.2", ""),
     "src/w_8003F9E0.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86sonnetsl2): retail-proven splitting recipe
     "src/w_8004846C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800483AC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -461,7 +446,6 @@ CC_VER = {
     "src/w_800549FC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (cdk211): retail-proven splitting recipe
     "src/w_80055C50.c": ("2.7.2-cdk", "-G0"),
     "src/w_80055D84.c": ("2.7.2-cdk", "-G0"),
-    "src/w_8005D730.c": ("2.7.2", ""),
     "src/w_8004C010.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80047EEC.c": ("2.7.2-cdk", ""),
     "src/w_800475A4.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
@@ -510,10 +494,8 @@ CC_VER = {
     "src/w_8004ED00.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (dec3): retail-proven splitting recipe
     "src/w_80053DF0.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_800558FC.c": ("2.7.2-cdk", "-G0"),  # fidelity step 4 (decl): retail-proven splitting recipe
-    "src/w_8005DF80.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
     "src/w_8003F2A4.c": ("2.7.2-cdk", ""),  # r86 module recipe move (cd_command_state)
     "src/w_80048224.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86sonnetsl2): retail-proven splitting recipe
-    "src/w_8005D598.c": ("2.7.2", ""),
     "src/w_8004AB7C.c": ("2.7.2-cdk", ""),
     "src/w_8004D91C.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
     "src/w_80054788.c": ("2.7.2-cdk", "-G0"),
@@ -725,21 +707,11 @@ CC_VER = {
     "src/w_800439F8.c": ("2.7.2-cdk", ""),  # fidelity step 4 (decl): retail-proven splitting recipe
     "src/w_8004D880.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
     "src/w_8005C2C0.c": ("2.7.2-cdk", "-G0"),
-    "src/w_8005CC04.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005CE98.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005D1D0.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005DA88.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005E97C.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
     "src/w_8005E4C4.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005EDA0.c": ("2.7.2", ""),  # r86 module recipe move (jtbl_8005EDA0)
     "src/w_8005B4D0.c": ("2.7.2-cdk", "-G0"),
     "src/w_8005BBFC.c": ("2.7.2-cdk", "-G0"),
-    "src/w_8005CB88.c": ("2.7.2", ""),
     "src/w_8005C4D0.c": ("2.7.2-cdk", "-G0"),
-    "src/w_8005F740.c": ("2.7.2", ""),
     "src/w_80050CDC.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86slus): retail-proven splitting recipe
-    "src/w_8005D124.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
-    "src/w_8005D064.c": ("2.7.2", ""),  # fidelity step 4 (r86slusb): retail-proven splitting recipe
     "src/w_8003FAD4.c": ("2.7.2-cdk", ""),
     "src/w_80040C08.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r86sonnetsl3): retail-proven splitting recipe
     "src/w_80046E38.c": ("2.7.2-cdk", ""),  # fidelity step 4 (r80s1): retail-proven splitting recipe
@@ -1225,8 +1197,6 @@ AS_FLAGS = {
     "src/w_8005C784.c": "-G0",
     # func_8005D598 needs maspsx's checked div/mod expansion. Keep this scoped:
     # enabling --expand-div globally changes already-matched runtime-div functions.
-    "src/w_8005D598.c": "--expand-div",
-    "src/w_8005CB88.c": "--preserve-immediate-funcaddr-la",
 }
 # Explicit partition build adapter. The original CC_VER row recipe stays
 # authoritative even while its compiler input is a generated remainder view.
@@ -1252,6 +1222,8 @@ if PARTITIONS:
         original_parent_edges.append({"src": source, "ccver": ccver,
                                       "ccflags": ccflags, "asflags": AS_FLAGS.get(source, "")})
         for part in parent["parts"]:
+            if "source" in part:   # written in the module's own file: no generated input
+                continue
             PARTITION_MODULE_DEPS.setdefault(part["module"], []).append(
                 PARTITION_PATHS["parts"][parent["id"]][part["module"]])
     partition_support.validate_context(PARTITIONS, MODULES, original_parent_edges,

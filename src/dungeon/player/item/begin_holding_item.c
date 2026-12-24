@@ -20,6 +20,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
@@ -84,8 +85,8 @@ print_message:
 
     result->update_callback = update_held_item_attachment;
     primitive = result->position;
-    primitive->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
-    primitive->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+    primitive->x.w.i = tile_center(sprite->tile_x);
+    primitive->y.w.i = tile_center(sprite->tile_y);
     primitive->z.w.i = actor_state->ground_height - 0x30;
 
     state = NODE_BODY(result);

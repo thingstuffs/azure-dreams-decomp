@@ -36,7 +36,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         ActorActionHandler early_callback;
 
         early_callback = body->action_callback.handler;
-        if (early_callback == manoeva_action_resume_address) {
+        if (early_callback == update_manoeva_behavior) {
             early_callback(body, position, sprite, body);
         } else {
             body->movement_queue_state &= PATH_LENGTH_MASK;

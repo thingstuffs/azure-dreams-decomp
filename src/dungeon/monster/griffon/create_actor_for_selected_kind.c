@@ -32,11 +32,8 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
     SpriteFrameState *part_b;
     ActorRecord *work;
     ActorRecord *actor;
-    s32 flags_or_roll;
-    s32 state_flags;
     s8 saved_tile_x;
     s8 saved_tile_y;
-    void *init_part;
 
     work = 0;
     saved_tile_x = tile_x;
@@ -56,37 +53,20 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
         actor = work;
         part_b->frameTable = griffon_slot_a_direction_frames;
         part_b->tile_x = saved_tile_x;
-        do {
-
-            if (kind == 1) {
-                flags_or_roll = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-                state_flags = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-                work->flags14 = flags_or_roll;
-                work->flags1C = state_flags;
-            } else if (kind >= 2) {
-                flags_or_roll = work->flags14 | ACTOR_CLASS_ENABLED;
-                state_flags = work->flags1C | ACTOR_PLAYER_SIDE;
-                work->flags14 = flags_or_roll;
-                work->flags1C = state_flags;
-            } else {
-                init_part = obj;
-                if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                    init_part = part_a;
-                    flags_or_roll = generate_random_value();
-                    init_part = obj;
-                    if (!(flags_or_roll & 1)) {
-                        break;
-                    }
-                    work->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
-                    part_b->frameTable = griffon_slot_a_sleep_direction_frames;
-                }
+        if (kind == 1) {
+            work->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
+            work->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+        } else if (kind >= 2) {
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
+        } else if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if (generate_random_value() & 1) {
+                work->flags1C |= ACTOR_ASLEEP;
+                set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                part_b->frameTable = griffon_slot_a_sleep_direction_frames;
             }
-            init_part = obj;
-
-        } while (0);
-        initialize_actor_sprite_and_animation(init_part, part_a, part_b, spawn_flags);
+        }
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         actor->action_callback.handler = griffon_slot_a_action_callback;

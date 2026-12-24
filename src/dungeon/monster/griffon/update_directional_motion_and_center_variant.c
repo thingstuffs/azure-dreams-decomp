@@ -15,6 +15,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */
 void update_directional_motion_and_center_variant(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -72,11 +73,7 @@ void update_directional_motion_and_center_variant(ActorRecord *body, ObjectPosit
             begin_actor_display_action(body, motion, sprite, griffon_slot_a_defeat_direction_frames);
             return;
         }
-        sprite->frameTable = griffon_frame_set_7;
-        select_sprite_entry(
-            sprite,
-            griffon_frame_set_7[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, griffon_frame_set_7, entity->facing);
         body->action_phase++;
         return;
     case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
@@ -88,11 +85,7 @@ void update_directional_motion_and_center_variant(ActorRecord *body, ObjectPosit
             return;
         }
 
-        sprite->frameTable = griffon_frame_set_7;
-        select_sprite_entry(
-            sprite,
-            griffon_frame_set_7[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, griffon_frame_set_7, entity->facing);
         body->action_timer = 8;
         body->action_phase++;
         return;
@@ -104,10 +97,10 @@ void update_directional_motion_and_center_variant(ActorRecord *body, ObjectPosit
             s32 tile_y;
             s32 offset_y;
 
-            tile_x = sprite->tile_x << 6;
+            tile_x = tile_origin(sprite->tile_x);
             offset_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
-            tile_y = sprite->tile_y << 6;
+            tile_y = tile_origin(sprite->tile_y);
             offset_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((tile_y - offset_y) << 15) / body->action_timer;
@@ -119,8 +112,8 @@ void update_directional_motion_and_center_variant(ActorRecord *body, ObjectPosit
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        motion->x.v = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
-        motion->y.v = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
+        motion->x.v = tile_center(sprite->tile_x) << 16;
+        motion->y.v = tile_center(sprite->tile_y) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = (s32)g_dungeon_status.pending_display_owner;

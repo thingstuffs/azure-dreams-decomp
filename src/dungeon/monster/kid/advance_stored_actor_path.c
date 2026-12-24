@@ -37,11 +37,7 @@ void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_positio
 
     direction_table = sprite->frameTable;
     if (direction_table != kid_direction_frames && direction_table != kid_alt_direction_frames) {
-        sprite->frameTable = kid_direction_frames;
-        select_sprite_entry(
-            sprite,
-            kid_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kid_direction_frames, actor->facing);
         body->tail.scratch.kid.bob_frame = 0;
     }
 

@@ -39,7 +39,6 @@ void *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     void *body;
     s8 saved_tile_x;
     s8 saved_tile_y;
-    void *base_arg;
     s32 flags_14;
     s32 flags_1c;
 

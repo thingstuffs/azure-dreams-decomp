@@ -41,6 +41,7 @@
 #include "shared/dungeon_floor.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/tile_object.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -88,8 +89,7 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteF
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
     sprite->frame_ticks--;
     if (sprite->frame_ticks == 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -256,7 +256,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     } else {
         target->defense_power = target->current_defense + get_shield_defense_bonus(target);
     }
-    if ((s16)get_entity_effect_value(target, STATUS_FROG) != 0) {
+    if (get_entity_effect_value(target, STATUS_FROG) != 0) {
         target->defense_power >>= 1;
     }
     if (target->defense_power == 0) {
@@ -265,7 +265,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     attack_elements = get_masked_record_flags(attacker, 7, 1);
     target_elements = get_masked_record_flags(target, 7, 0);
     if (attack_elements & 1) {
-        if ((s16)get_entity_effect_value(target, STATUS_WATER_PROTECT) != 0) {
+        if (get_entity_effect_value(target, STATUS_WATER_PROTECT) != 0) {
             attacker->attack_power >>= 2;
         } else {
             if (target_elements & 4) {
@@ -277,7 +277,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         }
     }
     if (attack_elements & 2) {
-        if ((s16)get_entity_effect_value(target, STATUS_WIND_PROTECT) != 0) {
+        if (get_entity_effect_value(target, STATUS_WIND_PROTECT) != 0) {
             attacker->attack_power >>= 2;
         } else {
             if (target_elements & 1) {
@@ -289,7 +289,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         }
     }
     if (attack_elements & 4) {
-        if ((s16)get_entity_effect_value(target, STATUS_FIRE_PROTECT) != 0) {
+        if (get_entity_effect_value(target, STATUS_FIRE_PROTECT) != 0) {
             attacker->attack_power >>= 2;
         } else {
             if (target_elements & 2) {
@@ -422,8 +422,8 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     direction_index = (shifted & 0xE) >> 1;
 
     setup_object_within_planar_range(base,
-                  (sprite->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
-                  (sprite->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
+                  tile_origin(sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
+                  tile_origin(sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
                   actor->ground_height, 8, 0x300);
     actor->target = target;
     actor->flags14 &= ~ACTOR_ATTACK_MISSED;
@@ -484,7 +484,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     masked = value & 2;
     flag = masked != 0;
     sum_2 = low_bit + flag;
-        
+
     step = sum_2 + (actor->current_attack + get_clamped_adjusted_value(actor)) * 2;
     actor->attack_power = step;
     if (actor->flags1C & ACTOR_ANGRY) {
@@ -642,7 +642,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         }
         target->defense_power = (target->current_defense
             + get_shield_defense_bonus(target));
-        if ((s16)get_entity_effect_value(target, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(target, STATUS_FROG) != 0) {
             target->defense_power >>= 1;
         }
         if (target->defense_power == 0) {
@@ -650,7 +650,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         }
         target_elements = get_masked_record_flags(target, 7, 0);
         if (elements & 1) {
-            if ((s16)get_entity_effect_value(target, STATUS_WATER_PROTECT) != 0) {
+            if (get_entity_effect_value(target, STATUS_WATER_PROTECT) != 0) {
                 power >>= 2;
             } else {
                 if (target_elements & 4) {
@@ -662,7 +662,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             }
         }
         if (elements & 2) {
-            if ((s16)get_entity_effect_value(target, STATUS_WIND_PROTECT) != 0) {
+            if (get_entity_effect_value(target, STATUS_WIND_PROTECT) != 0) {
                 power >>= 2;
             } else {
                 if (target_elements & 1) {
@@ -674,7 +674,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             }
         }
         if (elements & 4) {
-            if ((s16)get_entity_effect_value(target, STATUS_FIRE_PROTECT) != 0) {
+            if (get_entity_effect_value(target, STATUS_FIRE_PROTECT) != 0) {
                 power >>= 2;
             } else {
                 if (target_elements & 2) {
@@ -702,7 +702,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             target->hp_delta = -1;
         }
         target->flags1C |= 0x20000000;
-        if ((s16)get_entity_effect_value(target, STATUS_DAMAGE_GUARD) == 0) {
+        if (get_entity_effect_value(target, STATUS_DAMAGE_GUARD) == 0) {
             shown_damage = (s16) (0 - target->hp_delta);
         } else {
             shown_damage = 0;
@@ -727,8 +727,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         position = NODE_HEADER(target)->sprite;
         direction_offset = (target->facing >> 8) & 0xE;
         transition_effect_halfwords(
-            (u16) ((position->tile_x << 6) + ((dir_step_x[direction_offset >> 1] * 0x20) + 0x20)),
-            (u16) ((position->tile_y << 6) + ((dir_step_y[direction_offset >> 1] * 0x20) + 0x20)),
+            (u16) (tile_origin(position->tile_x) + ((dir_step_x[direction_offset >> 1] * 0x20) + 0x20)),
+            (u16) (tile_origin(position->tile_y) + ((dir_step_y[direction_offset >> 1] * 0x20) + 0x20)),
             target->ground_height - 0x30,
             elements, hit_angle);
     }
@@ -748,17 +748,17 @@ s32 try_trigger_target_record_effect(ActorRecord *actor, u16 flags, ActorRecord 
 
     if (!(flags & 8) && (record != NULL)) {
         if (flags & 1) {
-            if (((s16)get_entity_effect_value(entity, 0x16) != 0) && ((s8)record->species >= 0)) {
+            if ((get_entity_effect_value(entity, 0x16) != 0) && ((s8)record->species >= 0)) {
                 create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                 return 1;
             }
         } else if (flags & 2) {
-            if ((((s16)get_entity_effect_value(entity, 0x16) != 0) || ((s16)get_entity_effect_value(entity, 0x17) != 0))
+            if (((get_entity_effect_value(entity, 0x16) != 0) || (get_entity_effect_value(entity, 0x17) != 0))
                 && ((s8)record->species >= 0)) {
                 create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                 return 1;
             }
-        } else if ((flags & 4) && (((s16)get_entity_effect_value(entity, 0x16) != 0) || ((s16)get_entity_effect_value(entity, 0x15) != 0)) && ((s8)record->species >= 0)) {
+        } else if ((flags & 4) && ((get_entity_effect_value(entity, 0x16) != 0) || (get_entity_effect_value(entity, 0x15) != 0)) && ((s8)record->species >= 0)) {
             create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
             return 1;
         }

@@ -10,13 +10,13 @@
 #include "dungeon/item.h"
 #include "dungeon/level.h"
 #include "engine/object.h"
+#include "engine/graphics/sprite_animation.h"
 #include "engine/texture.h"
 #include "dungeon/monster/beldo.h"
 #include "sdk/libc.h"
 
 
 
-extern void advance_sprite_animation_and_textures();
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

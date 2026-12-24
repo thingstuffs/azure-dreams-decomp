@@ -22,6 +22,15 @@
 
 #include "dungeon/data.h"
 
+/* ActorRecord.action_phase of the attack. */
+enum BattnelAttackPhase {
+    BATTNEL_ATTACK_BEGIN = 0, /* take the height above the target; off screen do the damage at once and go to RETURN */
+    BATTNEL_ATTACK_RISE = 1, /* rise toward that height for two ticks */
+    BATTNEL_ATTACK_APPROACH = 2, /* fly over the next tile for four ticks */
+    BATTNEL_ATTACK_DROP = 3, /* drop on the target and do the damage */
+    BATTNEL_ATTACK_RETURN = 0xFF, /* back off, then stand on the own tile, spend MP, give control back */
+};
+
 /* Advances the actor's movement sequence and resets motion and animation on landing. */
 void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_offset;
@@ -39,19 +48,15 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     body->action_timer = ticks_left;
 
     switch (state) {
-    case 0:
+    case BATTNEL_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 0xFF;
+            body->action_phase = BATTNEL_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
 
-        sprite->frameTable = battnel_attack_direction_frames;
-        select_sprite_entry(
-            sprite,
-            battnel_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, battnel_attack_direction_frames, actor->facing);
 
         if (actor->target != 0) {
             ActorRecord *linked = actor->target;
@@ -67,7 +72,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case 1:
+    case BATTNEL_ATTACK_RISE:
         body->height_offset.parts.high +=
             (body->action_data.halves.high - motion->z.w.i) / 3;
         if (body->action_timer > 0) {
@@ -84,7 +89,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case 2:
+    case BATTNEL_ATTACK_APPROACH:
         body->height_offset.value +=
             ((body->action_data.halves.high - motion->z.w.i) / 3) << 16;
         if (body->action_timer > 0) {
@@ -95,7 +100,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case 3:
+    case BATTNEL_ATTACK_DROP:
         height_delta = ((ticks_left << 16) >> 4) + 0x2000;
         body->height_offset.value -= height_delta;
         if (body->action_timer == 6) {
@@ -110,10 +115,10 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         motion->velocity_x.v = (0 - x_step) << 19;
         motion->velocity_y.v = (0 - y_step) << 19;
         motion->velocity_z.v = -0x80000;
-        body->action_phase = 0xFF;
+        body->action_phase = BATTNEL_ATTACK_RETURN;
         return;
 
-    case 0xFF:
+    case BATTNEL_ATTACK_RETURN:
         motion->velocity_z.v += 0x18000;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -122,14 +127,10 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C |= ACTOR_GROUNDED;
         body->height_offset.value = 0;
-        sprite->frameTable = battnel_attack_recover_direction_frames;
-        select_sprite_entry(
-            sprite,
-            battnel_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, battnel_attack_recover_direction_frames, actor->facing);
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = battnel_action_resume_address;
+        body->action_callback.handler = update_battnel_turn_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

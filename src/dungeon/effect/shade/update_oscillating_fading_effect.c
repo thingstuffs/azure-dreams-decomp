@@ -23,7 +23,6 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     s32 wave_height;
     s32 height_offset;
     u16 angle_step;
-    u16 amplitude;
     u16 scale;
     u16 initial_value;
     GameView *global_state;
@@ -90,8 +89,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
         if (effect->restore_camera == 9) {
             view_state->position_source = &view_reference_entity;
         }
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 /* Warning: struct S_80083178 is not defined (only forward-declared) */

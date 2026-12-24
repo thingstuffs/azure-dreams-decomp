@@ -103,6 +103,13 @@ build does not establish genuine assembler comparison. Native diagnostic
 window gates that require genuine comparison fail if the inputs are absent.
 Rerun `make configure` after installing or changing them.
 
+With the images built, `make genuine-check` holds every C object that an image
+takes against ASPSX 2.79: the same instructions and relocations in each
+function. It is no part of `make check`. A first run takes minutes; later runs
+judge only the units whose object, recipe or assembler tools changed. Sources
+whose recipe names another ASPSX are listed, with that reason, in
+`tools/fidelity/genuine_accepted.tsv`.
+
 ## 4. Configure, compile and compare
 
 ```sh

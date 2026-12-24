@@ -59,7 +59,7 @@ src/engine/node/unlink_node.c	unlink_node	( u8 * ) registered_draw_objects + 0x8
 src/frontend/card/service/process_selection.c	process_selection	( s32 * ) D_800A0000 - 1820	outside	global	1	35
 src/frontend/libcard/state/card_boot_debounce_card_status_events.c	card_boot_debounce_card_status_events	( s8 * ) & card_filtered_status + count_offset	unknown	global	1	50
 src/frontend/libcard/state/card_boot_debounce_card_status_events.c	card_boot_debounce_card_status_events	( s8 * ) & card_last_status + count_offset	unknown	global	1	52
-src/slus/w_8003F2A4.c	update_cd_queue_head_entry	& runtime_saved_state_byte_04_alias + 4	outside	global	1	24
+src/engine/cd/cd_command_queue.c	update_cd_queue_head_entry	& runtime_saved_state_byte_04_alias + 4	outside	global	1	24
 src/town/minigame/fill_eligible_negative_slots.c	fill_eligible_negative_slots	( u8 * ) & record -> finishers [ 0 ] - ( u8 * ) record	unknown	member	1	18
 src/town/minigame/update_keima_minigame.c	update_race_track_minigame	( unsigned long ) game -> runner_zone - ( unsigned long ) game	unknown	member	1	149
 src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_flag_ids + 0x708	outside	global	1	76

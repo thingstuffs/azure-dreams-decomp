@@ -55,7 +55,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 10:
         for (object_index = 14; object_index < 28; object_index++) {
             object_data = catalog_display_node_slots[object_index]->vector;
-             object_data->position.rotation_y -= 0x100;
+            object_data->position.rotation_y -= 0x100;
         }
         return;
     case 11:
@@ -66,7 +66,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 14:
         for (object_index = 14; object_index < 28; object_index++) {
             object_data = catalog_display_node_slots[object_index]->vector;
-             object_data->position.rotation_y -= 0x100;
+            object_data->position.rotation_y -= 0x100;
         }
         break;
     case 16:

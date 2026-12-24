@@ -45,11 +45,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     }
 
     if (sprite->frameTable != saber_frame_set_9) {
-        sprite->frameTable = saber_frame_set_9;
-        select_sprite_entry(
-            sprite,
-            saber_frame_set_9[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, saber_frame_set_9, actor->facing);
     }
 
     x = sprite->tile_x;

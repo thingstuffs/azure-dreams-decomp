@@ -37,7 +37,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         ActorActionHandler first_callback;
 
         first_callback = body->action_callback.handler;
-        if (first_callback == barong_action_resume_address) {
+        if (first_callback == update_barong_turn_action) {
             first_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= PATH_LENGTH_MASK;

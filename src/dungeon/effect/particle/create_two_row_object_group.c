@@ -133,7 +133,6 @@ typedef struct WorkBlock {
     SVECTOR vertices[2];
 } WorkBlock;
 
-s32 rsin(s32);
 
 /* Update the effect vertices, animate their color, and advance the rotation. */
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
@@ -229,8 +228,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         }
         if (effect_data->color.at00.v < 0) {
             effect_data->color.at00.v = 0;
-            NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect_data);
         }
         break;
     }
@@ -388,8 +386,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
 
     case 2:
         if (ticks_left <= 0) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -477,8 +474,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition
         advance_sprite_animation_and_textures(sprite);
         body->ticks_left--;
         if (body->ticks_left <= 0) {
-            NODE_HEADER(body)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(body);
         }
     /* fallthrough */
     default:
@@ -503,7 +499,6 @@ typedef struct {
     SVECTOR point;
     VertexTransformRequest request;
 } Transform;
-extern s32 rsin(s32);
 extern s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 /* Draw linked items as fading textured quads along interpolated, oscillating paths. */
 s32 draw_fading_linked_quads(ViperTrailBody *body)
@@ -512,7 +507,6 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
     SVECTOR quad_vertices[4];
     Transform transform;
     s32 projection_scratch;
-    GpuContext *draw_context;
     s32 quad_index;
     s32 accum_x;
     s32 accum_y;

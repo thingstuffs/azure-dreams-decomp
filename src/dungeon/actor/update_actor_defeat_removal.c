@@ -20,6 +20,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/monster_ids.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -47,13 +48,13 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     s32 vertical_step;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_FADE_DEFEAT_WAIT:
         if ((active_count = g_dungeon_status.activity_counts.parts.pending_action_count) != 0) {
             return 0;
         }
-        body->action_phase = 1;
+        body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
-    case 1:
+    case ACTOR_FADE_DEFEAT_BEGIN:
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
@@ -67,7 +68,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
-    case 2:
+    case ACTOR_FADE_DEFEAT_FADE_OUT:
         red = (u8) sprite->color.word;
         sprite->color.c.r = red + ((0x20
             - red) / body->action_timer);
@@ -100,7 +101,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             }
             distribute_experience_and_report_gains(entity);
             detach_record_and_update_slot_state(entity);
-            if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
+            if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
                 effect_flags = entity->flags1C;
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
@@ -117,7 +118,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         }
         return finished;
 
-    case 3:
+    case ACTOR_FADE_DEFEAT_SPIRAL:
         orbit_offset = (body->action_timer * rcos(sprite->movement_index << 7)) << 5;
         position->x.v += (view_reference_entity.x.v + orbit_offset
             - position->x.v) >> 2;
@@ -153,7 +154,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     default:
         return 0;
     }
-    if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
+    if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
         effect_flags = entity->flags1C;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;

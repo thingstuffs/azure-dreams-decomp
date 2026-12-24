@@ -1680,7 +1680,7 @@ class PhysicalCensusTests(unittest.TestCase):
         data[48:52] = bytes(range(4))
 
         def get_source(code, at, *args, **kwargs):
-            start = {'initialize_consecutive': 4, 'card_background_init_overlay_prims': 16,
+            start = {'card_background_init_prims': 4, 'card_background_init_overlay_prims': 16,
                      'card_background_init_selected_prims': 28}[code]
             return start+{8: 0, 0x18: 8, 0x20: 4, 0x24: 4}[at]
 

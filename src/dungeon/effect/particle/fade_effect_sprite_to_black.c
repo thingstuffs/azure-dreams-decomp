@@ -12,6 +12,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/ability_eligibility.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* The module's entry pointer. The five-state switch table comes after it. */
 void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_ranged_projectile_spell;
@@ -50,6 +51,15 @@ typedef struct EffectFrame {
     s16 pad66;
 } EffectFrame;
 
+/* spell.phase of the spell. */
+enum RangedSpellPhase {
+    RANGED_SPELL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim; with the spell and its target off screen do the damage at once and go to WAIT_PARTS */
+    RANGED_SPELL_FLY = 1, /* fly to the target, leaving a trail behind */
+    RANGED_SPELL_HIT = 2, /* wait for the end of the frames, then do the damage and throw particles */
+    RANGED_SPELL_FADE_OUT = 3, /* fade to black */
+    RANGED_SPELL_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Updates a projectile effect through launch, flight, impact particles, and fading. */
 void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     EffectFrame frame;
@@ -63,13 +73,11 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     s32 target_tile_y;
     void *launch_source;
     s32 angle_offset;
-    s32 target_y;
     s32 coord;
     s32 direction_offset;
     s32 accel_x;
     s32 distance_x;
     s32 motion_extent;
-    void *target;
     s32 accel_y;
     s32 base_travel;
     s32 elapsed_steps;
@@ -100,10 +108,10 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     direction_offset = motion_extent & 0xE;
     direction_x = dir_step_x[direction_offset >> 1];
     owner_object = NODE_HEADER(owner);
-    sprite_work = *(s16 *)((u8 *)dir_step_y + direction_offset);
+    sprite_work = dir_step_y[direction_offset / 2];
     direction_y = sprite_work;
     switch (effect->spell.phase) {
-    case 0:
+    case RANGED_SPELL_WAIT_RELEASE:
         if (*effect->spell.context & 0x80) {
             SpriteFrameState *visual;
 
@@ -159,7 +167,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
                 if ((((SpriteFrameState *)sprite_work)->flags & SPRITE_OFFSCREEN) && (((SpriteFrameState *)sprite_or_step_x)->flags & SPRITE_OFFSCREEN)) {
                     apply_attack_power_and_element_effects(owner->target, 8, effect->spell.variant, 2,
                         owner->facing, owner, 2);
-                    effect->spell.phase = 4;
+                    effect->spell.phase = RANGED_SPELL_WAIT_PARTS;
                     return;
                 }
                 owner->target_tile_x = ((SpriteFrameState *)sprite_work)->tile_x;
@@ -214,7 +222,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
             return;
         }
         return;
-    case 1:
+    case RANGED_SPELL_FLY:
         distance_x = 0x14;
         trail_texture = directional_effect_entries;
 spawn_trail:
@@ -319,7 +327,7 @@ spawn_trail:
                 SpriteFrameState *visual;
 
                 if (owner->target == 0) {
-                    effect->spell.phase = 3;
+                    effect->spell.phase = RANGED_SPELL_FADE_OUT;
                     return;
                 }
                 visual = (SpriteFrameState *)sprite_or_step_x;
@@ -335,7 +343,7 @@ spawn_trail:
                 motion->x.w.i = (target_tile << 6) + 0x20;
                 target_tile_y = owner->target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-                motion->y.w.i = (target_tile_y << 6) + 0x20;
+                motion->y.w.i = tile_center(target_tile_y);
                 effect->spell.phase += 1;
                 return;
             }
@@ -343,7 +351,7 @@ spawn_trail:
             goto spawn_trail;
         }
         return;
-    case 2: {
+    case RANGED_SPELL_HIT: {
         SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
 
         advance_sprite_animation_and_textures(visual);
@@ -389,7 +397,7 @@ spawn_trail:
         }
         return;
     }
-    case 3: {
+    case RANGED_SPELL_FADE_OUT: {
         SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
 
         visual->color.word -= 0x101010;
@@ -399,14 +407,13 @@ spawn_trail:
         }
         return;
     }
-    case 4:
+    case RANGED_SPELL_WAIT_PARTS:
         if (effect->child_flags & 0x8000) {
             effect->child_flags &= ~0x8000;
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 }

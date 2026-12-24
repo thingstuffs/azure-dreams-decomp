@@ -50,7 +50,7 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
     player->actor.action_callback.handler = 0;
     g_dungeon_status.active_actor = actor;
     player->actor.action_data.halves.high = 0;
-    player->actor.action_state_flags = (player->actor.action_state_flags | 0x2000) & 0xEFFF;
+    player->actor.action_state_flags = (player->actor.action_state_flags | PLAYER_ATTACK_JOINABLE) & ~PLAYER_ATTACK_JOINED;
     g_dungeon_status.flags |= TURN_PLAYER_ATTACK;
     process_unflagged_linked_entries_alt(actor->next_actor_header);
     append_packed_action_record(actor, LOG_ACTION_ATTACK, 0, 0);

@@ -19,6 +19,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/blume.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Moves an actor to its tile with a timed hop, updates animation, and completes the action. */
 void move_actor_to_tile_with_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -38,11 +39,7 @@ void move_actor_to_tile_with_hop(ActorRecord *body, ObjectPosition *motion, Spri
             break;
         }
 
-        sprite->frameTable = weadog_tile_move_hop_direction_frames;
-        select_sprite_entry(
-            sprite,
-            weadog_tile_move_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, weadog_tile_move_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
@@ -63,7 +60,7 @@ void move_actor_to_tile_with_hop(ActorRecord *body, ObjectPosition *motion, Spri
             pos_y = motion->y.w.i;
             pos_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - pos_y) << 16) /
+                ((tile_origin(sprite->tile_y) - pos_y) << 16) /
                 body->action_count;
             body->action_work.height =
                 (-rsin(body->action_count * 0x199)) << 10;
@@ -85,11 +82,7 @@ void move_actor_to_tile_with_hop(ActorRecord *body, ObjectPosition *motion, Spri
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-            sprite->frameTable = weadog_frame_set_6;
-            select_sprite_entry(
-                sprite,
-                weadog_frame_set_6[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, weadog_frame_set_6, actor->facing);
             body->action_phase++;
         }
         break;
@@ -97,11 +90,7 @@ void move_actor_to_tile_with_hop(ActorRecord *body, ObjectPosition *motion, Spri
     case ACTOR_HOP_RECOVER:
         anim_table = weadog_tile_move_idle_direction_frames;
         if (sprite->frameTable != anim_table) {
-            sprite->frameTable = anim_table;
-            select_sprite_entry(
-                sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         }
 
     /* fallthrough */

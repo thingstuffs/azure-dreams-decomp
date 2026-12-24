@@ -10,7 +10,6 @@ void move_coordinates_halfway_toward_target(TownObjectRecord *object, ObjectPosi
     s32 target;
     s32 current_x;
     s32 current_y;
-    u16 timer;
 
     target = view_reference_entity.x.v;
     current_x = position->x.v;

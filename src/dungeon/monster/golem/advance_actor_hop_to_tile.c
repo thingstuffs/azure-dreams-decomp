@@ -14,6 +14,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Advance the actor's hop to its tile and finish the motion when its timer expires. */
@@ -39,12 +40,12 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = position->x.w.i - TILE_SIZE / 2;
 
             position->velocity_x.v =
                 ((target_x - current_x) << 16) / body->action_data.halves.low;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = position->y.w.i - TILE_SIZE / 2;
 
             position->velocity_y.v =
@@ -107,7 +108,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = golem_action_continuation_address;
+        body->action_callback.handler = update_golem_actor_behavior;
         on_actor_status_updated(actor);
     }
 }

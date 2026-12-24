@@ -36,10 +36,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = kewne_frame_set_1;
         if (animation->frameTable != direction_anims) {
-            animation->frameTable = direction_anims;
-            select_sprite_entry(animation,
-                direction_anims[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, direction_anims, entity->facing);
         }
         actor->action_phase++;
         return;
@@ -50,10 +47,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
 
         if (entity->mp != 0) {
 
-            animation->frameTable = kewne_frame_set_2;
-            select_sprite_entry(animation,
-                kewne_frame_set_2[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, kewne_frame_set_2, entity->facing);
             entity->flags1C |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
@@ -111,10 +105,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             return;
         }
 
-        animation->frameTable = kewne_frame_set_2;
-        select_sprite_entry(animation,
-            kewne_frame_set_2[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, kewne_frame_set_2, entity->facing);
         entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
@@ -125,7 +116,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->action_callback.handler = kewne_action_resume_address;
+            actor->action_callback.handler = update_actor_animation_and_behavior;
         }
 
         return;

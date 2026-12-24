@@ -47,7 +47,6 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
     s16 action_arg;
     s16 selection_code;
     s16 slot_index;
-    s32 selection_result;
     void *selection_ready;
     s32 candidate_flags;
     ActorRecord **candidate_slot;
@@ -78,12 +77,11 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_phase++;
     /* fallthrough */
     case FAMILIAR_COMMAND_INPUT:
-        selection_result = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->facing);
-        selection_code = selection_result;
+        selection_code = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->facing);
         if (selection_code != 0xFFF) {
-            player->selected_familiar->facing = selection_result;
+            player->selected_familiar->facing = selection_code;
             append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[1],
-                (selection_result << 0x10 >> 0x19) & 7);
+                (selection_code >> 9) & 7);
         }
         if (player->familiar_command_from_menu == 0) {
             selection_data = player->selected_familiar;

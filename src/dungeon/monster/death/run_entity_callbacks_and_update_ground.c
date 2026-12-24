@@ -50,7 +50,7 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
         ActorActionHandler entry_callback;
 
         entry_callback = body->action_callback.handler;
-        if (entry_callback == death_slot_e_action_resume_address) {
+        if (entry_callback == dispatch_death_actions) {
             entry_callback(entry_entity, motion, sprite, entry_entity);
             return;
         }

@@ -26,6 +26,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Handles an item action for an entity, including its effect and item cleanup. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
@@ -44,7 +45,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
         }
     }
     tile = NODE_HEADER(entity)->sprite;
-    spawn_randomized_particle_burst((tile->tile_x << 6) | 0x20, (tile->tile_y << 6) | 0x20,
+    spawn_randomized_particle_burst(tile_origin(tile->tile_x) | 0x20, tile_origin(tile->tile_y) | 0x20,
         entity->ground_height, 0x802080, 0x20, 1);
     /*
      * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 when

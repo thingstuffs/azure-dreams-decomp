@@ -127,7 +127,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
             icon_data = *inactive_icon;
         }
         icon_cursor += 1;
-            widget->payload.word = icon_data;
+        widget->payload.word = icon_data;
         icon_index += 1;
         widget->block->fields.x = icon_x;
         widget->block->fields.y = icon_y;

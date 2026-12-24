@@ -70,7 +70,7 @@ s32 get_direction_toward_target_position(ObjectPosition *target);
 void initialize_monster_script_counter(void);
 struct ActionLogEntry;
 struct ActionLogEntry *advance_monster_timed_sequence(void);
-s16 *read_monster_script_entry(void);
+struct ActionLogEntry *read_monster_script_entry(void);
 void disable_item_window(struct ObjectNodeHeader *node);
 void close_item_window(struct ObjectNodeHeader *object);
 void select_item_window_final_action(struct ObjectNodeHeader *node);
@@ -256,7 +256,7 @@ extern u8 monster_slot_f_module_base[];
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
-void set_continuation_value(void *glyph_pairs);
+void set_continuation_value(u8 *glyph_pairs);
 struct OwnerAttachedColorBody;
 struct ObjectPosition;
 struct SpriteFrameState;

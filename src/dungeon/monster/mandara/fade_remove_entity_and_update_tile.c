@@ -15,6 +15,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Fades out an entity, then removes it and updates its tile flags. */
 void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity) {
@@ -25,13 +26,13 @@ void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unuse
     s32 tile_mask;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_FADE_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        body->action_phase = 1;
+        body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
                         /* fallthrough */
-    case 1:
+    case ACTOR_FADE_DEFEAT_BEGIN:
         entity_flags = entity->flags14;
         if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & ACTOR_STAND_IN)) {
@@ -42,7 +43,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unuse
         body->action_phase++;
         visual_data->clut = 0xFF80;
                         /* fallthrough */
-    case 2:
+    case ACTOR_FADE_DEFEAT_FADE_OUT:
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         body->action_timer--;
         if (body->action_timer <= 0) {

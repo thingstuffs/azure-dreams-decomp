@@ -17,10 +17,10 @@
 #include "sdk/libc.h"
 #include "dungeon/monster/kraken_frames.h"
 #include "engine/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state.h"
@@ -48,16 +48,13 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = kraken_frame_set_2;
-        select_sprite_entry(sprite,
-            kraken_frame_set_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kraken_frame_set_2, actor->facing);
         entity->action_timer = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         entity->action_phase++;
         return;
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             global_base = &g_dungeon_status;
             if (global_base->flags & TURN_ACTORS_MOVE) {
                 return;
@@ -111,7 +108,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
@@ -122,13 +119,10 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                     }
                 }
             }
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
-            sprite->frameTable = kraken_frame_set_3;
-            select_sprite_entry(sprite,
-                kraken_frame_set_3[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, kraken_frame_set_3, actor->facing);
             actor->flags1C |= ACTOR_HOVERING;
             body_part->flags |= 0x8000;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -140,10 +134,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             }
             break;
         } else {
-            sprite->frameTable = kraken_frame_set_3;
-            select_sprite_entry(sprite,
-                kraken_frame_set_3[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, kraken_frame_set_3, actor->facing);
             actor->flags1C |= ACTOR_HOVERING;
             body_part->flags |= 0x8000;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -158,7 +149,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     case ACTOR_REST_END:
         entity->action_timer--;
         if (entity->action_timer <= 0) {
-            entity->action_state_flags |= 0x4000;
+            entity->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */
             motion->velocity_z.v = -0x80000;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -173,5 +164,5 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         return;
     }
     actor->flags1C &= ~ACTOR_ASLEEP;
-    entity->action_callback.address = kraken_action_resume_address;
+    entity->action_callback.address = update_actor_animation_and_dispatch;
 }

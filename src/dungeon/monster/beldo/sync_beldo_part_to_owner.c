@@ -14,7 +14,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
 {
     SVECTOR offset;
     SpriteFrameState *owner_sprite;
-    SpriteFrameState *target_part= sprite;
+    SpriteFrameState *target_part = sprite;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
     ObjectPosition *owner_position;

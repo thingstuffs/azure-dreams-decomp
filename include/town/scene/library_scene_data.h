@@ -18,4 +18,6 @@ extern u8 library_flagged_entry_script[];
 extern u8 library_fixed_script[];
 extern u8 library_pad16_shared_response[];
 
+extern const u8 library_shared_response[];
+
 #endif

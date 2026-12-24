@@ -310,7 +310,7 @@ void initialize_grid_border_cells(void)
 }
 
 /* Marks reachable room tiles, returning 0 when traversal cannot cover the eligible cells. */
-s32 mark_path_through_neighboring_tiles(s16 region_id) {
+s16 mark_path_through_neighboring_tiles(s16 region_id) {
     MapGrid *map = &scene_geometry;
     DungeonGenerationCell *cells = map->cells;
     s16 x;
@@ -816,7 +816,7 @@ void build_dungeon_floor(void) {
         do {
             clear_generation_cell_grid();
             clear_generation_region_entries();
-        } while ((s16)generate_floor_layout() != 0 || floor_generation_state.room_count == 0);
+        } while (generate_floor_layout() != 0 || floor_generation_state.room_count == 0);
 
     }
     apply_state_index_tile_masks();
@@ -1239,7 +1239,7 @@ void fill_inactive_interior_cells(s16 value) {
 }
 
 /* Builds random rooms and connecting corridors, returning 1 when a corridor requires a retry. */
-s32 generate_floor_layout(void)
+s16 generate_floor_layout(void)
 {
     s8 flags[16];
     s32 conn[16];
@@ -1278,9 +1278,9 @@ s32 generate_floor_layout(void)
         if ((rnd & 0x1F) == 0) {
             generation_room_columns = 3;
         }
-    else {
-        generation_room_columns = 4;
-    }
+        else {
+            generation_room_columns = 4;
+        }
     rnd = generate_random_value();
     if ((rnd & 0x7F) == 0) {
         generation_room_rows = 2;
@@ -1289,9 +1289,9 @@ s32 generate_floor_layout(void)
         if ((rnd & 0x1F) == 0) {
             generation_room_rows = 3;
         }
-    else {
-        generation_room_rows = 4;
-    }
+        else {
+            generation_room_rows = 4;
+        }
     for (i = 32; i > 0; i--) {
         generation_room_link_pairs[i].to_room = 0;
         generation_room_link_pairs[i].from_room = 0;
@@ -1524,7 +1524,7 @@ void reset_generation_link_scratch(void) {
     generation_search_forward_limit = generation_room_columns;
 
     for (entry_index = generation_room_columns - 1; entry_index >= 0; entry_index--) {
-        s8* entry = &generation_search_side_marks_alias[entry_index];
+        s8 * entry = &generation_search_side_marks_alias[entry_index];
 
         entry[0] = 0;
         entry[4] = 0;
@@ -2373,7 +2373,7 @@ void update_region_until_complete(DungeonRoom *region, s16 update_id) {
          * (adrando.com/guide/bugs.html).
          */
         choose_random_region_feature(region, update_id);
-    } while ((mark_path_through_neighboring_tiles(update_id) << 0x10) == 0);
+    } while (mark_path_through_neighboring_tiles(update_id) == 0);
     mask_generation_cell_rect(region->x, region->y, region->w, region->h, 0xF);
 }
 

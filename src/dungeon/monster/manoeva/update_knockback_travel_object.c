@@ -15,6 +15,7 @@
 #include "engine/entity.h"
 #include "sdk/libgte.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Advances the motion arc and creates a linked object when the arrival effect completes. */
@@ -47,13 +48,13 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     state = motion->phase;
     switch (state) {
     case 0:
-        target_coord_x = motion->target_tile_x << 6;
+        target_coord_x = tile_origin(motion->target_tile_x);
         current_coord_x = position->x.w.i - 0x20;
         delta_x = target_coord_x - current_coord_x;
         position->x.v +=
             (delta_x << 16) / motion->ticks_left;
 
-        target_coord_y = motion->target_tile_y << 6;
+        target_coord_y = tile_origin(motion->target_tile_y);
         current_coord_y = position->y.w.i - 0x20;
         delta_y = target_coord_y - current_coord_y;
         position->y.v +=

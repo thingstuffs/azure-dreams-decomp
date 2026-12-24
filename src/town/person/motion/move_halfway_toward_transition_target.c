@@ -10,7 +10,6 @@ struct SpriteFrameState;
 void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     s32 adjusted_y;
-    s16 timer;
 
     object->timer--;
     if (object->timer <= 0) {

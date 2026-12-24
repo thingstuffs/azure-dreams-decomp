@@ -266,7 +266,7 @@ def compile_object(row, text, m, out, *, texts=None):
     proc = run([sys.executable, g.gate_tool(root, 'ccproc.py'), '--names-tsv', root / 'config/names.tsv'],
                'ccproc.log', asm.read_bytes())
     (out / 'sectioned.s').write_bytes(proc)
-    run([root / '.venv/bin/python', root / 'toolchain/maspsx/maspsx.py', '--aspsx-version=2.79',
+    run([root / '.venv/bin/python', root / 'tools/maspsx/maspsx.py', '--aspsx-version=2.79',
          '--dont-force-G0', '--run-assembler', '--gnu-as-path=mipsel-linux-gnu-as',
          '-I' + str(root), '-I' + str(root / 'include'), '-EL', '-march=r3000', '-G8', '-o', obj], 'assemble.log', proc)
     (out / 'module.untrimmed.o').write_bytes(obj.read_bytes())

@@ -21,11 +21,11 @@ the report recorded at `a2a6b38c13`:
 | --- | --- |
 | Registered function and data rows | **21,692**, covering **8,285,440 bytes**; all of them lie in the matched images of the next line. **21,098** also have a first score of their own; the other **594** were registered later without one |
 | Registered build images | **1,494/1,494** matched in the recorded image proof |
-| Overlay code reconstructed as C | **7,779,672 of 7,781,272** classified code bytes (99.98%) in MAIN, TOWN, DUNGEON and OVMOVIE; the other 1,600 are Sony library code kept as assembler. SLUS: 181,104 of 225,000 code bytes, with 43,872 library bytes and 24 bytes of hand assembler |
+| Overlay code reconstructed as C | **7,779,672 of 7,781,272** classified code bytes (99.98%) in MAIN, TOWN, DUNGEON and OVMOVIE; the other 1,600 are Sony library code kept as assembler. SLUS: 170,172 of 225,000 code bytes, with 54,804 library bytes and 24 bytes of hand assembler (41 functions of Sony's sound library, 10,932 bytes, once held as C, are now counted as library code; the build still matches byte for byte) |
 | Compressed menu program | **431** functions built from C and compared with the disc's compressed streams; **2,104** bytes (text 1,964, alignment 128, data 12; no code) are still imported from your disc |
 | Readability levels, by registered bytes | **L3 87.8%** ([the levels](docs/PLAN.md#quality-levels)); **zero pin sites** |
 | Source census | **5,951 C files + 2 local headers**, **8,556 function definitions**; **8,534 (99.7%)** have names other than address placeholders |
-| Disc census, 50,952,192 bytes | **7,973,717** with C, **42,707,060** in checked classes, including **94,567** in bounded reads with opaque contents, **84,560** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,962,721** with C, **42,704,992** in checked classes, including **94,567** in bounded reads with opaque contents, **97,624** in declared classes, **186,855** unclassed |
 | Ownership report (report only, no gate; recorded at `a2a6b38c13`) | game code without C: **0** bytes; unknown bytes **16**; **14** stale lines; **16** open detector hits |
 
 These measurements have different denominators. The overlay C figure covers

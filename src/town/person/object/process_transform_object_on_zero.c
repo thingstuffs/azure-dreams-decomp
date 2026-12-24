@@ -9,7 +9,6 @@
 void process_transform_object_on_zero(TownObjectRecord *object, s32 value, s32 options, s32 mode) {
     if (service_script_controller() == 0) {
         unlink_scene_list_node(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }

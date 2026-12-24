@@ -20,6 +20,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Moves the actor to its tile with a hop and completes the timed action. */
@@ -30,7 +31,6 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
     s32 target_x;
     s32 position_x;
     s32 position_y;
-    u16 action_timer;
     u8 *anim_table;
 
     switch (body->action_phase) {
@@ -40,11 +40,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
             break;
         }
 
-        sprite->frameTable = weadog_frame_set_7;
-        select_sprite_entry(
-            sprite,
-            weadog_frame_set_7[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, weadog_frame_set_7, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
@@ -65,7 +61,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
             position_y = motion->y.w.i;
             position_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - position_y) << 16) /
+                ((tile_origin(sprite->tile_y) - position_y) << 16) /
                 body->action_count;
             body->action_work.height =
                 (-rsin(body->action_count * 0x199)) << 10;
@@ -87,11 +83,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-            sprite->frameTable = weadog_landing_direction_frames;
-            select_sprite_entry(
-                sprite,
-                weadog_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, weadog_landing_direction_frames, actor->facing);
             body->action_phase++;
         }
         break;
@@ -99,11 +91,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
     case ACTOR_HOP_RECOVER:
         anim_table = weadog_frame_set_3;
         if (sprite->frameTable != anim_table) {
-            sprite->frameTable = anim_table;
-            select_sprite_entry(
-                sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
         }
 
     /* fallthrough */

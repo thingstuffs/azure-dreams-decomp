@@ -5,8 +5,6 @@
 
 /* Update the state from its value and countdown, advancing unk72 until timeout. */
 void advance_person_state_value(TownObjectRecord *object) {
-    u16 timer;
-
     if (object->unk_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }

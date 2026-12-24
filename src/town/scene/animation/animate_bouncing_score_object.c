@@ -72,43 +72,43 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion
     }
 
     case 1:
-    sprite->frame_entry = score_sprite_handler_address;
-    sprite->source = score_sprite_initial_value[0];
-    sprite->frame_index = 0;
-    sprite->frame_ticks = rand_80071494() & 3;
-    sprite->flags &= ~SPRITE_HIDDEN;
+        sprite->frame_entry = score_sprite_handler_address;
+        sprite->source = score_sprite_initial_value[0];
+        sprite->frame_index = 0;
+        sprite->frame_ticks = rand_80071494() & 3;
+        sprite->flags &= ~SPRITE_HIDDEN;
 
-    value = st->kind;
-    if (value == 0) {
-        sprite->clut += 5;
-        st->scene_active = 0;
-        st->state = 2;
-    } else if (value == 1) {
-        sprite->clut -= 5;
-        st->scene_active = 0;
-        st->state = 2;
-    } else {
-        st->scene_active = 0;
-        st->state = 2;
-    }
+        value = st->kind;
+        if (value == 0) {
+            sprite->clut += 5;
+            st->scene_active = 0;
+            st->state = 2;
+        } else if (value == 1) {
+            sprite->clut -= 5;
+            st->scene_active = 0;
+            st->state = 2;
+        } else {
+            st->scene_active = 0;
+            st->state = 2;
+        }
 
-/* fallthrough */
-case 2:
-    advance_sprite_animation_and_textures_8003EA54(sprite);
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    motion->velocity_z.v += 0x30000;
-    st->timer--;
-    if (st->timer > 0) {
+    /* fallthrough */
+    case 2:
+        advance_sprite_animation_and_textures_8003EA54(sprite);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_z.v += 0x30000;
+        st->timer--;
+        if (st->timer > 0) {
+            return;
+        }
+
+        motion->z.v = -0x400000;
+        motion->velocity_z.v = ((rand_80071494() & 0xff) << 11) - 0x180000;
+        st->timer = (rand_80071494() & 0xf) + 30;
+        st->state = 3;
         return;
-    }
-
-    motion->z.v = -0x400000;
-    motion->velocity_z.v = ((rand_80071494() & 0xff) << 11) - 0x180000;
-    st->timer = (rand_80071494() & 0xf) + 30;
-    st->state = 3;
-    return;
 
     case 3:
     {

@@ -15,7 +15,7 @@ typedef struct Pos Pos;
 
 /* Reset the entity state and initialize the active dungeon actor. */
 s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    body->action_state_flags |= 0x2000;
+    body->action_state_flags |= PLAYER_ATTACK_JOINABLE;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     if (actor->flags1C & ACTOR_CONFUSED) {
         actor->facing = actor->facing + (generate_random_value() & 0xE00);

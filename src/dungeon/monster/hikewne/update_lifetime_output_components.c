@@ -7,7 +7,6 @@
 
 /* Updates three output components from the remaining lifetime and flags expiry. */
 void update_lifetime_output_components(HikewneCountdownBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    s16 ticks_left;
     s32 fade_level;
 
     fade_level = (effect->ticks_left << 7) / effect->duration;
@@ -15,7 +14,6 @@ void update_lifetime_output_components(HikewneCountdownBody *effect, ObjectPosit
     advance_sprite_animation_and_textures(sprite);
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

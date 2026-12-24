@@ -5,6 +5,7 @@
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "engine/entity.h"
 #include "dungeon/item.h"
+#include "dungeon/monster/tyrant/actions.h"
 
 /* Updates entity callbacks, directional animation, movement, and ground contact. */
 void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -65,7 +66,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
-    if (body->action_state_flags & 0x8000) {
+    if (body->action_state_flags & TYRANT_WILD) {
         body->tail.scratch.tyrant.wobble++;
         if ((body->tail.scratch.tyrant.wobble >> 2) >= 2) {
             body->tail.scratch.tyrant.wobble = -8;

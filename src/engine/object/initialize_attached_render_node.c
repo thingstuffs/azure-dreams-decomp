@@ -42,7 +42,7 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     color = COLOR_NEUTRAL;
     initial_state_14 = attached_node_initial_word_14;
     /* The first handler takes only the attached body. A direct slot store reorders the page write. */
-    *(void (**)(AttachedMessageWindowBody *))&object->handler = install_speaker_name_plate_handler;
+    *(void (**)(AttachedMessageWindowBody *)) & object->handler = install_speaker_name_plate_handler;
     /* Both packed pairs are initialized with one word each. */
     *(s32 *)&object->draw.textured.page = initial_state_14;
     initial_state_18 = attached_node_initial_word_18;

@@ -15,8 +15,7 @@ void update_value_text_entry(TextEntryObject *text_entry) {
         format_decimal_field_space_padded(*text_entry->value, strlen(text_entry->text),
             text_entry->text);
         if (text_config->flags & 8) {
-            NODE_HEADER(text_entry)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(text_entry);
         }
     }
 }

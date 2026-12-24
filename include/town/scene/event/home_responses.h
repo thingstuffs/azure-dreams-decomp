@@ -22,4 +22,8 @@ extern s8 home_pool_first_response[];
 extern s8 home_pool_repeat_response[];
 extern u8 home_dispatched_event_response[];
 
+extern s32 home_selected_event_in_ending;
+
+extern u8 home_selected_event_response[];
+
 #endif

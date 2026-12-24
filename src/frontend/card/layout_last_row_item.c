@@ -10,11 +10,11 @@ void layout_last_row_item(CardDevDialogDisplay *dialog) {
     s32 resolved_b;
     s32 resolved_c;
     s32 table_index = dialog->layout_index;
-    /* BYTES: D_80408ADD is card_dev_dialog_layouts + 1; bytes 1 and 2 of the row taken from the array need a larger frame. */
-    s32 last_index = D_80408ADD[table_index][0] - 1;
+    s32 layout = table_index * 4;
+    s32 last_index = card_dev_dialog_layouts[layout + 1] - 1;
 
-    if (D_80408ADD[table_index][1] != 0) {
+    if (card_dev_dialog_layouts[layout + 2] != 0) {
         find_text_word_bounds(card_layout_text_items[table_index][last_index], dialog->selection, &resolved_a, &resolved_b, &resolved_c);
-        position_object_record_and_update_row(dialog, resolved_a, resolved_b, last_index, resolved_c);
+        configure_card_grid_entry(dialog, resolved_a, resolved_b, last_index, resolved_c);
     }
 }

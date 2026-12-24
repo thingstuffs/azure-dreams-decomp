@@ -19,7 +19,6 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
     s32 mask_index;
     s32 color;
     s32 child_index;
-    u16 blink_ticks;
 
     switch (indicators->state) {
     case 0:

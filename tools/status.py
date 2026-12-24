@@ -287,7 +287,7 @@ def _no_g(cfg):
     return " ".join(x for x in cfg.replace("-G0", " ").split())
 
 
-def _recipe_tracker(rs, curc):
+def _recipe_tracker(rs):
     """Rows whose registered recipe is likely NOT their real build (round 84 build structure, r84 module build census): every
     2.8.x / egcs / 2.95.2 cell is fitted, and a row off its module's census recipe is a crutch candidate."""
     cen = {(c["container"], c["module"]): c.get("best_recipe") for c in read_jsonl(LEDGER / "module_recipe_census.jsonl")}
@@ -316,7 +316,6 @@ def _recipe_tracker(rs, curc):
     cats = collections.OrderedDict((k, collections.Counter()) for k in (
         "late cell (2.8.x / egcs / 2.95.2: fitted)", "cdk cell + crutch flags, module is plain",
         "stock cell inside a cdk module", "other mismatch with the module recipe (-G, stock flavour, -O1)"))
-    worst = []
     for r in rs:
         c = r["id"].split("/")[0]
         if r["id"] in sdk or rev.get(r["id"], {}).get("cfg") == r["cfg"] or r.get("row_kind") == "data":
@@ -351,29 +350,23 @@ def _recipe_tracker(rs, curc):
             k = "stock cell inside a cdk module"
         else:
             k = "other mismatch with the module recipe (-G, stock flavour, -O1)"
-        n = (curc.get(r["id"]) or {}).get("pin_total", 0)
-        cats[k]["rows"] += 1; cats[k]["pinned"] += bool(n); cats[k]["pins"] += n; cats[k][c] += 1
+        cats[k]["rows"] += 1; cats[k][c] += 1
         members[k].append("%s %s (yardstick %s)" % (r["id"], r["cfg"], best or "?"))
-        if n:
-            worst.append((n, r["id"], r["cfg"], best or "?"))
-    tot = sum(v["rows"] for v in cats.values()); tp = sum(v["pins"] for v in cats.values())
+    tot = sum(v["rows"] for v in cats.values())
     out = ["\n## Likely incorrect compiler (registered recipe vs the real build)\n",
            "The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects. "
            "A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = "
            "ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.\n",
-           (f"**{tot} rows** differ from their module's recipe ({tp} pins among them)." if tot else "**Compilers are aligned: 0 rows differ from their module's recipe.**")
+           (f"**{tot} rows** differ from their module's recipe." if tot else "**Compilers are aligned: 0 rows differ from their module's recipe.**")
            + f" {len(rev)} rows sit at a registered recipe backed by per-row compiler evidence; {len(unconf)} attributions are unconfirmed; "
            f"{len(sdk)} are Sony SDK library objects (not the game build); {len(tied)} rows sit at a recipe the module census cannot separate from the best one.\n"]
-    body = ["| class | rows | slus / ovmovie / dungeon / town / main | pinned rows | pins |", "|---|---:|---|---:|---:|"]
+    body = ["| class | rows | slus / ovmovie / dungeon / town / main |", "|---|---:|---|"]
     for k, v in cats.items():
-        body.append(f"| {k} | {v['rows']} | {v['slus']} / {v['ovmovie']} / {v['dungeon']} / {v['town']} / {v['main']} | {v['pinned']} | {v['pins']} |")
-    body.append(f"| **total** | **{tot}** | | **{sum(v['pinned'] for v in cats.values())}** | **{tp}** |")
+        body.append(f"| {k} | {v['rows']} | {v['slus']} / {v['ovmovie']} / {v['dungeon']} / {v['town']} / {v['main']} |")
+    body.append(f"| **total** | **{tot}** | |")
     for k, v in members.items():
         if v:
             body.append(f"\n- {k}: " + "; ".join(v[:40]) + (f"; ... +{len(v) - 40}" if len(v) > 40 else ""))
-    if worst:
-        body.append("\nMost-pinned rows off their build recipe: " + "; ".join(
-            f"{i} {n} pins ({cfg} -> {best})" for n, i, cfg, best in sorted(worst, reverse=True)[:12]) + ".")
     if tot:
         out += body
         body = []
@@ -563,7 +556,6 @@ def main():
     tot = sum(r["size"] for r in rs)
     import re as _re
     from pathlib import Path as _P
-    PIN_RE = _re.compile(r"\bASM_([A-Z0-9_]+)\(")
     # one-trip blocks tracked as statement-macro bodies (owner 2026-10-06: decisions item 19 for pinned rows,
     # r97 decision 16 for the pin-free load-bearing ones) - listed in the ledgers, not counted as scaffolding
     _onetrip_tracked = set()
@@ -579,9 +571,9 @@ def main():
         def compute():
             return {"boiler": "This header contains macros emitted by m2c" in t or "typedef float f32;" in t,
                 "m2c_field": len(_re.findall(r"(?<![A-Za-z0-9_])(?:M2C_)?FIELD\(", "\n".join(l for l in t.splitlines() if not l.lstrip().startswith("#")))),
-                # through the pin machinery, not the raw text: PIN_RE also matches a pin note in a
+                # through the pin machinery, not the raw text: a text search also matches a pin note in a
                 # comment and a local wrapper #define, so a row the campaign had freed kept
-                # being counted and this column drifted from pin_watch and the sweep
+                # being counted
                 "pin_total": len(sites_of(t)), "pins_by": collections.Counter(s[1][4:] for s in sites_of(t)), "hidden": hidden_asm(t),
                 "gotos": len(_re.findall(r"\bgoto\s+[A-Za-z_]", t)),
                 "computed_goto": len(_re.findall(r"\bgoto\s*\*", t)), "inline_asm": len(_re.findall(r"__asm__|\basm\s*\(", strip_composite_asm(t))),   # minus the owner-kept composite spelling (r95 decisions item 8), counted on its own line below
@@ -597,10 +589,7 @@ def main():
                 # r95: real noreturn tail calls only, not composite data aliases; 2026-10-14: minus byte-verified real calls
                 "tail_idiom": sum((r["id"], tgt) not in _call_verified for tgt in _levels.real_tail_call_targets(t)),
                 "dowhile0": 0 if r["id"] in _onetrip_tracked else len(_re.findall(r"\bdo\s*\{[^{}]*\}\s*while\s*\(\s*0\s*\)", t, _re.S)),
-                "fakedep": _fakedep(t),
-                "markers": sum(1 for _s in sites_of(t) if _s[1] in (
-                    "ASM_TAILSLOT_PIN", "ASM_TAILSLOT_PIN_TIED", "ASM_PAGEBASE_PIN", "ASM_JALDELAY_PIN",
-                    "ASM_LIVE_SIBCALL_PIN", "ASM_SHAPE_D_SIBCALL_PIN", "ASM_BRANCH_LABEL_SPLIT"))}
+                "fakedep": _fakedep(t)}
         with cache.phase("dependencies"):
             inputs = [r, text_key(t), facts.for_row(r), r["id"] in _onetrip_tracked,
                       sorted(tgt for rid, tgt in _call_verified if rid == r["id"])]
@@ -613,7 +602,7 @@ def main():
             ("inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below)", lambda c: c["inline_asm"] > 0), ("fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate)", lambda c: any(k in ("LABEL_AS_CALL", "PASSTHRU_NO_ARGS") for k in c["audit"])),
             ("any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py)", lambda c: bool(c["audit"])),
             ("any live audit site, unnarrowed (clean column only; pin column repeats the row above)", lambda c: bool(c.get("audit_any", c["audit"]))),
-            ("noreturn tail-call spelling (scaffolding, docs/FIDELITY.md)", lambda c: c.get("tail_idiom", 0) > 0), ("maspsx marker pins (scaffolding)", lambda c: c.get("markers", 0) > 0),
+            ("noreturn tail-call spelling (scaffolding, docs/FIDELITY.md)", lambda c: c.get("tail_idiom", 0) > 0),
             ("do{}while(0) scheduling barrier (scaffolding, pure C)", lambda c: c.get("dowhile0", 0) > 0),
             ("fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C)", lambda c: c.get("fakedep", 0) > 0),
             ("local address-named struct", lambda c: c["n_local_structs"] > 0),
@@ -627,9 +616,6 @@ def main():
         shape_full.append(f"| {name} | {len(sel)} | {b:,} | {100*b/tot:.1f}% | {len(sel2)} | {b2:,} | {100*b2/tot:.1f}% |")
         if sel2 or b2:
             shape_now.append(f"| {name.split(' (')[0]} | {len(sel2):,} | {b2:,} | {100*b2/tot:.1f}% |")
-    pins = collections.Counter(); 
-    for c in cen.values():
-        for k, v in c.get("pins", {}).items(): pins[k] += v
     # `cen` is the census of the frozen text at the pin; the live count is the current tree's.
     # This line used to print only the former under the bare label "Pin sites" (25,788 against
     # 12,041 live on 2026-09-11), which read as the size of the remaining debt.
@@ -683,7 +669,7 @@ def main():
                f"`t30_cellpins` journal's `cell_from`): {nfl[1]:,} rows carry one flag, {nfl[2]:,} carry two or more.\n")
 
     try:
-        sec["compiler"].append(_recipe_tracker(rs, curc))
+        sec["compiler"].append(_recipe_tracker(rs))
     except Exception as e:
         sec["compiler"].append(f"\n(recipe tracker unavailable: {e})")
     trades = list(read_jsonl(LEDGER / "recipe_trades.jsonl")) if (LEDGER / "recipe_trades.jsonl").exists() else []

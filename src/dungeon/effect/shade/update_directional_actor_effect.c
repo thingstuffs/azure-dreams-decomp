@@ -13,6 +13,7 @@
 #include "dungeon/effect.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/dungeon_status.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Computes two orientation angles from the difference between the supplied positions and sets the
    third angle to zero. */
@@ -348,6 +349,15 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
     }
 }
 
+/* spell.phase of the spell. */
+enum ThreeWaySpellPhase {
+    THREE_WAY_SPELL_BEGIN = 0, /* create the effect at the caster */
+    THREE_WAY_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
+    THREE_WAY_SPELL_AIM = 2, /* wait ten ticks, then find the target or the end of the path and create the three effects */
+    THREE_WAY_SPELL_TINT_TARGET = 3, /* tint the target for 25 ticks, then do the damage; at once with the player off screen */
+    THREE_WAY_SPELL_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Sends three effects toward a monster or forward tile, tints and attacks the target, then waits for cleanup. */
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position) {
     ObjectPosition fallback_pos;
@@ -386,13 +396,13 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     state_or_heading = effect_arg->spell.phase;
     effect_arg->elapsed_ticks++;
     switch (state_or_heading) {
-    case 0:
+    case THREE_WAY_SPELL_BEGIN:
         effect_arg->elapsed_ticks = 0;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, &three_way_target_effect_sprite_source);
     /* fallthrough */
-    case 1:
+    case THREE_WAY_SPELL_WAIT_RELEASE:
         if (*effect_arg->spell.context & 0x80) {
             effect_arg->ticks_left = 0xA;
             primary_actor_record->action_data.halves.high--;
@@ -410,7 +420,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             return;
         }
         break;
-    case 2:
+    case THREE_WAY_SPELL_AIM:
         effect_arg->ticks_left--;
         if (effect_arg->ticks_left > 0) {
             break;
@@ -449,8 +459,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             target_pos = NODE_HEADER(target)->position;
         } else {
             target_pos = &fallback_pos;
-            target_pos->x.w.i = (reference_sprite->tile_x << 6) + TILE_SIZE / 2;
-            target_pos->y.w.i = (reference_sprite->tile_y << 6) + TILE_SIZE / 2;
+            target_pos->x.w.i = tile_center(reference_sprite->tile_x);
+            target_pos->y.w.i = tile_center(reference_sprite->tile_y);
             for (step_count = 0; step_count < 8; step_count++) {
                 actor = primary_actor_record;
                 forward_dx = dir_step_x[FACING_DIRECTION(actor->facing)];
@@ -492,7 +502,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         allocate_effect_with_endpoints(effect_arg, position, target_pos, phase + 0xAAA, transform, direction);
         effect_arg->ticks_left = 0x18; effect_arg->spell.phase++;
         break;
-    case 3:
+    case THREE_WAY_SPELL_TINT_TARGET:
         actor = effect_arg->target;
         if (actor != NULL) {
             actor->flags1C |= ACTOR_NO_STATUS_TINT;
@@ -549,14 +559,13 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             break;
         }
     /* fallthrough */
-    case 4:
+    case THREE_WAY_SPELL_WAIT_PARTS:
         if (effect_arg->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = NULL;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(effect_arg)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect_arg);
         return;
     default:
         break;

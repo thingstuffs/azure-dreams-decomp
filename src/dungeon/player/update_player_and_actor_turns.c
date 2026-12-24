@@ -53,6 +53,7 @@ struct Elem;
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/actor/motion.h"
 
 /* Updates the actor, applies movement and input, and processes dungeon actor turns. */
 void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -154,7 +155,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     } else {
         player_idle_turn_count = 0;
     }
-    copy_words_forward((s32 *)&previous_dungeon_activity_snapshot, &g_dungeon_status.activity_counts.word, 4);
+    copy_words_forward(&previous_dungeon_activity_snapshot, &g_dungeon_status.activity_counts.word, 4);
     if ((g_dungeon_status.active_actor == 0) && (g_dungeon_status.pending_display_owner == 0)) {
         input_flags = g_dungeon_status.flags;
         if (!(input_flags & TURN_PLAYER_STEP) && (g_dungeon_status.activity_counts.parts.pending_movement_count == 0)
@@ -167,7 +168,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
             if (turn_flags & TURN_COUNT_DUE) {
                 g_dungeon_status.flags = (turn_flags & ~TURN_COUNT_DUE) | 0x20;
                 tick_monster_spawn_timer();
-                state_or_address = (s16)get_entity_effect_value(actor, STATUS_SPEED);
+                state_or_address = get_entity_effect_value(actor, STATUS_SPEED);
                 turn_sign = state_or_address;
                 state_or_address = 0x80;
                 if (turn_sign <= 0) {
@@ -232,17 +233,17 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                     player->floor_turns++;
                 }
                 advance_status_timers(actor);
-                if (player->actor.action_callback.handler == destination_motion_resume_address) {
+                if (player->actor.action_callback.player_handler == update_actor_commands_and_facing) {
 
-                    if ((s16)get_entity_effect_value(actor, STATUS_FROG) == 0) {
+                    if (get_entity_effect_value(actor, STATUS_FROG) == 0) {
 
                         player->actor.action_callback.player_handler = handle_player_input;
                         g_dungeon_status.flags |= TURN_INPUT_HELD;
                     }
 
                 } else if (player->actor.action_callback.player_handler == handle_player_input) {
-                    if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
-                        player->actor.action_callback.handler = destination_motion_resume_address;
+                    if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
+                        player->actor.action_callback.player_handler = update_actor_commands_and_facing;
                         g_dungeon_status.flags |= TURN_INPUT_HELD;
                     }
                 }
@@ -276,7 +277,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) && (!(g_dungeon_status.flags & TURN_INPUT_HELD)
             || (dungeon_floor_flags & FLOOR_CAMERA_REFRESH) || (player->actor.action_id == PLAYER_STATE_IDLE_POSE))) {
             dungeon_floor_flags &= ~FLOOR_CAMERA_REFRESH;
-            if ((s16)select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, dungeon_camera_targets.depth) != 0) {
+            if (select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, dungeon_camera_targets.depth) != 0) {
                 g_game_work.view.slot[2].callback = 0;
                 queue_view_slot(1);
                 set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
@@ -286,7 +287,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         }
     }
     if (!(actor->flags1C & ACTOR_PARALYZED)) {
-        if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
             advance_sprite_animation_and_textures(sprite);
         } else {
             step_actor_animation(sprite, 1);
@@ -307,7 +308,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
      * (adrando.com/guide/bugs.html).
      */
     if (player->actor.sprite_direction != facing) {
-        if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
+        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
             source_frames = sprite->frameTable;
             select_record_entry_and_value(sprite, source_frames[facing],
                 sprite->frame_index);

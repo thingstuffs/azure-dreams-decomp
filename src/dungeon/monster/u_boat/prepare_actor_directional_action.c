@@ -45,11 +45,10 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
         }
 
         player = dungeon_actor_ring_anchor;
-        /* BYTES: read as the halfword member, the flags load differently. */
-        if ((*(s32 *)&player->action_state_flags & 0x3000) == 0x2000 &&
+        if ((player->action_state_flags & PLAYER_ATTACK_JOINABLE) && !(player->action_state_flags & PLAYER_ATTACK_JOINED) &&
             (u16)player->action_data.halves.high != special_action) {
             player->action_data.halves.high = special_action;
-            player->action_state_flags |= 0x1000;
+            player->action_state_flags |= PLAYER_ATTACK_JOINED;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {
             advance_status_timers(self);

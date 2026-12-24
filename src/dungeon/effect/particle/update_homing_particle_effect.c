@@ -319,8 +319,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(strike)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(strike);
     }
 }
 

@@ -1,5 +1,4 @@
 #include "dungeon/monster/killer.h"
-#include "dungeon/monster/action_continuations.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -19,6 +18,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 struct SpriteFrameState;
 
@@ -52,13 +52,13 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             s32 x_velocity;
             s32 y_origin;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             x_origin = motion->x.w.i - TILE_SIZE / 2;
             x_velocity = ((target_x - x_origin) << 16) /
                          body->action_data.halves.low;
             y_origin = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_velocity;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
                          body->action_data.halves.low;
             body->action_work.height = -rsin(body->action_data.halves.low * 0x199) << 10;
         }
@@ -115,7 +115,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
     }
 
     if (check_actor_floor_trap(sprite, entity) > 0) {
-        body->action_callback.handler = killer_action_resume_address;
+        body->action_callback.handler = update_killer_behavior;
         on_actor_status_updated(entity);
     }
 }

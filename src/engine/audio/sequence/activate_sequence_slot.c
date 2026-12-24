@@ -9,7 +9,6 @@
 void activate_sequence_slot(s16 slot_index)
 {
     SpuVoiceAttr_ request;
-    SoundVoiceRecord *channel;
     s32 channel_index;
 
     audio_update_guard = 1;

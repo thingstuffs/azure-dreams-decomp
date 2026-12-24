@@ -1,5 +1,7 @@
 #ifndef DUNGEON_MONSTER_DEATH_ACTOR_STATUS_FLAGS_G00165_H
 #define DUNGEON_MONSTER_DEATH_ACTOR_STATUS_FLAGS_G00165_H
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "engine/entity/effect_slots.h"
 /* Advances Death's action state and directional animation while processing status flags. */
 
 #include "common.h"
@@ -14,12 +16,9 @@
 
 
 
-extern s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);
 extern void func_801743F0(void *, void *, void *, void *);
-void death_action_resume_address(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 #include "dungeon/monster/death_frames.h"
 extern u8 death_frame_set_3[];
 

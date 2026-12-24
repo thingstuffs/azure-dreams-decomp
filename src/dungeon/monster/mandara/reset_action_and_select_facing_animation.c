@@ -25,7 +25,7 @@ void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition 
         body->action_callback.handler = 0;
         body->action_phase = 0;
 
-        if (body->action_state_flags & 0x8000) {
+        if (body->action_state_flags & MANDARA_SPIN_CHOSEN) {
             body->action_id = MANDARA_STATE_SPIN;
             actor->accuracy = 0x28;
             actor->attack_bonus = 0x10;
@@ -35,11 +35,7 @@ void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition 
             actor->attack_bonus = 0;
         }
 
-        sprite->frameTable = mandara_direction_frames;
-        select_sprite_entry(
-            sprite,
-            mandara_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->facing);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     }

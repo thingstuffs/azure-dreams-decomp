@@ -15,7 +15,7 @@ void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition 
     initialize_object_entries((object), sprite, person_reaction_object_entries);
     object_index_slots[5].motion_id = 0;
     entry_value = object_index_slots[object->slot].motion_param;
-    object->handler = &person_bounce_handler_address;
+    object->handler = &rise_until_apex_then_advance_position;
     object->unk_90 = entry_value;
     motion->velocity_z.v = -0xA0000;
 }

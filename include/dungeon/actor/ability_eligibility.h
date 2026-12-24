@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_ABILITY_ELIGIBILITY_H
 #define DUNGEON_ACTOR_ABILITY_ELIGIBILITY_H
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 /* Select eligible actor abilities and entries, check tile clearance, and advance status timers. */
 
 #include "dungeon/level/tile_flags.h"
@@ -39,7 +40,6 @@ extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 /* This data symbol has no shared-catalog address. */
 
 /* Unified external declarations, checked against their definitions and callers. */
-extern s16 get_tile_chebyshev_distance(void *start_sprite, void *end_sprite);
 #include "engine/message.h"
 
 /* Functions defined in this file. */

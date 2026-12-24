@@ -8,10 +8,10 @@
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
+#include "shared/sprite_part_command.h"
 #include "slus/display_commands.h"
 
 struct SpriteFrameState;
-struct SpritePartTexture;
 
 /* Per-object countdown and selected palette-row offset for entity panels. */
 typedef struct EntityPanelObjectBody {
@@ -39,6 +39,15 @@ typedef struct SpriteChainEffectBody {
 void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #include "engine/scene.h"
+
+/* UNION: The label builders fill one buffer with twelve-byte display commands of several kinds: glyph parts, a
+ * shaded box with the slot of its other corner colors, and the draw mode that ends the list. */
+typedef union TextCommandSlot {
+    SpritePartTexture part;
+    ColorCommand box;
+    PacketColorWords corner_colors;
+    DrawModeCommand draw_mode;
+} TextCommandSlot;
 
 /* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_floating_number_widget and
  * build_owned_floating_number_widget create it, install update_fading_effect_scale and register
@@ -74,7 +83,7 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
  * command list that transform_linked_quad_batches walks (QuadBatch.commands is DisplayCommand **). */
 extern DisplayCommand actor_status_panel_frame_records[];
 
-struct SpritePartTexture *allocate_text_record_buffer(void);
+TextCommandSlot *allocate_text_record_buffer(void);
 void cycle_dungeon_palette_row(EntityPanelObjectBody *body);
 
 #endif

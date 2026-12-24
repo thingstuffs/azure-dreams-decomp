@@ -18,6 +18,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 struct SpriteFrameState;
 
@@ -54,13 +55,13 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 x_velocity;
             s32 y_origin;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             x_origin = motion->x.w.i - TILE_SIZE / 2;
             x_velocity = ((target_x - x_origin) << 16) /
                          body->action_count;
             y_origin = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_velocity;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
                          body->action_count;
             body->action_work.height = -rsin(body->action_count * 0x199) << 9;
         }

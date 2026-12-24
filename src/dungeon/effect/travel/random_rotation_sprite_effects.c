@@ -229,6 +229,17 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
     return 0;
 }
 
+/* spell.phase of the spell that places an actor on a tile. */
+enum LaunchedSpellPhase {
+    LAUNCHED_SPELL_BEGIN = 0, /* set the ticks, turn the caster toward the tile ahead of the player */
+    LAUNCHED_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create the sprite that flies */
+    LAUNCHED_SPELL_FLY = 2, /* fly to the tile */
+    LAUNCHED_SPELL_ARRIVE = 3, /* wait 16 ticks, then create the next effect */
+    LAUNCHED_SPELL_CREATE = 4, /* wait 17 ticks, then create the actor */
+    LAUNCHED_SPELL_WAIT_PARTS = 5, /* wait until no part was updated, then remove */
+    LAUNCHED_SPELL_FLY_IN_VAIN = 6, /* fly to a tile that cannot take an actor */
+};
+
 /* Launches an effect toward a checked tile, emits timed visuals, and creates an actor there when allowed. */
 void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part)
 {
@@ -264,7 +275,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
     owner = body->spell.caster;
 
     switch (state_id) {
-    case 0:
+    case LAUNCHED_SPELL_BEGIN:
 
         origin = &reference_tile_object;
         node = NODE_HEADER(owner)->sprite;
@@ -278,7 +289,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case LAUNCHED_SPELL_AT_CASTER:
         owner_header = NODE_HEADER(owner);
         owner_sprite = owner_header->sprite;
         if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &attachment.orientation, 0) == 0) {
@@ -331,7 +342,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
             fallback_value =
                 primary_actor_record->ground_height << 16;
             target_pos->z.v = fallback_value;
-            body->spell.phase = 6;
+            body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
         } else {
             target_z = target_pos->z.w.i;
 
@@ -341,21 +352,21 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                body->spell.phase = 6;
+                body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
             } else if (check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0) {
                 s32 fallback_value;
 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                body->spell.phase = 6;
+                body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
             } else if (increment_bounded_counter() == 0) {
                 s32 fallback_value;
 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                body->spell.phase = 6;
+                body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
             } else {
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
@@ -412,7 +423,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         body->timer = 0;
         break;
 
-    case 2:
+    case LAUNCHED_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -425,7 +436,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         body->spell.phase++;
         break;
 
-    case 3:
+    case LAUNCHED_SPELL_ARRIVE:
         if (body->timer < 0x10) {
             break;
         }
@@ -434,7 +445,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         body->spell.phase++;
         break;
 
-    case 4:
+    case LAUNCHED_SPELL_CREATE:
         if (body->timer < 0x11) {
             break;
         }
@@ -464,7 +475,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         body->spell.phase++;
         break;
 
-    case 5:
+    case LAUNCHED_SPELL_WAIT_PARTS:
         if (body->child_updates != 0) {
             break;
         }
@@ -472,11 +483,11 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         NODE_MARK_REMOVE(body);
         break;
 
-    case 6:
+    case LAUNCHED_SPELL_FLY_IN_VAIN:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (body->timer >= body->duration) {
-            body->spell.phase = 5;
+            body->spell.phase = LAUNCHED_SPELL_WAIT_PARTS;
             body->timer = 0;
         }
 

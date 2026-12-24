@@ -10,11 +10,11 @@
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "sdk/libgte.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 #include "dungeon/level/floor_object_positions.h"
 #include "shared/item_ids.h"
 
-extern s16 get_tile_chebyshev_distance(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite);
 
 
 

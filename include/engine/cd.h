@@ -7,7 +7,6 @@
 struct SpriteBundle;
 
 struct ObjectNodeHeader;
-struct SlusCdQueueEntry;
 
 /* cd_poll_and_get_sector.c */
 int cd_poll_and_get_sector(void);
@@ -19,7 +18,7 @@ void drain_cd_command_queue(void);
 void finish_cd_load_and_initialize_target(struct ObjectNodeHeader *owner);
 
 /* enqueue_cd_command_record.c */
-struct SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload);
+s32 enqueue_cd_command_record(s16 entry_type, void *entry_value, void *payload);
 
 /* get_cd_command_queue_depth.c */
 s32 get_cd_command_queue_depth(void);

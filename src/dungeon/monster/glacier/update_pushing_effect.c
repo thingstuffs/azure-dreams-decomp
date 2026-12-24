@@ -23,6 +23,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -73,8 +74,8 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         return;
 
     case 2:
-        if ((effect->tile_x << 6) + 0x20 == motion->x.w.i) {
-            if ((effect->tile_y << 6) + 0x20 == motion->y.w.i) {
+        if (tile_center(effect->tile_x) == motion->x.w.i) {
+            if (tile_center(effect->tile_y) == motion->y.w.i) {
                 effect->unk_26 = 0;
                 get_offset_map_cell_value_and_flags(effect->tile_x, effect->tile_y,
                               effect->direction, &collision_flags);
@@ -83,8 +84,8 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 }
                 effect->tile_x += glacier_direction_offsets[effect->direction].x;
                 effect->tile_y += glacier_direction_offsets[effect->direction].y;
-                coord_base = (effect->tile_x << 6) + 0x20;
-                object_y = (effect->tile_y << 6) + 0x20;
+                coord_base = tile_center(effect->tile_x);
+                object_y = tile_center(effect->tile_y);
                 if (effect->unk_26 == 0) {
                     if (check_left_tile_and_center_height(coord_base, object_y,
                                        motion->z.w.i) != 0) {
@@ -152,15 +153,15 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
             display = object->sprite;
             transform = object->position;
             object_data = NODE_BODY(object);
-            if ((display->tile_x << 6) + TILE_SIZE / 2 == transform->x.w.i) {
-                if ((display->tile_y << 6) + TILE_SIZE / 2 == transform->y.w.i) {
+            if (tile_center(display->tile_x) == transform->x.w.i) {
+                if (tile_center(display->tile_y) == transform->y.w.i) {
                     get_offset_map_cell_value_and_flags(display->tile_x, display->tile_y,
                                   effect->direction, &collision_flags);
                     blocked = (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) != 0;
                     display->tile_x += glacier_direction_offsets[effect->direction].x;
                     display->tile_y += glacier_direction_offsets[effect->direction].y;
-                    coord_base = (display->tile_x << 6) + TILE_SIZE / 2;
-                    object_y = (display->tile_y << 6) + TILE_SIZE / 2;
+                    coord_base = tile_center(display->tile_x);
+                    object_y = tile_center(display->tile_y);
 
                     if (!blocked) {
                         if (check_left_tile_and_center_height(coord_base, object_y,
@@ -249,8 +250,8 @@ secondary_object:
             display = object->sprite;
             transform = object->position;
             object_data = NODE_BODY(object);
-            if ((display->tile_x << 6) + TILE_SIZE / 2 == transform->x.w.i &&
-                (display->tile_y << 6) + TILE_SIZE / 2 == transform->y.w.i) {
+            if (tile_center(display->tile_x) == transform->x.w.i &&
+                tile_center(display->tile_y) == transform->y.w.i) {
                 display->tile_x +=
                     glacier_direction_offsets[effect->direction].x;
                 display->tile_y +=
@@ -271,7 +272,7 @@ secondary_object:
         tile_x = effect->tile_x;
         if ((tile_x - glacier_direction_offsets[effect->direction].x) * 64 + 0x20 !=
             motion->x.w.i) {
-            world_coord = tile_x << 6;
+            world_coord = tile_origin(tile_x);
         } else {
             if ((effect->tile_y - glacier_direction_offsets[effect->direction].y) * 64 + 0x20 ==
                 motion->y.w.i) {
@@ -279,10 +280,10 @@ secondary_object:
                 motion->y.v += motion->velocity_y.v;
                 return;
             }
-            world_coord = tile_x << 6;
+            world_coord = tile_origin(tile_x);
         }
         coord_base = world_coord + 0x20;
-        world_coord = effect->tile_y << 6;
+        world_coord = tile_origin(effect->tile_y);
         world_coord += 0x20;
         /* BYTES: passed directly, the masked value is built with an or in place of the add. */
         floor_y = world_coord & 0xFFE0;

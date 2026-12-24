@@ -27,7 +27,6 @@
 #include "shared/game_state.h"
 
 
-extern const u8 slot_machine_empty_interaction_script[];
 
 
 /* Updates slot machine bets, reel stops, winning lines, and coin payouts. */
@@ -224,82 +223,82 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
 
         index = 0;
         if (state->bet != 0) {
-        s16 *payout_table = slot_machine_symbol_payouts;
-        s16 *payouts = payout_table;
-        do {
-            s32 payout;
-            s32 symbol_payout;
-            s32 symbol;
-            u16 flags;
-            switch (index) {
-            case 0:
-                if (symbols[0][1] == symbols[1][1] &&
-                    symbols[0][1] == symbols[2][1]) {
-                    symbol = symbols[0][1];
-                    symbol_payout = payouts[symbol] * 100;
-                    payout = state->bet * symbol_payout;
-                    flags = state->win_flags;
-                    state->win_flags = flags | 4;
-                    state->payout += payout;
-                    if (symbols[1][1] == 0) {
-                        state->win_flags = flags | 5;
+            s16 *payout_table = slot_machine_symbol_payouts;
+            s16 *payouts = payout_table;
+            do {
+                s32 payout;
+                s32 symbol_payout;
+                s32 symbol;
+                u16 flags;
+                switch (index) {
+                case 0:
+                    if (symbols[0][1] == symbols[1][1] &&
+                        symbols[0][1] == symbols[2][1]) {
+                        symbol = symbols[0][1];
+                        symbol_payout = payouts[symbol] * 100;
+                        payout = state->bet * symbol_payout;
+                        flags = state->win_flags;
+                        state->win_flags = flags | 4;
+                        state->payout += payout;
+                        if (symbols[1][1] == 0) {
+                            state->win_flags = flags | 5;
+                        }
                     }
-                }
-                break;
-            case 1:
-                if (symbols[0][0] == symbols[1][0] &&
-                    symbols[0][0] == symbols[2][0]) {
-                    state->win_flags |= 0x10;
-                    symbol = symbols[0][0];
-                    symbol_payout = payouts[symbol] * 100;
-                    payout = state->bet * symbol_payout;
-                    state->payout += payout;
-                    if (symbols[0][0] == 0) {
-                        state->win_flags |= 1;
+                    break;
+                case 1:
+                    if (symbols[0][0] == symbols[1][0] &&
+                        symbols[0][0] == symbols[2][0]) {
+                        state->win_flags |= 0x10;
+                        symbol = symbols[0][0];
+                        symbol_payout = payouts[symbol] * 100;
+                        payout = state->bet * symbol_payout;
+                        state->payout += payout;
+                        if (symbols[0][0] == 0) {
+                            state->win_flags |= 1;
+                        }
                     }
-                }
-                if (symbols[0][2] == symbols[1][2] &&
-                    symbols[0][2] == symbols[2][2]) {
-                    s32 bottom_symbol;
+                    if (symbols[0][2] == symbols[1][2] &&
+                        symbols[0][2] == symbols[2][2]) {
+                        s32 bottom_symbol;
 
-                    state->win_flags |= 8;
-                    symbol = symbols[2][2];
-                    symbol_payout = payouts[symbol] * 100;
-                    payout = state->bet * symbol_payout;
-                    state->payout += payout;
-                    bottom_symbol = symbols[2][2];
-                    if (bottom_symbol == 0) {
-                        state->win_flags |= 1;
+                        state->win_flags |= 8;
+                        symbol = symbols[2][2];
+                        symbol_payout = payouts[symbol] * 100;
+                        payout = state->bet * symbol_payout;
+                        state->payout += payout;
+                        bottom_symbol = symbols[2][2];
+                        if (bottom_symbol == 0) {
+                            state->win_flags |= 1;
+                        }
                     }
-                }
-                break;
-            case 2:
-                if (symbols[0][0] == symbols[1][1] &&
-                    symbols[2][2] == symbols[0][0]) {
-                    state->win_flags |= 0x40;
-                    symbol = symbols[1][1];
-                    symbol_payout = payouts[symbol] * 100;
-                    payout = state->bet * symbol_payout;
-                    state->payout += payout;
-                    if (symbols[1][1] == 0) {
-                        state->win_flags |= 1;
+                    break;
+                case 2:
+                    if (symbols[0][0] == symbols[1][1] &&
+                        symbols[2][2] == symbols[0][0]) {
+                        state->win_flags |= 0x40;
+                        symbol = symbols[1][1];
+                        symbol_payout = payouts[symbol] * 100;
+                        payout = state->bet * symbol_payout;
+                        state->payout += payout;
+                        if (symbols[1][1] == 0) {
+                            state->win_flags |= 1;
+                        }
                     }
-                }
-                if (symbols[0][2] == symbols[1][1] &&
-                    symbols[2][0] == symbols[0][2]) {
-                    state->win_flags |= 0x20;
-                    symbol = symbols[1][1];
-                    symbol_payout = payouts[symbol] * 100;
-                    payout = state->bet * symbol_payout;
-                    state->payout += payout;
-                    if (symbols[1][1] == 0) {
-                        state->win_flags |= 1;
+                    if (symbols[0][2] == symbols[1][1] &&
+                        symbols[2][0] == symbols[0][2]) {
+                        state->win_flags |= 0x20;
+                        symbol = symbols[1][1];
+                        symbol_payout = payouts[symbol] * 100;
+                        payout = state->bet * symbol_payout;
+                        state->payout += payout;
+                        if (symbols[1][1] == 0) {
+                            state->win_flags |= 1;
+                        }
                     }
+                    break;
                 }
-                break;
-            }
-            index++;
-        } while (index < state->bet);
+                index++;
+            } while (index < state->bet);
         }
         if (state->payout == 0) {
             state->ticks = 10;

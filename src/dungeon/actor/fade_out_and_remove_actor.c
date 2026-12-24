@@ -12,6 +12,12 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 
+/* ActorRecord.action_phase of the fade-out. */
+enum ActorFadeOutPhase {
+    ACTOR_FADE_OUT_BEGIN = 0, /* draw it semi-transparent */
+    ACTOR_FADE_OUT_FADE = 1, /* fade in eight steps, then remove */
+};
+
 /* Fades the actor to black, then triggers an effect and marks it for removal. */
 void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor)
 {
@@ -24,7 +30,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     ObjectNodeHeader *draw_node;
 
     switch (actor_data->action_phase) {
-    case 0:
+    case ACTOR_FADE_OUT_BEGIN:
         draw_node = NODE_HEADER(actor_data);
         unlink_node(draw_node);
         visual->clut -= 0x80;
@@ -33,7 +39,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
         visual->color.c.code = 0;
         actor_data->action_phase++;
         return;
-    case 1:
+    case ACTOR_FADE_OUT_FADE:
         break;
     default:
         return;

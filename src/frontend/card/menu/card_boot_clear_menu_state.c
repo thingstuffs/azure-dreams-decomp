@@ -16,6 +16,6 @@ void card_boot_clear_menu_state(CardChooserBody *menu) {
         card_dev_create_save_screen(menu->request);
         return;
     } else {
-        allocate_initializes(menu->request, value);
+        card_dev_create_load_screen(menu->request, value);
     }
 }

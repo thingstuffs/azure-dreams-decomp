@@ -1394,7 +1394,7 @@ def attribute(ctx, env, fired, mv, views, allviews, need, scope, td):
 
 # ------------------------------------------------------------------------------------ controls
 def run_controls(by):
-    """Historical object controls plus current-row fidelity regressions.
+    """Current-row fidelity regressions.
     Prints one line per control; returns the number of failures."""
     from common import clean_path
     fails = 0
@@ -1403,41 +1403,14 @@ def run_controls(by):
         fails += (not ok)
         print(f"{'PASS' if ok else 'FAIL'}  {name:58s} {detail}", flush=True)
 
-    # 1. casesi (positive, historical): work/maspsx_jtbl kept the objects the PRE-cddcc615 maspsx made
-    #    from the real-switch text; the comparator must see the 5-word rewrite as a difference and the
-    #    --preserve-casesi-at object as identical to genuine ASPSX
+    # 1. a switch kept as real C: the front end's object is identical to genuine ASPSX
     jt = ROOT / "work/maspsx_jtbl"
-    if (jt / "sw_base.o").exists():
-        TMP.mkdir(parents=True, exist_ok=True)
-        src = aspsx_input((jt / "sw.proc.s").read_text(errors="replace"))
-        for tag, obj in (("default (5-word rewrite)", "sw_base.o"), ("--preserve-casesi-at", "sw_preserve.o")):
-            mv = View(read_elf((jt / obj).read_bytes()))
-            res = {}
-            for v in ("2.56", "2.67", "2.79"):
-                best = None
-                for fl in (["-q", "-G0"], ["-q", "-G0", "-0"]):
-                    lnk, err = run_aspsx(src, v, fl, TMP)
-                    if lnk is None:
-                        continue
-                    c = compare_units(mv, View(read_lnk(lnk), mv))
-                    best = c if best is None or c["diff"] < best["diff"] else best
-                res[v] = best
-            if tag.startswith("default"):
-                ok = all(r and not r["exact"] and r["len_m"] == r["len_g"] + 1 for r in res.values())
-                report(f"casesi 2026-09-14 maspsx {tag} != genuine", ok,
-                       {v: (r["diff"], r["len_m"], r["len_g"], classify(r["regions"], mv, r["delay_only"])) for v, r in res.items()})
-            else:
-                ok = all(r and r["exact"] for r in res.values())
-                report(f"casesi maspsx {tag} == genuine", ok, {v: r["diff"] for v, r in res.items()})
-    else:
-        print("SKIP  historical casesi objects absent from work/maspsx_jtbl", flush=True)
-    # the live maspsx (after cddcc615) on the same real-switch text: now identical to genuine
     if (jt / "sw.c").exists():
         r = process_row(by["town/func_8080E994"], jt / "sw.c")
-        report("casesi live maspsx on sw.c == genuine (patch landed)", bool(r.get("exact_versions")),
+        report("casesi: sw.c == genuine", bool(r.get("exact_versions")),
                f"exact {r.get('exact_versions')} maspsx_exact {r.get('maspsx_exact')}")
     else:
-        print("SKIP  historical casesi sw.c absent from work/maspsx_jtbl", flush=True)
+        print("SKIP  casesi: sw.c is not in work/maspsx_jtbl", flush=True)
     # 2. Canonical current D92C owner: its member and aggregator now satisfy the module
     #    include-order contract; the old standalone d92c_genuine.c is historical input and
     #    cannot be passed through the current owner gate.
@@ -1451,34 +1424,18 @@ def run_controls(by):
               for v in ("2.67", "2.77", "2.79")))
     report("canonical D92C owner: 136 words, genuine + retail exact", ok,
            f"status {r.get('status')} exact {r.get('exact_versions')} retail {retail} err {r.get('err')}")
-    # 3. The three formerly pass-dependent SLUS rows now compile as canonical,
-    #    zero-mask, genuine-exact owner streams. Their old pass requirements are retired.
-    for rid, p in (("slus/w_8004AB7C", "_sink_call_separated_la"),
-                   ("slus/w_80041AB0", "_split_funcaddr_la"),
-                   ("slus/w_80043CD0", "_split_funcaddr_la")):
+    # 3. Three rows that once needed a rewrite of our own are plain equal in both assemblers.
+    for rid in ("slus/w_8004AB7C", "slus/w_80041AB0", "slus/w_80043CD0"):
         r = process_row(by[rid])
-        fx = (r.get("attrib") or {}).get(r.get("best"), {}).get("fix", [])
         retail = r.get("maspsx_retail") or {}
         g279 = (r.get("genuine") or {}).get("2.79") or {}
         ok = (r.get("status") == "ok" and r.get("maspsx_exact") is True and
               r.get("selfcheck") is True and r.get("funcs") == 1 and
               retail.get("diff") == retail.get("masked") == 0 and retail.get("checked") == 1 and
-              g279.get("exact") is True and g279.get("retail") == [0, 0] and
-              p not in (r.get("fired") or []) and ("no:" + p) not in fx)
-        report(f"{rid}: canonical genuine + retail exact; {p} idle", ok,
-               f"fired {r.get('fired')} exact {r.get('exact_versions')} retail {retail} fix {fx} err {r.get('err')}")
-    # 4. The remaining split-function-address pass has a real current positive control.
-    p = "_split_funcaddr_la"
-    r = process_row(by["dungeon/func_818D4E68"])
-    fx = (r.get("attrib") or {}).get(r.get("best"), {}).get("fix", [])
-    retail = r.get("maspsx_retail") or {}
-    ok = (r.get("status") == "ok" and r.get("maspsx_exact") is True and
-          r.get("selfcheck") is True and r.get("funcs") == 1 and
-          retail.get("diff") == retail.get("masked") == 0 and retail.get("checked") == 1 and
-          p in (r.get("fired") or []) and ("no:" + p) in fx)
-    report("dungeon/func_818D4E68: split pass fires and ablation reaches genuine", ok,
-           f"fired {r.get('fired')} exact {r.get('exact_versions')} retail {retail} fix {fx} err {r.get('err')}")
-    # 5. Plain pin-free rows at every cell: exact under some version, or explained by one ablation.
+              g279.get("exact") is True and g279.get("retail") == [0, 0] and not r.get("fired"))
+        report(f"{rid}: genuine + retail exact", ok,
+               f"fired {r.get('fired')} exact {r.get('exact_versions')} retail {retail} err {r.get('err')}")
+    # 4. Plain pin-free rows at every cell: exact under some version, or explained by one ablation.
     from pin_census import sites_of
     per = {}
     for row in sorted(by.values(), key=lambda r: r["id"]):

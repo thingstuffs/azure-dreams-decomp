@@ -324,6 +324,20 @@ s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPositi
     return 0;
 }
 
+/* spell.phase of the spell. */
+enum RadialTargetSpellPhase {
+    RADIAL_TARGET_BEGIN = 0, /* set up */
+    RADIAL_TARGET_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    RADIAL_TARGET_FLY = 2, /* fly to the target */
+    RADIAL_TARGET_ARRIVE = 3, /* wait eight ticks, then create the ten rings */
+    RADIAL_TARGET_BRIGHTEN = 4, /* brighten them for 32 ticks */
+    RADIAL_TARGET_HOLD = 5, /* hold them for 32 ticks */
+    RADIAL_TARGET_DIM = 6, /* darken them for 32 ticks, then raise a value of the target */
+    RADIAL_TARGET_WAIT_PARTS = 7, /* wait until no part is left, then remove */
+    RADIAL_TARGET_FLY_ASTRAY = 8, /* without a target, fly ahead */
+    RADIAL_TARGET_WAIT_ASTRAY = 9, /* wait eight ticks, then go to the end */
+};
+
 /* Moves toward an actor or terrain target, brightens and fades linked radial effects, then removes them. */
 void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info)
 {
@@ -331,7 +345,6 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     s16 saved_y;
     ActorRecord *entity;
     ObjectNodeHeader *header;
-    s32 direction;
     s32 raised_z;
     /* Position and direction entries occupy this register at different times. */
     void *binding;
@@ -361,7 +374,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     state_arg->timer2++;
 
     switch (state_arg->spell.phase) {
-    case 0:
+    case RADIAL_TARGET_BEGIN:
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         state_arg->angleStep = 4;
@@ -377,7 +390,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         draw_info->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case 1:
+    case RADIAL_TARGET_AT_CASTER:
         header = NODE_HEADER(entity);
         if (resolve_record_orientation_or_fallback(header->sprite->source, header->sprite, &work.distance, 0) == 0
             && !(header->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -501,12 +514,12 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         motion->velocity_x.v = (destination->x.v - motion->x.v) / state_arg->duration;
         motion->velocity_y.v = (destination->y.v - motion->y.v) / state_arg->duration;
         motion->velocity_z.v = (destination->z.v - motion->z.v) / state_arg->duration;
-        state_arg->spell.phase = 8;
+        state_arg->spell.phase = RADIAL_TARGET_FLY_ASTRAY;
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         break;
 
-    case 2:
+    case RADIAL_TARGET_FLY:
         motion->x.w.i += motion->velocity_x.w.i;
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
@@ -520,7 +533,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         state_arg->spell.phase++;
         break;
 
-    case 3:
+    case RADIAL_TARGET_ARRIVE:
         if (state_arg->timer < 8) {
             break;
         }
@@ -550,7 +563,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         state_arg->child_updates = 0;
         return;
 
-    case 4:
+    case RADIAL_TARGET_BRIGHTEN:
         for (index = 9; index >= 0; index--) {
             state_arg->effects[index]->sprite->color.word += 0x40404;
         }
@@ -561,7 +574,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         state_arg->spell.phase++;
         break;
 
-    case 5:
+    case RADIAL_TARGET_HOLD:
         if (state_arg->timer2 < 32) {
             break;
         }
@@ -569,7 +582,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         state_arg->spell.phase++;
         break;
 
-    case 6:
+    case RADIAL_TARGET_DIM:
     {
         ObjectNodeHeader *cleanup_effect;
         s32 cleanup_flags;
@@ -604,7 +617,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         return;
     }
 
-    case 7:
+    case RADIAL_TARGET_WAIT_PARTS:
         if (state_arg->child_updates != 0) {
             break;
         }
@@ -612,7 +625,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         NODE_MARK_REMOVE(state_arg);
         break;
 
-    case 8:
+    case RADIAL_TARGET_FLY_ASTRAY:
         motion->x.w.i += motion->velocity_x.w.i;
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
@@ -625,11 +638,11 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         state_arg->spell.phase++;
         break;
 
-    case 9:
+    case RADIAL_TARGET_WAIT_ASTRAY:
         if (state_arg->timer < 8) {
             break;
         }
-        next_state = 7;
+        next_state = RADIAL_TARGET_WAIT_PARTS;
 reset_state:
         state_arg->spell.phase = next_state;
         state_arg->timer = 0;

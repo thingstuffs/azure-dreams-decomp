@@ -45,7 +45,6 @@ void update_color_cycling_pulse(ColorCyclingPulseBody *body, ObjectPosition *unu
         sprite->color.c.b = (blue * (0x1E - body->ticks_remaining)) / 10;
     }
     if (body->ticks_remaining <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

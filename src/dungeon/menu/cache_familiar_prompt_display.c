@@ -254,7 +254,7 @@ ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *a
             return node;
         }
         release_null_terminated_entries(prompt->resources);
-        node->flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

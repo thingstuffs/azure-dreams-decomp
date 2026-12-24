@@ -868,7 +868,7 @@ class ObjectToolKeyTests(unittest.TestCase):
 
     def test_front_end_and_cache_rule_edits_change_every_key(self):
         for name in ('tools/build/ccproc.py', 'build_ovl/tools/ccproc.py', 'tools/build/cc.sh',
-                     'toolchain/maspsx/maspsx/__init__.py', 'tools/build/name_inputs.py',
+                     'tools/maspsx/maspsx/__init__.py', 'tools/build/name_inputs.py',
                      'tools/build/declaration_projection.py', 'tools/build/object_cache.py'):
             first, slus = self.key(), self.key(self.slus)
             self.edit(name, 'changed = %r\n' % name)
@@ -1012,7 +1012,7 @@ class ObjectToolKeyTests(unittest.TestCase):
 
     def test_repository_front_ends_are_in_the_object_key(self):
         """Every module the subprocess front ends import is listed; every key tool is a compile tool."""
-        if not (REPO/'toolchain/maspsx/maspsx.py').is_file():
+        if not (REPO/'tools/maspsx/maspsx.py').is_file():
             self.skipTest('toolchain absent')
         T = self.T
         self.assertLessEqual(set(T.closure(REPO, T.FRONTEND_SCRIPTS)), set(T.OBJECT_FRONTENDS))

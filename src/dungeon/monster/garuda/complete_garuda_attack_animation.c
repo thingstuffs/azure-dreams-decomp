@@ -32,10 +32,7 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
             break;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        sprite->frameTable = garuda_attack_stop_frames;
-        select_sprite_entry(sprite,
-            garuda_attack_stop_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, garuda_attack_stop_frames, actor->facing);
         body->action_phase++;
         body->action_timer = 0;
         break;

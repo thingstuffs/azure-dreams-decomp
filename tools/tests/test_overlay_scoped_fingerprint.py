@@ -23,7 +23,7 @@ class ScopedFingerprint(unittest.TestCase):
   for n in ['tools/fidelity/aspsx_diff.py','tools/fidelity/objread.py','tools/fidelity/certify_overlay_module.py','tools/build/slus_rodata_trim.py','tools/overlay_module_evidence.py']:shutil.copy2(ROOT/n,r/n)
   # Mutable executable copies: mutations never write through toolchain links.
   shutil.copytree(ROOT/'toolchain/compilers/gcc-2.7.2-cdk',r/'toolchain/compilers/gcc-2.7.2-cdk',symlinks=False)
-  shutil.copytree(ROOT/'toolchain/maspsx',r/'toolchain/maspsx',symlinks=False,ignore=shutil.ignore_patterns('__pycache__'))
+  shutil.copytree(ROOT/'tools/maspsx',r/'tools/maspsx',symlinks=False,ignore=shutil.ignore_patterns('__pycache__'))
   for n in ['toolchain/genuine/bin/wibo','toolchain/genuine/psyq/psyq4.4/ASPSX.EXE','.venv/bin/python']:
    (r/n).parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/n,r/n)
   (r/'overlays/dungeon/first_pass_matched').symlink_to(r/'src/dungeon',target_is_directory=True)
@@ -258,7 +258,7 @@ class ScopedFingerprint(unittest.TestCase):
  def test_interpreter_identity(self):
   with self.mutate('.venv/bin/python',lambda p:p.write_bytes(p.read_bytes()+b'\0')):self.changed()
  def test_maspsx_identity(self):
-  with self.mutate('toolchain/maspsx/maspsx.py',lambda p:p.write_text(p.read_text()+'\n# mutation\n')):self.changed()
+  with self.mutate('tools/maspsx/maspsx.py',lambda p:p.write_text(p.read_text()+'\n# mutation\n')):self.changed()
  def test_stale_caller_manifest(self):
   with self.edit('config/overlays/modules.json',lambda v:v['modules'][0]['review'].update(types='other pending'),True):
    with self.assertRaisesRegex(ValueError,'stale supplied'):G.fingerprint(self.m,self.r)

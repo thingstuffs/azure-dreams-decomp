@@ -11,7 +11,6 @@ void card_boot_destroy_command_panel(ObjectNodeHeader *header) {
     if (header != 0) {
         panel = NODE_BODY(header);
         card_boot_release_command_panel_text(panel);
-        NODE_HEADER(panel)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(panel);
     }
 }

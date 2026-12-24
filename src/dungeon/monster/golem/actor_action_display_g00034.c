@@ -68,10 +68,7 @@ s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
         acting_actor->accuracy = action_code;
         acting_actor->attack_bonus = 4;
         direction_table = golem_frame_set;
-        sprite->frameTable = direction_table;
-        select_sprite_entry(sprite,
-            direction_table[VIEW_DIRECTION(acting_actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_table, acting_actor->facing);
         acting_actor->pending_turn_updates--;
         prepare_directional_attack(acting_actor, sprite, acting_actor->facing, 1, 0);
         result = 1;
@@ -88,8 +85,7 @@ void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_phase = 0;
             body->action_callback.handler = 0;
-            sprite->frameTable = golem_frame_set;
-            select_sprite_entry(sprite, golem_frame_set[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, golem_frame_set, actor->facing);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 4;
             actor->pending_turn_updates--;

@@ -15,9 +15,9 @@
 #include "dungeon/level.h"
 #include "dungeon/monster/ifrit.h"
 #include "engine/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -35,10 +35,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             DungeonGlobalStatus *system_base;
 
             direction_anims = ifrit_frame_set;
-            sprite->frameTable = direction_anims;
-            select_sprite_entry(sprite,
-                direction_anims[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_anims, actor->facing);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -46,7 +43,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             s32 actor_flags;
             DungeonGlobalStatus *system_base;
 
@@ -98,7 +95,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
 
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin;
                 s8 coordinate;
 
@@ -112,7 +109,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
                 }
             }
 
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
             if (sprite->flags & SPRITE_OFFSCREEN) {

@@ -6,8 +6,8 @@ ledger/recipe_trades.jsonl (the first one: dungeon/func_809CAE20).
 
 `trades(cur, new)` finds the declarations that GAIN such an initializer between a row's current text and a landing
 candidate; tools/apply_candidates.py appends one record per applied landing that has any, so every landing path that
-goes through it (land_lanes.sh, land_gap.sh, land_finished2.sh) records the trade without knowing about the lever.
-A candidate that REMOVES such an initializer (t119_deadinit's `uninit` direction, the variable made single-set) is
+goes through it records the trade without knowing about the lever.
+A candidate that REMOVES such an initializer (the variable made single-set) is
 not a trade and is not recorded.
 """
 import re

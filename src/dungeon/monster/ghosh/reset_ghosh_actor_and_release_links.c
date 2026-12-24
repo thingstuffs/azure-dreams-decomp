@@ -31,10 +31,7 @@ void reset_ghosh_actor_and_release_links(ActorRecord *unused_body, ObjectPositio
     base->tail.scratch.ghosh.phase = 1;
     base->tail.scratch.ghosh.script_active = 0;
     if (linked->frameTable != ghosh_frame_set_4) {
-        linked->frameTable = ghosh_frame_set_4;
-        select_sprite_entry(linked,
-            ghosh_frame_set_4[VIEW_DIRECTION(base->facing)],
-            0);
+        SELECT_VIEW_FRAMES(linked, ghosh_frame_set_4, base->facing);
     }
 
     for (i = 0; i < 2; i++) {

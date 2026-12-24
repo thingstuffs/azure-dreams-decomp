@@ -10,7 +10,7 @@
 #include "dungeon/item.h"
 
 /* Checks the adjacent tile's flags and whether its sampled value is below 0x200. */
-s32 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out) {
+s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out) {
     u16 tile_flags;
     s16 sample;
 
@@ -71,7 +71,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &hit) << 16;
     if (initial_result == 0) {
         for (trial_dir = 0; trial_dir < 8; trial_dir++) {
-            if ((s16)check_adjacent_tile_height(source_sprite->tile_x + dir_step_x[direction],
+            if (check_adjacent_tile_height(source_sprite->tile_x + dir_step_x[direction],
                                    source_sprite->tile_y + dir_step_y[direction],
                                    origin->z.w.i, trial_dir, &hit) != 0) {
                 target_x = (u16)dir_step_x[trial_dir] + (source_sprite->tile_x + (u16)dir_step_x[direction]);
@@ -94,7 +94,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
 
     display = object->sprite;
     work = NODE_BODY(object);
-    object->update_callback = manoeva_knockback_callback_address;
+    object->update_callback = update_knockback_travel_object;
     work->source = source_sprite;
     work->position = origin;
 

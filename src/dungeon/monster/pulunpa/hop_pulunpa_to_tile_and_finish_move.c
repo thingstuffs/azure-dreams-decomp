@@ -17,6 +17,7 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates the actor's movement animation and finishes the timed action. */
@@ -32,10 +33,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         if (sprite->flags & SPRITE_ANIM_DONE) {
             u8 *direction_table = pulunpa_alternate_hop_takeoff_frames;
 
-            sprite->frameTable = direction_table;
-            select_sprite_entry(sprite,
-                direction_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->flags1C &= ~ACTOR_GROUNDED;
             body->action_count = 5;
@@ -64,7 +62,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             axis_pos = motion->y.w.i;
             motion->velocity_x.v = x_velocity;
             axis_pos -= TILE_SIZE / 2;
-            target_delta = sprite->tile_y << 6;
+            target_delta = tile_origin(sprite->tile_y);
             target_delta -= axis_pos;
             motion->velocity_y.v =
                 (target_delta << 16) / body->action_count;
@@ -93,10 +91,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             set_record_integer_tile_center(motion,
                 sprite->tile_x, sprite->tile_y);
             direction_table = pulunpa_alternate_hop_landing_frames;
-            sprite->frameTable = direction_table;
-            select_sprite_entry(sprite,
-                direction_table[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
             body->action_phase++;
         }
         break;
@@ -134,7 +129,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = pulunpa_variant_action_address;
+        body->action_callback.handler = update_pulunpa_behavior;
         on_actor_status_updated(actor);
     }
 }

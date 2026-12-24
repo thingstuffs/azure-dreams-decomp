@@ -62,6 +62,7 @@ spawn:
         effect_state->step_y = (rsin(motion_angle) * rcos(sample_angle)) >> scale_shift;
         effect_state->step_z = rsin(sample_angle) << ((group_index >> 1) + 7);
         sprite = effect->sprite;
+        /* BYTES: The color waits in the local that held the callback; a local of its own takes another register. */
         data = (void *)COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x400;
         sprite->source = angular_effect_sprite_source;

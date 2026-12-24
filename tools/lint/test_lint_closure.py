@@ -774,6 +774,32 @@ class EndToEndTest(unittest.TestCase):
         self.assertIn('src/slus/collector.c:2:', findings)
         self.assertFalse((root / 'src/build').exists())
 
+    def test_a_module_written_out_in_its_own_file_is_an_ordinary_source(self):
+        root, port = self.module_tree()
+        (root / 'src/slus').mkdir()
+        owner = 'src/slus/view.c'
+        (root / owner).write_text('int moved(void) { return 0; }\n')
+        (root / 'src/slus/collector.c').write_text('int kept(void) { return 2; }\n')
+        with (root / 'ledger/rows.jsonl').open('a') as rows:
+            rows.write(json.dumps(dict(id='slus/collector', container='slus', c_path='collector.c')) + '\n')
+        (root / 'config/slus_modules.json').write_text(json.dumps(dict(version=1, modules=[
+            dict(name='view', source='src/view.c', partition_only=True, members=[])])))
+        ids = ['func_' + digit * 8 for digit in '12']
+        (root / 'config/names.tsv').write_text(f'x\t{ids[0]}\tmoved\nx\t{ids[1]}\tkept\n')
+        spec = dict(id='slus/collector', source='src/collector.c', raw_sha256='0' * 64,
+                    recipe=dict(ccver='test', ccflags='', asflags=''), functions=ids,
+                    parts=[dict(module='view', functions=ids[:1], source='module')])
+        (root / 'config/slus_partitions.json').write_text(json.dumps(dict(version=1, parents=[spec])))
+        git(root, 'add', 'src', 'config', 'ledger')
+        git(root, 'commit', '-qm', 'Add 1 module with its own text')
+        self.assertEqual(C.lint_build.units(root)[owner], ['module:view'])
+        self.assertEqual(list(C.lint_build.partition_consumers(root, {'src/slus/collector.c'})), [])
+        (root / owner).write_text('int *moved(int value) { return value; }\n')
+        with redirect_stdout(io.StringIO()) as out:
+            code = C.main(['HEAD', '--root', str(root), '--port', str(port), '--out', str(root / 'out')])
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn('NEW -Wint-conversion ' + owner + ' moved', out.getvalue())
+
     def test_owner_with_members_and_a_partition_is_linted(self):
         root, port = self.module_tree()
         (root / 'src/slus').mkdir()

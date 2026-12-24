@@ -25,8 +25,12 @@ extern u8 grandpa_variant_45_pad03_clear_response[];
 extern char bar_casino_build_response_text[];
 extern char bar_state_flags_selector_18_message[];
 extern char bar_status_flags_selector_18_message[];
-extern DevSlot D_00000DC4[][2];
-extern DevSlot D_00000F48[][2];
+/* Tables of the two devkit images linked at address zero, which carry their own copies of the tables below. */
+extern DevSlot devkit_index_group_slot_ready_table[][2];
+extern u16 devkit_index_scene_flag_pairs[][2];
+extern u16 devkit_low_scene_flag_pairs[][2];
+extern DevEntry devkit_low_gated_entry_codes[];
+extern DevSlot devkit_low_group_slot_ready_table[][2];
 extern u8 carpenter_action_flag_response[];
 extern u8 town_map_selfi_kenka_override_response[];
 extern u16 devkit_scene_flag_pairs[][2];

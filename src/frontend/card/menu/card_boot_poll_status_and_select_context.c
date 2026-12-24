@@ -4,6 +4,7 @@
 #include "main/data.h"
 #include "frontend/card.h"
 #include "shared/object_node.h"
+#include "frontend/libcard/state.h"
 
 
 /* Polls the status and selects the corresponding context update and data. */
@@ -27,17 +28,17 @@ void card_boot_poll_status_and_select_context(CardChooserBody *chooser) {
     if (status == 1) {
         context = NODE_HEADER(chooser);
         chooser->resume_input = card_boot_handle_menu_selection_input;
-        initialize_card_message_object_with_code_0xd(context);
-        context->update_callback = D_80407DB8;
+        card_dev_show_format_success_notice(context);
+        context->update_callback = card_boot_poll_status_and_dismiss_dialog;
     } else if (status == 4) {
         context = NODE_HEADER(chooser);
         chooser->resume_input = card_boot_handle_menu_selection_input;
         card_dev_show_no_memory_card_notice(context);
-        context->update_callback = D_80407D90;
+        context->update_callback = card_sme_commit_pending_value;
     } else {
         context = NODE_HEADER(chooser);
         chooser->resume_input = card_boot_handle_menu_selection_input;
         card_dev_show_format_failure_notice(context);
-        context->update_callback = D_80407DB8;
+        context->update_callback = card_boot_poll_status_and_dismiss_dialog;
     }
 }

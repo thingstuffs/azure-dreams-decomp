@@ -18,7 +18,6 @@ void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 {
     s16 timer;
     s32 x_speed_or_entity;
-    s32 velocity_z;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:

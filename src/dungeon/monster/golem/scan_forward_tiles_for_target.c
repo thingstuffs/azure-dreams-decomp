@@ -24,13 +24,9 @@ struct ObjectPosition;
  * without. Returns 0 when it started and -1 otherwise. */
 s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 dir_index;
-    u16 initial_direction;
-    s16 *delta_x;
-    s16 *delta_y;
     s32 step_count;
     s16 tile_x;
     s16 tile_y;
-    s32 direction_offset;
     s32 check_result;
     ActorRecord *target;
     s32 world_x;
@@ -58,10 +54,8 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     }
 
     dir_index = FACING_DIRECTION(actor->facing);
-    direction_offset = dir_index * 2;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    delta_x = &dir_step_x[dir_index];
     direction = dir_index;
     body->tail.scratch.golem.tile_x = tile_x;
     body->tail.scratch.golem.tile_y = tile_y;
@@ -69,9 +63,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     do {
         s32 step_x;
         u32 step_y;
-        u16 next_y;
 
-        delta_x = &dir_step_x[dir_index];
         world_x = tile_origin(tile_x);
         world_y = tile_origin(tile_y);
         if (check_layer_offset_height(world_x, world_y,
@@ -79,9 +71,8 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
             break;
         }
 
-        next_world_x = tile_center(tile_x + *delta_x);
-        delta_y = (s16 *)((u8 *)dir_step_y + direction_offset); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it */
-        next_height = sample_terrain_surface_height(next_world_x, tile_center(tile_y + *delta_y),
+        next_world_x = tile_center(tile_x + dir_step_x[dir_index]);
+        next_height = sample_terrain_surface_height(next_world_x, tile_center(tile_y + dir_step_y[dir_index]),
             actor->ground_height - HEIGHT_STEP);
         if (next_height > TERRAIN_NO_FLOOR) {
             break;
@@ -90,8 +81,8 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
             break;
         }
 
-        step_x = (u16)*delta_x;
-        step_y = (u16)*delta_y;
+        step_x = (u16)dir_step_x[dir_index];
+        step_y = (u16)dir_step_y[dir_index];
         step_x = (u16)(tile_x + step_x);
         step_y = (u16)(tile_y + step_y);
         target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
@@ -103,12 +94,10 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         }
 
         step_count++;
-        initial_direction = tile_x + *delta_x;
-        tile_x = initial_direction;
-        next_y = tile_y + *delta_y;
-        tile_y = next_y;
-        body->tail.scratch.golem.tile_y = next_y;
-        body->tail.scratch.golem.tile_x = initial_direction;
+        tile_x += dir_step_x[dir_index];
+        tile_y += dir_step_y[dir_index];
+        body->tail.scratch.golem.tile_y = tile_y;
+        body->tail.scratch.golem.tile_x = tile_x;
     } while (step_count < 8);
 
     body->action_id = GOLEM_STATE_CHARGED_PUNCH;

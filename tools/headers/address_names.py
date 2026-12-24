@@ -540,11 +540,14 @@ def link_records(root, rows):
     import subprocess, tempfile, shutil
     import linklist as L
     units = {}
+    stated = L.stated_copies(root)
     for row, links in L.copy_links(root).items():
         units[row] = {}
         for home, (address, source) in links.items():
             copy = 'func_%08X' % address
             units[row]['func_%08X' % home] = {'copy': copy, 'source': source} if source is not None else copy
+            if home in stated.get(row, {}):
+                units[row]['func_%08X' % home]['foff'] = '0x%X' % stated[row][home]
     copies = [r for r in rows if r['kind'] == 'placed_copy']
     for r in copies:
         h, x = r['link'].split('>')

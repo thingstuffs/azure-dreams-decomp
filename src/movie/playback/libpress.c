@@ -43,7 +43,10 @@ void set_movie_decode_mode(s32 mode) {
 
 
 /* Copy whole words. */
-static inline void copy_table_words(u32 *dst, const u32 *src, s32 count) {
+static inline void copy_table_words(void *dst_words, const void *src_words, s32 count) {
+    u32 *dst = dst_words;
+    const u32 *src = src_words;
+
     while (--count != -1) {
         *dst++ = *src++;
     }
@@ -52,9 +55,9 @@ static inline void copy_table_words(u32 *dst, const u32 *src, s32 count) {
 
 /* Copy the decoder's two quantisation tables and its coefficients into the environment record. */
 DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
-    copy_table_words((u32 *)env->iq_y, &ovm_press_iq[1], sizeof(env->iq_y) / sizeof(u32));
-    copy_table_words((u32 *)env->iq_c, &ovm_press_iq[17], sizeof(env->iq_c) / sizeof(u32));
-    copy_table_words((u32 *)env->dct, &ovm_press_coefficient[1], sizeof(env->dct) / sizeof(u32));
+    copy_table_words(env->iq_y, &ovm_press_iq[1], sizeof(env->iq_y) / sizeof(u32));
+    copy_table_words(env->iq_c, &ovm_press_iq[17], sizeof(env->iq_c) / sizeof(u32));
+    copy_table_words(env->dct, &ovm_press_coefficient[1], sizeof(env->dct) / sizeof(u32));
     return env;
 }
 
@@ -64,8 +67,8 @@ DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
 
 /* Copies the environment's two quantisation tables into the decoder tables and starts their transfer to the decoder. */
 DECDCTENV *copy_decoder_blocks_to_globals(DECDCTENV *env) {
-    copy_table_words(&ovm_press_iq[1], (u32 *)env->iq_y, sizeof(env->iq_y) / sizeof(u32));
-    copy_table_words(&ovm_press_iq[17], (u32 *)env->iq_c, sizeof(env->iq_c) / sizeof(u32));
+    copy_table_words(&ovm_press_iq[1], env->iq_y, sizeof(env->iq_y) / sizeof(u32));
+    copy_table_words(&ovm_press_iq[17], env->iq_c, sizeof(env->iq_c) / sizeof(u32));
     start_decoder_input_dma(ovm_press_iq, 0x20);
     start_decoder_input_dma(ovm_press_coefficient, 0x20);
     return env;

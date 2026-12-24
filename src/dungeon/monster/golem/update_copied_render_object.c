@@ -47,7 +47,7 @@ void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *p
     old_ticks = body->frames;
     phase = body->phase;
     copy_word_a = old_ticks + 1;
-        body->frames = copy_word_a;
+    body->frames = copy_word_a;
 
     switch (phase) {
     case 0:

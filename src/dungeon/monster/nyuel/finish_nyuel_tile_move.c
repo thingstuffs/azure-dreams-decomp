@@ -18,7 +18,7 @@ void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteF
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = nyuel_action_resume_address;
+            body->action_callback.handler = update_nyuel_behavior;
             body->height_offset.value = 0;
         }
     }

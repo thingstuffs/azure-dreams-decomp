@@ -8,7 +8,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
-static void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor);
+static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
 #include "shared/dungeon_moving_views.h"
@@ -19,11 +19,11 @@ static void advance_actor_along_path_points(ActorRecord *body, s32 unused, Sprit
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 /* Routes actor updates through path movement, defeat or level checks, and pending action selection. */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity) {
+void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor_state->action_id = ACTOR_STATE_NO_OP;
-        advance_actor_along_path_points(actor_state, context, sprite, entity);
+        advance_actor_along_path_points(actor_state, position, sprite, entity);
         return;
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
@@ -31,7 +31,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, Sprite
         entity->flags1C |= ACTOR_HOVERING;
         actor_state->action_state_flags &= ~ACTION_NO_GRAVITY;
         if (entity->hp == 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) != 0) {
-            set_actor_action_state_eight(actor_state, context, sprite);
+            set_actor_action_state_eight(actor_state, position, sprite);
             return;
         }
         if (can_entity_gain_level(entity) != 0) {
@@ -50,12 +50,12 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, Sprite
         (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
          (check_entity_relation(entity,
             NODE_BODY(primary_actor_record->previous_actor_header)) == 0))) {
-        choose_best_eligible_entry_for_actor(actor_state, context, sprite);
+        choose_best_eligible_entry_for_actor(actor_state, position, sprite);
     }
 }
 
 /* Advances to the next stored path tile, updates facing, and sets the movement animation duration. */
-static void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor)
+static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 step_count;
     s32 old_x;

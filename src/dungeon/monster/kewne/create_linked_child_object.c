@@ -22,7 +22,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
 
     allocation_head_address = NODE_HEADER(parent_state);
     allocation_head = allocation_head_address;
-    child = allocate_list_node(514,allocation_head);
+    child = allocate_list_node(514, allocation_head);
     if (child != 0) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);

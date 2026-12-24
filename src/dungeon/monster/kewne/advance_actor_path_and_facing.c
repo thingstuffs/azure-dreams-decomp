@@ -36,11 +36,7 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_pos
 
     direction_table = sprite->frameTable;
     if (direction_table != kewne_direction_frames) {
-        sprite->frameTable = kewne_direction_frames;
-        select_sprite_entry(
-            sprite,
-            kewne_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_direction_frames, actor->facing);
     }
 
     old_x = sprite->tile_x;

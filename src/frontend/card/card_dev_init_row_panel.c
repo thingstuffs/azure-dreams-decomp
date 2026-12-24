@@ -49,5 +49,5 @@ void card_dev_init_row_panel(CardDevCommandPanel *panel) {
         panel->entries[CARD_OPTION_MIDDLE + row]->block->fields.y = row_y;
         row_y += 0x10;
     }
-    initialize_values(panel, row_y, lower_y, row);
+    card_dev_init_row_layout(panel, row_y, lower_y, row);
 }

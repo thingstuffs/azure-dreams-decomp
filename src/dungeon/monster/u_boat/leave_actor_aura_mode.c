@@ -15,6 +15,12 @@
 #include "engine/graphics.h"
 #include "shared/actor_status_flags.h"
 
+/* ActorRecord.action_phase of the way up. */
+enum UBoatSurfacePhase {
+    U_BOAT_SURFACE_RISE = 0, /* play the surface frames in the steps of scratch.u_boat.step */
+    U_BOAT_SURFACE_FINISH = 1, /* wait six ticks or until the frames end, take the tile again, give control back */
+};
+
 /* Brings U-Boat up to hover again and gives it a tile. In mode 0 the surfacing is the whole action; otherwise the
  * ordered action stays pending and follows. */
 void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -22,14 +28,12 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
     s16 finish_ticks;
 
     switch (body->action_phase) {
-    case 0:
+    case U_BOAT_SURFACE_RISE:
         switch (body->tail.scratch.u_boat.step) {
         case 0:
             body->tail.scratch.u_boat.step++;
             body->action_timer = 4U;
-            sprite->frameTable = uboat_surface_frames;
-            select_sprite_entry(sprite, uboat_surface_frames[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, entity->facing);
             if (!((sprite->flags & SPRITE_OFFSCREEN)
                   || (play_sound_if_enabled(0x801), ((sprite->flags & SPRITE_OFFSCREEN) != 0)))) {
                 return;
@@ -43,9 +47,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
                 entity->flags1C |= ACTOR_HOVERING;
                 body->tail.scratch.u_boat.submerged = 0;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
-                sprite->frameTable = uboat_default_frames;
-                select_sprite_entry(sprite, uboat_default_frames[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, uboat_default_frames, entity->facing);
                 body->action_timer = 5;
                 body->action_phase++;
                 body->tail.scratch.u_boat.step++;
@@ -58,7 +60,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
             return;
         }
         /* fallthrough */
-    case 1:
+    case U_BOAT_SURFACE_FINISH:
         finish_ticks = body->action_timer--;
         if ((finish_ticks <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->depth_bias = 0;

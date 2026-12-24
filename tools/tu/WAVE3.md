@@ -27,7 +27,7 @@ complete cohorts in one image, with distinct descriptor keys based on the first
 member's file offset. An incomplete extra cohort remains an explicit refusal.
 
 A spec can select one uniform `recipe` even when members used registered
-`--preserve-return-delay` or `--expand-div` treatments. The frozen originals are
+the `--expand-div` treatment. The frozen originals are
 assembled with their treatments; the merged object uses the gate's ordinary
 recipe. Text, relocation streams and all emitted sections must match. This does
 not assume that a treatment is harmless: a division cohort still differs and

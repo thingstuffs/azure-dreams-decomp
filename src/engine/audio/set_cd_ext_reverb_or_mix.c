@@ -1,6 +1,6 @@
 #include "common.h"
 #include "engine/audio.h"
-#include "slus/jtbl_8005EDA0.h"
+#include "sdk/libspu.h"
 
 /*
  * Selects a common-attribute type and byte field from the two selectors, then submits the record

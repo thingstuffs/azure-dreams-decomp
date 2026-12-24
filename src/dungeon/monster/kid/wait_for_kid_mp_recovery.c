@@ -134,7 +134,7 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-        action->action_callback.handler = kid_action_resume_address;
+        action->action_callback.handler = update_kid_behavior;
         return;
     }
 

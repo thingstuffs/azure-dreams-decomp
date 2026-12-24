@@ -70,7 +70,6 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
 void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_u_boat_scouting(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *entity);
 
-void u_boat_timed_effect_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 u_boat_item_action_effect_direction_frames[];
 extern u8 u_boat_spell_direction_frames[];

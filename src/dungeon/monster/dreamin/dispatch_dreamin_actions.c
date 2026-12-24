@@ -1,5 +1,4 @@
 #include "dungeon/monster/kewne.h"
-#include "dungeon/monster/action_continuations.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
@@ -66,11 +65,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
             if (body->action_id != ACTOR_STATE_NO_OP) {
                 if (sprite->frameTable != dreamin_direction_frames) {
-                    sprite->frameTable = dreamin_direction_frames;
-                    select_sprite_entry(
-                        sprite,
-                        dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
-                        0);
+                    SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
                 }
                 body->action_id = ACTOR_STATE_NO_OP;
             }
@@ -128,12 +123,12 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_SPECIAL:
-                body->action_state_flags |= 0x8000;
+                body->action_state_flags |= DREAMIN_HYPNOSIS_CHOSEN;
                                         /* fallthrough */
             case TURN_ACTION_ATTACK:
                 if ((actor->flags1C & ACTOR_PLAYER_SIDE) &&
                     ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK)) {
-                    body->action_state_flags &= 0x7FFF;
+                    body->action_state_flags &= ~DREAMIN_HYPNOSIS_CHOSEN;
                 }
                 if (try_dreamin_attack(body, position, sprite, actor) != 0) {
                     return;
@@ -150,7 +145,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                 player = primary_actor_record;
                 actor->facing = result;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
-                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
+                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dispatch_dreamin_actions);
                     return;
                 }
                                         /* fallthrough */
@@ -161,7 +156,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             case TURN_ACTION_ABILITY_1:
             case TURN_ACTION_ABILITY_2:
             case TURN_ACTION_ABILITY_3:
-                begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
+                begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dispatch_dreamin_actions);
                 return;
 
             case TURN_ACTION_UNUSED:
@@ -203,11 +198,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
         }
     }
     if (sprite->frameTable != dreamin_direction_frames) {
-        sprite->frameTable = dreamin_direction_frames;
-        select_sprite_entry(
-            sprite,
-            dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
     }
 }
 

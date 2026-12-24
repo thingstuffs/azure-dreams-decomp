@@ -73,7 +73,7 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             else {
                 voice_attr.sample_note = note_offset | (note << 8);
             }
-            apply_voice_attributes_and_key_on(&voice_attr);
+            SpuSetKeyOnWithAttr(&voice_attr);
         }
     }
     audio_update_guard = 0;

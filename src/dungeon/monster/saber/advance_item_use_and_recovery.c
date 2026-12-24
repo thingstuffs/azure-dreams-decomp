@@ -25,6 +25,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advances item use, its visual effect, and the actor's recovery animation. */
@@ -44,11 +45,11 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     special_or_effect = 0;
     action_object = NODE_HEADER(body);
     state = body->action_phase;
-    if (state >= 5) {
+    if (state > ACTOR_CHARGED_SPELL_FINISH) {
         return;
     }
     switch (state) {
-    case 0: {
+    case ACTOR_CHARGED_SPELL_CAST: {
         ActorAbility *ability;
 
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
@@ -143,7 +144,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         return;
     }
 
-    case 1:
+    case ACTOR_CHARGED_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -153,7 +154,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
-    case 2:
+    case ACTOR_CHARGED_SPELL_CHARGE:
         body->action_timer--;
         if (body->action_timer == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -208,7 +209,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         }
         return;
 
-    case 3:
+    case ACTOR_CHARGED_SPELL_RELEASE:
         if ((sprite->frame_index == 3 &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -222,7 +223,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         }
 
     /* fallthrough */
-    case 4:
+    case ACTOR_CHARGED_SPELL_FINISH:
         {
             if (g_dungeon_status.active_actor == 0) {
                 body->action_timer = 0;
@@ -249,8 +250,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 u8 *animations;
 
                 animations = saber_direction_frames;
-                sprite->frameTable = animations;
-                select_sprite_entry(sprite, animations[VIEW_DIRECTION(actor->facing)], 0);
+                SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if (g_dungeon_status.active_actor != 0) {

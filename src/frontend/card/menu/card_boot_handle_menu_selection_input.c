@@ -65,7 +65,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
 
         if (selection_changed != 0) {
             SD_Call_80063FF8(0x502);
-            assert_slot_store_value_and_process_state(menu->choices, menu->selected_channel);
+            card_dev_set_slot_value_checked(menu->choices, menu->selected_channel);
         }
     }
 
@@ -73,7 +73,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
     state_changed[0] = state[0] != menu->card_presence.first;
     state_changed[1] = state[1] != menu->card_presence.second;
     __builtin_memcpy(&menu->card_presence, state, sizeof(menu->card_presence));
-    update_embedded_selected_slot_outputs(menu->choices, state, state_changed);
+    card_dev_refresh_slot_outputs(menu->choices, state, state_changed);
     card_diagnostic_printf_8003FA78(dev_card_first_status_format, dev_card_channel_status_names[state[0]]);
     card_diagnostic_printf_8003FA78(dev_card_second_status_format, dev_card_channel_status_names[state[1]]);
     card_dev_print_status();

@@ -19,6 +19,7 @@ struct SpriteFrameState;
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon.h"
 
 
 
@@ -37,7 +38,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
 
     if (update_flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = body->action_callback.handler;
-        if (early_callback == actor_motion_resume_address) {
+        if (early_callback == dispatch_actor_behavior_state) {
             early_callback(body, motion, part, body);
             return;
         } else {

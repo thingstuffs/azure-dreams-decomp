@@ -59,9 +59,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         if (sprite->frameTable == golem_alt_direction_frames) {
             return;
         }
-        sprite->frameTable = golem_frame_set_2;
-        select_sprite_entry(sprite,
-            golem_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, golem_frame_set_2, actor->facing);
         return;
     }
 
@@ -92,10 +90,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             u8 *active_table = golem_frame_set_3;
             if (sprite->frameTable != active_table) {
                 create_copied_render_object(body, position, sprite);
-                sprite->frameTable = active_table;
-                select_sprite_entry(sprite,
-                    active_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, active_table, actor->facing);
             }
             body->action_id = active_state;
         } else {
@@ -105,10 +100,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
                 if (body->tail.scratch.golem.action.parts.effect_state == 0) {
                     u8 *idle_table = golem_direction_frames;
                     if (sprite->frameTable != idle_table) {
-                        sprite->frameTable = idle_table;
-                        select_sprite_entry(sprite,
-                            idle_table[VIEW_DIRECTION(actor->facing)],
-                            0);
+                        SELECT_VIEW_FRAMES(sprite, idle_table, actor->facing);
                     }
                     body->action_id = idle_state;
                 }
@@ -129,11 +121,11 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         if (can_entity_gain_level(actor) != 0) {
             process_selected_actor_record(body, position, sprite, actor);
         }
-    tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-    sprite->room_index = tile_index;
+        tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+        sprite->room_index = tile_index;
     } else {
-    tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-    sprite->room_index = tile_index;
+        tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+        sprite->room_index = tile_index;
     }
 
     if (actor->pending_turn_updates > 0) {
@@ -157,7 +149,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
                 }
             }
             if (body->tail.scratch.golem.action.parts.effect_state == 0) {
-                if ((s16)func_801727D8(body, position, sprite, 0) == 0) {
+                if (func_801727D8(body, position, sprite, 0) == 0) {
                     return;
                 }
             }
@@ -177,9 +169,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
                 update_actor_status_and_mp(actor);
                 return;
             }
-            sprite->frameTable = golem_direction_frames;
-            select_sprite_entry(sprite,
-                golem_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
             update_actor_status_and_mp(actor);
             return;
 
@@ -257,7 +247,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
                             reference_tile_object.tile_x, reference_tile_object.tile_y, &heading_flags);
                     }
                 }
-            } else if ((s16)get_entity_effect_value(actor, STATUS_PARALYSIS) == 0) {
+            } else if (get_entity_effect_value(actor, STATUS_PARALYSIS) == 0) {
                 if (primary_actor_record->action_id == PLAYER_STATE_IDLE_POSE) {
                     advance_timed_directional_reset(body, position, sprite, actor);
                 }

@@ -28,6 +28,7 @@
 #include "dungeon/menu_cache_actor_choice.h"
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */
 void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position,
@@ -48,7 +49,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     case FLOOR_EXIT_BEGIN:
         slot_index = 1;
         player->actor.action_timer = 0;
-        create_map_position_object((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20);
+        create_map_position_object(tile_origin(sprite->tile_x) | 0x20, tile_origin(sprite->tile_y) | 0x20);
         type_values = &actor_event_values;
         actor->flags1C |= ACTOR_REFRESH_GROUND;
         do {

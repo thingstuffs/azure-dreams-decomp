@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_SNOWMAN_HOP_DATA_H
 
 #include "common.h"
+#include "dungeon/monster/snowman.h"
 
 extern u8 snowman_slot_b_hop_direction_frames[];
 extern u8 snowman_slot_b_landing_direction_frames[];
@@ -19,7 +20,5 @@ void finish_snowman_tile_hop(struct ActorRecord *body, struct ObjectPosition *mo
 
 
 
-void update_snowman_behavior(struct ActorRecord *body, struct ObjectPosition *position,
-                struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 #endif

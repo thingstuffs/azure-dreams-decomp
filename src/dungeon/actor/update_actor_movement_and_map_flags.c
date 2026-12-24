@@ -20,6 +20,8 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/tile.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/motion.h"
 
 /* Moves the actor and updates its animation, movement state, and map flags. */
 void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -74,7 +76,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
                 select_record_entry_and_value(sprite, alternate_anim[direction & 7], 0);
             } else {
                 move_result = 5;
-                player->actor.action_phase = 10;
+                player->actor.action_phase = PLAYER_HOP_HIGH_BEGIN;
             }
         }
 
@@ -100,7 +102,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             if (move_kind < 4) {
                 player->actor.action_work.player.input_flags |= 1;
             } else if (move_kind == 2 || move_kind == 4) {
-                player->actor.action_phase = 8;
+                player->actor.action_phase = PLAYER_HOP_LOW_BEGIN;
             }
             check_tile_entry_at_adjusted_height(player, position, sprite, actor);
             g_dungeon_status.movement_frames_left = 8;
@@ -118,7 +120,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
         sprite->frameTable = idle_anim;
         direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_record_entry_and_value(sprite, idle_anim[direction & 7], 0);
-        player->actor.action_callback.handler = destination_motion_resume_address;
+        player->actor.action_callback.player_handler = update_actor_commands_and_facing;
         return;
     }
 

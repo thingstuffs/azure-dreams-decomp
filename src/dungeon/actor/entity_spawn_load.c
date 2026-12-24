@@ -5,6 +5,7 @@
 #include "shared/dungeon_floor.h"
 /* Select dungeon spawn tiles and advance staged entity loading. */
 #include "dungeon/actor/entity_spawn_load.h"
+#include "sdk/memory.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "engine/scene.h"
@@ -107,82 +108,82 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
         switch (actor_action_reset_value) {
         case 0:
 
-        if (read_sound_mode_blocking_status(4) != 0) {
-            return 0;
-        }
-        resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
-        if (resource_slot == NULL) {
-            return 0;
-        }
-        load_result = queue_cd_resource(entity->species);
-        loaded_entity_sprite_resource = load_result;
-        load_monster_code_module(entity->species, resource_slot, 0);
-        entity_resource_read_complete = 0;
-        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
-        actor_action_reset_value++;
-        break;
-
-case 1:
-        if (entity_resource_read_complete != 0) {
-            prepare_resource_queue_sprites();
+            if (read_sound_mode_blocking_status(4) != 0) {
+                return 0;
+            }
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
+            if (resource_slot == NULL) {
+                return 0;
+            }
+            load_result = queue_cd_resource(entity->species);
+            loaded_entity_sprite_resource = load_result;
+            load_monster_code_module(entity->species, resource_slot, 0);
+            entity_resource_read_complete = 0;
+            Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
             actor_action_reset_value++;
             break;
-        }
-        return 0;
 
-case 2:
-        resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
-        if (resource_slot == NULL) {
+        case 1:
+            if (entity_resource_read_complete != 0) {
+                prepare_resource_queue_sprites();
+                actor_action_reset_value++;
+                break;
+            }
             return 0;
-        }
-        entity_data = NODE_HEADER(entity)->sprite;
-        spawn = load_monster_code_module(entity->species, resource_slot, 1);
-        spawned = spawn(6, entity_data->tile_x, entity_data->tile_y,
-                        entity->ground_height - 0x20);
-        if (spawned == NULL) {
-            return 0;
-        }
-        base = entity;
-        tail_dst = spawned;
-        saved_next_header = tail_dst->next_actor_header;
-        saved_previous_header = tail_dst->previous_actor_header;
-        *(EntityCopy *)tail_dst = *(EntityCopy *)entity;
-        spawned->weapon = 0;
-        spawned->shield = 0;
-        spawned->next_actor_header = saved_next_header;
-        spawned->previous_actor_header = saved_previous_header;
-        func_80042640(spawned, spawned->species);
 
-        copy_call_entity = spawned;
-        entity_data = NODE_HEADER(spawned)->sprite;
-        entity_data->scale_x = entity_data->scale_y = ONE;
-        spawned->flags14 &= ~ACTOR_ELEMENT_MASK;
-        spawned->flags1C &= ~ACTOR_ELEMENT_MASK;
-        spawned->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
-        spawned->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
-        apply_actor_template_and_class(copy_call_entity, spawned->species, 0);
-        copy_entity_record(spawned, entity);
-        spawned->flags14 &= ~ACTOR_PARTY_MEMBER;
+        case 2:
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
+            if (resource_slot == NULL) {
+                return 0;
+            }
+            entity_data = NODE_HEADER(entity)->sprite;
+            spawn = load_monster_code_module(entity->species, resource_slot, 1);
+            spawned = spawn(6, entity_data->tile_x, entity_data->tile_y,
+                            entity->ground_height - 0x20);
+            if (spawned == NULL) {
+                return 0;
+            }
+            base = entity;
+            tail_dst = spawned;
+            saved_next_header = tail_dst->next_actor_header;
+            saved_previous_header = tail_dst->previous_actor_header;
+            memcpy(tail_dst, entity, ACTOR_STATE_COPY_SIZE);
+            spawned->weapon = 0;
+            spawned->shield = 0;
+            spawned->next_actor_header = saved_next_header;
+            spawned->previous_actor_header = saved_previous_header;
+            func_80042640(spawned, spawned->species);
 
-        tail_dst->action_callback.handler = base->action_callback.handler;
-        tail_dst->height_offset.value = base->height_offset.value;
-        tail_dst->sprite_direction = base->sprite_direction;
-        tail_dst->action_state_flags = base->action_state_flags;
-        tail_dst->action_id = base->action_id;
-        tail_dst->action_phase = base->action_phase;
+            copy_call_entity = spawned;
+            entity_data = NODE_HEADER(spawned)->sprite;
+            entity_data->scale_x = entity_data->scale_y = ONE;
+            spawned->flags14 &= ~ACTOR_ELEMENT_MASK;
+            spawned->flags1C &= ~ACTOR_ELEMENT_MASK;
+            spawned->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
+            spawned->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
+            apply_actor_template_and_class(copy_call_entity, spawned->species, 0);
+            copy_entity_record(spawned, entity);
+            spawned->flags14 &= ~ACTOR_PARTY_MEMBER;
 
-        offset = find_linked_object_slot_index(entity);
-        player = primary_actor_record;
-        player->tail.player.familiars[offset] = spawned;
-        update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
-        unlink_entity_node(spawned);
-        shifted = NODE_HEADER(spawned);
-        unlink_node(shifted);
-        *(u32 *)&shifted->update_callback |= 0x80000000;
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        actor_action_reset_value = 0;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-        return NULL;
+            tail_dst->action_callback.handler = base->action_callback.handler;
+            tail_dst->height_offset.value = base->height_offset.value;
+            tail_dst->sprite_direction = base->sprite_direction;
+            tail_dst->action_state_flags = base->action_state_flags;
+            tail_dst->action_id = base->action_id;
+            tail_dst->action_phase = base->action_phase;
+
+            offset = find_linked_object_slot_index(entity);
+            player = primary_actor_record;
+            player->tail.player.familiars[offset] = spawned;
+            update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+            unlink_entity_node(spawned);
+            shifted = NODE_HEADER(spawned);
+            unlink_node(shifted);
+            *(u32 *)&shifted->update_callback |= 0x80000000;
+            NODE_HEADER(entity)->flags |= NODE_REMOVE;
+            actor_action_reset_value = 0;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            return NULL;
         default:
             return 0;
         }
@@ -190,87 +191,87 @@ case 2:
         switch (actor_action_reset_value) {
         case 0:
 
-        load_kind = 3;
-        resource_slot = find_or_retain_sprite_resource_slot(entity->species - 1,
-                                      load_kind);
-        if (resource_slot != NULL) {
-            entity->species--;
-            set_packed_2bit_flag(entity->species, 0);
-            sprite_resource_base = resource_queue_image_buffer;
-            load_result = begin_sprite_resource_load(entity->species, &sprite_resource_completion_flag);
+            load_kind = 3;
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species - 1,
+                                          load_kind);
+            if (resource_slot != NULL) {
+                entity->species--;
+                set_packed_2bit_flag(entity->species, 0);
+                sprite_resource_base = resource_queue_image_buffer;
+                load_result = begin_sprite_resource_load(entity->species, &sprite_resource_completion_flag);
 
-            loaded_entity_sprite_resource = load_result;
-            load_monster_code_module(entity->species, resource_slot, 0);
-            entity_resource_read_complete = 0;
-            Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
-        }
-        actor_action_reset_value++;
-        break;
-
-case 1:
-        if (entity_resource_read_complete == 0) {
-            return 0;
-        }
-        if (loaded_entity_sprite_resource != 0) {
-            register_and_upload_sprite_resource(entity->species, loaded_entity_sprite_resource);
-        }
-
-        actor_action_reset_value++;
-        break;
-
-case 2:
-        resource_slot = find_or_retain_sprite_resource_slot(entity->species, 3);
-        if (resource_slot == NULL) {
-            return 0;
-        }
-        entity_data = NODE_HEADER(entity)->sprite;
-        spawn = load_monster_code_module(entity->species, resource_slot, 1);
-        replacement = spawn(1, entity_data->tile_x, entity_data->tile_y,
-                        entity->ground_height - 0x20);
-        if (replacement != NULL) {
-            replacement->flags14 |= ACTOR_PARTY_MEMBER;
-            offset = find_linked_object_slot_index(entity);
-            player = primary_actor_record;
-            record_data = ((PlayerRecord *)player)->familiar_items[offset];
-            player->tail.player.familiars[offset] = replacement;
-            record_data->subtype = entity->species;
-            familiar_record_slots[record_data->flags & 0x1F] = replacement;
-
-            entity_data = NODE_HEADER(replacement)->sprite;
-            entity_data->scale_x = entity_data->scale_y = ONE;
-            func_80042640(replacement, replacement->species);
-            copy_call_entity = replacement;
-            replacement->flags14 &= ~ACTOR_ELEMENT_MASK;
-            replacement->flags1C &= ~ACTOR_ELEMENT_MASK;
-            replacement->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
-            replacement->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
-            apply_actor_template_and_class(copy_call_entity, replacement->species, 0);
-            copy_entity_record(replacement, entity);
-
-            if (replacement->town_monster_slot < 0x40) {
-                s32 table_index = replacement->town_monster_slot;
-                u8 table_value = replacement->species;
-                GAME_STATE->town_monsters[table_index].species = table_value;
-                GAME_STATE->town_monster_entries[table_index].subtype = table_value;
+                loaded_entity_sprite_resource = load_result;
+                load_monster_code_module(entity->species, resource_slot, 0);
+                entity_resource_read_complete = 0;
+                Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
             }
-            retain_spawn_resource(replacement->species, 3);
-            replay_actor_status_slots(replacement);
-            replacement->facing = entity->facing;
-            offset = VIEW_DIRECTION(replacement->facing);
-            frames = entity_data->frameTable;
-            select_indirect_table_entry(entity_data, frames[offset],
-                          entity_data->frame_index);
-            sprite_resource_base = dungeon_resource_buffer;
-            entity_data->flags &= ~SPRITE_FLIP_X;
-            staged_spawn_count = count;
-            status->activity_counts.parts.pending_action_count--;
-            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-            (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
-            global_flags = object_flag_block.flags;
-            entity->height_offset.value = 0;
-            object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
-        }
-        break;
+            actor_action_reset_value++;
+            break;
+
+        case 1:
+            if (entity_resource_read_complete == 0) {
+                return 0;
+            }
+            if (loaded_entity_sprite_resource != 0) {
+                register_and_upload_sprite_resource(entity->species, loaded_entity_sprite_resource);
+            }
+
+            actor_action_reset_value++;
+            break;
+
+        case 2:
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species, 3);
+            if (resource_slot == NULL) {
+                return 0;
+            }
+            entity_data = NODE_HEADER(entity)->sprite;
+            spawn = load_monster_code_module(entity->species, resource_slot, 1);
+            replacement = spawn(1, entity_data->tile_x, entity_data->tile_y,
+                            entity->ground_height - 0x20);
+            if (replacement != NULL) {
+                replacement->flags14 |= ACTOR_PARTY_MEMBER;
+                offset = find_linked_object_slot_index(entity);
+                player = primary_actor_record;
+                record_data = ((PlayerRecord *)player)->familiar_items[offset];
+                player->tail.player.familiars[offset] = replacement;
+                record_data->subtype = entity->species;
+                familiar_record_slots[record_data->flags & 0x1F] = replacement;
+
+                entity_data = NODE_HEADER(replacement)->sprite;
+                entity_data->scale_x = entity_data->scale_y = ONE;
+                func_80042640(replacement, replacement->species);
+                copy_call_entity = replacement;
+                replacement->flags14 &= ~ACTOR_ELEMENT_MASK;
+                replacement->flags1C &= ~ACTOR_ELEMENT_MASK;
+                replacement->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
+                replacement->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
+                apply_actor_template_and_class(copy_call_entity, replacement->species, 0);
+                copy_entity_record(replacement, entity);
+
+                if (replacement->town_monster_slot < 0x40) {
+                    s32 table_index = replacement->town_monster_slot;
+                    u8 table_value = replacement->species;
+                    GAME_STATE->town_monsters[table_index].species = table_value;
+                    GAME_STATE->town_monster_entries[table_index].subtype = table_value;
+                }
+                retain_spawn_resource(replacement->species, 3);
+                replay_actor_status_slots(replacement);
+                replacement->facing = entity->facing;
+                offset = VIEW_DIRECTION(replacement->facing);
+                frames = entity_data->frameTable;
+                select_indirect_table_entry(entity_data, frames[offset],
+                              entity_data->frame_index);
+                sprite_resource_base = dungeon_resource_buffer;
+                entity_data->flags &= ~SPRITE_FLIP_X;
+                staged_spawn_count = count;
+                status->activity_counts.parts.pending_action_count--;
+                /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+                (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
+                global_flags = object_flag_block.flags;
+                entity->height_offset.value = 0;
+                object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
+            }
+            break;
         default:
             return 0;
         }

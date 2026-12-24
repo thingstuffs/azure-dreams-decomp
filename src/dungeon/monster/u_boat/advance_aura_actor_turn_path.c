@@ -25,7 +25,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
     s32 tile_flags;
     s32 direction;
     s16 move_result;
-    s32 effect_status;
+    s16 effect_status;
     s16 old_x_early;
     s16 old_x;
     s16 old_y;
@@ -35,10 +35,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         (actor->movement_queue_state > actor->action_param)) {
         if ((body->tail.scratch.u_boat.submerged == 0) &&
             (sprite->frameTable != uboat_default_frames)) {
-            sprite->frameTable = uboat_default_frames;
-            select_sprite_entry(sprite,
-                uboat_default_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, uboat_default_frames, actor->facing);
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
@@ -47,7 +44,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         old_y = sprite->tile_y;
         effect_status = get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY);
         old_x = old_x_early;
-        if ((s16)effect_status == 0) {
+        if (effect_status == 0) {
             s32 tile_x;
             s32 tile_y;
             s32 flags;
@@ -70,7 +67,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         sprite->tile_x = actor->path_x[actor->action_param];
         sprite->tile_y = actor->path_y[actor->action_param];
         actor->action_param++;
-        if ((s16)effect_status == 0) {
+        if (effect_status == 0) {
             s32 new_x;
             s32 new_y;
 

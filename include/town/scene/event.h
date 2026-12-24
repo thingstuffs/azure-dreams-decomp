@@ -73,10 +73,6 @@ s32 query_priority_event_state(void);
 void *advance_event_state_and_get_resource(void);
 void *reset_event_entry_and_get_resource(void);
 
-struct ObjectPosition;
-struct SpriteFrameState;
-struct TownObjectRecord;
-void D_800CA0D4(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* Choice predicates of TownSceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
 s32 store_prepared_buffer_if_mode_three(struct TownObjectSet *set, s32 index);

@@ -21,9 +21,20 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/direction.h"
 
 
 
+
+/* ActorRecord.action_phase of ACTOR_STATE_DEFEAT. */
+enum BaloonDefeatPhase {
+    BALOON_DEFEAT_TURN = 0, /* face the camera; off screen it is removed at once */
+    BALOON_DEFEAT_SHRINK = 1, /* halve the width, start the count */
+    BALOON_DEFEAT_CIRCLE = 2, /* fly about in circles for 46 ticks */
+    BALOON_DEFEAT_FALL = 3, /* fall on a tile nearby for 31 ticks; left out when none is found */
+    BALOON_DEFEAT_REMOVE = 4, /* wait eleven ticks, then remove */
+};
 
 /* Update the monster's staged motion, choose a nearby destination, and clean up its actor. */
 /* Animates Baloon's spinning defeat and fall, searches nearby tiles, awards experience, and removes the
@@ -57,20 +68,20 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
     __builtin_memcpy(direction_table, baloon_motion_direction_vectors, sizeof(direction_table));
 
     switch (body->action_phase) {
-    case 0:
+    case BALOON_DEFEAT_TURN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             break;
         }
 
         for (facing_angle = 0; facing_angle < ANGLE_FULL_TURN; facing_angle += ANGLE_STEP) {
-            if (((g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100) >> 9 & 7) == 2) {
+            if (VIEW_DIRECTION(facing_angle) == 2) {
                 actor->facing = facing_angle;
             }
         }
 
         animation_table = baloon_hop_frames;
         sprite->frameTable = animation_table;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9 & 7;
+        direction_index = VIEW_DIRECTION(actor->facing);
         select_sprite_entry(sprite, animation_table[direction_index], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;
@@ -86,14 +97,14 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         play_sound_if_enabled(0x807);
 
     /* fallthrough */
-    case 1:
+    case BALOON_DEFEAT_SHRINK:
         body->action_timer = 0;
         body->action_phase++;
         sprite->offset_y = -0x14;
         sprite->scale_x = ONE / 2;
 
     /* fallthrough */
-    case 2:
+    case BALOON_DEFEAT_CIRCLE:
         switch (body->action_timer) {
         case 0:
             break;
@@ -170,8 +181,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
         sprite->angle_z = 0x800;
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
-        motion->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+        motion->x.w.i = tile_center(sprite->tile_x);
+        motion->y.w.i = tile_center(sprite->tile_y);
         motion->z.w.i = body->tail.scratch.baloon.height;
         motion->velocity_z.v = 0x280000;
         body->action_work.height = 0;
@@ -221,12 +232,12 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
 
-        body->action_phase = 4;
+        body->action_phase = BALOON_DEFEAT_REMOVE;
         motion->velocity_z.v = 0;
         sprite->flags |= SPRITE_HIDDEN;
         return;
 
-    case 3:
+    case BALOON_DEFEAT_FALL:
         if ((body->action_timer++) < 0x1E) {
             return;
         }
@@ -234,7 +245,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
         return;
 
-    case 4:
+    case BALOON_DEFEAT_REMOVE:
         if ((body->action_timer++) < 0xA) {
             return;
         }

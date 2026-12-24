@@ -96,13 +96,14 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 tile_x, s16 tile_y, s
         actor_value = part_b->clut;
         pin_actor->action_id = ACTOR_STATE_NONE;
         pin_actor->route_room = -1;
-        pin_actor->action_callback.address = mandara_slot_f_action_resume_address;
+        pin_actor->action_callback.address = update_mandara_behavior;
         pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;
         while (1) {
             if (!(entry[entry_index].flags & 0x20)) {
-                rect.y = ((SpritePartCommand *)part_b->source)[entry_index].clut >> 6;
+                entry = part_b->source;
+                rect.y = entry[entry_index].clut >> 6;
                 break;
             }
             entry_index++;

@@ -50,7 +50,7 @@ void update_actor_animation_movement(ActorRecord *body, ObjectPosition *motion, 
         ActorActionHandler entry_callback;
 
         entry_callback = body->action_callback.handler;
-        if (entry_callback == death_slot_b_action_resume_address) {
+        if (entry_callback == dispatch_death_actions) {
             entry_callback(entry_entity, motion, sprite, entry_entity);
             return;
         }

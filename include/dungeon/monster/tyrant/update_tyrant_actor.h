@@ -38,6 +38,5 @@ void update_a_dungeon_actor_s_behavior_facing_animation_state(struct ActorRecord
 
 
 
-void tyrant_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif

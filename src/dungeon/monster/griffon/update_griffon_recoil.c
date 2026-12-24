@@ -15,6 +15,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */
 void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
@@ -73,11 +74,7 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             begin_actor_display_action(body, motion, sprite, griffon_slot_f_defeat_direction_frames);
             return;
         }
-        sprite->frameTable = griffon_frame_set_12;
-        select_sprite_entry(
-            sprite,
-            griffon_frame_set_12[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, griffon_frame_set_12, entity->facing);
         body->action_phase++;
         return;
 
@@ -90,11 +87,7 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        sprite->frameTable = griffon_frame_set_12;
-        select_sprite_entry(
-            sprite,
-            griffon_frame_set_12[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, griffon_frame_set_12, entity->facing);
         body->action_timer = 8;
         body->action_phase++;
         return;
@@ -107,10 +100,10 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - current_y) << 15) / body->action_timer;
@@ -122,8 +115,8 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        motion->x.v = ((sprite->tile_x << 6) + TILE_SIZE / 2) << 16;
-        motion->y.v = ((sprite->tile_y << 6) + TILE_SIZE / 2) << 16;
+        motion->x.v = tile_center(sprite->tile_x) << 16;
+        motion->y.v = tile_center(sprite->tile_y) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = (s32)g_dungeon_status.pending_display_owner;

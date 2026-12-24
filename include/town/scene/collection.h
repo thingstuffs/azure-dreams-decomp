@@ -29,7 +29,7 @@ extern ObjectPosition town_motion_state;
  * The actor also changes the first address as its animation advances. */
 typedef struct TownRoundAnimation {
     s32 action_callback; /* address word also compared as an integer by the actor */
-    void *sub_callback;
+    void (*sub_callback)();
     u8 pad_08[8];
     s16 angle;
     u8 pad_12[2];
@@ -73,11 +73,6 @@ typedef struct TownCollectionSequence {
     /* 0x36 */ s16 state;
 } TownCollectionSequence;
 
-/* The color words are copied with unaligned word loads and stores. */
-typedef struct {
-    u8 data[4];
-} CollectionColorCopy;
-
 /* The line factory copies both endpoints and colors into the body. Its
  * renderer projects the endpoints and follows chain_next in the header. */
 typedef struct TownCollectionLine {
@@ -91,7 +86,6 @@ typedef struct TownCollectionLine {
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
 void raise_object_flag_when_linked_state_7(TownCollectionLine *line);
 void raise_object_flag_when_zero(TownCollectionLine *line);
-void set_record_global_flags_object(TownCollectionLine *line);
 void set_bit_preceding_flags_global(TownCollectionLine *line);
 s32 draw_projected_linked_records(TownCollectionLine *line);
 
@@ -115,7 +109,6 @@ struct SceneTileObject;
 
 typedef void (*TownCollectionPanelUpdate)(struct SceneTileObject *);
 void create_payload_object(TownCollectionPanelUpdate callback, const struct SceneTileObject *payload);
-void create_object_payload_registers_callback(TownCollectionPanelUpdate callback, const struct SceneTileObject *payload);
 
 void run_collection_round_sequence(TownCollectionSequence *sequence);
 
@@ -141,13 +134,7 @@ struct SnowballTargetBody;
 void step_cutscene_actor(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
 void create_eight_objects_from_kind_table(TownCollectionSequence *owner);
 void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const CollectionLineVector *points,
-                                        const s32 *colors, TownCollectionSequence *owner);
-
-/* The linked minigame image retains these address aliases. */
-void allocate_record_and_store_three_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks);
-void create_initialize_eight_objects_table(TownCollectionSequence *owner);
-void create_object_pair_word(TownCollectionLineUpdate callback, const CollectionLineVector *points,
-                             const s32 *colors, TownCollectionSequence *owner);
+                                        const SpriteColor *colors, TownCollectionSequence *owner);
 
 extern char collection_round_score_texts[][2];
 extern u32 scene_value_total_base_alias[4];

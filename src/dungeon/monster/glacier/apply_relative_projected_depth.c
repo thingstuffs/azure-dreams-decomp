@@ -45,7 +45,6 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *entity, ObjectPos
     sprite->depth_bias = depth_delta;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
     }
 }

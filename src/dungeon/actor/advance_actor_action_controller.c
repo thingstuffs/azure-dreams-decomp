@@ -15,9 +15,9 @@
 #include "slus.h"
 #include "dungeon.h"
 #include "dungeon/level.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/motion.h"
 
@@ -94,7 +94,7 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             SpriteFrameState *reference_sprite;
             s8 coordinate;
 
@@ -108,7 +108,7 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
             }
         }
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             SpriteSourceEntry **direction_table;
 
             direction_table = actor_action_frames;

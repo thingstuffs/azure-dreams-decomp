@@ -16,8 +16,8 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/level.h"
 #include "engine/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/monster/ghosh_frames.h"
 #include "dungeon/actor/state.h"
@@ -49,17 +49,13 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
             return;
         }
         dir_table = ghosh_frame_set_12;
-        sprite->frameTable = dir_table;
-        select_sprite_entry(
-            sprite,
-            dir_table[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, dir_table, entity->facing);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;
         actor->action_phase++;
         return;
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
@@ -103,7 +99,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
             }
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
-            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 reference_pos = &reference_tile_object;
                 room_id = sprite->room_index;
                 if (((room_id == reference_pos->room_index && room_id >= 0) ||
@@ -112,18 +108,14 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
                     clear_slots_of_type(entity, STATUS_SLEEP);
                 }
             }
-            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 return;
             }
         }
         dir_table_2 = ghosh_wake_direction_frames;
-        sprite->frameTable = dir_table_2;
-        select_sprite_entry(
-            sprite,
-            dir_table_2[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, dir_table_2, entity->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->action_callback.handler = ghosh_action_resume_address;
+            actor->action_callback.handler = update_main_actor_action_and_facing;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -134,7 +126,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->action_callback.handler = ghosh_action_resume_address;
+        actor->action_callback.handler = update_main_actor_action_and_facing;
         break;
     default:
         return;

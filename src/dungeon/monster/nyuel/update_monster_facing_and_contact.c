@@ -38,7 +38,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
         ActorActionHandler early_callback;
 
         early_callback = body->action_callback.handler;
-        if (early_callback == nyuel_action_resume_address) {
+        if (early_callback == update_nyuel_behavior) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= PATH_LENGTH_MASK;

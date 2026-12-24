@@ -8,8 +8,8 @@
 #include "town/player/position.h"
 #include "shared/sprite_frame_state.h"
 
-/* Update the object, check its target value, and advance the countdown. */
-void update_ground_countdown_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Moves the player over the ground until the timer runs out, then begins the attack; a fall starts where the ground drops away. */
+void update_town_attack_wind_up(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 target_value;
 
     resolve_collision_axis_order(position);
@@ -28,6 +28,6 @@ void update_ground_countdown_action(TownPlayerRecord *player, ObjectPosition *po
 
     player->timer--;
     if (player->timer < 0) {
-        initialize_timed_scene_action(player, position, sprite);
+        begin_town_attack(player, position, sprite);
     }
 }

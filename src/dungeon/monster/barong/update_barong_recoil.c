@@ -19,6 +19,7 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /*
  * Runs Barong's hit recoil: knocks it back along its facing, glides it to its tile, then releases
@@ -81,12 +82,12 @@ void update_barong_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v =
                 ((target_x - current_x) << 16) / timer;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
 
             motion->velocity_y.v =
@@ -105,15 +106,13 @@ void update_barong_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable == barong_frame_set_4) {
-            sprite->frameTable = barong_direction_frames;
-            select_sprite_entry(sprite,
-                barong_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, barong_direction_frames, entity->facing);
         }
         display_owner_addr = (s32)g_dungeon_status.pending_display_owner;
         if (display_owner_addr == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = display_owner_addr & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = barong_action_resume_address;
+        body->action_callback.handler = update_barong_turn_action;
         body->action_id = ACTOR_STATE_NO_OP;
         return;
 

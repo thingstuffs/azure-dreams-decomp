@@ -5,6 +5,9 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/player/object/pending_activity.h"
 #include "dungeon/monster/action_effects.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "engine/entity/effect_slots.h"
 struct ActorRecord;
 #include "dungeon/level/tile_flags.h"
 #include "engine/node/registration.h"
@@ -217,16 +220,13 @@ extern u8 volcano_action_suffix_text[];
 #include "engine/cd.h"
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
-extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/message/buffer.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern s16 get_tile_chebyshev_distance(void *, void *);
 /* One declaration serves the whole bank. */
 extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
@@ -283,6 +283,13 @@ void display_entity_action_message(ActorRecord *actor);
 enum VolcanoState {
     VOLCANO_STATE_CREATE_ROCK = 0x17, /* create a rock on the tile ahead */
     VOLCANO_STATE_CREATE_ROCK_FAILED = 0x18, /* the same gesture and MP cost, but no rock */
+};
+
+/* ActorRecord.action_phase of the action with which Volcano calls a monster, and of its failure. */
+enum VolcanoSummonPhase {
+    VOLCANO_SUMMON_BEGIN = 0, /* go to FINISH when it is off screen */
+    VOLCANO_SUMMON_CALL = 1, /* at frame 8 show the message and the smoke */
+    VOLCANO_SUMMON_FINISH = 2, /* wait for the end of the frames, create the monster if there is one, spend MP */
 };
 
 #endif

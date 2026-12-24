@@ -132,4 +132,10 @@ extern u8 player_wake_monsters_action_direction_frames[];
 extern u8 player_jump_direction_frames[8];
 
 extern s32 (*filtered_render_draw_callbacks[])(void *, struct ObjectPosition *, struct SpriteFrameState *);
+
+struct PlayerRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_player_and_actor_turns(struct PlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
 #endif

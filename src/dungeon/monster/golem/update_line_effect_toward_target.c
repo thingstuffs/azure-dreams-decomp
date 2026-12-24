@@ -171,7 +171,6 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         s32 azimuth_base;
         s32 quotient_2;
         s32 azimuth_remainder;
-        s32 azimuth_factor;
         random_angle = rand();
         elevation_base = (u16)motion->elevation_angle + 0x400;
 

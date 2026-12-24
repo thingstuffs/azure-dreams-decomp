@@ -53,10 +53,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         if (sprite->frameTable != picket_frame_set_6) {
             u8 *next_anim_table = picket_frame_set_3;
 
-            sprite->frameTable = next_anim_table;
-            select_sprite_entry(sprite,
-                next_anim_table[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, next_anim_table, entity->facing);
         }
         return;
     }
@@ -84,10 +81,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
 
             anim_table = picket_frame_set_1;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
@@ -229,8 +223,5 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         return;
     }
 
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(entity->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
 }

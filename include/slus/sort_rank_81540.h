@@ -4,7 +4,6 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 
-extern u8 *current_sort_rank_table;
 void sort_entries_by_category(DungeonItemEntry **entries);
 s32 count_entries_matching_first(DungeonItemEntry **entries);
 void stamp_first_matching_entry_ranks(u8 *marks, DungeonItemEntry **entries, s32 match_key);

@@ -7,6 +7,10 @@
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
 struct ObjectPosition;
 #include "shared/gpu_packets.h"
 #include "dungeon/actor.h"
@@ -85,7 +89,6 @@ s32 generate_random_value(); /* Callers pass zero or one argument. The function 
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
@@ -96,8 +99,6 @@ struct ObjectNodeHeader;
 
 #include "engine/cd.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #include "engine/graphics.h"
@@ -125,7 +126,6 @@ extern u8 snowman_attack_direction_frames[];
 extern s16 snowman_sprite_vertex_y_offset;
 extern SpritePartTexture snowman_particle_sprite_source;
 extern void *snowman_transition_sprite_source[];
-extern u8 dungeon_resource_buffer[];
 extern u32 snowman_image_commands[];
 extern s32 snowman_cd_effect_resource_offsets[];
 extern u8 snowman_image_load_done[];

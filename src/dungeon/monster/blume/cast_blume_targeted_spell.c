@@ -248,8 +248,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             u8 *facing_frames;
 
             facing_frames = blume_direction_frames;
-            action_sprite->frameTable = facing_frames;
-            select_sprite_entry(action_sprite, facing_frames[VIEW_DIRECTION(actor_body->facing)], 0);
+            SELECT_VIEW_FRAMES(action_sprite, facing_frames, actor_body->facing);
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (g_dungeon_status.active_actor != 0) {

@@ -16,9 +16,7 @@ still wrong in the window (2026-09-08: 10 dungeon windows; 2026-09-22: 4 more, r
 regions -- see needs_gate).
 A body that fails the gate is reverted and journalled `gate-mismatch`; only `landed` counts.  It writes src/; ledger/promotions.jsonl is the record the level metric reads (L3 =
 landed).  Legacy `/* MATCH pin: ... */` notes are dropped first so the T6 sweep re-annotates every pin
-with the current wording.  After a run, re-run the standing sweeps so the machine layers reach the
-promoted text, then the gates:
-    for t in t6_pin_notes t7_headers t2_pins t8_passthru t10_epilogue t9_regpins; do python3 tools/sweep.py $t; done
+with the current wording.  After a run, run the gates:
     python3 tools/build/gate_all.py && tools/build/build_slus.sh && python3 tools/reverify.py 6 && python3 tools/levels.py && python3 tools/status.py
 """
 import argparse, os, re, subprocess, sys, tempfile, threading, time

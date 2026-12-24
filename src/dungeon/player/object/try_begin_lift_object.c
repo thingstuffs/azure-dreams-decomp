@@ -69,7 +69,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
             target = action->unk_124;
             target->flags1C |= ACTOR_LIFTED;
             actor->flags1C |= ACTOR_CARRYING;
-            ((ActorRecord *)action->unk_124)->target = actor;
+            action->unk_124->target = actor;
             append_packed_action_record(actor, LOG_ACTION_LIFT, 0, 0);
             play_sound_if_enabled(0x511);
         }

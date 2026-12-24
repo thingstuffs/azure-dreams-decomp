@@ -334,7 +334,6 @@ void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s
    14-update lifetime. */
 void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
-    s32 flags;
     SpriteFrameState *render_control;
     SpriteFrameState *render_style;
     ObjectPosition *position;

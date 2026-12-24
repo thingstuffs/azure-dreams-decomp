@@ -314,26 +314,26 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     voice_packed_tone[0] = tone->shift | (tone->center << 8);
                 }
                 if (voice_held == 0) {
-                    apply_voice_attributes_and_key_on(&audio_voice_request);
+                    SpuSetKeyOnWithAttr(&audio_voice_request);
                 }
                 if (channel->f30 == 0) {
                     if (tone->mode & 4) {
                         do {
-                            set_reverb_voice_mask(1, audio_voice_masks[voice_idx]);
-                        } while (!(get_reverb_voice_mask() & audio_voice_masks[voice_idx]));
+                            SpuSetReverbVoice(1, audio_voice_masks[voice_idx]);
+                        } while (!(SpuGetReverbVoice() & audio_voice_masks[voice_idx]));
                     } else {
                         do {
-                            set_reverb_voice_mask(0, audio_voice_masks[voice_idx]);
-                        } while (get_reverb_voice_mask() & audio_voice_masks[voice_idx]);
+                            SpuSetReverbVoice(0, audio_voice_masks[voice_idx]);
+                        } while (SpuGetReverbVoice() & audio_voice_masks[voice_idx]);
                     }
                 } else if (channel->f30 != 1) {
                     do {
-                        set_reverb_voice_mask(1, audio_voice_masks[voice_idx]);
-                    } while (!(get_reverb_voice_mask() & audio_voice_masks[voice_idx]));
+                        SpuSetReverbVoice(1, audio_voice_masks[voice_idx]);
+                    } while (!(SpuGetReverbVoice() & audio_voice_masks[voice_idx]));
                 } else {
                     do {
-                        set_reverb_voice_mask(0, audio_voice_masks[voice_idx]);
-                    } while (get_reverb_voice_mask() & audio_voice_masks[voice_idx]);
+                        SpuSetReverbVoice(0, audio_voice_masks[voice_idx]);
+                    } while (SpuGetReverbVoice() & audio_voice_masks[voice_idx]);
                 }
             }
         }

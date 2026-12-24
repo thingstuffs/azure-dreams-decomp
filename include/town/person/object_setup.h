@@ -25,7 +25,6 @@ void initialize_record_from_table_index(TownObjectRecord *object, ObjectPosition
 
 void initialize_person_resources(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 
-void D_800C9AD4(struct TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern TownStateHandler person_resource_state_handlers[];
 extern void *person_resource_heading_entries[];
 extern void *reaction_movement_heading_entries[];

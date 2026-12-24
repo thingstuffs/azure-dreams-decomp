@@ -1,9 +1,11 @@
 /* Texture resource loading, image-tile uploads and sprite metadata pointer fix-up. */
 #include "slus/gp_shared_8152c.h"
 #include "engine/cd.h"
+#include "engine/resource.h"
 #include "engine/texture.h"
 
-
+/* The sprite bundle of the last resource loaded through the fixed buffers. */
+static SpriteBundle *runtime_texture_resource_handle = 0;
 
 /* Loads paired resource buffers from CD, uploads their image tiles, and returns the texture-handle slot. */
 SpriteBundle **load_and_publish_texture_resource_pair(int resource_id)
@@ -11,6 +13,13 @@ SpriteBundle **load_and_publish_texture_resource_pair(int resource_id)
     queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, &resource_queue_image_buffer, (unsigned short)resource_id);
     drain_cd_command_queue();
     runtime_texture_resource_handle = func_80047AB0(&resource_queue_input_buffer, 0xB, 0x7900, 0xD, &resource_queue_image_buffer);
+    return &runtime_texture_resource_handle;
+}
+
+/* Queues the resource's two reads into the fixed buffers and returns the texture-handle slot. */
+SpriteBundle **queue_cd_resource(s32 id)
+{
+    queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, &resource_queue_image_buffer, (u16)id);
     return &runtime_texture_resource_handle;
 }
 
@@ -27,4 +36,3 @@ void prepare_resource_queue_sprites(void)
     offset_sprite_part_chains(&resource_queue_input_buffer, 0xB, 0x7900, 0xD);
     runtime_texture_resource_handle = &resource_queue_input_buffer;
 }
-SpriteBundle *runtime_texture_resource_handle = 0;

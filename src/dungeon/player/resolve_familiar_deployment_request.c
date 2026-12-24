@@ -63,7 +63,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
         }
     }
 
-    index = (s16)find_linked_object_slot_index(object);
+    index = find_linked_object_slot_index(object);
 
     if (index >= 0) {
         st = player->actor.tail.player.familiars[index];

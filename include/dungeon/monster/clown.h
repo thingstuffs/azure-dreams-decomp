@@ -8,6 +8,10 @@
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
 struct ObjectPosition;
 #include "common.h"
 #include "dungeon/actor.h"
@@ -77,10 +81,9 @@ s32 generate_random_value(void);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
+s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
@@ -88,8 +91,6 @@ struct ObjectNodeHeader;
 
 #include "engine/cd.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-s16 get_tile_chebyshev_distance(void *, void *);
 
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -111,7 +112,6 @@ extern s16 clown_fade_count;
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "engine/node.h"
 extern void *clown_transition_sprite_source;
-extern u8 dungeon_resource_buffer[];
 extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;

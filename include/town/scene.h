@@ -439,4 +439,10 @@ void reset_byte_pointer(void);
 void set_script_flag_sbs20_pad07(void);
 void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value);
 
+extern u8 betting_panel_trigger_bounds[24];
+
+extern const u8 devkit_slot_machine_empty_interaction_script[];
+
+extern u8 devkit_slot_machine_trigger_bounds[24];
+
 #endif

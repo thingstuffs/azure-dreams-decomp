@@ -52,8 +52,7 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
     position->z.v += -0xA0000;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(counter_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(counter_state);
     }
 }
 
@@ -537,8 +536,7 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *m
 
     case 3:
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            NODE_HEADER(obj)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(obj);
         }
     }
 }
@@ -608,9 +606,6 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     SpriteFrameState *render;
     TravelSpinBody *sub;
     ObjectPosition *dst;
-    s32 copy0_2;
-    s32 copy1_2;
-    s32 copy3;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
@@ -637,7 +632,18 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     return 0;
 }
 
-   /* Advance movement toward a target or a reachable tile, then finish the timed action. */
+/* spell.phase of the healing spell. */
+enum SevenColorSpellPhase {
+    SEVEN_COLOR_BEGIN = 0, /* set the ticks */
+    SEVEN_COLOR_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create the sprite that flies */
+    SEVEN_COLOR_FLY = 2, /* fly to the target */
+    SEVEN_COLOR_ARRIVE = 3, /* wait 16 ticks */
+    SEVEN_COLOR_HEAL = 4, /* wait 48 ticks, then raise the HP of the target */
+    SEVEN_COLOR_WAIT_PARTS = 5, /* wait until no part was updated, then remove */
+    SEVEN_COLOR_FLY_ASTRAY = 6, /* without a target, fly ahead */
+};
+
+/* Advance movement toward a target or a reachable tile, then finish the timed action. */
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     ReachableTileWork frame;
     s16 floor_z;
@@ -668,13 +674,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
     owner = body->spell.caster;
     body->phase_ticks++;
     switch (body->spell.phase) {
-    case 0:
+    case SEVEN_COLOR_BEGIN:
         body->phase_ticks = 0;
         body->spell.phase++;
         body->direction = FACING_DIRECTION(owner->facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
-    case 1:
+    case SEVEN_COLOR_AT_CASTER:
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
         if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset.orientation, 0) != 0) {
@@ -780,12 +786,12 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
             motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_ticks;
             motion->velocity_z.v = (destination->z.v - motion->z.v) / body->travel_ticks;
             spawn_owned_random_spin_effect(body, motion);
-            next_phase = 6;
+            next_phase = SEVEN_COLOR_FLY_ASTRAY;
         }
         body->spell.phase = next_phase;
         body->phase_ticks = 0;
         break;
-    case 2:
+    case SEVEN_COLOR_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -794,13 +800,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         goto advance_phase;
-    case 3:
+    case SEVEN_COLOR_ARRIVE:
         if (body->phase_ticks >= 0x10) {
             body->phase_ticks = 0;
             body->spell.phase++;
         }
         break;
-    case 4:
+    case SEVEN_COLOR_HEAL:
         if (body->phase_ticks < 0x30) {
             break;
         }
@@ -809,22 +815,21 @@ advance_phase:
         body->phase_ticks = 0;
         body->spell.phase++;
         break;
-    case 5:
+    case SEVEN_COLOR_WAIT_PARTS:
         if (body->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         break;
-    case 6:
+    case SEVEN_COLOR_FLY_ASTRAY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (body->phase_ticks < body->travel_ticks) {
             break;
         }
-        body->spell.phase = 5;
+        body->spell.phase = SEVEN_COLOR_WAIT_PARTS;
         body->phase_ticks = 0;
     }
     body->active_children = 0;

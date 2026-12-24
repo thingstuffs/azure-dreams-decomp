@@ -33,10 +33,7 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->frameTable = uboat_action_frames;
-        select_sprite_entry(sprite,
-                      uboat_action_frames[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, uboat_action_frames, actor->facing);
         body->action_phase++;
         return;
 
@@ -86,10 +83,7 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         if (actor->mp == 0) {
             return;
         }
-        sprite->frameTable = u_boat_motion_frames;
-        select_sprite_entry(sprite,
-                      u_boat_motion_frames[VIEW_DIRECTION(actor->facing)],
-                      0);
+        SELECT_VIEW_FRAMES(sprite, u_boat_motion_frames, actor->facing);
         actor->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 

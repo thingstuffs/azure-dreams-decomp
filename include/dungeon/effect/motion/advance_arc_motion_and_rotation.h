@@ -5,7 +5,6 @@
 #include "dungeon/effect/transform.h"
 
 /* Advances arcing motion and rotation, then flags completion when the duration expires. */
-s32 rsin(s32 angle);
 
 void advance_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

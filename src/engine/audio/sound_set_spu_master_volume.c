@@ -1,6 +1,6 @@
 #include "common.h"
 #include "engine/audio.h"
-#include "slus/jtbl_8005EDA0.h"
+#include "sdk/libspu.h"
 
 /* Applies left and right sound volumes scaled by 128 with zero volume modes. */
 void sound_set_spu_master_volume(s32 left_volume, s32 right_volume)

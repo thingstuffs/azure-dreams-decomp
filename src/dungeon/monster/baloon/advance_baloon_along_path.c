@@ -29,11 +29,7 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         s32 next_y;
 
         if (sprite->frameTable != baloon_default_frames) {
-            sprite->frameTable = baloon_default_frames;
-            select_sprite_entry(
-                sprite,
-                baloon_default_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->facing);
             body->action_count = 0;
         }
 

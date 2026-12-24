@@ -74,10 +74,10 @@ int read_second_argument_scaled_byte(s32 unused_value, struct DungeonItemEntry *
 s32 get_item_sell_money(struct DungeonItemEntry *item);
 s32 get_item_buy_money(struct DungeonItemEntry *item);
 void clear_floor_resource_state_table(void);
-int compare_int_values(int *left, int *right);
+int compare_int_values(void *left, void *right);
 s32 count_pointer_list_entries(struct DungeonItemEntry **entries);
-int compare_mapped_leading_bytes(unsigned char **left, unsigned char **right);
-void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *));
+int compare_mapped_leading_bytes(void *left, void *right);
+void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(void *, void *));
 void create_single_callback_payload(unsigned long unused_value);
 struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
@@ -165,13 +165,6 @@ void submit_audio_driver_byte_command(s32 first, s32 second, s32 third);
 void submit_audio_driver_scaled_pair(unsigned char code, short first, short second);
 void dispatch_audio_driver_halfword_flags(s32 value);
 void initialize_spu_default(void);
-void _spu_FsetDelayW(void);
-void _spu_FsetDelayR(void);
-void set_dma_channel_4_callback(void (*callback)(void));
-s32 is_tone_parameter_flag_set(void);
-s32 set_reverb_voice_mask(s32 first, s32 second);
-s32 get_reverb_voice_mask(void);
-void apply_voice_attributes_and_key_on(struct SpuVoiceAttr_ *attributes);
 
 /* code2.c */
 void set_scene_phase_callback(void (*value)(void));
@@ -212,18 +205,8 @@ s32 interpret_script_opcodes(struct MessageWindow *window, struct ScriptControll
 /* konami_runtime_w_80038C40.c */
 s32 is_message_byte_in_lookup_set(s8 value);
 
-/* sound_dma_lifecycle.c */
-s32 _spu_init(s32 warm);
-#include "engine/audio/spu/sound_transfer_frontends.h"
-void _spu_FiDMA(void);
-void _spu_Fr_(s32 ram_address, s16 spu_address, s32 block_count);
-void _spu_Fw1ts(void);
-
 /* sound_key_buffer.c */
 u32 update_spu_register_pair(s32 mode, u32 value, s32 low_index, s32 high_index);
-
-/* sound_streaming_transfer.c */
-s32 SpuClearReverbWorkArea(s32 voice);
 
 /* w_8003E34C.c */
 void reset_cd_command_retry_state(void);
@@ -302,12 +285,6 @@ s16 allocate_sequence_bank_slot(u32 *header, s32 sequence_id);
 /* Data declarations. */
 #include "engine/scene/cd_state.h"
 #include "slus/sort_rank_81540.h"
-extern u8 indexed_byte_table_count_plus_five;
-extern u8 indexed_byte_table_double_count_plus_five;
-extern s32 message_handler_mode;
-extern s32 message_output_control_word;
-extern s32 runtime_directory_entry_count;
-#include "slus/saved_value_b98.h"
 
 int main(void);
 

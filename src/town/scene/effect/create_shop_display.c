@@ -8,12 +8,9 @@
 #include "shared/sprite_frame_state.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/object/menu_visual_data.h"
-#define AZ_FOREIGN_LOCAL_SELECT_RECORD_ENTRY_AND_VALUE_80034A1C
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_SELECT_RECORD_ENTRY_AND_VALUE_80034A1C
 
 
-extern s32 select_record_entry_and_value_80034A1C(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 
 
@@ -74,7 +71,7 @@ s32 create_shop_display(void)
             panel->column = i;
             part->scale_y = scale;
             part->scale_x = scale;
-            select_record_entry_and_value_80034A1C(part, shop_panel_sprite_entries, 0, position);
+            select_record_entry_and_value_80034A1C(part, shop_panel_sprite_entries, 0);
             part->color.word = COLOR_NEUTRAL;
             panel->interaction_script = devkit_shop_panel_empty_interaction_script;
             func_8023FA58(panel->work, obj->position, shop_display_panel_collision_bounds);

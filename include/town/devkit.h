@@ -253,7 +253,7 @@ void redraw_devkit_list_and_rekey_rows(s32 unused_list_length, s32 unused_row_va
 /* dispatch_scene_stage_at_count_two.c */
 s32 dispatch_scene_stage_at_count_two(s32 entry);
 
-/* refresh_status_when_gate_and_counter_pass.c */
+/* dispatch_scene_stage_if_counter_positive.c */
 s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result);
 
 /* dispatch_scene_stage_at_count_three.c */
@@ -360,10 +360,10 @@ void trigger_selected_entry_operation(s32 row, s32 column);
 /* update_flag_page_2_value.c */
 s32 update_flag_page_2_value(s32 carry_value);
 
-/* update_indexed_flag_and_selection.c */
+/* update_flagged_selection_index.c */
 s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s32 input3);
 
-/* update_input_flag_and_selection.c */
+/* update_selection_mask_and_status.c */
 s32 update_selection_mask_and_status(s32 index, s32 input_a, s32 input_b, s32 input_c);
 
 /* Address-qualified entries of distinct diagnostic devkit builds. */

@@ -58,7 +58,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            init_threshold_countdown_action(player, position, sprite);
+            begin_town_attack_wind_up(player, position, sprite);
             return;
         }
     }

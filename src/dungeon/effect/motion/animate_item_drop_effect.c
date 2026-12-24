@@ -10,7 +10,6 @@
 void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, SpriteFrameState *display)
 {
     s32 velocity;
-    u16 frames_left;
     u16 scale;
 
     switch (body->state) {

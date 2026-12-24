@@ -14,7 +14,7 @@ struct ResourceTransitionBody;
 #include "shared/movie_list.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sound_state.h"
-#include "engine/audio/spu/sound_range_records.h"
+#include "sdk/libspu.h"
 #include "slus/window_choice_data.h"
 #include "engine/window/params.h"
 #include "engine/scene/command_words.h"
@@ -41,7 +41,6 @@ extern char *item_name_text_table[ 4 ];
 extern unsigned char menu_backdrop_link_indices[ 16 ];
 extern unsigned char selection_menu_link_indices[ 16 ];
 extern s32 audio_sequence_reset_state;
-extern int *spu_delay_register_pointer[ 4 ];
 extern u8 message_window_sync_trace_format[ ];
 extern int global_cd_command_six_payload;
 extern CdReadCommand secondary_optional_resource_descriptor[2];
@@ -288,7 +287,6 @@ extern s16 window_overlay_model_values[ ];
 extern const WindowParameters window_overlay_parameter_template[];
 extern void *window_overlay_render_variants[ ];
 
-
 /* Imported data that no C file defines. */
 extern s32 audio_timer_setup_guard;
 /* The timer update enable flag is one word. The padding is on purpose: without it the two functions that use
@@ -307,10 +305,6 @@ extern s16 view_facing_angle_alias;
 /* Halfword coordinates copied from game work and scaled for town windows. */
 extern u16 scaled_window_quad_points[24];
 
-extern s32 spu_address_alignment;
-extern s32 spu_address_alignment_enabled;
-extern s32 spu_address_alignment_mask;
-extern s32 spu_transfer_complete;
 
 extern u8 indexed_count_byte_table[];
 #endif

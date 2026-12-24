@@ -64,8 +64,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
         controller->ticks--;
         if (controller->ticks <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(controller)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(controller);
         }
 
         return;

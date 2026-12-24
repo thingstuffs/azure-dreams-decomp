@@ -14,6 +14,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Create an effect at the target and initialize its state and sound. */
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -37,8 +38,8 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
     if (effect != NULL) {
         effect->update_callback = update_held_item_attachment;
         transform = effect->position;
-        transform->x.w.i = (sprite->tile_x << 6) + TILE_SIZE / 2;
-        transform->y.w.i = (sprite->tile_y << 6) + TILE_SIZE / 2;
+        transform->x.w.i = tile_center(sprite->tile_x);
+        transform->y.w.i = tile_center(sprite->tile_y);
         effect_state = NODE_BODY(effect);
         transform->z.w.i = actor->ground_height;
         effect_state->visibility = 1;

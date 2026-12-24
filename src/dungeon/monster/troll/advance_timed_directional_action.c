@@ -19,7 +19,7 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
 
     switch (body->action_phase) {
 
-    case 0:
+    case TROLL_ATTACK_BEGIN:
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -30,7 +30,7 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
         }
 
     /* fallthrough */
-    case 1:
+    case TROLL_ATTACK_WIND_UP:
         body->action_timer++;
         if ((body->action_timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
@@ -39,30 +39,21 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
         body->action_phase++;
         switch (entity->carried_item.subtype) {
         case TROLL_SWORD_THIRD:
-            sprite->frameTable = troll_form_13_attack_direction_frames;
-            select_sprite_entry(sprite,
-                troll_form_13_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, troll_form_13_attack_direction_frames, entity->facing);
             return;
         case TROLL_SWORD_FIRST:
-            sprite->frameTable = troll_form_14_attack_direction_frames;
-            select_sprite_entry(sprite,
-                troll_form_14_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, troll_form_14_attack_direction_frames, entity->facing);
             return;
         case TROLL_SWORD_SECOND:
-            sprite->frameTable = troll_ranged_form_attack_direction_frames;
-            select_sprite_entry(sprite,
-                troll_ranged_form_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
-                0);
-            body->action_phase = 5;
+            SELECT_VIEW_FRAMES(sprite, troll_ranged_form_attack_direction_frames, entity->facing);
+            body->action_phase = TROLL_ATTACK_SHOOT;
             play_sound_if_enabled(0x60C);
             return;
         default:
             return;
         }
 
-    case 2:
+    case TROLL_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing, 1);
@@ -75,7 +66,7 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
         }
         return;
 
-    case 3:
+    case TROLL_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(entity, MP_POINTS(1));
             body->action_callback.handler = update_troll_behavior;
@@ -85,7 +76,7 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
         }
         return;
 
-    case 5:
+    case TROLL_ATTACK_SHOOT:
         body->action_timer++;
         if ((body->action_timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -102,10 +93,10 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             body->action_timer = 0;
-            body->action_phase = 3;
+            body->action_phase = TROLL_ATTACK_FINISH;
         }
     /* fallthrough */
-    case 4:
+    case TROLL_ATTACK_UNUSED:
     default:
         return;
     }

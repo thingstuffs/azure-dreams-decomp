@@ -92,7 +92,8 @@ void *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
         entry = monster->source;
         while (1) {
             if (!(entry[i].flags & 0x20)) {
-                rect.y = ((SpritePartCommand *)monster->source)[i].clut >> 6;
+                entry = monster->source;
+                rect.y = entry[i].clut >> 6;
                 break;
             }
             i++;

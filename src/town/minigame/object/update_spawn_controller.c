@@ -47,31 +47,31 @@ void update_spawn_controller(MoleGameController *controller)
     case 1:
         if ((controller->timer % spawn_interval) == 0) {
             if (controller->countdown > 0 || (controller->state == 1 && (controller->flags & 4))) {
-            controller->timer = 0;
-            controller->phase = (controller->phase + 1) & 3;
-            if (controller->state == 0) {
-                controller->countdown--;
-            }
+                controller->timer = 0;
+                controller->phase = (controller->phase + 1) & 3;
+                if (controller->state == 0) {
+                    controller->countdown--;
+                }
 
-            object = allocate_list_node(0x136, &scene_object_list_anchor.next);
-            if (object != 0) {
-                u16 object_phase;
-                MoleActorBody *object_tail = NODE_BODY(object);
-                object->update_callback = update_actor_movement_animation_collision;
-                register_node(object, project_sprite_chain);
-                inner_data = object->sprite;
-                object->position->x.v = 0x03200000;
-                object->position->y.v = 0x02E00000;
-                object->position->z.v = -0x40000;
-                object_phase = controller->phase;
-                object_tail->controller = controller;
-                object_tail->hole = object_phase;
-                inner_data->scale_x = inner_data->scale_y = ONE;
-                inner_data->depth_bias = -0x100;
-                select_record_entry_and_value(inner_data, spawn_controller_actor_frames, 0);
-                inner_data->color.word = COLOR_NEUTRAL;
-            }
-            controller->flags |= 1;
+                object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+                if (object != 0) {
+                    u16 object_phase;
+                    MoleActorBody *object_tail = NODE_BODY(object);
+                    object->update_callback = update_actor_movement_animation_collision;
+                    register_node(object, project_sprite_chain);
+                    inner_data = object->sprite;
+                    object->position->x.v = 0x03200000;
+                    object->position->y.v = 0x02E00000;
+                    object->position->z.v = -0x40000;
+                    object_phase = controller->phase;
+                    object_tail->controller = controller;
+                    object_tail->hole = object_phase;
+                    inner_data->scale_x = inner_data->scale_y = ONE;
+                    inner_data->depth_bias = -0x100;
+                    select_record_entry_and_value(inner_data, spawn_controller_actor_frames, 0);
+                    inner_data->color.word = COLOR_NEUTRAL;
+                }
+                controller->flags |= 1;
             }
         }
         controller->timer++;

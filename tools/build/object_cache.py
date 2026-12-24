@@ -387,7 +387,7 @@ def key_inputs(root, recipe_path, spec):
         executables['venv-python'] = digest(python.read_bytes())
     env = {name: os.environ.get(name) for name in
            ('LANG', 'LC_ALL', 'LC_CTYPE', 'SOURCE_DATE_EPOCH', 'TZ', 'PYTHONHASHSEED',
-            'MASPSX_GP_LIMIT_FROM_CC1', 'MASPSX_NO_CDK_LO_FOLD', 'MASPSX_NO_SELFINC_LA_FOLD')}
+            'MASPSX_GP_LIMIT_FROM_CC1')}
     canonical = {'MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE'}
     if any(k.startswith('MASPSX_') and k not in canonical and k not in env for k in os.environ):
         return None

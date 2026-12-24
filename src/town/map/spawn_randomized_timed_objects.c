@@ -69,13 +69,12 @@ void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
         spawner->state++;
         return;
     case 1:
-    spawner->count--;
-    if ((s16)spawner->count <= 0) {
-        NODE_HEADER(spawner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    }
+        spawner->count--;
+        if ((s16)spawner->count <= 0) {
+            NODE_MARK_REMOVE(spawner);
+        }
 
-    return;
+        return;
     default:
         return;
     }

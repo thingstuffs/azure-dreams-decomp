@@ -19,6 +19,7 @@
 #include "dungeon/monster/picket_movement_data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -33,11 +34,7 @@ void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        sprite->frameTable = picket_jump_start_frames;
-        select_sprite_entry(
-            sprite,
-            picket_jump_start_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, picket_jump_start_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = -0x120000;
         actor->flags1C &= ~ACTOR_GROUNDED;
@@ -53,11 +50,11 @@ void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 target_y;
             s32 current_y;
 
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
@@ -78,11 +75,7 @@ void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = picket_frame_set_5;
-            select_sprite_entry(
-                sprite,
-                picket_frame_set_5[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, picket_frame_set_5, actor->facing);
             body->action_phase++;
         }
     }

@@ -12,10 +12,45 @@
           ]
         },
         {
+          "id": "slus/konami_runtime_w_8003C67C",
+          "source": "src/konami_runtime_w_8003C67C.c",
+          "functions": [
+            "func_8003C67C"
+          ]
+        },
+        {
+          "id": "slus/konami_runtime_w_8003C6F8",
+          "source": "src/konami_runtime_w_8003C6F8.c",
+          "functions": [
+            "func_8003C6F8"
+          ]
+        },
+        {
           "id": "slus/konami_runtime_w_8003C758",
           "source": "src/konami_runtime_w_8003C758.c",
           "functions": [
             "func_8003C758"
+          ]
+        },
+        {
+          "id": "slus/konami_runtime_w_8003C7D8",
+          "source": "src/konami_runtime_w_8003C7D8.c",
+          "functions": [
+            "func_8003C7D8"
+          ]
+        },
+        {
+          "id": "slus/konami_runtime_w_8003C890",
+          "source": "src/konami_runtime_w_8003C890.c",
+          "functions": [
+            "func_8003C890"
+          ]
+        },
+        {
+          "id": "slus/konami_runtime_w_8003C8E4",
+          "source": "src/konami_runtime_w_8003C8E4.c",
+          "functions": [
+            "func_8003C8E4"
           ]
         },
         {
@@ -28,7 +63,11 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/runtime_directory.h"
+        "include/slus/runtime_directory.h",
+        "include/game.h",
+        "include/globals.h",
+        "include/include_asm.h",
+        "include/engine/resource/konami_runtime_gp_count.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -52,6 +91,23 @@
             "format": "hex"
           },
           "section": ".sdata"
+        },
+        {
+          "symbol": "D_80081460",
+          "asset": "assets/54240.bin",
+          "offset": 2592,
+          "size": 4,
+          "vram": 2148013152,
+          "bytes": {
+            "$retail": {
+              "file": "SLUS_006.14",
+              "offset": 347232,
+              "length": 4,
+              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+            },
+            "format": "hex"
+          },
+          "section": ".sbss"
         }
       ],
       "evidence": "docs/evidence/slus_r118_runtime_directory.md"
@@ -144,8 +200,8 @@
       "data": [
         {
           "symbol": "D_800809B8",
-          "asset": "assets/3E018.bin",
-          "offset": 90528,
+          "asset": "assets/4D4B8.bin",
+          "offset": 27904,
           "size": 4,
           "vram": 2148010424,
           "bytes": {
@@ -161,8 +217,8 @@
         },
         {
           "symbol": "D_800809BC",
-          "asset": "assets/3E018.bin",
-          "offset": 90532,
+          "asset": "assets/4D4B8.bin",
+          "offset": 27908,
           "size": 4,
           "vram": 2148010428,
           "bytes": {
@@ -891,51 +947,6 @@
       "evidence": "docs/evidence/slus_r118_slot_transition_secondary.md"
     },
     {
-      "name": "konami_runtime_gp_count",
-      "source": "src/konami_runtime_gp_count.c",
-      "members": [
-        {
-          "id": "slus/konami_runtime_w_8003C6F8",
-          "source": "src/konami_runtime_w_8003C6F8.c",
-          "functions": [
-            "func_8003C6F8"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/game.h",
-        "include/globals.h",
-        "include/include_asm.h",
-        "include/engine/resource/konami_runtime_gp_count.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2-cdk",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [
-        {
-          "symbol": "D_80081460",
-          "asset": "assets/54240.bin",
-          "offset": 2592,
-          "size": 4,
-          "vram": 2148013152,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 347232,
-              "length": 4,
-              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
-            },
-            "format": "hex"
-          },
-          "section": ".sdata"
-        }
-      ],
-      "evidence": "docs/evidence/slus_r118_konami_runtime_gp_count.md"
-    },
-    {
       "name": "gp_shared_slots",
       "source": "src/gp_shared_slots.c",
       "members": [
@@ -1255,8 +1266,8 @@
       "data": [
         {
           "symbol": "D_8008099C",
-          "asset": "assets/3E018.bin",
-          "offset": 90500,
+          "asset": "assets/4D4B8.bin",
+          "offset": 27876,
           "size": 4,
           "vram": 2148010396,
           "bytes": {
@@ -1368,6 +1379,13 @@
       "source": "src/w_80050DA8_owned.c",
       "members": [
         {
+          "id": "slus/w_80050CDC",
+          "source": "src/w_80050CDC.c",
+          "functions": [
+            "func_80050CDC"
+          ]
+        },
+        {
           "id": "slus/w_80050DA8",
           "source": "src/w_80050DA8.c",
           "functions": [
@@ -1383,8 +1401,7 @@
         }
       ],
       "headers": [
-        "include/common.h",
-        "include/slus/saved_value_b98.h"
+        "include/common.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1433,6 +1450,27 @@
       "name": "sort_rank_81540",
       "source": "src/sort_rank_81540_owned.c",
       "members": [
+        {
+          "id": "slus/w_8004AEC4",
+          "source": "src/w_8004AEC4.c",
+          "functions": [
+            "func_8004AEC4"
+          ]
+        },
+        {
+          "id": "slus/w_8004AFE8",
+          "source": "src/w_8004AFE8.c",
+          "functions": [
+            "func_8004AFE8"
+          ]
+        },
+        {
+          "id": "slus/w_8004B028",
+          "source": "src/w_8004B028.c",
+          "functions": [
+            "func_8004B028"
+          ]
+        },
         {
           "id": "slus/w_8004B08C",
           "source": "src/w_8004B08C.c",
@@ -1483,6 +1521,13 @@
           ]
         },
         {
+          "id": "slus/w_8004DCEC",
+          "source": "src/w_8004DCEC.c",
+          "functions": [
+            "func_8004DCEC"
+          ]
+        },
+        {
           "id": "slus/w_8004DD2C",
           "source": "src/w_8004DD2C.c",
           "functions": [
@@ -1497,6 +1542,27 @@
           ]
         },
         {
+          "id": "slus/w_8004DE88",
+          "source": "src/w_8004DE88.c",
+          "functions": [
+            "func_8004DE88"
+          ]
+        },
+        {
+          "id": "slus/w_8004DF8C",
+          "source": "src/w_8004DF8C.c",
+          "functions": [
+            "func_8004DF8C"
+          ]
+        },
+        {
+          "id": "slus/w_8004E0AC",
+          "source": "src/w_8004E0AC.c",
+          "functions": [
+            "func_8004E0AC"
+          ]
+        },
+        {
           "id": "slus/w_8004E130",
           "source": "src/w_8004E130.c",
           "functions": [
@@ -1506,7 +1572,8 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/command_slots_81554.h"
+        "include/slus/command_slots_81554.h",
+        "include/slus/message_mode_81550.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1514,6 +1581,40 @@
         "asflags": ""
       },
       "data": [
+        {
+          "symbol": "D_8008154C",
+          "asset": "assets/54240.bin",
+          "offset": 2828,
+          "size": 4,
+          "vram": 2148013388,
+          "bytes": {
+            "$retail": {
+              "file": "SLUS_006.14",
+              "offset": 347468,
+              "length": 4,
+              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+            },
+            "format": "hex"
+          },
+          "section": ".sdata"
+        },
+        {
+          "symbol": "D_80081550",
+          "asset": "assets/54240.bin",
+          "offset": 2832,
+          "size": 4,
+          "vram": 2148013392,
+          "bytes": {
+            "$retail": {
+              "file": "SLUS_006.14",
+              "offset": 347472,
+              "length": 4,
+              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+            },
+            "format": "hex"
+          },
+          "section": ".sdata"
+        },
         {
           "symbol": "D_80081554",
           "asset": "assets/54240.bin",
@@ -1876,79 +1977,6 @@
       "evidence": "docs/evidence/slus_r118_gp_af3_pair.md"
     },
     {
-      "name": "message_mode_81550",
-      "source": "src/w_8004DCEC_owned.c",
-      "members": [
-        {
-          "id": "slus/w_8004DCEC",
-          "source": "src/w_8004DCEC.c",
-          "functions": [
-            "func_8004DCEC"
-          ]
-        },
-        {
-          "id": "slus/w_8004DE88",
-          "source": "src/w_8004DE88.c",
-          "functions": [
-            "func_8004DE88"
-          ]
-        },
-        {
-          "id": "slus/w_8004DF8C",
-          "source": "src/w_8004DF8C.c",
-          "functions": [
-            "func_8004DF8C"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/slus/message_mode_81550.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2-cdk",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [
-        {
-          "symbol": "D_8008154C",
-          "asset": "assets/54240.bin",
-          "offset": 2828,
-          "size": 4,
-          "vram": 2148013388,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 347468,
-              "length": 4,
-              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
-            },
-            "format": "hex"
-          },
-          "section": ".sdata"
-        },
-        {
-          "symbol": "D_80081550",
-          "asset": "assets/54240.bin",
-          "offset": 2832,
-          "size": 4,
-          "vram": 2148013392,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 347472,
-              "length": 4,
-              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
-            },
-            "format": "hex"
-          },
-          "section": ".sdata"
-        }
-      ],
-      "evidence": "docs/evidence/slus_r118_message_mode_81550.md"
-    },
-    {
       "data": [
         {
           "asset": "assets/54240.bin",
@@ -2220,53 +2248,88 @@
       ],
       "members": [
         {
+          "id": "slus/w_8003E34C",
+          "source": "src/w_8003E34C.c",
           "functions": [
             "func_8003E34C"
-          ],
-          "id": "slus/w_8003E34C",
-          "source": "src/w_8003E34C.c"
+          ]
         },
         {
+          "id": "slus/w_8003E39C",
+          "source": "src/w_8003E39C.c",
+          "functions": [
+            "func_8003E39C"
+          ]
+        },
+        {
+          "id": "slus/w_8003E4FC",
+          "source": "src/w_8003E4FC.c",
           "functions": [
             "func_8003E4FC"
-          ],
-          "id": "slus/w_8003E4FC",
-          "source": "src/w_8003E4FC.c"
+          ]
         },
         {
+          "id": "slus/w_8003E70C",
+          "source": "src/w_8003E70C.c",
+          "functions": [
+            "func_8003E70C"
+          ]
+        },
+        {
+          "id": "slus/w_8003E758",
+          "source": "src/w_8003E758.c",
           "functions": [
             "func_8003E758"
-          ],
-          "id": "slus/w_8003E758",
-          "source": "src/w_8003E758.c"
+          ]
         },
         {
+          "id": "slus/w_8003F270",
+          "source": "src/w_8003F270.c",
+          "functions": [
+            "func_8003F270"
+          ]
+        },
+        {
+          "id": "slus/w_8003F2A4",
+          "source": "src/w_8003F2A4.c",
           "functions": [
             "func_8003F2A4"
-          ],
-          "id": "slus/w_8003F2A4",
-          "source": "src/w_8003F2A4.c"
+          ]
         },
         {
+          "id": "slus/w_8003F320",
+          "source": "src/w_8003F320.c",
+          "functions": [
+            "func_8003F320"
+          ]
+        },
+        {
+          "id": "slus/w_8003F368",
+          "source": "src/w_8003F368.c",
           "functions": [
             "func_8003F368"
-          ],
-          "id": "slus/w_8003F368",
-          "source": "src/w_8003F368.c"
+          ]
         },
         {
+          "id": "slus/w_8003F55C",
+          "source": "src/w_8003F55C.c",
+          "functions": [
+            "func_8003F55C"
+          ]
+        },
+        {
+          "id": "slus/w_8003F5AC",
+          "source": "src/w_8003F5AC.c",
           "functions": [
             "func_8003F5AC"
-          ],
-          "id": "slus/w_8003F5AC",
-          "source": "src/w_8003F5AC.c"
+          ]
         },
         {
+          "id": "slus/w_8003F624",
+          "source": "src/w_8003F624.c",
           "functions": [
             "func_8003F624"
-          ],
-          "id": "slus/w_8003F624",
-          "source": "src/w_8003F624.c"
+          ]
         }
       ],
       "name": "cd_command_state",
@@ -2673,24 +2736,10 @@
       "source": "src/w_8005F134_jtbl_owned.c",
       "members": [
         {
-          "id": "slus/w_8005EB78",
-          "source": "src/w_8005EB78.c",
-          "functions": [
-            "func_8005EB78"
-          ]
-        },
-        {
           "id": "slus/w_8005F134",
           "source": "src/w_8005F134.c",
           "functions": [
             "func_8005F134"
-          ]
-        },
-        {
-          "id": "slus/w_8005FA34",
-          "source": "src/w_8005FA34.c",
-          "functions": [
-            "func_8005FA34"
           ]
         }
       ],
@@ -2707,8 +2756,8 @@
       "data": [
         {
           "symbol": "jtbl_8003327C",
-          "asset": "assets/800.bin",
-          "offset": 25212,
+          "asset": "assets/6A7C.bin",
+          "offset": 0,
           "size": 32,
           "vram": 2147693180,
           "bytes": {
@@ -2724,8 +2773,8 @@
         },
         {
           "symbol": "jtbl_8003329C",
-          "asset": "assets/800.bin",
-          "offset": 25244,
+          "asset": "assets/6A7C.bin",
+          "offset": 32,
           "size": 28,
           "vram": 2147693212,
           "bytes": {
@@ -2741,72 +2790,6 @@
         }
       ],
       "evidence": "docs/evidence/slus_r118_jtbl_8005F134.md"
-    },
-    {
-      "name": "jtbl_8005EDA0",
-      "source": "src/w_8005EDA0_jtbl_owned.c",
-      "members": [
-        {
-          "id": "slus/w_8005D88C",
-          "source": "src/w_8005D88C.c",
-          "functions": [
-            "func_8005D88C"
-          ]
-        },
-        {
-          "id": "slus/w_8005EDA0",
-          "source": "src/w_8005EDA0.c",
-          "functions": [
-            "func_8005EDA0"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/slus/jtbl_8005EDA0.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [
-        {
-          "symbol": "jtbl_8003323C",
-          "asset": "assets/800.bin",
-          "offset": 25148,
-          "size": 32,
-          "vram": 2147693116,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 27196,
-              "length": 32,
-              "sha256": "ef38abd7131a85711efcfa1e2d61bf1aac0fcebb16792b16d4a3501ec9c073f9"
-            },
-            "format": "hex"
-          },
-          "section": ".rodata"
-        },
-        {
-          "symbol": "jtbl_8003325C",
-          "asset": "assets/800.bin",
-          "offset": 25180,
-          "size": 32,
-          "vram": 2147693148,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 27228,
-              "length": 32,
-              "sha256": "ffbc5749d5226d73649e3257026c7cbfdb941be0651e06053e20006c16b2b5cd"
-            },
-            "format": "hex"
-          },
-          "section": ".rodata"
-        }
-      ],
-      "evidence": "docs/evidence/slus_r118_jtbl_8005EDA0.md"
     },
     {
       "name": "jtbl_80052144",
@@ -2893,22 +2876,6 @@
       "evidence": "docs/evidence/slus_r118_jtbl_80057D20.md"
     },
     {
-      "data": [],
-      "evidence": "docs/evidence/sound_tu_code_partition.md",
-      "headers": [
-        "include/common.h"
-      ],
-      "members": [],
-      "name": "sound_tu_code",
-      "partition_only": true,
-      "recipe": {
-        "asflags": "",
-        "ccflags": "",
-        "ccver": "2.7.2"
-      },
-      "source": "src/sound_tu_code_owned.c"
-    },
-    {
       "data": [
         {
           "asset": "assets/800.bin",
@@ -2991,182 +2958,6 @@
       "source": "src/w_800595C0_jtbl_owned.c"
     },
     {
-      "name": "sound_pitch_conversions",
-      "source": "src/sound_pitch_conversions.c",
-      "members": [
-        {
-          "id": "slus/w_8005F740",
-          "source": "src/w_8005F740.c",
-          "functions": [
-            "func_8005F740"
-          ]
-        },
-        {
-          "id": "slus/w_8005F7D0",
-          "source": "src/w_8005F7D0.c",
-          "functions": [
-            "func_8005F7D0"
-          ]
-        },
-        {
-          "id": "slus/w_8005F90C",
-          "source": "src/w_8005F90C.c",
-          "functions": [
-            "func_8005F90C"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/sound_pitch_conversions.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r118_sound_pitch_conversions.md"
-    },
-    {
-      "name": "sound_register_helpers",
-      "source": "src/sound_register_helpers.c",
-      "members": [
-        {
-          "id": "slus/w_8005D550",
-          "source": "src/w_8005D550.c",
-          "functions": [
-            "func_8005D550"
-          ]
-        },
-        {
-          "id": "slus/w_8005D63C",
-          "source": "src/w_8005D63C.c",
-          "functions": [
-            "func_8005D63C"
-          ]
-        },
-        {
-          "id": "slus/w_8005D678",
-          "source": "src/w_8005D678.c",
-          "functions": [
-            "func_8005D678"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_register_helpers.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r118_sound_register_helpers.md"
-    },
-    {
-      "name": "sound_range_records",
-      "source": "src/sound_range_records.c",
-      "members": [
-        {
-          "id": "slus/w_8005D838",
-          "source": "src/w_8005D838.c",
-          "functions": [
-            "func_8005D838"
-          ]
-        },
-        {
-          "id": "slus/w_8005D95C",
-          "source": "src/w_8005D95C.c",
-          "functions": [
-            "func_8005D95C"
-          ]
-        },
-        {
-          "id": "slus/w_8005D9DC",
-          "source": "src/w_8005D9DC.c",
-          "functions": [
-            "func_8005D9DC"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_range_records.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r118_sound_range_records.md"
-    },
-    {
-      "name": "sound_transfer_helpers",
-      "source": "src/sound_transfer_helpers.c",
-      "members": [
-        {
-          "id": "slus/w_8005EC40",
-          "source": "src/w_8005EC40.c",
-          "functions": [
-            "func_8005EC40"
-          ]
-        },
-        {
-          "id": "slus/w_8005ECA0",
-          "source": "src/w_8005ECA0.c",
-          "functions": [
-            "func_8005ECA0"
-          ]
-        },
-        {
-          "id": "slus/w_8005ECF8",
-          "source": "src/w_8005ECF8.c",
-          "functions": [
-            "func_8005ECF8"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_transfer_helpers.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r118_sound_transfer_helpers.md"
-    },
-    {
-      "name": "sound_streaming_transfer",
-      "source": "src/sound_streaming_transfer.c",
-      "members": [
-        {
-          "id": "slus/w_8005E7E0",
-          "source": "src/w_8005E7E0.c",
-          "functions": [
-            "func_8005E7E0"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/slus/sound_streaming_transfer.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r118_sound_streaming_transfer.md"
-    },
-    {
       "name": "sound_key_buffer",
       "source": "src/sound_key_buffer.c",
       "members": [
@@ -3175,13 +2966,6 @@
           "source": "src/w_8005E4C4.c",
           "functions": [
             "func_8005E4C4"
-          ]
-        },
-        {
-          "id": "slus/w_8005E97C",
-          "source": "src/w_8005E97C.c",
-          "functions": [
-            "func_8005E97C"
           ]
         }
       ],
@@ -3196,202 +2980,6 @@
       },
       "data": [],
       "evidence": "docs/evidence/slus_r118_sound_key_buffer.md"
-    },
-    {
-      "name": "sound_dma_lifecycle",
-      "source": "src/sound_dma_lifecycle.c",
-      "members": [
-        {
-          "id": "slus/w_8005CC04",
-          "source": "src/w_8005CC04.c",
-          "functions": [
-            "func_8005CC04"
-          ]
-        },
-        {
-          "id": "slus/w_8005CE98",
-          "source": "src/w_8005CE98.c",
-          "functions": [
-            "func_8005CE98"
-          ]
-        },
-        {
-          "id": "slus/w_8005D064",
-          "source": "src/w_8005D064.c",
-          "functions": [
-            "func_8005D064"
-          ]
-        },
-        {
-          "id": "slus/w_8005D124",
-          "source": "src/w_8005D124.c",
-          "functions": [
-            "func_8005D124"
-          ]
-        },
-        {
-          "id": "slus/w_8005D1D0",
-          "source": "src/w_8005D1D0.c",
-          "functions": [
-            "func_8005D1D0"
-          ]
-        },
-        {
-          "id": "slus/w_8005D730",
-          "source": "src/w_8005D730.c",
-          "functions": [
-            "func_8005D730"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/slus/sound_dma_lifecycle.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r120_sound_dma_lifecycle.md"
-    },
-    {
-      "name": "sound_reset_state",
-      "source": "src/sound_reset_state.c",
-      "members": [
-        {
-          "id": "slus/w_8005CA90",
-          "source": "src/w_8005CA90.c",
-          "functions": [
-            "func_8005CA90"
-          ]
-        },
-        {
-          "id": "slus/w_8005E450",
-          "source": "src/w_8005E450.c",
-          "functions": [
-            "func_8005E450"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_reset_state.h",
-        "include/engine/audio/spu/sound_range_records.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r120_sound_reset_state.md"
-    },
-    {
-      "name": "sound_transfer_frontends",
-      "source": "src/sound_transfer_frontends.c",
-      "members": [
-        {
-          "id": "slus/w_8005D460",
-          "source": "src/w_8005D460.c",
-          "functions": [
-            "func_8005D460"
-          ]
-        },
-        {
-          "id": "slus/w_8005D4E8",
-          "source": "src/w_8005D4E8.c",
-          "functions": [
-            "func_8005D4E8"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_transfer_frontends.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r120_sound_transfer_frontends.md"
-    },
-    {
-      "name": "sound_event_start",
-      "source": "src/sound_event_start.c",
-      "members": [
-        {
-          "id": "slus/w_8005CB88",
-          "source": "src/w_8005CB88.c",
-          "functions": [
-            "func_8005CB88"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_event_service.h",
-        "include/slus/sound_dma_lifecycle.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": "--preserve-immediate-funcaddr-la"
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r120_sound_event_start.md"
-    },
-    {
-      "name": "sound_register_value",
-      "source": "src/sound_register_value.c",
-      "members": [
-        {
-          "id": "slus/w_8005D598",
-          "source": "src/w_8005D598.c",
-          "functions": [
-            "func_8005D598"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/engine/audio/spu/sound_register_helpers.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": "--expand-div"
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r120_sound_register_value.md"
-    },
-    {
-      "name": "sound_reverb_writer",
-      "source": "src/sound_reverb_writer.c",
-      "members": [
-        {
-          "id": "slus/w_8005DF80",
-          "source": "src/w_8005DF80.c",
-          "functions": [
-            "func_8005DF80"
-          ]
-        }
-      ],
-      "headers": [
-        "include/common.h",
-        "include/slus/sound_dma_lifecycle.h",
-        "include/engine/audio/spu/sound_reverb.h"
-      ],
-      "recipe": {
-        "ccver": "2.7.2",
-        "ccflags": "",
-        "asflags": ""
-      },
-      "data": [],
-      "evidence": "docs/evidence/slus_r120_sound_reverb_writer.md"
     },
     {
       "data": [],

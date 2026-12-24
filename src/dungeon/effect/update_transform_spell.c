@@ -20,9 +20,19 @@
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
+#include "dungeon/actor/position.h"
 
 extern u32 D_800814A0;
-void *create_actor_graphics_at_tile(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
+
+/* spell.phase of the spell that sets an ice wall on a tile. */
+enum IceWallSpellPhase {
+    ICE_WALL_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
+    ICE_WALL_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
+    ICE_WALL_SPELL_FLY = 2, /* fly to the tile */
+    ICE_WALL_SPELL_GROW = 3, /* wait 49 ticks, then create the actor */
+    ICE_WALL_SPELL_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+    ICE_WALL_SPELL_FLY_IN_VAIN = 5, /* fly to a tile that cannot take an actor */
+};
 
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     struct {
@@ -58,7 +68,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     source_actor = spell->spell.caster;
     spell->ticks++;
     switch (spell->spell.phase) {
-    case 0:
+    case ICE_WALL_SPELL_BEGIN:
         source_sprite = NODE_HEADER(source_actor)->sprite;
         direction_byte_offset = (primary_actor_record->facing >> 8) & 0xE;
         source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, reference_tile_object.tile_x + dir_step_x[direction_byte_offset / 2], reference_tile_object.tile_y + dir_step_y[direction_byte_offset / 2], &result_flags[0]);
@@ -69,7 +79,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
         spell->visual = 0;
         sprite->color.word = COLOR_NEUTRAL;
         /* fallthrough */
-    case 1:
+    case ICE_WALL_SPELL_AT_CASTER:
         source_node = NODE_HEADER(source_actor);
         attachment_sprite = source_node->sprite;
         if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.offset.orientation, 0) != 0) || (source_node->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -109,18 +119,18 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 get_offset_map_cell_value_and_flags(spell->tile_x - 1, spell->tile_y, 0, &result_flags[1]);
                 if (result_flags[1] & 0x3300) {
                     target->z.v = primary_actor_record->ground_height << 0x10;
-                    spell->spell.phase = 5;
+                    spell->spell.phase = ICE_WALL_SPELL_FLY_IN_VAIN;
                 } else {
                     terrain_height = target->z.w.i;
                     if (terrain_height >= 0x201) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
-                        spell->spell.phase = 5;
+                        spell->spell.phase = ICE_WALL_SPELL_FLY_IN_VAIN;
                     } else if (check_left_tile_and_center_height(target->x.w.i, target->y.w.i, terrain_height) != 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
-                        spell->spell.phase = 5;
+                        spell->spell.phase = ICE_WALL_SPELL_FLY_IN_VAIN;
                     } else if (increment_bounded_counter() == 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
-                        spell->spell.phase = 5;
+                        spell->spell.phase = ICE_WALL_SPELL_FLY_IN_VAIN;
                     } else {
                         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                          * consulted. Retail compiles it as written. */
@@ -164,7 +174,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             }
         }
         break;
-    case 2:
+    case ICE_WALL_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -175,7 +185,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             spell->spell.phase++;
         }
         break;
-    case 3:
+    case ICE_WALL_SPELL_GROW:
         if (spell->ticks >= 0x31) {
             if (spell->kind != 0) {
                 init_monster_from_stats(created_actor = create_actor_graphics_at_tile(spell->kind, spell->tile_x, spell->tile_y, spell->height), 0x35);
@@ -199,18 +209,18 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             spell->spell.phase++;
         }
         break;
-    case 4:
+    case ICE_WALL_SPELL_WAIT_PARTS:
         if (spell->active == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(spell);
         }
         break;
-    case 5:
+    case ICE_WALL_SPELL_FLY_IN_VAIN:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (spell->ticks >= spell->duration) {
-            spell->spell.phase = 4;
+            spell->spell.phase = ICE_WALL_SPELL_WAIT_PARTS;
             spell->ticks = 0;
         }
         break;

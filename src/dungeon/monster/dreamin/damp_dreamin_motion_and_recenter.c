@@ -1,5 +1,4 @@
 #include "shared/actor_status_flags.h"
-#include "dungeon/monster/action_continuations.h"
 #include "common.h"
 #include "dungeon/monster/dreamin.h"
 #include "shared/sprite_frame_state.h"
@@ -13,6 +12,7 @@
 #include "dungeon/monster/dreamin_frames.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Updates timed directional movement and settles the entity at its grid position. */
@@ -22,9 +22,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     s16 *direction_x_table;
     s16 frames_left;
     s16 duration;
-    s32 velocity_y;
     s32 direction;
-    s32 velocity_x;
     s32 target_x;
     s32 position_x;
     s32 target_y;
@@ -55,10 +53,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
             return;
         }
 
-        sprite->frameTable = dreamin_frame_set_1;
-        select_sprite_entry(sprite,
-            dreamin_frame_set_1[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, dreamin_frame_set_1, entity->facing);
 
         direction_x_table = dir_step_x;
         motion->velocity_x.v =
@@ -102,11 +97,11 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     case ACTOR_RECOIL_DELAY_SETTLE:
         frames_left = body->action_timer;
         if (frames_left != 0) {
-            target_x = sprite->tile_x << 6;
+            target_x = tile_origin(sprite->tile_x);
             position_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - position_x) << 15) / frames_left;
 
-            target_y = sprite->tile_y << 6;
+            target_y = tile_origin(sprite->tile_y);
             position_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
                 ((target_y - position_y) << 15) / body->action_timer;
@@ -124,7 +119,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = dreamin_action_continuation_address;
+        body->action_callback.handler = dispatch_dreamin_actions;
         break;
     default:
         return;

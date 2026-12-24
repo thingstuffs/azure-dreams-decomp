@@ -1,5 +1,9 @@
 #ifndef DUNGEON_RESOURCE12_SLOT0_H
 #define DUNGEON_RESOURCE12_SLOT0_H
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
 struct ActorRecord;
 
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -99,7 +103,6 @@ s32 generate_random_value(void);
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/motion.h"
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
@@ -113,8 +116,6 @@ s32 resolve_record_orientation_or_fallback();
 #include "dungeon/effect/particle.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
-s16 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void func_80065770();
@@ -137,7 +138,6 @@ extern u8 arachne_landing_direction_frames[];
 extern u8 arachne_wake_and_fade_direction_frames[];
 extern s16 arachne_sprite_vertex_y_offset;
 extern void *arachne_transition_sprite_source[];
-extern u8 dungeon_resource_buffer[];
 extern u32 arachne_image_commands[];
 extern s32 arachne_transition_effect_offsets[];
 extern u8 arachne_image_load_done[];

@@ -51,6 +51,15 @@ static __inline__ s32 jitter_coordinate_32(s32 grid, s32 random)
  * follows it, and then the code. */
 void (*const dungeon_199c800_entry)(GrowingTargetSpellBody *, ObjectPosition *) = update_directional_actor_effect;
 
+/* spell.phase of the spell. */
+enum RisingSparksSpellPhase {
+    RISING_SPARKS_BEGIN = 0, /* set up */
+    RISING_SPARKS_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the trail */
+    RISING_SPARKS_TRAIL = 2, /* let the trail run for ten ticks, then play the CD cue */
+    RISING_SPARKS_SPARKS = 3, /* wait 16 ticks; in the last ones throw sprites up */
+    RISING_SPARKS_FINISH = 4, /* wait 33 ticks (not with the player off screen) and for the last part, do the damage, remove */
+};
+
 /* Updates a timed effect, spawns particles, and completes its owner's action. */
 void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPosition *position)
 {
@@ -71,169 +80,166 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
     owner = NODE_HEADER(owner_data);
 
     switch (body->spell.phase) {
-    case 0:
-    ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-    position->x.v = owner->position->x.v;
-    position->y.v = owner->position->y.v;
-    position->z.v = owner->position->z.v;
-    body->spell.phase++;
+    case RISING_SPARKS_BEGIN:
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
+        position->x.v = owner->position->x.v;
+        position->y.v = owner->position->y.v;
+        position->z.v = owner->position->z.v;
+        body->spell.phase++;
 
     /* fallthrough */
-    case 1:
-    if (!(*body->spell.context & 0x80)) {
-        return;
-    }
-
-    scene = primary_actor_record;
-    body->ticks_left = 10;
-    scene->action_data.halves.high--;
-    scene->tail.player.attack_spell_id = body->spell.spell_id;
-    particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
-    if (particle != 0) {
-        if (resolve_record_orientation_or_fallback(owner->sprite->source,
-                          owner->sprite, &offsets, 0) == 0) {
-            offsets.vx = offsets.vy = offsets.vz = 0;
+    case RISING_SPARKS_WAIT_RELEASE:
+        if (!(*body->spell.context & 0x80)) {
+            return;
         }
-        particle_data = NODE_BODY(particle);
-        particle->update_callback = update_homing_trail_particle;
-        register_node(particle, project_sprite_chain);
-        random_value = 0x00800000;
-        sprite = particle->sprite;
-        particle->position->x.v = position->x.v = owner->position->x.v + (offsets.vx << 16);
-        particle->position->y.v = position->y.v = owner->position->y.v + (offsets.vy << 16);
-        particle->position->z.v = position->z.v = owner->position->z.v + (offsets.vz << 16);
-        sprite->scale_x = sprite->scale_y = ONE / 2;
-        sprite->tpage_abr = BLEND_ADD;
-        sprite->frame_entry = rising_sprite_entries;
-        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->source = rising_sprite_entries->source;
-        random_value |= 0x8080u;
-        sprite->frame_index = 0;
-        sprite->frame_ticks = 0;
-        sprite->color.word = COLOR_NEUTRAL;
-        particle_data->owner = body;
-        particle_data->state = 0;
-    }
-    body->spell.phase++;
-    return;
 
-    case 2:
-    if (body->ticks_left > 0) {
+        scene = primary_actor_record;
+        body->ticks_left = 10;
+        scene->action_data.halves.high--;
+        scene->tail.player.attack_spell_id = body->spell.spell_id;
+        particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        if (particle != 0) {
+            if (resolve_record_orientation_or_fallback(owner->sprite->source,
+                              owner->sprite, &offsets, 0) == 0) {
+                offsets.vx = offsets.vy = offsets.vz = 0;
+            }
+            particle_data = NODE_BODY(particle);
+            particle->update_callback = update_homing_trail_particle;
+            register_node(particle, project_sprite_chain);
+            random_value = 0x00800000;
+            sprite = particle->sprite;
+            particle->position->x.v = position->x.v = owner->position->x.v + (offsets.vx << 16);
+            particle->position->y.v = position->y.v = owner->position->y.v + (offsets.vy << 16);
+            particle->position->z.v = position->z.v = owner->position->z.v + (offsets.vz << 16);
+            sprite->scale_x = sprite->scale_y = ONE / 2;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->frame_entry = rising_sprite_entries;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->source = rising_sprite_entries->source;
+            random_value |= 0x8080u;
+            sprite->frame_index = 0;
+            sprite->frame_ticks = 0;
+            sprite->color.word = COLOR_NEUTRAL;
+            particle_data->owner = body;
+            particle_data->state = 0;
+        }
+        body->spell.phase++;
         return;
-    }
-    if (read_sound_mode_blocking_status(4) != 2) {
-        play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-    } else {
-        play_sound_if_enabled(AUDIO_RESUME_CD);
-    }
-    body->ticks_left = 16;
-    body->spell.phase++;
-    return;
 
-    case 3:
-    if (body->ticks_left < 3) {
-        height = sample_terrain_surface_height(view_reference_entity.x.w.i, view_reference_entity.y.w.i,
-            view_reference_entity.z.w.i - 0x80);
-        for (remaining = 1; remaining >= 0; remaining--) {
-            particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
-            if (particle != 0) {
-                s32 x_coord;
-                ObjectPosition *position_x;
-                ObjectPosition *position_y;
-                u16 flags;
-                u32 color;
-                SpriteSourceEntry *sprite_template;
+    case RISING_SPARKS_TRAIL:
+        if (body->ticks_left > 0) {
+            return;
+        }
+        if (read_sound_mode_blocking_status(4) != 2) {
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+        } else {
+            play_sound_if_enabled(AUDIO_RESUME_CD);
+        }
+        body->ticks_left = 16;
+        body->spell.phase++;
+        return;
 
-                particle->update_callback = move_sprite_until_animation_ends;
-                register_node(particle, project_sprite_chain);
-                sprite = particle->sprite;
-                particle_data = NODE_BODY(particle);
-                random_value = rand();
-                position_x = particle->position;
-                position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
-                random_value = rand();
-                position_y = particle->position;
-                position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
-                sprite_template = 0;
-                color = 0x00600000;
-                sprite_template = countdown_sprite_entries;
-                particle->position->z.w.i = height;
-                sprite->scale_x = 0x1800;
-                sprite->scale_y = ONE * 2;
-                sprite->tpage_abr = BLEND_ADD_QUARTER;
-                sprite->frame_entry = countdown_sprite_entries;
-                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                sprite->source = countdown_sprite_entries->source;
-                sprite->frame_index = 0;
-                sprite->frame_ticks = 0;
-                sprite->color.word = 0x606060;
-                particle_data->owner = body;
-                particle_data->state = 0;
+    case RISING_SPARKS_SPARKS:
+        if (body->ticks_left < 3) {
+            height = sample_terrain_surface_height(view_reference_entity.x.w.i, view_reference_entity.y.w.i,
+                view_reference_entity.z.w.i - 0x80);
+            for (remaining = 1; remaining >= 0; remaining--) {
+                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                if (particle != 0) {
+                    ObjectPosition *position_x;
+                    ObjectPosition *position_y;
+                    u32 color;
+                    SpriteSourceEntry *sprite_template;
+
+                    particle->update_callback = move_sprite_until_animation_ends;
+                    register_node(particle, project_sprite_chain);
+                    sprite = particle->sprite;
+                    particle_data = NODE_BODY(particle);
+                    random_value = rand();
+                    position_x = particle->position;
+                    position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
+                    random_value = rand();
+                    position_y = particle->position;
+                    position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
+                    sprite_template = 0;
+                    color = 0x00600000;
+                    sprite_template = countdown_sprite_entries;
+                    particle->position->z.w.i = height;
+                    sprite->scale_x = 0x1800;
+                    sprite->scale_y = ONE * 2;
+                    sprite->tpage_abr = BLEND_ADD_QUARTER;
+                    sprite->frame_entry = countdown_sprite_entries;
+                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    sprite->source = countdown_sprite_entries->source;
+                    sprite->frame_index = 0;
+                    sprite->frame_ticks = 0;
+                    sprite->color.word = 0x606060;
+                    particle_data->owner = body;
+                    particle_data->state = 0;
+                }
+            }
+
+            for (remaining = 9; remaining >= 0; remaining--) {
+                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                if (particle != 0) {
+                    ObjectPosition *position_x;
+                    ObjectPosition *position_y;
+                    u16 flags;
+                    u32 color;
+                    SpriteSourceEntry *sprite_template;
+
+                    particle->update_callback = update_rising_landing_effect;
+                    register_node(particle, project_sprite_chain);
+                    sprite = particle->sprite;
+                    particle_data = NODE_BODY(particle);
+                    random_value = rand();
+                    position_x = particle->position;
+                    position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
+                    random_value = rand();
+                    position_y = particle->position;
+                    position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
+                    particle->position->z.w.i = height - (rand() & 0x1F);
+                    sprite_template = 0;
+                    color = 0x00100000;
+                    particle->position->velocity_z.v =
+                        -0x1A0000 - (rand() << 2);
+                    sprite->scale_x = sprite->scale_y = ONE / 2;
+                    sprite->tpage_abr = BLEND_ADD;
+                    flags = sprite->flags;
+                    sprite_template = directional_sprite_entries;
+                    sprite->frame_entry = sprite_template;
+                    flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    sprite->flags = flags;
+                    sprite->source = sprite_template->source;
+                    sprite->frame_index = 0;
+                    sprite->frame_ticks = 0;
+                    sprite->color.word = 0x101010;
+                    particle_data->owner = body;
+                    particle_data->state = 0;
+                }
             }
         }
-
-        for (remaining = 9; remaining >= 0; remaining--) {
-            particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
-            if (particle != 0) {
-                s32 x_coord;
-                ObjectPosition *position_x;
-                ObjectPosition *position_y;
-                u16 flags;
-                u32 color;
-                SpriteSourceEntry *sprite_template;
-
-                particle->update_callback = update_rising_landing_effect;
-                register_node(particle, project_sprite_chain);
-                sprite = particle->sprite;
-                particle_data = NODE_BODY(particle);
-                random_value = rand();
-                position_x = particle->position;
-                position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
-                random_value = rand();
-                position_y = particle->position;
-                position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
-                particle->position->z.w.i = height - (rand() & 0x1F);
-                sprite_template = 0;
-                color = 0x00100000;
-                particle->position->velocity_z.v =
-                    -0x1A0000 - (rand() << 2);
-                sprite->scale_x = sprite->scale_y = ONE / 2;
-                sprite->tpage_abr = BLEND_ADD;
-                flags = sprite->flags;
-                sprite_template = directional_sprite_entries;
-                sprite->frame_entry = sprite_template;
-                flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                sprite->flags = flags;
-                sprite->source = sprite_template->source;
-                sprite->frame_index = 0;
-                sprite->frame_ticks = 0;
-                sprite->color.word = 0x101010;
-                particle_data->owner = body;
-                particle_data->state = 0;
-            }
+        if (body->ticks_left > 0) {
+            return;
         }
-    }
-    if (body->ticks_left > 0) {
+        body->ticks_left = 32;
+        body->spell.phase++;
         return;
-    }
-    body->ticks_left = 32;
-    body->spell.phase++;
-    return;
 
-    case 4:
-    if (!(reference_tile_object.flags & SPRITE_OFFSCREEN) && body->ticks_left >= 0) {
-        return;
-    }
-    if ((s16)body->child_flags & 0x8000) {
-        body->child_flags &= 0x7FFF;
-        return;
-    }
-    apply_attack_power_and_element_effects(primary_actor_record->target, 8,
-                  body->spell.variant, 10,
-                  owner_data->facing, owner_data, 2);
-    g_dungeon_status.active_actor = 0;
-    g_dungeon_status.activity_counts.parts.pending_action_count--;
-    NODE_MARK_REMOVE(body);
+    case RISING_SPARKS_FINISH:
+        if (!(reference_tile_object.flags & SPRITE_OFFSCREEN) && body->ticks_left >= 0) {
+            return;
+        }
+        if ((s16)body->child_flags & 0x8000) {
+            body->child_flags &= 0x7FFF;
+            return;
+        }
+        apply_attack_power_and_element_effects(primary_actor_record->target, 8,
+                      body->spell.variant, 10,
+                      owner_data->facing, owner_data, 2);
+        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -505,8 +511,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle_work->state = 0;
                 }
             }
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }

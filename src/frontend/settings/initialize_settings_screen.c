@@ -14,6 +14,7 @@
 #include "slus/animation_tick_data.h"
 #include "slus/card_selection_display_data.h"
 #include "slus/saved_volume_scales_data.h"
+#include "frontend/card.h"
 
 /* The palette rectangle in the settings data has no alignment. */
 static inline void copy_rectangle(RECT *output, const void *input) {
@@ -110,7 +111,7 @@ void initialize_settings_screen(void) {
     heading_y = 0x44;
     frame.position.x.w.i = heading_x;
     frame.position.y.w.i = heading_y;
-    create_settings_sprite_object(&frame.position, set_output, &card_selection_display_data, settings);
+    create_settings_sprite_object(&frame.position, set_value_output_position, &card_selection_display_data, settings);
     frame.label.y = 0xD0;
     frame.label.style = 1;
     frame.label.flags = 0;
@@ -123,7 +124,7 @@ void initialize_settings_screen(void) {
         footer_text = settings_footer_label_pointers[index];
         frame.label.timer = index * 2 + 30;
         frame.label.text = footer_text;
-        create_settings_color_effect(cycle_owner_effect_color, &frame.label);
+        create_settings_color_effect(update_settings_color_cycle, &frame.label);
     }
     frame.label.x = 0x74;
     frame.label.y = 0xC;

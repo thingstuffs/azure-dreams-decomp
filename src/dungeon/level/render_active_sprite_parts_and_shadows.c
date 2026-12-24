@@ -43,7 +43,6 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     s32 sprite_triple_visible;
     s32 sprite_second_visible;
     s32 sprite_fourth_visible;
-    u16 ground_height;
     u16 entry_height;
     void *primitive_buffer;
     DungeonFloorObjectPosition *sprite_entry;
@@ -160,13 +159,13 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     scr->matrix_D0.t[1] = 0;
                     scr->matrix_D0.t[2] = 0;
                     scr->sort_depth = RotTransPers(&scr->position, (s32 *)&scr->screen_origin, &scr->depth_cue, &scr->gte_flag);
-                matrix_base->t[2] = scr->sort_depth * 4;
+                    matrix_base->t[2] = scr->sort_depth * 4;
                     scr->sort_depth -= 4;
                     if (scr->sort_depth >= 0x1E0U) {
                         continue;
                     }
                     scr->screen_origin.x -= 0xA0;
-                                        scr->screen_origin.y -= 0x78;
+                    scr->screen_origin.y -= 0x78;
 
                     scr->angles.vx = sprite->angle_x + ((s16)camera.pitch >> 1);
                     scr->angles.vz = game_base->view.view_rotation_offset.view_rotation_offset_z + (sprite->angle_z - camera.yaw);

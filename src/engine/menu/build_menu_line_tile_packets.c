@@ -41,10 +41,10 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
             addPrim(&work->draw_buffer->orderTag[1], draw_mode);
         }
         next = NODE_HEADER(node)->chain_next;
-            if (next == NULL) {
-                break;
-            }
-            node = NODE_BODY(next);
-        } while (1);
+        if (next == NULL) {
+            break;
+        }
+        node = NODE_BODY(next);
+    } while (1);
     return 0;
 }

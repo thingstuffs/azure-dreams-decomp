@@ -68,7 +68,7 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
         release_fusion_children(menu);
         flags = node->flags;
         pending = object_flag_block.flags;
-        node->flags = flags | OBJECT_REMOVE_PENDING;
+        node->flags = flags | NODE_REMOVE;
         object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
         return 0;
     } while (0);
@@ -81,8 +81,7 @@ void *ensure_fusion_close(CachedFusionMenu *menu)
     void *selection = ensure_selection_menu_and_register_draw(menu->owner);
 
     if (selection != 0) {
-        NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(menu);
     }
     return selection;
 }
@@ -103,7 +102,7 @@ void finish_fusion_cleanup(CachedFusionMenu *menu)
     s32 flags;
 
     release_fusion_children(menu);
-    NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
+    NODE_HEADER(menu)->flags |= NODE_REMOVE;
     flags = object_flag_block.flags;
     owner = menu->owner;
     object_flag_block.flags = flags | OBJECT_REMOVE_PENDING;

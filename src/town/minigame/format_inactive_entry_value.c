@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "engine/text.h"
+#include "town/minigame.h"
 
 #include "town/minigame/keima.h"
 

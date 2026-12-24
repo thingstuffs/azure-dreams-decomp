@@ -48,6 +48,13 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
     }
     return changed_count;
 }
+/* spell.phase of the spell with the field of particles. */
+enum ParticleFieldSpellPhase {
+    PARTICLE_FIELD_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then play the CD cue */
+    PARTICLE_FIELD_RUN = 1, /* create particles, do the damage to the actors around */
+    PARTICLE_FIELD_FINISH = 0xFF, /* wait until no part was updated, then remove */
+};
+
 /* Emits a field of falling particles, attacks nearby eligible actors, and reduces their flagged item
    amounts. */
 void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *position)
@@ -69,7 +76,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
     effect = self->spell.caster;
     output_data = position;
     switch (state) {
-    case 0:
+    case PARTICLE_FIELD_WAIT_RELEASE:
     {
         if ((*self->spell.context & 0x80) == 0) {
             return;
@@ -84,84 +91,84 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
     }
         /* fallthrough */
-    case 1:
-    spawn_index = 0x3C - self->unk_0C;
-    if (spawn_index >= 8) {
-        spawn_index = 8;
-    }
-    if (spawn_index >= 0) {
-        do {
-            particle = allocate_list_node(0x202, &scene_object_list_anchor.next);
-            if (particle != NULL) {
-                particle->update_callback = random_particle_update_address;
-                register_node(particle, draw_gradient_line_chain);
-                search_origin = NODE_BODY(particle);
+    case PARTICLE_FIELD_RUN:
+        spawn_index = 0x3C - self->unk_0C;
+        if (spawn_index >= 8) {
+            spawn_index = 8;
+        }
+        if (spawn_index >= 0) {
+            do {
+                particle = allocate_list_node(0x202, &scene_object_list_anchor.next);
+                if (particle != NULL) {
+                    particle->update_callback = drop_particle_to_terrain_and_spawn_impact;
+                    register_node(particle, draw_gradient_line_chain);
+                    search_origin = NODE_BODY(particle);
 
-                rand_quotient = rand();
-                random_value = rand_quotient;
-                origin_component = self->unk_10;
-                rand_quotient = random_value / 512;
-                value = origin_component + ((random_value % 512)) - 0x100;
-                if (value < 0) {
-                    value = 0;
+                    rand_quotient = rand();
+                    random_value = rand_quotient;
+                    origin_component = self->unk_10;
+                    rand_quotient = random_value / 512;
+                    value = origin_component + ((random_value % 512)) - 0x100;
+                    if (value < 0) {
+                        value = 0;
+                    }
+                    search_origin->tail.vx = value;
+                    search_origin->pos_x.w.i = value;
+
+                    rand_quotient = rand();
+                    random_value = rand_quotient;
+                    origin_component = self->unk_12;
+                    rand_quotient = random_value / 512;
+                    value = origin_component + ((random_value % 512)) - 0x100;
+                    if (value < 0) {
+                        value = 0;
+                    }
+                    search_origin->tail.vy = value;
+                    search_origin->pos_y.w.i = value;
+
+                    value = self->unk_14 - 0x100;
+                    search_origin->tail.vz = value;
+                    search_origin->pos_z.w.i = value;
+                    search_origin->owner = self;
                 }
-                search_origin->tail.vx = value;
-                search_origin->pos_x.w.i = value;
+                spawn_index--;
+            } while (spawn_index >= 0);
+        }
 
-                rand_quotient = rand();
-                random_value = rand_quotient;
-                origin_component = self->unk_12;
-                rand_quotient = random_value / 512;
-                value = origin_component + ((random_value % 512)) - 0x100;
-                if (value < 0) {
-                    value = 0;
+        if (self->unk_0C == 0x1E) {
+            target = primary_actor_record;
+            if (target != NULL) {
+                ActorRecord *lookup_origin = target;
+                while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
+                    if ((target->flags1C & ACTOR_PLAYER_SIDE) == 0) {
+                        apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, 0xA,
+                                      effect->facing, effect, 2);
+                    }
+                    decrement_flagged_item_parameters(target);
                 }
-                search_origin->tail.vy = value;
-                search_origin->pos_y.w.i = value;
-
-                value = self->unk_14 - 0x100;
-                search_origin->tail.vz = value;
-                search_origin->pos_z.w.i = value;
-                search_origin->owner = self;
-            }
-            spawn_index--;
-        } while (spawn_index >= 0);
-    }
-
-    if (self->unk_0C == 0x1E) {
-        target = primary_actor_record;
-        if (target != NULL) {
-            ActorRecord *lookup_origin = target;
-            while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
-                if ((target->flags1C & ACTOR_PLAYER_SIDE) == 0) {
-                    apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, 0xA,
-                                  effect->facing, effect, 2);
-                }
-                decrement_flagged_item_parameters(target);
             }
         }
-    }
 
-    self->unk_0C--;
-    if (self->unk_0C > 0) {
+        self->unk_0C--;
+        if (self->unk_0C > 0) {
+            return;
+        }
+        self->unk_0C = 8;
+        self->spell.phase = PARTICLE_FIELD_FINISH;
         return;
-    }
-    self->unk_0C = 8;
-    self->spell.phase = 0xFF;
-    return;
 
-    case 0xFF:
-    self->unk_0C--;
-    if (self->unk_0C > 0) {
-        return;
-    }
-    value = (s16)self->particle_flags;
-    if ((value & 0x8000) != 0) {
-        self->particle_flags &= 0x7FFF;
-        return;
-    }
-    g_dungeon_status.active_actor = 0;
-    NODE_MARK_REMOVE(self);
+    case PARTICLE_FIELD_FINISH:
+        self->unk_0C--;
+        if (self->unk_0C > 0) {
+            return;
+        }
+        value = (s16)self->particle_flags;
+        if ((value & 0x8000) != 0) {
+            self->particle_flags &= 0x7FFF;
+            return;
+        }
+        g_dungeon_status.active_actor = 0;
+        NODE_MARK_REMOVE(self);
 
         return;
     default:

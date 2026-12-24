@@ -199,6 +199,17 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
     return NULL;
 }
 
+/* spell.phase of the spell that raises a value of its target. */
+enum TargetTravelSpellPhase {
+    TARGET_TRAVEL_BEGIN = 0, /* set the ticks */
+    TARGET_TRAVEL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create the parts */
+    TARGET_TRAVEL_FLY = 2, /* wait until they arrive */
+    TARGET_TRAVEL_RAISE = 3, /* wait 40 ticks, then raise the value of the target */
+    TARGET_TRAVEL_WAIT_PARTS = 4, /* wait until no part was updated, then remove */
+    TARGET_TRAVEL_FLY_ASTRAY = 5, /* without a target, wait for the parts */
+    TARGET_TRAVEL_WAIT_ASTRAY = 6, /* wait 40 ticks, then go to WAIT_PARTS */
+};
+
 /* Moves an effect toward an actor or terrain endpoint, creates 32 linked particles, and handles
    completion. */
 void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -218,13 +229,13 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     source = effect->spell.caster;
     effect->phase_ticks++;
     switch (effect->spell.phase) {
-    case 0:
+    case TARGET_TRAVEL_BEGIN:
         effect->phase_ticks = 0;
         effect->spell.phase++;
         effect->direction = FACING_DIRECTION(source->facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
-    case 1:
+    case TARGET_TRAVEL_AT_CASTER:
         source_record = NODE_HEADER(source);
         source_info = source_record->sprite;
         if (resolve_record_orientation_or_fallback(source_info->source, source_info, &offset.orientation, 0) == 0) {
@@ -343,14 +354,14 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             motion->velocity_x.v = (destination->x.v - motion->x.v) / effect->travel_ticks;
             motion->velocity_y.v = (destination->y.v - motion->y.v) / effect->travel_ticks;
             motion->velocity_z.v = (destination->z.v - motion->z.v) / effect->travel_ticks;
-            effect->spell.phase = 5;
+            effect->spell.phase = TARGET_TRAVEL_FLY_ASTRAY;
         }
         for (index = 0x1F; index >= 0; index--) {
             effect->children[index] = create_randomized_target_effect(effect, motion, destination, index);
         }
         effect->phase_ticks = 0;
         break;
-    case 3:
+    case TARGET_TRAVEL_RAISE:
         if (effect->phase_ticks < 0x28) {
             break;
         }
@@ -358,15 +369,14 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         effect->phase_ticks = 0;
         effect->spell.phase++;
         break;
-    case 4:
+    case TARGET_TRAVEL_WAIT_PARTS:
         if (effect->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
-    case 2:
+    case TARGET_TRAVEL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -376,7 +386,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         effect->phase_ticks = 0;
         effect->spell.phase++;
         break;
-    case 5:
+    case TARGET_TRAVEL_FLY_ASTRAY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -386,11 +396,11 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         effect->phase_ticks = 0;
         effect->spell.phase++;
         break;
-    case 6:
+    case TARGET_TRAVEL_WAIT_ASTRAY:
         if (effect->phase_ticks < 0x28) {
             break;
         }
-        effect->spell.phase = 4;
+        effect->spell.phase = TARGET_TRAVEL_WAIT_PARTS;
         effect->phase_ticks = 0;
     /* fallthrough */
     default:

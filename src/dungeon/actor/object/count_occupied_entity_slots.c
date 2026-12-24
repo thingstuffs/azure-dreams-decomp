@@ -10,7 +10,6 @@
 s32 count_occupied_entity_slots(ActorRecord *entity) {
     s32 slot_index;
     s32 active_count;
-    ActorRecord *player;
 
     active_count = 0;
     if (entity == dungeon_actor_ring_anchor) {

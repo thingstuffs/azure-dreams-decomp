@@ -170,11 +170,7 @@ void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, 
         body->action_timer = 0;
         body->action_phase++;
         play_sound_if_enabled(0x703);
-        sprite->frameTable = beldo_spell_direction_frames;
-        select_sprite_entry(
-            sprite,
-            beldo_spell_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, beldo_spell_direction_frames, actor->facing);
         return;
 
     case 4:
@@ -218,11 +214,7 @@ void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, 
         if (sprite->frameTable == beldo_frame_set_1) {
             return;
         }
-        sprite->frameTable = beldo_frame_set_1;
-        select_sprite_entry(
-            sprite,
-            beldo_frame_set_1[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, beldo_frame_set_1, actor->facing);
         body->action_count = 0;
         body->height_offset.parts.high = -0x20;
         return;

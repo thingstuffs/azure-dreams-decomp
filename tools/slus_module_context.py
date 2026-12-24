@@ -231,6 +231,7 @@ def compilation_sources(row, candidate, outdir, root=ROOT):
     for protected in (root / "src", root / "raw", root / "include", root / "config", root / "ledger"):
         if outdir == protected or outdir.is_relative_to(protected):
             raise partitions.PartitionError("partition output overlaps repository inputs")
+    from source_layout import inline_records
     workspace = outdir / "partition_context"
     paths = partitions.output_paths(parents)
     pending = {}
@@ -245,8 +246,13 @@ def compilation_sources(row, candidate, outdir, root=ROOT):
     for module in owners:
         original = source_path(module["source"], root)
         text = original.read_text()
+        # A member that is written out in the module's own file has no include there.
+        inlined = {r["member_id"] for r in inline_records(root)
+                   if r["tu_new"] == original.relative_to(root).as_posix()}
+        if row["id"] in inlined and candidate != original.resolve():
+            raise partitions.PartitionError(module["name"] + ": edit the inlined physical TU")
         declared = {m["source"]: candidate if m["id"] == row["id"] else source_path(m["source"], root)
-                    for m in module["members"]}
+                    for m in module["members"] if m["id"] not in inlined}
         whole = list(declared)
         for parent in parents:
             part = paths["parts"][parent["id"]].get(module["name"])

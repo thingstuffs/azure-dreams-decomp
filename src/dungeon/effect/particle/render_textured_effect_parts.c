@@ -91,10 +91,8 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;
@@ -374,6 +372,18 @@ extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *
 
 extern s32 D_800814A0[3];
 
+/* spell.phase of the spell with the burst. */
+enum TexturedBurstSpellPhase {
+    TEXTURED_BURST_BEGIN = 0, /* set up */
+    TEXTURED_BURST_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    TEXTURED_BURST_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    TEXTURED_BURST_DARKEN_TARGET = 3, /* darken the target */
+    TEXTURED_BURST_GROW = 4, /* let the burst grow */
+    TEXTURED_BURST_SHRINK = 5, /* let it shrink, then do the damage */
+    TEXTURED_BURST_WAIT = 6, /* wait about 31 ticks: phase_ticks goes up twice a tick here */
+    TEXTURED_BURST_FINISH = 8, /* wait until no part was updated, then remove */
+};
+
 /* Updates a projectile effect through travel, impact, particles, and cleanup. */
 void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 offset[3];
@@ -396,7 +406,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     effect->phase_ticks++;
 
     switch (effect->spell.phase) {
-    case 0:
+    case TEXTURED_BURST_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x400;
         sprite->clut = 0x7DCF;
@@ -408,7 +418,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         effect->spell.phase++;
 
     /* fallthrough */
-    case 1:
+    case TEXTURED_BURST_AT_CASTER:
         source_sprite = node_or_sprite->sprite;
         if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, offset, 0) != 0) ||
             (node_or_sprite->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -470,13 +480,13 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         }
         break;
 
-    case 2:
+    case TEXTURED_BURST_FLY:
     {
         ObjectPosition *target_position;
 
         if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
             motion->z.w.i, source->target) != 0) {
-            effect->spell.phase = 8;
+            effect->spell.phase = TEXTURED_BURST_FINISH;
             effect->phase_ticks = 0;
             sprite->flags |= SPRITE_HIDDEN;
             break;
@@ -529,7 +539,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 }
                 motion->z.w.i = source->target->ground_height;
             } else {
-                effect->spell.phase = 8;
+                effect->spell.phase = TEXTURED_BURST_FINISH;
                 effect->phase_ticks = 0;
                 sprite->color.c.b = 0;
                 sprite->color.c.g = 0;
@@ -550,7 +560,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         break;
     }
 
-    case 3:
+    case TEXTURED_BURST_DARKEN_TARGET:
     {
         effect->impact_step += 2;
         target_graphics = NODE_HEADER(source->target)->sprite;
@@ -566,7 +576,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         break;
     }
 
-    case 4:
+    case TEXTURED_BURST_GROW:
     {
         SpriteFrameState *particle_sprite;
         s32 particle_kind;
@@ -633,7 +643,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         break;
     }
 
-    case 5:
+    case TEXTURED_BURST_SHRINK:
     {
         for (particle_index = 0; particle_index < 2; particle_index++) {
             create_cycling_offset_particle(NODE_HEADER(effect), (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
@@ -656,17 +666,17 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         break;
     }
 
-    case 6:
+    case TEXTURED_BURST_WAIT:
     {
         effect->phase_ticks++;
         if (effect->phase_ticks >= 0x3D) {
-            effect->spell.phase = 8;
+            effect->spell.phase = TEXTURED_BURST_FINISH;
             effect->phase_ticks = 0x1E;
         }
         break;
     }
 
-    case 8:
+    case TEXTURED_BURST_FINISH:
     {
         effect->phase_ticks++;
         if (effect->phase_ticks >= 0x1F) {

@@ -4,9 +4,7 @@ RAW is the frozen pinned source snapshot (raw/<container>/<file>.c, raw/include)
 row started from.  The clean file of a row is src/<container>/<file>.c (clean_path), its pinned
 text raw/<container>/<file>.c (raw_path).  The row database is ledger/splits/ + ledger/rows.jsonl
 (tools/row_db.py, tools/registry.py); the toolchain, venv, disc and containers live in this tree
-(tools/setup.sh).  UP / UP_LIVE only matter to tools/refresh.py and tools/pin_bump.py, the
-historical sync path: a transient mirror of another checkout at a commit, gone after the
-swap-over (docs/SWAPOVER.md).
+(tools/setup.sh).
 """
 from __future__ import annotations
 import hashlib, json, os, re, subprocess, time
@@ -14,14 +12,6 @@ from pathlib import Path
 from source_layout import row_path as layout_row_path
 
 ROOT = Path(__file__).resolve().parents[1]
-def _upstream():
-    env = os.environ.get("AZURE_CLEAN_UPSTREAM")
-    if env: return Path(env)
-    f = ROOT / ".upstream"
-    if f.exists(): return Path(f.read_text().strip())
-    return ROOT.parent / "upstream-decomp"
-UP_LIVE = _upstream()
-UP = ROOT / "upstream"          # transient mirror (pin bumps only)
 RAW = ROOT / "raw"
 LEDGER = ROOT / "ledger"
 CACHE = LEDGER / "cache"
@@ -89,7 +79,7 @@ def raw_path(row) -> Path:
     return RAW / row["container"] / Path(row["c_path"]).name
 
 def clean_path(row) -> Path:
-    """The row's clean file (every registered row has one: tools/complete_tree.py)."""
+    """The row's clean file (every registered row has one)."""
     return layout_row_path(row, ROOT)
 
 def current_text(row) -> str:

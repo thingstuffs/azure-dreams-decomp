@@ -11,6 +11,7 @@
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/shade.h"
 
 /* Creates an effect relative to its parent with randomized motion and initial state values. */
 void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z)
@@ -20,7 +21,7 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
 
     effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
-        effect->update_callback = D_80164DA4;
+        effect->update_callback = advance_damped_effect_and_expire;
         effect->position->x.w.i = parent->position->x.w.i + offset_x;
         effect->position->y.w.i = parent->position->y.w.i + offset_y;
         effect->position->z.w.i = parent->position->z.w.i + offset_z;

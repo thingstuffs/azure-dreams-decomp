@@ -6,8 +6,6 @@
 
 /* Decrements the countdown and resets state before switching handlers when it expires. */
 void wait_menu_confirm_countdown(WindowOverlayBody *overlay) {
-    u16 countdown;
-
     overlay->countdown--;
     if (overlay->countdown <= 0) {
         overlay->cursor_state[WINDOW_CHOICE_CURSOR] = 0xFF;

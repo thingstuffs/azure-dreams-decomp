@@ -19,6 +19,7 @@
 #include "dungeon/monster/nyuel_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates the actor state and selects its directional effect. */
 void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -26,7 +27,7 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
     s32 direction;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_REST_BEGIN:
     {
         u8 *initial_effects;
 
@@ -42,7 +43,7 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
         body->action_phase++;
         return;
     }
-    case 1:
+    case ACTOR_REST_WAIT:
         if (actor->mp == 0) {
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
@@ -94,7 +95,7 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, effect_table[direction & 7], 0);
         actor->flags1C &= ~ACTOR_ASLEEP;
-        body->action_callback.handler = nyuel_action_resume_address;
+        body->action_callback.handler = update_nyuel_behavior;
         break;
     default:
         return;

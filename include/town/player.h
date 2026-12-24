@@ -65,7 +65,7 @@ struct MovingCollider;
 s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);
 void init_approach_record(struct TownPlayerRecord *player, ObjectPosition *setup_value, struct SpriteFrameState *sprite);
 void initialize_scene_action_record(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_timed_scene_action(struct TownPlayerRecord *player, ObjectPosition *unused, struct SpriteFrameState *sprite);
+void begin_town_attack(struct TownPlayerRecord *player, ObjectPosition *unused, struct SpriteFrameState *sprite);
 void apply_velocity_friction(ObjectPosition *motion);
 void noop_player_scene_action(void);
 void sync_collision_motion_xyz(ObjectPosition *position);

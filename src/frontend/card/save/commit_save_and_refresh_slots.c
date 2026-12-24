@@ -18,7 +18,7 @@ void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
     if (read_and_update_indexed_record(menu->saved_entry_index, save) != 0) {
         save->words[0] = 0;
         selected = &menu->entry_index;
-        if (process_entry_with_table_value(*selected, save) != 0) {
+        if (card_dev_write_save_via_temporary_path(*selected, save) != 0) {
             card_dev_no_op_save(CARD_DEV_SAVE_WORK);
             card_dev_cache_slot_summary();
             for (index = 0; index < 5; index++) {
@@ -32,7 +32,7 @@ void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
     }
     node_header = NODE_HEADER(menu);
     menu->completion_callback = handle_object_menu_input;
-    initialize_card_message_object_with_code_0x10(node_header);
+    card_dev_show_copy_failure_notice(node_header);
     node_header->update_callback = install_pending_completion_callback;
     reset_card_selection_state();
     menu->state = 0;

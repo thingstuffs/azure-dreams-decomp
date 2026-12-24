@@ -20,7 +20,6 @@ void advance_damped_effect_motion(FadingMotionParticleBody *effect, ObjectPositi
         effect->color.c.b * effect->remaining_ticks / effect->initial_ticks;
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

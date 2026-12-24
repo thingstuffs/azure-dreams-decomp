@@ -35,4 +35,7 @@ void naplass_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
 void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state);
 void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
+/* ActorRecord.action_state_flags of this monster. */
+#define NAPLASS_HIT_ASLEEP 0x8000 /* attacked in its sleep: it wakes and turns to the attacker */
+
 #endif

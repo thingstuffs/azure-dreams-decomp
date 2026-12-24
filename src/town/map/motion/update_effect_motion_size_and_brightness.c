@@ -47,9 +47,7 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         return;
 
     case 0xFF:
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |=
-            OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     default:
         return;

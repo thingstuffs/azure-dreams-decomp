@@ -80,8 +80,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
         return;
 
     case 2:
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     }
 }

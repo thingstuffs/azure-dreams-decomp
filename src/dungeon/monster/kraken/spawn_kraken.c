@@ -87,7 +87,7 @@ void *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         flags = actor->action_state_flags;
         actor->tail.scratch.kraken.unk_A8 = 0;
         actor->action_count = 1;
-        actor->action_state_flags = flags | 0x4000;
+        actor->action_state_flags = flags | 0x4000; /* set and cleared, nothing reads it */
 
         count = 0;
         do {

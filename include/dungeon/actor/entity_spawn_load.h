@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_ENTITY_SPAWN_LOAD_H
 #define DUNGEON_ACTOR_ENTITY_SPAWN_LOAD_H
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 /* Select dungeon spawn tiles and advance staged entity loading. */
 
 #include "common.h"
@@ -18,7 +19,8 @@
 #include "dungeon/item/actor_target.h"
 
 
-#include "dungeon/actor/entity_copy.h"
+/* Recall and deployment copy an actor up to its action callback. */
+enum { ACTOR_STATE_COPY_SIZE = 0x8C };
 
 typedef MonsterFactory SpawnFunc;
 
@@ -32,7 +34,6 @@ extern void copy_entity_record();
 #include "engine/texture/sprite_resources.h"
 
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 #include "shared/resource_queue_image_data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
 #include "shared/dungeon_image_buffer.h"

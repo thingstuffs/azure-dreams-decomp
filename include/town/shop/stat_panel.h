@@ -3,6 +3,7 @@
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"
 #include "shared/entity.h"
+#include "engine/util.h"
 /* Initialize display entries and draw entity statistics panels. */
 
 #include "common.h"
@@ -17,7 +18,6 @@ void LoadImage(void *, s32);
 #include "town/shop/display_element_layout_g00630.h"
 extern char *shop_mode_one_status_labels[2];
 extern s32 status_name_line_prefix_text[3];
-extern char *format_int_space_padded(s32 value, u16 width, char *dst);
 #include "town/data.h"
 extern u8 hp_mp_stat_line_separator[8];
 

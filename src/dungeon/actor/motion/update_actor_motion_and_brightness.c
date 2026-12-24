@@ -7,6 +7,7 @@
 #include "sdk/libgte.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/actor/position.h"
 
 
 /* Updates entity callbacks, motion, ground contact, and sprite brightness. */

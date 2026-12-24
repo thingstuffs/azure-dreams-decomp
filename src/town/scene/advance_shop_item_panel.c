@@ -95,7 +95,7 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
         local.mode = 0;
         local.flags = 0;
         local.root = panel;
-        create_object_initializes_position_sprite(&local, position->y.v, 0);
+        create_rising_score_sprite(&local, position->y.v, 0);
         break;
 
     case 2:

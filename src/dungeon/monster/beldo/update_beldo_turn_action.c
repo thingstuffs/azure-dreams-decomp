@@ -70,11 +70,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_id = ACTOR_STATE_NO_OP;
         }
         if (part->frameTable != beldo_frame_set_1) {
-            part->frameTable = beldo_frame_set_1;
-            select_sprite_entry(
-                part,
-                beldo_frame_set_1[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(part, beldo_frame_set_1, actor->facing);
             part->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;

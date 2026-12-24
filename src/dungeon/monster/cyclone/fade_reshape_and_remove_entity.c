@@ -15,6 +15,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Fades and reshapes the sprite, then removes the entity when the effect ends. */
@@ -24,12 +25,12 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
 
     fade_phase = body->action_phase;
     switch (fade_phase) {
-    case 0:
+    case ACTOR_SHORT_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
 
-        body->action_phase = 1;
+        body->action_phase = ACTOR_SHORT_DEFEAT_REMOVE;
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -38,7 +39,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0xC;
     /* fallthrough */
-    case 1:
+    case ACTOR_SHORT_DEFEAT_REMOVE:
         break;
     default:
         return;
@@ -75,7 +76,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
             create_item_drop_effect(position->x.w.i, position->y.w.i,
                           entity->ground_height, &entity->carried_item);
         }
-        if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
             s32 entity_flags = entity->flags1C;
             s32 effect_color_0 = sprite->tile_x;
             s32 effect_color_1 = sprite->tile_y;
@@ -95,7 +96,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     }
     distribute_experience_and_report_gains(entity);
     detach_record_and_update_slot_state(entity);
-    if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+    if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
         s32 entity_flags = entity->flags1C;
         s32 effect_color_0 = sprite->tile_x;
         s32 effect_color_1 = sprite->tile_y;

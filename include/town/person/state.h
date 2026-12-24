@@ -128,7 +128,6 @@ void update_person_global_state(TownObjectRecord *object, TownObjectRecord *same
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
-void D_800CDA6C(struct TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void *flag_bits_reset_heading_entries[];
 extern void *update_after_flag_clear_heading_entries[];
 extern void *actor_state_switch_heading_entries[];

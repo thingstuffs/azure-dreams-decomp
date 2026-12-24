@@ -65,7 +65,7 @@ s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *
                  * guard should do the same.
                  */
                 if (((node->flags1C & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != 0x2000 ||
-                     (get_entity_effect_value(node, STATUS_BRAINWASH) << 16) != 0) &&
+                     get_entity_effect_value(node, STATUS_BRAINWASH) != 0) &&
                     target->level < 99) {
                     node->experience = entity_level_thresholds[node->level];
                     raise_entity_level(node, 0);

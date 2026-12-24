@@ -38,6 +38,7 @@
 #include "shared/sprite_source.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/object_links.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 struct RadialSequenceBody {
     SpellEffectHeader spell;
@@ -63,7 +64,6 @@ struct RadialSequenceBody {
 };
 
 
-extern s32 rsin(s32);
 extern void ratan2(s32, s32);
 
 /* The module entry occupies the
@@ -101,205 +101,205 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     owner_motion = owner_base->position;
     switch (state) {
     case BLOCKABLE_SPELL_BEGIN:
-    texture_rect.words[0] = 0x01000340;
-    texture_rect.words[1] = 0x00200020;
-    draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect.rect, 1, 0);
+        texture_rect.words[0] = 0x01000340;
+        texture_rect.words[1] = 0x00200020;
+        draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect.rect, 1, 0);
 
-    sprite->color.word = COLOR_NEUTRAL;
-    sprite->scale_x = sprite->scale_y = 0x555;
-    sprite->source = radial_sequence_sprite_commands;
-    radial_ring_active_effect_count[0] = 0;
-    radial_emitter_ring_ready_flag = 0;
-    radial_glow_quad_count = 0;
-    radial_effect_colors.word = 0;
-    owner_flags = owner->facing;
-    D_80026474.word = 0;
-    effect->unk_16 = FACING_DIRECTION(owner_flags);
-    effect->spell.phase++;
+        sprite->color.word = COLOR_NEUTRAL;
+        sprite->scale_x = sprite->scale_y = 0x555;
+        sprite->source = radial_sequence_sprite_commands;
+        radial_ring_active_effect_count[0] = 0;
+        radial_emitter_ring_ready_flag = 0;
+        radial_glow_quad_count = 0;
+        radial_effect_colors.word = 0;
+        owner_flags = owner->facing;
+        D_80026474.word = 0;
+        effect->unk_16 = FACING_DIRECTION(owner_flags);
+        effect->spell.phase++;
 
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
-    if (get_sprite_attachment_vector(
-            owner_base->sprite->source,
-            owner_base->sprite, &surface_pos, 0) == 0) {
-        if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
-            break;
-        }
-    }
-
-    motion->x.w.i = owner_motion->x.w.i;
-    motion->y.w.i = owner_motion->y.w.i;
-    if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
-        motion->z.w.i = owner_motion->z.w.i - 64;
-        effect->height.w.i = motion->z.w.i;
-    } else {
-        motion->z.w.i = owner_motion->z.w.i + surface_pos.vz;
-        effect->height.w.i = motion->z.w.i;
-    }
-
-    if ((*effect->spell.context & 0x80) == 0) {
-        break;
-    }
-    if ((effect->unk_12 & 4) == 0) {
-        register_node(NODE_HEADER(effect), project_sprite_chain);
-        sprite->tpage_abr = BLEND_ADD;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        effect->unk_12 |= 4;
-    }
-
-    if (owner->target != 0) {
-        u8 target_kind;
-        u8 *height_offsets;
-        s16 x_step_direction;
-        u8 tile_x;
-        s16 direction_3;
-        u8 tile_y;
-        s32 owner_tile;
-        s32 tile_distance;
-        ObjectPosition *target_position;
-        SpriteFrameState *owner_sprite;
-
-        target_position = NODE_HEADER(owner->target)->position;
-        effect->unk_0C = target_position->x.w.i;
-        effect->unk_0E = target_position->y.w.i;
-
-        height_offsets = entity_height_offsets;
-        target_actor = owner->target;
-        target_kind = target_actor->species;
-        effect->unk_10 =
-            target_position->z.w.i - height_offsets[target_kind];
-        x_step_direction = effect->unk_16;
-        owner_sprite = NODE_HEADER(owner)->sprite;
-        tile_x = owner_sprite->tile_x +
-                dir_step_x[x_step_direction];
-        effect->tile_x = tile_x;
-        effect->last_tile_x = tile_x;
-        direction_3 = effect->unk_16;
-        tile_y = owner_sprite->tile_y +
-                dir_step_y[direction_3];
-        effect->tile_y = tile_y;
-        effect->last_tile_y = tile_y;
-        owner_tile = owner->target_tile_x;
-        state = owner_sprite->tile_x;
-        if (owner_tile == state) {
-            owner_tile = owner->target_tile_y;
-            state = owner_sprite->tile_y;
-            tile_distance = owner_tile - state;
-        } else {
-            tile_distance = owner_tile - state;
-        }
-        tile_distance = abs(tile_distance);
-        effect->unk_14 = tile_distance + 1;
-    } else {
-        effect->unk_14 = 8;
-        effect->unk_0C = motion->x.w.i;
-        effect->unk_0E = motion->y.w.i;
-        effect->unk_10 = owner->ground_height - 80;
-    }
-    direction_2 = effect->unk_16;
-    motion->velocity_x.w.i =
-        dir_step_x[direction_2] * 8;
-    y_direction = effect->unk_16;
-    motion->velocity_y.w.i =
-        dir_step_y[y_direction] * 8;
-    effect->spell.phase++;
-    break;
-
-    case BLOCKABLE_SPELL_TRAVEL:
-    motion->x.v += motion->velocity_x.v;
-    x_velocity = motion->velocity_x.v + (motion->velocity_x.v >> 4);
-    motion->velocity_x.v = x_velocity;
-    if ((x_velocity < 0 ? -x_velocity : x_velocity) > 0x200000) {
-        x_velocity = x_velocity > 0 ? 0x200000 : -0x200000;
-        motion->velocity_x.v = x_velocity;
-    }
-    motion->y.v += motion->velocity_y.v;
-    y_velocity = motion->velocity_y.v + (motion->velocity_y.v >> 4);
-    motion->velocity_y.v = y_velocity;
-    if ((y_velocity < 0 ? -y_velocity : y_velocity) > 0x200000) {
-        y_velocity = y_velocity > 0 ? 0x200000 : -0x200000;
-        motion->velocity_y.v = y_velocity;
-    }
-    height_2 = effect->height.v;
-    height_2 += ((effect->unk_10 << 16) - height_2) >> 4;
-    effect->height.v = height_2;
-    height_2 = motion->z.v;
-    height_2 += ((effect->unk_10 << 16) - height_2) >> 4;
-    motion->z.v = height_2;
-    bob_offset = rsin(effect->unk_18 << 7);
-    motion->z.v += bob_offset << 6;
-    create_mesh_fade_effect(motion, sprite);
-    tile_coord_2 = motion->x.w.i;
-    if (tile_coord_2 < 0) {
-        tile_coord_2 += 63;
-    }
-    effect->tile_x = tile_coord_2 >> 6;
-    tile_coord_2 = motion->y.w.i;
-    effect->tile_y = (tile_coord_2 / 64);
-    if (effect->last_tile_x == effect->tile_x && effect->last_tile_y == effect->tile_y) {
-        break;
-    }
-    if (owner->target != 0) {
-        if (effect->unk_58 == 0) {
-            s32 target_distance = get_byte_coordinate_chebyshev_distance(
-                (u8)effect->tile_x,
-                (u8)effect->tile_y,
-                (u8)owner->target_tile_x,
-                (u8)owner->target_tile_y);
-            target_distance = (s16)target_distance;
-            if (target_distance < 5) {
-                effect->unk_58 = 1;
-                play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+        if (get_sprite_attachment_vector(
+                owner_base->sprite->source,
+                owner_base->sprite, &surface_pos, 0) == 0) {
+            if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
+                break;
             }
         }
-    }
-    if (owner->target != 0) {
-        if (owner->target_tile_x == effect->tile_x && owner->target_tile_y == effect->tile_y) {
-            s32 target_tile_x;
-            s32 target_tile_y;
-            s16 target_height;
-            ObjectPosition *snapped_motion;
 
-            snapped_motion = motion;
-            target_tile_x = owner->target_tile_x;
-            motion->x.w.i = (target_tile_x << 6) + 0x20;
-            target_tile_y = owner->target_tile_y;
-            motion->y.w.i = (target_tile_y << 6) + 0x20;
-            motion->z.w.i = effect->unk_10;
-            create_mesh_fade_effect(snapped_motion, sprite);
+        motion->x.w.i = owner_motion->x.w.i;
+        motion->y.w.i = owner_motion->y.w.i;
+        if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
+            motion->z.w.i = owner_motion->z.w.i - 64;
+            effect->height.w.i = motion->z.w.i;
+        } else {
+            motion->z.w.i = owner_motion->z.w.i + surface_pos.vz;
+            effect->height.w.i = motion->z.w.i;
+        }
+
+        if ((*effect->spell.context & 0x80) == 0) {
+            break;
+        }
+        if ((effect->unk_12 & 4) == 0) {
+            register_node(NODE_HEADER(effect), project_sprite_chain);
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            effect->unk_12 |= 4;
+        }
+
+        if (owner->target != 0) {
+            u8 target_kind;
+            u8 *height_offsets;
+            s16 x_step_direction;
+            u8 tile_x;
+            s16 direction_3;
+            u8 tile_y;
+            s32 owner_tile;
+            s32 tile_distance;
+            ObjectPosition *target_position;
+            SpriteFrameState *owner_sprite;
+
+            target_position = NODE_HEADER(owner->target)->position;
+            effect->unk_0C = target_position->x.w.i;
+            effect->unk_0E = target_position->y.w.i;
+
+            height_offsets = entity_height_offsets;
             target_actor = owner->target;
-            target_height = target_actor->ground_height; effect->spell.phase++;
-            radial_emitter_target_height = target_height;
-            break;
+            target_kind = target_actor->species;
+            effect->unk_10 =
+                target_position->z.w.i - height_offsets[target_kind];
+            x_step_direction = effect->unk_16;
+            owner_sprite = NODE_HEADER(owner)->sprite;
+            tile_x = owner_sprite->tile_x +
+                    dir_step_x[x_step_direction];
+            effect->tile_x = tile_x;
+            effect->last_tile_x = tile_x;
+            direction_3 = effect->unk_16;
+            tile_y = owner_sprite->tile_y +
+                    dir_step_y[direction_3];
+            effect->tile_y = tile_y;
+            effect->last_tile_y = tile_y;
+            owner_tile = owner->target_tile_x;
+            state = owner_sprite->tile_x;
+            if (owner_tile == state) {
+                owner_tile = owner->target_tile_y;
+                state = owner_sprite->tile_y;
+                tile_distance = owner_tile - state;
+            } else {
+                tile_distance = owner_tile - state;
+            }
+            tile_distance = abs(tile_distance);
+            effect->unk_14 = tile_distance + 1;
+        } else {
+            effect->unk_14 = 8;
+            effect->unk_0C = motion->x.w.i;
+            effect->unk_0E = motion->y.w.i;
+            effect->unk_10 = owner->ground_height - 80;
         }
-    }
+        direction_2 = effect->unk_16;
+        motion->velocity_x.w.i =
+            dir_step_x[direction_2] * 8;
+        y_direction = effect->unk_16;
+        motion->velocity_y.w.i =
+            dir_step_y[y_direction] * 8;
+        effect->spell.phase++;
+        break;
 
-    x_2 = effect->tile_x;
-    y_2 = effect->tile_y;
-    timer = --effect->unk_14;
-    effect->last_tile_x = x_2;
-    effect->last_tile_y = y_2;
-    if (timer != 0) {
-        s32 world_x = ((effect->tile_x << 6) + 0x20) & 0xFFE0;
-        s32 world_y = ((effect->tile_y << 6) + 0x20) & 0xFFE0;
-        collision = check_left_tile_and_center_height(world_x, world_y, effect->height.w.i);
-        if (collision == 0) {
+    case BLOCKABLE_SPELL_TRAVEL:
+        motion->x.v += motion->velocity_x.v;
+        x_velocity = motion->velocity_x.v + (motion->velocity_x.v >> 4);
+        motion->velocity_x.v = x_velocity;
+        if ((x_velocity < 0 ? -x_velocity : x_velocity) > 0x200000) {
+            x_velocity = x_velocity > 0 ? 0x200000 : -0x200000;
+            motion->velocity_x.v = x_velocity;
+        }
+        motion->y.v += motion->velocity_y.v;
+        y_velocity = motion->velocity_y.v + (motion->velocity_y.v >> 4);
+        motion->velocity_y.v = y_velocity;
+        if ((y_velocity < 0 ? -y_velocity : y_velocity) > 0x200000) {
+            y_velocity = y_velocity > 0 ? 0x200000 : -0x200000;
+            motion->velocity_y.v = y_velocity;
+        }
+        height_2 = effect->height.v;
+        height_2 += ((effect->unk_10 << 16) - height_2) >> 4;
+        effect->height.v = height_2;
+        height_2 = motion->z.v;
+        height_2 += ((effect->unk_10 << 16) - height_2) >> 4;
+        motion->z.v = height_2;
+        bob_offset = rsin(effect->unk_18 << 7);
+        motion->z.v += bob_offset << 6;
+        create_mesh_fade_effect(motion, sprite);
+        tile_coord_2 = motion->x.w.i;
+        if (tile_coord_2 < 0) {
+            tile_coord_2 += 63;
+        }
+        effect->tile_x = tile_coord_2 >> 6;
+        tile_coord_2 = motion->y.w.i;
+        effect->tile_y = (tile_coord_2 / 64);
+        if (effect->last_tile_x == effect->tile_x && effect->last_tile_y == effect->tile_y) {
             break;
         }
-    }
-    effect->spell.phase = BLOCKABLE_SPELL_MISS;
-    break;
+        if (owner->target != 0) {
+            if (effect->unk_58 == 0) {
+                s32 target_distance = get_byte_coordinate_chebyshev_distance(
+                    (u8)effect->tile_x,
+                    (u8)effect->tile_y,
+                    (u8)owner->target_tile_x,
+                    (u8)owner->target_tile_y);
+                target_distance = (s16)target_distance;
+                if (target_distance < 5) {
+                    effect->unk_58 = 1;
+                    play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+                }
+            }
+        }
+        if (owner->target != 0) {
+            if (owner->target_tile_x == effect->tile_x && owner->target_tile_y == effect->tile_y) {
+                s32 target_tile_x;
+                s32 target_tile_y;
+                s16 target_height;
+                ObjectPosition *snapped_motion;
+
+                snapped_motion = motion;
+                target_tile_x = owner->target_tile_x;
+                motion->x.w.i = tile_center(target_tile_x);
+                target_tile_y = owner->target_tile_y;
+                motion->y.w.i = tile_center(target_tile_y);
+                motion->z.w.i = effect->unk_10;
+                create_mesh_fade_effect(snapped_motion, sprite);
+                target_actor = owner->target;
+                target_height = target_actor->ground_height; effect->spell.phase++;
+                radial_emitter_target_height = target_height;
+                break;
+            }
+        }
+
+        x_2 = effect->tile_x;
+        y_2 = effect->tile_y;
+        timer = --effect->unk_14;
+        effect->last_tile_x = x_2;
+        effect->last_tile_y = y_2;
+        if (timer != 0) {
+            s32 world_x = tile_center(effect->tile_x) & 0xFFE0;
+            s32 world_y = tile_center(effect->tile_y) & 0xFFE0;
+            collision = check_left_tile_and_center_height(world_x, world_y, effect->height.w.i);
+            if (collision == 0) {
+                break;
+            }
+        }
+        effect->spell.phase = BLOCKABLE_SPELL_MISS;
+        break;
 
     case BLOCKABLE_SPELL_IMPACT:
-    ratan2(motion->velocity_x.w.i, motion->velocity_y.w.i);
-    target_object = owner->target;
-    effect->unk_28 = create_object_ring_effect(
-        effect, motion, target_object->ground_height, target_object);
-    if (effect->unk_28 == 0) {
-        break;
-    }
-    effect->spell.phase++;
+        ratan2(motion->velocity_x.w.i, motion->velocity_y.w.i);
+        target_object = owner->target;
+        effect->unk_28 = create_object_ring_effect(
+            effect, motion, target_object->ground_height, target_object);
+        if (effect->unk_28 == 0) {
+            break;
+        }
+        effect->spell.phase++;
     /* fallthrough */
     case BLOCKABLE_SPELL_APPLY:
     {
@@ -339,11 +339,11 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     case BLOCKABLE_SPELL_END:
-    if (radial_sequence_frame_activity_count != 0) {
-        break;
-    }
-    g_dungeon_status.active_actor = 0;
-    NODE_MARK_REMOVE(effect);
+        if (radial_sequence_frame_activity_count != 0) {
+            break;
+        }
+        g_dungeon_status.active_actor = 0;
+        NODE_MARK_REMOVE(effect);
 
     }
     radial_sequence_frame_activity_count = 0; effect->unk_18++;
@@ -628,23 +628,15 @@ s32 queue_glow_grid_quads(void)
                     DR_MODE *draw_mode;
 
                     if ((quad_index % 32) < 16) {
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red1 = *&radial_effect_colors.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = radial_effect_colors.word;
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red3 = *&D_80026474.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = D_80026474.word;
+                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_colors.word;
+                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = D_80026474.word;
                     } else {
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red3 = *&radial_effect_colors.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = radial_effect_colors.word;
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red1 = *&D_80026474.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = D_80026474.word;
+                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_colors.word;
+                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = D_80026474.word;
                     }
 
                     SetPolyG4(quad);
@@ -854,7 +846,6 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
     return 0;
 }
 
-s32 rsin(s32);
 s32 rcos(s32);
 
 /* The three velocity fields store the line endpoint at the origin.

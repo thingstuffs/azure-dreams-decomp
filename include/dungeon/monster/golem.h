@@ -7,11 +7,8 @@
 #include "shared/entity.h"
 
 /* The two placed move selectors return a status. The parent motion step returns no value. */
-s32 func_801727D8(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+s16 func_801727D8(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 void func_80174698(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *owner);
-
-/* The Golem overlay dispatches this address through the actor action handler. */
-void golem_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 typedef struct CopiedRenderObjectBody {
     s16 phase;
@@ -73,7 +70,7 @@ void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
 void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
-void golem_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void update_line_effect_toward_target(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 

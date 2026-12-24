@@ -45,6 +45,16 @@ void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_
  * first read-only word. The aligned switch
  * table follows, before the code. */
 
+/* spell.phase of the warp. */
+enum WarpSpellPhase {
+    WARP_SPELL_BEGIN = 0, /* set up */
+    WARP_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the effect */
+    WARP_SPELL_DELAY = 2, /* wait 17 ticks */
+    WARP_SPELL_START_LIGHT = 3, /* start the way back to the plain view colour */
+    WARP_SPELL_LIGHTEN_VIEW = 4, /* give the view its plain colour in 32 ticks */
+    WARP_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
+
 /* Advances a dungeon event through setup, activation, timed color fades, and cleanup. */
 void run_warp_effect_sequence(EventState *event) {
     s32 setup[2];
@@ -52,7 +62,7 @@ void run_warp_effect_sequence(EventState *event) {
 
     colors = &g_game_work;
     switch (event->spell.phase) {
-    case 0:
+    case WARP_SPELL_BEGIN:
     {
         ActorRecord *object;
         u8 event_option;
@@ -73,7 +83,7 @@ void run_warp_effect_sequence(EventState *event) {
         event->spell.phase++;
     }
     /* fallthrough */
-    case 1:
+    case WARP_SPELL_WAIT_RELEASE:
         if ((*event->spell.context & 0x80) == 0) {
             break;
         }
@@ -89,7 +99,7 @@ void run_warp_effect_sequence(EventState *event) {
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
-    case 2:
+    case WARP_SPELL_DELAY:
         event->timer1C--;
         if (event->timer1C >= 0) {
             break;
@@ -97,14 +107,14 @@ void run_warp_effect_sequence(EventState *event) {
         event->spell.phase++;
         break;
 
-    case 3:
+    case WARP_SPELL_START_LIGHT:
         warp_effect_active_flag = 0;
         event->timer1A = 0x20;
         event->mode20 = 0;
         event->spell.phase++;
         break;
 
-    case 4:
+    case WARP_SPELL_LIGHTEN_VIEW:
         colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / event->timer1A;
         colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / event->timer1A;
         event->timer1A--;
@@ -115,7 +125,7 @@ void run_warp_effect_sequence(EventState *event) {
         event->spell.phase++;
         break;
 
-    case 5:
+    case WARP_SPELL_WAIT_PARTS:
         if ((s16)warp_effect_counters[0] == 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -546,7 +556,6 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
 
 
 
-s32 rsin(s32);
 s32 rcos(s32);
 void PushMatrix();
 void RotTrans(void *, void *, s32 *);
@@ -616,8 +625,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             entity->fade_ticks--;
             if (entity->fade_ticks <= 0) {
                 sprite->color.word = 0;
-                NODE_HEADER(entity)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(entity);
                 return;
             }
             if (entity->phase >= 3) {
@@ -704,8 +712,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
     } else {
         attached = (void *) ((s32) link | 0x80000000);
         if (attached->flags & NODE_REMOVE) {
-            NODE_HEADER(entity)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entity);
             return;
         }
         link = attached->position;
@@ -1047,7 +1054,6 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     s32 end_wave_y;
     s32 side_direction_x;
     s32 side_direction_y;
-    u16 ticks_left;
     u8 intensity;
 
     phase_step = body->wave_phase;
@@ -1067,9 +1073,7 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     direction_x = rcos(body->angle + 0x400);
     side_direction_x = rcos(body->angle + 0x800);
     radial_offset_x = end_wave_x * direction_x;
-    do {
-        radial_offset_x *= body->wave_radius;
-    } while (0);
+    radial_offset_x *= body->wave_radius;
     side_offset_x = side_direction_x * body->segment_length;
     points->velocity_x.v = (body->origin_x << 0x10) +
         (radial_offset_x >> 7) + (side_offset_x << 6);
@@ -1077,9 +1081,7 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     direction_y = rsin(body->angle + 0x400);
     side_direction_y = rsin(body->angle + 0x800);
     radial_offset_y = end_wave_y * direction_y;
-    do {
-        radial_offset_y *= body->wave_radius;
-    } while (0);
+    radial_offset_y *= body->wave_radius;
     side_offset_y = side_direction_y * body->segment_length;
     points->velocity_y.v = (body->origin_y << 0x10) +
         (radial_offset_y >> 7) + (side_offset_y << 6);

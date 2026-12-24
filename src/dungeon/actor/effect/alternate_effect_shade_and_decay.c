@@ -9,11 +9,9 @@
 /* Alternate the effect shade, decay its intensity, and flag expiration. */
 void alternate_effect_shade_and_decay(AlternatingShadeBody *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
-    u16 frame;
     s16 intensity;
     u32 shade;
     s32 decay;
-    s32 ticks_left;
     effect->frame++;
     if (effect->frame & 1) {
         shade = (u8)effect->intensity;
@@ -26,7 +24,6 @@ void alternate_effect_shade_and_decay(AlternatingShadeBody *effect, struct Objec
     effect->intensity = intensity - decay;
     effect->ticks_left--;
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

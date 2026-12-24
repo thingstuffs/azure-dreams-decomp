@@ -61,7 +61,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         if (distance < 0x80) {
             ctrl->saved_position.z.w.i -= (0x80 - distance) >> 1;
         }
-    
+
     } else {
         early_far = distance < 0xD1;
         if (early_far) {
@@ -72,7 +72,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
                 town_motion_state.x.v = ctrl->previous_x;
                 collection_target_y = ctrl->previous_y;
             }
-    
+
             dx_abs = abs(dx);
             dy_abs = dy;
             dy_abs = abs(dy_abs);
@@ -95,7 +95,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             ctrl->saved_position.x.v = 0x03600000;
             ctrl->saved_position.y.v = 0x03600000;
         }
-    
+
     }
 
     coordinate = &ctrl->previous_x;

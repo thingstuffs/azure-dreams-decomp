@@ -4,7 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "dungeon/item/state.h"
-extern s16 get_tile_chebyshev_distance(void *, void *);
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 /* Updates and returns the state flag using a source index and two thresholds. */
 s32 update_actor_proximity_flag(SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result) {

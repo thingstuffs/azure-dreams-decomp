@@ -73,10 +73,8 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;
@@ -291,7 +289,6 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     Rect draw_rect;
     SignedPair16 center;
     ObjectPosition *source_position;
-    s16 timer;
     s32 entry;
     u8 *shuffle_order;
     u8 *row_slot;
@@ -430,6 +427,17 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 const UnalignedDirectionSteps rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
 
+/* spell.phase of the spell that captures the picture of its target. */
+enum RisingCaptureSpellPhase {
+    RISING_CAPTURE_BEGIN = 0, /* set up */
+    RISING_CAPTURE_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    RISING_CAPTURE_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    RISING_CAPTURE_CAPTURE = 3, /* draw the target into an image, create the copy after four ticks */
+    RISING_CAPTURE_TINT_TARGET = 4, /* tint the target and back in 100 ticks */
+    RISING_CAPTURE_RELEASE = 5, /* wait for the end of the copy, let the target move again and lower its level */
+    RISING_CAPTURE_FINISH = 8, /* wait until no part was updated, then remove */
+};
+
 /* Updates a moving effect, its target animation, and cleanup state. */
 void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, SpriteFrameState *sprite_arg)
 {
@@ -454,7 +462,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
     source_pos = owner_base->position;
 
     switch (effect->spell.phase) {
-    case 0:
+    case RISING_CAPTURE_BEGIN:
     {
         s16 owner_flags;
         u16 next_state;
@@ -468,11 +476,10 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
     }
 
     /* fallthrough */
-    case 1:
+    case RISING_CAPTURE_AT_CASTER:
     {
         ObjectPosition *motion;
         s32 offset_ready;
-        u16 next_state;
         u16 base_z;
         u16 base_height;
         ActorRecord *target;
@@ -561,7 +568,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         return;
     }
 
-    case 2:
+    case RISING_CAPTURE_FLY:
     {
         u16 angle;
         ObjectPosition *motion;
@@ -596,7 +603,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         collision = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                                   motion->z.w.i, owner->target);
         if (collision != 0) {
-            effect->spell.phase = 8;
+            effect->spell.phase = RISING_CAPTURE_FINISH;
             effect->unk_82 = 0;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
@@ -608,7 +615,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         effect->unk_7B--;
         if (effect->unk_7B <= 0) {
             if (owner->target != 0) {
-                effect->spell.phase = 3;
+                effect->spell.phase = RISING_CAPTURE_CAPTURE;
                 effect->unk_82 = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 owner->target->flags14 |= ACTOR_MOTION_HELD;
@@ -618,7 +625,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
                 motion->z.w.i = effect->unk_78;
                 return;
             }
-            effect->spell.phase = 8;
+            effect->spell.phase = RISING_CAPTURE_FINISH;
             effect->unk_82 = 0;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
@@ -633,7 +640,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         return;
     }
 
-    case 3:
+    case RISING_CAPTURE_CAPTURE:
     {
         u16 angle;
         ObjectPosition *child_pos;
@@ -701,7 +708,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         return;
     }
 
-    case 4:
+    case RISING_CAPTURE_TINT_TARGET:
     {
         u16 angle;
         ObjectPosition *motion;
@@ -765,7 +772,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         return;
     }
 
-    case 5:
+    case RISING_CAPTURE_RELEASE:
     {
         ActorRecord *target;
         u8 target_mode;
@@ -781,13 +788,13 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
                 effect_kind = effect->spell.variant;
             }
             try_lower_actor_level(owner->target, effect_kind, owner);
-            effect->spell.phase = 8;
+            effect->spell.phase = RISING_CAPTURE_FINISH;
             effect->unk_82 = 30;
         }
         return;
     }
 
-    case 8:
+    case RISING_CAPTURE_FINISH:
     {
         s16 old_frame;
         s16 frame;

@@ -14,5 +14,5 @@ void initialize_object_tables(TownObjectRecord *object, ObjectPosition *unused_p
     object->animation_tables.lists = person_table_init_animation_tables;
     object->descriptor = &person_table_init_descriptor;
     initialize_object_entries(object, sprite, person_table_init_entries);
-    object->handler = person_table_handler_address;
+    object->handler = dispatch_status_triggered_update;
 }

@@ -31,10 +31,7 @@ void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosit
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
-        animation->frameTable = mandara_attack_direction_frames;
-        select_sprite_entry(animation,
-            mandara_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, mandara_attack_direction_frames, actor->facing);
         body->action_phase++;
         return;
 

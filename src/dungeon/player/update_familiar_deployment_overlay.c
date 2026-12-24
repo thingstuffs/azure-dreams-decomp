@@ -57,8 +57,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
             body->ticks_left = scale_or_ticks; body->mode++;
             return;
         }
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     case DEPLOY_OVERLAY_SHRINK:
         scale_or_ticks = sprite_data->scale_x;
@@ -70,8 +69,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         }
         return;
     case DEPLOY_OVERLAY_REMOVE:
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     }
 }

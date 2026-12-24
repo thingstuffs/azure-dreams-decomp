@@ -17,8 +17,7 @@ void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition 
     motion->owner->active_child_count++;
     tick = ++motion->elapsed_ticks;
     if (motion->lifetime < tick) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
         return;
     }
     height_offset = ((rcos(tick << 7) >> 4) * motion->orbit_scale) >> 8;

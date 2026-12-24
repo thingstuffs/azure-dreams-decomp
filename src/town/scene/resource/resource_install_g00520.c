@@ -93,7 +93,7 @@ void submit_object_resource_data(TownObjectRecord *object) {
             town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(town_resource_context.bank, town_resource_context.entry_index, town_resource_context.resource_id);
-        /* BYTES: the scene image address is a number here; town_scene_root loads a different instruction pair. */
+        /* BYTES: The image address is a number here; as an object it is loaded by another instruction pair. */
         script = LOADED_IMAGE_BASE + (u16)item->creation_argument;
     } else {
         script = (u8 *)object->creation_argument;

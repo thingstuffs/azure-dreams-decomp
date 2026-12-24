@@ -9,7 +9,6 @@
 /* Displays a timed message and signals completion when its owner is ready. */
 void tick_scene_value_text(TownCollectionText *message)
 {
-    u16 timer;
     TownCollectionSequence *owner;
 
     owner = message->sequence;

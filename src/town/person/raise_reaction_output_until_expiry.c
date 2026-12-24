@@ -4,7 +4,6 @@
 
 /* Raise output as the timer counts down, then set it to the base value plus 0x800. */
 void raise_reaction_output_until_expiry(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 timer;
     u16 output_value;
 
     object->timer--;

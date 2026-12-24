@@ -17,6 +17,7 @@
 #include "shared/dir_step.h"
 #include "shared/tile_object.h"
 #include "dungeon/system.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
 
@@ -241,7 +242,6 @@ extern void unlink_node(void *);
 extern void enqueue_script_message_command(void);
 
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
 #include "dungeon/effect/tracked_sprite.h"
 void set_message_mode(int value);
 void call_message_mode_handler(void);

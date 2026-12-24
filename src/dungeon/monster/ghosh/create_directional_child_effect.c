@@ -37,8 +37,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         sprite = effect_object->sprite;
         *sprite = *sprite_template;
         register_node(effect_object, project_sprite_chain);
-        sprite->frameTable = ghosh_frame_set_10;
-        select_sprite_entry(sprite, ghosh_frame_set_10[VIEW_DIRECTION(parent_data->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_10, parent_data->facing);
         effect_pos = effect_object->position;
         effect_pos->x.w.i = source_pos->x.w.i;
         effect_pos->y.w.i = source_pos->y.w.i;

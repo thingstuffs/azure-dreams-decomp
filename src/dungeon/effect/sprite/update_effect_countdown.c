@@ -13,7 +13,6 @@
 
 /* Copy stored values, run the update, and flag completion when the count reaches zero. */
 void update_effect_countdown(AnchoredDirectionalObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 remaining;
     ObjectPosition *source;
 
     source = body->source_position;
@@ -23,7 +22,6 @@ void update_effect_countdown(AnchoredDirectionalObjectBody *body, ObjectPosition
     advance_sprite_animation_and_textures(sprite);
     body->remaining--;
     if (body->remaining <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

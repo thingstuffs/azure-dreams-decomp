@@ -42,12 +42,16 @@ extern u8 killer_landing_direction_frames[];
 extern u8 killer_hurt_direction_frames[];
 extern u8 killer_spell_direction_frames[];
 
-void D_80170A7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void *spawn_killer_slot_a(s16 flags, s32 tile_x, s32 tile_y, s32 spawn_height);
 void *spawn_killer_slot_e(s16 flags, s32 tile_x, s32 tile_y, s32 spawn_height);
 
 void update_the_entity_action_facing_direction_animation_dungeon_state(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+
+/* ActorRecord.action_state_flags of this monster. */
+#define KILLER_AFTERIMAGE_MADE 0x2000 /* the effect copy of the sprite exists; the cast may still wait for its spell */
+#define KILLER_WAS_ANGRY 0x4000 /* ACTOR_ANGRY before KILLER_STATE_GET_SERIOUS, restored after it */
+#define KILLER_GET_SERIOUS_CHOSEN 0x8000 /* the next attack is KILLER_STATE_GET_SERIOUS */
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum KillerState {

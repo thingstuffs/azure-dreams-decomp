@@ -1,5 +1,4 @@
 #include "common.h"
-#include "dungeon/monster/action_continuations.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
@@ -21,6 +20,12 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/effect.h"
 
+/* ActorRecord.action_phase of the hypnosis. */
+enum DreaminHypnosisPhase {
+    DREAMIN_HYPNOSIS_BEGIN = 0, /* show the message, find the target, set the frames, play the sound */
+    DREAMIN_HYPNOSIS_FINISH = 1, /* wait for the end of the frames, put the target to sleep, spend MP, give control back */
+};
+
 /*
  * Dreamin's hypnosis: names it in a message, looks for a target ahead and plays the frames, then spends MP,
  * ends the turn and tries to put the target to sleep.
@@ -33,7 +38,7 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
     void *object;
 
     switch (body->action_phase) {
-    case 0:
+    case DREAMIN_HYPNOSIS_BEGIN:
         result = append_entity_display_text(actor, first = get_unused_text_buffer());
         saved_first = first;
         first = result;
@@ -42,20 +47,17 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         object = scan_actor_along_heading(actor, part_b->tile_x, part_b->tile_y,
                                actor->facing, 0x10);
         actor->target = object;
-        part_b->frameTable = dreamin_hypnosis_direction_frames;
-        select_sprite_entry(part_b,
-            dreamin_hypnosis_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(part_b, dreamin_hypnosis_direction_frames, actor->facing);
         play_sound_if_enabled(0x812);
         body->action_phase++;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
-    case 1:
+    case DREAMIN_HYPNOSIS_FINISH:
         if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, MP_POINTS(12));
-        body->action_callback.handler = dreamin_action_continuation_address;
+        body->action_callback.handler = dispatch_dreamin_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

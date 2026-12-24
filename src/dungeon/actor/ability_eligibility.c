@@ -224,7 +224,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
         actor->flags14 = flags | ACTOR_ABILITY_ROLLED;
         if (get_tile_chebyshev_distance(&reference_tile_object, actor_entity) < 0x11
             && ((actor->flags14 & (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER)) || !(self->action_state_flags & 0x10) || !(generate_random_value() & 0xF))
-            && !(generate_random_value() & 3) && (s16)get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
+            && !(generate_random_value() & 3) && get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
             self->action_state_flags |= 0x11;
         } else {
             self->action_state_flags &= 0xFFFE;
@@ -508,7 +508,6 @@ s16 select_highest_value_item(ActorRecord *actor, u16 element_mask)
 s16 check_entity_eligibility(ActorRecord *actor) {
     u16 tile_flags;
     SpriteFrameState *sprite;
-    s32 check_result;
 
     if ((actor->hp + actor->hp_delta) > 0) {
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
@@ -520,8 +519,7 @@ s16 check_entity_eligibility(ActorRecord *actor) {
             }
         }
         if (!(actor->flags1C & 0x290000)) {
-            check_result = get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 16;
-            return check_result == 0;
+            return get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0;
         }
         return 0;
     }
@@ -729,7 +727,7 @@ s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
 
 /* Checks whether the current and offset tile centers both yield values above 0x200. */
 s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *target) {
-    s16 probe_result; 
+    s16 probe_result;
     s16 center_result;
     s32 center_delta;
     s32 x_distance;

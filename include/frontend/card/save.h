@@ -30,7 +30,6 @@ void finish_save_slot_check(struct CardSaveOperationBody *operation);
 
 struct S_8001EC4C_0;
 /* MAIN card server callback at 0x80405C4C. Selects the next action from the save body. */
-void set_object_state_and_select_action(struct S_8001EC4C_0 *object);
 
 /* Save-menu body shared by the input handler and its action dispatcher. */
 typedef struct CardDevSaveMenuBody {

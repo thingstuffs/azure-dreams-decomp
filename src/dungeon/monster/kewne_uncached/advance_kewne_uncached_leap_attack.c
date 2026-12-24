@@ -39,8 +39,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         if (body->height_offset.parts.high != 0) {
             return;
         }
-        sprite->frameTable = kewne_uncached_leap_attack_direction_frames;
-        select_sprite_entry(sprite, kewne_uncached_leap_attack_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_leap_attack_direction_frames, actor->facing);
         body->action_timer = 0;
         play_sound_if_enabled(0x808);
         body->action_phase++;
@@ -66,8 +65,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
-        sprite->frameTable = kewne_uncached_turn_direction_frames;
-        select_sprite_entry(sprite, kewne_uncached_turn_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_turn_direction_frames, actor->facing);
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         body->action_phase++;

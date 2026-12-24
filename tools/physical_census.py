@@ -352,7 +352,7 @@ def slus_spans(map_text, retail, zero_padding=()):
             continue
         if path.startswith('build/src/'):
             label = 'c_text' if kind == '.text' or kind.startswith('.text.') else 'c_data'
-        elif path.startswith('build/asm/psyq/'):
+        elif path.startswith(('build/asm/psyq/', 'build/asm/data/psyq/')):
             label = 'sdk_asm'
         elif path.startswith('build/asm/'):
             label = 'hand_asm'
@@ -2612,7 +2612,7 @@ def card_file_spans(card, *, opaque=None, structural=None):
     strings = CardStrings(card)
     # src/frontend/card/card_dev_build_slot_path.c:11-17 and
     # src/frontend/card/service/count_dev_card_entries_matching_search_path.c:16-22
-    build = card.reader('configure_target_for_active_state_and_entry', 124,
+    build = card.reader('card_dev_build_slot_path', 124,
                         '4db2b1d3e935890b1b2164d79766481646aebf49db0693d23969a8f9bd58e261')
     search = card.reader('count_entries_for_selected_card_path', 156,
                          'c0825afb6225699dddba804fc53b45893ea7ce711f1c3bb654a952113a45f885')
@@ -2623,7 +2623,7 @@ def card_file_spans(card, *, opaque=None, structural=None):
     devices = [card.offset(v, 6) for v in struct.unpack_from('<2I', card.data, paths)]
     wildcard = card.source(search, 0x40, 2, 'dev_card_directory_wildcard')
     # src/frontend/card/card_dev_write_save_via_temporary_path.c:12-17 uses index 5.
-    temp = card.reader('process_entry_with_table_value', 208,
+    temp = card.reader('card_dev_write_save_via_temporary_path', 208,
                        'fee0afa69b9a69b35b2a4884dd5ea68f4ae486e36f3e7ec37e032a5c18cd52fa')
     count = 1 + struct.unpack_from('<H', temp, 0x38)[0]
     table = card.named('dev_card_slot_names', 4*count)
@@ -2639,7 +2639,7 @@ def card_file_spans(card, *, opaque=None, structural=None):
                             'd2f5b78c83da51bd3bb110399bebca8cfbf6ff4b5e1abc762608a3784b2ce5e7')
     status = card.reader('card_dev_print_status', 168,
                          'e4354850fee028b2674cbb3dc41edaceae7e7d5671644f865c9368cb7ba0f714')
-    store = card.reader('compute_store', 84,
+    store = card.reader('card_dev_store_save_xor_checksum', 84,
                         'cfe374f450747b9068b90cec00d17a9d6b6f0c6f3a7bccf9ee95e2c692360e50')
     counter = card.source(operation, 0x80, 4, 'card_counter_label')
     checksum = card.source(store, 0x2c, 4, 'checksum_trace_format')
@@ -2710,7 +2710,7 @@ def card_dialogue_spans(card, *, control=False, opaque=None, structural=None):
                           'a32cbbffdb099f85262445da71c601a9eeb85b1c7c7ed0277b6e58b8af1cb30c')
     items = card.source(display, 0x18, 16, 'card_layout_text_items')
     # src/frontend/card/layout_last_row_item.c:12-17 and src/frontend/card/init_menu_object.c:15-19
-    last = card.reader('resolve_apply', 172, '8e3663024c790b00df0a4ea275213241b14d7c480c7479e93347a9bab6d8b613')
+    last = card.reader('layout_last_row_item', 172, '8e3663024c790b00df0a4ea275213241b14d7c480c7479e93347a9bab6d8b613')
     init = card.reader('func_80402F04', 128, '5b0363195901c77cff29b4b6188a1fdd5b09f92c5dac0352c99f4235079ba105')
     if (card.source(last, 0x50, 16) != items or indexed_card_load(card, last, 0x20, 36, 1) != layout+1
             or indexed_card_load(card, last, 0x2c, 36, 1) != layout+2
@@ -2895,7 +2895,7 @@ def card_packet_spans(card):
     # card_background_init_overlay_prims.c:10-18 and card_background_init_selected_prims.c:14-22.
     packets = []
     for name, size, digest in (
-            ('initialize_consecutive', 104, 'c581670619ee546596352270b6094bf34c7fe908d8e107440ecd85639fdf85a7'),
+            ('card_background_init_prims', 104, 'c581670619ee546596352270b6094bf34c7fe908d8e107440ecd85639fdf85a7'),
             ('card_background_init_overlay_prims', 112, '83314c536be5d40e1c26e47a35007b27be00e077d145903f87da759a7be23f50'),
             ('card_background_init_selected_prims', 112, '0e2bdb8071604376cceb542e43e603bc5e90d371a64ebd294cc214774064b5d7')):
         code = card.reader(name, size, digest)
@@ -2913,7 +2913,7 @@ def card_packet_spans(card):
             or (d, e, f) != struct.unpack_from('<III', card.data, packets[2])):
         raise ValueError('bad background packet values')
     # src/frontend/card/card_background_build_border_packets.c:15-27
-    border = card.reader('build_drawing', 180,
+    border = card.reader('card_background_build_border_packets', 180,
                          '7a64837bd6816d771d12ffe9beae6e6f8913bdc86285715dbe9b2c1c0b593c48')
     tags = indexed_card_load(card, border, 0x68, 36, 4)
     if tags != card.named('card_background_border_packet_tag_bytes') or card.data[tags:tags+4] != bytes(range(4)):
@@ -2958,7 +2958,7 @@ def card_entry_spans(card):
 def card_cursor_spans(card, *, control=False):
     """Check the paired cursor streams and all their linked texture parts."""
     # src/frontend/card/card_dev_update_slot_pair_rows.c:20-41 indexes these three pairs.
-    code = card.reader('update_two_slots_using_selection_mapping', 312,
+    code = card.reader('card_dev_update_slot_pair_rows', 312,
                        'ff3a6395741781a4b43b7ade2402428ef120eb92067ea873da1b48e66031be4c')
     layout = card.source(code, 0x18, 4, 'card_dev_slot_pair_row_mapping')
     table = card.source(code, 0x24, 16, 'card_dev_paired_choice_data')
@@ -2970,7 +2970,7 @@ def card_cursor_spans(card, *, control=False):
         raise ValueError('bad choice display settings')
     # src/frontend/card/card_dev_init_slot_rows.c:10-13 passes these two pairs to
     # src/frontend/card/card_boot_update_slot_outputs.c:14-28. Both slots test selected then enabled.
-    setup = card.reader('run_slot_setup_sequence', 80,
+    setup = card.reader('card_dev_init_slot_rows', 80,
                         '9312f6245154c81231964e6594fb70c746c459f0c04d2e31654e225eafd33f5a')
     card.reader('card_boot_update_slot_outputs', 228,
                 '02358654d7fa726f8e20572c6f202ec6cabbfec3b999dec48913897c15786fbe')

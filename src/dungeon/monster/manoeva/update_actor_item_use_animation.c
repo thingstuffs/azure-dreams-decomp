@@ -20,6 +20,7 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 typedef __SIZE_TYPE__ uptr;
 
@@ -33,7 +34,6 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
 {
     u8 state;
     s32 use_global_source;
-    u16 action_flags;
     s32 item_kind;
     SpriteFrameState *target_sprite;
     DungeonGlobalStatus *source_sprite;
@@ -41,7 +41,7 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
     state = body->action_phase;
     use_global_source = 0;
     switch (state) {
-    case 0: {
+    case ACTOR_CHARGED_SPELL_CAST: {
         s16 global_source_test;
         ActorRecord *source_entity;
         ActorAbility *ability;
@@ -124,7 +124,7 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
         return;
     }
 
-    case 1:
+    case ACTOR_CHARGED_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -133,19 +133,15 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case ACTOR_CHARGED_SPELL_CHARGE:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = manoeva_item_use_direction_frames;
-        select_sprite_entry(sprite,
-            manoeva_item_use_direction_frames[
-                VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, manoeva_item_use_direction_frames, actor->facing);
         body->action_phase++;
         return;
 
-    case 3:
+    case ACTOR_CHARGED_SPELL_RELEASE:
         if (sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
             body->action_state_flags |= ACTION_SPELL_RELEASED;
         } else if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -158,20 +154,13 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
             return;
         }
 
-        sprite->frameTable = manoeva_frame_set_2;
-        select_sprite_entry(sprite,
-            manoeva_frame_set_2[
-                VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_2, actor->facing);
         body->action_phase++;
         return;
 
-    case 4:
+    case ACTOR_CHARGED_SPELL_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            sprite->frameTable = manoeva_frame_set_1;
-            select_sprite_entry(sprite,
-                manoeva_frame_set_1[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_1, actor->facing);
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
@@ -180,7 +169,7 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
             return;
         }
         source_sprite->activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = manoeva_action_resume_address;
+        body->action_callback.handler = update_manoeva_behavior;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

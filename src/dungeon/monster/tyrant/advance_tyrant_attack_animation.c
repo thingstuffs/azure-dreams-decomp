@@ -9,6 +9,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
+#include "dungeon/monster/tyrant/actions.h"
 
 /* Advances a timed actor animation and applies its completion effects. */
 void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -28,7 +29,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        if (body->action_state_flags & 0x8000) {
+        if (body->action_state_flags & TYRANT_WILD) {
             sprite->frameTable = tyrant_attack_hold_frames;
             ticks_left = 10;
         } else {
@@ -53,7 +54,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
             return;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         mp_cost = MP_POINTS(1);
-        if (body->action_state_flags & 0x8000)
+        if (body->action_state_flags & TYRANT_WILD)
             mp_cost = MP_POINTS(8);
         spend_actor_mp(actor, mp_cost);
         body->action_callback.handler = update_dungeon_actor_behavior;

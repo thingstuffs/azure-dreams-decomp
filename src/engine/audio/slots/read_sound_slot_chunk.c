@@ -28,7 +28,7 @@ s32 read_sound_slot_chunk(void *data, u32 read_size, s16 entry_id)
         read_size = remaining;
     }
 
-    if (write_spu_transfer_data(data, read_size) != read_size) {
+    if (SpuWrite(data, read_size) != read_size) {
         return -1;
     }
 

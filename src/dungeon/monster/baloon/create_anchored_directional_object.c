@@ -52,10 +52,7 @@ void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPositio
 
         direction_table = baloon_anchored_frames;
 
-        object_data->frameTable = direction_table;
-        select_sprite_entry(object_data,
-            direction_table[VIEW_DIRECTION(facing_source->facing)],
-            0);
+        SELECT_VIEW_FRAMES(object_data, direction_table, facing_source->facing);
 
         position = object->position;
         position->x.w.i = source_motion->x.w.i;

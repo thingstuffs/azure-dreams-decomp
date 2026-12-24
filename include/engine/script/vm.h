@@ -17,12 +17,12 @@ typedef struct MessageWindowImage {
 } MessageWindowImage;
 
 /* Script addresses occupy one unsigned 32-bit word in the bytecode and variable bank. */
-static inline u8 *script_address_from_word(u32 address) {
-    return (u8 *)(unsigned long)address;
+static inline void *script_address_from_word(u32 address) {
+    return (void *)(unsigned long)address;
 }
 
 /* Absolute branch operands are four little-endian bytes, at any alignment. */
-static inline u8 *read_script_address(const u8 *operand) {
+static inline void *read_script_address(const u8 *operand) {
     return script_address_from_word(operand[0] + (operand[1] << 8) + (operand[2] << 16) +
                                     ((u32)operand[3] << 24));
 }

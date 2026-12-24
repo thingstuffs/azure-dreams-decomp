@@ -46,7 +46,7 @@ s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
                             type_id = actor->species;
                             if (((monster_species_table[0] + type_id)[-1].flags & 0x80)
                                 && (type_id >= 2U) && (actor->level >= 0x14U)
-                                && !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) && ((s16)get_entity_effect_value(actor, 0x18) == 0)) {
+                                && !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) && (get_entity_effect_value(actor, 0x18) == 0)) {
                                 eligible = 1;
                             }
                         }

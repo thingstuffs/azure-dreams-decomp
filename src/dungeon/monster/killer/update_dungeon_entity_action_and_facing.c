@@ -46,10 +46,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     if (actor->mp == 0) {
         advance_actor_pending_action(body, position, sprite, actor);
         if (sprite->frameTable != bank_actor_action_frames) {
-            sprite->frameTable = bank_actor_default_frames;
-            select_sprite_entry(sprite,
-                bank_actor_default_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, bank_actor_default_frames, actor->facing);
         }
         return;
     }
@@ -77,10 +74,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
 
             anim_table = killer_slot_f_default_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -88,7 +82,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, killer_slot_f_ready_action_direction_frames)) {
-                    return;
+                return;
             }
         }
 
@@ -123,7 +117,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
                 }
             }
             if (relink_hikewne_path(body, position, sprite, 0) == 0) {
-                    return;
+                return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
@@ -134,17 +128,17 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
 
         switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_SPECIAL:
-            body->action_state_flags |= 0x8000;
+            body->action_state_flags |= KILLER_GET_SERIOUS_CHOSEN;
         /* fall through */
         case TURN_ACTION_ATTACK:
             if (actor->flags1C & ACTOR_PLAYER_SIDE) {
                 if ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK) {
-                    body->action_state_flags &= 0x7FFF;
+                    body->action_state_flags &= ~KILLER_GET_SERIOUS_CHOSEN;
                 }
             }
             if (validate_direction_and_initialize_action(body, position, sprite, actor) == 0) {
                 begin_killer_attack_action(body, position, sprite, actor);
-                    return;
+                return;
             }
             return;
         case TURN_ACTION_COMBINED_1:
@@ -206,8 +200,5 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     if (sprite->frameTable == anim_table) {
         return;
     }
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(actor->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
 }

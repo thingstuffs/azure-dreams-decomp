@@ -35,12 +35,10 @@ void ifrit_slot_a_action_resume_address(struct ActorRecord *, struct ObjectPosit
 void ifrit_slot_d_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Killer */
-void killer_slot_b_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 extern u8 killer_slot_b_direction_frames[];
 extern u8 killer_slot_b_sleep_direction_frames[];
 extern u8 killer_slot_c_direction_frames[];
 extern u8 killer_slot_c_sleep_direction_frames[];
-void killer_slot_d_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 extern u8 killer_slot_d_direction_frames[];
 extern u8 killer_slot_d_sleep_direction_frames[];
 

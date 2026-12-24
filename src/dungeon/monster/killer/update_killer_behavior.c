@@ -1,5 +1,4 @@
 #include "dungeon/monster/kewne.h"
-#include "dungeon/monster/action_continuations.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -49,10 +48,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
     if (entity->mp == 0) {
         advance_actor_pending_action(actor, position, sprite, entity);
         if (sprite->frameTable != killer_frame_set_2) {
-            sprite->frameTable = killer_frame_set;
-            select_sprite_entry(sprite,
-                killer_frame_set[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, killer_frame_set, entity->facing);
         }
         return;
     }
@@ -80,10 +76,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
 
             anim_table = killer_direction_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(entity->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
@@ -132,18 +125,18 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
                 choose_block_move_slot_a(actor, position, sprite, entity);
-            return;
+                return;
             }
         }
 
         switch (entity->action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_SPECIAL:
-            actor->action_state_flags |= 0x8000;
+            actor->action_state_flags |= KILLER_GET_SERIOUS_CHOSEN;
             /* fallthrough */
         case TURN_ACTION_ATTACK:
             if (entity->flags1C & ACTOR_PLAYER_SIDE) {
                 if ((entity->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK) {
-                    actor->action_state_flags &= 0x7FFF;
+                    actor->action_state_flags &= ~KILLER_GET_SERIOUS_CHOSEN;
                 }
             }
             if (validate_direction_and_initialize_action(actor, position, sprite, entity) == 0) {
@@ -165,7 +158,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
                 global_actor = primary_actor_record;
                 entity->facing = direction;
                 if (global_actor->action_id == ACTOR_STATE_ATTACK) {
-                    begin_actor_spell_action(actor, position, sprite, killer_spell_direction_frames, killer_action_resume_address);
+                    begin_actor_spell_action(actor, position, sprite, killer_spell_direction_frames, update_killer_behavior);
                     return;
                 }
             }
@@ -176,7 +169,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(actor, position, sprite, killer_spell_direction_frames, killer_action_resume_address);
+            begin_actor_spell_action(actor, position, sprite, killer_spell_direction_frames, update_killer_behavior);
             return;
         default:
             choose_block_move_slot_a(actor, position, sprite, entity);
@@ -210,8 +203,5 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
     if (sprite->frameTable == anim_table) {
         return;
     }
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(entity->facing)],
-        0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
 }

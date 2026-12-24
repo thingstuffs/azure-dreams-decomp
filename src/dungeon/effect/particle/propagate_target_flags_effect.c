@@ -55,8 +55,7 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unus
     }
     if (body->ticks_left <= 0) {
         body->owner->occupied_slots[body->slot_index] = 0;
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -66,10 +65,8 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
-    u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LinkedPointPacket *packet_start;
-    u32 tag_mask = 0xFF000000;
     LinkedPointScratch *scratch =
         (LinkedPointScratch *)0x1F800000;
     LinkedPointPacket *tile;
@@ -176,8 +173,6 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
 void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
     s32 brightness;
-    u16 scale_x;
-    u16 scale_y;
     u16 collide_x;
     u16 collide_y;
     s32 collide_z;
@@ -512,7 +507,6 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     SpriteFrameState *display;
     ObjectPosition *source_vector;
     ObjectPosition *child_vector;
-    u16 ticks_left;
 
     slot_rects = target_particle_texture_rects;
 
@@ -610,8 +604,6 @@ void create_staged_rectangle_sprite(StagedParticleSpell *spell, s32 unused_posit
 
    /* Advance the effect animation, offset its sprite, and mark it expired when its lifetime ends. */
 void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 frame_ticks;
-
     effect->ticks_left--;
     sprite->scale_x += 0x7C;
     sprite->scale_y += 0x54;
@@ -644,8 +636,7 @@ void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosi
         effect->part.v0 -= 0x20;
     }
     if (effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -804,6 +795,15 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     }
 }
 
+/* spell.phase of the spell. */
+enum StagedParticlesPhase {
+    STAGED_PARTICLES_BEGIN = 0, /* set up */
+    STAGED_PARTICLES_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the rectangle */
+    STAGED_PARTICLES_CAST = 2, /* create the parts of the effect in 45 ticks */
+    STAGED_PARTICLES_SCATTER = 3, /* throw particles from the player in the first four of 17 ticks, fewer without a target; no damage; with the player off screen go on at once */
+    STAGED_PARTICLES_WAIT_PARTS = 4, /* wait until no part is left, then remove */
+};
+
 /* Update the staged particle effect and clear its actor state when it finishes. */
 void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, s32 sprite_arg)
 {
@@ -817,9 +817,6 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
     ActorRecord *actor;
     ActorRecord *effect_actor;
     u16 direction_index;
-    u16 *pending_effect_count;
-    u16 dungeon_count;
-    u8 object_kind;
     s16 init_timer;
     s32 spawn_timer;
     u32 random;
@@ -828,7 +825,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
     offsets = target_effect_direction_steps;
     work->counter++;
     switch (work->spell.phase) {
-    case 0:
+    case STAGED_PARTICLES_BEGIN:
         player = (PlayerRecord *)primary_actor_record;
         init_timer = 33;
         player->trail_sprite_source = 0;
@@ -837,7 +834,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
         particle_activity = 1;
         work->spell.phase++;
     /* fallthrough */
-    case 1:
+    case STAGED_PARTICLES_WAIT_RELEASE:
         if ((*work->spell.context & 0x80) == 0) {
             return;
         }
@@ -855,7 +852,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
         drain_audio_commands_and_service_channels();
         return;
 
-    case 2:
+    case STAGED_PARTICLES_CAST:
         if (work->timer < 39) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&work->x, 0)) {
                 if (work->timer == 38) {
@@ -941,7 +938,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
         work->spell.phase++;
         return;
 
-    case 3:
+    case STAGED_PARTICLES_SCATTER:
         if (primary_actor_record->target != 0) {
             if (work->timer >= 13) {
                 if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&work->x,
@@ -1066,10 +1063,10 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                 return;
             }
         }
-        work->spell.phase = 4;
+        work->spell.phase = STAGED_PARTICLES_WAIT_PARTS;
         return;
 
-    case 4:
+    case STAGED_PARTICLES_WAIT_PARTS:
         if (particle_activity == 0) {
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;

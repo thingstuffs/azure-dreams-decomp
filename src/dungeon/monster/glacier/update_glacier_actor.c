@@ -29,7 +29,7 @@ struct SpriteFrameState;
 void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorActionHandler callback;
-    SpriteFrameState *monster= sprite;
+    SpriteFrameState *monster = sprite;
     ActorRecord *actor = body;
     s32 direction;
     s16 direction_copy;
@@ -48,7 +48,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         ActorActionHandler first_callback;
 
         first_callback = body->action_callback.handler;
-        if (first_callback == glacier_action_resume_address) {
+        if (first_callback == update_glacier_actor_behavior) {
             first_callback(body, motion, sprite, body);
             return;
         } else {
@@ -108,7 +108,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         }
 
         if (!(actor->flags1C & ACTOR_NO_STATUS_TINT)) {
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 s32 monster_state = monster->frame_index;
                 s32 shade;
                 if (monster_state == 0) {

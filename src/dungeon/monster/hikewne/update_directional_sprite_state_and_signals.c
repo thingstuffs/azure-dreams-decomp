@@ -21,21 +21,11 @@ void update_directional_sprite_state_and_signals(ActorRecord *body, ObjectPositi
     direction_table = sprite->frameTable;
     if (direction_table == hikewne_direction_frames) {
         if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-            sprite->frameTable = hikewne_alt_direction_frames;
-            select_sprite_entry(
-                sprite,
-                hikewne_alt_direction_frames[
-                    VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, actor->facing);
         }
     } else if (direction_table == hikewne_alt_direction_frames) {
         if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-            sprite->frameTable = hikewne_direction_frames;
-            select_sprite_entry(
-                sprite,
-                hikewne_direction_frames[
-                    VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->facing);
         }
     }
 
@@ -45,10 +35,6 @@ void update_directional_sprite_state_and_signals(ActorRecord *body, ObjectPositi
         }
     } else if ((sprite->frameTable == hikewne_frame_set_2) &&
                !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
-        sprite->frameTable = hikewne_direction_frames;
-        select_sprite_entry(
-            sprite,
-            hikewne_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->facing);
     }
 }

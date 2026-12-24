@@ -7,6 +7,7 @@
 #include "dungeon/actor/position.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Decelerate motion, then align to the target tile and advance the state. */
@@ -63,9 +64,9 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
             s32 origin_x;
             s32 origin_y;
 
-            motion->velocity_x.v = (((sprite->tile_x << 6) - (origin_x = motion->x.w.i - TILE_SIZE / 2)) << 15) / frames_left;
+            motion->velocity_x.v = ((tile_origin(sprite->tile_x) - (origin_x = motion->x.w.i - TILE_SIZE / 2)) << 15) / frames_left;
             origin_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (((sprite->tile_y << 6) - origin_y) << 15) / body->action_timer;
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - origin_y) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {
@@ -76,7 +77,7 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
         }
-        body->action_callback.address = D_800D20D8;
+        body->action_callback.address = advance_actor_status_turn;
         body->action_id = ACTOR_STATE_NO_OP;
     }
     }

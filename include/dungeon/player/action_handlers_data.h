@@ -94,6 +94,46 @@ enum PlayerActionState {
     PLAYER_STATE_FROG_ASLEEP = 0x3A, /* frog form: asleep */
 };
 
+/* ActorRecord.action_phase of PLAYER_STATE_PUSH. */
+enum PlayerPushPhase {
+    PLAYER_PUSH_IN_VAIN = 0, /* nothing moves: play the push frames while the direction is held */
+    PLAYER_PUSH_LEAN = 0x10, /* lean on the actor ahead for four ticks, then tell it to move */
+    PLAYER_PUSH_SHOVE = 0x11, /* wait for the push frames */
+    PLAYER_PUSH_MOVE = 0x12, /* walk behind the pushed actor */
+    PLAYER_PUSH_SETTLE = 0x13, /* stop at the tile centre */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_IDLE_POSE. */
+enum IdlePosePhase {
+    IDLE_POSE_WAIT_FRAMES = 0, /* wait for the end of the running frames */
+    IDLE_POSE_HOLD = 1, /* hold the pose until a button is pressed */
+    IDLE_POSE_LEAVE = 2, /* leave the pose; an action input ends it at once */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_DIRECTED_POSE. */
+enum DirectedPosePhase {
+    DIRECTED_POSE_TURN = 0, /* turn until the player faces the camera */
+    DIRECTED_POSE_POSE = 1, /* wait for the pose, then create the effect */
+    DIRECTED_POSE_WAIT_ACTIONS = 2, /* wait for other actions, then start the item effect kept for later */
+    DIRECTED_POSE_HOLD_POSE = 0x10, /* in a scripted scene, hold the pose until the ticks end */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_FROG_ATTACK. */
+enum FrogAttackPhase {
+    FROG_ATTACK_LEAP = 0, /* jump toward the tile ahead */
+    FROG_ATTACK_STRIKE = 1, /* do the damage after three ticks (off screen at once), then wait for the frames */
+    FROG_ATTACK_LAND = 2, /* wait for the ground */
+    FROG_ATTACK_RECOVER = 3, /* wait for the end of the frames */
+    FROG_ATTACK_RETURN = 4, /* glide back to the tile centre and end the turn */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_FROG_JUMP. */
+enum FrogJumpPhase {
+    FROG_JUMP_WAIT = 0, /* wait for the ticks, then jump */
+    FROG_JUMP_AIRBORNE = 1, /* wait for the ground */
+    FROG_JUMP_FINISH = 2, /* wait for the frames and other actions, then give control back */
+};
+
 /* ActorRecord.action_phase of PLAYER_STATE_EAT. */
 enum PlayerEatPhase {
     PLAYER_EAT_BEGIN = 0, /* start the animation */

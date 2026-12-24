@@ -25,10 +25,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             return;
         }
         direction_anims_2 = death_frame_set_2;
-        sprite->frameTable = direction_anims_2;
-        select_sprite_entry(sprite,
-            direction_anims_2[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, direction_anims_2, actor->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
@@ -36,7 +33,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
     {
         u32 actor_flags;
 
-        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             u8 *direction_anims;
 
             world_state = &g_dungeon_status;
@@ -99,7 +96,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
 
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *reference_pos;
                 s8 room_id;
 
@@ -113,18 +110,15 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 }
             }
 
-            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
 
             direction_anims = death_frame_set_3;
-            sprite->frameTable = direction_anims;
-            select_sprite_entry(sprite,
-                direction_anims[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, direction_anims, actor->facing);
             actor->flags1C |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                body->action_callback.handler = death_action_resume_address;
+                body->action_callback.handler = dispatch_death_actions;
                 return;
             }
 
@@ -141,7 +135,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 0);
             actor->flags1C |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                body->action_callback.handler = death_action_resume_address;
+                body->action_callback.handler = dispatch_death_actions;
                 return;
             }
 
@@ -156,7 +150,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         } else {
             return;
         }
-        body->action_callback.handler = death_action_resume_address;
+        body->action_callback.handler = dispatch_death_actions;
         return;
     }
 }
@@ -178,10 +172,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
         dungeon_state = &g_dungeon_status;
         dungeon_state->activity_counts.parts.pending_action_count--;
         direction_frames = death_frame_set_2;
-        animation->frameTable = direction_frames;
-        select_sprite_entry(animation,
-            direction_frames[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, direction_frames, entity->facing);
         actor->action_phase++;
         return;
     }
@@ -189,10 +180,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
         if (entity->mp != 0) {
             DungeonGlobalStatus *status_page;
 
-            animation->frameTable = death_frame_set_3;
-            select_sprite_entry(animation,
-                death_frame_set_3[VIEW_DIRECTION(entity->facing)],
-                0);
+            SELECT_VIEW_FRAMES(animation, death_frame_set_3, entity->facing);
             entity->flags1C |= ACTOR_HOVERING;
             status_page = &g_dungeon_status;
             status_page->activity_counts.parts.pending_action_count++;
@@ -255,10 +243,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
             return;
         }
 
-        animation->frameTable = death_frame_set_3;
-        select_sprite_entry(animation,
-            death_frame_set_3[VIEW_DIRECTION(entity->facing)],
-            0);
+        SELECT_VIEW_FRAMES(animation, death_frame_set_3, entity->facing);
         entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
@@ -269,7 +254,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
 
             dungeon_state = &g_dungeon_status;
             dungeon_state->activity_counts.parts.pending_action_count--;
-            actor->action_callback.handler = death_action_resume_address;
+            actor->action_callback.handler = dispatch_death_actions;
         }
 
         return;

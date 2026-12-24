@@ -6,8 +6,6 @@
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
 
-extern const char card_memory_assert_format[];
-extern const char card_memory_assert_filename[];
 
 /* Processes the object's two handles and sets the object and global high-bit flags. */
 void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
@@ -22,7 +20,7 @@ void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
 
     menu = NODE_BODY(node);
     card_dev_flag_object_dirty(menu->backdrop);
-    assert_card_slot_and_set_high_bit(menu->choices);
+    card_dev_flag_slot_dirty(menu->choices);
 
     object_flags = node->flags;
     global_flags = card_ui_dirty_flags;

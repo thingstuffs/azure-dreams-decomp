@@ -444,7 +444,8 @@
         "0x80026410": "0x80406BEC",
         "0x80022F3C": "0x80403194",
         "0x800261F0": "0x80406A24",
-        "0x8002644C": "0x80406C2C"
+        "0x8002644C": "0x80406C2C",
+        "0x80024FAC": "0x80406A24"
       },
       "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
     },
@@ -459,7 +460,8 @@
         "0x800265B8": "0x80406DA0",
         "0x80022FB4": "0x8040320C",
         "0x800261F0": "0x80406A24",
-        "0x80026494": "0x80406C74"
+        "0x80026494": "0x80406C74",
+        "0x80024FAC": "0x80406A24"
       },
       "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
     },
@@ -474,7 +476,8 @@
         "0x800265B8": "0x80406DA0",
         "0x80022FB4": "0x80403234",
         "0x800261F0": "0x80406A24",
-        "0x80026494": "0x80406CB8"
+        "0x80026494": "0x80406CB8",
+        "0x80024FAC": "0x80406A24"
       },
       "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
     },

@@ -28,10 +28,54 @@ from source_layout import slus_source as layout_slus_source
 from row_db import edges_of, slus_edges
 from slus_module_context import modules, partition_context
 from slus_modules import module_for_row
-from fidelity.land_recipe_move import set_cc_ver, recipe_diff_ok
 
 ERA_CELLS = {'2.6.3', '2.7.2', '2.7.2-cdk'}
 LIVE = Path(os.environ.get('LAND_LIVE_ROOT', str(Path.home() / 'azure-clean'))).resolve()
+
+CC_LINE = re.compile(r'^(?P<ind>[ \t]*)"src/(?P<stem>[^"]+)\.c":\s*\("(?P<cell>[^"]*)",\s*"(?P<flags>[^"]*)"\),(?P<rest>.*)$')
+
+
+def set_cc_ver(configure_text: str, stem: str, cell: str, flags: str, note: str) -> str:
+    """tools/build/configure.py with TU `stem`'s CC_VER entry set to (cell, flags): the entry's line replaced,
+    or a new line added at the end of the CC_VER dict when the TU compiled with DEFAULT_CC."""
+    lines = configure_text.split("\n")
+    try:
+        start = next(i for i, l in enumerate(lines) if l.startswith("CC_VER = {"))
+    except StopIteration:
+        raise ValueError("configure.py has no CC_VER dict")
+    end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("}"))
+    entry = '    "src/%s.c": ("%s", "%s"),  # %s' % (stem, cell, flags, note)
+    hits = [i for i in range(start + 1, end) if (m := CC_LINE.match(lines[i])) and m["stem"] == stem]
+    if len(hits) > 1:
+        raise ValueError("CC_VER lists src/%s.c %d times" % (stem, len(hits)))
+    if hits:
+        lines[hits[0]] = entry
+    else:
+        lines.insert(end, entry)
+    return "\n".join(lines)
+
+
+def recipe_diff_ok(old: str, new: str, stems) -> list:
+    """Problems when the regenerated recipe differs from the pinned one anywhere but the moved TUs'
+    ccver/ccflags lines (empty list = fine)."""
+    import difflib
+    a, b = old.splitlines(), new.splitlines()
+    owner_a, cur = [], None
+    for l in a:
+        m = re.match(r"^build build/src/(\S+)\.o: cc ", l)
+        cur = m.group(1) if m else (cur if l.startswith("  ") else None)
+        owner_a.append(cur)
+    bad = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        if op != "replace" or (i2 - i1) != (j2 - j1):
+            bad.append("%s a[%d:%d] b[%d:%d]" % (op, i1, i2, j1, j2)); continue
+        for k in range(i2 - i1):
+            la, lb = a[i1 + k], b[j1 + k]
+            if owner_a[i1 + k] not in stems or not re.match(r"^  (ccver|ccflags) = ", la) or la.split("=")[0] != lb.split("=")[0]:
+                bad.append("line %d: %r -> %r" % (i1 + k + 1, la, lb))
+    return bad
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

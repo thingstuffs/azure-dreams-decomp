@@ -98,12 +98,8 @@ docs/evidence/fidelity_step1b_epilogue.md email ~ law@cygnus\.com
 # `+@unittest.skipUnless` inside a quoted patch, not an address.
 docs/evidence/gp_data_pieces/*.patch email ~ @unittest
 docs/evidence/gp_data_pieces/*/*.patch email ~ @unittest
-# fixture address on a reserved .invalid domain.
-tools/tests/test_land_packages.py email ~ test@example\.invalid
 
 # ---- name / abs-path ----
-# The scrub-hook pattern list (split strings on purpose); the tool needs the literal words.
-tools/lanes/land_packages.py name
 # PENDING ledger sanitising (ledger_plan.md): session scratch paths inside journals.
 ledger/sweeps/t45_orzero_aspsx.jsonl abs-path
 ledger/sweeps/t45_orzero_aspsx.jsonl name

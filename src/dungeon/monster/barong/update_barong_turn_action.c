@@ -51,8 +51,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         current_anim = sprite->frameTable;
         sprite->frameTable = current_anim;
         if (current_anim != barong_frame_set_2) {
-            sprite->frameTable = barong_frame_set_5;
-            select_sprite_entry(sprite, barong_frame_set_5[VIEW_DIRECTION(actor->facing)], 0);
+            SELECT_VIEW_FRAMES(sprite, barong_frame_set_5, actor->facing);
         }
         return;
     }
@@ -81,10 +80,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
             anim_table = barong_direction_frames;
             if (sprite->frameTable != anim_table) {
-                sprite->frameTable = anim_table;
-                select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
             }
             body->action_count = 0;
             body->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
@@ -181,7 +177,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             player = primary_actor_record;
             actor->facing = heading;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, barong_frame_set, barong_action_resume_address);
+                begin_actor_spell_action(body, position, sprite, barong_frame_set, update_barong_turn_action);
                 return;
             }
         }
@@ -194,7 +190,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, barong_frame_set, barong_action_resume_address);
+            begin_actor_spell_action(body, position, sprite, barong_frame_set, update_barong_turn_action);
             return;
 
         default:
@@ -230,6 +226,5 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     if (sprite->frameTable == anim_table) {
         return;
     }
-    sprite->frameTable = anim_table;
-    select_sprite_entry(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
 }

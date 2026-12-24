@@ -42,11 +42,11 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     switch (command) {
 
     case 4:
-    audio_sequence_note_off(entity->channel, entity->running_status, 0);
-    return 0;
+        audio_sequence_note_off(entity->channel, entity->running_status, 0);
+        return 0;
     case 5:
-    audio_sequence_note_off(entity->channel, entity->running_status, 0);
-    return 1;
+        audio_sequence_note_off(entity->channel, entity->running_status, 0);
+        return 1;
     case 1:
     {
         u32 slot_index;
@@ -83,15 +83,15 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
         break;
     }
     case 57:
-    operand = read_sequence_byte(entity);
-    entity->track_finished = 1;
-    break;
+        operand = read_sequence_byte(entity);
+        entity->track_finished = 1;
+        break;
     default:
     default_command:
-    next_byte_2 = read_sequence_byte(entity);
-    operand = next_byte_2;
-    audio_dispatch_midi_event(entity, (entity->channel + 0xB0) & 0xFF,
-                  saved_command & 0x7F, next_byte_2 & 0x7F);
+        next_byte_2 = read_sequence_byte(entity);
+        operand = next_byte_2;
+        audio_dispatch_midi_event(entity, (entity->channel + 0xB0) & 0xFF,
+                      saved_command & 0x7F, next_byte_2 & 0x7F);
     }
 
     return 0 < (operand & 0x80);

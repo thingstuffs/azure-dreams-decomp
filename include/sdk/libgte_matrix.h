@@ -32,6 +32,7 @@ typedef struct CVECTOR {
 } CVECTOR;
 
 void PopMatrix(void);
+int rsin(int);
 void RotTransSV(struct SVECTOR *, struct SVECTOR *, int *);
 
 #endif

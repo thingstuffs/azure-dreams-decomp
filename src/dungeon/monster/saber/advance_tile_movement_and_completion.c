@@ -18,6 +18,7 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Advance movement toward a tile, update animation, and resolve completion. */
@@ -38,11 +39,7 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        sprite->frameTable = saber_hop_launch_frames;
-        select_sprite_entry(
-            sprite,
-            saber_hop_launch_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, saber_hop_launch_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
@@ -64,7 +61,7 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
             pos_y = motion->y.w.i;
             pos_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - pos_y) << 16) /
+                ((tile_origin(sprite->tile_y) - pos_y) << 16) /
                 body->action_count;
 
             body->action_data.height =
@@ -89,11 +86,7 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = saber_hop_landing_frames;
-            select_sprite_entry(
-                sprite,
-                saber_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, saber_hop_landing_frames, actor->facing);
             body->action_phase++;
         }
         break;
@@ -102,11 +95,7 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
         if (sprite->frameTable == saber_direction_frames) {
             break;
         }
-        sprite->frameTable = saber_direction_frames;
-        select_sprite_entry(
-            sprite,
-            saber_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, saber_direction_frames, actor->facing);
         break;
     }
     body->action_timer--;

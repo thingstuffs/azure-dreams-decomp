@@ -40,7 +40,7 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
 
         special_callback = body->action_callback.handler;
         if (special_callback == pulunpa_action_resume_address ||
-            special_callback == pulunpa_variant_action_address) {
+            special_callback == update_pulunpa_behavior) {
             special_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= PATH_LENGTH_MASK;

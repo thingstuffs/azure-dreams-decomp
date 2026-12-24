@@ -32,7 +32,6 @@ void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect, ObjectPositio
     advance_sprite_animation_and_textures(sprite);
 
     if (effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_SHADE_CALLBACKS_API_H
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
+#include "dungeon/effect/sprite_callbacks_api.h"
 
 struct EffectObjectGroupsBody;
 struct FadingMotionParticleBody;
@@ -9,7 +10,6 @@ struct ObjectPosition;
 struct RotatingFadeQuadBody;
 struct SpriteFrameState;
 struct SpriteDecayState;
-void advance_damped_effect_motion_and_color(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *unused_sprite);
 void advance_decaying_effect_state(struct SpriteDecayState *effect, ObjectPosition *position);
 struct AttachedEffectBody;
 void update_attached_effect(struct AttachedEffectBody *effect, struct ObjectPosition *position_arg, SpriteFrameState *sprite);

@@ -26,6 +26,16 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
+
+/* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
+enum KidSpellPhase {
+    KID_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
+    KID_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
+    KID_SPELL_RELEASE = 2, /* let the spell go when six ticks have passed since CAST or the frames have ended */
+    KID_SPELL_RECOIL = 3, /* slide back */
+    KID_SPELL_FINISH = 0x10, /* glide to the tile centre; when the spell has ended, give control back */
+};
 
 /* Advances an item action through setup, animation, movement, and cleanup. */
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and
@@ -60,7 +70,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
     owner_sprite = child->entries;
     body->action_timer--;
     switch (body->action_phase) {
-    case 0:
+    case KID_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             s32 kind_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
 
@@ -137,10 +147,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             }
 
             child->flags &= 0x7FFF;
-            owner_sprite->frameTable = kid_child_display_direction_frames;
-            select_sprite_entry(owner_sprite,
-                kid_child_display_direction_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(owner_sprite, kid_child_display_direction_frames, actor->facing);
             if (!create_actor_spell_effect(actor, item_slot, special_item, &body->action_state_flags)) {
                 return;
             }
@@ -163,7 +170,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case KID_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -172,7 +179,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case KID_SPELL_RELEASE:
         if (body->action_timer > 0 &&
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -180,14 +187,14 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 7;
         body->action_state_flags |= ACTION_SPELL_RELEASED;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            next_state = 0x10;
+            next_state = KID_SPELL_FINISH;
             body->action_phase = next_state;
             return;
         }
         body->action_phase++;
         return;
 
-    case 3:
+    case KID_SPELL_RECOIL:
         if (body->action_timer < 4) {
             motion->velocity_x.v = -step_x << 18;
             motion->velocity_y.v = -step_z << 18;
@@ -197,16 +204,16 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         }
         next_state = 4;
         body->action_timer = next_state;
-        next_state = 0x10;
+        next_state = KID_SPELL_FINISH;
         body->action_phase = next_state;
         return;
 
-    case 16:
-        target_x = sprite->tile_x << 6;
+    case KID_SPELL_FINISH:
+        target_x = tile_origin(sprite->tile_x);
         current_x = motion->x.w.i - TILE_SIZE / 2;
 
         motion->velocity_x.v = (target_x - current_x) << 14;
-        target_z = sprite->tile_y << 6;
+        target_z = tile_origin(sprite->tile_y);
         current_z = motion->y.w.i - TILE_SIZE / 2;
 
         motion->velocity_y.v = (target_z - current_z) << 14;
@@ -228,10 +235,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
                 if (sprite->frameTable == kid_frame_set_1) {
                     next_animation = alternate_animation;
                 }
-                sprite->frameTable = next_animation;
-                select_sprite_entry(sprite,
-                    next_animation[VIEW_DIRECTION(actor->facing)],
-                    0);
+                SELECT_VIEW_FRAMES(sprite, next_animation, actor->facing);
             }
         }
 

@@ -83,21 +83,21 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
     case 2:
         {
-            u8 *glow;
+            DungeonParameters *glow;
             s32 glow_color;
             s32 color_step;
             u16 frames_left;
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
-                glow = glow_texture_ellipse_parameters;
-                glow_color = glow[0xC];
+                glow = &glow_texture_ellipse_parameters;
+                glow_color = glow->x2;
                 color_step = (0x14 - glow_color) / effect->stage_ticks;
                 draw_params.words[0] = 0x01000340;
                 draw_params.words[1] = 0x00200020;
                 glow_color += color_step;
-                glow[0xC] = glow_color;
-                glow[0xD] = glow_color;
+                glow->x2 = glow_color;
+                glow->y2 = glow_color;
                 draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
             }
             frames_left = --effect->stage_ticks;
@@ -111,14 +111,13 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
     case 3:
         {
-            u8 *glow;
+            DungeonParameters *glow;
             s32 glow_color;
             s32 fast_color;
             s32 slow_color;
             s16 fade_step;
             s32 color_step;
             u16 angle_step;
-            u16 frames_left;
 
             position->z.w.i +=
                 (position->velocity_z.w.i - position->z.w.i) /
@@ -131,15 +130,15 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
-                glow = glow_texture_ellipse_parameters;
-                glow_color = glow[0xC];
+                glow = &glow_texture_ellipse_parameters;
+                glow_color = glow->x2;
                 color_step = (0x10 - glow_color) /
                     effect->stage_ticks;
                 draw_params.words[0] = 0x01000340;
                 draw_params.words[1] = 0x00200020;
                 glow_color += color_step;
-                glow[0xC] = glow_color;
-                glow[0xD] = glow_color;
+                glow->x2 = glow_color;
+                glow->y2 = glow_color;
                 draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
             }
             if (effect->group_index != 0) {

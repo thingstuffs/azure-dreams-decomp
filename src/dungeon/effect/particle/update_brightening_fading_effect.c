@@ -34,6 +34,7 @@
 #include "dungeon/player/actor_sprite_sources.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/effect/mesh/linked_mesh_processor.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 /* Animated terrain grids, tile-region restoration, projected quads, and fading particle transitions. */
 
 extern s32 D_80027328;
@@ -42,6 +43,15 @@ extern s32 D_80027328;
  * first read-only word. The aligned switch
  * table follows, before the code. */
 void (*const dungeon_197e800_entry)(void *) = update_seven_by_seven_tile_grid_spell;
+
+/* spell.phase of the spell on seven by seven tiles. */
+enum TileGridSpellPhase {
+    TILE_GRID_SPELL_BEGIN = 0, /* set up the tiles */
+    TILE_GRID_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the effect that brightens */
+    TILE_GRID_SPELL_DELAY = 2, /* wait 17 ticks */
+    TILE_GRID_SPELL_WAIT_TILES = 3, /* wait until all tile quads have faded, then restore the map */
+    TILE_GRID_SPELL_WAIT_PARTS = 4, /* wait until no tile was updated, then remove */
+};
 
 /* Advances the object's state and draws its 7-by-7 grid. */
 void update_seven_by_seven_tile_grid_spell(void *body)
@@ -65,7 +75,7 @@ void update_seven_by_seven_tile_grid_spell(void *body)
     ActorRecord *display;
     ActorRecord *source_obj;
     switch (object_bytes->spell.phase) {
-    case 0:
+    case TILE_GRID_SPELL_BEGIN:
         row_index = 0;
         brightening_effect_update_count = 1;
         config_byte = object_bytes->spell.variant;
@@ -106,7 +116,7 @@ void update_seven_by_seven_tile_grid_spell(void *body)
         object_bytes->spell.phase++;
                         /* fallthrough */
 
-    case 1:
+    case TILE_GRID_SPELL_WAIT_RELEASE:
         if ((object_bytes->spell.context[0] & ACTION_SPELL_RELEASED) != 0) {
             source = object_bytes->spell.caster;
             created_obj = create_brightening_fading_effect(NODE_HEADER(source)->position, source);
@@ -120,7 +130,7 @@ void update_seven_by_seven_tile_grid_spell(void *body)
         }
         break;
 
-    case 2:
+    case TILE_GRID_SPELL_DELAY:
         object_bytes->delay--;
         if (object_bytes->delay >= 0) {
             break;
@@ -129,14 +139,14 @@ void update_seven_by_seven_tile_grid_spell(void *body)
         object_bytes->spell.phase++;
                             /* fallthrough */
 
-    case 3:
+    case TILE_GRID_SPELL_WAIT_TILES:
         if (brightening_effect_update_count == 0) {
             restore_saved_map_tile_region();
             object_bytes->spell.phase++;
         }
         break;
 
-    case 4:
+    case TILE_GRID_SPELL_WAIT_PARTS:
         if (terrain_effect_update_count == 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -366,7 +376,6 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
     s32 offset_y;
     s32 random_value;
     ActorRecord *tile;
-    u16 timer;
 
     terrain_effect_update_count++;
     if (state->active == 0) {
@@ -392,7 +401,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                         terrain_effect_height_grid[grid_y][grid_x] + origin->z.w.i;
                 }
                 if (!(func_80069EF8() & 7)) {
-                    spawn_ballistic_tile_fragment_particle(tile_x << 6, tile_y << 6,
+                    spawn_ballistic_tile_fragment_particle(tile_x << 6, tile_origin(tile_y),
                                   terrain_effect_height_grid[grid_y][grid_x], grid_x,
                                   grid_y);
                 }
@@ -658,7 +667,6 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
 void advance_ballistic_fading_effect(BallisticTileFragmentBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u8 brightness;
-    s16 ticks_left;
 
     terrain_effect_update_count++;
 
@@ -686,19 +694,13 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     MATRIX view_matrix;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     GpuContext **render_context = &g_game_work.draw_buffer;
-    u32 *ot_entry;
-    s32 packet_addr;
     s32 corner0_visible;
     s32 corner1_visible;
     s32 corner2_visible;
     s32 corner3_visible;
     s32 first_two_visible;
     s32 first_three_visible;
-    s8 u_right;
-    s8 v_bottom;
     u32 depth;
-    u8 u_left;
-    u8 v_top;
     TerrainQuadPacket *packet;
     SpritePartTexture *texture;
 
@@ -871,7 +873,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
                 tile_y >= (1 << map->shiftY)) {
                 surface = NULL;
             } else {
-                surface = select_containing_cell_surface(((tile_x << 6) + 0x20) & 0xFFFF, ((tile_y << 6) + 0x20) & 0xFFFF, -0x400);
+                surface = select_containing_cell_surface(tile_center(tile_x) & 0xFFFF, (tile_center(tile_y)) & 0xFFFF, -0x400);
             }
             terrain_effect_cell_surfaces[row][col] = surface;
         }
@@ -1274,8 +1276,7 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
                     brightening_effect_update_count = 0;
                 }
             }
-            NODE_HEADER(quad)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(quad);
         }
     }
 }
@@ -1451,56 +1452,56 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         step_offset = ((state->x - current_coord) / 8) * (state->step + 1);
         target->x += (current_coord + step_offset - target->x) / state->timer;
     }
-    {
-        s32 step_offset;
+        {
+            s32 step_offset;
 
-        current_coord = state->cur_y;
-        step_offset = ((state->y - current_coord) / 8) * (state->step + 1);
-        target->y += (current_coord + step_offset - target->y) / state->timer;
-    }
-    {
-        s32 step_offset;
+            current_coord = state->cur_y;
+            step_offset = ((state->y - current_coord) / 8) * (state->step + 1);
+            target->y += (current_coord + step_offset - target->y) / state->timer;
+        }
+        {
+            s32 step_offset;
 
-        current_coord = state->cur_z;
-        distance = state->z - current_coord;
-        step_offset = (distance / 8) * (state->step + 1);
-        target->z += (current_coord + step_offset - target->z) / state->timer;
-    }
+            current_coord = state->cur_z;
+            distance = state->z - current_coord;
+            step_offset = (distance / 8) * (state->step + 1);
+            target->z += (current_coord + step_offset - target->z) / state->timer;
+        }
 
-    smoothed_coord = state->cur_x + ((target->x - state->cur_x) >> 2);
-    state->cur_x = smoothed_coord;
-    target->cur_x = smoothed_coord;
-    smoothed_coord = state->cur_y + ((target->y - state->cur_y) >> 2);
-    state->cur_y = smoothed_coord;
-    target->cur_y = smoothed_coord;
-    smoothed_coord = state->cur_z + ((target->z - state->cur_z) >> 2);
-    state->cur_z = smoothed_coord;
-    target->cur_z = smoothed_coord;
+        smoothed_coord = state->cur_x + ((target->x - state->cur_x) >> 2);
+        state->cur_x = smoothed_coord;
+        target->cur_x = smoothed_coord;
+        smoothed_coord = state->cur_y + ((target->y - state->cur_y) >> 2);
+        state->cur_y = smoothed_coord;
+        target->cur_y = smoothed_coord;
+        smoothed_coord = state->cur_z + ((target->z - state->cur_z) >> 2);
+        state->cur_z = smoothed_coord;
+        target->cur_z = smoothed_coord;
 
-    state->timer--;
-    if (state->timer > 0) {
+        state->timer--;
+        if (state->timer > 0) {
+            return;
+        }
+        spawn_blinking_sprite_flash(state->x, state->y, state->z);
+        const_reg = 5;
+        state->timer = const_reg; state->state++;
         return;
-    }
-    spawn_blinking_sprite_flash(state->x, state->y, state->z);
-    const_reg = 5;
-    state->timer = const_reg; state->state++;
-    return;
 
     case 2:
-    sprite->color.c.r -= sprite->color.c.r / state->timer;
-    state->timer--;
-    if (state->timer > 0) {
+        sprite->color.c.r -= sprite->color.c.r / state->timer;
+        state->timer--;
+        if (state->timer > 0) {
+            return;
+        }
+        if (state->step == 0) {
+            sprite->color.c.r = 0;
+            const_reg = 4;
+            state->phase = const_reg;
+            state->state++;
+            return;
+        }
+        NODE_MARK_REMOVE(state);
         return;
-    }
-    if (state->step == 0) {
-        sprite->color.c.r = 0;
-        const_reg = 4;
-        state->phase = const_reg;
-        state->state++;
-        return;
-    }
-    NODE_MARK_REMOVE(state);
-    return;
 
     case 3:
     {

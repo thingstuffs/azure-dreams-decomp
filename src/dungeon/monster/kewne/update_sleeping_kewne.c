@@ -13,9 +13,9 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "engine/entity.h"
+#include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 
-extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -39,10 +39,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = kewne_frame_set_1;
-        select_sprite_entry(sprite,
-            kewne_frame_set_1[VIEW_DIRECTION(actor_state->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_frame_set_1, actor_state->facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
@@ -51,7 +48,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteF
         return;
 
     case ACTOR_REST_WAIT:
-        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
             global_base = &g_dungeon_status;
             if (global_base->flags & TURN_ACTORS_MOVE) {
                 return;
@@ -103,7 +100,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteF
             }
             update_actor_status_and_mp(actor_state);
             on_actor_status_updated(actor_state);
-            if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
@@ -114,17 +111,14 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteF
                     }
                 }
             }
-            if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
                 return;
             }
         }
-        sprite->frameTable = kewne_frame_set_2;
-        select_sprite_entry(sprite,
-            kewne_frame_set_2[VIEW_DIRECTION(actor_state->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_frame_set_2, actor_state->facing);
         actor_state->flags1C |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->action_callback.handler = kewne_action_resume_address;
+            actor->action_callback.handler = update_actor_animation_and_behavior;
             return;
         }
         actor->action_phase++;
@@ -137,7 +131,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteF
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        actor->action_callback.handler = kewne_action_resume_address;
+        actor->action_callback.handler = update_actor_animation_and_behavior;
         return;
     }
 }

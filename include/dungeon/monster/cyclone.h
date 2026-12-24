@@ -56,7 +56,7 @@ void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, Object
 
 void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
 void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct Actor;
@@ -99,6 +99,13 @@ enum CycloneState {
     CYCLONE_STATE_CHANGE_APPETITE = 0x17, /* party side: cure anorexia of the target; enemy: inflict it */
     CYCLONE_STATE_APPETITE_BLOCKED = 0x18, /* the same gesture, stopped by a wall before any target */
     CYCLONE_STATE_APPETITE_MISSED = 0x19, /* the same gesture, ended by a floor step or with no target in reach */
+};
+
+/* ActorRecord.action_phase of the actions with which Cyclone creates an effect object. */
+enum CycloneEffectPhase {
+    CYCLONE_EFFECT_CREATE = 0, /* wait for frame 1, then create the object; off screen go to FINISH */
+    CYCLONE_EFFECT_WAIT = 1, /* wait for the ticks of the object; the anorexia action sets or clears the status at the end */
+    CYCLONE_EFFECT_FINISH = 2, /* wait four ticks, spend MP, give control back */
 };
 
 #endif

@@ -17,7 +17,16 @@
 #include "dungeon/monster/garuda_frames.h"
 #include "dungeon/monster/garuda/direction_frames.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
+
+/* ActorRecord.action_phase of the flight to the next tile. After the last one only action_timer runs out. */
+enum GarudaTileFlightPhase {
+    GARUDA_TILE_FLIGHT_WAIT_FRAMES = 0, /* wait for the end of the running frames */
+    GARUDA_TILE_FLIGHT_TAKE_OFF = 1, /* wait for the take-off frames */
+    GARUDA_TILE_FLIGHT_FLY = 2, /* fly in an arc to the tile */
+    GARUDA_TILE_FLIGHT_LAND = 3, /* wait for the ground, then stand on the tile centre */
+};
 
 /* Advance a timed movement animation, snap the entity to its tile, and finish the action. */
 void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
@@ -36,7 +45,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
     DungeonGlobalStatus *global_base;
 
     switch (body->action_phase) {
-    case 0:
+    case GARUDA_TILE_FLIGHT_WAIT_FRAMES:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -49,7 +58,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_work.height = 0;
         body->action_phase++;
         break;
-    case 1:
+    case GARUDA_TILE_FLIGHT_TAKE_OFF:
         body->height_offset.value += 0xC0000;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
@@ -64,7 +73,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         body->height_offset.value -= 0x400000;
         body->action_phase++;
                         /* fall through */
-    case 2:
+    case GARUDA_TILE_FLIGHT_FLY:
         move_ticks = body->tail.scratch.garuda.move_ticks;
         body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
@@ -77,7 +86,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             world_y = motion->y.w.i;
             world_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - world_y) << 16) /
+                ((tile_origin(sprite->tile_y) - world_y) << 16) /
                 body->tail.scratch.garuda.move_ticks;
 
             arc_base = (0 - rsin(body->tail.scratch.garuda.move_ticks * 0x199)) << 10;
@@ -100,7 +109,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_phase++;
         }
                         /* fall through */
-    case 3:
+    case GARUDA_TILE_FLIGHT_LAND:
         if (!(entity->flags1C & ACTOR_GROUNDED)) {
             break;
         }

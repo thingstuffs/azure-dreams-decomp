@@ -58,7 +58,7 @@ ActorRecord *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
         object->update_callback = &update_actor_motion_and_brightness;
-        entity->action_callback.address = &actor_default_action_address;
+        entity->action_callback.address = &resolve_actor_turn_status;
         sprite->room_index =
             find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x,

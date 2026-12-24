@@ -5,9 +5,9 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 #include "town/scene/state_data.h"
+#include "town/scene/library_scene_data.h"
 
 #include "town/data.h"
-extern const u8 library_shared_response[];
 
 /* Updates shared state and increments the current table entry if the selector-10 check returns zero. */
 const u8 *apply_entry_values_and_count_entry(TownObjectSet *set, s32 unused, s32 selector) {

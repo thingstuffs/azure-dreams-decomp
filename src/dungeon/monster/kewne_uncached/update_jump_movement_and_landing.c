@@ -15,6 +15,7 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/monster/kewne.h"
 
 
 
@@ -38,13 +39,13 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
     s32 velocity_y;
 
     state = body->action_phase;
-    if (state >= 5) {
+    if (state > KEWNE_TRAIL_ATTACK_FINISH) {
         return;
     }
     switch (state) {
-    case 0:
+    case KEWNE_TRAIL_ATTACK_RISE:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 4;
+            body->action_phase = KEWNE_TRAIL_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -65,15 +66,12 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (body->action_work.parts.high < 0x30) {
             return;
         }
-        sprite->frameTable = kewne_uncached_trail_attack_leap_direction_frames;
-        select_sprite_entry(sprite,
-            kewne_uncached_trail_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_leap_direction_frames, actor->facing);
         func_801753DC(NODE_HEADER(body), &actor->facing);
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case 1:
+    case KEWNE_TRAIL_ATTACK_LEAP:
         dir_offset = (actor->facing >> 8) & 0xE;
         step_x = dir_step_x[dir_offset >> 1] << 16;
         step_y = dir_step_y[dir_offset >> 1] << 16;
@@ -85,15 +83,12 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (body->action_timer < 9) {
             return;
         }
-        sprite->frameTable = kewne_uncached_trail_attack_strike_direction_frames;
-        select_sprite_entry(sprite,
-            kewne_uncached_trail_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_strike_direction_frames, actor->facing);
         play_sound_if_enabled(0x808);
         body->action_phase++;
         return;
 
-    case 2:
+    case KEWNE_TRAIL_ATTACK_STRIKE:
         if (body->action_timer == 10) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
@@ -114,10 +109,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (body->action_timer < 13) {
             return;
         }
-        sprite->frameTable = kewne_uncached_trail_attack_recover_direction_frames;
-        select_sprite_entry(sprite,
-            kewne_uncached_trail_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_recover_direction_frames, actor->facing);
 
         velocity_x = -x_table_2[FACING_DIRECTION(actor->facing)] << 18;
         velocity_x += velocity_x >> 2;
@@ -132,7 +124,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         body->action_phase++;
         return;
 
-    case 3:
+    case KEWNE_TRAIL_ATTACK_GLIDE_BACK:
         motion->velocity_x.v -= body->tail.scratch.kewne_uncached.velocity_step_x;
         motion->velocity_y.v -= body->tail.scratch.kewne_uncached.velocity_step_y;
         if (body->action_work.parts.high > 0) {
@@ -141,7 +133,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
             body->action_work.parts.high = 0;
         }
     /* fallthrough */
-    case 4:
+    case KEWNE_TRAIL_ATTACK_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

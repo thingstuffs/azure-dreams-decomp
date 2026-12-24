@@ -155,12 +155,12 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             else {
                 voice_request.sample_note = tone_data->shift | (tone_data->center << 8);
             }
-            apply_voice_attributes_and_key_on(&voice_request);
+            SpuSetKeyOnWithAttr(&voice_request);
             if (tone_data->mode & 4) {
-                set_reverb_voice_mask(1, audio_voice_masks[channel]);
+                SpuSetReverbVoice(1, audio_voice_masks[channel]);
             }
             else {
-                set_reverb_voice_mask(0, audio_voice_masks[channel]);
+                SpuSetReverbVoice(0, audio_voice_masks[channel]);
             }
         }
         else {

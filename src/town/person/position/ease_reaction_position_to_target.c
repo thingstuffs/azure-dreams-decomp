@@ -12,7 +12,6 @@ void ease_reaction_position_to_target(TownObjectRecord *object, ObjectPosition *
     s32 x_delta;
     s32 y_delta;
     s32 z_delta;
-    u16 timer;
 
     object->timer--;
     if (object->timer <= 0) {

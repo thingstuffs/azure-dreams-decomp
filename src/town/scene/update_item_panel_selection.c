@@ -5,7 +5,6 @@
 #include "town/devkit/old_minigame_imports.h"
 
 #include "town/scene/value_total_data.h"
-extern u8 betting_panel_trigger_bounds[24];
 
 /* Slides panel choices and records a hit choice when the shared value is at least 1000. */
 void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *position, LitMeshSprite *output_data) {
@@ -64,7 +63,6 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
 
     case 2:
     {
-        s32 value;
         position->z.v += 0x80000;
         if (position->z.v > 0x3FFFFF) {
             position->z.v = 0x400000;

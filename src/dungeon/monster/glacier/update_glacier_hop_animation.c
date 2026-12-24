@@ -17,6 +17,7 @@
 #include "dungeon/monster/glacier/direction_frames.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 
@@ -30,7 +31,6 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
     s32 height;
     s32 height_offset;
     s32 frame_count;
-    s32 action_timer;
     s32 actor_flags;
     DungeonGlobalStatus *global_base;
 
@@ -39,11 +39,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        sprite->frameTable = glacier_hop_takeoff_frames;
-        select_sprite_entry(
-            sprite,
-            glacier_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+        SELECT_VIEW_FRAMES(sprite, glacier_hop_takeoff_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = 5;
@@ -64,7 +60,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
 
             position_component = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
-                (((sprite->tile_y << 6) - position_component) << 16) /
+                ((tile_origin(sprite->tile_y) - position_component) << 16) /
                 body->action_count;
             body->action_data.height =
                 (-rsin(body->action_count * 0x199)) << 9;
@@ -89,11 +85,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = 0x1400;
             sprite->scale_y = 0xC00;
-            sprite->frameTable = glacier_hop_landing_frames;
-            select_sprite_entry(
-                sprite,
-                glacier_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
-                0);
+            SELECT_VIEW_FRAMES(sprite, glacier_hop_landing_frames, actor->facing);
             body->action_phase++;
         }
         break;

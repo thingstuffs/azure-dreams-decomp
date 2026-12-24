@@ -19,7 +19,6 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     SpritePartTexture *next_frame;
     u8 fade_in_brightness;
     u8 fade_out_brightness;
-    void *history_dst;
     void *related;
     ObjectNodeHeader *parent;
     SpriteFrameState *related_sprite;
