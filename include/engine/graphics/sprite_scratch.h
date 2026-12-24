@@ -40,7 +40,7 @@ typedef struct SpriteQuadScratch {
     /* 0x098 */ SVECTOR rotated[4]; /* rotated corners of the rotating quads; projected parts in draw_transformed_sprite_parts; [0] holds RotMatrix angles in the sprite quad builders */
     /* 0x0B8 */ SpriteScratchScreenPoint screen_origin;
     /* 0x0BC */ u8 pad_BC[4];
-    /* 0x0C0 */ u32 sort_depth;
+    /* 0x0C0 */ s32 sort_depth;
     /* 0x0C4 */ s32 second_depth; /* second vertex depth in transform_mesh_and_append_draw_packets; depth base in render_three_by_three_terrain_grid */
     /* 0x0C8 */ s32 third_depth;
     /* 0x0CC */ s32 depth_offset;

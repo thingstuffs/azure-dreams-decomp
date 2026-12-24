@@ -16,10 +16,10 @@
 #include "slus/data.h"
 
 static s32 runtime_directory_entry_count = 4;
-static void *runtime_resource_load_target;
+static struct CdReadCommand *runtime_resource_load_target;
 
 /* Return the index of a matching table key, or -1 if absent. */
-s32 find_runtime_table_key_index(void *key)
+s32 find_runtime_table_key_index(struct CdReadCommand *key)
 {
     s32 entry_index;
     s32 result;
@@ -66,7 +66,7 @@ void move_directory_entry_to_front(s32 index)
 }
 
 /* Binds data and its paired pointer from the resource directory, then loads the indexed record. */
-void load_indexed_resource_record(void *key, s32 entry_index)
+void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
 {
     RuntimeResourceEntry *entry;
     RuntimeResourceEntry *entries;
@@ -86,7 +86,7 @@ void load_indexed_resource_record(void *key, s32 entry_index)
 }
 
 /* Returns the key's index, assigning the last index if lookup fails or is bypassed. */
-s32 find_or_load_runtime_resource_key(void *key)
+s32 find_or_load_runtime_resource_key(struct CdReadCommand *key)
 {
     s32 index;
 
@@ -108,7 +108,7 @@ s32 find_or_load_runtime_resource_key(void *key)
 s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
     FadeManagerBody *state = &fade_manager_state;
     SpeakerResourceEntry *entries;
-    void *entry_data;
+    struct CdReadCommand *entry_data;
     s32 result;
 
     if (entry_index >= 0) {
@@ -120,9 +120,9 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
                 result = find_or_load_runtime_resource_key(entry_data);
                 move_directory_entry_to_front(result);
 
-                LoadImage(resource_directory_upload_rectangles, (void *)runtime_resource_directory.entries[0].data);
+                LoadImage(resource_directory_upload_rectangles, runtime_resource_directory.entries[0].data);
                 LoadImage(&resource_directory_upload_rectangles[1],
-                          (void *)(runtime_resource_directory.entries[0].data + 0x2000));
+                          runtime_resource_directory.entries[0].data + 0x2000 / sizeof(u32));
 
                 return result;
             }

@@ -13,12 +13,21 @@
   "entries": [
     {
       "row": "town/func_80883004",
-      "home": "town/func_80883004",
-      "tu": "src/town/devkit/dev_report_kind_mode_sno_alt.c",
+      "tu": "src/town/devkit/dev_report_kind_mode_sno.c",
+      "home": "town/func_80877FEC",
       "foff": "0x803004",
       "vma": "0x80700804",
       "size": 144,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80701DC4": "0x8070070C",
+        "0x80701DC8": "0x80700710",
+        "0x80701FCC": "0x807007B4",
+        "0x80701FD8": "0x807007C0",
+        "0x80701FE0": "0x807007C8",
+        "0x80701FE8": "0x807007D0",
+        "0x807030B8": "0x80700E4C"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_80883094",
@@ -83,30 +92,43 @@
     },
     {
       "row": "town/func_808832D4",
-      "home": "town/func_808832D4",
-      "tu": "src/town/scene/flags/process_pair_bit_table.c",
+      "tu": "src/town/devkit/clear_table_flag_pair.c",
+      "home": "town/func_808813CC",
       "foff": "0x8032D4",
       "vma": "0x80700AD4",
       "size": 88,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700638": "0x80700714"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_8088332C",
-      "home": "town/func_8088332C",
-      "tu": "src/town/devkit/copy_devkit_scene_step_reset.c",
+      "tu": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "home": "town/func_80881424",
       "foff": "0x80332C",
       "vma": "0x80700B2C",
       "size": 84,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700630": "0x8070070C",
+        "0x80700634": "0x80700710",
+        "0x80700B4C": "0x80700A78"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_80883380",
-      "home": "town/func_80883380",
-      "tu": "src/town/scene/read_selected_devkit_entry_value.c",
+      "tu": "src/town/devkit/read_selected_table_value.c",
+      "home": "town/func_80881478",
       "foff": "0x803380",
       "vma": "0x80700B80",
       "size": 88,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700630": "0x8070070C",
+        "0x80700670": "0x80700734",
+        "0x8070096C": "0x80700998"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808833D8",
@@ -159,21 +181,34 @@
     },
     {
       "row": "town/func_80883524",
-      "tu": "src/town/scene/shift_index_and_add_offset.c",
-      "home": "town/func_80883524",
+      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "home": "town/func_80878A54",
       "foff": "0x803524",
       "vma": "0x80700D24",
       "size": 36,
-      "evidence": "TU view gather: moved from town/ll34_803524_80700d24 (same load delta) so the merged file's members share one view"
+      "bindings": {
+        "0x80702C14": "0x80700768",
+        "0x807030B0": "0x80700E44"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_80883548",
-      "home": "town/func_80883548",
-      "tu": "src/town/devkit/redraw_devkit_list_and_rekey_rows.c",
+      "tu": "src/town/devkit/redraw_busy_entry_list.c",
+      "home": "town/func_808816D8",
       "foff": "0x803548",
       "vma": "0x80700D48",
       "size": 236,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700704": "0x80700774",
+        "0x80700740": "0x807007B0",
+        "0x807007A8": "0x807007D4",
+        "0x807007D0": "0x807007FC",
+        "0x80701000": "0x80700E40",
+        "0x80701008": "0x80700E48",
+        "0x8070100C": "0x80700E4C"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     }
   ]
 }

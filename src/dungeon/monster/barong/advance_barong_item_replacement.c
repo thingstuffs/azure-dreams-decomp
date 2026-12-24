@@ -13,6 +13,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/barong_action_frames.h"
 #include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
 
 
 /* ActorRecord.action_phase of the action with which Barong takes an item and gives another. */
@@ -54,10 +55,10 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         }
 
         actor_flags = actor->flags14;
-        if (!(actor_flags & 0x00800000)) {
+        if (!(actor_flags & ACTOR_EVENT_PENDING)) {
             return;
         }
-        actor->flags14 = actor_flags & 0xFF7FFFFF;
+        actor->flags14 = actor_flags & ~ACTOR_EVENT_PENDING;
         body->action_timer = 0;
         body->action_phase++;
         SELECT_VIEW_FRAMES(sprite, barong_item_replacement_start_frames, actor->facing);

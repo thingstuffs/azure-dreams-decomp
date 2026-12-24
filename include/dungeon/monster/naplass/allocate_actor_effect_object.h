@@ -12,6 +12,7 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 
 
@@ -21,6 +22,5 @@ struct ObjectNodeHeader;
 
 
 
-extern s32 generate_random_value(void);
-void * allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

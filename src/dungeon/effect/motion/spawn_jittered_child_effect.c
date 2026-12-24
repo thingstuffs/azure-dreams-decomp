@@ -6,6 +6,14 @@
 #include "shared/dungeon_effect_views.h"
 
 
+static inline s16 jitter_position(s16 origin, s32 sample, s16 offset, s32 bias) {
+    s16 shift;
+
+    origin += sample;
+    shift = offset + bias;
+    return origin + shift;
+}
+
 /* Creates a child effect at a random offset from its source and stores the supplied control values. */
 void spawn_jittered_child_effect(
     ObjectNodeHeader *source,
@@ -22,9 +30,6 @@ void spawn_jittered_child_effect(
     s32 jitter_x;
     s32 jitter_y;
     s32 jitter_z;
-    s16 bias_x;
-    s16 bias_y;
-    s16 bias_z;
     s16 position_x;
     s16 position_y;
     s16 position_z;
@@ -33,23 +38,19 @@ void spawn_jittered_child_effect(
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
 
-    object_cursor = allocate_list_node(0x211, source);
+    object_cursor = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, source);
     if (object_cursor != NULL) {
         object_cursor->update_callback = raise_entity_to_ground;
         jitter_x = rand() & 0x1F;
         position_x = source->position->x.w.i;
         dest_x = object_cursor->position;
-        position_x += jitter_x;
-        bias_x = offset_x - 0x10;
-        position_x += bias_x;
+        position_x = jitter_position(position_x, jitter_x, offset_x, -0x10);
         dest_x->x.w.i = position_x;
 
         jitter_y = rand() & 0x1F;
         position_y = source->position->y.w.i;
         dest_y = object_cursor->position;
-        position_y += jitter_y;
-        bias_y = offset_y - 0x10;
-        position_y += bias_y;
+        position_y = jitter_position(position_y, jitter_y, offset_y, -0x10);
         dest_y->y.w.i = position_y;
 
         jitter_z = rand();
@@ -58,9 +59,7 @@ void spawn_jittered_child_effect(
         position_z = source->position->z.w.i;
         fields = NODE_BODY(object_cursor);
         dest_z = object_cursor->position;
-        position_z += jitter_z;
-        bias_z = offset_z + 0x10;
-        position_z += bias_z;
+        position_z = jitter_position(position_z, jitter_z, offset_z, 0x10);
         dest_z->z.w.i = position_z;
         fields->direction = field_34;
         fields->brightness = field_52;

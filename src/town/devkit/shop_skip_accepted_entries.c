@@ -4,8 +4,7 @@
 #include "town/devkit.h"
 #include "town/data.h"
 
-
-/* Skips entries accepted by test_indexed_flag and checks whether the next entry is zero. */
+/* Walk the row's flag list past the set flags; returns 1 when the end of the list is reached. */
 s32 test_flag_list_terminator(s32 list_index) {
     s16 *entry;
 

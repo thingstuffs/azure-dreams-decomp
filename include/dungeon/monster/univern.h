@@ -31,6 +31,9 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "engine/entity/effect_slots.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 struct SpriteFrameState;
 
 typedef unsigned long R17_8017089C_uptr;
@@ -45,17 +48,13 @@ typedef unsigned long R17_8017089C_uptr;
 
 
 
-s32 generate_random_value(void);
 void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 
@@ -64,7 +63,6 @@ struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 univern_frame_set[];
 #include "dungeon/data.h"
 void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -82,7 +80,7 @@ extern u8 univern_attack_landing_direction_frames[];
 extern u8 univern_spell_cast_direction_frames[];
 extern u8 univern_defeat_direction_frames[];
 extern u8 univern_frame_set_2[];
-void *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *object);
 void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *entity, ActorRecord *actor);
@@ -108,7 +106,7 @@ void finish_univern_terrain_settle(ActorRecord *body, ObjectPosition *motion, Sp
 void update_univern_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void finish_univern_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_monster_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 
 /* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
 enum UnivernSleepPhase {

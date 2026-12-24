@@ -14,9 +14,9 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
 
 
 /* The held-item drop node: create_picket_held_item_sprite fills the target tile and the carried item and installs
- * update_picket_item_drop_effect, which moves the node to the tile and places the item there. */
+ * update_carried_item_drop_effect, which moves the node to the tile and places the item there. */
 
-void update_picket_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual);
+void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual);
 void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *holder_sprite, ActorRecord *actor);
@@ -35,7 +35,7 @@ extern u8 dungeon_picket_steal_item_lead_message[];
 
 /* Item results filled by pick_up_adjacent_item and move_eligible_item. */
 
-/* Picket places update_dragon_motion_and_facing at this entry. */
+/* Picket places update_monster_motion_and_facing at this entry. */
 
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -51,6 +51,14 @@ void func_80173770(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *
 enum PicketState {
     PICKET_STATE_STEAL = 0x17, /* dash at the actor ahead after the theft was tried; an enemy moves away */
     PICKET_STATE_THROW_UP = 0x18, /* throw the carried item on the floor and carry nothing */
+};
+
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
+enum PicketSleepPhase {
+    PICKET_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
+    PICKET_SLEEP_WAIT = 1, /* wait asleep */
+    PICKET_SLEEP_WAKE = 2, /* wait for the end of the first frames after the sleep */
+    PICKET_SLEEP_END = 3, /* wait for the end of the next ones, then give control back */
 };
 
 #endif

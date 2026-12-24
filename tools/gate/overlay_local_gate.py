@@ -31,10 +31,7 @@ from gate_read_cache import read_json, read_text, digest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asm_paths  # noqa: E402
-from overlay_evidence import (  # noqa: E402
-    DEFAULT_NORETURN_FILE, candidate_noreturn_syms, evidence_env,
-    evidence_env_with_candidate, load_noreturn_file, proven_false_members,
-    family_for)
+from overlay_evidence import family_for  # noqa: E402
 from overlay_as_flags import default_as_flags  # noqa: E402  (LEAD 12b)
 import rowbase_naming_debt  # noqa: E402
 
@@ -902,43 +899,18 @@ def compile_c_segments(
     ``dungeon_deep_t8b_eff8b8`` window red (same bug: ``func_80173294`` /
     ``dungeon_deep_t8b_997064``).  The lookup is therefore given the row's
     ``foff``, which is what makes it region-qualified.
-
-    PER-SEGMENT NORETURN EVIDENCE (2026-08-08). Each segment compiles with the
-    window env UNIONED with its OWN zero-arg noreturn declarations, instead of
-    one env shared by the whole window. This is a no-op for almost everything --
-    the census is GENERATED from the landed sources, so for a landed segment
-    ``census >= own decls`` already -- and it matters in exactly one case: a
-    symbol excluded as a PROVEN FALSE MEMBER (config/noreturn_false_members.jsonl).
-    Such a symbol is one retail reaches BOTH ways, ``j`` from a tail call and
-    ``jal`` from a caller that uses the result, so no family-wide name-keyed set
-    can be right for both callers at once. Per-segment evidence can: the TU that
-    declares it keeps its ``j``, and the TU that does not keeps its ``jal``.
-    Whether a callee returns is per-TU knowledge, and the declaration is where
-    that knowledge lives.
-
-    Without this, excluding a false member silently regresses its DECLARING TU
-    (measured: func_81839358 emitted ``jal`` at file 0x1859547 where retail has
-    ``j``, failing the whole dungeon_deep_t8_1830 window) -- trading one blocked
-    window for another. The isolation verifier does not show it, because
-    ``evidence_env_with_candidate`` self-serves the candidate's own decls; only a
-    plain (non-``--stage-match``) gate of the declaring TU's window exposes it.
     """
     obj_dir.mkdir(parents=True, exist_ok=True)
     dup_funcs = duplicate_match_funcs(segments)
     objects: list[Path] = []
-    base_noreturn_file = (env or {}).get(
-        "MASPSX_NORETURN_FILE", str(DEFAULT_NORETURN_FILE))
-    base_noreturn = load_noreturn_file(base_noreturn_file)
     for seg in segments:
         if seg.kind != "c" or seg.match is None:
             continue
         gcc_ver, gcc_flags = config_to_flags(seg.match.config)
         out_o = obj_dir / f"{segment_obj_key(seg, dup_funcs)}.o"
-        seg_env = env
-        source_text = Path(seg.match.source).read_text(errors="replace")
         # Link-list placement (config/link/, docs/LINK_LISTS.md): the segment's source is a SHARED TU whose
-        # object spells its home placement's addresses. It compiles with its HOME's frozen bank evidence and
-        # is then rebound to this placement BY ADDRESS (tools/gate/linklist.py). No config/link/ -> no entry
+        # object spells its home placement's addresses. It is compiled as it is and
+        # then rebound to this placement BY ADDRESS (tools/gate/linklist.py). No config/link/ -> no entry
         # -> nothing below changes.
         import linklist
         _place = None
@@ -959,36 +931,6 @@ def compile_c_segments(
                 compile_source = unit_dir / (_place["home"].split("/", 1)[1] + ".c")
                 if not compile_source.exists() or compile_source.read_bytes() != unit:
                     compile_source.write_bytes(unit)
-                source_text = unit.decode("utf-8", "replace")
-        # The compile evidence is the HOME's: its family and its frozen bank scope (decision 75 (A): a
-        # placement's home may live in another container; same-container placements are unchanged).
-        ev_family, ev_foff = family_for(overlay), seg.match.start
-        seg_base_noreturn = base_noreturn
-        if _place is not None:
-            ev_family, ev_foff = linklist.evidence_scope(ROOT, _place)
-            if ev_family != family_for(overlay):
-                seg_env = {k: v for k, v in (env or {}).items()
-                           if k not in ("MASPSX_NORETURN_FILE", "MASPSX_SIBCALL_FILE")}
-                seg_env.update(evidence_env(ev_family))
-                seg_base_noreturn = load_noreturn_file(seg_env.get("MASPSX_NORETURN_FILE", str(DEFAULT_NORETURN_FILE)))
-        if ev_family in {"town", "dungeon"}:
-            ev_dir = obj_dir / (segment_obj_key(seg, dup_funcs) + ".evidence")
-            ev_dir.mkdir(exist_ok=True)
-            seg_env = dict(seg_env or {})
-            seg_env.update(evidence_env_with_candidate(ev_family, source_text, ev_dir, foff=ev_foff))
-            own = set()  # the per-row merge above already includes this TU
-        else:
-            own = candidate_noreturn_syms(source_text)
-        if own - seg_base_noreturn:
-            merged = obj_dir / f"{segment_obj_key(seg, dup_funcs)}.noreturn.txt"
-            merged_text = (
-                "# AUTO-MERGED (overlay_local_gate per-segment evidence): window "
-                "census + this segment's own zero-arg noreturn decls\n"
-                + "".join(f"{s}\n" for s in sorted(seg_base_noreturn | own)))
-            if not merged.exists() or merged.read_text() != merged_text:
-                merged.write_text(merged_text)
-            seg_env = dict(seg_env or {})
-            seg_env["MASPSX_NORETURN_FILE"] = str(merged)
         run(
             [
                 str(ROOT / "tools/cc.sh"),
@@ -1003,7 +945,7 @@ def compile_c_segments(
                 default_as_flags(_place["row"].split("/", 1)[1] if _place is not None else seg.match.func,
                                  overlay, foff=seg.match.start),
             ],
-            env=seg_env,
+            env=env,
         )
         if _place is not None:
             if _place["size"] != seg.size:
@@ -1644,12 +1586,9 @@ def compile_corpus(work_root: Path) -> tuple[int, dict[str, int]]:
         obj_dir = out_dir / overlay
         obj_dir.mkdir(exist_ok=True)
         obj = obj_dir / f"{idx:04d}_{source.stem}.o"
-        # Per-container maspsx evidence selection (0x80080000 vram aliasing --
-        # town/dungeon evidence must never fire on the other family's compile).
         run([str(ROOT / "tools/cc.sh"), str(source), str(obj), gcc_ver, gcc_flags,
              default_as_flags(row["func_vram"], overlay, row.get("true_name"),
-                              foff=row.get("foff"))],
-            env=evidence_env(overlay))
+                              foff=row.get("foff"))])
         if idx % 100 == 0:
             print(f"corpus compile: {idx}/{len(jobs)}")
 
@@ -1751,39 +1690,7 @@ def main(argv=None) -> int:
     write_raw_asm(segments, container, raw_s)
     run([AS, "-EL", "-march=r3000", "-mtune=r3000", "-no-pad-sections", "-O1", "-G0", "-o", str(raw_o), str(raw_s)])
 
-    # Per-container maspsx evidence selection, keyed by the gate's overlay name
-    # (main_* -> defaults; town_*/dungeon_*/ovmovie* -> their own files).
-    # Staged candidates are not in the per-family census yet (it is regenerated
-    # from LANDED sources only), so union their own zero-arg noreturn decls into
-    # the evidence — the same env the isolation verifier proved the match under.
-    #
-    # MINUS THE PROVEN FALSE MEMBERS (fid_819ACDA0 second instance, 2026-09-01).
-    # This env is the WINDOW's base, shared by every C segment, so a staged
-    # candidate's decl of a symbol evicted as a proven false member would be
-    # hoisted onto the window's LANDED neighbours and re-create exactly the
-    # fiction the eviction removed. Measured: staging the byte-exact
-    # func_819A1654 (which legitimately declares func_8002614C noreturn for its
-    # own four tail `j`s) flipped landed func_819ACDA0's word 237 from `jal` to
-    # `j` and took the whole dungeon_deep_t8_19c0 window red at file 0x19CD157.
-    # Nothing is lost: compile_c_segments() unions EVERY segment's own decls
-    # into its own compile (per-segment evidence, 2026-08-08), and a staged
-    # segment's source is its staged file — so the declaring TU still self-serves
-    # the conversion, which is also what it gets once it lands. The filter is
-    # also what makes this env a faithful simulation of the post-landing census:
-    # gen_noreturn_syms.py subtracts the same set when it regenerates.
-    if args.stage_match:
-        staged_text = "\n".join(
-            cfg_path(raw_source).read_text()
-            for _func, raw_source, _config in args.stage_match)
-        c_env = evidence_env_with_candidate(
-            cfg["name"], staged_text, build_dir,
-            exclude=proven_false_members(cfg["name"]))
-    else:
-        c_env = evidence_env(cfg["name"])
-    from overlay_evidence import _gen_noreturn
-    with _gen_noreturn().scoped_census_snapshot():
-        c_objects = compile_c_segments(segments, build_dir / "obj", env=c_env,
-                                      overlay=cfg["name"])
+    c_objects = compile_c_segments(segments, build_dir / "obj", overlay=cfg["name"])
     asm_objects = compile_asm_segments(segments, build_dir / "obj")
     check_bare_text_empty(c_objects)
     symbol_files = [cfg_path("config/slus_006.14.symbols.txt")]

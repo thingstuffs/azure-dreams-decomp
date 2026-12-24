@@ -24,10 +24,10 @@ void create_town_hud(void) {
     ObjectNodeHeader *object;
     ObjectNodeHeader *controller;
     SlotMachineBody *parent;
-    s8 *slot;
     SlotGaugeBody *gauge;
     SlotReelBody *reel;
     ObjectPosition *position;
+    PairedIndicators *indicator;
     s32 i;
     RECT rect;
     const u8 *interaction_script;
@@ -48,13 +48,12 @@ void create_town_hud(void) {
     }
 
     child_handler = step_tile_column_animation;
-    slot = (s8 *)parent + 8;
     i = 2;
     do {
         object = allocate_flagged_object_node_800373DC(2);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        *(ObjectNodeHeader **)(slot + 0x4C) = object;
+        parent->reels[i] = (SlotReelNode *)object;
         if (object != NULL) {
             object->update_callback = child_handler;
             reel = NODE_BODY(object);
@@ -62,11 +61,9 @@ void create_town_hud(void) {
             reel->machine = parent;
         }
         i--;
-        slot -= 4;
     } while (i >= 0);
 
     object = allocate_flagged_object_node_800373DC(0x136);
-    i = 4;
     if (object != NULL) {
         /* rgb is initialized from i only to match the original; the value is overwritten below. */
         /* UNION: The initialized rgb local receives the color copied to the new display state. */
@@ -76,8 +73,8 @@ void create_town_hud(void) {
         position = object->position;
         {
             /* UNION: The state initializer takes the new object's sprite pointer for the stores below. */
-            union { s8 *v; } state = { (s8 *)object->sprite };
-            LitMeshSprite *mesh = (LitMeshSprite *)state.v;
+            union { LitMeshSprite *v; } state = { (LitMeshSprite *)object->sprite };
+            LitMeshSprite *mesh = state.v;
 
             object->update_callback = animate_hud_gauge;
             gauge = NODE_BODY(object);
@@ -95,43 +92,39 @@ void create_town_hud(void) {
             mesh->frame_entry = 0;
             mesh->frame_index = 0;
             mesh->frame_ticks = 0;
-            rgb.v = 0x00808080;
+            rgb.v = COLOR_NEUTRAL;
             mesh->color.word = rgb.v;
             position->x.v = 0x04400000;
             position->y.v = 0x02C00000;
             position->z.v = 0;
             gauge->interaction_script = interaction_script;
-            func_8023FA58(gauge->mode_record,
-                          object->position, town_hud_gauge_collision_bounds, position);
+            func_8023FA58(gauge->mode_record, object->position, town_hud_gauge_collision_bounds, position);
         }
     }
 
-    do {
+    for (i = 4; i >= 0; i--) {
         object = allocate_flagged_object_node_800373DC(0x100);
         if (object != NULL) {
+            indicator = NODE_BODY(object);
             register_node_8003BC18(object, build_visible_item_line_packets);
-            paired_indicators(object)->owner = parent;
+            indicator->owner = parent;
             object->update_callback = animate_paired_threshold_indicators;
-            paired_indicators(object)->kind = i;
-            object = NODE_BODY(object);
+            indicator->kind = i;
             switch (i) {
             case 0:
-                ((PairedIndicators *)object)->threshold = 1;
+                indicator->threshold = 1;
                 break;
             case 1:
             case 2:
-                ((PairedIndicators *)object)->threshold = 2;
+                indicator->threshold = 2;
                 break;
             case 3:
             case 4:
-                ((PairedIndicators *)object)->threshold = 3;
+                indicator->threshold = 3;
                 break;
             }
-            i--;
-        } else {
-            i--;
         }
-    } while (i >= 0);
+    }
     rect.x = 0x40;
     rect.y = 0x1D0;
     rect.w = 0x20;

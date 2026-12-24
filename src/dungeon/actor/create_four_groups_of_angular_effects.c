@@ -14,7 +14,7 @@
 /* Creates four groups of 32 effect objects with angularly distributed motion. */
 void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused)
 {
-    s32 rect[2];
+    GpuRectBuffer rect;
     u8 angle;
     u16 facing;
     s32 base_angle;
@@ -30,12 +30,12 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
     void *data;
     void *callback = advance_effect_positions_and_fade;
 
-    rect[0] = 0x01800380;
-    rect[1] = 0x400040;
+    rect.words[0] = 0x01800380;
+    rect.words[1] = 0x400040;
     angle = ((view_facing_angle_alias + 0x500) >> 9) & 7;
     facing = angle << 9;
     sprite = angular_effect_ellipse_source;
-    data = rect;
+    data = &rect;
     draw_textured_ellipse(sprite, data, 1, 0);
     base_angle = angle << 9;
     group_index = 0;
@@ -44,7 +44,7 @@ next_group:
     motion_angle = base_angle + 0x400;
     scale_shift = 5 - group_index;
 spawn:
-    effect = allocate_flagged_object_node(0x202);
+    effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect->update_callback = callback;
         data = draw_linked_segment_aligned_quads;

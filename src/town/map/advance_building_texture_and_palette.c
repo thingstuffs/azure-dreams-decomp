@@ -6,7 +6,6 @@
 /* Advance the animation tick and upload the current texture and palette frames. */
 void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 phase;
-    s32 dispatch_index;
     RECT *rect;
     s32 tile_width;
     s32 tile_height;
@@ -18,8 +17,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
     }
 
     phase = body->animation_tick % 24;
-    dispatch_index = phase;
-    switch (dispatch_index) {
+    switch (phase) {
     case 0:
         rect = &building_upload_rect;
         building_upload_rect.x = 0x328;

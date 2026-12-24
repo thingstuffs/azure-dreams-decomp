@@ -44,7 +44,7 @@ typedef struct ScreenTransitionEffectBody {
 
 void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target);
 void create_wrapped_texture_scroll(s16 scroll_step);
-void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16 fill, void *content_id);
+void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, void *content_id);
 s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
@@ -71,16 +71,16 @@ struct ActorRecord *prepare_directional_attack(struct ActorRecord *actor, struct
 void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite, s16 direction, s16 distance);
 
 /* Rectangle buffers contain packed x/y and width/height words. */
-void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
+void draw_textured_ellipse(void *parameters, GpuRectBuffer *rectangle, u16 fill_rect, u16 draw_mode);
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c, s32 (*completion_routine)(void));
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_50, s16 value_58, s32 state_word, s16 value_48);
 
 #include "shared/object_node.h"
-struct FuncInput;
+struct TrailPoint;
 struct SpritePartCommand;
-void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct FuncInput *input, struct SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag);
+void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct TrailPoint *input, struct SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag);
 
 void refresh_packed_grid_nibbles(void);
 
@@ -100,11 +100,11 @@ extern u8 dungeon_battle_suffered_infix_message[13];
 extern u8 dungeon_battle_trap_discovered_tail_message[23];
 extern u8 dungeon_shield_damage_power_lead_message[];
 extern u8 dungeon_shield_damage_to_infix_message[];
-typedef struct FuncInput {
+typedef struct TrailPoint {
     u16 x;
     u16 y;
     u16 z;
-} FuncInput;
+} TrailPoint;
 
 typedef struct {
     u8 next_addr[3];
@@ -117,6 +117,8 @@ typedef struct {
 
 void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
+struct PulsingColorFade;
+void update_pulsing_color_fade(struct PulsingColorFade *effect, void *unused_position, struct SpriteFrameState *sprite);
 void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *context, u32 *ordering_table, s16 draw_mode);
 
 extern u8 screen_ellipse_effect_sprite_commands[9];

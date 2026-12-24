@@ -21,7 +21,7 @@ void create_converging_fading_particle(
     s32 quotient_z;
     s32 rounded_x;
 
-    object = allocate_list_node(0x211, source);
+    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, source);
     if (object != 0) {
         object->update_callback = update_converging_fading_particle;
 

@@ -5,6 +5,7 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 
 
@@ -17,5 +18,5 @@ void card_dev_flag_slot_dirty(ObjectNodeHeader *slot) {
         exit_8007BEF0(1);
     }
     slot->flags |= NODE_REMOVE;
-    card_ui_dirty_flags |= 0x8000;
+    card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
 }

@@ -243,19 +243,8 @@ def compile_object(row, text, m, out, *, texts=None):
         candidates[a['source']] = cand
     source = out / 'candidate.c'; source.write_text(source_text_many(m, candidates))
     env = dict(os.environ, TMPDIR=str(out), PYTHONDONTWRITEBYTECODE='1')
-    for k in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION', 'MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE'):
+    for k in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION'):
         env.pop(k, None)
-    suffix = '.' + m['container'] if m['container'] != 'main' else ''
-    for kind in ('NORETURN', 'SIBCALL'):
-        env['MASPSX_' + kind + '_FILE'] = str(root / 'config' / (kind.lower() + '_syms' + suffix + '.txt'))
-    if m['container'] in ('town', 'dungeon'):
-        from gate import gen_noreturn_syms as census
-        names = set(census.scoped_census(m['container'], g.module_first(m)['foff'], root=root)['names'])
-        names.update(census.scan_text(source.read_text()))
-        for member in m['members']:
-            names.update(census.scan_text(texts.get(member['id'], (root / member['source']).read_text())))
-        evidence = out / 'noreturn_syms.bank.txt'; evidence.write_text(census.render(sorted(names)))
-        env['MASPSX_NORETURN_FILE'] = str(evidence)
     cell, flags = parse_cfg(row['cfg']); gcc = root / 'toolchain/compilers' / ('gcc-' + cell)
     def run(args, log, stdin=None):
         return g.command(NICE + list(args), out, env, out / log, stdin=stdin,

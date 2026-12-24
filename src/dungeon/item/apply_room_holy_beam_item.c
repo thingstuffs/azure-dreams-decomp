@@ -10,13 +10,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
 
-
-typedef struct {
-    u8 pad[0xC];
-    u16 flags;
-    u8 pad_E[6];
-} DungeonRecord;
-
 #include "shared/object_node.h"
 
 #include "dungeon/player/item.h"

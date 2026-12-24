@@ -102,7 +102,7 @@ void update_viper_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = viper_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         return;
 
     default:

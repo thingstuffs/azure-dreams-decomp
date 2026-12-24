@@ -444,33 +444,21 @@ class RecipeCache:
         return None if self.probes is None else list(self.probes)
 
     def blob(self):
-        # Bank name sets and frozen evidence repeat across thousands of rows.
-        # Share them on disk and after decode, retaining ordinary recipe values.
-        records, bases, base_ids, artifacts = {}, {}, {}, {}
+        # Projected sources repeat across rows: share them on disk and after decode.
+        records, artifacts = {}, {}
         for key, record in self.records.items():
             if key.startswith(('row:', 'module:')):
                 value = dict(record['value'])
-                spec = dict(value['spec'])
-                if spec.get('live') is not None:
-                    live = dict(spec['live'])
-                    names = live['base_names']
-                    identity = base_ids.get(tuple(names))
-                    if identity is None:
-                        identity = str(len(bases))
-                        base_ids[tuple(names)] = identity
-                        bases[identity] = names
-                    live['base_names'] = identity
-                    spec['live'] = live
                 for name, text in value['artifacts'].items():
                     if name in artifacts and artifacts[name] != text:
                         raise ValueError('conflicting configure artifact: '+name)
                     artifacts[name] = text
-                value['spec'], value['artifacts'] = spec, list(value['artifacts'])
+                value['artifacts'] = list(value['artifacts'])
                 record = dict(record, value=value)
             records[key] = record
-        return gzip.compress(json.dumps(dict(codec=1, guard=self.guard, closure_guard=self.closure_guard,
+        return gzip.compress(json.dumps(dict(codec=2, guard=self.guard, closure_guard=self.closure_guard,
                                              records=records,
-                                             bases=bases, artifacts=artifacts),
+                                             artifacts=artifacts),
                                         sort_keys=True, separators=(',', ':')).encode(), compresslevel=1, mtime=0)
 
 
@@ -482,23 +470,21 @@ def walk(module, root, starts):
 def load(path):
     try:
         saved = json.loads(gzip.decompress(path.read_bytes()))
-        if saved.get('codec') == 1:
-            def restore_entry(entry):
-                if entry is not None:
-                    entry['bindings'] = {int(k):v for k,v in entry['bindings'].items()}
-            for key, record in saved['records'].items():
-                value = record['value']
-                if key.startswith(('row:', 'module:')):
-                    if value['spec'].get('live') is not None:
-                        live = value['spec']['live']
-                        live['base_names'] = saved['bases'][live['base_names']]
-                    value['artifacts'] = {n:saved['artifacts'][n] for n in value['artifacts']}
-                if key.startswith('row:'):
-                    restore_entry(value['plan'].get('rebind'))
-                elif key.startswith('images:'):
-                    for _, image in value['images']:
-                        for unit in image['units']:
-                            restore_entry(unit.get('rebind'))
+        if saved.get('codec') != 2:
+            return {}
+        def restore_entry(entry):
+            if entry is not None:
+                entry['bindings'] = {int(k):v for k,v in entry['bindings'].items()}
+        for key, record in saved['records'].items():
+            value = record['value']
+            if key.startswith(('row:', 'module:')):
+                value['artifacts'] = {n:saved['artifacts'][n] for n in value['artifacts']}
+            if key.startswith('row:'):
+                restore_entry(value['plan'].get('rebind'))
+            elif key.startswith('images:'):
+                for _, image in value['images']:
+                    for unit in image['units']:
+                        restore_entry(unit.get('rebind'))
         return saved
     except (FileNotFoundError, ValueError, OSError, EOFError, KeyError, TypeError):
         return {}

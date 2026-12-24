@@ -53,7 +53,7 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 
     relative_height = -get_actor_height_difference(neighbor, actor);
-    if (relative_height < -0x40 || relative_height > 0x40) {
+    if (relative_height < -ATTACK_HEIGHT_REACH || relative_height > ATTACK_HEIGHT_REACH) {
         return 0;
     }
 
@@ -67,7 +67,7 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 4;
         actor->pending_turn_updates--;
 

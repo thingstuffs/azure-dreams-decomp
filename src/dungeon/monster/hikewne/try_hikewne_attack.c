@@ -55,7 +55,7 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         }
     }
 
-    if ((u16)(0 - get_actor_height_difference(nearby_actor, actor_data) + 0x40) >= 0x81U) {
+    if ((u16)(0 - get_actor_height_difference(nearby_actor, actor_data) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return action_ready;
     }
 
@@ -84,7 +84,7 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_callback.handler = 0;
         body->action_id = ACTOR_STATE_ATTACK;
         facing = actor_data->facing;
-        actor_data->accuracy = 0x7C;
+        actor_data->accuracy = ACCURACY_NORMAL;
         actor_data->attack_bonus = 0; actor_data->pending_turn_updates--;
         prepare_directional_attack(actor_data, sprite, facing, 1, 0);
     }

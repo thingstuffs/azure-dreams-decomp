@@ -11,14 +11,14 @@ void store_normalized_building_code(s32 code) {
 
     stored_code = code;
     slot_ids = building_pair_indices;
-    switch ((s16)(code - 1)) {
-    case 0x5:
-    case 0x7:
-    case 0x8:
-    case 0xA:
-    case 0xB:
-    case 0x29:
-    case 0x2A:
+    switch ((s16)code) {
+    case 6:
+    case 8:
+    case 9:
+    case 11:
+    case 12:
+    case 42:
+    case 43:
         stored_code = 9;
         scan_count = 0;
         do {
@@ -35,55 +35,55 @@ void store_normalized_building_code(s32 code) {
         return;
     default:
         return;
-    case 0x36:
+    case 55:
         stored_code = 0xA;
                 /* fallthrough */
-    case 0x9:
-    case 0x2B:
+    case 10:
+    case 44:
         GAME_STATE->building_slots[1][1] = stored_code;
         return;
-    case 0x10:
-    case 0x11:
+    case 17:
+    case 18:
         GAME_STATE->building_slots[2][1] = stored_code;
         return;
-    case 0x37:
+    case 56:
         stored_code = 3;
         GAME_STATE->building_slots[11][1] = stored_code;
         return;
-    case 0x0:
+    case 1:
 
-    case 0x1:
-    case 0x2:
-    case 0x3F:
-    case 0x40:
-    case 0x41:
+    case 2:
+    case 3:
+    case 64:
+    case 65:
+    case 66:
         GAME_STATE->building_slots[11][1] = stored_code;
         return;
-    case 0x38:
+    case 57:
         stored_code = 2;
         GAME_STATE->building_slots[11][1] = stored_code;
         return;
-    case 0x3E:
+    case 63:
         stored_code = 1;
         GAME_STATE->building_slots[11][1] = stored_code;
         return;
-    case 0x3:
-    case 0x4:
+    case 4:
+    case 5:
         GAME_STATE->building_slots[16][1] = stored_code;
         return;
-    case 0xE:
-    case 0xF:
+    case 15:
+    case 16:
         GAME_STATE->building_slots[17][1] = stored_code;
         return;
-    case 0x6:
-    case 0x2C:
+    case 7:
+    case 45:
         GAME_STATE->building_slots[18][1] = stored_code;
         return;
-    case 0x24:
-    case 0x25:
-    case 0x26:
-    case 0x27:
-    case 0x28:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
         GAME_STATE->building_slots[33][1] = stored_code;
         break;
     }

@@ -32,7 +32,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     s32 jitter;
     s32 coord;
 
-    alloc_kind = 0x211;
+    alloc_kind = NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE;
     source = parent;
     mode_value = mode_in;
     tail_value = tail_value_in;
@@ -64,31 +64,23 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
         jitter = rand();
         position = object->position;
         coord = (u16) position->x.w.i;
-        jitter &= 7;
-        coord -= 4;
-        coord += jitter;
+        coord += (jitter & 7) - 4;
         position->x.w.i = coord;
         jitter = rand();
         position = object->position;
         coord = (u16) position->y.w.i;
-        jitter &= 7;
-        coord -= 4;
-        coord += jitter;
+        coord += (jitter & 7) - 4;
         position->y.w.i = coord;
     } else {
         jitter = rand();
         position = object->position;
         coord = (u16) position->x.w.i;
-        jitter &= 0xF;
-        coord -= 0xC;
-        coord += jitter;
+        coord += (jitter & 0xF) - 0xC;
         position->x.w.i = coord;
         jitter = rand();
         position = object->position;
         coord = (u16) position->y.w.i;
-        jitter &= 0xF;
-        coord -= 0xC;
-        coord += jitter;
+        coord += (jitter & 0xF) - 0xC;
         position->y.w.i = coord;
     }
 

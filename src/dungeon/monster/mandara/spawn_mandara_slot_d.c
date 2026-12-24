@@ -26,7 +26,7 @@ typedef void (*Callback)(void);
 
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
-void *spawn_mandara_in_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_mandara_in_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *created;
     ActorRecord *work = 0;
@@ -45,7 +45,7 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         s32 i;
 
         work = NODE_BODY(created);
-        (created ->update_callback) = update_dragon_motion_and_facing;
+        (created ->update_callback) = update_monster_motion_and_facing;
         work->species = MONSTER_MANDARA;
         register_node(created, project_sprite_chain);
 

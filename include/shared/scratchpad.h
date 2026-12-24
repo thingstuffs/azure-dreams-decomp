@@ -21,4 +21,28 @@ typedef struct TerrainQueryFields {
     /* 0x012 */ s16 face_offset; /* negated cell height offset */
 } TerrainQueryFields;
 
+/* Packed pair of tile-local corner coordinates in terrain-query scratch storage.
+ * sample_terrain_surface_height fills it from a vertex and subtracts the query position. */
+/* UNION: sample_terrain_surface_height copies each vertex word into its scratchpad pair and subtracts the
+ * query coordinates from the two halves. */
+typedef union {
+    u32 word; /* packed X/Y halfwords copied from the vertex */
+    struct {
+        u16 x; /* corner X relative to the query point, in world units */
+        s16 y; /* corner Y relative to the query point, in world units */
+    } half;
+} TerrainQueryCorner;
+
+/* Scratchpad work for one terrain-height query, filled by sample_terrain_surface_height.
+ * The query uses this view at scratchpad offset +0x140 and returns its best height. */
+typedef struct TerrainQueryScratch {
+    u8 pad000[0x140];
+    TerrainQueryFields query;
+    TerrainQueryCorner p0; /* first corner relative to the query point */
+    TerrainQueryCorner p1; /* second corner relative to the query point */
+    TerrainQueryCorner p2; /* third corner relative to the query point */
+    TerrainQueryCorner p3; /* fourth corner relative to the query point */
+    ScratchQuadTurnOutput turn;
+} TerrainQueryScratch;
+
 #endif

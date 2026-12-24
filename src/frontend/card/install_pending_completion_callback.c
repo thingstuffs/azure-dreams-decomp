@@ -6,7 +6,7 @@
 
 
 
-/* Copy the saved callback to this node's update slot when flag 0x2000 is set. */
+/* Once the task this node started is done, continues with the saved callback. */
 void install_pending_completion_callback(CardSaveOperationBody *operation) {
     ObjectNodeHeader *node = NODE_HEADER(operation);
     u16 flags;

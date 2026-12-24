@@ -18,6 +18,7 @@ struct SpriteFrameState;
 #include "dungeon/entity_spawn_variant_data.h"
 #include "dungeon/monster/u_boat.h"
 #include "shared/object_flags.h"
+#include "dungeon/system/random.h"
 
 typedef struct ActorActionEffectBody {
     /* PAD: Bytes 0x00-0x93, 0x98-0x9D keep the body layout. Nothing uses them after the node is cleared. */
@@ -87,7 +88,6 @@ typedef struct TrackedAttachmentSpriteBody {
 
 
 #include "engine/scene.h"
-extern s32 generate_random_value(void);
 extern SignedPair16 troll_facing_effect_xy_offsets[8];
 extern u8 troll_ranged_effect_direction_frames[];
 extern SpritePartTexture troll_rotating_flash_sprite_source;

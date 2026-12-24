@@ -6,6 +6,7 @@
 #include "shared/entity.h"
 #include "town/scene/collision.h"
 #include "sdk/libgpu_types.h"
+#include "sdk/libgte_matrix.h"
 
 struct ObjectNodeHeader;
 struct SpriteFrameState;
@@ -35,22 +36,12 @@ typedef struct TownRoundAnimation {
     u8 pad_12[2];
 } TownRoundAnimation;
 
-void advance_accumulator_reset_lowering_stored(s32 unused, void *position);
 extern TownRoundAnimation devkit_player_record;
 /* The reference tile object of the older build (0x80095AA0), third argument of its scene action record setup. */
 extern struct SpriteFrameState devkit_reference_tile_object;
 
 /* Interior Y coordinate imported independently at 0x80132AEC. */
 extern volatile s32 collection_target_y;
-
-/* A short position vector with a padding half: the collection effects pass arrays of these
- * (two line ends, four corners and a centre) to the paired vector effect. */
-typedef struct CollectionLineVector {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} CollectionLineVector;
 
 /* Collection controllers and their actor callbacks share this body. The snowball
  * initializer stores the actor node at controller +4 and stores the controller
@@ -79,7 +70,7 @@ typedef struct TownCollectionLine {
     /* 0x00 */ s16 state;
     u8 pad_02[2];
     /* 0x04 */ TownCollectionSequence *sequence;
-    /* 0x08 */ CollectionLineVector points[2];
+    /* 0x08 */ SVECTOR points[2];
     /* 0x18 */ SpriteColor colors[2];
 } TownCollectionLine;
 
@@ -133,7 +124,7 @@ void create_record_with_three_data_blocks(TownCollectionTextUpdate callback, con
 struct SnowballTargetBody;
 void step_cutscene_actor(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
 void create_eight_objects_from_kind_table(TownCollectionSequence *owner);
-void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const CollectionLineVector *points,
+void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const SVECTOR *points,
                                         const SpriteColor *colors, TownCollectionSequence *owner);
 
 extern char collection_round_score_texts[][2];

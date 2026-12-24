@@ -34,7 +34,7 @@ void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecor
         }
         entity->hp_delta += gain;
         cap_pending_actor_value_delta(entity);
-        base_gain = 0x8004;
+        base_gain = POPUP_FLASHING | 4;
         create_actor_value_popup(base_gain, entity, entity->hp_delta, 1);
         apply_clamped_actor_value_delta(entity);
     }
@@ -76,7 +76,7 @@ void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition
 
 /* Creates a gray sprite at the supplied coordinates and links its update counter to the owner. */
 ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *origin) {
-    ObjectNodeHeader *obj = allocate_flagged_object_node(530);
+    ObjectNodeHeader *obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     OwnerCounterSpriteBody *effect;
     SpriteFrameState *sub;
     ObjectPosition *vec;
@@ -139,7 +139,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
     ObjectPosition *position;
     ObjectNodeHeader *node;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node->update_callback = advance_height_offset_and_placement;
         state = NODE_BODY(node);

@@ -143,7 +143,7 @@ void *find_door_keyed_node(s32 requested_value)
         do {
             next_node = node->next;
             if ((s32)node->update_callback < 0) {
-                if (!(node->flags & 0x400)) {
+                if (!(node->flags & NODE_SKIP_CALLBACK)) {
                     node_data = NODE_BODY(node);
                     if ((node->update_callback == update_door_object) && (node_data->creation_argument == requested_value)) {
                         result = node;

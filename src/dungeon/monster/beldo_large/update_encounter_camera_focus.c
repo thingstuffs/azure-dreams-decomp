@@ -21,7 +21,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     s16 octant;
     s32 state = camera->state;
     void *focus_arg;
-    CameraRotationTarget *offset_arg;
+    Vec3s *offset_arg;
     s32 transition_ticks;
     s32 y_sum_2;
     GameWork *globals_2;

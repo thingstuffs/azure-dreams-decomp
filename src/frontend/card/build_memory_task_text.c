@@ -18,7 +18,7 @@ void build_memory_task_text(CardDevSlotDetails *panel) {
     void *join_dst;
     void *join_src;
 
-    count = get_table_entry_by_flag();
+    count = card_dev_get_remaining_block_summary();
     if (count < 3) {
         func_80051B50(panel->text_buffers[0], card_dev_low_blocks_top_message, 1);
         join_dst = panel->text_buffers[1];
@@ -37,7 +37,7 @@ void build_memory_task_text(CardDevSlotDetails *panel) {
     line_index = 0;
     while (count < 3 ? line_index < 2 : line_index < 1) {
         text_entry = panel->entries[4 + line_index];
-        text_entry->display.payload.data = panel->text_buffers[line_index];
+        text_entry->display.draw_commands = panel->text_buffers[line_index];
         text_entry->display.block->fields.x = 0xA9;
         text_entry->display.block->fields.y = (line_index * 0x10) + 0x110;
         line_index += 1;

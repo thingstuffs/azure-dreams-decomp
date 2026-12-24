@@ -363,7 +363,7 @@ void create_resource_display_object(s16 resource_index) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         object->update_callback = advance_animation_phase_and_frame;
         register_node(object, emit_linked_segment_chain);

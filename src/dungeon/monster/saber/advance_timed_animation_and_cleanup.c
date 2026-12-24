@@ -20,9 +20,9 @@
 /* ActorRecord.action_phase of the attack. */
 enum SaberAttackPhase {
     SABER_ATTACK_BEGIN = 0, /* start the count; off screen do the damage at once and go to FINISH */
-    SABER_ATTACK_WIND_UP = 1, /* wait four ticks, then set the attack frames */
-    SABER_ATTACK_STRIKE = 2, /* do the damage at tick 9 */
-    SABER_ATTACK_HOLD = 3, /* hold a frame until tick 15 */
+    SABER_ATTACK_WIND_UP = 1, /* wait four ticks, then set the attack frames; off screen go on at once */
+    SABER_ATTACK_STRIKE = 2, /* do the damage at tick 9, off screen at once */
+    SABER_ATTACK_HOLD = 3, /* hold a frame until tick 15; off screen go on at once */
     SABER_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
 

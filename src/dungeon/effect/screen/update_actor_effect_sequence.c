@@ -17,11 +17,11 @@ ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin,
     ScreenTransitionEffectBody *body;
     ScreenTransitionEffectBody *result;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         init_data.words[0] = 0x01000340;
         init_data.words[1] = 0x00200020;
-        draw_textured_ellipse(&shared_effect_ellipse_parameters, &init_data.rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &init_data, 1, 0);
 
         part = object->position;
         object->update_callback = advance_linked_segment_flash;

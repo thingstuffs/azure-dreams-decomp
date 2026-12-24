@@ -4,6 +4,7 @@
 
 #include "town/scene/collection.h"
 #include "shared/object_node.h"
+#include "shared/object_node_flags.h"
 
 /* Copy an entry's 24-byte payload, decrement its count, and flag exhaustion. */
 void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, ObjectPosition *position,
@@ -18,7 +19,7 @@ void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, Object
     remaining = --follower->remaining;
     if ((remaining << 16) <= 0) {
         u16 *flags = &NODE_HEADER(follower)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

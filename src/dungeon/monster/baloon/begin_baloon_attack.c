@@ -33,7 +33,7 @@ void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
             entity->flags1C &= ~ACTOR_HOVERING;
             SELECT_VIEW_FRAMES(sprite, baloon_attack_frames, entity->facing);
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
-            entity->accuracy = 0x7C;
+            entity->accuracy = ACCURACY_NORMAL;
             entity->attack_bonus = 0;
         }
     }

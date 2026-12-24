@@ -7,26 +7,13 @@
 
 /* Initialize 14 entries from alternating source values and set their linked halfwords to 0x800. */
 void initialize_linked_value_records(void) {
-    ItemMenuPart **entry_table;
-    CatalogInitialHandler *source_record;
-    void *source_value;
-    ItemMenuPart *entry_value;
-    s32 entry_index;
-    s32 initial_value;
-    ItemMenuPart **entry_slot;
+    s32 i = 0;
+    s32 rotation_y = 0x800;
+    ItemMenuPart **slots = catalog_display_node_slots;
 
-    entry_index = 0;
-    initial_value = 0x800;
-    entry_table = catalog_display_node_slots;
-    entry_slot = entry_table + 14;
-    source_record = menu_initial_value_pairs;
-    do {
-        entry_value = *entry_slot;
-        source_value = source_record->handler;
-        source_record++;
-        entry_value->handler = source_value;
-        entry_index += 1;
-        (*entry_slot)->vector->position.rotation_y = initial_value;
-        entry_slot++;
-    } while (entry_index < 0xE);
+    slots += 14;
+    for (; i < 14; i++) {
+        slots[i]->handler = menu_initial_value_pairs[i].handler;
+        slots[i]->vector->position.rotation_y = rotation_y;
+    }
 }

@@ -17,7 +17,8 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     s16 next_tick;
     s16 phase;
     s32 color_bias;
-    s32 half_color;
+    s16 half_color;
+    s16 step;
     s32 velocity_y;
     s32 velocity_z;
     s32 opposite_angle;
@@ -42,8 +43,10 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     }
     half_color = color_bits / 2;
     visual->color.c.r = (color_bias >> 2) << 7;
-    visual->color.c.g = (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9;
-    visual->color.c.b = ((color_bits - (half_color * 2)) << 0x10) >> 9;
+    step = half_color % 2;
+    visual->color.c.g = step * 128;
+    step = color_bits % 2;
+    visual->color.c.b = step * 128;
     phase = effect->phase;
     wait_phase = effect->phase;
     switch (phase) {

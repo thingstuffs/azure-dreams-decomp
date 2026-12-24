@@ -8,7 +8,7 @@
 /* Clears the byte at 0x80010303 plus 0x54 times the low five bits of record byte 3. */
 static void clear_indexed_table_flag(DungeonItemEntry *item) {
     GameState *page = GAME_STATE;
-    page->item_monsters[item->flags & 0x1F].species = 0;
+    page->item_monsters[item->flags & FAMILIAR_RECORD_MASK].species = 0;
 }
 
 /* Include the public prototypes after the file-private definition to keep its internal linkage. */

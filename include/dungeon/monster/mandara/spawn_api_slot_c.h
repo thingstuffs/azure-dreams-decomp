@@ -4,6 +4,7 @@
 /* Functions defined in src/dungeon/monster/mandara/spawn_mandara.c. */
 #include "common.h"
 
-void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

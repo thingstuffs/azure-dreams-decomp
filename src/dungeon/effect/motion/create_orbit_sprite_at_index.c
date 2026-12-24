@@ -23,7 +23,7 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
     ObjectNodeHeader *effect;
 
     color_index = index;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = advance_orbit_and_position;
         state = NODE_BODY(effect);

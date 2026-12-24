@@ -8,6 +8,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "dungeon/monster/saber.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/player/object.h"
 
 #include "shared/gpu_packets.h"
@@ -15,12 +16,12 @@
 
 /* Starts Saber's strike at the tile ahead, which also breaks walls and rocks. The banks of Glacier and Snowman hold
  * copies, where the same state number is their own special action. */
-void begin_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor) {
+void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor) {
     actor->movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
-            body->action_id = SABER_STATE_BREAK_OBSTACLES;
+            body->action_id = MONSTER_STATE_SPECIAL_ACTION;
             body->action_callback.handler = 0;
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(anim_state, saber_frame_set_1, actor->facing);

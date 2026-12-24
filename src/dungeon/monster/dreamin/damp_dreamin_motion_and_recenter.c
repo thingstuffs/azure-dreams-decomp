@@ -23,10 +23,6 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     s16 frames_left;
     s16 duration;
     s32 direction;
-    s32 target_x;
-    s32 position_x;
-    s32 target_y;
-    s32 position_y;
     s32 tracked_entity;
 
     direction = FACING_DIRECTION(entity->movement_facing);
@@ -97,14 +93,8 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     case ACTOR_RECOIL_DELAY_SETTLE:
         frames_left = body->action_timer;
         if (frames_left != 0) {
-            target_x = tile_origin(sprite->tile_x);
-            position_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - position_x) << 15) / frames_left;
-
-            target_y = tile_origin(sprite->tile_y);
-            position_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((target_y - position_y) << 15) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / frames_left;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
         }
 
         body->action_timer--;

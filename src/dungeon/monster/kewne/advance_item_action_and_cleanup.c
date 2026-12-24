@@ -109,7 +109,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
             }
         } else {
             resource = scan_actor_along_heading(actor, sprite->tile_x,
-                                sprite->tile_y, actor->facing, 0x10);
+                                sprite->tile_y, actor->facing, SPELL_CAST_SCAN_TILES);
             actor->target = resource;
             actor->target_tile_x = abs(actor->target_tile_x);
             actor->target_tile_y = abs(actor->target_tile_y);

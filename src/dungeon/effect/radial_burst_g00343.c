@@ -68,7 +68,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
     angle = rand();
     if ((u16)particle_count != 0) {
         do {
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
 
             if (particle != NULL) {
                 motion = particle->position;

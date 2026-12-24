@@ -11,7 +11,7 @@
 #include "engine/scene.h"
 /* Create a render object, copy its source state, and apply queried position offsets. */
 ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
-    GteOffset offsets;
+    SVECTOR offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;
     ObjectPosition *state;
@@ -38,12 +38,12 @@ ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition
 
         state = object->position;
         *state = *origin;
-        offsets.distance[0] = offsets.distance[1] = offsets.distance[2] = 0;
+        offsets.vx = offsets.vy = offsets.vz = 0;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite,
-                          &offsets.orientation, 0) != 0) {
-            state->x.w.i += offsets.distance[0];
-            state->y.w.i += offsets.distance[1];
-            state->z.w.i += offsets.distance[2];
+                          &offsets, 0) != 0) {
+            state->x.w.i += offsets.vx;
+            state->y.w.i += offsets.vy;
+            state->z.w.i += offsets.vz;
         }
         return object;
     }

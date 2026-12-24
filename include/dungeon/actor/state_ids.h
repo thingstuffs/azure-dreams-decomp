@@ -9,7 +9,7 @@ enum ActorState {
     ACTOR_STATE_ARRIVE = 0, /* a called party member hops to its tile and grows to full size */
     ACTOR_STATE_RECALL = 1, /* a leaving party member hops to the player and shrinks away */
     ACTOR_STATE_REMOVAL = 2, /* wait for its turn, then leave the floor */
-    ACTOR_STATE_OVERLAP_WAIT = 3, /* wait on an occupied tile, then settle on the tile */
+    ACTOR_STATE_SETTLE = 3, /* slide in a few frames to the free tile just chosen for it, off a tile that is taken */
     ACTOR_STATE_RANDOM_WARP = 4, /* spin and warp to another tile; a monster outside the party is removed */
     ACTOR_STATE_OUT_OF_MP = 5, /* out of MP: wait until MP returns */
     ACTOR_STATE_RECOIL = 7, /* recoil from a hit */
@@ -28,6 +28,13 @@ enum ActorState {
     ACTOR_STATE_FLOOR_TRAP = 0x15, /* spring the floor trap on the tile */
     ACTOR_STATE_FALL = 0x16, /* monsters only: fall until the floor is reached */
     ACTOR_STATE_NONE = 0xFF, /* just created, no action chosen; the turn handler stores an action before the table is read */
+};
+
+/* ActorRecord.action_id in routines that the banks of several monsters share. The value is the first entry after those
+ * of enum ActorState; the names of each monster for it are in the enum of that monster. */
+enum SharedMonsterState {
+    MONSTER_STATE_REPLACEMENT = 0x17, /* replaced by another monster; Snowman has it at 0x18, in a routine of its own */
+    MONSTER_STATE_SPECIAL_ACTION = 0x17, /* Saber and Snowman break what is on the tile ahead, Glacier makes ice there */
 };
 
 /* ActorRecord.action_phase of ACTOR_STATE_ATTACK. */
@@ -71,11 +78,17 @@ enum ActorFadeDefeatPhase {
     ACTOR_FADE_DEFEAT_SPIRAL = 3, /* spiral into the player and shrink (only update_actor_defeat_removal; nothing stores this value for it) */
 };
 
+/* ActorRecord.action_phase of ACTOR_STATE_FLOOR_TRAP. */
+enum ActorFloorTrapPhase {
+    ACTOR_FLOOR_TRAP_SPRING = 0, /* wait for the turn of the actor, then spring the trap */
+    ACTOR_FLOOR_TRAP_DONE = 1, /* the trap has run; the caller goes on */
+};
+
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL with a phase that lets the spell go. */
 enum ActorHeldSpellPhase {
     ACTOR_HELD_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     ACTOR_HELD_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
-    ACTOR_HELD_SPELL_RELEASE = 2, /* wait for a count or a frame, then let the spell go */
+    ACTOR_HELD_SPELL_RELEASE = 2, /* wait for a count, a frame or the end of the frames, then let the spell go */
     ACTOR_HELD_SPELL_FINISH = 3, /* wait until the spell has ended, then end the pose and give control back */
 };
 
@@ -87,6 +100,8 @@ enum ActorHopDefeatPhase {
     ACTOR_HOP_DEFEAT_PLAY_OUT = 3, /* wait for the end of the defeat frames */
     ACTOR_HOP_DEFEAT_FADE_OUT = 4, /* fade, give experience, remove */
 };
+
+#define HOP_FRAMES 5 /* start of the countdown, one a frame, of the common hop to the next tile; Nyuel hops in 6 and Golem in 7 */
 
 /* ActorRecord.action_phase of ACTOR_STATE_HOP_TO_TILE. */
 enum ActorHopPhase {

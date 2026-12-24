@@ -57,7 +57,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == hikewne_frame_set_2) {
             actor_head->action_id = ACTOR_STATE_ASLEEP;
-            actor_head->action_phase = 1;
+            actor_head->action_phase = HIKEWNE_SLEEP_SINK;
             actor_head->action_callback.handler = 0;
             actor->flags1C &= ~ACTOR_HOVERING;
             return;
@@ -120,7 +120,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_hikewne_move(actor_head, context, sprite, actor);
+            choose_hovering_monster_move(actor_head, context, sprite, actor);
             return;
         }
         action_flags = actor->action_flags;
@@ -131,13 +131,13 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
                     return;
                 }
             }
-            if (relink_hikewne_path(actor_head, context, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor_head, context, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-                choose_hikewne_move(actor_head, context, sprite, actor);
+                choose_hovering_monster_move(actor_head, context, sprite, actor);
                 return;
             }
         }
@@ -180,7 +180,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
             return;
 
         default:
-            choose_hikewne_move(actor_head, context, sprite, actor);
+            choose_hovering_monster_move(actor_head, context, sprite, actor);
             return;
         }
     }

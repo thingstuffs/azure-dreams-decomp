@@ -1,5 +1,6 @@
 /* Rotated sprite scanline rendering and clipping rectangle setup. */
 #include "shared/sprite_frame_state.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect/particle/get_a_random_sign_either.h"
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
@@ -14,7 +15,7 @@
 /* Projects rotated sprite parts as waving scanline quads and links their packets into the ordering table. */
 void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode)
 {
-    POLY_FT4 quad_copies[2]; /* the projected part quad, then the scanline strip being advanced */
+    SpriteQuadPacket quad_copies[2]; /* the projected part quad, then the scanline strip being advanced */
     s16 saved_draw_mode;
     u32 shifted_mode;
     ObjectPosition *callback_arg;
@@ -34,7 +35,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     s32 wave_phase;
     SpritePartCallback draw_callback;
     DR_PRIO *priority;
-    POLY_FT4 *packet;
+    SpriteQuadPacket *packet;
     ObjectPosition *draw_callback_arg;
     s32 edge_value;
     s32 width_minus_one;
@@ -49,9 +50,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     u32 pivot_y;
     s16 next_row_y;
     u8 prim_code;
-    u8 right_u;
     u16 draw_flags;
-    s32 left_x;
     SpriteQuadScratch *scratch;
     SpritePartCommand *frame;
     SpriteFrameState *sprite;
@@ -77,7 +76,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         priority = (DR_PRIO *)packet;
         SetPriority(priority, 0, 0);
         addPrim(scratch->ordering_table, priority);
-        packet = (POLY_FT4 *)(priority + 1);
+        packet = (SpriteQuadPacket *)(priority + 1);
     }
     view_matrix = &effect_view_matrix;
     view_matrix->t[2] = render_state->view.projection_distance;
@@ -175,40 +174,31 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             clut_offset = sprite->clut;
             if (clut_offset != 0) {
                 if (scratch->sprite_flags & 0x100) {
-                    packet->clut = clut_offset;
+                    packet->tex0.halves.attr = clut_offset;
                 } else {
                     texture_word = clut_offset + frame->clut;
-                    packet->clut = texture_word;
+                    packet->tex0.halves.attr = texture_word;
                 }
             }
             else {
-                packet->clut = frame->clut;
+                packet->tex0.halves.attr = frame->clut;
             }
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(s16 *) &packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(s16 *) &packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
+            packet->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
+            packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
             tpage_offset = sprite->tpage_abr;
             if (tpage_offset != 0) {
-                packet->tpage = tpage_offset + (frame->tpage & 0xFF9F);
+                packet->tex1.halves.attr = tpage_offset + (frame->tpage & 0xFF9F);
             }
             else {
-                packet->tpage = frame->tpage;
+                packet->tex1.halves.attr = frame->tpage;
             }
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(s16 *) &packet->u2 = scratch->uv_v_extent | scratch->uv_u_start;
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(s16 *) &packet->u3 = scratch->uv_v_extent | scratch->uv_u_extent;
-            left_x = packet->x0;
-            if (packet->x3 < left_x) {
-                right_u = packet->u3;
-                packet->u3 = right_u + 0xFF;
-                packet->u1 = right_u;
+            packet->tex2.halves.uv = scratch->uv_v_extent | scratch->uv_u_start;
+            packet->tex3.halves.uv = scratch->uv_v_extent | scratch->uv_u_extent;
+            if (packet->x0 > packet->x3) {
+                packet->tex1.bytes.u = packet->tex3.bytes.u--;
             }
-            edge_value = packet->y0;
-            if (packet->y3 < edge_value) {
-                draw_flags = packet->v3; packet->v3 += 0xFF;
-                packet->v2 = draw_flags;
+            if (packet->y0 > packet->y3) {
+                packet->tex2.bytes.v = packet->tex3.bytes.v--;
             }
             prim_code = frame->code;
             sprite->color.c.code = prim_code;
@@ -221,8 +211,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                     sprite->color.c.code = prim_code & 0xFD;
                 }
             }
-            /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-            *(s32 *) &packet->r0 = sprite->color.word;
+            packet->color.word = sprite->color.word;
             quad_copies[0] = *packet;
             quad_copies[1] = quad_copies[0];
             row_index = 0;
@@ -243,15 +232,15 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 packet->y1 = quad_copies[1].y0;
                 packet->y2 = (quad_copies[1].y0 + 1);
                 packet->y3 = (quad_copies[1].y0 + 1);
-                packet->v0 = quad_copies[1].v0;
-                packet->v1 = quad_copies[1].v0;
+                packet->tex0.bytes.v = quad_copies[1].tex0.bytes.v;
+                packet->tex1.bytes.v = quad_copies[1].tex0.bytes.v;
                 row_index += 1;
-                packet->v2 = (quad_copies[1].v0) + 1;
-                packet->v3 = (quad_copies[1].v0) + 1;
+                packet->tex2.bytes.v = (quad_copies[1].tex0.bytes.v) + 1;
+                packet->tex3.bytes.v = (quad_copies[1].tex0.bytes.v) + 1;
                 addPrim(scratch->ordering_table, packet);
                 quad_copies[1] = *packet;
                 next_row_y = ++quad_copies[1].y0;
-                quad_copies[1].v0 += 1;
+                quad_copies[1].tex0.bytes.v += 1;
                 wave_phase = wave_phase + effect->value_8e;
                 packet++;
                 if (wave_phase >= 0x1001) {
@@ -274,7 +263,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         priority = (DR_PRIO *)packet;
         SetPriority(priority, 0, 1);
         addPrim(scratch->ordering_table, priority);
-        packet = (POLY_FT4 *)(priority + 1);
+        packet = (SpriteQuadPacket *)(priority + 1);
     }
     PopMatrix();
     final_context = render_state->draw_buffer;

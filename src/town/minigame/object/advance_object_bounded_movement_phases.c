@@ -7,17 +7,13 @@
 /* Advance the object through bounded movement phases and trigger a timed event. */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position) {
     ObjectPosition event_pos;
-    s16 move_state;
     u16 linked_state;
-    u32 state_index;
     TownObjectRecord *linked = object->linked_object;
 
     linked_state = linked->phase;
     if ((linked_state & 1) && object->movement_state == 0)
         object->movement_state = linked_state;
-    move_state = object->movement_state;
-    state_index = move_state;
-    switch (state_index) {
+    switch (object->movement_state) {
     case 1:
         position->y.v += 0x40000;
         if (position->y.v > 0x023FFFFF) {

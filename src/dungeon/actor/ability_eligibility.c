@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/actor/actor_page.h"
 #include "shared/object_node.h"
 #include "shared/game_state.h"
@@ -15,6 +16,7 @@
 #include "engine/entity/effect_slots.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/player/familiar_record.h"
+#include "shared/item_ids.h"
 
 /* Copy the indexed entry data into the entity and clear its final byte. */
 void copy_species_name_to_actor(ActorRecord *actor) {
@@ -223,14 +225,14 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     if (!(flags & ACTOR_ABILITY_ROLLED)) {
         actor->flags14 = flags | ACTOR_ABILITY_ROLLED;
         if (get_tile_chebyshev_distance(&reference_tile_object, actor_entity) < 0x11
-            && ((actor->flags14 & (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER)) || !(self->action_state_flags & 0x10) || !(generate_random_value() & 0xF))
+            && ((actor->flags14 & (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER)) || !(self->action_state_flags & ACTION_ABILITY_WAS_ALLOWED) || !(generate_random_value() & 0xF))
             && !(generate_random_value() & 3) && get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
-            self->action_state_flags |= 0x11;
+            self->action_state_flags |= ACTION_ABILITY_WAS_ALLOWED | ACTION_ABILITY_ALLOWED;
         } else {
-            self->action_state_flags &= 0xFFFE;
+            self->action_state_flags &= ~ACTION_ABILITY_ALLOWED;
         }
     }
-    if (self->action_state_flags & 1) {
+    if (self->action_state_flags & ACTION_ABILITY_ALLOWED) {
         slot = g_dungeon_status.turn_counter & 3;
         for (slots_checked = 0; slots_checked < 3; slots_checked++, slot++) {
             if (slot == 3) {
@@ -518,7 +520,7 @@ s16 check_entity_eligibility(ActorRecord *actor) {
                 return 0;
             }
         }
-        if (!(actor->flags1C & 0x290000)) {
+        if (!(actor->flags1C & (ACTOR_UNAVAILABLE | ACTOR_LIFTED | ACTOR_THROW_ACTIVE))) {
             return get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0;
         }
         return 0;
@@ -535,12 +537,12 @@ s32 find_familiar_slot_index(ActorRecord *target) {
     s32 slotIndex;
 
     recordIndex = 0;
-    requiredRecordType = 0x13;
+    requiredRecordType = ITEM_KIND_FAMILIAR;
     slotTable = familiar_record_slots;
     record = GAME_STATE->items;
     while (recordIndex < 0x14) {
         if (record->kind == requiredRecordType) {
-            slotIndex = record->flags & 0x1F;
+            slotIndex = record->flags & FAMILIAR_RECORD_MASK;
             if (slotTable[slotIndex] == target) {
                 return slotIndex;
             }
@@ -575,7 +577,7 @@ void select_position_data_and_update_owner(SpriteFrameState *sprite, ActorRecord
         if (map_index >= 0) {
             map_base = floor_objects;
             map_entry = map_base + map_index;
-            if (!(map_entry->flags & 0x40)) {
+            if (!(map_entry->flags & TRAP_STAYS_HIDDEN)) {
                 *(u32 *)&temporary_item_record = *(u32 *)map_entry;
                 ((PlayerRecord *)primary_actor_record)->selected_floor_entry = map_entry;
                 return;
@@ -606,7 +608,7 @@ void select_position_data_and_update_owner(SpriteFrameState *sprite, ActorRecord
 DungeonItemEntry *get_selected_item_data(void) {
     DungeonItemEntry *stored_data;
 
-    if (temporary_item_record.kind < 0x14U) {
+    if (temporary_item_record.kind < ITEM_KIND_ELEVATOR) {
         stored_data = ((PlayerRecord *)primary_actor_record)->selected_floor_entry;
         if (stored_data != NULL) {
             return stored_data;

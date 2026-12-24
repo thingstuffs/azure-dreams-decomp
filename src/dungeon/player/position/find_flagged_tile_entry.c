@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/level.h"
 #include "dungeon/player/position.h"
 
@@ -18,7 +19,7 @@ s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_positio
     if (entry_index < 0) {
         failed = 1;
     } else {
-        if (floor_objects[entry_index].flags & 0x80) {
+        if (floor_objects[entry_index].flags & TRAP_HIDDEN) {
             failed = 0;
         } else {
             player->trap_index = -1;

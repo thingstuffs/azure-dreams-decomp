@@ -50,7 +50,7 @@ void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *mot
             return;
         }
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = pulunpa_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);

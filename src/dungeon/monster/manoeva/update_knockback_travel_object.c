@@ -103,7 +103,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
             node_flags = &NODE_HEADER(motion)->flags;
             removal_flags = *node_flags;
             flags = motion->inherited_flags;
-            removal_flags |= 0x8000;
+            removal_flags |= NODE_REMOVE;
             *node_flags = removal_flags;
             state_page = &entity_spawn_variant_code;
             *state_page = state;
@@ -121,7 +121,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                 created->flags14 &= ~ACTOR_ELEMENT_MASK;
                 created_flags_14 = created->flags14;
                 motion_flags = motion->inherited_flags;
-                created->flags1C &= ~7;
+                created->flags1C &= ~ACTOR_ELEMENT_MASK;
                 created_flags_1c = created->flags1C;
                 created_flags_14 |= motion_flags;
                 created->flags14 = created_flags_14;

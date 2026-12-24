@@ -23,12 +23,12 @@ void refresh_monster_items_from_creature_records(void) {
         do {
             entry = *cursor;
             if (entry->kind == ITEM_KIND_FAMILIAR) {
-                snapshot = game->item_monsters + (entry->flags & 0x1F);
+                snapshot = game->item_monsters + (entry->flags & FAMILIAR_RECORD_MASK);
                 slot_code = snapshot->town_monster_slot;
                 record_code = slot_code;
                 if (record_code >= 0) {
                     itm_mon_koyaw_set(record_code & 0x3F, entry,
-                                      &GAME_STATE->item_monsters[entry->flags & 0x1F], 1);
+                                      &GAME_STATE->item_monsters[entry->flags & FAMILIAR_RECORD_MASK], 1);
                 }
             }
             cursor++;

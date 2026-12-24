@@ -1,5 +1,6 @@
 #include "dungeon/monster/baloon_frames.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/baloon.h"
 #include "shared/sprite_frame_state.h"
@@ -37,7 +38,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         SELECT_VIEW_FRAMES(sprite, baloon_hop_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->tail.scratch.baloon.timer = 5;
+        body->tail.scratch.baloon.timer = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fallthrough */
@@ -53,7 +54,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
                 ((tile_origin(sprite->tile_y) - y_offset) << 16) /
                 body->tail.scratch.baloon.timer;
             body->action_data.height =
-                (-rsin(body->tail.scratch.baloon.timer * 0x199)) << 10;
+                (-rsin(body->tail.scratch.baloon.timer * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
         body->height_offset.value += body->action_data.height;
         body->tail.scratch.baloon.timer--;
@@ -88,7 +89,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;

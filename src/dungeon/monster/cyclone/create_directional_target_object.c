@@ -16,7 +16,7 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     ObjectPosition target_position;
     SVECTOR position_offset;
     u16 direction_flags;
-    s32 direction_offset;
+    s32 direction_index;
     CycloneBobbingMotionBody *motion_data;
     ObjectNodeHeader * object;
     ObjectPosition *transform;
@@ -24,11 +24,11 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     void *result;
     direction_flags = actor->facing;
     target_position = *position;
-    direction_offset = (direction_flags >> 8) & 0xE;
-    target_position.x.w.i += (dir_step_x[direction_offset >> 1]
+    direction_index = FACING_DIRECTION(direction_flags);
+    target_position.x.w.i += (dir_step_x[direction_index]
         * actor->tail.scratch.cyclone.offset) * 0x40;
-    target_position.y.w.i += (dir_step_y[direction_offset >> 1] * actor->tail.scratch.cyclone.offset) * 0x40;
-    object = allocate_flagged_object_node(0x312);
+    target_position.y.w.i += (dir_step_y[direction_index] * actor->tail.scratch.cyclone.offset) * 0x40;
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = advance_cyclone_bobbing_effect;
         register_node(object, project_sprite_chain);

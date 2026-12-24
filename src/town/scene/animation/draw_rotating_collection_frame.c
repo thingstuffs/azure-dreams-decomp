@@ -6,9 +6,9 @@
 void draw_rotating_collection_frame(TownCollectionSequence *sequence)
 {
     u16 *origin;
-    CollectionLineVector edge[2];
-    CollectionLineVector corner[4];
-    CollectionLineVector center;
+    SVECTOR edge[2];
+    SVECTOR corner[4];
+    SVECTOR center;
     SpriteColor color[2];
     s32 index;
     s32 layer;
@@ -21,15 +21,15 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
         s32 y;
 
         x = rsin_8006A3A4(sequence->timer_or_angle + angle_offset);
-        corner[index].x = (x = (x >> 6) + origin[0]);
+        corner[index].vx = (x = (x >> 6) + origin[0]);
         y = rcos_8006A470(sequence->timer_or_angle + angle_offset);
-        corner[index].y = (y = (y >> 6) + origin[2]);
-        corner[index].z = origin[4] - 0xA0;
+        corner[index].vy = (y = (y >> 6) + origin[2]);
+        corner[index].vz = origin[4] - 0xA0;
     }
     origin = town_motion_state_integer_position_alias;
-    center.x = origin[0];
-    center.y = origin[2];
-    center.z = origin[4] - 0x60;
+    center.vx = origin[0];
+    center.vy = origin[2];
+    center.vz = origin[4] - 0x60;
     index = (sequence->angle_step >> 1) + 0x80;
     if (index < 0)
         index = 0;
@@ -44,6 +44,6 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
             create_object_from_pairs_and_words(raise_object_flag_when_zero, edge, color, sequence);
         }
         for (index = 3; index >= 0; index--)
-            corner[index].z += 0x20;
+            corner[index].vz += 0x20;
     }
 }

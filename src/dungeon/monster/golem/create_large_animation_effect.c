@@ -12,7 +12,7 @@
 /* Creates an object, initializes its primitive, copies state, and applies queried offsets. */
 void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *source_sprite)
 {
-    GteOffset offsets;
+    SVECTOR offsets;
     ObjectNodeHeader *obj;
     ObjectPosition *dst_state;
     SpriteFrameState *prim;
@@ -33,12 +33,12 @@ void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *
 
         dst_state = obj->position;
         *dst_state = *position;
-        offsets.distance[0] = offsets.distance[1] = offsets.distance[2] = 0;
+        offsets.vx = offsets.vy = offsets.vz = 0;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite,
-                          &offsets.orientation, 0) != 0) {
-            dst_state->x.w.i += offsets.distance[0];
-            dst_state->y.w.i += offsets.distance[1];
-            dst_state->z.w.i += offsets.distance[2];
+                          &offsets, 0) != 0) {
+            dst_state->x.w.i += offsets.vx;
+            dst_state->y.w.i += offsets.vy;
+            dst_state->z.w.i += offsets.vz;
         }
         return obj;
     }

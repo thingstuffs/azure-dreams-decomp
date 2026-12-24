@@ -96,7 +96,7 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
             NODE_MARK_REMOVE(actor);
 
             actor_slot = ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state;
-            actor_slot[body->tail.scratch.pulunpa.slot] = state;
+            actor_slot[body->tail.scratch.pulunpa.slot] = 2;
             body->tail.scratch.pulunpa.recalled_slot_plus_one = body->tail.scratch.pulunpa.slot + 1;
             body->action_phase++;
             return;
@@ -109,7 +109,7 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
         work->flags1C |= ACTOR_PLAYER_SIDE;
         update_map_cell_flags_with_item_limit(entry->tile_x, entry->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
         cycle_map_cell_flags(entry->tile_x, entry->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
-        work->ai_mode = state;
+        work->ai_mode = 3;
         display_record_name_message(work->target);
         work->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_callback.handler = update_pulunpa_behavior;

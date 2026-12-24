@@ -137,14 +137,16 @@ void wait_512_vertical_syncs(void) {
     }
 }
 
-/* Pack a tag and 23-bit ID into a record and store its accompanying value. */
-void pack_tagged_resource_descriptor(int tag, int id, int *descriptor, int value)
+/* Build a disc read request: sector count and 23-bit destination address in one word, then the first sector. */
+void pack_tagged_resource_descriptor(int sector_count, void *destination, int *descriptor, int start_sector)
 {
-    id &= 0x7FFFFF;
-    tag <<= 23;
-    id |= tag;
-    descriptor[0] = id;
-    descriptor[1] = value;
+    int target;
+
+    target = (int)destination & 0x7FFFFF;
+    sector_count <<= 23;
+    target |= sector_count;
+    descriptor[0] = target;
+    descriptor[1] = start_sector;
 }
 
 extern void *free_node_list_head;
@@ -371,10 +373,10 @@ int is_type_twenty(int type)
     return type == 0x14;
 }
 
-/* Test whether the record's low five type bits equal 0x14. */
+/* Test whether the record index of a familiar item is 20, one past the last record. */
 int record_has_type_twenty(DungeonItemEntry *item)
 {
-    return is_type_twenty(item->flags & 0x1F);
+    return is_type_twenty(item->flags & FAMILIAR_RECORD_MASK);
 }
 
 /* Process an object using the fixed global table. */

@@ -54,10 +54,10 @@ void reset_town_record_slots(void);
 /* entry_itm_mon_koyaw_set.c */
 void refresh_monster_items_from_creature_records(void);
 
-typedef struct { u32 word; } PackedLoc;
+struct CdReadCommand;
 
 /* file_load_com.c */
-void file_load_com(void *packed_data);
+void file_load_com(struct CdReadCommand *descriptor);
 
 /* find_last_flagged_record_by_id.c */
 struct SpriteAttachmentEntry *find_last_flagged_record_by_id(struct SpriteAttachmentEntry *entry, s32 want, u16 *idx_out);
@@ -102,7 +102,7 @@ void flag_nodes_with_callback_for_removal(void (*update_callback)());
 void play_scene_movie(void);
 
 /* queue_entity_resource_descriptor_pair.c */
-void queue_entity_resource_descriptor_pair(s32 first_value, s32 second_value, s16 callback_id);
+void queue_entity_resource_descriptor_pair(void *metadata, void *image, u16 resource_id);
 
 /* queue_mode_selected_resource_table.c */
 void queue_mode_selected_resource_table(void);

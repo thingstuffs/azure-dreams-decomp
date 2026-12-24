@@ -33,17 +33,13 @@ enum KrakenChargePhase {
 void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 dir_x;
     s32 dir_y;
-    s32 dir_offset;
+    s32 direction_index;
     s16 ticks_left;
     s32 state;
-    s32 target_x;
-    s32 current_x;
-    s32 target_y;
-    s32 current_y;
 
-    dir_offset = (actor->facing >> 8) & 0xE;
-    dir_x = dir_step_x[dir_offset >> 1];
-    dir_y = dir_step_y[dir_offset >> 1];
+    direction_index = FACING_DIRECTION(actor->facing);
+    dir_x = dir_step_x[direction_index];
+    dir_y = dir_step_y[direction_index];
     state = body->action_phase;
     ticks_left = (u16)body->action_timer - 1;
     body->action_timer = ticks_left;
@@ -76,12 +72,8 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
         }
         return;
     case KRAKEN_CHARGE_RETURN:
-        target_x = tile_origin(sprite->tile_x);
-        current_x = motion->x.w.i - TILE_SIZE / 2;
-        motion->velocity_x.v = ((target_x - current_x) << 0xF) >> 1;
-        target_y = tile_origin(sprite->tile_y);
-        current_y = motion->y.w.i - TILE_SIZE / 2;
-        motion->velocity_y.v = ((target_y - current_y) << 0xF) >> 1;
+        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0xF) >> 1;
+        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xF) >> 1;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             actor->flags1C |= ACTOR_HOVERING;

@@ -9,11 +9,10 @@
 /* Slides panel choices and records a hit choice when the shared value is at least 1000. */
 void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *position, LitMeshSprite *output_data) {
     BettingGame *game;
-    s16 called;
-    u16 flags;
+    s16 hit;
 
     game = control_data->game;
-    called = 0;
+    hit = 0;
 
     if (game->state == 0) {
         control_data->state = 0;
@@ -21,7 +20,7 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
 
     if (scene_value_total >= 1000U) {
         if (test_three_axis_box_overlap_80252550(betting_panel_trigger_bounds, position) != 0) {
-            called = 1;
+            hit = 1;
         } else {
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 3];
         }
@@ -43,9 +42,7 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
 
     case 1:
     {
-        s32 called_v0;
-        called_v0 = called;
-        if (called_v0 != 0 && control_data->game->selection == 3) {
+        if (hit != 0 && control_data->game->selection == 3) {
             game->flags |= 1;
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
             game->selection = control_data->index;
@@ -71,9 +68,8 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *pos
     }
 
     case 3:
-        flags = game->flags;
-        if (flags & 1) {
-            game->flags = flags | 1;
+        if (game->flags & 1) {
+            game->flags |= 1;
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
         }
         return;

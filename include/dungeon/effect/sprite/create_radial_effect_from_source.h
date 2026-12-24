@@ -53,14 +53,6 @@ extern RotatingQuadVertex radial_glow_vertices[];
 
 
 extern u8 dungeon_magic_reflect_gained_tail_message[9];
-/* Signed world points in the two glow rows, eight bytes per slot. */
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} FragmentGridVertex;
-
 /* These line nodes use the second half of their position for the end point. */
 #define RADIAL_LINE_END_X(p) ((p)->velocity_x.w.i)
 #define RADIAL_LINE_END_Y(p) ((p)->velocity_y.w.i)

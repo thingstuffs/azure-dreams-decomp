@@ -1,6 +1,7 @@
 #include "dungeon/monster/blume.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
@@ -43,7 +44,7 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & 7], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
                 /* fallthrough */
@@ -63,7 +64,7 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
                          body->action_count;
-            body->action_work.height = -rsin(body->action_count * 0x199) << 9;
+            body->action_work.height = -rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES)) << 9;
         }
         body->height_offset.value += body->action_work.height;
         body->action_count--;
@@ -98,7 +99,7 @@ end_state:
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(entity, 4);
+    spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
     advance_status_timers(entity);
 
     if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
@@ -119,7 +120,7 @@ end_state:
     }
 
     if (check_actor_floor_trap(sprite, entity) > 0) {
-        body->action_callback.handler = dispatch_blume_actions;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         on_actor_status_updated(entity);
     }
 }

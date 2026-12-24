@@ -5,25 +5,14 @@
 
 /* Releases and clears the label objects of the two item-row groups (parts 16-25 and 26-35). */
 void clear_item_menu_entry_groups(ItemMenuPart **parts) {
-    ItemMenuPart **first_slot;
-    ItemMenuPart **second_slot;
-    s32 first_index;
-    s32 second_index;
+    s32 i;
 
-    first_index = 0x10;
-    first_slot = &parts[16];
-    while (first_index < 0x1A) {
-        first_index += 1;
-        flag_optional_object_for_removal((*first_slot)->handler);
-        (*first_slot)->handler = 0;
-        first_slot += 1;
+    for (i = 16; i < 26; i++) {
+        flag_optional_object_for_removal(parts[i]->handler);
+        parts[i]->handler = 0;
     }
-    second_index = 0x1A;
-    second_slot = &parts[26];
-    while (second_index < 0x24) {
-        second_index += 1;
-        flag_optional_object_for_removal((*second_slot)->handler);
-        (*second_slot)->handler = 0;
-        second_slot += 1;
+    for (i = 26; i < 36; i++) {
+        flag_optional_object_for_removal(parts[i]->handler);
+        parts[i]->handler = 0;
     }
 }

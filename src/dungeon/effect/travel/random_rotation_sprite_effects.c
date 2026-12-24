@@ -46,7 +46,7 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosi
     ObjectPosition *dst;
     s32 random_value;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = spin_and_expire_particle;
         fields = NODE_BODY(obj);
@@ -94,7 +94,7 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
     ObjectNodeHeader *object;
     RandomizedGrayscaleEffectBody *body;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = update_randomized_grayscale_effect;
         appearance = object->sprite;
@@ -153,7 +153,7 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *so
     ObjectPosition *state;
     void *result;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = update_counted_sprite_effect;
         display = object->sprite;
@@ -205,7 +205,7 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
     SpriteFrameState *sprite;
     ObjectPosition *data;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = animate_sprite_once_counting_owner_ticks;
         sprite = obj->sprite;
@@ -317,7 +317,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         target_pos = &destination;
         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
          * consulted. Retail compiles it as written. */
-        if ((owner_header->flags | 0x2000) != 0) {
+        if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
             body->x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(direction_node->facing)];
@@ -370,7 +370,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
             } else {
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
-                if ((owner_header->flags | 0x2000) != 0) {
+                if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
                     body->status = 1;
                 } else {
                     body->status = 2;

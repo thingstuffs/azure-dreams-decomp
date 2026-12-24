@@ -29,6 +29,7 @@
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/level/floor_flags.h"
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */
 void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position,
@@ -98,7 +99,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         menu_action = &dungeon_menu_action_state;
         menu_action->open = create_cached_actor_message;
         selected_item_record_alias.request = 0;
-        dungeon_floor_flags |= 0x2000;
+        dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
         player->actor.action_phase++;
         break;
     case FLOOR_EXIT_CLOSE_VIEW:
@@ -154,5 +155,5 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     }
     g_game_work.view.slot[0].callback = 0;
     g_game_work.view.slot[2].callback = 0;
-    dungeon_floor_flags |= 0x40000;
+    dungeon_floor_flags |= FLOOR_CAMERA_LOCKED;
 }

@@ -138,9 +138,9 @@ void render_map_cell_mesh(void) {
         u32 draw_flags;
         void *render_buffer;
 
-        coord = sample_terrain_surface_height(view->camera_position.camera_position_x,
-            view->camera_position.camera_position_y,
-            view->camera_position.camera_position_z - 0x20);
+        coord = sample_terrain_surface_height(view->camera_position.vx,
+            view->camera_position.vy,
+            view->camera_position.vz - 0x20);
 
         if (coord <= TERRAIN_NO_FLOOR) {
             view_scratch->view_height = coord;

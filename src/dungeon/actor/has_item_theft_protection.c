@@ -11,11 +11,11 @@ s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_actor)
         s32 index;
         for (index = 1; index >= 0; index--) {
             ActorRecord *linked = dungeon_actor_ring_anchor->tail.player.familiars[index];
-            if (linked != 0 && (linked->status_flags & 0x80000)) {
+            if (linked != 0 && (linked->status_flags & TALENT_GUARDS_PLAYER_ITEMS)) {
                 return 1;
             }
         }
-    } else if (entity->status_flags & 0x80000) {
+    } else if (entity->status_flags & TALENT_GUARDS_PLAYER_ITEMS) {
         return 1;
     }
     return 0;

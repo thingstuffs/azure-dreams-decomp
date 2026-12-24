@@ -9,8 +9,6 @@ struct SpriteFrameState;
 /* Counts down to a transition and moves halfway toward the target with a Y offset. */
 void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
-    s32 adjusted_y;
-
     object->timer--;
     if (object->timer <= 0) {
         object->unk_90 = 1;
@@ -18,8 +16,6 @@ void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosit
     }
 
     position->x.w.i += (-position->x.w.i + scene_object_list_anchor.position->x.w.i) / 2;
-    adjusted_y = position->y.w.i;
-    adjusted_y -= 0x10;
-    position->y.w.i += (scene_object_list_anchor.position->y.w.i - adjusted_y) / 2;
+    position->y.w.i += (scene_object_list_anchor.position->y.w.i + 0x10 - position->y.w.i) / 2;
     position->z.w.i += (-position->z.w.i + scene_object_list_anchor.position->z.w.i) / 2;
 }

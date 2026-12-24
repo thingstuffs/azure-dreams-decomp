@@ -31,7 +31,6 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     ObjectNodeHeader *object;
     TownObjectRecord *body;
     s32 *variant_row;
-    s32 shifted_type_index;
     s32 part_index;
     s32 entry_index;
     u16 display_flags;
@@ -40,29 +39,28 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     u8 *name_buffer;
     entry_index = 0;
     spawn_param = spawn_value;
-    shifted_type_index = (s16)(object_type - 1) << 16;
     x = tile_data[0] + 8;
     y_or_state = tile_data[1] + 8;
     position.w[2] = -0x800000;
-    switch (shifted_type_index >> 16) {
-    case 0:
+    switch (object_type) {
     case 1:
+    case 2:
         fill_wrapped_tile_pair(x, y_or_state, object_type, spawn_param);
         return;
 
-    case 7:
+    case 8:
         fill_wrapped_four_by_four_grid((s16)x, y_or_state, spawn_param);
         return;
 
+    case 16:
+        entry_index++;
+
+    /* fallthrough */
     case 15:
         entry_index++;
 
     /* fallthrough */
     case 14:
-        entry_index++;
-
-    /* fallthrough */
-    case 13:
         direction = tile_data[3];
         if (direction < 2) {
             x++;
@@ -79,11 +77,11 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         body->tail.mesh_prop.mesh_indices = variant_row;
         break;
 
-    case 5:
+    case 6:
         entry_index++;
 
     /* fallthrough */
-    case 6:
+    case 7:
         position.w[0] = x << 22;
         position.w[1] = y_or_state << 22;
         position.w[2] = -0x80000;
@@ -92,7 +90,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         }
         return;
 
-    case 8:
+    case 9:
     {
         position.w[0] = x << 22;
         position.w[1] = y_or_state << 22;
@@ -109,11 +107,11 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         break;
     }
 
-    case 3:
-    case 9:
-    case 16:
-    case 29:
+    case 4:
+    case 10:
+    case 17:
     case 30:
+    case 31:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
@@ -128,23 +126,23 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         }
         break;
 
+    case 20:
+        entry_index++;
+
+    /* fallthrough */
     case 19:
         entry_index++;
 
     /* fallthrough */
-    case 18:
+    case 22:
         entry_index++;
 
     /* fallthrough */
-    case 21:
+    case 5:
         entry_index++;
 
     /* fallthrough */
-    case 4:
-        entry_index++;
-
-    /* fallthrough */
-    case 2:
+    case 3:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
@@ -160,11 +158,11 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         }
         break;
 
-    case 20:
+    case 21:
         entry_index++;
 
     /* fallthrough */
-    case 22:
+    case 23:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
@@ -181,7 +179,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         }
         break;
 
-    case 17:
+    case 18:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);

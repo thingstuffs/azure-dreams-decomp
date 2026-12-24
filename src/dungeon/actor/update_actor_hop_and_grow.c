@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/game_state.h"
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_frame_state.h"
@@ -54,7 +55,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
         if (body->action_timer != 0) {
-            motion->velocity_z.v = ((-(rsin(body->action_timer << 6) >> 4) - (height_offset = body->height_offset.parts.high + 0x20))
+            motion->velocity_z.v = ((-(rsin(body->action_timer << 6) >> 4) - (height_offset = body->height_offset.parts.high - HOVER_HEIGHT))
                 << 16) / body->action_timer;
         }
         scale = sprite->scale_x + actor->action_param;
@@ -64,7 +65,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer < 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            body->height_offset.parts.high = -0x20;
+            body->height_offset.parts.high = HOVER_HEIGHT;
             body->action_phase++;
         }
         return 0;

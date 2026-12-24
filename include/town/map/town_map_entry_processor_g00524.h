@@ -10,7 +10,6 @@
 
 #include "town/map/position.h"
 
-extern u8 town_map_packed_pixels[0x2000];
 #include "town/map/entry_processor_data.h"
 
 #endif

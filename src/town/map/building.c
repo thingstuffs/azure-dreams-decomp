@@ -15,7 +15,6 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
     u8 slot;
     s32 slot_index;
     u32 first_id;
-    u32 second_id;
     u8 single_id;
 
     slot_count = 0;
@@ -69,7 +68,7 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
         do {
             slot_index = slot;
             first_id = GAME_STATE->building_slots[slot_index][0];
-            if (first_id == record_key || (second_id = GAME_STATE->building_slots[slot_index][1], second_id == record_key)) {
+            if (first_id == record_key || GAME_STATE->building_slots[slot_index][1] == record_key) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;
@@ -78,7 +77,7 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
                 town_building_slot_rectangles[slot_index].height == town_building_records[record_key].slot_height &&
                 first_id >= 0x2D) {
                 excluded_id = 0x30;
-                if (first_id != excluded_id && second_id == 0) {
+                if (first_id != excluded_id && GAME_STATE->building_slots[slot_index][1] == 0) {
                     *slots_out++ = slot;
                     slot_count++;
                 }

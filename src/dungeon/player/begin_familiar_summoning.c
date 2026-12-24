@@ -43,9 +43,9 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     sprite->frameTable = familiar_summon_frames;
     set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(player->actor.facing)], 0, 1);
     selected_item_record_alias.item = item;
-    direction_index = (player->actor.facing >> 8) & 0xE;
-    player->actor.target_tile_x = sprite->tile_x + dir_step_x[direction_index >> 1];
-    next_y = sprite->tile_y + dir_step_y[direction_index >> 1];
+    direction_index = FACING_DIRECTION(player->actor.facing);
+    player->actor.target_tile_x = sprite->tile_x + dir_step_x[direction_index];
+    next_y = sprite->tile_y + dir_step_y[direction_index];
     player->actor.target_tile_y = next_y;
     if (find_valid_nearby_position(0, player->actor.target_tile_x, next_y, &candidate_x, &candidate_y) != 0) {
         value = status << 0x10;

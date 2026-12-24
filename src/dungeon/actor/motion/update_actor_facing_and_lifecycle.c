@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "slus.h"
 #include "slus/imports.h"
 #include "dungeon/actor/motion.h"
@@ -109,16 +110,16 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
             }
 
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                s32 min_height = -0x20;
+                s32 min_height = HOVER_HEIGHT;
                 s16 height;
                 sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                     secondary->ground_height - HEIGHT_STEP);
                 height = body->height_offset.parts.high;
                 if (min_height < height) {
-                    body->height_offset.parts.high -= 8;
+                    body->height_offset.parts.high -= HOVER_STEP;
                 }
-                else if (height < -0x28) {
-                    body->height_offset.parts.high += 8;
+                else if (height < HOVER_HEIGHT - HOVER_BAND) {
+                    body->height_offset.parts.high += HOVER_STEP;
                 }
             }
         } else {

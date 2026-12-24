@@ -32,18 +32,18 @@ enum DreaminHypnosisPhase {
  */
 void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor)
 {
-    void *first;
-    void *result;
-    void *saved_first;
+    void *message;
+    void *cursor;
     void *object;
 
     switch (body->action_phase) {
     case DREAMIN_HYPNOSIS_BEGIN:
-        result = append_entity_display_text(actor, first = get_unused_text_buffer());
-        saved_first = first;
-        first = result;
-        clear_byte_and_advance(expand_text_control_codes(dungeon_dreamin_used_hypnosis_tail_message, first));
-        display_text_with_fullwidth_adjustment(saved_first);
+        cursor = get_unused_text_buffer();
+        message = cursor;
+        cursor = append_entity_display_text(actor, cursor);
+        cursor = expand_text_control_codes(dungeon_dreamin_used_hypnosis_tail_message, cursor);
+        clear_byte_and_advance(cursor);
+        display_text_with_fullwidth_adjustment(message);
         object = scan_actor_along_heading(actor, part_b->tile_x, part_b->tile_y,
                                actor->facing, 0x10);
         actor->target = object;

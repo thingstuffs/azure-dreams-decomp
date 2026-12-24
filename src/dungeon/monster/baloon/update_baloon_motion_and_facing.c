@@ -1,6 +1,8 @@
 #include "slus.h"
 #include "dungeon/monster/baloon_frames.h"
 #include "common.h"
+#include "shared/entity.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
@@ -145,19 +147,20 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
                 bob_frame = actor->action_count;
 
                 actor->action_count = bob_frame + 1;
-                actor->action_work.height = -rsin((s16)bob_frame * 0xC3) << 7;
+                /* One turn for each run of baloon_default_frames, which takes 21 frames. */
+                actor->action_work.height = -rsin((s16)bob_frame * (ANGLE_FULL_TURN / 21)) << 7;
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                height_adjust = -0x20;
+                height_adjust = HOVER_HEIGHT;
                 height = actor->height_offset.parts.high;
                 part_flags = actor->height_offset.parts.high;
                 if (height_adjust < height) {
-                    height_adjust = part_flags - 8;
+                    height_adjust = part_flags - HOVER_STEP;
                     actor->height_offset.parts.high = height_adjust;
                 } else {
-                    height_adjust = height < -0x28;
+                    height_adjust = height < HOVER_HEIGHT - HOVER_BAND;
                     if (height_adjust) {
-                        height_adjust = part_flags + 8;
+                        height_adjust = part_flags + HOVER_STEP;
                         actor->height_offset.parts.high = height_adjust;
                     }
                 }
@@ -200,19 +203,20 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
                 bob_frame = actor->action_count;
 
                 actor->action_count = bob_frame + 1;
-                actor->action_work.height = -rsin((s16)bob_frame * 0xC3) << 7;
+                /* One turn for each run of baloon_default_frames, which takes 21 frames. */
+                actor->action_work.height = -rsin((s16)bob_frame * (ANGLE_FULL_TURN / 21)) << 7;
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                height_adjust = -0x20;
+                height_adjust = HOVER_HEIGHT;
                 height = actor->height_offset.parts.high;
                 part_flags = actor->height_offset.parts.high;
                 if (height_adjust < height) {
-                    height_adjust = part_flags - 8;
+                    height_adjust = part_flags - HOVER_STEP;
                     actor->height_offset.parts.high = height_adjust;
                 } else {
-                    height_adjust = height < -0x28;
+                    height_adjust = height < HOVER_HEIGHT - HOVER_BAND;
                     if (height_adjust) {
-                        height_adjust = part_flags + 8;
+                        height_adjust = part_flags + HOVER_STEP;
                         actor->height_offset.parts.high = height_adjust;
                     }
                 }

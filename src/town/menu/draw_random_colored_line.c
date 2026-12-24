@@ -12,11 +12,11 @@
 
 
 /* Queues a randomly colored line between two projected points with draw mode commands. */
-void draw_random_colored_line(s32 end_point, void *start_point)
+void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
 {
     MenuLineScratch *scratch = (MenuLineScratch *)0x1F800000;
     MenuLineG2 *line;
-    u32 *draw_mode;
+    DR_MODE *draw_mode;
 
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     line = g_game_work.draw_buffer->packetCursor;
@@ -25,8 +25,8 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     line->vertices[1].color.word = (rand() * rand()) & 0xFFFFFF;
     SetLineG2(line);
     SetSemiTrans(line, 1);
-    copy_moving_position_to_menu_point(&scratch->vertices[0], (Fixed1616 *)start_point);
-    copy_moving_position_to_menu_point(&scratch->vertices[1], (Fixed1616 *)end_point);
+    copy_moving_position_to_menu_point(&scratch->vertices[0], start_point);
+    copy_moving_position_to_menu_point(&scratch->vertices[1], end_point);
     scratch->depth = RotTransPers(
         &scratch->vertices[0], &scratch->screen.words[0], &scratch->interp, &scratch->flag);
     RotTransPers(
@@ -43,12 +43,12 @@ void draw_random_colored_line(s32 end_point, void *start_point)
         scratch->depth = 0;
     }
     draw_mode = g_game_work.draw_buffer->packetCursor;
-    g_game_work.draw_buffer->packetCursor = (u8 *)draw_mode + 0xC;
+    g_game_work.draw_buffer->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0, GetTPage(0, 0, 0x140, 0), 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     addPrim(&scratch->ordering_table[scratch->depth], line);
     draw_mode = g_game_work.draw_buffer->packetCursor;
-    g_game_work.draw_buffer->packetCursor = (u8 *)draw_mode + 0xC;
+    g_game_work.draw_buffer->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
 }

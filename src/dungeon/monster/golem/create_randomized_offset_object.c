@@ -17,7 +17,7 @@
 /* Creates an object with randomized initial state and source-derived offsets. */
 void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite)
 {
-    GteOffset delta;
+    SVECTOR delta;
     s32 random_value;
     ObjectNodeHeader *object;
     RandomizedOffsetObjectBody *work;
@@ -53,15 +53,15 @@ void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin
         copy = object->position;
         *copy = *origin;
 
-        delta.distance[0] = delta.distance[1] = delta.distance[2] = 0;
+        delta.vx = delta.vy = delta.vz = 0;
         source = work->owner_sprite;
-        if (resolve_record_orientation_or_fallback(source->source, source, &delta.orientation, 3) != 0) {
-            copy->x.w.i += delta.distance[0];
-            copy->y.w.i += delta.distance[1];
-            copy->z.w.i += delta.distance[2];
-            work->attach_offset_x = delta.distance[0];
-            work->attach_offset_y = delta.distance[1];
-            work->attach_offset_z = delta.distance[2];
+        if (resolve_record_orientation_or_fallback(source->source, source, &delta, 3) != 0) {
+            copy->x.w.i += delta.vx;
+            copy->y.w.i += delta.vy;
+            copy->z.w.i += delta.vz;
+            work->attach_offset_x = delta.vx;
+            work->attach_offset_y = delta.vy;
+            work->attach_offset_z = delta.vz;
         } else {
             work->attach_offset_x = 0;
             work->attach_offset_y = 0;

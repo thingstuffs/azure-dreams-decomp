@@ -14,7 +14,7 @@
 
 
 /* Slows directional motion, then recenters the entity on its tile. */
-void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
+void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 timer;
     s32 x_speed_or_entity;

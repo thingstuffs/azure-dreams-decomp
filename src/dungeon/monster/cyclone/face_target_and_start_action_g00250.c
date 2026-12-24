@@ -52,12 +52,9 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     s32 tile_x;
     s32 tile_y;
     s32 direction;
-    s32 step_offset;
     s32 next_x;
     s32 next_y;
     u16 call_direction;
-    s16 *x_step;
-    s16 *y_step;
     s16 floor_height;
     ActorRecord *target;
 
@@ -68,18 +65,14 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
 
     attempt = 0;
     direction = FACING_DIRECTION(actor->facing);
-    step_offset = direction << 1;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    x_step = dir_step_x + direction;
     body->tail.scratch.cyclone.offset = 0;
     call_direction = direction;
 
     do {
         s32 try_x = (s16)tile_x;
         s32 try_y = (s16)tile_y;
-        s32 floor_x;
-        s32 floor_y;
 
         body->tail.scratch.cyclone.offset++;
         if (check_layer_offset_height(tile_origin(try_x), tile_origin(try_y),
@@ -88,12 +81,9 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
             return 2;
         }
 
-        floor_y = dir_step_y;
-        floor_x = (((try_x + *x_step) << 6) + TILE_SIZE / 2) & 0xFFE0;
-        y_step = (s16 *)(step_offset + (u8 *)floor_y); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-        floor_y = (((try_y + *y_step) << 6) + TILE_SIZE / 2) & 0xFFE0;
-        floor_height = sample_terrain_surface_height(floor_x, floor_y,
-                              actor->ground_height - HEIGHT_STEP);
+        floor_height = sample_terrain_surface_height(
+            tile_center(try_x + dir_step_x[direction]),
+            tile_center(try_y + dir_step_y[direction]), actor->ground_height - HEIGHT_STEP);
         if (floor_height > TERRAIN_NO_FLOOR) {
             body->tail.scratch.cyclone.offset--;
             return 3;
@@ -103,8 +93,8 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
             return 3;
         }
 
-        next_x = tile_x + (u16)*x_step;
-        next_y = tile_y + (u16)*y_step;
+        next_x = tile_x + (u16)dir_step_x[direction];
+        next_y = tile_y + (u16)dir_step_y[direction];
         target = find_eligible_entry_at_coordinates(actor, (u16)next_x, (u16)next_y);
         actor->target = target;
         if (target != 0) {
@@ -112,8 +102,8 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
         }
 
         attempt++;
-        tile_x += (u16)*x_step;
-        tile_y += (u16)*y_step;
+        tile_x += (u16)dir_step_x[direction];
+        tile_y += (u16)dir_step_y[direction];
     } while (attempt < 4);
 
     if (attempt >= 4) {

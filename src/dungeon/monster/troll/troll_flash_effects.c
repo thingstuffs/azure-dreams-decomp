@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/actor_status_flags.h"
@@ -11,6 +12,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/monster_ids.h"
+#include "shared/item_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -187,7 +189,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     s32 scaled_y;
     s32 centered_coord;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect == NULL) {
         return;
     }
@@ -323,7 +325,7 @@ void create_actor_action_effect(ActorRecord *body, ObjectPosition *source_pos, S
     if (actor->target == 0 && actor->target_tile_x >= 0) {
         return;
     }
-    effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (effect == 0) {
         return;
     }
@@ -387,7 +389,7 @@ void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *positi
     u8 green;
     u8 blue;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         init_obj = node;
         effect_state = NODE_BODY(node);
@@ -435,7 +437,7 @@ void spawn_growing_rotating_flash(ActorRecord *unused_actor, ObjectPosition *pos
     SpriteFrameState *child;
     ObjectPosition *object_pos;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         body = NODE_BODY(object);
         body->lifetime = 0x1C;
@@ -520,7 +522,7 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
     SpriteFrameState *owner;
     ObjectPosition *position;
 
-    object = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != 0) {
         attachment = NODE_BODY(object);
         attachment->owner_body = body;
@@ -564,7 +566,7 @@ ActorRecord *create_actor_entity(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
     ActorRecord *actor;
 
     result = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         result = NODE_BODY(object);
         object->update_callback = update_entity_callbacks_and_floor_motion;
@@ -578,8 +580,8 @@ ActorRecord *create_actor_entity(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         sprite->frameTable = troll_frame_set_1;
         actor = result;
         result->carried_item.subtype = 14;
-        result->carried_item.kind = 15;
-        result->carried_item.flags = 0x20;
+        result->carried_item.kind = ITEM_KIND_SWORD;
+        result->carried_item.flags = ITEM_IN_USE;
         if ((spawn_flags & 3) == 1) {
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;

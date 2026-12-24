@@ -51,13 +51,14 @@ extern unsigned char cached_item_secondary_cursor[];
 extern unsigned char menu_leaf_template_6[12];
 extern unsigned char shared_decode_staging_buffer[16400];
 
+struct CdReadDescriptor;
 /* One row of a zero-terminated packed resource list (types-once verdict 3, DF-06): the dungeon and town copies of
  * the D54C module walk the same rows. packed_key holds the flag (bit 23), group (bits 24-29) and ID (bits 16-22)
  * that ensure_resource_at_front takes; a zero descriptor ends the list (find_packed_resource_descriptor returns
- * the descriptor word, whose first word the caller reads as a block count). */
+ * the CD header, whose byte count the caller rounds up to sectors). */
 typedef struct PackedResourceEntry {
     unsigned int packed_key;
-    unsigned int *descriptor; /* the scene list builders store the CD header of the matching object set here */
+    struct CdReadDescriptor *descriptor; /* the scene list builders store the CD header of the matching object set here */
 } PackedResourceEntry;
 
 struct TownServiceTable;

@@ -6,6 +6,6 @@
 void card_boot_clear_ten_display_slots(CardSlotWindow *window) {
     s32 slot;
     for (slot = 0; slot < 10; slot++) {
-        window->pointers[slot]->payload.data = 0;
+        window->pointers[slot]->draw_commands = 0;
     }
 }

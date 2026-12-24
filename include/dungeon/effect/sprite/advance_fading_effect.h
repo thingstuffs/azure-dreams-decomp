@@ -23,12 +23,12 @@ struct SpriteFrameState;
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
-extern s16 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord *actor);
-extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/fading_motion_helpers.h"
+#include "dungeon/player/object.h"
 void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *origin);
 void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position,struct SpriteFrameState *sprite);

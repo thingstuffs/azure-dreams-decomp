@@ -8,22 +8,13 @@
 
 /* Save and clear the values referenced by slots sixteen through twenty-seven. */
 void backup_and_clear_linked_values(struct CatalogDisplay *unused_display) {
-    ItemMenuPart **table_base;
-    ItemMenuPart **value_slot;
-    ItemMenuPart *value_ptr;
-    void **backup_value;
-    s32 value_index;
+    s32 i = 16;
+    void **backup = menu_value_backup;
+    ItemMenuPart **slots = catalog_display_node_slots;
+    ItemMenuPart **slot = slots + 16;
 
-    value_index = 0x10;
-    backup_value = menu_value_backup;
-    table_base = catalog_display_node_slots;
-    value_slot = table_base + 16;
-    while (value_index < 0x1C) {
-        value_index += 1;
-        *backup_value = (*value_slot)->handler;
-        value_ptr = *value_slot;
-        value_slot += 1;
-        value_ptr->handler = 0;
-        backup_value += 1;
+    for (; i < 28; i++, slot++, backup++) {
+        *backup = (*slot)->handler;
+        (*slot)->handler = 0;
     }
 }

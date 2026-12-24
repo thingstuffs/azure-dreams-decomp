@@ -18473,17 +18473,6 @@
           "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json"
         },
         {
-          "symbol": "D_800E0000",
-          "kind": "data",
-          "vma": 2148401152,
-          "foff": 1026208,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json"
-        },
-        {
           "symbol": "D_800E0D51",
           "kind": "data",
           "vma": 2148404561,
@@ -50935,17 +50924,6 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_8016AE54",
-          "kind": "data",
-          "vma": 2148970068,
-          "foff": 10417748,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_resource_03_slot_1",
-          "evidence": "docs/evidence/dungeon_ovl_9ef054.imports.json"
-        },
-        {
           "symbol": "D_8016DC7C",
           "kind": "data",
           "vma": 2148981884,
@@ -51007,6 +50985,12 @@
           "kind": "function",
           "vma": 2148969000,
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_8016AA28"
+        },
+        {
+          "symbol": "func_80170E54",
+          "kind": "function",
+          "vma": 2148970068,
+          "basis": "respelled callback address: dispatch_monster_actions_without_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_8016AE54"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_9ef054.membership.json",
@@ -51057,17 +51041,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_9fb054.imports.json",
           "declaration": "include/shared/object_node.h"
-        },
-        {
-          "symbol": "D_8015EE54",
-          "kind": "data",
-          "vma": 2148920916,
-          "foff": 10466900,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_resource_03_slot_3",
-          "evidence": "docs/evidence/dungeon_ovl_9fb054.imports.json"
         },
         {
           "symbol": "D_80161C7C",
@@ -51131,6 +51104,12 @@
           "kind": "function",
           "vma": 2148919848,
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_8015EA28"
+        },
+        {
+          "symbol": "func_80170E54",
+          "kind": "function",
+          "vma": 2148920916,
+          "basis": "respelled callback address: dispatch_monster_actions_without_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_8015EE54"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_9fb054.membership.json",
@@ -51181,17 +51160,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_a01054.imports.json",
           "declaration": "include/shared/object_node.h"
-        },
-        {
-          "symbol": "D_80158E54",
-          "kind": "data",
-          "vma": 2148896340,
-          "foff": 10491476,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_resource_03_slot_4",
-          "evidence": "docs/evidence/dungeon_ovl_a01054.imports.json"
         },
         {
           "symbol": "D_8015BC7C",
@@ -51255,6 +51223,12 @@
           "kind": "function",
           "vma": 2148895272,
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_80158A28"
+        },
+        {
+          "symbol": "func_80170E54",
+          "kind": "function",
+          "vma": 2148896340,
+          "basis": "respelled callback address: dispatch_monster_actions_without_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_80158E54"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_a01054.membership.json",
@@ -51305,17 +51279,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_a0d054.imports.json",
           "declaration": "include/shared/object_node.h"
-        },
-        {
-          "symbol": "D_8014CE54",
-          "kind": "data",
-          "vma": 2148847188,
-          "foff": 10540628,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_resource_03_slot_6",
-          "evidence": "docs/evidence/dungeon_ovl_a0d054.imports.json"
         },
         {
           "symbol": "D_8014FC7C",
@@ -51379,6 +51342,12 @@
           "kind": "function",
           "vma": 2148846120,
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_8014CA28"
+        },
+        {
+          "symbol": "func_80170E54",
+          "kind": "function",
+          "vma": 2148847188,
+          "basis": "respelled callback address: dispatch_monster_actions_without_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_8014CE54"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_a0d054.membership.json",
@@ -61825,9 +61794,10 @@
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170A68"
         },
         {
-          "symbol": "func_80170E94",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148847252
+          "vma": 2148847252,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view func_80170E94"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f1d5800.membership.json",
@@ -61952,9 +61922,10 @@
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170A68"
         },
         {
-          "symbol": "func_80170E94",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148896404
+          "vma": 2148896404,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view func_80170E94"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f1ed800.membership.json",
@@ -62079,9 +62050,10 @@
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170A68"
         },
         {
-          "symbol": "func_80170E94",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148970132
+          "vma": 2148970132,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view func_80170E94"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f211800.membership.json",
@@ -62215,9 +62187,10 @@
           "vma": 2148895372
         },
         {
-          "symbol": "func_80158F74",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148896628
+          "vma": 2148896628,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view func_80158F74"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f217800.membership.json",
@@ -62351,9 +62324,10 @@
           "vma": 2148919948
         },
         {
-          "symbol": "func_80158F74",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148921204
+          "vma": 2148921204,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view func_80158F74"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f223800.membership.json",
@@ -62487,9 +62461,10 @@
           "vma": 2148969100
         },
         {
-          "symbol": "func_80158F74",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148970356
+          "vma": 2148970356,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view func_80158F74"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f23b800.membership.json",
@@ -64154,17 +64129,6 @@
           "evidence": "docs/evidence/dungeon_ovl_7f511800_p01.imports.json"
         },
         {
-          "symbol": "D_80170E7C",
-          "kind": "data",
-          "vma": 2148994684,
-          "foff": 12973692,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank",
-          "evidence": "docs/evidence/dungeon_ovl_7f511800_p01.imports.json"
-        },
-        {
           "symbol": "D_80174D7C",
           "kind": "data",
           "vma": 2149010812,
@@ -64226,6 +64190,12 @@
           "symbol": "func_800AD594",
           "kind": "function",
           "vma": 2148193684
+        },
+        {
+          "symbol": "func_80170E70",
+          "kind": "function",
+          "vma": 2148994684,
+          "basis": "respelled callback address: dispatch_monster_actions_without_special_wait_on_level_up, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170E7C"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f511800_p01.membership.json",
@@ -64324,17 +64294,6 @@
           "declaration": "include/shared/dungeon_status.h"
         },
         {
-          "symbol": "D_80170E7C",
-          "kind": "data",
-          "vma": 2148994684,
-          "foff": 12973692,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank",
-          "evidence": "docs/evidence/dungeon_ovl_7f511800_p03.imports.json"
-        },
-        {
           "symbol": "D_80174D5C",
           "kind": "data",
           "vma": 2149010780,
@@ -64389,6 +64348,12 @@
           "symbol": "func_800AD4D0",
           "kind": "function",
           "vma": 2148193488
+        },
+        {
+          "symbol": "func_80170E70",
+          "kind": "function",
+          "vma": 2148994684,
+          "basis": "respelled callback address: dispatch_monster_actions_without_special_wait_on_level_up, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170E7C"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f511800_p03.membership.json",
@@ -67056,17 +67021,6 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_80170E68",
-          "kind": "data",
-          "vma": 2148994664,
-          "foff": 16242280,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank",
-          "evidence": "docs/evidence/dungeon_ovl_f7d070_p01.imports.json"
-        },
-        {
           "symbol": "D_80174194",
           "kind": "data",
           "vma": 2149007764,
@@ -67128,6 +67082,12 @@
           "kind": "function",
           "vma": 2148993596,
           "basis": "respelled callback address: update_dragon_motion_and_facing, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170A3C"
+        },
+        {
+          "symbol": "func_80171E20",
+          "kind": "function",
+          "vma": 2148994664,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_80170E68"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_f7d070_p01.membership.json",
@@ -67249,9 +67209,10 @@
           "vma": 2148919868
         },
         {
-          "symbol": "D_8016AE68",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148920936
+          "vma": 2148920936,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_8016AE68"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_f8f070.membership.json",
@@ -67375,9 +67336,10 @@
           "vma": 2148895292
         },
         {
-          "symbol": "D_8016AE68",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148896360
+          "vma": 2148896360,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_8016AE68"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_f95070.membership.json",
@@ -67501,9 +67463,10 @@
           "vma": 2148846140
         },
         {
-          "symbol": "D_8016AE68",
+          "symbol": "func_80171E20",
           "kind": "function",
-          "vma": 2148847208
+          "vma": 2148847208,
+          "basis": "respelled callback address: dispatch_monster_actions_with_special, the C function linked at this address (config/names.tsv); formerly the address-only view D_8016AE68"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_fa1070.membership.json",
@@ -97423,15 +97386,6 @@
           "kind": "runtime_data",
           "vma": 2148020576,
           "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
-          "declaration": "include/dungeon/effect/mesh.h"
-        },
-        {
-          "symbol": "D_800E6000",
-          "kind": "runtime_data",
-          "vma": 2148425728,
-          "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
           "declaration": "include/dungeon/effect/mesh.h"

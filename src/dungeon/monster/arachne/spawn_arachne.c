@@ -15,7 +15,7 @@
  * home bank does not rebind them, so the address names stay. */
 
 /* Allocate Arachne, set its spawn state and frames, and try a valid tile. */
-void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -36,7 +36,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_ARACHNE;
         register_node(obj, project_sprite_chain);
         position = obj->position;
@@ -69,7 +69,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = update_arachne_turn_action;
+        actor->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
         try_move_actor_to_valid_position(actor, position, sprite, work);
     }
     return work;

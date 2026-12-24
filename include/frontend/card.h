@@ -386,8 +386,6 @@ void card_dev_show_overwrite_failure_notice(struct ObjectNodeHeader *owner);
 
 /* card_dev_show_overwrite_protected_notice.c */
 void card_dev_show_overwrite_protected_notice(struct ObjectNodeHeader *owner);
-/* True-address alias for the MAIN card server placement at 0x80403374. */
-void forward_target_initcardmessageobject(struct ObjectNodeHeader *target);
 
 /* card_dev_show_please_wait_notice.c */
 void card_dev_show_please_wait_notice(struct ObjectNodeHeader *owner, s32 *result_slot);

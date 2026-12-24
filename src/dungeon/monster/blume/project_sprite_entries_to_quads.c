@@ -84,7 +84,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         view_y_angle = (u16)scratch_page->scale.vy;
         scratch_page->angles.vx = field_value;
         coord_offset = sprite->angle_z;
-        coord_value = (u16)render_state->view.view_rotation_offset.view_rotation_offset_z;
+        coord_value = (u16)render_state->view.view_rotation_offset.vz;
         coord_offset -= view_y_angle;
         coord_value += coord_offset;
         scratch_page->angles.vz = coord_value;

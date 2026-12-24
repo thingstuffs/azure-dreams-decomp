@@ -1,5 +1,6 @@
 #include "slus.h"
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
@@ -148,9 +149,9 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                         state->ground_height;
                 height_offset = body->height_offset.parts.high;
                 if (height_offset > floor_delta - 0x18) {
-                    body->height_offset.parts.high -= 8;
+                    body->height_offset.parts.high -= HOVER_STEP;
                 } else if (height_offset < floor_delta - 0x20) {
-                    body->height_offset.parts.high += 8;
+                    body->height_offset.parts.high += HOVER_STEP;
                 }
             }
         }
@@ -191,9 +192,9 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                         state->ground_height;
                 height_offset = body->height_offset.parts.high;
                 if (height_offset > floor_delta - 0x18) {
-                    body->height_offset.parts.high -= 8;
+                    body->height_offset.parts.high -= HOVER_STEP;
                 } else if (height_offset < floor_delta - 0x20) {
-                    body->height_offset.parts.high += 8;
+                    body->height_offset.parts.high += HOVER_STEP;
                 }
             }
         }

@@ -13,7 +13,7 @@ struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, 
     SpriteFrameState *visual;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         visual = object->sprite;

@@ -21,6 +21,13 @@ void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *body)
     }
 }
 
+static inline s16 jitter_by_sixteen(s32 origin, s16 offset, s32 sample) {
+    s16 position = origin + sample;
+    s16 shift = offset - 0x10;
+
+    return position + shift;
+}
+
 /* Creates a shaded particle at a jittered source offset and stores the supplied countdown and
    rendering values. */
 void create_jittered_countdown_effect(
@@ -30,7 +37,7 @@ void create_jittered_countdown_effect(
     ObjectNodeHeader *object;
     JitteredCountdownParticleBody *state;
 
-    object = allocate_list_node(0x211, &parent->next);
+    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != NULL) {
         s32 x_jitter;
         s32 y_jitter;
@@ -47,20 +54,17 @@ void create_jittered_countdown_effect(
         x_jitter = rand() & 0x1F;
         x_pos = (u16)parent->position->x.w.i;
         x_dest = object->position;
-        x_pos += x_jitter;
-        x_dest->x.w.i = (s16)x_pos + (s16)(x_offset - 0x10);
+        x_dest->x.w.i = jitter_by_sixteen(x_pos, x_offset, x_jitter);
         y_jitter = rand() & 0x1F;
         y_pos = (u16)parent->position->y.w.i;
         y_dest = object->position;
-        y_pos += y_jitter;
-        y_dest->y.w.i = (s16)y_pos + (s16)(y_offset - 0x10);
+        y_dest->y.w.i = jitter_by_sixteen(y_pos, y_offset, y_jitter);
 
         state = NODE_BODY(object);
         z_jitter = rand() & 0x1F;
         z_pos = (u16)parent->position->z.w.i;
         z_dest = object->position;
-        z_pos += z_jitter;
-        z_dest->z.w.i = (s16)z_pos + (s16)(z_offset - 0x10);
+        z_dest->z.w.i = jitter_by_sixteen(z_pos, z_offset, z_jitter);
         state->direction = direction;
         state->brightness = brightness;
         register_node(object, draw_linked_shaded_tiles);

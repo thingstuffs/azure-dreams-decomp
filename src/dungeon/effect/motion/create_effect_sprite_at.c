@@ -19,7 +19,7 @@ void *create_effect_sprite_at(ObjectPosition *origin) {
     ObjectPosition *components;
     void *result; /* The return value is kept in the separate local result to match the original. */
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = retire_finished_sprite_effect;
         appearance = object->sprite;

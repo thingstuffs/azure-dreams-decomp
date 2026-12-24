@@ -10,9 +10,9 @@
 void create_rotating_layered_line_cage(TownCollectionSequence *effect)
 {
     ObjectPosition *origin;
-    CollectionLineVector edge[2];
-    CollectionLineVector corner[4];
-    CollectionLineVector center;
+    SVECTOR edge[2];
+    SVECTOR corner[4];
+    SVECTOR center;
     SpriteColor color[2];
     s32 index;
     s32 layer;
@@ -23,14 +23,14 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
     for (index = 3, origin = &view_reference_entity; index >= 0; index--) {
         s32 angle_offset = index << 10;
 
-        corner[index].x = origin->x.w.i + (rsin(effect->timer_or_angle + angle_offset) >> 6);
-        corner[index].y = origin->y.w.i + (rcos(effect->timer_or_angle + angle_offset) >> 6);
-        corner[index].z = origin->z.w.i - 0xA0;
+        corner[index].vx = origin->x.w.i + (rsin(effect->timer_or_angle + angle_offset) >> 6);
+        corner[index].vy = origin->y.w.i + (rcos(effect->timer_or_angle + angle_offset) >> 6);
+        corner[index].vz = origin->z.w.i - 0xA0;
     }
 
-    center.x = view_reference_entity.x.w.i;
-    center.y = view_reference_entity.y.w.i;
-    center.z = view_reference_entity.z.w.i - 0x60;
+    center.vx = view_reference_entity.x.w.i;
+    center.vy = view_reference_entity.y.w.i;
+    center.vz = view_reference_entity.z.w.i - 0x60;
 
     index = (effect->angle_step >> 1) + 0x80;
     if (index < 0) {
@@ -50,7 +50,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
         }
 
         for (index = 3; index >= 0; index--) {
-            corner[index].z += 0x20;
+            corner[index].vz += 0x20;
         }
     }
 }

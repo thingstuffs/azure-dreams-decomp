@@ -22,9 +22,8 @@ void spawn_directional_particle(GlacierIceBody *push, ObjectPosition *origin, Sp
     DirectionalEffectBody *motion;
     SpriteFrameState *sprite;
     ObjectPosition *position;
-    s32 velocity_bias;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         motion = NODE_BODY(effect);
         motion->remaining_ticks = 0xF;
@@ -41,19 +40,18 @@ void spawn_directional_particle(GlacierIceBody *push, ObjectPosition *origin, Sp
         position->x.w.i = origin->x.w.i;
         position->y.w.i = origin->y.w.i;
         position->z.w.i = origin->z.w.i;
-        position->x.w.i = ({ (u16)position->x.w.i - 0x20; }) + (rand() & 0x3F);
-        position->y.w.i = ({ (u16)position->y.w.i - 0x20; }) + (rand() & 0x3F);
-        position->z.w.i = ({ (u16)position->z.w.i - 0x40; }) + (rand() & 0x3F);
+        position->x.w.i = (u16)position->x.w.i + ((rand() & 0x3F) - 0x20);
+        position->y.w.i = (u16)position->y.w.i + ((rand() & 0x3F) - 0x20);
+        position->z.w.i = (u16)position->z.w.i + ((rand() & 0x3F) - 0x40);
 
         motion->velocity_z = -0x60000;
         motion->acceleration_z = 0x20000;
         motion->velocity_x = glacier_direction_offsets[push->direction].x << 18;
         motion->velocity_y = glacier_direction_offsets[push->direction].y << 18;
 
-        velocity_bias = -0x80000;
-        motion->velocity_x = (motion->velocity_x + velocity_bias) + ((rand() & 0x3FFF) << 6);
-        motion->velocity_y = (motion->velocity_y + velocity_bias) + ((rand() & 0x3FFF) << 6);
-        motion->velocity_z = (motion->velocity_z + velocity_bias) + ((rand() & 0x3FFF) << 6);
+        motion->velocity_x = motion->velocity_x + (((rand() & 0x3FFF) << 6) - 0x80000);
+        motion->velocity_y = motion->velocity_y + (((rand() & 0x3FFF) << 6) - 0x80000);
+        motion->velocity_z = motion->velocity_z + (((rand() & 0x3FFF) << 6) - 0x80000);
 
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE;

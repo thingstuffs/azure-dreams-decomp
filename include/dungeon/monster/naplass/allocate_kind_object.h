@@ -10,12 +10,12 @@
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
 #include "dungeon/monster/dreamin.h"
+#include "dungeon/system/random.h"
 struct R03_80170A28_S_80170A28_2;
 struct ObjectNodeHeader;
 
 
-extern s32 generate_random_value(void);
 extern void func_8015EA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 
-void * spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

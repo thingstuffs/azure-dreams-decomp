@@ -27,6 +27,9 @@
 #include "shared/object_node.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "dungeon/system/random.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
+#include "dungeon/player/object.h"
 
 
 
@@ -53,9 +56,6 @@
 
 
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
-extern s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-extern s32 generate_random_value(void);
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 troll_form_13_reset_direction_frames[];
 extern u8 troll_form_14_reset_direction_frames[];
 extern u8 troll_ranged_form_reset_direction_frames[];

@@ -7,12 +7,12 @@
 
 extern int D_800814A0; /* global 32-bit "used"/flags word */
 
-/* Propagates the second entity's 0x2000 flag and marks the record and global flags after load_variant_texture_set. */
+/* When the task it started is done, loads the variant textures, tells its parent the same and asks to be removed. */
 void propagate_task_flag_to_parent(SceneLoadBody *body)
 {
     ObjectNodeHeader *entity;
 
-    if (body->task->flags & 0x2000) {
+    if (body->task->flags & NODE_TASK_DONE) {
         load_variant_texture_set();
         entity = body->parent;
         entity->flags |= NODE_TASK_DONE;

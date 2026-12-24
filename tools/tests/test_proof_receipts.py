@@ -156,16 +156,14 @@ standalone_build:
         (self.root/'config/overlays/module_placements.json').write_text(json.dumps(dict(schema='azure-clean.module-placements.v1',placements=[])))
         self.assertEqual(before,self.snapshot())
 
-    def test_v4_family_census_and_absolute_symbols_are_real_production_dependencies(self):
+    def test_v4_absolute_symbols_are_a_real_production_dependency(self):
         before=self.snapshot()
-        for name in ('config/noreturn_syms.txt','config/sibcall_syms.txt','config/overlays/abs_syms.txt'):
-            path=self.root/name
-            path.write_text('first\n');first=self.snapshot()
-            path.write_text('second\n');second=self.snapshot()
-            self.assertNotEqual(before,first,name)
-            self.assertNotEqual(first,second,name)
-            path.unlink()
-        (self.root/'config/noreturn_syms.town.txt').write_text('unrelated family\n')
+        path=self.root/'config/overlays/abs_syms.txt'
+        path.write_text('first\n');first=self.snapshot()
+        path.write_text('second\n');second=self.snapshot()
+        self.assertNotEqual(before,first)
+        self.assertNotEqual(first,second)
+        path.unlink()
         self.assertEqual(before,self.snapshot())
 
     def test_assembly_incbin_and_include_closure(self):
@@ -198,27 +196,6 @@ class GateCarriage(unittest.TestCase):
                 self.assertEqual(build.call_count,int(stale))
 
 if __name__=='__main__':unittest.main()
-
-
-from tools.tests.test_gate_all_scoped_inputs import ScopedInputsFixture
-
-class BankProjection(ScopedInputsFixture):
-    def test_optimized_projection_equals_canonical_across_regions_and_isolated_offsets(self):
-        G,S=P._authorities()
-        cases=[[0x100],[0x110],[0x150],[0x300],[0x510],[0x600],[0x610],[0x110,0x300],[0x100,0x100]]
-        with P.input_snapshot():
-            for offsets in cases:
-                self.assertEqual(P.bank_inputs(self.root,'dungeon',offsets,{},G),
-                                 S.noreturn(self.root,'dungeon',offsets,{}, {},G),offsets)
-
-    def test_raw_comment_change_refreshes_content_in_a_new_sweep(self):
-        G,_=P._authorities()
-        with P.input_snapshot():before=P.bank_inputs(self.root,'dungeon',[0x100],{},G)
-        p=self.root/'raw/dungeon/func_00000110.c';p.write_text(p.read_text()+'/* comment */\n')
-        with P.input_snapshot():after=P.bank_inputs(self.root,'dungeon',[0x100],{},G)
-        self.assertEqual(before['semantic'],after['semantic'])
-        self.assertNotEqual(before['frozen_sources'],after['frozen_sources'])
-
 
 class ViewBinding(unittest.TestCase):
     def test_stale_tools_rosters_and_source_facades_cannot_produce_current_receipts(self):

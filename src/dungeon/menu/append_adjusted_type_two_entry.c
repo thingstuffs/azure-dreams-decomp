@@ -24,6 +24,7 @@ void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submi
     }
     entry->y0 = adjustedY;
     /* The color bytes and the command byte are stored as one word. */
+    /* BYTES: Storing the color by member changes the compiled unit. */
     *(u32 *)&entry->r0 = color_data->word;
     AddPrim(submissionTarget, entry);
 }

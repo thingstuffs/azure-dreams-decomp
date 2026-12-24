@@ -22,7 +22,7 @@ void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, TownM
     motion->z.v = initial_base_value;
     vec = *vec_ptr;
     x = vec->x;
-    if ((x == 0 && vec->y == 0) || (base_value = vec->z) == 0) {
+    if ((x == 0 && vec->y == 0) || vec->z == 0) {
         motion->velocity_z.v = 0;
     } else {
         y = vec->y;
@@ -31,9 +31,9 @@ void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, TownM
         abs_y = y;
         abs_y = abs(abs_y);
         if (abs_y < abs_x) {
-            adjustment = (((-motion->velocity_x.v) << 8) / base_value) * x;
+            adjustment = (((-motion->velocity_x.v) << 8) / vec->z) * x;
         } else {
-            adjustment = (((-motion->velocity_y.v) << 8) / base_value) * y;
+            adjustment = (((-motion->velocity_y.v) << 8) / vec->z) * y;
         }
         if (adjustment < 0) {
             adjustment = (adjustment + 0xFF) >> 8;

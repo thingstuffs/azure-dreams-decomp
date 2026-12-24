@@ -17,7 +17,6 @@
 
 /* Updates movement toward a target tile and advances the actor's animation state. */
 void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
-    s32 coord_or_ticks;
     s32 motion_value;
     s32 launch_state;
 
@@ -55,19 +54,8 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
     case PLAYER_HOP_LOW_MOVE:
     case PLAYER_HOP_HIGH_MOVE:
         if (g_dungeon_status.movement_frames_left != 0) {
-            motion_value = tile_origin(sprite->tile_x);
-            coord_or_ticks = motion->x.w.i;
-            coord_or_ticks -= TILE_SIZE / 2;
-            motion_value = (motion_value - coord_or_ticks) << 0x10;
-            motion->velocity_x.v = motion_value / g_dungeon_status.movement_frames_left;
-            coord_or_ticks = motion->y.w.i;
-            motion_value = sprite->tile_y;
-            coord_or_ticks -= TILE_SIZE / 2;
-            motion_value <<= 6;
-            motion_value -= coord_or_ticks;
-            coord_or_ticks = g_dungeon_status.movement_frames_left;
-            motion_value <<= 0x10;
-            motion->velocity_y.v = motion_value / coord_or_ticks;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / g_dungeon_status.movement_frames_left;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;
         if (g_dungeon_status.movement_frames_left <= 0) {

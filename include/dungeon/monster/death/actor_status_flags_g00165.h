@@ -17,7 +17,7 @@
 
 
 #include "dungeon/player/object/action_state.h"
-extern s32 generate_random_value(void);
+#include "dungeon/system/random.h"
 extern void func_801743F0(void *, void *, void *, void *);
 #include "dungeon/monster/death_frames.h"
 extern u8 death_frame_set_3[];

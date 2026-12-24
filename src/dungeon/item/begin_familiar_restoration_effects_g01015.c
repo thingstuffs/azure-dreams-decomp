@@ -165,7 +165,7 @@ void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z) {
     SpriteFrameState *render_state;
     FamiliarRestorationBody *object_state;
 
-    object = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = update_familiar_restoration_effect;
         register_node(object, clipped_sprite_renderer_address);

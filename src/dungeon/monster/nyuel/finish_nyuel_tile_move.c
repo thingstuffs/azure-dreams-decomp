@@ -13,7 +13,7 @@ typedef struct TilePos TilePos;
 
 
 /* Updates an eligible actor and conditionally resets the entity state. */
-void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void walk_monster_to_tile_at_lower_cost(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);

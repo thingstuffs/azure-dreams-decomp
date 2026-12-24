@@ -10,6 +10,7 @@
 #include "town/person/object.h"
 #include "shared/item_ids.h"
 #include "town/person/person_object_lifecycle_g00659.h"
+#include "engine/node.h"
 
 /* Returns the matching index in the sentinel-terminated table, or -1. */
 s32 find_sentinel_table_value_index(s32 target_value) {
@@ -183,7 +184,7 @@ void *find_unflagged_node_by_key(void (*update_callback)())
     result = 0;
     while (node != 0) {
         next = node->next;
-        if ((s32)node->update_callback < 0 && !(node->flags & 0x400) && node->update_callback == update_callback) {
+        if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK) && node->update_callback == update_callback) {
             return node;
         }
         node = next;
@@ -203,7 +204,7 @@ void delete_carry_item_and_retry_sound(void) {
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&
         ((carried = state_base->carried_object) != NULL) &&
-        (*(u16 *)&carried->item == 0xD04)) {
+        (carried->item.kind == 0xD) && (carried->item.subtype == 4)) {
         retry_sound_sequence_when_ready();
     }
     plt_carry_item_del_ext();
@@ -228,7 +229,7 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
                 return person_slot_4_response_script;
             }
             if (response_kind == 5) {
-                if (*(u16 *)&object->item == 0xB05) {
+                if (object->item.kind == 0xB && object->item.subtype == 5) {
                     group_response_text_slot[0] = person_slot_5_special_item_response_text;
                 } else {
                     group_response_text_slot[0] = person_slot_5_default_item_response_text;

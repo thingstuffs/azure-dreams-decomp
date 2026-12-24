@@ -1,5 +1,6 @@
 #include "dungeon/monster/u_boat_frames.h"
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -142,13 +143,13 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
                     rsin(bob_phase) << 4;
             }
 
-            ground_height = -0x20;
+            ground_height = HOVER_HEIGHT;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 if (ground_height < body->height_offset.parts.high) {
-                    body->height_offset.parts.high -= 8;
+                    body->height_offset.parts.high -= HOVER_STEP;
                 } else {
-                    if (body->height_offset.parts.high < -0x28) {
-                        body->height_offset.parts.high += 8;
+                    if (body->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
+                        body->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             }
@@ -207,12 +208,12 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
                     rsin(bob_phase) << 4;
             }
 
-            ground_height = -0x20;
+            ground_height = HOVER_HEIGHT;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 if (ground_height < body->height_offset.parts.high) {
-                    body->height_offset.parts.high -= 8;
-                } else if (body->height_offset.parts.high < -0x28) {
-                    body->height_offset.parts.high += 8;
+                    body->height_offset.parts.high -= HOVER_STEP;
+                } else if (body->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
+                    body->height_offset.parts.high += HOVER_STEP;
                 }
             }
         }

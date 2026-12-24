@@ -17,7 +17,7 @@ void fade_and_scale_sprite(EffectScaleState *actor, struct ObjectPosition *posit
     }
     if (sprite->color.c.r == 0) {
         flags = &NODE_HEADER(actor)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

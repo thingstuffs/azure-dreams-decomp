@@ -4,6 +4,7 @@
 /* Functions defined in src/dungeon/monster/viper/spawn_viper.c. */
 #include "common.h"
 
-void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

@@ -9,6 +9,7 @@
 #include "engine/entity.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 /* Turns the dark spot under the submerged U-Boat and keeps it below the actor. It fades out when the actor
@@ -72,7 +73,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
             effect->ticks = 0x14;
         }
         if ((entity_saved->flags14 & ACTOR_MOTION_HELD) &&
-            (dungeon_actor_ring_anchor->action_id != 0x28)) {
+            (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_FUSE_FAMILIARS)) {
             effect->phase = 3;
             effect->duration = 0x14;
             effect->ticks = 0x14;

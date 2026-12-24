@@ -14,7 +14,7 @@
 
 
 /* Updates directional motion and settles the entity at its grid position. */
-void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 timer;
     s32 direction;
@@ -100,7 +100,7 @@ void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (tracked_addr == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_addr & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.address = ifrit_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         return;
 
     default:

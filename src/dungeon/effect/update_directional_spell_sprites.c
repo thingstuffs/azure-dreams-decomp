@@ -96,7 +96,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         height = caster_node->position->z.w.i;
         for (; i < distance; i++) {
             for (; j < 4; j++) {
-                node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (node) {
                     SpriteSourceEntry *entry;
                     void *command;
@@ -131,7 +131,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         }
         spell->timer = distance * 4 + 2;
         if (caster->target) {
-            node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (node) {
                 SpriteSourceEntry *entry;
                 void *command;
@@ -156,7 +156,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                 child->phase = 0;
             }
             for (i = 40; i >= 0; i--) {
-                node = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (node) {
                     SpriteSourceEntry *entry;
                     void *command;

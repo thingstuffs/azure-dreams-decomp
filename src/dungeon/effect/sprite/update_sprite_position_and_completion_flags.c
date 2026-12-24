@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "shared/vector.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/sprite/node_update_callbacks.h"
 #include "slus.h"
 
 /* Adjust the position, update the object, and propagate its status to the node and global flags. */

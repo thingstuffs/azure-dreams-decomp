@@ -62,7 +62,7 @@ s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
         result = -1;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        action_code = 0x7C;
+        action_code = ACCURACY_NORMAL;
         body->action_phase = 0;
         body->action_callback.handler = 0;
         acting_actor->accuracy = action_code;
@@ -86,7 +86,7 @@ void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             body->action_phase = 0;
             body->action_callback.handler = 0;
             SELECT_VIEW_FRAMES(sprite, golem_frame_set, actor->facing);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 4;
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

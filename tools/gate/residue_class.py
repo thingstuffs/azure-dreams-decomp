@@ -33,7 +33,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from difflib import SequenceMatcher
@@ -42,7 +41,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# --- reuse the exact overlay compare/machinery (evidence env + symbol injection +
+# --- reuse the exact overlay compare/machinery (symbol injection +
 #     match.py build_text) so a residue classification is compiled identically to a
 #     gate compare.  Imported as modules (same trick first_pass.py uses for match). ---
 _ofc_spec = importlib.util.spec_from_file_location(
@@ -52,11 +51,6 @@ assert _ofc_spec.loader is not None
 _ofc_spec.loader.exec_module(OFC)
 M = OFC.M
 
-_ev_spec = importlib.util.spec_from_file_location(
-    "overlay_evidence", ROOT / "tools/overlay_evidence.py")
-EV = importlib.util.module_from_spec(_ev_spec)
-assert _ev_spec.loader is not None
-_ev_spec.loader.exec_module(EV)
 
 # overlay name -> retail container the first-pass foff/size index into.  town/dungeon/
 # ovmovie per the I5 brief; dungeon_engine shares DUNGEON.BIN (its rows carry the same
@@ -71,15 +65,6 @@ CONTAINERS = {
 OVERLAYS = tuple(CONTAINERS)
 
 # ---------------------------------------------------------------------------- compile
-
-def _set_evidence(overlay: str) -> None:
-    """Select the container-family maspsx evidence files for ``overlay`` (Phase-B
-    per-container selection).  Pop first so a prior overlay's vars never leak into a
-    'main' compile (whose empty-dict return means 'use the built-in defaults')."""
-    for k in ("MASPSX_NORETURN_FILE", "MASPSX_SIBCALL_FILE"):
-        os.environ.pop(k, None)
-    os.environ.update(EV.evidence_env(overlay))
-
 
 def read_target(overlay: str, row: dict[str, Any]) -> bytes:
     with CONTAINERS[overlay].open("rb") as f:
@@ -106,7 +91,6 @@ def compile_words(overlay: str, row: dict[str, Any], c_file: str,
     falsely typed link_fail and dropped to probe-attn while the census routes
     them.  (Historical over-broad string-match on "ld FAILED"/"UNLINKED"
     conflated the two; G3.)"""
-    _set_evidence(overlay)
     config = match_config or row.get("config")
     if not config:
         return {"status": "CFAIL", "err": "no config"}
@@ -134,11 +118,7 @@ def compile_words(overlay: str, row: dict[str, Any], c_file: str,
     # The honest phantom signal is the `unresolved` set (parity with the
     # canonical harness), NOT a stderr string-match -- see the docstring.
     cap = io.StringIO()
-    with tempfile.TemporaryDirectory(prefix="residue_ev_") as ev_scratch, \
-            contextlib.redirect_stderr(cap):
-        os.environ.update(EV.evidence_env_with_candidate(
-            overlay, cpath.read_text(errors="replace"), ev_scratch,
-            foff=int(row["foff"])))
+    with contextlib.redirect_stderr(cap):
         _injected, unresolved = OFC.inject_name_encoded_symbols(
             cpath, gcc_ver, gcc_flags, func)
         got, err = M.build_text(

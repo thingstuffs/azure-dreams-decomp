@@ -105,7 +105,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing,
-                    0x10);
+                    SPELL_CAST_SCAN_TILES);
                 actor->target = target;
                 actor->target_tile_x =
                 abs(actor->target_tile_x);

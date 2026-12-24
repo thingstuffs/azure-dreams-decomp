@@ -7,6 +7,7 @@
 #include "frontend/card/message_display.h"
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Processes the global state, optionally flags its linked object, and returns the state value. */
 s32 refresh_card_message_object(s32 flag_linked_object) {
@@ -18,7 +19,7 @@ s32 refresh_card_message_object(s32 flag_linked_object) {
         }
         fade_four_entries(state_data);
         NODE_HEADER(state_data)->flags |= NODE_REMOVE;
-        card_ui_dirty_flags |= 0x8000;
+        card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
     }
     return state_data->selection;
 }

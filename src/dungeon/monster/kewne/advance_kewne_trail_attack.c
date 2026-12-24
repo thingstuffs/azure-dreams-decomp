@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/kewne.h"
 #include "shared/sprite_frame_state.h"
@@ -75,7 +76,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         step_y = dir_step_y[direction_offset >> 1] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        arc = -rsin(body->action_timer * 170);
+        arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
         body->action_work.height = ((arc * 5) << 8) + 0x300000;
         body->action_timer++;
         if (body->action_timer < 9) {
@@ -101,7 +102,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         step_y = y_direction_or_arc << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        y_direction_or_arc = -rsin(body->action_timer * 170);
+        y_direction_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
         body->action_work.height = ((y_direction_or_arc * 5) << 8) + 0x300000;
         body->action_timer++;
         if (body->action_timer < 13) {

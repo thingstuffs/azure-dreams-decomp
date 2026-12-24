@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/pulunpa.h"
@@ -36,7 +37,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
             SELECT_VIEW_FRAMES(sprite, pulunpa_hop_takeoff_frames, actor->facing);
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->flags1C &= ~ACTOR_GROUNDED;
-            body->action_count = 5;
+            body->action_count = HOP_FRAMES;
             body->action_work.height = 0;
             body->action_phase++;
         } else {
@@ -60,7 +61,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
                  0x10) /
                 body->action_count;
             body->action_work.height =
-                (-rsin(body->action_count * 0x199)) << 9;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
         body->height_offset.value =
             body->height_offset.value + body->action_work.height;
@@ -91,7 +92,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
@@ -113,7 +114,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         apply_poison_damage(actor, motion);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = pulunpa_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             on_actor_status_updated(actor);
         }
     }

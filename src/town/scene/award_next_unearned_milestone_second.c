@@ -11,7 +11,6 @@ void *award_next_unearned_milestone(s32 counter_id)
 {
     s32 index;
     s32 count;
-    s32 less;
     s16 result;
     s32 *base;
     MilestoneFlags *award_base;
@@ -34,23 +33,20 @@ void *award_next_unearned_milestone(s32 counter_id)
     slot = &base[index];
     if (*slot == 0) {
         count = get_town_state_count();
-        less = count < 5;
-        if (less || (event_base = milestone_flag_ids,
-                     events = event_base[index].ids,
-                     get_script_flag_mask(events[0])) == 0) {
+        if (count < 5 || (event_base = milestone_flag_ids,
+                          events = event_base[index].ids,
+                          get_script_flag_mask(events[0])) == 0) {
             award_base = milestone_flag_ids;
             set_script_flag_bit(award_base[index].ids[0]);
             result = 1;
             *slot = result;
         } else {
-            less = count < 10;
-            if (less || get_script_flag_mask(events[1]) == 0) {
+            if (count < 10 || get_script_flag_mask(events[1]) == 0) {
                 set_script_flag_bit(events[1]);
                 result = 2;
                 *slot = result;
             } else {
-                less = count < 20;
-                if (less || get_script_flag_mask(events[2]) == 0) {
+                if (count < 20 || get_script_flag_mask(events[2]) == 0) {
                     set_script_flag_bit(events[2]);
                     result = 3;
                     *slot = result;

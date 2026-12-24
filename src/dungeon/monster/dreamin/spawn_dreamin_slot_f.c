@@ -23,7 +23,7 @@
 /* Allocates an object and initializes its state, placement, and mode. */
 /* Creates Dreamin with default frames at D_8016D86C, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 mode;
     SpriteFrameState *placement;
     ObjectPosition *object_data;

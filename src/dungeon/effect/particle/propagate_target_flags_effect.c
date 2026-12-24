@@ -1,6 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
+#include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/audio_commands.h"
 /* Terrain-colliding sprites, shaded particles, timed display slots, and staged projectile effects. */
@@ -66,49 +66,48 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    LinkedPointPacket *packet_start;
-    LinkedPointScratch *scratch =
-        (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *tile;
-    LinkedPointPacket *draw_mode;
+    void *packet_start;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    PointPacket *tile;
+    DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
     s32 color_value;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
     packet_start = render_ctx->packetCursor;
-    scratch->ot = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->cursor = packet_start;
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
 
     for (;;) {
-        tile = scratch->cursor;
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->point.data,
-                                       &scratch->xy, &scratch->depth);
+        tile = scratch->packet_cursor;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        scratch->packet_cursor = tile + 1;
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+                                       &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0U) {
-            __builtin_memcpy(&tile->point.r, &point->color, sizeof(point->color));
+        if (scratch->sort_depth < 0x1E0U) {
+            __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
 
-            tile->point.r = tile->point.r * point->brightness / 128;
+            tile->r = tile->r * point->brightness / 128;
 
-            tile->point.g = tile->point.g * point->brightness / 128;
+            tile->g = tile->g * point->brightness / 128;
 
-            color_value = tile->point.b * point->brightness;
-            tile->point.b = (color_value / 128);
+            color_value = tile->b * point->brightness;
+            tile->b = (color_value / 128);
 
-            setlen(&tile->point, 2);
-            tile->point.code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], &tile->point);
+            setlen(tile, 2);
+            tile->code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
-            draw_mode = scratch->cursor;
-            scratch->cursor = draw_mode + 1;
+            draw_mode = scratch->packet_cursor;
+            scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -122,7 +121,7 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
     }
 
     final_render_ctx = render_state->draw_buffer;
-    final_render_ctx->packetCursor = scratch->cursor;
+    final_render_ctx->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -144,7 +143,7 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
     s32 jitter;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &parent->next);
+    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = count_down_effect_by_eight;
         /* The sum is done unsigned and stored through a (u16) cast because the original does it so; the cast
@@ -312,7 +311,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
     s16 size;
     s32 jitter;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         state = NODE_BODY(node);
         size = (rand() & 7) + 0x20;
@@ -370,7 +369,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1,
 
     direction_points = target_effect_direction_steps;
     directions = direction_points.p;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         motion = NODE_BODY(effect);
         motion->ticks_left = 0xF;
@@ -441,7 +440,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1, s32
 
     points = target_effect_direction_steps;
     point_base = points.p;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         motion = NODE_BODY(effect);
         motion->ticks_left = 0x4;
@@ -523,7 +522,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
         center[1] = slot_rects.rect[slot].y + 0x30;
         draw_transformed_sprite_with_clip_rect(primary_actor_record, &slot_rects.rect[slot], center, 1, 1);
 
-        child = allocate_flagged_object_node(0x212);
+        child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (child != 0) {
             child_work = NODE_BODY(child);
             child_work->ticks_left = 7;
@@ -571,7 +570,7 @@ void create_staged_rectangle_sprite(StagedParticleSpell *spell, s32 unused_posit
     ObjectPosition *source_pos;
     ObjectPosition *object_pos;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object_state = NODE_BODY(object);
         object_state->ticks_left = 0xB;
@@ -856,7 +855,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
         if (work->timer < 39) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&work->x, 0)) {
                 if (work->timer == 38) {
-                    effect = allocate_flagged_object_node(0x212);
+                    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (effect != 0) {
                         motion = NODE_BODY(effect);
                         motion->ticks_left = 33;
@@ -883,7 +882,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                 }
 
                 if (work->timer < 6) {
-                    effect = allocate_flagged_object_node(0x212);
+                    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (effect != 0) {
                         StagedRectangleSpriteBody *rectangle = NODE_BODY(effect);
 
@@ -951,7 +950,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                     }
                     spawn_timer = work->timer;
                     if (spawn_timer == 16) {
-                        effect = allocate_flagged_object_node(0x212);
+                        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                         if (effect != 0) {
                             motion = NODE_BODY(effect);
                             motion->ticks_left = 30;
@@ -985,7 +984,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                             sprite->source = &motion->part;
                         }
                         if (work->timer == spawn_timer) {
-                            effect = allocate_flagged_object_node(0x212);
+                            effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                             if (effect != 0) {
                                 motion = NODE_BODY(effect);
                                 motion->ticks_left = 30;
@@ -1024,7 +1023,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
             }
         } else {
             if (work->timer == 16) {
-                effect = allocate_flagged_object_node(0x212);
+                effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (effect != 0) {
                     motion = NODE_BODY(effect);
                     motion->ticks_left = 7;

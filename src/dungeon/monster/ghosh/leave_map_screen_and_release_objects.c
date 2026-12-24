@@ -11,6 +11,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -23,7 +24,7 @@ void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused
 
     actor = NODE_BODY(ghosh_actor_node);
     actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    dungeon_floor_flags &= 0xF7FFFFFF;
+    dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     func_8016E264();

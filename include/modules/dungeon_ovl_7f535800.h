@@ -7,6 +7,8 @@
 #include "shared/position_views.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
+#include "dungeon/system/random.h"
+#include "dungeon/actor/status.h"
 struct ObjectNodeHeader;
 
 void clown_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -14,10 +16,9 @@ extern u8 clown_slot_c_direction_frames[];
 extern u8 clown_slot_c_sleep_direction_frames[];
 
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
-extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 
 /* Allocates an object and initializes its state and attached data. */
 
-void *spawn_clown_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *spawn_clown_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

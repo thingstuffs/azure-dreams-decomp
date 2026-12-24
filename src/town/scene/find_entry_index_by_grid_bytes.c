@@ -19,19 +19,11 @@ s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0) {
     list_owner = town_scene_root->town_state;
     entry_slot = list_owner->item_list;
     entry_index = 0;
-    if (list_owner->item_list[0] != 0) {
-        while (1) {
-            entry = *entry_slot;
-            if ((entry->kind == match_byte_1) &&
-                (entry->subtype == match_byte_0)) {
-                result = entry_index;
-                break;
-            }
-            entry_slot += 1;
-            entry_index += 1;
-            if (*entry_slot == 0) {
-                return result;
-            }
+    for (; *entry_slot != 0; entry_slot++, entry_index++) {
+        entry = *entry_slot;
+        if (entry->kind == match_byte_1 && entry->subtype == match_byte_0) {
+            result = entry_index;
+            break;
         }
     }
     return result;

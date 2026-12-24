@@ -50,7 +50,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         ActorActionHandler early_callback;
 
         early_callback = body->action_callback.handler;
-        if (early_callback == stealth_behavior_entry) {
+        if (early_callback == dispatch_monster_actions_with_special) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= PATH_LENGTH_MASK;

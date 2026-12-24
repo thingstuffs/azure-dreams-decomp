@@ -24,10 +24,6 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
     s16 ticks_left;
     s32 phase;
     u16 duration;
-    s32 target_x;
-    s32 current_x;
-    s32 target_y;
-    s32 current_y;
 
     ticks_left = (u16)body->action_timer - 1;
     direction = FACING_DIRECTION(entity->movement_facing);
@@ -83,12 +79,8 @@ void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
     case ACTOR_RECOIL_SETTLE:
         if (ticks_left != 0) {
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = (target_x - current_x) << 0x10 >> 1;
-            target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (target_y - current_y) << 0x10 >> 1;
+            motion->velocity_x.v = distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10 >> 1;
+            motion->velocity_y.v = distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10 >> 1;
 
             if (body->action_timer > 0) {
                 return;

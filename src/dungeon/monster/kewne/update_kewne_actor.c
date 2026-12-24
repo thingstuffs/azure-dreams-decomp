@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "dungeon/monster/kewne.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
@@ -121,11 +122,11 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_offset = actor->height_offset.parts.high;
-                if (height_offset >= (-0x1F)) {
-                    actor->height_offset.parts.high = height_offset - 8;
+                if (height_offset > HOVER_HEIGHT) {
+                    actor->height_offset.parts.high = height_offset - HOVER_STEP;
                 }
-                else if (height_offset < (-0x28)) {
-                    actor->height_offset.parts.high = height_offset + 8;
+                else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
+                    actor->height_offset.parts.high = height_offset + HOVER_STEP;
                 }
             }
             break;
@@ -178,11 +179,11 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_offset = actor->height_offset.parts.high;
-                if (height_offset >= (-0x1F)) {
-                    actor->height_offset.parts.high = height_offset - 8;
+                if (height_offset > HOVER_HEIGHT) {
+                    actor->height_offset.parts.high = height_offset - HOVER_STEP;
                 }
-                else if (height_offset < (-0x28)) {
-                    actor->height_offset.parts.high = height_offset + 8;
+                else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
+                    actor->height_offset.parts.high = height_offset + HOVER_STEP;
                 }
             }
         }

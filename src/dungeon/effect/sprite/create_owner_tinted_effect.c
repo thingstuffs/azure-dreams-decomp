@@ -21,7 +21,7 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origi
     OwnerTintedEffectBody *state;
     ObjectPosition *object_data;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         void *call_obj;
 

@@ -33,11 +33,11 @@
 #include "engine/cd_commands.h"
 #include "dungeon/level/tile.h"
 
-void * (*const resource16_slot0_entry0)(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height) = spawn_clown_actor;
+ActorRecord *(*const resource16_slot0_entry0)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_clown_actor;
 
 /* Creates a Clown actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_clown_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height)
+ActorRecord *spawn_clown_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result = 0;
     ObjectNodeHeader *created;
@@ -94,7 +94,7 @@ void *spawn_clown_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heigh
         actor->route_room = -1;
         actor->action_callback.handler = dispatch_clown_actions;
         result->flags1C |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = -0x20;
+        actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, position, part_b, result);
     }
     return result;
@@ -189,13 +189,13 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             }
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, state->ground_height - HEIGHT_STEP);
-                hover_limit = -0x20;
+                hover_limit = HOVER_HEIGHT;
                 height_offset = entity->height_offset.parts.high;
                 height_bits = entity->height_offset.parts.high;
                 if (height_offset > hover_limit) {
-                    entity->height_offset.parts.high = height_bits - 8;
-                } else if (height_offset < -0x28) {
-                    entity->height_offset.parts.high = height_bits + 8;
+                    entity->height_offset.parts.high = height_bits - HOVER_STEP;
+                } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
+                    entity->height_offset.parts.high = height_bits + HOVER_STEP;
                 }
             }
         } else {
@@ -251,13 +251,13 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             }
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, state->ground_height - HEIGHT_STEP);
-                hover_limit = -0x20;
+                hover_limit = HOVER_HEIGHT;
                 height_offset = entity->height_offset.parts.high;
                 height_bits = entity->height_offset.parts.high;
                 if (height_offset > hover_limit) {
-                    entity->height_offset.parts.high = height_bits - 8;
-                } else if (height_offset < -0x28) {
-                    entity->height_offset.parts.high = height_bits + 8;
+                    entity->height_offset.parts.high = height_bits - HOVER_STEP;
+                } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
+                    entity->height_offset.parts.high = height_bits + HOVER_STEP;
                 }
             }
         }
@@ -746,7 +746,7 @@ s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -757,7 +757,7 @@ s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, clown_attack_direction_frames, actor->facing);
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
@@ -787,7 +787,7 @@ void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             prepare_directional_attack(actor, animation, actor->facing, 1, 0);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
     }
@@ -842,16 +842,16 @@ s16 relink_clown_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameS
  */
 void finish_clown_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, source, actor) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(source, actor) > 0) {
             body->action_callback.handler = dispatch_clown_actions;
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = -0x20;
+                body->height_offset.parts.high = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
     }
 }
 
@@ -991,7 +991,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
                 } else {
                     spawn = scan_actor_along_heading(
                         object, sprite->tile_x, sprite->tile_y, object->facing,
-                        0x10);
+                        SPELL_CAST_SCAN_TILES);
                     object->target = spawn;
 
                     absolute_x = abs(object->target_tile_x);
@@ -1649,17 +1649,17 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
     ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_REPLACE_DELAY:
         body->action_phase++;
         return;
-    case 1:
+    case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(clown_image_commands, &clown_image_load_done, 0);
         body->action_data.halves.high = 0;
         body->action_phase++;
         actor->action_param = actor->facing;
         actor->flags1C &= ~ACTOR_HOVERING;
     /* fallthrough */
-    case 2:
+    case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
         if (clown_image_load_done == 0 || direction != 2) {
             if (direction == 2) {
@@ -1678,7 +1678,7 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
-    case 3:
+    case ACTOR_REPLACE_TINT_VIEW:
         previous_ticks = body->action_timer;
         if (--body->action_timer <= 0) {
             status = clown_effect_load_done;
@@ -1698,7 +1698,7 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
         scene_color->view.tint.parts.tint_b +=
             (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
         return;
-    case 4:
+    case ACTOR_REPLACE_CREATE_OVERLAY:
     {
         s16 effect_index;
         s16 spawn_count;
@@ -1730,7 +1730,7 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
         }
         return;
     }
-    case 5:
+    case ACTOR_REPLACE_PLAY_OVERLAY:
         if (body->action_timer++ < 30) {
             s16 trail_count;
 
@@ -1744,8 +1744,8 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
             body->action_phase++;
         }
     /* fallthrough */
-    case 6:
-        if (body->action_phase != 6) {
+    case ACTOR_REPLACE_REMOVE_OLD:
+        if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
         if (create_status_linked_render_effect(position, clown_transition_sprite_source, clown_fade_count, &staged_spawn_count) == 0) {
@@ -1760,7 +1760,7 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
         /* Active node dispatch tests the sign bit of this callback word. */
         *(u32 *)&node->update_callback |= 0x80000000;
         return;
-    case 7:
+    case ACTOR_REPLACE_LOAD_NEW:
         actor->target = advance_staged_entity_load(sprite, actor);
         return;
     }

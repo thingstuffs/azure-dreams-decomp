@@ -10,17 +10,18 @@
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Initialize directional animation and reset the actor action state. */
-void begin_player_damage_reaction(void *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 mode_mask;
     u8 *direction_entry;
     s32 mode_mask_2;
     u8 *direction_table;
-    ActorRecord *record;
-    ((PlayerRecord *)action)->damage_reaction_flags &= 0xFFFE;
-    mode_mask = 0x20000000;
+
+    player->damage_reaction_flags &= 0xFFFE;
+    mode_mask = ACTOR_HURT_BY_EFFECT;
     if (actor->flags1C & mode_mask) {
         direction_table = player_damage_frames_2;
     } else {
@@ -29,18 +30,17 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused_position,
     sprite->frameTable = direction_table;
     direction_entry = direction_table + VIEW_DIRECTION(actor->facing);
     set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
-    record = action;
-    record->action_id = ACTOR_STATE_RECOIL;
-    record->action_phase = 0;
-    record->action_callback.handler = 0;
+    player->actor.action_id = ACTOR_STATE_RECOIL;
+    player->actor.action_phase = 0;
+    player->actor.action_callback.handler = 0;
     clear_player_linked_action_flags();
     if (!(generate_random_value() & 1)) {
         clear_slots_of_type(actor, STATUS_SLEEP);
         clear_slots_of_type(actor, STATUS_PARALYSIS);
         clear_slots_of_type(actor, STATUS_CONFUSION);
     }
-    mode_mask_2 = 0x20000000;
+    mode_mask_2 = ACTOR_HURT_BY_EFFECT;
     if (actor->flags1C & mode_mask_2) {
-        record->action_timer = pending_player_damage_kind;
+        player->actor.action_timer = pending_player_damage_kind;
     }
 }

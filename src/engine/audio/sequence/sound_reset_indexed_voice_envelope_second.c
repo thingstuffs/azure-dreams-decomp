@@ -154,8 +154,10 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                     ((audio_bank_slots[bank_id].transfer.volume * audio_voice_records[voice_slot].program_volume) * audio_voice_records[voice_slot].tone_volume)
                 >> 7;
                 if (pan >= 0x40) {
+                    s32 left_weight = 0x40 - (pan & 0x3F);
+
                     right_volume = volume;
-                    left_volume = ((0x40 - (pan & 0x3F)) * (right_volume << 1)) >> 7;
+                    left_volume = (left_weight * (right_volume << 1)) >> 7;
                 }
                 else {
                     left_volume = volume;

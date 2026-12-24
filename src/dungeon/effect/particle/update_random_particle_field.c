@@ -98,7 +98,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         }
         if (spawn_index >= 0) {
             do {
-                particle = allocate_list_node(0x202, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     particle->update_callback = drop_particle_to_terrain_and_spawn_impact;
                     register_node(particle, draw_gradient_line_chain);
@@ -221,7 +221,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             return;
         }
         effect->pos_z.w.i = surface_height;
-        impact_effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        impact_effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (impact_effect != 0) {
             SpriteSourceEntry *animation;
 

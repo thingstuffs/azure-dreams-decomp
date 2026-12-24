@@ -10,6 +10,12 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
+static inline s16 jitter_by_three(s16 origin, s16 offset, s16 sample) {
+    s16 coordinate = origin + offset - 3;
+
+    return coordinate + sample;
+}
+
 /* Create an effect at a randomized offset from its parent and initialize its state. */
 void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,
                    s16 offset_z) {
@@ -18,26 +24,16 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
     DampedFadeBody *effect_data;
     ObjectPosition *transform;
     s16 jitter;
-    s16 coordinate;
 
-    effect = allocate_list_node(0x211, parent);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, parent);
     if (effect != 0) {
         effect->update_callback = advance_damped_effect_and_expire;
         jitter = rand() & 7;
-        coordinate = parent->position->x.w.i + offset_x;
-        coordinate -= 3;
-        coordinate += jitter;
-        effect->position->x.w.i = coordinate;
+        effect->position->x.w.i = jitter_by_three(parent->position->x.w.i, offset_x, jitter);
         jitter = rand() & 7;
-        coordinate = parent->position->y.w.i + offset_y;
-        coordinate -= 3;
-        coordinate += jitter;
-        effect->position->y.w.i = coordinate;
+        effect->position->y.w.i = jitter_by_three(parent->position->y.w.i, offset_y, jitter);
         jitter = rand() & 7;
-        coordinate = parent->position->z.w.i + offset_z;
-        coordinate -= 3;
-        coordinate += jitter;
-        effect->position->z.w.i = coordinate;
+        effect->position->z.w.i = jitter_by_three(parent->position->z.w.i, offset_z, jitter);
         effect->sprite->depth_bias = 0;
         state = effect->sprite;
         effect_data = NODE_BODY(effect);

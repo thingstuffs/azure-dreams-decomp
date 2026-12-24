@@ -24,7 +24,7 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
 
     allocation_head_address = source;
     allocation_head = allocation_head_address;
-    effect = allocate_list_node(0x100, allocation_head);
+    effect = allocate_list_node(NODE_ANIMATION, allocation_head);
     if (effect != NULL) {
         render_data = effect->sprite;
         effect_state = NODE_BODY(effect);

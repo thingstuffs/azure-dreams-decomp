@@ -18,7 +18,7 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
     ObjectPosition *data_dst;
     u16 render_attr;
 
-    object = allocate_flagged_object_node(0x312);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = &grow_object_after_delay;
         register_node(object, project_sprite_chain);

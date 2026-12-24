@@ -12,8 +12,6 @@
 
 /* Creates sixteen effects at the given position with increasing sprite scales. */
 void create_layered_sprite_pulse(ObjectPosition *origin) {
-    s16 scale_x;
-    s16 scale_y;
     s32 effect_index;
     s16 initial_ticks;
     void (*update)(LayeredSpritePulseBody *, ObjectPosition *, SpriteFrameState *);
@@ -26,10 +24,8 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
     effect_index = 0;
     initial_ticks = 0xE;
     update = update_flickering_layer_sprite;
-    scale_y = ONE;
-    scale_x = 0x1400;
     do {
-        effect = allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
             effect_state->ticks_remaining = initial_ticks;
@@ -44,8 +40,8 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             position->y.v = origin->y.v;
             position->z.v = origin->z.v + (-0x400000);
             sprite = effect->sprite;
-            sprite->scale_x = scale_x;
-            sprite->scale_y = scale_y;
+            sprite->scale_x = 0x1400 + effect_index * 0x200;
+            sprite->scale_y = ONE + effect_index * 0x200;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
             sprite->color.c.r = 0;
@@ -54,8 +50,6 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         }
-        scale_y += 0x200;
         effect_index += 1;
-        scale_x += 0x200;
     } while (effect_index < 0x10);
 }

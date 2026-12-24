@@ -4,5 +4,5 @@
 
 /* Returns the default request data. */
 void *initialize_request(void) {
-    return &scene_request_default_data;
+    return scene_request_default_data;
 }

@@ -7,7 +7,7 @@
 #include "town/person/object.h"
 
 
-// Initializes the object with mother_event_object_state_heading_entries, clears its status, and sets state 0x62.
+// Initializes the object with mother_event_object_state_heading_entries, clears its status, and starts the countdown of 98 ticks that raises it.
 void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object->tail.mother.unk_A0 = 0;
     initialize_object_entries(object, sprite, mother_event_object_state_heading_entries);

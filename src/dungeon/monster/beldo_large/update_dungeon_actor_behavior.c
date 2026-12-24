@@ -12,11 +12,8 @@
 #include "sdk/libgpu.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/sprite.h"
 #include "dungeon/actor/state_ids.h"
-
-extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset_x,
-                                            s32 offset_y, s32 offset_z);
-extern void create_damped_directional_projectile(); /* Unprototyped: the call passes x and y at full width; the definition's s16 parameters would narrow them here */
 
 /* Update a staged particle effect, ramping emission and brightness before fading out. */
 /* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
@@ -40,14 +37,8 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
     s32 burst_y;
     s32 burst_kind;
     s32 ramp_count;
-    s32 ramp_x;
-    s32 ramp_y;
     s32 late_count;
-    s32 late_x;
-    s32 late_y;
     s32 early_count;
-    s32 early_x;
-    s32 early_y;
     u32 flag_mask;
 
     clip = beldo_burst_sprite_clip_rect;
@@ -118,10 +109,8 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
             }
             do {
                 ramp_count--;
-                ramp_x = (s16)((rand() & 0x3F) - 0x20);
-                ramp_y = (s16)((rand() & 0x3F) - 0x20);
-                create_offset_half_scale_sprite(&view_reference_entity, ramp_x, ramp_y,
-                    (s16)(-(rand() & 0x3F) - 0x10));
+                create_offset_half_scale_sprite(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
+                    -(rand() & 0x3F) - 0x10);
             } while (ramp_count > 0);
         }
         if (effect->ticks >= 0x3C) {
@@ -132,18 +121,14 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         old_timer = effect->ticks++;
         if (old_timer >= 0xE && old_timer <= 0x16) {
             for (late_count = 8; late_count > 0; late_count--) {
-                late_x = (s16)((rand() & 0x3F) - 0x20);
-                late_y = (s16)((rand() & 0x3F) - 0x20);
-                create_damped_directional_projectile(&view_reference_entity, late_x, late_y,
-                    (s16)(-(rand() & 0x1F) - 0x18));
+                create_damped_directional_projectile(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
+                    -(rand() & 0x1F) - 0x18);
             }
         }
         if (effect->ticks < 0xE) {
             for (early_count = 5; early_count > 0; early_count--) {
-                early_x = (s16)((rand() & 0x3F) - 0x20);
-                early_y = (s16)((rand() & 0x3F) - 0x20);
-                create_offset_half_scale_sprite(&view_reference_entity, early_x, early_y,
-                    (s16)(-(rand() & 0x3F) - 0x10));
+                create_offset_half_scale_sprite(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
+                    -(rand() & 0x3F) - 0x10);
             }
         } else {
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/town_event_buffer.h"
 #include "town/scene.h"
 #include "shared/item_ids.h"
@@ -10,7 +11,7 @@ s32 check_event_record_bytes(void) {
         return 0;
     }
     if (town_event_records[1].subtype == 4) {
-        if (town_event_records[1].flags & 0x20) {
+        if (town_event_records[1].flags & SHOP_ENTRY_SELECTED) {
             return 1;
         }
     }

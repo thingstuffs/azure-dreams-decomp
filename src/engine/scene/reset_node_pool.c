@@ -15,17 +15,11 @@ void reset_node_pool(void)
 {
     s32 index;
     SceneNodeSlot *free_node;
-    SceneNodeSlot *clear_node;
-    ObjectNodeHeader **slots_a_base;
-    s32 (**slots_b_base)();
-    ObjectNodeHeader **slot_a;
-    s32 (**slot_b)();
 
     free_node = scene_node_pool;
 
-    for (index = 0, clear_node = free_node; index < 0x100; index++) {
-        zero_words(clear_node, 0x49);
-        clear_node++;
+    for (index = 0; index < 0x100; index++) {
+        zero_words(&scene_node_pool[index], 0x49);
     }
 
     for (index = 0xFE; index >= 0; index--) {
@@ -33,19 +27,12 @@ void reset_node_pool(void)
         free_node++;
     }
 
-    index = 0x1F;
-    slots_a_base = registered_draw_objects;
-    slot_a = slots_a_base + 0x1F;
-    slots_b_base = registered_draw_callbacks;
-    slot_b = slots_b_base + 0x1F;
     free_node->header.next = 0;
     active_node_list_head = 0;
     free_node_list_head = scene_node_pool;
 
-    for (; index >= 0; index--) {
-        *slot_b = 0;
-        *slot_a = 0;
-        slot_a--;
-        slot_b--;
+    for (index = 0x1F; index >= 0; index--) {
+        registered_draw_callbacks[index] = 0;
+        registered_draw_objects[index] = 0;
     }
 }

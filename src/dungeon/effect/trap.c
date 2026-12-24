@@ -59,6 +59,7 @@
 #include "shared/monster_ids.h"
 #include "engine/node.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/system/random.h"
 
 struct Dst;
 struct Elem;
@@ -76,7 +77,7 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct
     u32 tile_x_low;
     u32 tile_y_low;
 
-    effect = allocate_flagged_object_node(2);
+    effect = allocate_flagged_object_node(NODE_SPRITE);
     if (effect != 0) {
         effect->update_callback = advance_go_up_trap_sequence;
         register_node(effect, project_sprite_chain);
@@ -99,7 +100,6 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct
     return effect;
 }
 
-extern s32 generate_random_value(void);
 
 /* Checks an entity's flags and random roll before attempting its parent-based action. */
 s32 check_trap_trigger_chance(ActorRecord *entity)
@@ -157,7 +157,7 @@ void advance_timed_z_transition(s16 *transition) {
 
     switch (phase) {
     case 0:
-        state->view_rotation_offset.view_rotation_offset_z = state->view_rotation_offset.view_rotation_offset_z + (0x800 - state->view_rotation_offset.view_rotation_offset_z) / transition[2];
+        state->view_rotation_offset.vz = state->view_rotation_offset.vz + (0x800 - state->view_rotation_offset.vz) / transition[2];
         {
             u16 frames_left = transition[2] - 1;
             transition[2] = frames_left;
@@ -165,7 +165,7 @@ void advance_timed_z_transition(s16 *transition) {
                 return;
             }
             transition[1]++;
-            state->view_rotation_offset.view_rotation_offset_z = -0x800;
+            state->view_rotation_offset.vz = -0x800;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             display_formatted_context_message(z_transition_flip_text);
         }
@@ -183,7 +183,7 @@ void advance_timed_z_transition(s16 *transition) {
         return;
 
     case 2:
-        state->view_rotation_offset.view_rotation_offset_z = state->view_rotation_offset.view_rotation_offset_z + (0 - state->view_rotation_offset.view_rotation_offset_z) / transition[2];
+        state->view_rotation_offset.vz = state->view_rotation_offset.vz + (0 - state->view_rotation_offset.vz) / transition[2];
         {
             u16 frames_left = transition[2] - 1;
             transition[2] = frames_left;
@@ -191,7 +191,7 @@ void advance_timed_z_transition(s16 *transition) {
                 DungeonGlobalStatus *settings = &g_dungeon_status;
                 u8 *message = z_transition_end_text;
                 settings->activity_counts.parts.pending_action_count--;
-                state->view_rotation_offset.view_rotation_offset_z = 0;
+                state->view_rotation_offset.vz = 0;
                 display_formatted_context_message(message);
                 NODE_HEADER(transition)->flags |= NODE_REMOVE;
                 object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -219,7 +219,7 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
             if (set_or_clear_actor_status_slot(entity, 0x1C, 0x10) >= 0) {
                 s16 *transition;
 
-                effect = allocate_flagged_object_node(2);
+                effect = allocate_flagged_object_node(NODE_SPRITE);
                 effect_id = 0x10;
                 effect->update_callback = advance_timed_z_transition;
                 transition = NODE_BODY(effect);
@@ -235,7 +235,6 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
     }
     return 1;
 }
-extern s32 generate_random_value(void);
 
 /* Attempts a random status effect and plays its visual and sound effects on success. */
 s32 attempt_random_status_effect(ActorRecord *entity)
@@ -278,7 +277,6 @@ s32 attempt_random_status_effect(ActorRecord *entity)
     return 1;
 }
 
-extern s32 generate_random_value(void);
 
 /* Resolve a ranged random check, apply its effects, and return the outcome. */
 s32 resolve_random_trap_outcome(ActorRecord *entity) {
@@ -418,7 +416,7 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
     s16 world_x;
     s16 world_y;
     s16 saved_render_mode;
-    obj = allocate_flagged_object_node(0x202);
+    obj = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     saved_render_mode = render_mode;
     if (obj != 0) {
         obj->update_callback = update_directional_trap_effect;
@@ -499,7 +497,7 @@ ObjectNodeHeader *create_grid_effect_object(s16 grid_x, s16 grid_y, s16 z, s16 a
     ObjectPosition *coords;
     SpriteFrameState *desc;
 
-    obj = allocate_flagged_object_node(2);
+    obj = allocate_flagged_object_node(NODE_SPRITE);
     if (obj != 0) {
         obj->update_callback = fade_trap_color_to_black;
         register_node(obj, draw_linked_sprites_clipped);
@@ -582,7 +580,6 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z) {
 }
 
 
-s32 generate_random_value(void);
 
 /* Take the item in map slot `slot`: with no object, drop the slot's 0x80 flag and bump the pickup count; otherwise roll the object's 0x3 chance and give the fallback cue at or above 0x40, then cue 0x817 for the slot's item. */
 s32 take_map_item_slot(ActorRecord *actor, s16 slot)
@@ -609,8 +606,8 @@ s32 take_map_item_slot(ActorRecord *actor, s16 slot)
         index = slot;
         entry = index + map_base;
         flags = entry->flags;
-        if (flags & 0x80) {
-            value = flags & 0x7F;
+        if (flags & TRAP_HIDDEN) {
+            value = flags & ~TRAP_HIDDEN;
             item_base = dungeon_floor_object_positions;
             entry->flags = value;
             item = &item_base[index];
@@ -646,7 +643,7 @@ s32 take_map_item_slot(ActorRecord *actor, s16 slot)
         *color = 0x00202080;
         stack_args.words[0] = 0x01000340;
         stack_args.words[1] = 0x00200020;
-        draw_textured_ellipse(&dungeon_ellipse_parameters, &stack_args.rect, 1, 0);
+        draw_textured_ellipse(&dungeon_ellipse_parameters, &stack_args, 1, 0);
         trap_resource_slot = 0;
     }
 
@@ -733,7 +730,6 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 
 
 
-extern s32 generate_random_value(void);
 
 
 /* Spawn a sprite effect for the source or invoke its fallback action. */
@@ -766,7 +762,7 @@ s32 spawn_source_sprite_effect(ActorRecord *actor)
     }
 
     if (roll < 0x30) {
-        effect = allocate_flagged_object_node(2);
+        effect = allocate_flagged_object_node(NODE_SPRITE);
         if (effect != NULL) {
             init_effect = effect;
             effect->update_callback = update_bouncing_trap_effect;
@@ -979,7 +975,6 @@ void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask)
     try_apply_paralysis_effect(target, mode_mask, 0x10);
 }
 
-extern s32 generate_random_value(void);
 
 
 typedef void (*FallingTrapCallback)(FourOwnerSpriteEffectsBody *, ObjectPosition *, SpriteFrameState *);
@@ -1022,7 +1017,7 @@ s32 create_four_owner_sprite_effects(ActorRecord *actor, s16 slot_index, s32 slo
         }
 
         for (i = 0; i < 4; i++) {
-            effect = allocate_flagged_object_node(2);
+            effect = allocate_flagged_object_node(NODE_SPRITE);
             effect->update_callback = advance_falling_trap_effect;
             register_node(effect, draw_linked_sprites_clipped);
 
@@ -1097,7 +1092,6 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
     return 0;
 }
 
-extern s32 generate_random_value(void);
 
 /* Step trigger: stop when all four 0x2C slots are taken, then roll the object's 0x3 chance and either spawn the 0x613 effect object over the owning tile (returning -1) or give the fallback cue. */
 s32 trigger_step_trap_effect(ActorRecord *actor) {
@@ -1137,7 +1131,7 @@ s32 trigger_step_trap_effect(ActorRecord *actor) {
             }
             result = 0;
             if (has_enough_available_nodes(2) != 0) {
-                effect = allocate_flagged_object_node(2);
+                effect = allocate_flagged_object_node(NODE_SPRITE);
                 effect->update_callback = tick_trap_effect_countdown;
                 effect_body = NODE_BODY(effect);
                 effect_body->owner = actor;
@@ -1162,7 +1156,6 @@ s32 trigger_step_trap_effect(ActorRecord *actor) {
     return result;
 }
 
-extern s32 generate_random_value(void);
 
 /* Rolls an actor effect chance, queues a pending action on success, and displays the failure message
    otherwise. */
@@ -1197,7 +1190,6 @@ s32 roll_trap_trigger_chance(ActorRecord *actor)
 }
 
 
-extern s32 generate_random_value(void);
 
 /* Applies a chance-based effect, with visual and sound feedback for unflagged entries. */
 s32 apply_chance_based_trap_effect(ActorRecord *actor, s16 unused_slot, s32 unused_slot_bits)
@@ -1407,9 +1399,9 @@ void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect
             refresh_packed_grid_nibbles();
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             if (effect->flag == 0) {
-                dungeon_floor_flags &= 0x7FF7FFFF;
+                dungeon_floor_flags &= ~(FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_RAISED);
             } else {
-                dungeon_floor_flags &= 0xBFF7FFFF;
+                dungeon_floor_flags &= ~(FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_LOWERED);
             }
             NODE_MARK_REMOVE(effect);
         }
@@ -1428,7 +1420,7 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
     s32 col;
     s32 offset;
 
-    object = allocate_flagged_object_node(2);
+    object = allocate_flagged_object_node(NODE_SPRITE);
     mode = reverse_offset;
     if (object != NULL) {
         trap = NODE_BODY(object);
@@ -1452,9 +1444,9 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
         trap->flag = mode;
         initialize_timed_motion_step(0x20, 8);
         if (trap->flag == 0) {
-            dungeon_floor_flags |= 0x80080000;
+            dungeon_floor_flags |= FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_RAISED;
         } else {
-            dungeon_floor_flags |= 0x40080000;
+            dungeon_floor_flags |= FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_LOWERED;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
@@ -1464,7 +1456,7 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
 s32 check_trap_record_or_global_override(ActorRecord *actor) {
     SpriteFrameState *source_record;
 
-    if (dungeon_floor_flags & 0xC0000000) {
+    if (dungeon_floor_flags & (FLOOR_GROUND_LOWERED | FLOOR_GROUND_RAISED)) {
         return 1;
     }
     source_record = NODE_HEADER(actor)->sprite;
@@ -1476,7 +1468,7 @@ s32 check_trap_record_or_global_override(ActorRecord *actor) {
 s32 check_linked_entity_or_global_override(ActorRecord *entity) {
     SpriteFrameState *position_record;
 
-    if (dungeon_floor_flags & 0xC0000000) {
+    if (dungeon_floor_flags & (FLOOR_GROUND_LOWERED | FLOOR_GROUND_RAISED)) {
         return 1;
     }
     position_record = NODE_HEADER(entity)->sprite;
@@ -1491,7 +1483,6 @@ s32 check_linked_entity_or_global_override(ActorRecord *entity) {
 
 
 
-s32 generate_random_value(void);
 
 
 /* Rolls against two linked item slots, reduces eligible amounts, reports outcomes, and emits a burst
@@ -1625,7 +1616,6 @@ typedef MonsterFactory SpawnFunc;
 
 
 
-extern s32 generate_random_value(void);
 
 /* Spawns and levels monster den monsters, then advances the event delays and cleanup. */
 void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) {
@@ -1783,7 +1773,7 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *actor, s16 entry_in
         result = has_enough_available_nodes(entry->amount + 1);
         entry_ready = result != 0;
         if (entry_ready) {
-            node = allocate_flagged_object_node(2);
+            node = allocate_flagged_object_node(NODE_SPRITE);
             if (node != 0) {
                 ClampEntryAndCreateEffectNodeBody *den_event = NODE_BODY(node);
                 node->update_callback = advance_monster_den_sequence;

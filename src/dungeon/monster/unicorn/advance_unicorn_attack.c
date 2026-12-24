@@ -146,7 +146,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.address = &unicorn_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

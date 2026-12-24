@@ -4,9 +4,9 @@ from __future__ import annotations
 import collections
 import shutil
 import sys
+import tempfile
+import unittest
 from pathlib import Path
-
-import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
@@ -15,8 +15,6 @@ import type_flow as F  # noqa: E402
 import type_flow_solve as S  # noqa: E402
 import type_flow_static as T  # noqa: E402
 from test_type_flow import write_graph, write_rt  # noqa: E402
-
-pytestmark = pytest.mark.skipif(shutil.which('clang') is None, reason='clang not installed')
 
 HEADER = r'''
 typedef int s32;
@@ -102,7 +100,7 @@ def test_a_caller_passing_an_integer_keeps_the_label_single(tmp_path):
     assert 'P:one_caller#0' not in rt.static_cells
 
 
-def test_respelled_alias_couples_the_callback(tmp_path, monkeypatch):
+def test_respelled_alias_couples_the_callback(tmp_path):
     g = graph(tmp_path)
     rows = [{'installer_file': 'src/flow.c', 'installer': 'install_alias', 'callback_file': 'src/flow.c',
              'callback': 'cb_alias', 'source_spelling': 'data_alias', 'name_used': 'cb_alias_address'}]
@@ -161,3 +159,26 @@ def test_select_batches_skip_baseline_whole_and_members(tmp_path):
     assert out.read_text().split() == ['C2']
     T.main(['select', '--solve', str(solve), '--baseline', str(base), '--members', '--out', str(out)])
     assert sorted(out.read_text().split()) == ['C2', 'C3']
+
+
+# Run by `python3 -m unittest`, as the preflight runs a changed tool's tests: one TestCase method for each test function
+# of this module; a tmp_path argument gets a fresh temporary directory.
+@unittest.skipIf(shutil.which('clang') is None, 'clang not installed')
+class TypeFlowStaticTests(unittest.TestCase):
+    pass
+
+
+def _as_method(function):
+    def method(self):
+        with tempfile.TemporaryDirectory() as folder:
+            function(*[Path(folder)] * function.__code__.co_argcount)
+    return method
+
+
+for _name, _function in list(globals().items()):
+    if _name.startswith('test_') and callable(_function):
+        setattr(TypeFlowStaticTests, _name, _as_method(_function))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -8,6 +8,7 @@
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
 #include "engine/node/registration.h"
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "shared/dungeon_image_buffer.h"
@@ -44,6 +45,10 @@ struct SpriteFrameState;
 #include "engine/node/allocation.h"
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
+#include "engine/texture.h"
 struct SpriteFrameState;
 struct ObjectPosition;
 
@@ -122,16 +127,11 @@ typedef struct FlameRingSegment {
 } FlameRingSegment;
 
 
-extern s32 Control_CD();
-s32 generate_random_value(void);
-s32 select_sprite_entry();
+extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -140,10 +140,8 @@ struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void unlink_node(ObjectNodeHeader *);
-s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/data.h"
@@ -162,7 +160,7 @@ extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
 extern u8 flame_effect_load_done[];
 extern ObjectNodeHeader *flame_transition_object;
-void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_flame_motion_and_facing(struct ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);

@@ -33,9 +33,9 @@ void *create_linked_effect_segments(ObjectPosition *position) {
     previous_segment = NULL;
     angle = calculate_planar_heading(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position->x.w.i, position->y.w.i);
     for (segment_index = 0; segment_index < 0x10; segment_index++) {
-        alloc_flags = 0x12;
+        alloc_flags = NODE_WITH_SPRITE;
         if (segment_index != 0) {
-            alloc_flags = 0x212;
+            alloc_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
         }
         parent = previous_segment ? &previous_segment->next : &scene_object_list_anchor.next;
         segment = allocate_list_node(alloc_flags, parent);
@@ -64,7 +64,7 @@ void *create_linked_effect_segments(ObjectPosition *position) {
                     segment_state->target_y, segment_state->target_z, &segment_state->rotation.vx);
                 setup_params.words[0] = 0x01200340;
                 setup_params.words[1] = 0x200020;
-                draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params.rect, 1, 0);
+                draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params, 1, 0);
             }
             segment_state->node = previous_segment;
             previous_segment = segment;

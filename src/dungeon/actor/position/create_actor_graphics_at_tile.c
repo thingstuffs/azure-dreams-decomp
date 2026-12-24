@@ -41,7 +41,7 @@ void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16
     state = NULL;
     saved_x = tile_x;
     saved_y = tile_y;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         state = NODE_BODY(object);
         state->species = MONSTER_WALL_OF_ICE;

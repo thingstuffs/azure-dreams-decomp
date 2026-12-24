@@ -13,7 +13,6 @@
 
 void animate_catalog_previous_detail(CatalogDisplay *display)
 {
-    s32 action_index;
     s32 object_index;
     ItemMenuPart *target_object;
     ItemMenuDisplayPosition *object_data;
@@ -24,10 +23,9 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     ItemMenuPart **clear_base_2;
     ItemMenuPart *clear_entry_2;
 
-    action_index = (s16)(display->transition_frame - 1);
-    switch (action_index) {
-    case 0:
-        display->parts->entries[28]->handler = 0;
+    switch (display->transition_frame) {
+    case 1:
+        display->parts[28]->handler = 0;
         initialize_linked_value_records();
         refresh_catalog_secondary_detail(display);
         store_cached_value_at_pointer();
@@ -44,32 +42,32 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
             clear_entry->handler = 0;
         }
         return;
-    case 7:
+    case 8:
         for (object_index = 14; object_index < 16; object_index++) {
             target_object = catalog_display_node_slots[object_index];
             target_object->handler = catalog_grid_layout[object_index - 14].data;
         }
     /* fallthrough */
-    case 8:
     case 9:
     case 10:
+    case 11:
         for (object_index = 14; object_index < 28; object_index++) {
             object_data = catalog_display_node_slots[object_index]->vector;
             object_data->position.rotation_y -= 0x100;
         }
         return;
-    case 11:
+    case 12:
         restore_linked_values_from_backup(display);
     /* fallthrough */
-    case 12:
     case 13:
     case 14:
+    case 15:
         for (object_index = 14; object_index < 28; object_index++) {
             object_data = catalog_display_node_slots[object_index]->vector;
             object_data->position.rotation_y -= 0x100;
         }
         break;
-    case 16:
+    case 17:
         swap_catalog_paired_entries(display);
 
         clear_index = 14;
@@ -81,7 +79,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
             clear_entry_2->handler = 0;
         }
     /* fallthrough */
-    case 19:
+    case 20:
     default:
         break;
     }

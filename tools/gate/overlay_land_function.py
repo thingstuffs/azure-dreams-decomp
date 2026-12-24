@@ -183,13 +183,6 @@ def refuse_bridge_config(func: str, config: Any) -> None:
           f"{message}", file=sys.stderr)
 
 
-def regenerate_census(family: str) -> None:
-    subprocess.run(
-        [sys.executable, str(ROOT / "tools/gen_noreturn_syms.py"),
-         "--container", family],
-        cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-
-
 def landing_lock_path(overlay: str) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9_]+", overlay):
         raise SystemExit(f"invalid overlay lock identity: {overlay!r}")
@@ -249,7 +242,7 @@ def _backup_bytes(txndir: Path, data: bytes) -> tuple[str, str]:
 
 def _prepare_landing_journal(*, family: str, overlay: str, func: str,
                              config_path: Path, dest: Path, results_path: Path,
-                             census: Path, candidate_bytes: bytes,
+                             candidate_bytes: bytes,
                              intended_results: bytes,
                              staged_output: str,
                              sources: list[tuple[str, Path, bytes]] | None = None,
@@ -281,7 +274,7 @@ def _prepare_landing_journal(*, family: str, overlay: str, func: str,
             source_paths[key] = item_dest
             source_intended[key] = hashlib.sha256(item_bytes).hexdigest()
             funcs.append(item_func)
-    paths = {**source_paths, "results": results_path, "census": census}
+    paths = {**source_paths, "results": results_path}
     original: dict[str, str] = {}
     backups: dict[str, str | None] = {}
     for name, path in paths.items():
@@ -294,7 +287,6 @@ def _prepare_landing_journal(*, family: str, overlay: str, func: str,
     intended = {
         **source_intended,
         "results": hashlib.sha256(intended_results).hexdigest(),
-        "census": None,
     }
     txid = f"{overlay}.{func}.{time.time_ns()}.{os.getpid()}"
     journal = {
@@ -375,8 +367,6 @@ def _restore_landing(path: Path, journal: dict[str, Any], *,
 def _complete_landing(path: Path, journal: dict[str, Any], *,
                       gate_runner: Callable[[list[str]], str]) -> dict[str, Any]:
     intended = journal["intended"]
-    if not intended.get("census"):
-        raise RuntimeError("journal has no intended census identity")
     expected = {**intended, "config": journal["config_sha256"]}
     if _current_landing_state(journal) != expected:
         raise RuntimeError("persisted state is not the exact intended landing state")
@@ -404,7 +394,7 @@ def _recover_landing_one(path: Path, journal: dict[str, Any], *,
     original = journal["original"]
     intended = journal["intended"]
     # Every path the transaction owns -- one "source" for a single landing,
-    # one "source::<func>" per member for a batch -- plus results and census.
+    # one "source::<func>" per member for a batch -- plus results.
     names = [name for name in journal["paths"] if name != "config"]
     known = True
     for name in names:
@@ -416,8 +406,7 @@ def _recover_landing_one(path: Path, journal: dict[str, Any], *,
     if not known:
         _block_landing_recovery(
             path, journal, f"landing files contain hashes outside original/intended evidence: {current}")
-    exact_intended = bool(intended.get("census")) and all(
-        current[name] == intended[name] for name in names)
+    exact_intended = all(current[name] == intended.get(name) for name in names)
     if exact_intended:
         try:
             return _complete_landing(path, journal, gate_runner=gate_runner)
@@ -489,7 +478,6 @@ def find_row(rows: list[dict[str, Any]], func: str) -> dict[str, Any]:
 def land_functions(*, config_path: Path, overlay: str,
                    items: list[dict[str, Any]],
                    gate_runner: Callable[[list[str]], str] = run_gate,
-                   census_runner: Callable[[str], None] = regenerate_census,
                    fault: Callable[[str], None] | None = None,
                    allow_fidelity_regression: bool = False) -> dict[str, Any]:
     """Land N C functions of ONE gate window as one transaction.
@@ -505,7 +493,7 @@ def land_functions(*, config_path: Path, overlay: str,
     That is exactly the end state N sequential landings would leave -- the only
     thing given up is the intermediate proof of each prefix, which nothing
     consumes.  Every guarded input (candidate bytes, gate YAML, results JSON,
-    census, rowbase evidence) is re-hashed after the staged proof exactly as in
+    rowbase evidence) is re-hashed after the staged proof exactly as in
     land_function, and the transaction journals all N sources so a crash rolls
     the whole group back.
 
@@ -606,9 +594,6 @@ def land_functions(*, config_path: Path, overlay: str,
                 stage_args += ["--stage-match", func, str(candidate_file),
                                str(selected_config)]
 
-            census = ROOT / ("config/noreturn_syms.txt" if fam == "main"
-                             else f"config/noreturn_syms.{fam}.txt")
-            census_state = _file_state(census)
             rowbase_evidence = ROOT / f"config/overlays/{fam}.rowbase.jsonl"
             rowbase_state = _file_state(rowbase_evidence)
 
@@ -620,8 +605,8 @@ def land_functions(*, config_path: Path, overlay: str,
                         f"candidate changed during staged gate proof: {entry['func']}")
             if config_path.read_bytes() != config_bytes:
                 raise RuntimeError("gate config changed during staged gate proof")
-            if _file_state(census) != census_state or results_path.read_bytes() != original_json:
-                raise RuntimeError("overlay evidence/results changed during staged gate proof")
+            if results_path.read_bytes() != original_json:
+                raise RuntimeError("overlay results changed during staged gate proof")
             if _file_state(rowbase_evidence) != rowbase_state:
                 raise RuntimeError("rowbase evidence changed during staged gate proof")
 
@@ -660,7 +645,7 @@ def land_functions(*, config_path: Path, overlay: str,
             journal_path, journal = _prepare_landing_journal(
                 family=fam, overlay=overlay, func=prepared[0]["func"],
                 config_path=config_path, dest=prepared[0]["dest"],
-                results_path=results_path, census=census,
+                results_path=results_path,
                 candidate_bytes=prepared[0]["candidate_bytes"],
                 intended_results=intended_results, staged_output=staged_output,
                 sources=[(e["func"], e["dest"], e["candidate_bytes"]) for e in prepared])
@@ -671,14 +656,6 @@ def land_functions(*, config_path: Path, overlay: str,
                 _transition_landing_journal(journal_path, journal, "source_results")
                 if fault:
                     fault("after-source-results")
-                census_runner(fam)
-                intended_census = _file_state(census)
-                if intended_census == "non-file":
-                    raise RuntimeError(f"census generator produced a non-file: {census}")
-                journal["intended"]["census"] = intended_census
-                _transition_landing_journal(journal_path, journal, "census_updated")
-                if fault:
-                    fault("after-census")
                 persisted_output = gate_runner(["--config", str(config_path), "--clean"])
                 if fault:
                     fault("after-persisted-proof")
@@ -722,7 +699,6 @@ def land_function(*, config_path: Path, overlay: str, func: str,
                   asm_kind: str = "platform_asm",
                   match_config: str | None = None, stage_only: bool = False,
                   gate_runner: Callable[[list[str]], str] = run_gate,
-                  census_runner: Callable[[str], None] = regenerate_census,
                   fault: Callable[[str], None] | None = None,
                   allow_fidelity_regression: bool = False) -> dict[str, Any]:
     """Land one function under gate-apply, family, then overlay locks."""
@@ -743,7 +719,7 @@ def land_function(*, config_path: Path, overlay: str, func: str,
     lock_path = landing_lock_path(overlay)
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     # Gate config installs take this lock exclusively. Landers take it shared,
-    # then serialize all overlays which share a census at family scope, then
+    # then serialize all overlays of one family at family scope, then
     # serialize the individual overlay. Never acquire these in another order.
     apply_lock_path = ROOT / "work" / "gate_carver" / ".apply.lock"
     apply_lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -866,9 +842,6 @@ def land_function(*, config_path: Path, overlay: str, func: str,
             for note in identity["notes"]:
                 print(f"LANDING IDENTITY: {note}")
 
-            census = ROOT / ("config/noreturn_syms.txt" if fam == "main"
-                             else f"config/noreturn_syms.{fam}.txt")
-            census_state = _file_state(census)
             # Rowbase evidence determines the link base of every in-region
             # staged segment — same guarded-input class as the gate YAML
             # (postmortem 2026-07-29: a 4-minute concurrent revert of this file
@@ -891,8 +864,8 @@ def land_function(*, config_path: Path, overlay: str, func: str,
                 raise RuntimeError("candidate changed during staged gate proof")
             if config_path.read_bytes() != config_bytes:
                 raise RuntimeError("gate config changed during staged gate proof")
-            if _file_state(census) != census_state or results_path.read_bytes() != original_json:
-                raise RuntimeError("overlay evidence/results changed during staged gate proof")
+            if results_path.read_bytes() != original_json:
+                raise RuntimeError("overlay results changed during staged gate proof")
             if _file_state(rowbase_evidence) != rowbase_state:
                 raise RuntimeError("rowbase evidence changed during staged gate proof")
             if stage_only:
@@ -950,7 +923,7 @@ def land_function(*, config_path: Path, overlay: str, func: str,
             intended_results = (json.dumps(rows, indent=1) + "\n").encode()
             journal_path, journal = _prepare_landing_journal(
                 family=fam, overlay=overlay, func=func, config_path=config_path,
-                dest=dest, results_path=results_path, census=census,
+                dest=dest, results_path=results_path,
                 candidate_bytes=candidate_bytes, intended_results=intended_results,
                 staged_output=staged_output)
             try:
@@ -960,21 +933,6 @@ def land_function(*, config_path: Path, overlay: str, func: str,
                 _transition_landing_journal(journal_path, journal, "source_results")
                 if fault:
                     fault("after-source-results")
-
-                if asm_landing:
-                    # The source is not C and cannot add noreturn evidence.
-                    # Preserve the current census hash as the transaction's
-                    # intended state without regenerating it.
-                    intended_census = _file_state(census)
-                else:
-                    census_runner(fam)
-                    intended_census = _file_state(census)
-                if intended_census == "non-file":
-                    raise RuntimeError(f"census generator produced a non-file: {census}")
-                journal["intended"]["census"] = intended_census
-                _transition_landing_journal(journal_path, journal, "census_updated")
-                if fault:
-                    fault("after-census")
                 persisted_output = gate_runner(["--config", str(config_path), "--clean"])
                 if fault:
                     fault("after-persisted-proof")
@@ -1116,52 +1074,7 @@ def main() -> int:
     if not args.stage_only:
         print(result["persisted_output"], end="")
         print(f"LANDED GATE PASS: {args.func} -> {rel(Path(result['dest']))}")
-        post_land_census_delta_check(args.func)
     return 0
-
-
-def post_land_census_delta_check(func: str) -> None:
-    """Re-score LANDED INCUMBENTS when this landing moved a census.
-
-    THE GATE ABOVE PROVES THE ROW BEING LANDED — and nothing else.  A census
-    (``config/noreturn_syms.<container>.txt`` / ``sibcall_syms.*``) is a GLOBAL
-    maspsx input, so a landing that sweeps one new symbol into it can silently
-    rewrite an instruction in an ALREADY-LANDED TU.  That is not hypothetical:
-    commit 3dedba02 swept ``func_80024094`` in from a co-landed TU's noreturn
-    decl and flipped one opcode bit (``jal`` -> ``j``, word 54) in the landed
-    ``func_818ED25C``, which then sat broken for five days
-    (work/wave_20260901_burndown/fid_818ED25C/REPORT.md).
-
-    Advisory here BY DESIGN: the landing already committed, so this cannot undo
-    it, and this hook must never change ``main``'s exit contract that the
-    landing chains parse.  It PRINTS, loudly.  The authoritative, state-advancing
-    run is the batch-end hook in ``tools/land_batch.sh`` /
-    ``codex_wave._fire_post_land_twins``, which does fail the batch.
-
-    Skipped when ``POST_LAND_DEFER=1`` (the batch owns the hook, same convention
-    as land_one_v2.sh's twin cascade) or ``CENSUS_DELTA_RESCORE=0``.
-    """
-    if os.environ.get("POST_LAND_DEFER") or os.environ.get("CENSUS_DELTA_RESCORE") == "0":
-        return
-    try:
-        import census_delta_rescore
-        report = census_delta_rescore.check(ROOT, update_state=False)
-    except Exception as exc:  # noqa: BLE001 - advisory hook, never breaks a landing
-        print(f"census-delta check unavailable after landing {func} "
-              f"(non-fatal): {type(exc).__name__}: {exc}")
-        return
-    if not report.get("delta"):
-        return
-    for rec in report.get("broken", []):
-        print(f"!!! CENSUS-DELTA FIDELITY BREAK: landed {rec['scope']}/"
-              f"{rec['func']} is NO LONGER byte-exact "
-              f"(words_off={rec['words_off']}, refs {', '.join(rec['symbols'])}) "
-              f"— this landing's census delta moved an incumbent. "
-              f"Do NOT land further on top.")
-    if not report.get("broken"):
-        print(f"census-delta check after {func}: "
-              f"{len(report.get('checked') or [])} incumbent(s) re-scored, "
-              f"{len(report.get('unscored') or [])} unscored — {report.get('note')}")
 
 
 if __name__ == "__main__":

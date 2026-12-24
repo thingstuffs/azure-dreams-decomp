@@ -3,9 +3,6 @@
 #include "town/devkit.h"
 #include "town/devkit/page_trace_methods_data.h"
 
-/* Overlay work diagnostics in the uncached devkit image.
- * The trace also appears in a second devkit image. */
-
 /* Copy the overlay work record, trace both kind fields, log the source location and flush the trace. */
 void trace_work_record_kinds(OvWork *p) {
     devkit_kseg1_overlay_work_record = *p;

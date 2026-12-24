@@ -28,7 +28,7 @@
 
 
 /* Creates a Kraken actor with a linked display object and initializes its status and tile placement. */
-void *update_actor_action_controller(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *update_actor_action_controller(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work;

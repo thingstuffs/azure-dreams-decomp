@@ -15,29 +15,25 @@ void draw_hud_number_short(s32 first_number, s32 second_number, u16 width, s16 y
     cursor = first_buf;
     format_reversed_decimal_space_padded(first_number, width, first_buf);
     format_reversed_decimal_space_padded(second_number, width, second_buf);
-    if (first_buf[0] != 0) {
-        do {
-            s32 glyph_u;
-            u8 char_code;
+    for (; *cursor != 0; cursor++, y -= 4) {
+        s32 glyph_u;
+        u8 char_code;
 
-            if (mode != 0 &&
-                (numeric_character_flags[char_code = *cursor] & 4) == 0) {
-                glyph_u = 0x1C0;
-                record.x = glyph_u;
-            } else if (mode != 0 ||
-                       (numeric_character_flags[char_code = *cursor] & 4) != 0) {
-                glyph_u = (char_code << 2) + 0x100;
-                record.x = glyph_u;
-            } else {
-                glyph_u = 0x1E8;
-                record.x = glyph_u;
-            }
-            record.y = 0x1C0;
-            record.w = 4;
-            record.h = 8;
-            MoveImage(&record, y, (s16)x);
-            cursor++;
-            y -= 4;
-        } while (*cursor != 0);
+        if (mode != 0 &&
+            (numeric_character_flags[char_code = *cursor] & 4) == 0) {
+            glyph_u = 0x1C0;
+            record.x = glyph_u;
+        } else if (mode != 0 ||
+                   (numeric_character_flags[char_code = *cursor] & 4) != 0) {
+            glyph_u = (char_code << 2) + 0x100;
+            record.x = glyph_u;
+        } else {
+            glyph_u = 0x1E8;
+            record.x = glyph_u;
+        }
+        record.y = 0x1C0;
+        record.w = 4;
+        record.h = 8;
+        MoveImage(&record, y, (s16)x);
     }
 }

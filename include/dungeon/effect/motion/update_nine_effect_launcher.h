@@ -23,6 +23,8 @@
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
+#include "dungeon/player/object.h"
+#include "dungeon/effect/sprite.h"
 
 /* Spell that starts the ellipse launcher, dims the image and restores the tint. */
 typedef struct ImageTintTransitionBody {
@@ -68,7 +70,7 @@ typedef struct LinkedHomingPosition {
 
 /* Animation, movement phases, and links for the launcher's nine parts. */
 typedef struct LinkedHomingEffectBody {
-    AnimFrame frame;
+    MATRIX frame;
     /* The high bit selects the saved-position path and is restored in the node address. */
     u32 parent_link;
     ObjectNodeHeader *next_part;
@@ -98,8 +100,8 @@ typedef struct LinkedHomingEffectBody {
 } LinkedHomingEffectBody;
 extern s16 image_tint_update_count;
 extern s32 D_800269D0;
-extern M2C_UNK tint_transition_image;
-extern M2C_UNK tint_transition_vram_row;
+extern u8 tint_transition_image[];
+extern u16 tint_transition_vram_row[];
 extern s16 tint_transition_image_pending;
 extern u8 tint_transition_kind;
 extern ActorRecord *tint_transition_source;
@@ -121,7 +123,6 @@ extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
 s32 draw_linked_model_chain(void *, s32, void *);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void advance_image_tint_transition(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
@@ -136,7 +137,6 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
-void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
 void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor);
 ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite);
 struct ViewSlotWork;

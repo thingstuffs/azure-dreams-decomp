@@ -598,7 +598,7 @@ L_zero:
                 if (e->species == 0) {
                     ActorRecord *p2;
 
-                    dungeon_floor_flags |= 0x2000;
+                    dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                     create_orbiting_teleport_effect(e, tbl[get_entity_class(e)], 0, 0);
                     p = dungeon_actor_ring_anchor;
                     q = p->tail.player.familiars[0];
@@ -1085,7 +1085,6 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
     render_globals->draw_buffer->packetCursor = packet_next;
 }
 
-extern void update_pulsing_color_fade();
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
 ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed) {
@@ -1182,8 +1181,8 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
     }
     frames_left = tracker->transition_frames_left;
     if (frames_left > 0) {
-        state->view_offset.parts.view_offset_z +=
-            (tracker->target_view_offset_z - state->view_offset.parts.view_offset_z) / frames_left;
+        state->view_offset.parts.vz +=
+            (tracker->target_view_offset_z - state->view_offset.parts.vz) / frames_left;
     } else {
         camera_transition_timer = 0;
     }
@@ -1199,23 +1198,22 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
     if (target_height > TERRAIN_NO_FLOOR) {
         tracker->target_z = tracker->target->z.w.i;
     }
-    state->camera_position.camera_position_x +=
-        (tracker->target_x - state->camera_position.camera_position_x) >> 2;
-    state->camera_position.camera_position_y +=
-        (tracker->target_y - state->camera_position.camera_position_y) >> 2;
+    state->camera_position.vx +=
+        (tracker->target_x - state->camera_position.vx) >> 2;
+    state->camera_position.vy +=
+        (tracker->target_y - state->camera_position.vy) >> 2;
     if (camera_height_tracking[0] != 0) {
-        state->camera_position.camera_position_z +=
-            (tracker->target_z - state->camera_position.camera_position_z) >> 2;
+        state->camera_position.vz +=
+            (tracker->target_z - state->camera_position.vz) >> 2;
     }
-    camera_height_tracking[0] = state->camera_position.camera_position_z != tracker->target_z;
-    state->view_offset.parts.view_offset_x >>= 2;
-    state->view_offset.parts.view_offset_y >>= 2;
+    camera_height_tracking[0] = state->camera_position.vz != tracker->target_z;
+    state->view_offset.parts.vx >>= 2;
+    state->view_offset.parts.vy >>= 2;
 }
 
 
 /* Selects a nearby target, initializes its state slot, and returns change flags. */
-s16 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value) {
-    ObjectPosition *target = target_data;
+s16 select_nearby_target_and_initialize_slot(void *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value) {
     s32 distance;
     s32 target_coord;
     s32 change_flags;
@@ -1389,22 +1387,22 @@ void blend_entity_toward_target_state(ViewSlotWork *camera) {
             s16 half_ticks;
             s16 *table = camera_pitch_presets;
             camera->depth_offset -= camera->depth_offset >> 2;
-            blend->view_offset.parts.view_offset_z = camera->target_view_offset_z + camera->depth_offset;
+            blend->view_offset.parts.vz = camera->target_view_offset_z + camera->depth_offset;
             blend->camera_rotation.parts.camera_rotation_x +=
                 (table[camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) /
                 camera->transition_frames_left;
             blend->camera_rotation.parts.viewAngle +=
                 (0 - blend->camera_rotation.parts.viewAngle) / camera->transition_frames_left;
-            blend->camera_position.camera_position_x +=
-                (camera->target->x.w.i - blend->camera_position.camera_position_x) /
+            blend->camera_position.vx +=
+                (camera->target->x.w.i - blend->camera_position.vx) /
                 camera->transition_frames_left;
-            blend->camera_position.camera_position_y +=
-                (camera->target->y.w.i - blend->camera_position.camera_position_y) /
+            blend->camera_position.vy +=
+                (camera->target->y.w.i - blend->camera_position.vy) /
                 camera->transition_frames_left;
             half_ticks = camera->transition_frames_left / 2;
             if (half_ticks != 0) {
-                blend->camera_position.camera_position_z +=
-                    (camera->target->z.w.i - blend->camera_position.camera_position_z) / half_ticks;
+                blend->camera_position.vz +=
+                    (camera->target->z.w.i - blend->camera_position.vz) / half_ticks;
             }
             camera->transition_frames_left--;
             if (camera->transition_frames_left > 0) {
@@ -1414,7 +1412,7 @@ void blend_entity_toward_target_state(ViewSlotWork *camera) {
         pitch_presets = camera_pitch_presets;
         blend->camera_rotation.parts.camera_rotation_x = pitch_presets[camera_pitch_index];
         blend->camera_rotation.parts.viewAngle = 0;
-        blend->view_offset.parts.view_offset_z = camera->target_view_offset_z;
+        blend->view_offset.parts.vz = camera->target_view_offset_z;
         camera->phase += 1;
         return;
     case 1:
@@ -1442,7 +1440,7 @@ s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
     u8 mode;
     s16 adjustment;
 
-    if (source->status_flags & 0x8000) {
+    if (source->status_flags & TALENT_ELECTRIC_SHOCK) {
         target_item = target->weapon;
         if (target_item != 0) {
             u8 category_index = target_item->kind;
@@ -1477,7 +1475,7 @@ s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
         target->target = 0;
         create_textured_ellipse_effect(NODE_HEADER(target)->position, target);
         play_sound_if_enabled(0x60F);
-        target->flags1C |= 0x20000000;
+        target->flags1C |= ACTOR_HURT_BY_EFFECT;
         if (target->species == 0) {
             pending_player_damage_kind = 2;
         }

@@ -12,7 +12,7 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Volcano with default frames at volcano_frame_set, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     SpriteFrameState *arg3_part;
     ActorRecord *arg2_work;

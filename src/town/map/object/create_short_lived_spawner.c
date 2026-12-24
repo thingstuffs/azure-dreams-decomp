@@ -30,7 +30,7 @@ s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 state_48, s16 
 
     component = radius * trig_factor;
     source_motion->velocity_y.v = component;
-    object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object_data = object->position;
         object->update_callback = &spawn_short_lived_objects_around_origin;

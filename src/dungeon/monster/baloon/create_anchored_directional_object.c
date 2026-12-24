@@ -30,7 +30,7 @@ void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPositio
     AnchoredDirectionalObjectBody *object_work;
 
     (void)unused_actor;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *direction_table;
 

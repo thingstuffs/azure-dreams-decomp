@@ -9,7 +9,7 @@
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
 void update_enabled_event_cells(void) {
     GameState *state;
-    Entry *position;
+    HistoryVertex *position;
     s32 variant;
     s32 group;
     s32 index;

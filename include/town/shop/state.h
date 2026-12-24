@@ -8,7 +8,6 @@ void start_move_toward_view_reference(struct TownObjectRecord *object, struct Mo
 #include "town/shop/object.h"
 #include "common.h"
 
-
 struct PanelRectangleCommands;
 /* set_monster_status_panel_height.c */
 void set_monster_status_panel_height(struct PanelRectangleCommands *panel, s32 height);
@@ -18,8 +17,6 @@ s32 set_item_menu_state_three(struct DungeonItemEntry *item);
 s32 set_item_menu_record_state_five(struct DungeonItemEntry *item);
 s32 set_item_menu_flag_and_return_one(u8 *entry_ids, struct DungeonItemEntry *unused_entry);
 
-s32 test_indexed_flag(s32 flag_index);
-
 struct ShopWindow;
 /* update_shop_page_edge_flags.c */
 void update_shop_page_edge_flags(struct ShopWindow *window);
@@ -28,8 +25,6 @@ void update_shop_page_edge_flags(struct ShopWindow *window);
 s32 count_equipped_entries(struct DungeonItemEntry *entries);
 struct StorageMenuObject;
 s32 initialize_storage_window_resources(struct StorageMenuObject *menu, s32 entry_count);
-void set_indexed_flag(s32 bit_index);
-void clear_indexed_flag(s32 bit_index);
 
 #include "shared/item_menu.h"
 ItemMenuPart *link_monster_status_display_entries(ItemMenuPart **parts);
@@ -37,35 +32,10 @@ s32 release_monster_status_request_handles(ShopFirstCallbackObject *owner);
 void release_item_menu_child_object(ItemMenuObjectNode *menu_node);
 
 /* Address-qualified entries of distinct diagnostic devkit builds. */
-s32 test_linked_flag_80700c7c(s32 flag_index);
-void set_linked_flag_80700cd0(s32 bit_index);
-s32 test_linked_flag_80701134(s32 flag_index);
-void set_linked_flag_80700d1c(s32 bit_index);
 
 /* Additional diagnostic copies recovered while resolving import floors. */
-s32 test_linked_flag_80000c6c(s32 index);
 
 void apply_shop_transaction(struct DungeonItemEntry *entries, s32 entry_mode);
 void fade_out_shop_window(struct ShopWindow *window);
-
-/* set_indexed_flag at 0x80000B40. */
-void func_80000B40(s32 bit_index);
-
-/* test_indexed_flag at 0x80000BE4. */
-s32 func_80000BE4(s32 flag_index);
-
-/* clear_indexed_flag at 0x80000B90. */
-void func_80000B90(s32 bit_index);
-
-/* Linked copies of clear_indexed_flag. */
-void clear_indexed_flag_bit_unless(s32);
-void func_80003C1C(s32);
-
-/* Linked copies of set_indexed_flag. */
-void set_indexed_flag_bit_unless(s32);
-void func_80003BCC(s32);
-
-/* test_indexed_flag at 0x80003C70. */
-s32 test_indexed_flag_treating_indices(s32);
 
 #endif

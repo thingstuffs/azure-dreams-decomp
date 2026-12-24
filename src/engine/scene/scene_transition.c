@@ -1,5 +1,7 @@
 /* Scene transition helpers from the resident collector. */
 #include "engine/scene.h"
+#include "slus.h"
+#include "slus/resource_transition_task.h"
 
 /* Clear the first word of the global state. */
 void clear_card_server_initialized_flag(void) {

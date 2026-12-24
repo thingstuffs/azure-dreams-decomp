@@ -24,10 +24,10 @@
 /* ActorRecord.action_phase of the attack. */
 enum UBoatAttackPhase {
     U_BOAT_ATTACK_BEGIN = 0, /* set the ticks; off screen do the damage at once and go to RETURN */
-    U_BOAT_ATTACK_PAUSE = 1, /* wait three ticks, then start backwards */
+    U_BOAT_ATTACK_PAUSE = 1, /* wait three ticks, then start backwards; off screen go on at once */
     U_BOAT_ATTACK_CHARGE = 2, /* draw back, then rush forward with a spray */
     U_BOAT_ATTACK_STRIKE = 3, /* do the damage */
-    U_BOAT_ATTACK_HOLD = 4, /* wait three ticks */
+    U_BOAT_ATTACK_HOLD = 4, /* wait three ticks; off screen go on at once */
     U_BOAT_ATTACK_RETURN = 5, /* glide to the tile centre, spend MP, give control back */
 };
 
@@ -154,7 +154,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
 
             animation_ids = uboat_default_frames;
             SELECT_VIEW_FRAMES(sprite, animation_ids, actor->facing);
-            body->height_offset.parts.high = -0x20;
+            body->height_offset.parts.high = HOVER_HEIGHT;
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, motion, sprite);
             }

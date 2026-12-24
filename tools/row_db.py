@@ -72,6 +72,15 @@ def check_slus_partition_plan(root, all_modules, original_logical_edges):
 
 
 
+def mirror_drift(rows, mirror):
+    """Matched rows of the second record of the dungeon engine that name another compiler or size than the dungeon row there."""
+    real = {r["foff"]: r for r in rows if r.get("result") == "MATCH" and not r.get("rerun")}
+    return [f"dungeon_engine: {m['func_vram']} at 0x{m['foff']:X} is recorded as {m.get('config')}, {m.get('size')} bytes; "
+            f"the dungeon row there is not"
+            for m in mirror if m.get("result") == "MATCH" and not m.get("rerun")
+            and (m.get("config"), m.get("size")) != tuple(real.get(m["foff"], {}).get(k) for k in ("config", "size"))]
+
+
 def slus_member_definitions(raw, names):
     """Canonical member identities include names registered in the alias table."""
     from slus_partitions import read_aliases, spans
@@ -204,6 +213,8 @@ def cmd_check(a):
                 print(f"{ovl}: src/{fam}/{name} missing"); bad += 1
             if not covering_windows(fam, r["foff"], r["size"], wm):
                 print(f"{ovl}: MATCH row {r['func_vram']} (0x{r['foff']:X}+{r['size']}) is in no window"); bad += 1
+    for problem in mirror_drift(read_jsonl(SPLITS / "dungeon.jsonl"), read_jsonl(SPLITS / "dungeon_engine.jsonl")):
+        print(problem); bad += 1
     print("row database OK" if not bad else f"{bad} problems")
     sys.exit(1 if bad else 0)
 

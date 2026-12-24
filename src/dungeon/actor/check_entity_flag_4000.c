@@ -8,7 +8,7 @@
 
 
 
-/* Checks flag 0x4000 on the entity or its two global linked entities. */
+/* Returns 1 when the attack of the creature may not be lowered, for a party member by the ability of either familiar. */
 s32 check_entity_flag_4000(ActorRecord *entity) {
     s32 slot_index;
     ActorRecord *linked_entity;
@@ -16,12 +16,12 @@ s32 check_entity_flag_4000(ActorRecord *entity) {
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             linked_entity = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
-            if ((linked_entity != 0) && ((linked_entity->status_flags & 0x4000) != 0)) {
+            if ((linked_entity != 0) && ((linked_entity->status_flags & TALENT_ATTACK_DOWN_RESIST) != 0)) {
                 return 1;
             }
         }
     } else {
-        if ((entity->status_flags & 0x4000) != 0) {
+        if ((entity->status_flags & TALENT_ATTACK_DOWN_RESIST) != 0) {
             return 1;
         }
     }

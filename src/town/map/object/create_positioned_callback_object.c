@@ -15,7 +15,7 @@ void create_positioned_callback_object(SignedPair16 *position, void (*callback)(
     TimedColorFadeObject *body;
     s32 neutral_color;
 
-    object = allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != 0) {
         body = NODE_BODY(object);
         object->update_callback = callback;

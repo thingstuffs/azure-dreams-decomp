@@ -400,7 +400,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_arg->elapsed_ticks = 0;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, &three_way_target_effect_sprite_source);
+        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, three_way_target_effect_sprite_source);
     /* fallthrough */
     case THREE_WAY_SPELL_WAIT_RELEASE:
         if (*effect_arg->spell.context & 0x80) {

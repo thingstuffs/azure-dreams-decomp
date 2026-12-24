@@ -156,8 +156,6 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         u8 detail_text[16];
         s32 text_style;
     } scratch;
-    s16 icon_y;
-    s32 text_y;
     s32 row_index;
     DungeonItemEntry *entry;
     DungeonItemEntry *entry_info;
@@ -168,22 +166,18 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     bzero(scratch.entries, 0xC);
     collect_selected_record_values(scratch.entries, actor);
     row_index = 0;
-    icon_y = 0x66;
-    text_y = 0xD8;
     for (; row_index < 3; row_index++) {
         row_display = display + row_index;
         entry = scratch.entries[row_index];
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch.text_style), scratch.text_style, 0x58, text_y);
-        set_storage_entry_text(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, text_y);
+        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch.text_style), scratch.text_style, 0x58, 0xD8 + row_index * 0x10);
+        set_storage_entry_text(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, 0xD8 + row_index * 0x10);
         entry_info = scratch.entries[row_index];
         row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
         row_display[12]->position->x = -0x30;
-        text_y += 0x10;
         icon = row_display[12]->position;
-        icon->y = icon_y;
-        icon_y += 0x10;
+        icon->y = 0x66 + row_index * 0x10;
     }
 }

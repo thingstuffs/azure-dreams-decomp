@@ -6,42 +6,14 @@
 #include "sdk/libgte.h"
 #include "sdk/libgpu_types.h"
 #include "shared/game_work.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "town/menu/line_effects.h"
-
-typedef struct S_800A17CC_2 {
-    u8 pad_00[0x12];
-    u8 unk_12;
-    u8 pad_13[0x59];
-    s16 unk_6C;
-    s16 unk_6E;
-    u8 unk_70;
-    u8 pad_71[0x1];
-    u8 unk_72;
-    u8 pad_73[0x5];
-    u16 unk_78;
-    s16 unk_7A;
-} S_800A17CC_2;
-
-/* Projection work at 0x1F800000 for this textured-quad renderer. The
- * four world vertices feed RotTransPers4 and its four packed screen outputs. */
-typedef struct TownQuadWork {
-    u8 pad_00[0x24];
-    u8 *ordering_table;
-    u8 pad_28[0x4C];
-    SVECTOR corners[4];
-    s32 depth_cue;
-    u32 transform_flags;
-    u8 pad_9C[0x28];
-    s32 ordering_depth;
-    u8 pad_C8[0x20];
-    struct { u16 x, y; } screen[4];
-} TownQuadWork;
 
 #include "town/menu.h"
 #include "town/menu/effect.h"
 
 /* Project and enqueue a textured sprite quad with a translucent overlay. */
-void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position) {
+void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPosition *position) {
     GpuContext *state;
     s32 texture_x;
     s32 left_u;
@@ -53,7 +25,6 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     s16 quad_y;
     s16 left_x;
     s16 right_x;
-    S_800A17CC_2 *sprite = sprite_arg;
     RECT texture_window;
     u16 texture_page;
     s32 texture_y;
@@ -72,7 +43,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     void *vertex2;
     void *vertex3;
     POLY_FT4 *quad_packet;
-    TownQuadWork *scratch;
+    SpriteLinkedScratch *scratch;
 
     texture_window.x = texture_window.y = 0;
     texture_window.w = 0x80;
@@ -88,61 +59,61 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     SetPolyFT4(quad_packet);
 
     texture_page = GetTPage(1, 0,
-        sprite->unk_6C & 0xFF80, sprite->unk_6E);
+        effect->texture_x & 0xFF80, effect->texture_y);
     textured_quad->tpage = texture_page;
     textured_quad->clut = GetClut(0, 0x1EF);
 
-    texture_x = sprite->unk_6C;
-    scratch = (TownQuadWork *)0x1F800000;
+    texture_x = effect->texture_x;
+    scratch = LINKED_SPRITE_SCRATCH;
     left_u = (s16)(texture_x % 0x80);
     left_u /= 2;
     textured_quad->u0 = textured_quad->u2 = left_u;
 
-    texture_x = sprite->unk_6C;
+    texture_x = effect->texture_x;
     page_x = texture_x % 0x80;
-    right_u = (page_x / 2) + sprite->unk_70;
+    right_u = (page_x / 2) + (effect->texture_width & 0xFF);
     textured_quad->u1 = textured_quad->u3 = right_u;
 
-    source_y = sprite->unk_6E;
+    source_y = effect->texture_y;
     top_v = source_y % 0x100;
     textured_quad->v0 = textured_quad->v1 = top_v;
 
-    texture_y = sprite->unk_6E;
+    texture_y = effect->texture_y;
 
-    bottom_v = (texture_y % 0x100) + sprite->unk_72;
+    bottom_v = (texture_y % 0x100) + (effect->texture_height & 0xFF);
     textured_quad->v2 = textured_quad->v3 = bottom_v;
 
-    copy_moving_position_to_menu_point(&scratch->corners[0], &position->x);
-    copy_moving_position_to_menu_point(&scratch->corners[1], &position->x);
-    copy_moving_position_to_menu_point(&scratch->corners[2], &position->x);
-    copy_menu_point(&scratch->corners[3], &scratch->corners[0]);
+    copy_moving_position_to_menu_point(&scratch->vertices[0], &position->x);
+    copy_moving_position_to_menu_point(&scratch->vertices[1], &position->x);
+    copy_moving_position_to_menu_point(&scratch->vertices[2], &position->x);
+    copy_menu_point(&scratch->vertices[3], &scratch->vertices[0]);
 
     screen_xy0 = &scratch->screen[0];
     screen_xy1 = &scratch->screen[1];
     screen_xy2 = &scratch->screen[2];
     screen_xy3 = &scratch->screen[3];
     depth_cue = &scratch->depth_cue;
-    transform_flags = &scratch->transform_flags;
+    transform_flags = &scratch->gte_flag;
 
-    quad_y = scratch->corners[3].vy - 0x30;
-    vertex2 = &scratch->corners[2];
-    scratch->corners[0].vy = scratch->corners[1].vy = scratch->corners[2].vy =
-        scratch->corners[3].vy = quad_y;
+    quad_y = scratch->vertices[3].vy - 0x30;
+    vertex2 = &scratch->vertices[2];
+    scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertices[2].vy =
+        scratch->vertices[3].vy = quad_y;
 
-    left_x = scratch->corners[0].vx - sprite->unk_78;
-    scratch->corners[0].vx = left_x;
-    scratch->corners[2].vx = left_x;
+    left_x = scratch->vertices[0].vx - effect->half_width;
+    scratch->vertices[0].vx = left_x;
+    scratch->vertices[2].vx = left_x;
 
-    right_x = scratch->corners[1].vx + sprite->unk_78;
-    vertex3 = &scratch->corners[3];
-    scratch->corners[1].vx = right_x;
-    scratch->corners[3].vx = right_x;
-    height = sprite->unk_7A;
-    top_z = scratch->corners[0].vz - height * 2;
-    scratch->corners[0].vz = top_z;
-    scratch->corners[1].vz = top_z;
+    right_x = scratch->vertices[1].vx + effect->half_width;
+    vertex3 = &scratch->vertices[3];
+    scratch->vertices[1].vx = right_x;
+    scratch->vertices[3].vx = right_x;
+    height = effect->half_height;
+    top_z = scratch->vertices[0].vz - height * 2;
+    scratch->vertices[0].vz = top_z;
+    scratch->vertices[1].vz = top_z;
     scratch->ordering_depth = RotTransPers4(
-        &scratch->corners[0], &scratch->corners[1],
+        &scratch->vertices[0], &scratch->vertices[1],
         vertex2, vertex3,
         screen_xy0, screen_xy1, screen_xy2, screen_xy3, depth_cue, transform_flags) - 8;
 
@@ -158,9 +129,9 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     render_state = g_game_work.draw_buffer;
     overlay_quad = render_state->packetCursor;
     render_state->packetCursor = overlay_quad + 1;
-    overlay_quad->red = sprite->unk_12;
-    overlay_quad->green = sprite->unk_12;
-    overlay_quad->blue = sprite->unk_12;
+    overlay_quad->red = effect->brightness;
+    overlay_quad->green = effect->brightness;
+    overlay_quad->blue = effect->brightness;
     SetPolyF4(overlay_quad);
     SetSemiTrans(overlay_quad, 1);
     overlay_quad->x0 = scratch->screen[0].x;
@@ -173,24 +144,24 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     overlay_quad->y3 = scratch->screen[3].y;
 
     render_state = g_game_work.draw_buffer;
-    scratch->ordering_table = (u8 *)render_state + 0xB0;
+    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0, texture_page, &sprite_quad_overlay_texture_window);
-    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
-    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), overlay_quad);
+    AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
+    AddPrim(&scratch->ordering_table[scratch->ordering_depth], overlay_quad);
 
     render_state = g_game_work.draw_buffer;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0,
         GetTPage(0, 1, 0x140, 0), 0);
-    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
-    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), textured_quad);
+    AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
+    AddPrim(&scratch->ordering_table[scratch->ordering_depth], textured_quad);
 
     render_state = g_game_work.draw_buffer;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0, texture_page, &texture_window);
-    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
+    AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
 }

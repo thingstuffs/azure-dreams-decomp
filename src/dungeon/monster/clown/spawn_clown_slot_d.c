@@ -19,7 +19,7 @@
 
 /* Create a dungeon actor and initialize its placement, flags, and behavior. */
 /* Creates Clown with default frames at clown_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind_or_bits;
     ActorRecord *actor_state = NULL;
     ActorRecord *actor;
@@ -75,7 +75,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         actor->route_room = -1;
         actor->action_callback.handler = dispatch_clown_actions;
         actor_state->flags1C |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = -0x20;
+        actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, attributes, placement, actor_state);
     }
     return actor_state;

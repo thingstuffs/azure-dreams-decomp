@@ -111,7 +111,7 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
                               sprite->tile_x,
                               sprite->tile_y,
                               actor->facing,
-                              0x10);
+                              SPELL_CAST_SCAN_TILES);
             actor->target_tile_x = abs(actor->target_tile_x);
             actor->target_tile_y = abs(actor->target_tile_y);
         }

@@ -83,7 +83,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         switch (transition_mode) {
         case TROLL_SWORD_THIRD:
             if (sprite->frameTable == &troll_kind13_direction_frames) {
-                body->action_id = transition_mode; /* TROLL_SWORD_THIRD and ACTOR_STATE_ASLEEP are the same number */
+                body->action_id = ACTOR_STATE_ASLEEP;
                 body->action_phase = ACTOR_REST_WAIT;
                 body->action_callback.handler = 0;
                 actor->flags1C &= ~ACTOR_HOVERING;

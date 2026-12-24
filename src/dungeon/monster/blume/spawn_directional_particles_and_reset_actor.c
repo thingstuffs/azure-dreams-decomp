@@ -20,11 +20,6 @@
 
 
 
-typedef struct {
-    u32 words[4];
-} Copy16;
-
-
 #include "dungeon/monster/blume.h"
 #include "shared/actor_action_flags.h"
 #include "engine/graphics.h"
@@ -224,7 +219,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
         timer = body->action_timer--;
         if (timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, MP_POINTS(16));
-            body->action_callback.handler = dispatch_blume_actions;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

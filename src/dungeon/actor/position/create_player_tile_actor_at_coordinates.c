@@ -9,6 +9,7 @@
 
 struct ObjectNodeHeader;
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/object_node.h"
@@ -45,7 +46,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
     s32 tint_arg;
 
     state = 0;
-    entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    entity = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (entity != 0) {
         ObjectPosition *pos;
         ActorRecord *tail;
@@ -89,7 +90,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         tail->action_callback.handler = dispatch_actor_behavior_state;
         tail->tail.scratch.common.unk_B4.halves.high = 0x10;
         state->flags1C |= ACTOR_HOVERING;
-        tail->height_offset.parts.high = -0x20;
+        tail->height_offset.parts.high = HOVER_HEIGHT;
         tail->tail.scratch.common.unk_AC.value = tint;
         create_source_linked_fading_effect(entity, tint_arg);
         register_node(entity, project_sprite_chain);

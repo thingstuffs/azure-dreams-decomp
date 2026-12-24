@@ -13,12 +13,16 @@
   "entries": [
     {
       "row": "town/func_808B2988",
-      "home": "town/func_808B2988",
-      "tu": "src/town/devkit/propagate_devkit_flag_pair.c",
+      "tu": "src/town/devkit/propagate_devkit_page_flag_pair.c",
+      "home": "town/func_80874C08",
       "foff": "0x832988",
       "vma": "0x80700188",
       "size": 148,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700BA4": "0xA0700F1C",
+        "0x80700BAC": "0xA0700F24"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B2A1C",
@@ -36,12 +40,15 @@
     },
     {
       "row": "town/func_808B2AA4",
-      "home": "town/func_808B2AA4",
-      "tu": "src/town/scene/hooks/forward_indexed_table_value.c",
+      "tu": "src/town/devkit/clear_devkit_flag_for_index.c",
+      "home": "town/func_80874D24",
       "foff": "0x832AA4",
       "vma": "0x807002A4",
       "size": 48,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700BB4": "0xA0700F2C"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B2AD4",
@@ -60,12 +67,16 @@
     },
     {
       "row": "town/func_808B2B04",
-      "home": "town/func_808B2B04",
-      "tu": "src/town/devkit/find_callback_value_index.c",
+      "tu": "src/town/devkit/find_devkit_callback_value_index.c",
+      "home": "town/func_80874D84",
       "foff": "0x832B04",
       "vma": "0x80700304",
       "size": 148,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700BC4": "0xA0700100",
+        "0x80701984": "0xA0700F58"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
     },
     {
       "row": "town/func_808B2B98",
@@ -105,12 +116,15 @@
     },
     {
       "row": "town/func_808B2E4C",
-      "home": "town/func_808B2E4C",
-      "tu": "src/town/devkit/run_flag_pair_3_leading_id_dispatch.c",
-      "foff": "0x832e4c",
-      "vma": "0x8070064c",
+      "tu": "src/town/devkit/state/run_devkit_page_flag_scan.c",
+      "home": "town/func_80875124",
+      "foff": "0x832E4C",
+      "vma": "0x8070064C",
       "size": 40,
-      "evidence": "No call, jump, address word or address pair names this entry in any container (searched at its link address). Its last two words were an 8-byte row of an empty function, which this row replaces."
+      "bindings": {
+        "0x80701060": "0x80700590"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
     },
     {
       "row": "town/func_808B2E74",
@@ -123,12 +137,16 @@
     },
     {
       "row": "town/func_808B2F24",
-      "home": "town/func_808B2F24",
-      "tu": "src/town/map/state/select_flag_test_page_and_redraw_grid.c",
+      "tu": "src/town/devkit/run_devkit_page_redraw_scan.c",
+      "home": "town/func_80875204",
       "foff": "0x832F24",
       "vma": "0x80700724",
       "size": 52,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80701060": "0x80700590",
+        "0x8070114C": "0x80700674"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B2F58",
@@ -159,21 +177,24 @@
     },
     {
       "row": "town/func_808B310C",
-      "home": "town/func_808B310C",
-      "tu": "src/town/scene/dispatch_first_failed_entry.c",
+      "tu": "src/town/devkit/call_devkit_callback_at_first_failure.c",
+      "home": "town/func_80875404",
       "foff": "0x83310C",
       "vma": "0x8070090C",
       "size": 236,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700BD4": "0xA0700110"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B31F8",
-      "home": "town/func_808B31F8",
-      "tu": "src/town/devkit/run_flag_pair_1_first_failed_dispatch.c",
-      "foff": "0x8331f8",
-      "vma": "0x807009f8",
+      "tu": "src/town/devkit/state/run_devkit_page_1_failure_callback.c",
+      "home": "town/func_808754F0",
+      "foff": "0x8331F8",
+      "vma": "0x807009F8",
       "size": 40,
-      "evidence": "No call names this entry; three words equal to its address lie at TOWN +0x803844..+0x80384C, in a data slice outside any link view. Its last two words were an 8-byte row of an empty function, which this row replaces."
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
     },
     {
       "row": "town/func_808B3220",
@@ -200,25 +221,33 @@
       "foff": "0x833310",
       "vma": "0x80700b10",
       "size": 100,
+      "bindings": {
+        "0x80700D24": "0x807002A4",
+        "0x80700D54": "0x807002D4",
+        "0x8070168C": "0x80700B7C"
+      },
       "evidence": "In the Town devkit build linked at 0x80700000, this body follows its home at +0x8332ac and precedes the routine at +0x833374. Its jump lands at the same offset within the body."
     },
     {
       "row": "town/func_808B337C",
-      "home": "town/func_808B337C",
-      "tu": "src/town/scene/dispatch_first_failed_entry_b.c",
+      "tu": "src/town/scene/call_indexed_callback_failed_test.c",
+      "home": "town/func_8087568C",
       "foff": "0x83337C",
       "vma": "0x80700B7C",
       "size": 236,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80700BEC": "0xA0700128"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B3468",
-      "home": "town/func_808B3468",
-      "tu": "src/town/devkit/run_flag_pair_2_first_failed_dispatch.c",
+      "tu": "src/town/devkit/state/run_devkit_page_2_failed_test_callback.c",
+      "home": "town/func_80875778",
       "foff": "0x833468",
-      "vma": "0x80700c68",
+      "vma": "0x80700C68",
       "size": 40,
-      "evidence": "No call names this entry; one word equal to its address lies at TOWN +0x7F0BC8, in data outside any link view. Its last two words were an 8-byte row of an empty function, which this row replaces."
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
     },
     {
       "row": "town/func_808B3490",
@@ -252,12 +281,15 @@
     },
     {
       "row": "town/func_808B356C",
-      "home": "town/func_808B356C",
-      "tu": "src/town/scene/flags/clear_indexed_flag_bit_unless_index_one.c",
+      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "home": "town/func_808786C0",
       "foff": "0x83356C",
       "vma": "0x80700D6C",
       "size": 84,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x807030A4": "0xA0700F44"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B35C0",
@@ -273,12 +305,21 @@
     },
     {
       "row": "town/func_808B3620",
-      "home": "town/func_808B3620",
-      "tu": "src/town/devkit/dev_copy_overlay_work_and_trace_48.c",
+      "tu": "src/town/devkit/trace_work_record_kinds.c",
+      "home": "town/func_808B97B0",
       "foff": "0x833620",
       "vma": "0x80700E20",
       "size": 252,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0xA0700140": "0xA0700144",
+        "0xA070014C": "0xA0700150",
+        "0xA0700154": "0xA0700158",
+        "0xA0700164": "0xA0700168",
+        "0xA0700178": "0xA070017C",
+        "0xA0700B38": "0xA0700F40",
+        "0xA0700B50": "0xA0700F58"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     }
   ]
 }

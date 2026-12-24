@@ -21,22 +21,18 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Tyrant with default frames at D_8016DFB8, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
     s8 saved_tile_x;
-    s16 saved_tile_y;
-    s32 saved_height;
     ActorRecord *state_data;
     SpriteFrameState *part_data;
     u16 tail_flags;
 
     saved_tile_x = tile_x;
     result = 0;
-    saved_height = spawn_height;
-    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         result = NODE_BODY(object);
@@ -45,9 +41,9 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 tile_y, s
         register_node(object, project_sprite_chain);
 
         motion = object->position;
-        motion->z.w.i = saved_height;
+        motion->z.w.i = spawn_height;
         part_data = object->sprite;
-        part_data->tile_y = saved_tile_y;
+        part_data->tile_y = tile_y;
         part_data->frameTable = tyrant_slot_f_direction_frames;
         part_data->tile_x = saved_tile_x;
         state_data = result;

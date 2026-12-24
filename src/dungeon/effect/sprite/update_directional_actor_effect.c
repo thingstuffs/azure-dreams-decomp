@@ -82,7 +82,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
             actor->action_data.halves.high--;
             actor->tail.player.attack_spell_id = state_data->spell.spell_id;
 
-            object = allocate_list_node(0x302, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
                 if (resolve_record_orientation_or_fallback(caster_node->sprite->source,
                                   caster_node->sprite, &offset, 0) == 0) {
@@ -132,7 +132,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
     {
         s32 entry_index;
         if (state_data->ticks_left <= 0) {
-            object = allocate_list_node(0x302, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
                 object->update_callback = update_directional_grid_segments;
                 register_node(object, render_rotated_grid_surface);
@@ -200,6 +200,7 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *body) {
     ObjectNodeHeader *next_node;
     GpuContext *context;
     POLY_FT4 *packet;
+    POLY_GT4 *reservation;
     u32 depth_index;
     s32 half_width;
     u8 tex_u;
@@ -223,7 +224,8 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *body) {
         if (depth_index < 0x1E0U) {
             context = work->draw_buffer;
             packet = context->packetCursor;
-            context->packetCursor = (u8 *)packet + 0x34;
+            reservation = context->packetCursor;
+            context->packetCursor = reservation + 1;
             /* BYTES: writes the packed color and command together. */
             *(s32 *)&packet->r0 = 0xA0A0A0;
             SetPolyFT4(packet);
@@ -338,7 +340,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     callback = mark_referenced_object_and_update_flags;
     resource = directional_sprite_entries;
     do {
-        effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             effect->update_callback = callback;
             fragment = NODE_BODY(effect);

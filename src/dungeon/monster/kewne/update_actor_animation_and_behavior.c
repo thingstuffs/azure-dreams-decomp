@@ -122,7 +122,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *pos
             actor->action_work.parts.high = 0;
             actor->action_count = 0;
             actor->height_offset.parts.high = adjusted_offset;
-            update_kewne_parent_motion(actor, position, sprite, entity);
+            update_carried_monster(actor, position, sprite, entity);
             return;
         }
 
@@ -141,7 +141,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *pos
         }
         if (sprite->tile_x == reference_tile_object.tile_x &&
             sprite->tile_y == reference_tile_object.tile_y) {
-            choose_hikewne_move(actor, position, sprite, entity);
+            choose_hovering_monster_move(actor, position, sprite, entity);
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
@@ -158,7 +158,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *pos
             action_flags = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
             entity->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                choose_hikewne_move(actor, position, sprite, entity);
+                choose_hovering_monster_move(actor, position, sprite, entity);
                 return;
             }
         }
@@ -206,7 +206,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *pos
         case TURN_ACTION_SPECIAL_2 - 1:
         case TURN_ACTION_MOVE - 1:
         default:
-            choose_hikewne_move(actor, position, sprite, entity);
+            choose_hovering_monster_move(actor, position, sprite, entity);
             return;
         }
     }

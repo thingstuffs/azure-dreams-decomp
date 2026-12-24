@@ -11,12 +11,12 @@
 /* Processes a command stream for VRAM uploads, tile caching, memory copies, and pointer relocation. */
 void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
 {
-    CdImageUploadCommand *cmd;
+    CdImageStreamCommand *cmd;
     u8 *base;
     u8 *buffer;
     CdImageRelocation *reloc;
     u16 *color;
-    CdImageCommand *header;
+    CdImageStreamCommand *command;
     s32 item_idx;
     s32 color_idx;
 
@@ -35,7 +35,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     }
 
     base = (u8 *)(*stream_ref & 0x7FFFFF);
-    cmd = (CdImageUploadCommand *)((u32)base | 0x80000000);
+    cmd = (CdImageStreamCommand *)((u32)base | 0x80000000);
     base = (u8 *)cmd;
     DrawSync(0);
     buffer_base = gpu_scratch_buffer_base;
@@ -43,51 +43,52 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     buffer = buffer_base;
 
     while (1) {
-        header = &cmd->header;
+        command = cmd;
         switch (cmd->header.type) {
         default:
             return;
 
         case 1:
-            decompress_lz(base + header->source, buffer);
-            LoadImage(&cmd->x, buffer);
+            decompress_lz(base + command->header.source, buffer);
+            LoadImage(&cmd->args.upload.x, buffer);
             DrawSync(0);
             break;
 
         case 5:
-            LoadImage(&cmd->x, base + header->source);
+            LoadImage(&cmd->args.upload.x, base + command->header.source);
             DrawSync(0);
             break;
 
         case 2:
-            upload_vram_row_and_cache(base + header->source, cmd->x, cmd->y, cmd->flags);
+            upload_vram_row_and_cache(base + command->header.source, cmd->args.upload.x, cmd->args.upload.y, cmd->args.upload.flags);
             DrawSync(0);
             break;
 
         case 6:
-            item_count = (u16)cmd->flags;
-            vram_offset = cmd->x;
-            tile_count = cmd->y;
+            item_count = (u16)cmd->args.upload.flags;
+            vram_offset = cmd->args.upload.x;
+            tile_count = cmd->args.upload.y;
             item_count |= 2;
-            src_addr = (u8 *)header->source;
+            src_addr = (u8 *)command->header.source;
             tile_src = base + (s32)src_addr;
             src_addr = tile_src;
             goto convert_flags;
 
         case 7:
-            tile_src = base + header->source;
+            tile_src = base + command->header.source;
             src_addr = tile_src;
-            item_count = cmd->y << 4;
-            color = (u16 *)tile_src + 1;
+            item_count = cmd->args.upload.y << 4;
+            color = tile_src;
+            color++;
             for (item_idx = 1; item_idx < item_count; item_idx++) {
                 *color++ |= 0x8000;
             }
             goto masked_tile;
 
         case 8:
-            tile_src = base + header->source;
+            tile_src = base + command->header.source;
             src_addr = tile_src;
-            item_count = cmd->y;
+            item_count = cmd->args.upload.y;
             color = tile_src;
             for (item_idx = 0; item_idx < item_count; item_idx++) {
                 color++;
@@ -97,9 +98,9 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             }
 
     masked_tile:
-            item_count = (u16)cmd->flags;
-            vram_offset = cmd->x;
-            tile_count = cmd->y;
+            item_count = (u16)cmd->args.upload.flags;
+            vram_offset = cmd->args.upload.x;
+            tile_count = cmd->args.upload.y;
             item_count |= 2;
     convert_flags:
             item_idx = item_count << 16;
@@ -109,17 +110,17 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             break;
 
         case 3:
-            decompress_lz(base + header->source, ((CdImageCopyCommand *)header)->destination);
+            decompress_lz(base + command->header.source, command->args.copy.destination);
             break;
 
         case 4:
-            memcpy(((CdImageCopyCommand *)header)->destination, base + header->source,
-                ((CdImageCopyCommand *)header)->size);
+            memcpy(command->args.copy.destination, base + command->header.source,
+                command->args.copy.size);
             break;
 
         case 9:
-            item_idx = cmd->x;
-            reloc = (CdImageRelocation *)(base + header->source);
+            item_idx = cmd->args.upload.x;
+            reloc = (CdImageRelocation *)(base + command->header.source);
             if (item_idx > 0) {
                 u32 reloc_base = (u32)base | 0x80000000;
                 do {
@@ -132,6 +133,6 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         if (cmd->header.next == 0) {
             return;
         }
-        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
+        cmd = (CdImageStreamCommand *)((u8 *)cmd + cmd->header.next);
     }
 }

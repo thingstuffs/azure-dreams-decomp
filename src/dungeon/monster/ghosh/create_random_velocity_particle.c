@@ -23,7 +23,7 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
     s32 z_fixed;
     u16 x_integer;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         state = NODE_BODY(object);
         state->remaining_ticks = 0x1A;

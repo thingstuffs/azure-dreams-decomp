@@ -8,12 +8,13 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 
 
-extern s32 generate_random_value(void);
 extern u8 battnel_slot_a_direction_frames[];
 extern u8 battnel_slot_a_sleep_direction_frames[];
 
-void *spawn_battnel_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *spawn_battnel_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

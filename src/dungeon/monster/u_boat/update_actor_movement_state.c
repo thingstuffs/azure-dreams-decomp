@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
@@ -19,7 +20,7 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
 
     if (update_actor_movement_to_tile(body, motion, action_data, actor_arg) != 0) {
         if (body->tail.scratch.u_boat.submerged == 0) {
-            spend_actor_mp(actor, 4);
+            spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
             advance_status_timers(actor);
             if (check_actor_floor_trap(action_data, actor) <= 0) {
                 return;
@@ -32,7 +33,7 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
     }
 
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         if (body->tail.scratch.u_boat.submerged != 0) {
             body->height_offset.parts.high = 0;
         }

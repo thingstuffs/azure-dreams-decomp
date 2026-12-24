@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/glacier.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -23,7 +24,7 @@ ObjectNodeHeader *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 k
             (node_data->tile_y == key_b) &&
             (node_value = body->ground_height, node_value <= range_center + 0x20) &&
             (node_value >= range_center - 0x20) &&
-            (body->species >= 0x33 && body->species <= 0x36)) {
+            (body->species >= MONSTER_WALL_OF_FIRE && body->species <= MONSTER_ROCK)) {
             return entry;
         }
         body = NODE_BODY(body->next_actor_header);

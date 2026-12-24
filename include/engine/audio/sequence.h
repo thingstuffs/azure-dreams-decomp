@@ -19,8 +19,7 @@ typedef struct SoundBankData {
  * each entry to sound_step_clamped_signed_ramp; start_channel_note uses the
  * same table for note settings. */
 typedef struct AudioChannelControl {
-    /* 0x00 */ u16 f00;
-    u8 pad02[0x04 - 0x02];
+    /* 0x00 */ s32 program; /* program number the sequence gave the channel; start_channel_note keeps its low halfword */
     /* 0x04 */ s32 unk_04; /* pan term read by audio_compute_voice_stereo_volumes */
     /* 0x08 */ s32 vibrato_rate;
     /* 0x0C */ s32 unk_0C;
@@ -84,6 +83,8 @@ typedef struct AudioChannelControl {
     /* 0x98 */ u8 f98;
     u8 pad99[0x9C - 0x99];
 } AudioChannelControl;
+
+extern AudioChannelControl audio_channel_controls[16];
 
 void apply_tone_parameter_command(AudioChannelControl *command);
 

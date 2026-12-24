@@ -40,7 +40,6 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
     SpriteFrameState *tint_data;
     ObjectPosition fallback_pos;
     ActorRecord *spawned_object;
-    s32 state_index;
     s32 step_x;
     s32 step_y;
     s32 tile_step_3;
@@ -51,8 +50,8 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
     ActorRecord *child_object;
     ActorRecord *tinted_object;
 
-    state_index = spell->spell.phase; spell->counter++;
-    switch (state_index) {
+    spell->counter++;
+    switch (spell->spell.phase) {
     case LINE_SPELL_BEGIN:
         {
             ActorRecord *init_page;

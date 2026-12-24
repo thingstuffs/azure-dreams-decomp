@@ -14,10 +14,7 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
     bits_left = 1;
 
     while (1) {
-        bits_left--;
-        if (bits_left != 0) {
-
-        } else {
+        if (--bits_left == 0) {
             flags = *src;
             src++;
             bits_left = 8;

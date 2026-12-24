@@ -4,7 +4,7 @@
 /* The name plate checks the key before scheduling the upload. The delayed
  * step installs the paired sprite source on the fade manager. */
 typedef struct SpeakerResourceEntry {
-    void *data;
+    struct CdReadCommand *data;
     struct SpriteSourceEntry *source;
 } SpeakerResourceEntry;
 

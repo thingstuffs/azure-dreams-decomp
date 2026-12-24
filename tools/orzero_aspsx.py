@@ -7,7 +7,7 @@ pinned with `register s32/u32 zero ASM_REG("$0")` carriers (`zero | K`).  A stat
 found the `ori` form only in town: 22 pinned rows + 1 clean, no row mixing the two forms, in
 address islands 0x80874C9C-0x808757A0, 0x80877FEC-0x80878110, 0x80878924-0x80878A78,
 0x8087FD58-0x808816D8 (eleven rows in 0x80878180-0x80878714, and func_80880298, are addiu TUs).  The fix is the
-per-function as-flag `--aspsx-version=2.40` (config/overlays/town.as_flags.jsonl, one proof record per
+per-function as-flag `--aspsx-version=2.34` (config/overlays/town.as_flags.jsonl, one proof record per
 row) plus this rewrite; 20 rows / 38 pins, all landed.
 
     python3 tools/orzero_aspsx.py src/town/func_X.c > cand/town/func_X.c            # full rewrite

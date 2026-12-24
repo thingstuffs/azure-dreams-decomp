@@ -71,7 +71,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             for (entry_index = 0; entry_index < 98; entry_index++) {
                 reset_entries[entry_index]->handler = 0;
             }
-            display->owner->flags |= 0x2000;
+            display->owner->flags |= NODE_TASK_DONE;
             release_null_terminated_entries(display->allocations);
             NODE_MARK_REMOVE(display);
             remove_scene_runtime_callback();

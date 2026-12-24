@@ -30,7 +30,7 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
     u16 component_y;
     u16 component_z;
 
-    object = allocate_list_node(0x202, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object == NULL) {
         return;
     }
@@ -39,7 +39,7 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
     *color = effect_param;
     effect_init.words[0] = 0x01000340;
     effect_init.words[1] = 0x00200020;
-    draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init.rect, 1, 0);
+    draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, 1, 0);
 
     state = NODE_BODY(object);
     state->count = 0x40;

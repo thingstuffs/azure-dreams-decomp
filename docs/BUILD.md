@@ -107,8 +107,9 @@ With the images built, `make genuine-check` holds every C object that an image
 takes against ASPSX 2.79: the same instructions and relocations in each
 function. It is no part of `make check`. A first run takes minutes; later runs
 judge only the units whose object, recipe or assembler tools changed. Sources
-whose recipe names another ASPSX are listed, with that reason, in
-`tools/fidelity/genuine_accepted.tsv`.
+whose recipe names the older ASPSX 2.34 are held against that one where it can
+run ([Psy-Q setup](TOOLCHAIN_PSYQ.md)). Elsewhere they are accepted from the
+list `tools/fidelity/genuine_accepted.tsv`.
 
 ## 4. Configure, compile and compare
 
@@ -165,6 +166,46 @@ historical linker recovery or runtime overlay exclusivity. Readability levels
 L4/L5 add module/header and source-quality requirements. See
 [quality definitions](PLAN.md), [fidelity limits](FIDELITY.md) and
 [coverage accounting](LINK_LISTS.md).
+
+### Borders of the original objects
+
+The link puts every piece at its address in the game, so a match shows neither
+the order of the original object files nor which functions shared one. The
+development tools in the town file give some evidence. Part of their code was
+assembled with ASPSX 2.34 and part with 2.56 or later, which load a small
+constant with different instructions. An object is the output of one assembler
+run, so a border must lie at each change. These eight are inferred from that,
+not recorded anywhere in the game:
+
+| Image (town file offset) | Before | After | Border |
+|---|---|---|---|
+| 0x7F7800 | newer | 2.34 | between 0x7F8774 and 0x7F8924 |
+| 0x7FF800 | 2.34 | newer | 0x800090 |
+| 0x7FF800 | newer | 2.34 | 0x800194 |
+| 0x7FF800 | 2.34 | newer | between 0x800274 and 0x800298 |
+| 0x800800 | 2.34 | newer | 0x8014D0 |
+| 0x800800 | newer | 2.34 | 0x8015D4 |
+| 0x803000 | 2.34 | newer | 0x8033D8 |
+| 0x803000 | newer | 2.34 | between 0x8034DC and 0x803548 |
+
+There can be more borders: a function without a small constant looks the same
+from both. The image at 0x7F4000 shows 2.34 only.
+
+Each program of these tools stands on the disc twice, as two builds of nearly
+the same source. One source file serves both copies of a routine; where the two copies
+come from different assemblers, `config/overlays/town.as_flags.jsonl` names the
+older one for its row.
+
+| Program | First copy (town file offset) | Second copy |
+|---|---|---|
+| Flag page tool | 0x7F4000 | 0x832800 |
+| List editor A | 0x7F6000 | 0x837800 |
+| List editor B | 0x7FF000 | 0x839000 |
+| List editor C | 0x800800 | 0x83A800 |
+| List editor D | 0x802800 | 0x844000 |
+
+In the second copies of the list editors the host's table is one entry shorter,
+so a list editor routine that prints through it has two sources.
 
 Per-row verification and local overlay-window gates remain useful diagnostics.
 Complete-image proof is the current integration check; module-certificate

@@ -173,27 +173,19 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 /* Fill and submit a textured quad, then advance the primitive and texture cursors. */
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
                            SpritePartTexture **texture_cursor, POLY_FT4 *packet) {
-    u32 texture_page;
     s8 u_end;
     s8 v_end;
     u8 u_start;
     u8 v_start;
     const SpritePartTexture *bounds;
     SpritePartTexture *texture_entry;
-    u16 page_override;
 
     /* BYTES: Copy the color word before setting the packet command. */
     *(u32 *)&packet->r0 = sprite->color.word;
     SetPolyFT4(packet);
-    /* BYTES: Sharing a command pointer across the palette store changes the texture page lookup. */
     packet->clut = (*texture_cursor)->clut;
-    page_override = sprite->tpage_abr;
-    if (page_override != 0) {
-        texture_page = page_override + ((*texture_cursor)->tpage & 0xFF9F);
-    } else {
-        texture_page = (*texture_cursor)->tpage;
-    }
-    packet->tpage = texture_page;
+    packet->tpage = sprite->tpage_abr ?
+        sprite->tpage_abr + ((*texture_cursor)->tpage & 0xFF9F) : (*texture_cursor)->tpage;
     u_start = (*texture_cursor)->u0;
     packet->u0 = packet->u2 = u_start;
     bounds = *texture_cursor;

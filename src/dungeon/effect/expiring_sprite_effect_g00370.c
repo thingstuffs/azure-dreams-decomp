@@ -23,7 +23,7 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
     ObjectPosition *y_position;
     ObjectPosition *z_position;
 
-    object = allocate_list_node(0x211, &parent->next);
+    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != 0) {
         object->update_callback = advance_decaying_effect_state;
         object->position->x.w.i =

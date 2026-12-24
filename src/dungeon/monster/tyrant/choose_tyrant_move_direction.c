@@ -89,13 +89,11 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
             u16 *angle_work;
             s16 next_angle;
             s32 direction;
-            s32 offset;
             s32 target_x;
             s32 target_y;
 
             direction = (actor->approach_direction +
                          (primary_actor_record->facing >> 9)) & 7;
-            offset = direction * 2;
             target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction];
             target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction];
             if ((sprite->tile_x == (u16)target_x) &&

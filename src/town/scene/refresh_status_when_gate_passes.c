@@ -10,11 +10,11 @@ s32 refresh_status_when_gate_passes(s32 entry)
 
     if ((check_devkit_secondary_condition_8070021c(2) != 0) &&
         (*devkit_overlay_page.selection_work.stage_counter->value > 0)) {
-        forward_indexed_table_value(2);
+        clear_devkit_flag_for_index(2);
         state = devkit_state_block_pointer;
         state->status = state->status;
-        return dispatch_first_failed_entry_b();
+        return call_page_2_callback_at_first_clear_flag();
     }
-    func_807002D4(2);
+    set_devkit_flag_for_index(2);
     return entry;
 }

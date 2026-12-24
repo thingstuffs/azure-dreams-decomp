@@ -14,6 +14,13 @@
 #include "shared/actor_status_flags.h"
 #include "shared/direction.h"
 
+/* ActorRecord.action_phase of PLAYER_STATE_PUT_DOWN. */
+enum PlayerPutDownPhase {
+    PLAYER_PUT_DOWN_RELEASE = 0, /* wait for the frame that lets the object go */
+    PLAYER_PUT_DOWN_FINISH = 1, /* wait for the end of the frames, then end the turn */
+    PLAYER_PUT_DOWN_DONE = 2, /* nothing */
+};
+
 /* Initializes an actor action and completes it when the action flags are set. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 query_flags;
@@ -24,11 +31,11 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
     ActorRecord *target_flags;
 
     state = action->actor.action_phase;
-    if (state != 1) {
-        if (state >= 2) {
+    if (state != PLAYER_PUT_DOWN_FINISH) {
+        if (state >= PLAYER_PUT_DOWN_DONE) {
             return;
         }
-        if (state == 0) {
+        if (state == PLAYER_PUT_DOWN_RELEASE) {
             if (find_flagged_record_by_id(sprite->source, 0) == 0) {
                 target = action->unk_124;
                 player_put_down_target = target;
@@ -54,7 +61,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
         }
     } else {
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            action->actor.action_phase = 2;
+            action->actor.action_phase = PLAYER_PUT_DOWN_DONE;
             g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);

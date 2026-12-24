@@ -62,7 +62,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             particles_left = 12;
             sprite_page = &secondary_sprite;
             while (particles_left >= 0) {
-                spawned = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (spawned != 0) {
                     void *texture_page;
                     u16 flags;
@@ -192,7 +192,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
 
     case COLOR_FLASH_SPELL_HIT:
         if ((effect->flags & 0x7FFF) == 0) {
-            spawned = allocate_list_node(0x201, &scene_object_list_anchor.next);
+            spawned = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (spawned != 0) {
                 StagedColorFlashBody *burst_data = NODE_BODY(spawned);
                 spawned->update_callback = update_staged_color_flash_effect;
@@ -218,7 +218,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 2);
         }
         for (particles_left = 20; particles_left >= 0; particles_left--) {
-            spawned = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (spawned != 0) {
                 void *texture_page;
                 u16 flags;
@@ -331,6 +331,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
     SignedPair16 points[2];
     s32 scratch;
     POLY_FT4 *prim;
+    POLY_GT4 *reservation;
     ObjectNodeHeader *next;
     StagedColorFlashBody *effect;
     s32 height;
@@ -357,7 +358,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
             u8 frame;
 
             prim = work->draw_buffer->packetCursor;
-            work->draw_buffer->packetCursor = (POLY_GT4 *)prim + 1;
+            reservation = work->draw_buffer->packetCursor;
+            work->draw_buffer->packetCursor = reservation + 1;
             *(u32 *)&prim->r0 = 0x00808080;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
@@ -382,7 +384,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
         }
 
         prim = work->draw_buffer->packetCursor;
-        work->draw_buffer->packetCursor = (POLY_GT4 *)prim + 1;
+        reservation = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = reservation + 1;
         *(u32 *)&prim->r0 = 0x00161616;
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);

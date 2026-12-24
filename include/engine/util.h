@@ -6,7 +6,7 @@
 #include "engine/camera/interpolation.h"
 
 struct NodeRemovalCounter;
-struct S_Src;
+struct Vec3s;
 
 /* reset_sequence_track_state.c */
 void reset_sequence_track_state(void);
@@ -27,7 +27,7 @@ void *func_80048EE4(void **pool, s32 record_count);
 s32 bcd_to_int(s32 packed_bcd);
 
 /* copy_view_source_position.c */
-void copy_view_source_position(struct S_Src *source);
+void copy_view_source_position(struct Vec3s **source);
 
 /* get_sequence_slot_gains.c */
 void get_sequence_slot_gains(short index, int unused, unsigned short *out_field_8, unsigned short *out_field_a);

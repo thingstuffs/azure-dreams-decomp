@@ -7,9 +7,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "dungeon/actor/callback.h"
-/* The spawner stands once in each bank slot; the copy of slot F, which other banks hold too, has a name of its own. */
-ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+/* The spawner stands once in each load slot. */
+ActorRecord *spawn_nyuel_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+ActorRecord *spawn_nyuel_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+ActorRecord *spawn_nyuel_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+ActorRecord *spawn_nyuel_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+ActorRecord *spawn_nyuel_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void start_directional_animation_if_allowed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_movement_and_tile_position(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -51,7 +54,7 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
 void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_arg);
+void walk_monster_to_tile_at_lower_cost(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
 extern u8 nyuel_frame_set[];
 extern u8 func_80174ED8[];

@@ -207,7 +207,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
 
     case 2:
         if (strike->timed.ticks_left <= 0) {
-            sprite_flags = 0x100000;
+            sprite_flags = ACTOR_MOTION_HELD;
             target = source->target;
             if (target == NULL) {
                 strike->timed.effect.phase = 0xFF;
@@ -314,7 +314,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         return;
 
     case 0xFF:
-        if ((s16)strike->timed.particle_flags & 0x8000) {
+        if (strike->timed.particle_flags & 0x8000) {
             strike->timed.particle_flags &= 0x7FFF;
             return;
         }

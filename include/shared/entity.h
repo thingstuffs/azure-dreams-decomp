@@ -5,18 +5,23 @@
 #define PATH_CHOICE_OPEN 0x80 /* the actor has not chosen its move for this turn */
 #define PATH_LENGTH_MASK 0x7F /* number of tiles queued in path_x and path_y; `&= PATH_LENGTH_MASK` closes the choice */
 
-/* ActorRecord.action_work.player.input_flags. 0x400 is only read: nothing that sets it is known. */
+/* ActorRecord.action_work.player.input_flags. The upper four bits hold the last diagonal of the direction pad, while triangle is held. */
+#define PLAYER_LANDING_DUE 0x1 /* in the air: the landing frames follow */
 #define PLAYER_ON_GROUND 0x10
 #define PLAYER_CROSS_HELD 0x40 /* the cross button must be let go before it counts again */
 #define PLAYER_PICKUP_DUE 0x80 /* an item was picked up; its animation follows */
 #define PLAYER_WAKE_DUE 0x100 /* the monsters nearby will be woken */
 #define PLAYER_ON_MENU_TILE 0x200 /* the tile opens a menu, as an elevator does */
+#define PLAYER_TURNING 0x400 /* still turning, one step a frame, toward the direction pressed; walks after it */
 #define PLAYER_AIRBORNE 0x800 /* was above the ground in the last frame */
 
-/* ActorRecord.action_state_flags. The bits from 0x1000 up mean something else for each species; its header names them. */
+/* ActorRecord.action_state_flags. The bits from 0x1000 up differ from species to species; its header names them. Bit 0x1 also has other
+ * uses: hop frames shown (movement_path_g00371.c), attack running (Manoeva). */
+#define ACTION_ABILITY_ALLOWED 0x1 /* this turn's roll lets the actor use an ability */
 #define ACTION_FACING_ROUNDED_UP 0x2 /* the target's direction is a little below the facing chosen: detours turn to the lower side first */
 #define ACTION_NO_LANDING 0x4 /* the actor passes through the ground */
 #define ACTION_NO_GRAVITY 0x8 /* height speed is not increased by falling */
+#define ACTION_ABILITY_WAS_ALLOWED 0x10 /* an earlier roll allowed an ability, used or not: outside the party the next ones succeed 16 times less often */
 #define ACTION_SPELL_RELEASED 0x80 /* the caster lets the waiting spell effect start */
 #define ACTION_ROLL_WON 0x100 /* this turn's one-in-n ability roll succeeded */
 #define ACTION_WAS_OFFSCREEN 0x400 /* the frame for the present facing is chosen when the sprite comes into view */
@@ -24,6 +29,25 @@
 #define PLAYER_ATTACK_JOINABLE 0x2000 /* player only: the attack has begun and has not struck yet */
 
 #define MP_POINTS(n) ((n) * 0x100) /* n MP, in the 1/256 MP of ActorRecord.mp_fraction and mp together */
+
+#define MP_PER_STEP_OR_WAIT 4 /* 1/64 MP: the usual cost of a step or of waiting; some species pay another, attacks and spells have their own */
+
+/* ActorRecord.accuracy: an attack adds four times its luck roll and hits at 0x80 or more; against the player with shield 2 a
+ * quarter is taken off the sum. A helpless target is not missed this way, but its own luck roll can dodge the blow. */
+#define ACCURACY_NORMAL 0x7C /* without that shield it misses only when the luck roll is 0 */
+#define ACCURACY_FULL 0x80 /* without that shield it needs no luck roll */
+
+#define ATTACK_HEIGHT_REACH 0x40 /* an attack finds a target whose height differs by less than this; the attack checks let the limit itself pass */
+
+#define SPELL_CAST_SCAN_TILES 16 /* tiles ahead in which a caster first looks for a target; the range of the spell itself is DefEntry.range */
+
+/* ActorRecord.height_offset of most species with ACTOR_HOVERING, in world units; up is negative. The height is left alone
+ * from HOVER_HEIGHT - HOVER_BAND to HOVER_HEIGHT and brought back by HOVER_STEP outside. Kid and Kraken add the terrain
+ * under them. Garuda, Cyclone, Flame, Zu and Univern have a band of their own; after a fast turn some of them are set to
+ * HOVER_HEIGHT too. */
+#define HOVER_HEIGHT (-0x20)
+#define HOVER_BAND 8
+#define HOVER_STEP 8 /* per call of the routine that runs once a frame */
 
 #define FALL_SPEED_PER_TICK 0x14000 /* fall speed added per frame and tick in the air: 1.25 world units, in 1/65536 */
 
@@ -213,8 +237,8 @@ typedef struct ActorRecord {
     /* 0x001 */ unsigned char defense; /* defense stat: level-up grows it, the defense item adds one; apply_entity_effects derives base_defense from it */
     /* 0x002 */ unsigned char agility; /* agility stat: level-up grows it; the speed item adds one up to 0xFF and reports "agility increased"; no other consumer of this byte found */
     /* 0x003 */ unsigned char luck; /* luck stat: chance rolls take a random value modulo it and skip the roll at zero; level-up grows it, the luck item adds one; the player's swings with a sine each turn (lower while cursed); prepare_directional_attack adds (random % attacker luck) * 4 to the hit baseline, takes luck >> 6 (>> 1 when angry) as the critical chance and rolls the target's luck for the dodge */
-    /* 0x004 */ unsigned char level_max_mp; /* maximum MP from level growth; apply_entity_effects copies it to max_mp, doubled (capped at 255) under status_flags bit 0x4 */
-    /* 0x005 */ unsigned char level_max_hp; /* maximum HP from level growth; apply_entity_effects copies it to max_hp, doubled (capped at 255) under status_flags bit 0x2 */
+    /* 0x004 */ unsigned char level_max_mp; /* maximum MP from level growth; apply_entity_effects copies it to max_mp, doubled (capped at 255) under TALENT_MP_INCREASED */
+    /* 0x005 */ unsigned char level_max_hp; /* maximum HP from level growth; apply_entity_effects copies it to max_hp, doubled (capped at 255) under TALENT_HP_INCREASED */
     /* 0x006 */ unsigned short exp_reward; /* experience awarded for defeating this actor: init_monster_from_stats copies the species base, raise_entity_level and lower_entity_level recompute it (clamped to 0xFFFF), distribute_experience_awards shares it out */
     /* 0x008 */ ActorAbility abilities[3]; /* ability slots for action codes 1..3 (action_flags & ACTOR_ACTION_CODE_MASK) */
     /* 0x011 */ unsigned char level; /* experience level; indexes the level experience table */
@@ -243,7 +267,7 @@ typedef struct ActorRecord {
     /* 0x048 */ DungeonItemEntry carried_item; /* the item this actor carries and drops: defeat passes the whole entry to item spawning, the town shop row and the fusion copy use the same four bytes; kind zero means no item, and bit 0x20 of the last byte prevents the defeat drop (fusion preserves entries carrying it); whole-entry copies stay word views */
     /* 0x04C */ DungeonItemEntry *weapon; /* player: equipped sword/wand record pointer; actor snapshots serialize it as an index in the 20-slot item table */
     /* 0x050 */ struct DungeonItemEntry *shield; /* player: the equipped shield record, or null; actor snapshots serialize it as an index in the 20-slot item table */
-    /* 0x054 */ int status_flags; /* derived-effect mask; bits 1..4 double HP/MP/attack/defense baselines, capped at 255 by apply_entity_effects */
+    /* 0x054 */ int status_flags; /* lasting abilities of the creature: enum ActorTalentFlags (shared/actor_property_flags.h) */
     /* 0x058 */ struct ObjectNodeHeader *previous_actor_header; /* previous live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
     /* 0x05C */ struct ObjectNodeHeader *next_actor_header; /* next live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
     /* 0x060 */ struct ActorRecord * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target.
@@ -265,7 +289,7 @@ typedef struct ActorRecord {
     /* 0x073 */ signed char target_tile_y; /* target map row, in tiles */
     /* 0x074 */ unsigned char path_x[8]; /* queued path map columns; indexed by the path cursor the movement handlers keep at +0x8A */
     /* 0x07C */ unsigned char path_y[8]; /* queued path map rows, parallel to path_x */
-    /* 0x084 */ unsigned char accuracy; /* the attacker's hit baseline: attack preparation adds (random % luck) * 4 and hits at 0x80 or more; try_attack_target_tile stores 0x80, the weapon tables 0x60..0x80, a thrown actor 0x78; unsigned by opposite-sign compile trial (no function changes, and the 0x80 stores compile plain) */
+    /* 0x084 */ unsigned char accuracy; /* the attacker's hit baseline: attack preparation adds (random % luck) * 4 and hits at 0x80 or more; try_attack_target_tile stores 0x80, the weapon tables 0x60..0x80, a thrown actor 0x78; many begin_* routines store it after prepare_directional_attack has made the roll, so that attack uses the older value; unsigned by opposite-sign compile trial (no function changes, and the 0x80 stores compile plain) */
     /* 0x085 */ signed char attack_bonus; /* weapon attack bonus added to current_attack in damage preparation (get_clamped_adjusted_value pairs it with the weapon value); sign not yet trialled; declared signed, the only reader loads it unsigned through a view */
     /* 0x086 */ unsigned char defense_bonus; /* shield defense bonus read on the target (get_shield_defense_bonus pairs it with the shield value); equip loads it from the shield table */
     /* 0x087 */ unsigned char unk_87;
@@ -618,7 +642,7 @@ typedef struct PlayerRecord {
     /* 0x0CC */ unsigned char *action_frames;
     /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the first two familiar actor slots the player keeps at +0xAC (actor.tail.player.familiars[slot]): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
-    /* 0x0DC */ unsigned char pad_DC[8];
+    /* 0x0DC */ int unk_DC[2]; /* initialize_dungeon_actor stores the player's object colour in both words */
     /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */
     /* 0x0EC */ unsigned char pad_EC[4];
     /* 0x0F0 */ DungeonItemEntry *selected_floor_entry; /* selected four-byte floor/map item entry, or null */

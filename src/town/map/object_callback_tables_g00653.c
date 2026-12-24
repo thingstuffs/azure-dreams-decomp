@@ -7,7 +7,7 @@
 /* Initializes an object and replaces the callbacks in the active table entries. */
 void install_map_trigger_handlers(void) {
     map_trigger_record *entry = town_map_callback_entries;
-    ObjectNodeHeader *object = allocate_flagged_object_node(0x11);
+    ObjectNodeHeader *object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
 
     if (object != 0) {
         object->update_callback = run_map_trigger_callbacks;

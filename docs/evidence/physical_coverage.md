@@ -625,17 +625,16 @@ contains only a terminator.
 that count. This checks stored structure.
 
 **`scene_reporter_copy` (36 bytes checked).** Resolve the six diagnostic strings used
-under `src/town/devkit/` in `dev_report_kind_mode_sno_alt.c:12-21` and
-`redraw_devkit_list_and_rekey_rows.c:16-18`. Match the argument types, label boundaries
-and zero alignment, then require the entire block to equal an independently verified
-asset immediately preceding a second reporter of the same size.
+under `src/town/devkit/` in `dev_report_kind_mode_sno.c:8-13` and
+`redraw_busy_entry_list.c:12-15`. Match the argument types, label boundaries and zero
+alignment, then require the entire block to equal an independently verified asset
+immediately preceding a second reporter of the same size.
 
 **`paired_fixed_scenes` (0 bytes checked, 480 structural only).** Two pairs of Town list
 loaders locate their rows using the same offsets in the compiled code. See
-`src/town/devkit/` `redraw_busy_entry_list.c:21-41` and
-`redraw_devkit_list_and_rekey_rows.c:20-38`, plus `src/town/scene/`
-`setup_data_resolve_record_indices.c:29-46` and `load_fixed_record_list.c:30-49`.
-Require identical nonpointer fields and compare the resolved callbacks, flag pairs, list
+`src/town/devkit/` `redraw_busy_entry_list.c:9-22` and
+`setup_data_and_resolve_record_indices.c:9-23`, each used by two images. Require
+identical nonpointer fields and compare the resolved callbacks, flag pairs, list
 pointers, numbered keys and every program after relocation. The long layout leaves one
 differing halfword outside the proof. Zero of 1,024 code rotations and zero of 1,024
 metadata shuffles passed.
@@ -1070,7 +1069,7 @@ fields, or 13,412 checked bytes.
 selects the override list directly. The census locates the reader using its
 ledger placement and name binding, checks its code witness, and uses the same
 file-to-link relation for the table and override symbols.
-`redraw_devkit_list_and_rekey_rows` reads a list directly from a different
+The second copy of `redraw_busy_entry_list` reads a list directly from a different
 linked module, with its own file-to-link relation.
 
 The populated table slots resolve to lists ending before the table. Each

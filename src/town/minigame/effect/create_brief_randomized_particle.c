@@ -24,7 +24,7 @@ void create_brief_randomized_particle(ObjectPosition *origin)
     BriefRandomParticleBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x136);
+    effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (effect != NULL) {
         effect->update_callback = advance_particle_until_timeout;
         register_node(effect, project_sprite_chain);

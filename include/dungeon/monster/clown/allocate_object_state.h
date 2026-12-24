@@ -8,6 +8,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 
 void clown_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -16,10 +17,10 @@ struct SpriteFrameState;
 extern u8 clown_slot_a_direction_frames[];
 extern u8 clown_slot_a_sleep_direction_frames[];
 
-extern s32 generate_random_value(void);
 
 
 /* Allocates an object and initializes its state, placement, and callbacks. */
 
-void *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

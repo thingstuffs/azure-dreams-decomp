@@ -25,7 +25,7 @@ void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDia
     line_color = 0x104058;
     second_width = 6;
     second_height = second_width;
-    do {
+    for (; value_index < 4; value_index++) {
         record->width = first_width;
         record->height = first_height;
         record->code = kind;
@@ -33,14 +33,14 @@ void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDia
         value = &values[value_index];
         record->flags = *value;
         record++;
+
         record->width = second_width;
         record->height = second_height;
         record->code = kind;
         record->color = line_color;
         record->flags = *value;
         record++;
-        value_index++;
-    } while (value_index < 4);
+    }
     record[-2].flags |= 0x80;
     return record;
 }

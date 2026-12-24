@@ -1,6 +1,7 @@
 #include "slus.h"
 #include "shared/game_state.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/level/floor_flags.h"
 
 struct ObjectPosition;
 #include "shared/dungeon_actor_callbacks.h"
@@ -102,7 +103,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                     tail_flags = dungeon_floor_flags;
 
                     player->selected_familiar = NULL;
-                    dungeon_floor_flags = tail_flags & ~0x2000;
+                    dungeon_floor_flags = tail_flags & ~FLOOR_MAP_VIEW_HIDDEN;
                     return;
                 }
             } else {
@@ -187,7 +188,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                 }
                 player->selected_familiar = NULL;
                 enqueue_script_message_command();
-                dungeon_floor_flags &= ~0x2000;
+                dungeon_floor_flags &= ~FLOOR_MAP_VIEW_HIDDEN;
                 if (actor->flags1C & ACTOR_CARRYING) {
                     callback = handle_carrying_player_input;
                 } else {
@@ -202,7 +203,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
     case FAMILIAR_COMMAND_RESTORE_INPUT:
         player->wait_object = NULL;
         enqueue_script_message_command();
-        dungeon_floor_flags &= ~0x2000;
+        dungeon_floor_flags &= ~FLOOR_MAP_VIEW_HIDDEN;
         if (actor->flags1C & ACTOR_CARRYING) {
             callback_2 = handle_carrying_player_input;
         } else {

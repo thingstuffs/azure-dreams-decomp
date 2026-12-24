@@ -83,20 +83,15 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         return;
     case FROG_ATTACK_RECOVER:
     {
-        s32 coord;
-        u32 delta;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
         player->actor.action_timer = 2;
-        delta = sprite->tile_x << 6;
-        coord = motion->x.w.i - TILE_SIZE / 2;
-        delta -= coord;
-        motion->velocity_x.v = (s32)(delta * 0x10000U) / player->actor.action_timer;
-        coord = motion->y.w.i - TILE_SIZE / 2;
-        delta = tile_origin(sprite->tile_y) - coord;
-        motion->velocity_y.v = (s32)(delta * 0x10000U) / player->actor.action_timer;
+        motion->velocity_x.v =
+            (s32)(distance_to_tile_center(sprite->tile_x, motion->x.w.i) * 0x10000U) / player->actor.action_timer;
+        motion->velocity_y.v =
+            (s32)(distance_to_tile_center(sprite->tile_y, motion->y.w.i) * 0x10000U) / player->actor.action_timer;
         player->actor.action_phase++;
         return;
     }

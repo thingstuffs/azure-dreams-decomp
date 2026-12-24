@@ -49,7 +49,7 @@ void advance_maximum_attack_animation(ActorRecord *body, ObjectPosition *positio
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, MP_POINTS(2));
-            body->action_callback.address = maximum_action_continuation_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

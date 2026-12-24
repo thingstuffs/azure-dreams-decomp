@@ -15,7 +15,7 @@
 typedef struct Ent Ent;
 
 /* Initialize action state and directional animation when the entity status permits. */
-void begin_kid_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     entity->movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -32,7 +32,7 @@ void begin_kid_attack_action(ActorRecord *body, ObjectPosition *position, Sprite
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            entity->accuracy = 0x7C;
+            entity->accuracy = ACCURACY_NORMAL;
             entity->attack_bonus = 0;
         }
     }

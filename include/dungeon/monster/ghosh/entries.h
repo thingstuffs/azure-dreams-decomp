@@ -30,7 +30,7 @@ void func_8017092C(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 void func_8016E264(void);
 extern SpritePartCommand ghosh_conditional_item_sprite_source[];
 
-extern struct CameraRotationTarget ghosh_camera_rotation_target;
+extern struct Vec3s ghosh_camera_rotation_target;
 extern u8 ghosh_frame_set[];
 
 /* The companion creator installs the facing update in the node. */

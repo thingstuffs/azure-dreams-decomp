@@ -65,8 +65,7 @@ class ProductionFlagsTest(unittest.TestCase):
                                         r('home', ['--aspsx-version=2.40'], ['town/func_8087FFD0']),
                                         r('same', [], ['town/func_808C0000'])],
                 'src/town/m.c': [r('row_copy', [], ['town/func_1']),
-                                 dict(r('mod', ['--expand-div'], [], module=True),
-                                      evidence={'MASPSX_NORETURN_FILE': 'build/.state/evidence/bank.txt'})]}
+                                 r('mod', ['--expand-div'], [], module=True)]}
 
     def test_primary_is_the_recipe_placing_the_proof_row(self):
         recipe = {'kind': 'row', 'container': 'town', 'cell': '2.6.3', 'flags': ['-G0'],
@@ -80,11 +79,10 @@ class ProductionFlagsTest(unittest.TestCase):
         module = {'kind': 'overlay_module', 'container': 'town', 'cell': '2.7.2', 'flags': [], 'asflags': []}
         with patch.object(I, 'production_recipes', return_value=self.table()):
             compiles = I.production_compiles(self.root, 'src/town/m.c', module)
-            self.assertEqual([(c['id'], c['evidence']) for c in compiles],
-                             [('mod', {'MASPSX_NORETURN_FILE': 'build/.state/evidence/bank.txt'})])
+            self.assertEqual([(c['id'], c['asflags']) for c in compiles], [('mod', ['--expand-div'])])
             # A source the build does not link keeps the proof map's registry recipe.
             fallback = I.production_compiles(self.root, 'src/town/unlinked.c', module)
-        self.assertEqual(fallback, [dict(id=None, ids=[], cell='2.7.2', flags=[], asflags=[], evidence={})])
+        self.assertEqual(fallback, [dict(id=None, ids=[], cell='2.7.2', flags=[], asflags=[])])
         with patch.object(I, 'production_recipes', return_value=None):          # no generated build graph
             self.assertEqual(I.production_compiles(self.root, 'src/town/m.c', module)[0]['id'], None)
 
@@ -121,21 +119,6 @@ class ProductionFlagsTest(unittest.TestCase):
         self.assertEqual(res['raw_sha256'], I.digest(b'object --aspsx-version=2.40'))
         self.assertEqual(res['variant_raw_sha256'], {'home': I.digest(b'object --aspsx-version=2.40'),
                                                      'other': I.digest(b'object '), 'same': I.digest(b'object ')})
-
-    def test_reassemble_uses_recipe_evidence_tables(self):
-        import layout_identity
-        seen = {}
-
-        def fake_run(argv, **kwargs):
-            seen.update(kwargs['env'])
-            Path(argv[argv.index('-o') + 1]).write_bytes(b'o')
-            return subprocess.CompletedProcess(argv, 0, b'', b'')
-
-        with patch.object(layout_identity, 'execute', side_effect=fake_run):
-            layout_identity.reassemble(self.root, b'', self.root, 'dungeon', ['--expand-div'],
-                                       {'MASPSX_NORETURN_FILE': 'build/.state/evidence/bank.txt'})
-        self.assertEqual(seen['MASPSX_NORETURN_FILE'], str(self.root / 'build/.state/evidence/bank.txt'))
-        self.assertEqual(seen['MASPSX_SIBCALL_FILE'], str(self.root / 'config/sibcall_syms.dungeon.txt'))
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

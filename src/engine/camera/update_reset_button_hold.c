@@ -1,5 +1,6 @@
 #include "shared/pad_state.h"
 #include "slus/gp_d92c_owned.h"
+#include "slus/data.h"
 
 #include "engine/audio.h"
 #include "engine/cd.h"

@@ -175,7 +175,8 @@
       "size": 1960,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8016AE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -188,7 +189,8 @@
       "size": 1280,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8016AE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -201,7 +203,8 @@
       "size": 788,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8016AE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -367,7 +370,8 @@
       "size": 1216,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8016AE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },

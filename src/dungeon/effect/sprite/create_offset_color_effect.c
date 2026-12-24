@@ -13,7 +13,7 @@ ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_ef
     ObjectNodeHeader *obj;
     SpriteFrameState *scale_state;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         OffsetColorEffectBody *init_state;
 
@@ -23,7 +23,7 @@ ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_ef
         init_state = NODE_BODY(obj);
         init_state->owner = source_effect->owner;
         init_state->elapsed_ticks = 0;
-        init_state->unk_06 = 0;
+        init_state->reserved_06 = 0;
         init_state->extent = 0;
         init_state->max_extent = offset;
         init_state->clut = 0x7DCF;

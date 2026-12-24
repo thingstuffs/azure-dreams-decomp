@@ -286,7 +286,8 @@
       "size": 480,
       "bindings": {
         "0x80170F20": "0x80173B98",
-        "0x801762E8": "0x80176348"
+        "0x801762E8": "0x80176348",
+        "0x80170E54": "0x80173B98"
       },
       "evidence": "r121 obj_screen (same object modulo symbols): copy relocation target (rule 2 override)"
     },
@@ -299,7 +300,8 @@
       "size": 1144,
       "bindings": {
         "0x80170F20": "0x80173B98",
-        "0x801762C0": "0x80176320"
+        "0x801762C0": "0x80176320",
+        "0x80170E54": "0x80173B98"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },

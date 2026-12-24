@@ -5,9 +5,9 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void advance_grineut_stored_path(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
+void begin_monster_path_step_or_hop(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-/* Linked copy of advance_grineut_stored_path. */
+/* Linked copy of begin_monster_path_step_or_hop. */
 void func_80174924(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif

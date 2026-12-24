@@ -103,7 +103,7 @@ typedef struct ThreeWayTargetSpellBody {
 #include "dungeon/item/actor_target.h"
 
 #include "dungeon/data.h"
-extern M2C_UNK three_way_target_effect_sprite_source;
+extern SpritePartCommand three_way_target_effect_sprite_source[];
 
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, void *render_param);

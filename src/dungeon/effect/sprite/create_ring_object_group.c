@@ -10,7 +10,7 @@
 #include "dungeon/data.h"
 
 /* Create sixteen objects in a ring around the given center with a scaled radius. */
-void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale) {
+ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale) {
     s32 object_flags;
     s16 pos_y;
     s16 pos_x;
@@ -28,13 +28,13 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
     ObjectNodeHeader *object;
 
     for (ring_index = 0; ring_index < 0x10; ring_index++) {
-        object_flags = 0x12;
+        object_flags = NODE_WITH_SPRITE;
         if (radius_scale != 0) {
-            object_flags = 0x212;
+            object_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
         }
         object = allocate_flagged_object_node(object_flags);
         if (object != 0) {
-            object->update_callback = D_800250B4;
+            object->update_callback = update_ring_effect;
             register_node(object, draw_linked_sprites_clipped);
             angle = ring_index << 8;
             position = object->position;

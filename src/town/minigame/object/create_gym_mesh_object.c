@@ -12,7 +12,7 @@ void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *upda
     GymMeshWork *work;
     LitMeshSprite *object_data;
 
-    object = allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         *object->position = *position;

@@ -25,7 +25,7 @@ enum NyuelAttackPhase {
     NYUEL_ATTACK_WIND_UP = 2, /* slow down until the next frames end */
     NYUEL_ATTACK_STRIKE = 3, /* do the damage at frame 2, or at the end of the frames */
     NYUEL_ATTACK_GLIDE_BACK = 4, /* glide back until the strike frames end */
-    NYUEL_ATTACK_SETTLE = 5, /* stop at the tile centre, spend MP, give control back */
+    NYUEL_ATTACK_SETTLE = 5, /* glide to the tile centre, wait for the end of the frames, spend MP, give control back */
 };
 
 /* Advance the action phases, updating movement and directional animation. */

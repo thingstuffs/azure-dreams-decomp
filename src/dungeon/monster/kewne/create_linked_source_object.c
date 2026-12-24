@@ -13,7 +13,7 @@ void create_linked_source_object(ActorRecord *source_actor) {
     ObjectNodeHeader *controller;
     LinkedParticleEffectBody *body;
 
-    controller = allocate_list_node(0x202, &NODE_HEADER(source_actor)->next);
+    controller = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &NODE_HEADER(source_actor)->next);
     if (controller != 0) {
         controller->update_callback = func_801756D4;
         body = NODE_BODY(controller);

@@ -41,7 +41,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
 
     if (dungeon_flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(actor, position, sprite, entity);
+        begin_monster_path_step_or_hop(actor, position, sprite, entity);
         return;
     }
 
@@ -108,7 +108,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_block_move_slot_a(actor, position, sprite, entity);
+            choose_monster_move(actor, position, sprite, entity);
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
@@ -119,12 +119,12 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
             entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(actor, position, sprite, entity);
+                choose_monster_move(actor, position, sprite, entity);
                 return;
             }
         }
@@ -172,7 +172,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             begin_actor_spell_action(actor, position, sprite, killer_spell_direction_frames, update_killer_behavior);
             return;
         default:
-            choose_block_move_slot_a(actor, position, sprite, entity);
+            choose_monster_move(actor, position, sprite, entity);
             return;
         }
     } else if (!(entity->flags1C & ACTOR_PLAYER_SIDE)) {

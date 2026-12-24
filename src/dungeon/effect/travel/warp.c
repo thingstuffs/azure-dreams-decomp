@@ -33,6 +33,7 @@
 #include "modules/dungeon_native_abi.h"
 #include "shared/dir_step.h"
 #include "sdk/libgte_matrix.h"
+#include "sdk/memory.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "dungeon/effect/travel/waving_segment_body.h"
 #include "engine/resource.h"
@@ -57,7 +58,7 @@ enum WarpSpellPhase {
 
 /* Advances a dungeon event through setup, activation, timed color fades, and cleanup. */
 void run_warp_effect_sequence(EventState *event) {
-    s32 setup[2];
+    GpuRectBuffer setup;
     GameWork *colors;
 
     colors = &g_game_work;
@@ -67,9 +68,9 @@ void run_warp_effect_sequence(EventState *event) {
         ActorRecord *object;
         u8 event_option;
 
-        setup[0] = 0x010003A0;
-        setup[1] = 0x00400020;
-        decode_and_upload_image(warp_effect_texture_image, (RECT *)setup);
+        setup.words[0] = 0x010003A0;
+        setup.words[1] = 0x00400020;
+        decode_and_upload_image(warp_effect_texture_image, &setup.rect);
         upload_vram_row_and_cache(warp_effect_palette_row, 0x7AC0, 1, 2);
         object = primary_actor_record;
         warp_effect_active_flag = 1;
@@ -217,7 +218,7 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
     if (object != NULL) {
         init_data.words[0] = 0x01000340;
         init_data.words[1] = 0x00200020;
-        draw_textured_ellipse(warp_phase_ellipse_parameters, &init_data.rect, 1, 0);
+        draw_textured_ellipse(warp_phase_ellipse_parameters, &init_data, 1, 0);
 
         pos = object->position;
         object->update_callback = advance_effect_phases;
@@ -549,8 +550,8 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
         record->angle = angle;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(warp_follower_ellipse_first_pass_parameters, &rect.rect, 0, 0);
-        draw_textured_ellipse(warp_follower_ellipse_second_pass_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(warp_follower_ellipse_first_pass_parameters, &rect, 0, 0);
+        draw_textured_ellipse(warp_follower_ellipse_second_pass_parameters, &rect, 1, 0);
     }
 }
 
@@ -692,7 +693,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
                             }
                         }
                         node = NODE_BODY(node->next_actor_header);
-                    } while (node != (void *) (primary_actor_record));
+                    } while (node != primary_actor_record);
                 }
                 saved_x = entity->current_tile.tile.x;
                 saved_y = entity->current_tile.tile.y;
@@ -842,17 +843,13 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
 
 
 
-/* Copies the animation entry, sign-extending its three byte fields into destination words. */
-void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src)
+/* Expands an animation entry into a matrix: the rotation is copied, the byte translation widened. */
+void copy_anim_entry_and_widen_fields(MATRIX *dst, AnimEntry *src)
 {
-    s32 halfword;
-
-    dst->words = src->words;
-    halfword = src->m22;
-    dst->m22 = halfword;
-    dst->tx = src->tx;
-    dst->ty = src->ty;
-    dst->tz = src->tz;
+    __builtin_memcpy(dst->m, src->m, sizeof(dst->m));
+    dst->t[0] = src->t[0];
+    dst->t[1] = src->t[1];
+    dst->t[2] = src->t[2];
 }
 
 
@@ -914,7 +911,7 @@ extern struct MATRIX *RotMatrixY(s32, void *);
 extern struct MATRIX *RotMatrixZ(s32, void *);
 
 /* Build and install a transform from position, rotation, and a base matrix. */
-void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *sprite)
+void set_effect_gte_matrix(MATRIX *base_matrix, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     MATRIX matrix;
@@ -941,7 +938,7 @@ void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, Spr
 
 
 /* Fade RGB toward black and set flags when red falls below eight. */
-void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_warp_color_by_half(MATRIX *owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 red;
     u8 green;
     u8 blue;
@@ -960,7 +957,7 @@ void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused_position, 
 
 
 /* Draw each registered sprite with all twelve model slots. */
-s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameState *sprite)
+s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *next;
     /* The setter receives the sprite for each piece. At the end of the group
@@ -997,18 +994,13 @@ s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameStat
 
 
 
-/* The complete frame copy uses unaligned loads and stores. */
-typedef struct Block32 {
-    u8 bytes[0x20];
-} Block32;
-
 /* Creates an object and copies the supplied triplet, state fields, and 32-byte data block. */
-void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite)
+void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite)
 {
     ObjectNodeHeader *object;
     ObjectPosition *triplet;
     SpriteFrameState *state;
-    Block32 *frame;
+    void *frame; /* no type: the copy reads and writes unaligned words */
 
     object = allocate_flagged_object_node(0x202);
     if (object != NULL) {
@@ -1032,7 +1024,7 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
         state->tpage_abr = source_sprite->tpage_abr;
         state->frame_index = source_sprite->frame_index;
         frame = NODE_BODY(object);
-        *frame = *(Block32 *)source_frame;
+        memcpy(frame, source_frame, sizeof(MATRIX));
     }
     return object;
 }

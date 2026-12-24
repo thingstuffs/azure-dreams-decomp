@@ -27,7 +27,7 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
     SpriteFrameState *primitive;
 
     palette = race_track_result_sprite_sources;
-    allocation = allocate_flagged_object_node(0x15);
+    allocation = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
     if (allocation != 0) {
         object = allocation;
         palette_entries = palette.source;

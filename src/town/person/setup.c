@@ -15,7 +15,7 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object) {
     TownObjectRecord *follower;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }

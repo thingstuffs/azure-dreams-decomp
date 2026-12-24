@@ -2,14 +2,16 @@
 #include "shared/object_node.h"
 #include "engine/node/scene_slot.h"
 #include "engine/menu.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
-/* Sets bit 0x8000 in the object and global flags when the object exists. */
+/* Asks for the removal of the object, if there is one. */
 void set_object_cleanup_flag(ObjectNodeHeader *object)
 {
     if (object != 0) {
         u16 flags = object->flags;
         int global_flags = D_800814A0;
-        object->flags = flags | 0x8000;
-        D_800814A0 = global_flags | 0x8000;
+        object->flags = flags | NODE_REMOVE;
+        D_800814A0 = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

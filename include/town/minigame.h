@@ -42,17 +42,6 @@ typedef struct MinigameImageAnimationObject {
     /* 0x5E */ s16 timer;
 } MinigameImageAnimationObject;
 
-/* Per-column scroll state and position for the minigame display children. */
-typedef struct MinigameDisplayObjectsBody {
-    /* 0x00 */ SlotMachineBody *parent;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ u16 ticks;
-    /* 0x08 */ s16 column;
-    /* 0x0A */ s16 column_offset;
-    /* 0x0C */ s16 step;
-    /* 0x0E */ s16 scroll_offset;
-} MinigameDisplayObjectsBody;
-
 typedef struct MinigameGaugeBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state;
@@ -151,7 +140,7 @@ void tick_timed_sound(TimedSoundObject *object);
 struct GymSpriteObject;
 void update_linked_four_column_number(struct GymSpriteObject *sprite_object);
 void update_minigame_image_animation(MinigameImageAnimationObject *anim);
-void update_minigame_scroll(MinigameDisplayObjectsBody *scroll);
+void update_minigame_scroll(SlotReelBody *reel);
 void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */

@@ -5,12 +5,13 @@
 #include "frontend/card/server_imports.h"
 #include "shared/object_node.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 
 /* card_ui_dirty_flags is loaded and stored in separate steps to match the original; the simpler form does
  * not. */
 
-/* Processes object components and sets the object and global 0x8000 flags. */
+/* Releases the parts of the save screen and asks for its removal, if there is one. */
 void release_card_screen_parts(ObjectNodeHeader *node) {
     CardSaveOperationBody *body;
     s32 component_count;
@@ -24,6 +25,6 @@ void release_card_screen_parts(ObjectNodeHeader *node) {
             card_dev_refresh_slot_window(body->windows[component_count]);
         }
         node->flags |= NODE_REMOVE;
-        card_ui_dirty_flags |= 0x8000;
+        card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
     }
 }

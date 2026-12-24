@@ -58,12 +58,12 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *item, s1
 
         }
         position = NODE_HEADER(entity)->position;
-        entity->carried_item.flags &= 0xDF;
+        entity->carried_item.flags &= ~ITEM_IN_USE;
         place_item_at_valid_floor_position((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
             lookup_item_category_mapped_value(entity->carried_item.kind,
             entity->carried_item.subtype), &entity->carried_item);
         entity->carried_item.subtype = item->subtype;
-        entity->carried_item.flags |= 0x20;
+        entity->carried_item.flags |= ITEM_IN_USE;
         script = get_unused_text_buffer();
         entity_value = append_entity_display_text(entity, script);
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);

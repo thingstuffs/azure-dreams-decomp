@@ -82,29 +82,14 @@ typedef struct GameView {
     } tint;
     /* UNION: reset_camera_transition_fields stores both words of g_game_work.view.view_offset from the
      * default pair and update_current_and_saved_coordinates compares the first word with a saved coordinate
-     * pair, while initialize_random_effect_position stores the z halfword (parts.view_offset_z) of the same
+     * pair, while initialize_random_effect_position stores the z halfword (parts.vz) of the same
      * view and update_current_and_saved_coordinates reads the three halfwords one by one. */
     /* 0x094 */ union {
         unsigned int words[2];
-        struct {
-            short view_offset_x; /* X view-translation offset component, composed with the camera transform */
-            short view_offset_y; /* Y view-translation offset component, composed with the camera transform */
-            short view_offset_z; /* Z view-translation offset component, composed with the camera transform */
-            unsigned char pad_09A[0x2];
-        } parts;
+        SVECTOR parts; /* view translation composed with the camera transform */
     } view_offset;
-    /* 0x09C */ struct {
-        short view_rotation_offset_x; /* X rotation offset composed with the camera rotation */
-        short view_rotation_offset_y; /* Y rotation offset composed with the camera rotation */
-        short view_rotation_offset_z; /* Z rotation offset composed with the camera rotation */
-        unsigned char pad_0A2[0x2];
-    } view_rotation_offset;
-    /* 0x0A4 */ struct {
-        short camera_position_x; /* camera X target component, in integer world units */
-        short camera_position_y; /* camera Y target component, in integer world units */
-        short camera_position_z; /* camera height target component, in integer world units */
-        unsigned char pad_0AA[0x2];
-    } camera_position;
+    /* 0x09C */ SVECTOR view_rotation_offset; /* rotation composed with the camera rotation */
+    /* 0x0A4 */ SVECTOR camera_position; /* camera target, in integer world units; vz is the height */
     /* UNION: reset_camera_transition_fields stores both words of g_game_work.view.camera_rotation from the
      * default pair, and set_camera_targets stores the three angle halfwords (parts) of the same view one by
      * one; project_vector_by_view_angle reads the view angle halfword. */

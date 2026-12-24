@@ -57,8 +57,8 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
             for (slot_index = 0; slot_index < 0x20; slot_index++) {
                 slot = &floor_objects[slot_index];
                 if (slot->kind != 0 && slot->subtype != 0) {
-                    if (!(slot->flags & 0x40)) {
-                        slot->flags |= 0x80;
+                    if (!(slot->flags & TRAP_STAYS_HIDDEN)) {
+                        slot->flags |= TRAP_HIDDEN;
                     }
                 }
             }

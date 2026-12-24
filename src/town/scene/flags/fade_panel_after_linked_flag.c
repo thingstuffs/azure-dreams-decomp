@@ -4,6 +4,7 @@
 #include "town/scene/flags.h"
 #include "town/data.h"
 #include "town/minigame/position.h"
+#include "shared/object_node_flags.h"
 
 /* Advances a delayed fade and sets completion flags when the color reaches its threshold. */
 void fade_panel_after_linked_flag(SceneTileObject *panel) {
@@ -38,7 +39,7 @@ void fade_panel_after_linked_flag(SceneTileObject *panel) {
         panel->panel.color += 0xFFF7F7F8;
         if (panel->panel.color <= 0x80808) {
             u16 *node_flags = &NODE_HEADER(panel)->flags;
-            *node_flags |= 0x8000;
+            *node_flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;
         }
         break;

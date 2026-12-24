@@ -21,7 +21,7 @@
 /* Creates a dungeon actor and initializes its parts and state from the spawn flags. */
 /* Creates Battnel with default frames at battnel_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -40,7 +40,7 @@ void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 til
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_BATTNEL;
         register_node(obj, project_sprite_chain);
 

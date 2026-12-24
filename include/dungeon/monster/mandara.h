@@ -59,12 +59,12 @@ typedef struct MandaraEntryEffectBody {
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
 void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
-void *create_mandara_actor_with_parts(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *create_mandara_actor_with_parts(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
 #include "dungeon/monster/mandara/spawn_api_slot_d.h"
-void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
+struct ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 extern u8 dungeon_mandara_merry_dance_tail_message[];
@@ -100,6 +100,14 @@ void update_creature_action_and_animation(struct ActorRecord *, struct ObjectPos
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum MandaraState {
     MANDARA_STATE_SPIN = 0x17, /* turn the actor found ahead round and round and try to confuse it */
+};
+
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
+enum MandaraSleepPhase {
+    MANDARA_SLEEP_BEGIN = 0, /* wait for the end of the running frames, then set the sleep frames */
+    MANDARA_SLEEP_CHANGE_COLOURS = 1, /* change to the colours of the sleep in eight ticks (off screen at once) */
+    MANDARA_SLEEP_WAIT = 2, /* wait asleep */
+    MANDARA_SLEEP_END = 3, /* change back in eight ticks (off screen at once), give control back */
 };
 
 #endif

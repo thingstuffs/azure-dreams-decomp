@@ -9,14 +9,9 @@
 #include "dungeon/level/room_flags.h"
 #include "dungeon/stale_bank_imports.h"
 #include "dungeon/globals.h"
+#include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo_old.h"
-#include "engine/scene/cd_state.h"
 #include "dungeon/level/terrain_surface_height_api.h"
-
-extern s32 return_zero_fn(void *, void *, void *, void *);
-extern void find_active_rect_containing_point(void *, s8, void *, void *); /* Unprototyped: stale-bank call (include/dungeon/stale_bank_imports.h); its callee at this address is not shown to be this function */
-
-extern u8 free_node_list_head[];
 
 /* Updates an actor's movement direction, position, and remaining path steps. */
 void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -35,7 +30,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
         if (actor->ai_mode >= 2 ||
-            (s16)return_zero_fn(body, position, sprite, actor) == 0) {
+            return_zero_beldo_hook(body, position, sprite, actor) == 0) {
             func_800A86C4(actor);
             return;
         }
@@ -81,17 +76,15 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
-                u8 *target_position;
                 s32 direction_offset;
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
                 u16 *turn_state;
-                target_position = free_node_list_head;
                 direction_offset =
                     ((actor->approach_direction + (beldo_old_target_actor->facing >> 9)) & 7) << 1;
-                target_x = target_position[0x24] + (u16)beldo_old_direction_tile_x_steps[direction_offset >> 1];
-                target_y = target_position[0x25] + (u16)beldo_old_direction_tile_y_steps[direction_offset >> 1];
+                target_x = beldo_old_reference_tile_object.tile_x + (u16)beldo_old_direction_tile_x_steps[direction_offset >> 1];
+                target_y = beldo_old_reference_tile_object.tile_y + (u16)beldo_old_direction_tile_y_steps[direction_offset >> 1];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
@@ -107,22 +100,20 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                 if (func_800996B0(target_angle, sprite, actor, 0x20) <= 0) {
                     actor->facing = func_8009F608(
                         sprite->tile_x, sprite->tile_y,
-                        free_node_list_head[0x24], free_node_list_head[0x25], turn_state);
+                        beldo_old_reference_tile_object.tile_x, beldo_old_reference_tile_object.tile_y, turn_state);
                 }
                 if (func_8009EB6C(
                         sprite->tile_x, sprite->tile_y,
-                        free_node_list_head[0x24], free_node_list_head[0x25]) != 0) {
+                        beldo_old_reference_tile_object.tile_x, beldo_old_reference_tile_object.tile_y) != 0) {
                     limit_detour = 1;
                 }
             } else {
-                find_active_rect_containing_point(sprite, body->route_room, actor,
-                              &body->action_state_flags);
+                func_8009FB34(sprite, body->route_room, actor, &body->action_state_flags);
             }
         }
     } else if (sprite->room_index >= 0 &&
                beldo_old_dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM) {
-        find_active_rect_containing_point(sprite, body->route_room, actor,
-                      &body->action_state_flags);
+        func_8009FB34(sprite, body->route_room, actor, &body->action_state_flags);
     } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
         blocker = func_8009F2E0(actor, sprite->tile_x,
                               sprite->tile_y,
@@ -140,13 +131,13 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         }
 
         if (actor->flags1C & ACTOR_PLAYER_AWARE) {
-            u8 *target_position = free_node_list_head;
+            SpriteFrameState *target_position = &beldo_old_reference_tile_object;
             actor->facing = func_8009F608(
                 sprite->tile_x, sprite->tile_y,
-                target_position[0x24], target_position[0x25], &body->action_state_flags);
+                target_position->tile_x, target_position->tile_y, &body->action_state_flags);
             if (func_8009EB6C(
                     sprite->tile_x, sprite->tile_y,
-                    target_position[0x24], target_position[0x25]) != 0) {
+                    target_position->tile_x, target_position->tile_y) != 0) {
                 if (func_8009EF24(beldo_old_target_actor, actor) < 0x81) {
                     if (func_80099330(
                             (actor->facing >> 9) & 0xFFFF,
@@ -159,8 +150,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                 }
             }
         } else {
-            find_active_rect_containing_point(sprite, body->route_room, actor,
-                          &body->action_state_flags);
+            func_8009FB34(sprite, body->route_room, actor, &body->action_state_flags);
         }
     }
 
@@ -210,7 +200,8 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         }
 
         if (turn_index == 0 &&
-            *(u16 *)&cd_queue_buffered_argument_word_1 != SPRITE_TILE_PAIR(sprite)) {
+            (beldo_old_reference_tile_object.tile_x != sprite->tile_x ||
+                beldo_old_reference_tile_object.tile_y != sprite->tile_y)) {
             if (func_80098F70(actor,
                     NODE_BODY(beldo_old_target_actor->previous_actor_header)) != 0) {
                 return;

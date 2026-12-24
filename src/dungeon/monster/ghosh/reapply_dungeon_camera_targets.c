@@ -8,7 +8,7 @@
 /* Initializes the destination state from the source and submits it for processing. */
 void reapply_dungeon_camera_targets(void)
 {
-    CameraRotationTarget *destinationState = &ghosh_camera_rotation_target;
+    Vec3s *destinationState = &ghosh_camera_rotation_target;
 
     destinationState->z = 0;
     g_game_work.view.slot[2].callback = 0;

@@ -4,6 +4,7 @@
 #include "town/scene/dialogue.h"
 #include "town/data.h"
 #include "town/minigame/position.h"
+#include "shared/object_node_flags.h"
 
 /* Clears panel flag 2 after a delay, then marks the panel for removal when the linked flag is set. */
 void advance_delayed_panel_line(SceneTileObject *panel) {
@@ -31,7 +32,7 @@ void advance_delayed_panel_line(SceneTileObject *panel) {
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             u16 *node_flags = &NODE_HEADER(panel)->flags;
-            *node_flags |= 0x8000;
+            *node_flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;
         }
     /* fallthrough */

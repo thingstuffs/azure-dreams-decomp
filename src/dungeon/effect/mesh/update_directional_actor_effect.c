@@ -112,7 +112,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         }
         entry = primary_actor_record->target;
         if (entry != 0) {
-            u32 clear_effect_mask = 0xEFFFFFFF;
+            u32 clear_effect_mask = ~ACTOR_NO_STATUS_TINT;
             u32 tint = 0x00808080;
 
             child = NODE_HEADER(entry)->sprite;
@@ -136,7 +136,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
 
         draw_params.words[0] = 0x01000360;
         draw_params.words[1] = 0x00200020;
-        draw_textured_ellipse(draw_data, &draw_params.rect, 1, 0);
+        draw_textured_ellipse(draw_data, &draw_params, 1, 0);
         draw_data[8] += 0x10;
     }
     child_effects_alive_count[0] = 0;
@@ -271,7 +271,7 @@ void create_linked_effect_controller(ObjectNodeHeader *node_value, u16 *child_va
     SpritePartCommand *command;
     u16 source_value;
 
-    node = allocate_list_node(0x10, &scene_object_list_anchor.next);
+    node = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
     if (node != NULL) {
         child = NODE_BODY(node);
         node->update_callback = update_delayed_arc_effect;

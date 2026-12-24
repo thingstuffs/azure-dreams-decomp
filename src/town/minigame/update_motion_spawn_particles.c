@@ -27,7 +27,6 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
     s32 gravity;
     s16 timer;
     u16 color;
-    u16 *source_color;
     u16 *original_palette;
     ObjectNodeHeader *particle;
     SpriteFrameState *sprite;
@@ -46,7 +45,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
 
         SD_Call(0x519);
         for (index = 15; index >= 0; index--) {
-            particle = allocate_flagged_object_node(0x136);
+            particle = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (particle != 0) {
                 particle->update_callback = set_linked_object_and_global_flags;
                 register_node(particle, project_sprite_chain);
@@ -76,7 +75,6 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
 
     case 2:
     {
-        u16 *output_color;
         s32 channel_max;
         s32 color_bias;
 
@@ -86,16 +84,14 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
         index = 15;
         channel_max = 0x1F;
         color_bias = -0x8000;
-        output_color = &colors[15];
         while (index >= 0) {
-            color = *output_color;
+            color = colors[index];
             timer = effect->timer;
             red = channel_max - (((channel_max - (color & 0x1F)) * timer) >> 6);
             green = channel_max - (((channel_max - ((s16)color >> 5 & 0x1F)) * timer) >> 6);
             blue = channel_max - (((channel_max - ((s16)color >> 10 & 0x1F)) * timer) >> 6);
-            *output_color = (blue << 10) + ((green << 5) + color_bias) + red;
+            colors[index] = (blue << 10) + ((green << 5) + color_bias) + red;
             index--;
-            output_color--;
         }
 
         if (effect->timer < 0x30) {
@@ -135,18 +131,15 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
 
     case 4:
     {
-        u16 *output_color;
         s32 channel_max;
         s32 color_bias;
 
         index = 15;
         channel_max = 0x1F;
         color_bias = -0x8000;
-        output_color = &colors[15];
         original_palette = pool_palette_backup;
-        source_color = original_palette + 15;
         do {
-            color = *source_color;
+            color = original_palette[index];
             timer = effect->timer;
             red = color & 0x1F;
             green = (color >> 5) & 0x1F;
@@ -154,9 +147,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
             red += ((channel_max - red) * timer) >> 5;
             green += ((channel_max - green) * timer) >> 5;
             blue += ((channel_max - blue) * timer) >> 5;
-            *output_color = (blue << 10) + ((green << 5) + color_bias) + red;
-            source_color--;
-            output_color--;
+            colors[index] = (blue << 10) + ((green << 5) + color_bias) + red;
             index--;
         } while (index >= 0);
         LoadImage(pool_palette_rect_2, colors);

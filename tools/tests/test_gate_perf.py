@@ -13,7 +13,7 @@ from unittest.mock import patch
 REPO=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(REPO/'tools/gate'))
 import gate_read_cache as R
-from test_gate_all_scoped_inputs import ScopedInputsFixture, C, G
+from test_gate_all_scoped_inputs import G
 
 class ReadCache(unittest.TestCase):
     def setUp(self):
@@ -55,62 +55,6 @@ class ReadCache(unittest.TestCase):
             for i in range(3):
                 p=self.path.with_suffix('.'+str(i));p.write_text('x');R.digest(p)
             self.assertEqual(len(R._CACHE),2)
-
-class CensusSnapshots(ScopedInputsFixture):
-    def test_sources_statted_once_for_two_rows_in_one_region(self):
-        original=C._stamp
-        with patch.object(C,'_stamp',wraps=original) as stamps:
-            with C.scoped_census_snapshot():
-                a=C.scoped_census('dungeon',0x100,root=self.root)
-                n=stamps.call_count
-                b=C.scoped_census('dungeon',0x150,root=self.root)
-                self.assertEqual(stamps.call_count,n)
-        self.assertEqual(a,b)
-        self.assertEqual(a,C.scoped_census('dungeon',0x100,root=self.root))
-
-    def test_snapshot_ends_at_compile_batch_and_returns_independent_values(self):
-        p=self.root/'raw/dungeon/func_00000110.c'
-        with C.scoped_census_snapshot():
-            a=C.scoped_census('dungeon',0x100,root=self.root)
-            C.scoped_census('dungeon',0x100,root=self.root)['names'].clear()
-            p.write_text(self.decl('replacement'))
-            self.assertEqual(a,C.scoped_census('dungeon',0x100,root=self.root))
-        with C.scoped_census_snapshot():
-            b=C.scoped_census('dungeon',0x100,root=self.root)
-        self.assertNotEqual(a,b)
-        self.assertEqual(b,C.scoped_census('dungeon',0x100,root=self.root))
-
-    def test_raw_edit_with_restored_mtime_refreshes_next_batch(self):
-        p=self.root/'raw/dungeon/func_00000110.c'
-        with C.scoped_census_snapshot():before=C.scoped_census('dungeon',0x100,root=self.root)
-        st=p.stat();p.write_text(p.read_text().replace('dungeon_110','altered_110'))
-        os.utime(p,ns=(st.st_atime_ns,st.st_mtime_ns))
-        with C.scoped_census_snapshot():after=C.scoped_census('dungeon',0x100,root=self.root)
-        self.assertNotEqual(before,after)
-        self.assertIn('altered_110',after['names'])
-
-    def test_exception_discards_snapshot(self):
-        with self.assertRaises(RuntimeError):
-            with C.scoped_census_snapshot():
-                C.scoped_census('dungeon',0x100,root=self.root)
-                raise RuntimeError('abort')
-        self.assertIsNone(C._CENSUS_SNAPSHOT.get())
-
-    def test_new_thread_gets_fresh_evidence(self):
-        from concurrent.futures import ThreadPoolExecutor
-        with C.scoped_census_snapshot():
-            before=C.scoped_census('dungeon',0x100,root=self.root)
-            (self.root/'raw/dungeon/func_00000110.c').write_text(self.decl('replacement'))
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                after=pool.submit(C.scoped_census,'dungeon',0x100,root=self.root).result()
-        self.assertNotEqual(before,after)
-
-    def test_input_fingerprint_does_not_share_compile_snapshot(self):
-        with C.scoped_census_snapshot():
-            C.scoped_census('dungeon',0x100,root=self.root)
-            before=C.scoped_inputs('dungeon',[0x100],root=self.root)
-            (self.root/'raw/dungeon/func_00000110.c').write_text(self.decl('replacement'))
-            self.assertNotEqual(before,C.scoped_inputs('dungeon',[0x100],root=self.root))
 
 class Scheduling(unittest.TestCase):
     def test_unknown_invalid_longest_first_with_stable_ties(self):

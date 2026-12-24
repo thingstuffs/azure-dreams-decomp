@@ -79,9 +79,9 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
         if (depth0 >= depth1) {
             depth0_shifted = (s32)depth1_shifted >> 0x13;
         }
-        ot_slot = (s32)(depth0_shifted << 0x10) >> 0xE;
-        addPrim((u8 *)*render_root + 0xB0 + ot_slot, primitive);
-        addPrim(ot_slot + (u32)*render_root + 0xB0, draw_mode);
+        ot_slot = (s16)depth0_shifted;
+        addPrim(&(*render_root)->buckets[ot_slot], primitive);
+        addPrim(&(*render_root)->buckets[ot_slot], draw_mode);
         next = NODE_HEADER(record)->chain_next;
         if (next == 0) {
             break;

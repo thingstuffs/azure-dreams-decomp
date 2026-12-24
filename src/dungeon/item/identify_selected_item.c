@@ -56,7 +56,7 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16
         entity_state = &selected_item_record_alias;
         saved_message_pos = message_pos;
         message_pos = expand_text_control_codes(identify_item_middle_text, append_item_name_with_value(entity_state->secondary_item, message_pos));
-        entity_state->secondary_item->flags &= 0x7F;
+        entity_state->secondary_item->flags &= ~ITEM_UNIDENTIFIED;
         unmark_selected_item(entity_state->secondary_item);
         clear_byte_and_advance(expand_text_control_codes(identify_item_exclamation_text, append_item_name_with_value(entity_state->secondary_item, message_pos)));
         display_text_with_fullwidth_adjustment(saved_message_pos);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/monster_ids.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -12,7 +13,7 @@ void give_and_equip_event15_kewne(void) {
     town_scene_root->services->load_name_window(0);
     item = town_scene_root->services->set_item_w0(MONSTER_KEWNE, 0x13, 0, 0);
     root = town_scene_root;
-    slot = item->flags & 0x3F;
+    slot = item->flags & ~(ITEM_UNIDENTIFIED | ITEM_CURSED);
     services = root->services;
     item->flags = slot;
     /* BYTES: root is reused for the game state; a state pointer of its own swaps two registers before the call. */

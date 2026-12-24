@@ -19,7 +19,7 @@ so the final binary is unaffected. When names.tsv is absent or a function is not
 listed, behaviour is byte-identical to the original per-`.ent` sectioning."""
 import argparse, sys, re, os
 import json
-from name_inputs import table, witness, evidence_at, write as write_witness, merge as merge_witness
+from name_inputs import table, witness, write as write_witness, merge as merge_witness
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.basename(ROOT) == "tools" and os.path.basename(os.path.dirname(__file__)) == "build":
@@ -42,8 +42,7 @@ _rename = table(NAMES_TSV)
 
 # Names are a C-level alias layer.  The assembly is spelled back to the original func_<addr>
 # symbols before anything else sees it - the definition, every call, every address reference -
-# so the assembler front end's name-keyed tables (config/noreturn_syms*, sibcall_syms*), the
-# linker scripts, the per-row scorer and the SLUS link all work on exactly the pre-rename
+# so the linker scripts, the per-row scorer and the SLUS link all work on exactly the pre-rename
 # symbols and the bytes cannot move.  String data (.ascii/.asciz) is left alone.
 _lines = sys.stdin.readlines()
 # GCC records absolute checkout names in .file and its option comments. Those
@@ -55,11 +54,9 @@ _metadata_prefix = os.path.abspath(_metadata_root).rstrip(os.sep) + os.sep
 _lines = [line.replace(_metadata_prefix, '') if re.match(r'\s*(?:\.file(?:\s|$)|#)', line)
           else line for line in _lines]
 if os.environ.get('CCPROC_NAMES_TRACE'):
-    paths = json.loads(os.environ.get('CCPROC_CONFIG_TABLES', '[]'))
-    evidence = evidence_at(os.environ.get('CCPROC_CONFIG_ROOT'), paths)
-    value = witness(_lines, _rename, evidence, sections=not args.names_only)
+    value = witness(_lines, _rename, sections=not args.names_only)
     if os.environ.get('CCPROC_NAMES_MERGE') == '1':
-        merge_witness(os.environ['CCPROC_NAMES_TRACE'], value, _rename, evidence)
+        merge_witness(os.environ['CCPROC_NAMES_TRACE'], value, _rename)
     else:
         write_witness(os.environ['CCPROC_NAMES_TRACE'], value)
 if _rename:

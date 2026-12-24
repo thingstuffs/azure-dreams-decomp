@@ -10,7 +10,7 @@ void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffe
     ObjectNodeHeader *record;
     ColorEffect *effect;
 
-    record = allocate_flagged_object_node(1);
+    record = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (record != 0) {
         effect = NODE_BODY(record);
         *effect = *data;

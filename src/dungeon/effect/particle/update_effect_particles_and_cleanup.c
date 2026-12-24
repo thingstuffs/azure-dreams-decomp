@@ -32,6 +32,7 @@
 #include "engine/node/registration.h"
 #include "shared/actor_property_flags.h"
 #include "shared/direction.h"
+#include "shared/monster_ids.h"
 
 /* spell.phase of the spell with the mirrored sprites. */
 enum MirroredSpellPhase {
@@ -206,7 +207,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 impact_target = parent->target;
                 target_hit_flags = NODE_HEADER(impact_target)->sprite;
-                if (impact_target->species < 0x33 || impact_target->species > 0x36) {
+                if (impact_target->species < MONSTER_WALL_OF_FIRE || impact_target->species > MONSTER_ROCK) {
                     target_hit_flags->flags |= SPRITE_ANIM_PAUSED;
                     parent->target->flags14 |= ACTOR_MOTION_HELD;
                 }

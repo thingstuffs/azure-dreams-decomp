@@ -10,29 +10,29 @@ void interpolate_view_components(MapSecondaryCallbackState *transition)
     u16 target_component;
 
     state_base = &g_game_work;
-    state_base->view.view_offset.parts.view_offset_x +=
-        (transition->current_x - state_base->view.view_offset.parts.view_offset_x) /
+    state_base->view.view_offset.parts.vx +=
+        (transition->current_x - state_base->view.view_offset.parts.vx) /
         transition->transition_ticks;
-    state_base->view.view_offset.parts.view_offset_y +=
-        (transition->current_y - state_base->view.view_offset.parts.view_offset_y) /
+    state_base->view.view_offset.parts.vy +=
+        (transition->current_y - state_base->view.view_offset.parts.vy) /
         transition->transition_ticks;
-    state_base->view.view_offset.parts.view_offset_z +=
-        (transition->current_z - state_base->view.view_offset.parts.view_offset_z) /
+    state_base->view.view_offset.parts.vz +=
+        (transition->current_z - state_base->view.view_offset.parts.vz) /
         transition->transition_ticks;
 
     transition->transition_ticks--;
     if (transition->transition_ticks <= 0) {
         target_component = transition->current_x;
         transition->saved_x = target_component;
-        state_base->view.view_offset.parts.view_offset_x = target_component;
+        state_base->view.view_offset.parts.vx = target_component;
 
         target_component = transition->current_y;
         transition->saved_y = target_component;
-        state_base->view.view_offset.parts.view_offset_y = target_component;
+        state_base->view.view_offset.parts.vy = target_component;
 
         target_component = transition->current_z;
         transition->saved_z = target_component;
-        state_base->view.view_offset.parts.view_offset_z = target_component;
+        state_base->view.view_offset.parts.vz = target_component;
 
         transition->update_coordinates = update_current_and_saved_coordinates;
     }

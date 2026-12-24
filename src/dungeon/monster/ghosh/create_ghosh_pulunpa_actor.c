@@ -25,7 +25,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
     SpriteFrameState *sprite;
     u8 *facing_frames;
 
-    node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != 0) {
         actor = NODE_BODY(node);
         actor->species = MONSTER_PULUNPA;

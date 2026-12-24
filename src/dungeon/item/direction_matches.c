@@ -117,7 +117,9 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         }
 
         d = ((actor->facing >> 9) - 4) & 7;
+        /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
         *(s32 *)&bitmap[0] = 0;
+        /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
         *(s32 *)&bitmap[4] = 0;
         bitmap[d] = 1;
         bitmap[(d + 1) & 7] = 1;

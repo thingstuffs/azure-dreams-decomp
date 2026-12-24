@@ -87,7 +87,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
     case ACTOR_TIMED_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = weadog_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

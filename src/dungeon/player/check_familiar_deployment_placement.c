@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
@@ -14,8 +15,7 @@
 
 
 /* Check the forward tile and selected slot, then clear the actor action flags on success. */
-s16 check_familiar_deployment_placement(void *actor_arg, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
-    PlayerRecord *actor = actor_arg;
+s16 check_familiar_deployment_placement(PlayerRecord *actor, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
     s16 next_y;
     s16 saved_x;
     s16 saved_y;
@@ -27,9 +27,9 @@ s16 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
     ActorRecord *status;
     ActorRecord *selected_slot;
 
-    actor_base = actor_arg;
+    actor_base = &actor->actor;
     if (item != NULL) {
-        FamiliarRecord *record = familiar_record_slots[item->flags & 0x1F];
+        FamiliarRecord *record = familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK];
 
         blocked_result = 3;
         if (record->flags1C & 0x04000000) {
@@ -50,7 +50,7 @@ s16 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
             return 1;
         }
     }
-    selected_slot = ((PlayerRecord *)actor_arg)->actor.tail.player.familiars[actor_base->action_param];
+    selected_slot = actor->actor.tail.player.familiars[actor_base->action_param];
     if ((selected_slot != NULL) && !(selected_slot->flags1C & ACTOR_PLAYER_AWARE)) {
         return 2;
     }

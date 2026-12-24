@@ -24,10 +24,6 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 state;
     s16 timer;
     s16 timer_bits;
-    s32 target_x;
-    s32 current_x;
-    s32 target_y;
-    s32 current_y;
     s32 tracked_entity;
 
     state = body->action_phase;
@@ -67,7 +63,7 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
             motion->velocity_x.v = motion->velocity_y.v = 0;
             return;
         }
-        if (timer == state) {
+        if (timer == 1) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             return;
         }
@@ -86,13 +82,8 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         timer = body->action_timer;
         if (timer != 0) {
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - current_x) << 16) / timer;
-            target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((target_y - current_y) << 16) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / timer;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
         }
         timer_bits = body->action_timer--;
         if (timer_bits > 0) {

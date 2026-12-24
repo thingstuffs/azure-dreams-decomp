@@ -21,7 +21,6 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
     ObjectNodeHeader *history_node;
     signed short history_x;
     ObjectNodeHeader *node;
-    u16 facing;
     u16 saved_facing;
     s32 i;
     if (body->tail.scratch.u_boat.phase == 0) {
@@ -217,9 +216,9 @@ state1_case2:
                 switch (body->tail.scratch.u_boat.substep) {
                 case 0:
 state1_minus_angle:
-                    facing = actor->facing; actor->facing -= ANGLE_STEP;
+                    actor->facing -= ANGLE_STEP;
                     if (actor->facing < 0) {
-                        actor->facing = facing + 0xE00;
+                        actor->facing += ANGLE_FULL_TURN;
                     }
                     body->action_timer = 0;
                     body->tail.scratch.u_boat.substep++;

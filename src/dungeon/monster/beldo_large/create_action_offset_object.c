@@ -31,7 +31,7 @@ void create_action_offset_object(void) {
 
     owner_pos = beldo_script_node->position;
     owner_state = NODE_BODY(beldo_script_node);
-    object = allocate_list_node(0x12, &beldo_script_node->next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &beldo_script_node->next);
     if (object != NULL) {
         object->update_callback = &initialize_action_offset_and_notify;
         object_state = NODE_BODY(object);

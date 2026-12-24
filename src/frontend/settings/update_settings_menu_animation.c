@@ -150,7 +150,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         obj->flags = flags_2 | 1;
         switch (obj->selected_item) {
         case 0:
-            child = allocate_flagged_object_node(256);
+            child = allocate_flagged_object_node(NODE_ANIMATION);
             if (child == NULL) {
                 next_state = 255;
                 obj->state = next_state;

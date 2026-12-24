@@ -99,10 +99,10 @@ void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);
 void world_to_local_position(SVECTOR *position, SVECTOR *local_position);
 
 /* build_sprite_image_read_descriptor.c */
-s32 *build_sprite_image_read_descriptor(s16 entry_id, s32 request_arg);
+s32 *build_sprite_image_read_descriptor(s16 entry_id, void *destination);
 
 /* build_sprite_metadata_read_descriptor.c */
-s32 *build_sprite_metadata_read_descriptor(s16 record_id, s32 packed_value);
+s32 *build_sprite_metadata_read_descriptor(s16 record_id, void *destination);
 
 /* build_tinted_gradient_rect.c */
 struct RECT;
@@ -282,7 +282,8 @@ void advance_gauge_ramp_and_decay(struct MenuSelectionBody *menu, struct ObjectP
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 /* update_tagged_record_flag.c */
-void update_record_chain_status_bit(u8 *record, s32 set_status_bit);
+struct DisplayCommand;
+void update_record_chain_status_bit(struct DisplayCommand *record, s32 set_status_bit);
 
 /* service_sound_on_vsync_elapsed_change.c */
 s32 service_sound_on_vsync_elapsed_change(s32 id_mode);
@@ -300,7 +301,7 @@ void upload_entry_textures_narrow(struct SpritePartCommand *entries, struct Spri
 void upload_entry_textures_wide(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_image_blocks.c */
-void upload_tile_image_blocks(u16 *image, s32 tile_id, s32 num_blocks);
+void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks);
 
 /* upload_three_color_gradient_palette.c */
 void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end);

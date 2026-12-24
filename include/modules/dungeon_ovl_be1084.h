@@ -45,8 +45,7 @@ extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 /* Spawn an effect at an offset from its parent with randomized motion. */
 
 /* Update the effect's transform, color, and depth, and flag it when its lifetime expires. */
-struct PointRecord;
-s32 build_projected_tile_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
+#include "dungeon/monster/metal/build_projected_tile_packets.h"
 
 void advance_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
 /* Compatibility for registered relink copies pending LL4 removal. */

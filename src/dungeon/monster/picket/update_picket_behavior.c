@@ -61,7 +61,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
     if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == picket_frame_set_6) {
             actor->action_id = ACTOR_STATE_ASLEEP;
-            actor->action_phase = 1;
+            actor->action_phase = PICKET_SLEEP_WAIT;
             actor->action_callback.handler = 0;
             entity->flags1C &= ~ACTOR_HOVERING;
             return;
@@ -113,7 +113,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_block_move_slot_a(actor, position, sprite, entity);
+            choose_monster_move(actor, position, sprite, entity);
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
@@ -124,13 +124,13 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
             action_state = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
             entity->action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(actor, position, sprite, entity);
+                choose_monster_move(actor, position, sprite, entity);
                 return;
             }
         }
@@ -138,8 +138,8 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         action_state = entity->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state) {
         case TURN_ACTION_ATTACK:
-            if (try_dragon_attack(actor, position, sprite, entity) == 0) {
-                begin_dragon_attack(actor, position, sprite, entity);
+            if (try_monster_attack(actor, position, sprite, entity) == 0) {
+                begin_monster_attack(actor, position, sprite, entity);
             }
             return;
 
@@ -189,7 +189,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         default:
             break;
         }
-        choose_block_move_slot_a(actor, position, sprite, entity);
+        choose_monster_move(actor, position, sprite, entity);
         return;
     }
 

@@ -12,6 +12,7 @@ struct ObjectNodeHeader;
 #include "common.h"
 #include "shared/sound_volume.h"
 #include "slus/utility_hooks.h"
+#include "shared/audio_commands.h"
 
 struct DungeonItemEntry;
 struct ColorCommand;
@@ -39,7 +40,7 @@ void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
 void wait_512_vertical_syncs(void);
-void pack_tagged_resource_descriptor(int tag, int id, int *descriptor, int value);
+void pack_tagged_resource_descriptor(int sector_count, void *destination, int *descriptor, int start_sector);
 void push_node_onto_free_list(struct ObjectNodeHeader *node);
 void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
@@ -118,7 +119,6 @@ void run_town_transition_callbacks(void);
 void load_direct_resource_descriptor(void);
 struct CdReadCommand;
 void submit_cd_command_six_and_drain(struct CdReadCommand *descriptor);
-short SD_Call(int flags);
 void sound_set_cd_playback_volume_scale(s16 value);
 void sound_set_voice_gain_scale(s16 value);
 int func_800542A4(void);
@@ -192,8 +192,8 @@ void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value);
 void resource_load_current_optional_descriptor(void);
 
 /* konami_runtime_directory.c */
-s32 find_runtime_table_key_index(void *key);
-s32 find_or_load_runtime_resource_key(void *key);
+s32 find_runtime_table_key_index(struct CdReadCommand *key);
+s32 find_or_load_runtime_resource_key(struct CdReadCommand *key);
 void initialize_runtime_resource_directory(void);
 
 /* konami_runtime_w_80034EC4.c */
@@ -290,7 +290,7 @@ int main(void);
 
 int count_tagged_records(struct SpritePartTexture *commands);
 
-struct Source_827C;
-struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *node, short entry_id);
+struct ObjectNodeHeader;
+struct ObjectNodeHeader *bind_sprite_resource_slot_record(struct ObjectNodeHeader *node, short entry_id);
 
 #endif

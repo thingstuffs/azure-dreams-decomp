@@ -1,6 +1,7 @@
 #include "dungeon/monster/killer.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
@@ -40,7 +41,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & 7], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
-        body->action_data.halves.low = 5;
+        body->action_data.halves.low = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
                         /* fallthrough */
@@ -60,7 +61,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
                          body->action_data.halves.low;
-            body->action_work.height = -rsin(body->action_data.halves.low * 0x199) << 10;
+            body->action_work.height = -rsin(body->action_data.halves.low * (ANGLE_HALF_TURN / HOP_FRAMES)) << 10;
         }
         body->height_offset.value += body->action_work.height;
         body->action_data.halves.low--;
@@ -94,7 +95,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(entity, 4);
+    spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
     advance_status_timers(entity);
 
     if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {

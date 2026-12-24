@@ -93,7 +93,7 @@ void update_betting_effect(TownEffect *effect)
         } while (--frame.message.x >= 0);
 
         for (column = 2; column >= 0; column--) {
-            object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (object != 0) {
                 object_child = object->sprite;
                 object->update_callback = update_minigame_approach_motion;
@@ -469,14 +469,14 @@ void update_betting_effect(TownEffect *effect)
         particle_index = (effect->amount * effect->payout_scale) / 100;
         effect->timer = 0xF0;
         payout_tens = particle_index / 10;
-        ones_digit = particle_index - payout_tens * 10;
+        ones_digit = particle_index % 10;
         frame.digits[0] = ones_digit;
         digit_sum = ones_digit;
         payout_hundreds = payout_tens / 10;
-        tens_digit = payout_tens - payout_hundreds * 10;
+        tens_digit = payout_tens % 10;
         frame.digits[1] = tens_digit;
         digit_sum += tens_digit;
-        hundreds_digit = payout_hundreds - (payout_hundreds / 10) * 10;
+        hundreds_digit = payout_hundreds % 10;
         digit_sum += hundreds_digit;
         frame.digits[2] = hundreds_digit;
         if (digit_sum < 10) {

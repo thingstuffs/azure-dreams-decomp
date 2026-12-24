@@ -51,7 +51,7 @@ s32 classify_record_by_state_and_position(struct TownObjectRecord *object, struc
 #include "shared/entity.h"
 struct DungeonItemEntry;
 struct ObjectNodeHeader *create_selection_entry_object(struct DungeonItemEntry *item, Fixed1616 source_position[3], s32 alternate_callback);
-s16 *get_cached_catalog_glyph(s16 char_code);
+s16 *get_cached_catalog_glyph(u16 char_code);
 struct CardDevSlotDetails;
 struct ObjectNodeHeader;
 void initialize_menu_overlay_objects(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);

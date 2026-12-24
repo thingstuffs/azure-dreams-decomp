@@ -1,5 +1,6 @@
 /* Shared sound payload pointer storage and accessors. */
 #include "common.h"
+#include "engine/audio/data.h"
 
 static void *sound_payload_buffer = 0;
 

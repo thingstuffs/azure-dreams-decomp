@@ -15,16 +15,16 @@
  */
 char *select_string_selector_state_flags(struct TownObjectSet *unused_0, s32 unused_1, s32 string_selector)
 {
-    switch (string_selector - 12) {
-    case 7:
+    switch (string_selector) {
+    case 19:
         return bar_state_flags_selector_19_message;
-    case 6:
+    case 18:
         return bar_state_flags_selector_18_message;
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(string_selector);
-    case 0:
+    case 12:
         set_script_flag_bit(F_sbs32_pad25);
         if (get_script_flag_mask(F_sbs32_pad11) != 0) {
             return bar_selector_12_pad11_message;

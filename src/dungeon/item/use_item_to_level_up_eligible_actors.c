@@ -64,17 +64,17 @@ s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *
                  * still consumes the item. raise_entity_level tests the individual actor's level; this
                  * guard should do the same.
                  */
-                if (((node->flags1C & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != 0x2000 ||
+                if (((node->flags1C & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != ACTOR_PLAYER_SIDE ||
                      get_entity_effect_value(node, STATUS_BRAINWASH) != 0) &&
                     target->level < 99) {
                     node->experience = entity_level_thresholds[node->level];
                     raise_entity_level(node, 0);
                     if ((NODE_HEADER(node)->sprite->flags & SPRITE_OFFSCREEN) == 0) {
-                        s32 effect_id = 0x8003;
+                        s32 effect_id = POPUP_FLASHING | 3;
                         if (node->flags14 & ACTOR_CLASS_ENABLED) {
-                            effect_id = 0x8002;
+                            effect_id = POPUP_FLASHING | 2;
                         }
-                        create_actor_value_popup(effect_id, node, -2, 1);
+                        create_actor_value_popup(effect_id, node, POPUP_LABEL_LEVEL_UP, 1);
                     }
                 }
                 node = NODE_BODY(node->next_actor_header);

@@ -9,15 +9,13 @@
 
 void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* Frame tables the spawn factory installs: the default set, and the set used
  * when it starts the monster asleep. */
 extern u8 unicorn_frame_set[];
 extern u8 unicorn_sleep_direction_frames[];
-/* Action continuation installed in ActorRecord.action_callback by the spawn and move handlers. */
-void unicorn_action_continuation_address(ActorRecord *body, ObjectPosition *position,
-                                         SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/turn_dispatch.h"
 
 extern u8 unicorn_spell_recovery_direction_frames[];
 extern u8 unicorn_spell_cast_direction_frames[];

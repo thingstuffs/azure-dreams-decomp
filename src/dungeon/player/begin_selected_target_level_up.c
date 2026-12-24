@@ -19,8 +19,6 @@ struct ObjectPosition;
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 
-extern s8  dungeon_music_restart_pending;
-
 /* Starts the selected target's action when ready and reports whether a target is active. */
 s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
     if (!(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) || g_dungeon_status.active_actor == 0) {

@@ -106,7 +106,7 @@ typedef struct JitteredPointSequenceBody {
 typedef struct OffsetColorEffectBody {
     struct FacingTravelSpell *owner;
     s16 elapsed_ticks;
-    s16 unk_06;
+    s16 reserved_06; /* cleared at creation; never read */
     u16 extent;
     s16 max_extent;
     u16 clut;
@@ -511,7 +511,6 @@ typedef struct FragmentSpawningEffectBody {
     s16 state;
 } FragmentSpawningEffectBody;
 
-void D_800250B4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80025AC4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
@@ -540,6 +539,8 @@ void update_radial_effect(RadialEffectState *);
 extern SpriteSourceEntry falling_fading_sprite_entries[];
 extern LinkedSpriteSource linked_object_chain_sprite_sources[];
 
+void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
+void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16 offset_y, s16 offset_z);
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset);
 
 void play_transition_sound_and_reset_status(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
@@ -559,6 +560,8 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
 void update_growing_sprite_effect(GrowingSparkBody *spark, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale);
+ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosition *origin);
 void update_speed_damped_effect(struct MotionRecord *motion, ObjectPosition *position);
 void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 

@@ -14,7 +14,6 @@ void *card_boot_build_shaded_panel_packets(CardShadedPanelPackets *packets, u32 
     s32 main_color;
     s32 dark_color;
     s32 half_x;
-    u8 *packet_tags;
 
     packets->begin.opcode = 0x81;
     packets->begin.command_value = 0x20;
@@ -26,10 +25,9 @@ void *card_boot_build_shaded_panel_packets(CardShadedPanelPackets *packets, u32 
     dark_color = 0x8C9C9C;
     half_x = (s32) ((x >> 0x1F) + x) >> 1;
     x = (s32) ((y >> 0x1F) + y) >> 1;
-    packet_tags = card_shaded_panel_packet_tags;
     do {
         quad = (CardShadedPanelQuad *)packet;
-        table_entry = (u8 *) (packet_index + (unsigned long)packet_tags);
+        table_entry = &card_shaded_panel_packet_tags[packet_index];
         packet_index += 1;
         quad->opcode = opcode;
         quad->color0 = main_color;

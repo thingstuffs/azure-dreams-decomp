@@ -13,7 +13,7 @@ struct SpriteFrameState;
 
 
 /* Update actor and entity state after checking the map object. */
-void update_kewne_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {

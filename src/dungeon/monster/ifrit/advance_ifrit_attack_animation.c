@@ -48,7 +48,7 @@ void advance_ifrit_attack_animation(ActorRecord *body, ObjectPosition *position,
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.address = ifrit_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

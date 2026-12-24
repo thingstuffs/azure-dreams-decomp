@@ -21,12 +21,6 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
     PlayerActionHandler next_behavior;
     s16 frames_left;
     u16 return_duration;
-    s32 target_x;
-    s32 current_x;
-    s32 y_work;
-    s32 y_origin;
-    s32 y_remaining;
-    s32 y_step;
 
     switch (player->actor.action_phase) {
     case HOP_RETURN_WAIT:
@@ -69,20 +63,8 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
     case HOP_RETURN_BACK:
         frames_left = player->actor.action_timer;
         if (frames_left != 0) {
-            s32 y_numerator;
-
-            target_x = tile_origin(sprite->tile_x);
-            current_x = position->x.w.i - 0x20;
-            position->x.v += ((target_x - current_x) << 0x10) / frames_left;
-            y_step = sprite->tile_y;
-            y_step <<= 6;
-            y_origin = position->y.w.i - 0x20;
-            y_numerator = (y_step - y_origin) << 0x10;
-
-            y_remaining = player->actor.action_timer;
-            y_step = y_numerator / y_remaining;
-            y_work = position->y.v + y_step;
-            position->y.v = y_work;
+            position->x.v += (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frames_left;
+            position->y.v += (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / player->actor.action_timer;
             player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer
                 << 8)) >> 8;
         }

@@ -15,8 +15,8 @@ struct ObjectNodeHeader;
 
 
 
-extern s32 generate_random_value(void);
 #include "engine/texture.h"
+#include "dungeon/system/random.h"
 
 
 #endif

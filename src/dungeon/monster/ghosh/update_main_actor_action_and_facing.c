@@ -37,7 +37,6 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
     s32 action_id;
     s8 tile_index;
     u16 action_flags;
-    s32 flag_mask_hi;
     DungeonRoom *tile_table;
     DungeonRoom *tile_entry;
     ActorRecord *active_actor;
@@ -48,11 +47,10 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
     }
     if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == ghosh_frame_set_12) {
-            flag_mask_hi = 0xFFFB0000;
             actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = ACTOR_REST_WAIT;
             actor->action_callback.handler = 0;
-            entity->flags1C &= flag_mask_hi | 0xFFFF;
+            entity->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(actor, position, sprite, ghosh_sleep_enter_direction_frames) != 0) {

@@ -37,9 +37,9 @@ enum GlacierIcePhase {
     GLACIER_ICE_BLOW = 1, /* blow cold particles */
     GLACIER_ICE_CREATE = 2, /* create the ice when the tile ahead is free */
     GLACIER_ICE_TURN_AWAY = 3, /* turn half around */
-    GLACIER_ICE_PAUSE = 4, /* wait ten ticks */
+    GLACIER_ICE_PAUSE = 4, /* wait ten ticks; off screen go on at once */
     GLACIER_ICE_PLAY = 5, /* play the frames */
-    GLACIER_ICE_HOLD = 6, /* wait twenty ticks */
+    GLACIER_ICE_HOLD = 6, /* wait twenty ticks; off screen go on at once */
     GLACIER_ICE_TURN_BACK = 7, /* turn half around again */
     GLACIER_ICE_WAIT_ICE = 8, /* wait for the mark that the ice sets in scratch.glacier.mode */
     GLACIER_ICE_END = 9, /* spend MP, give control back */
@@ -49,7 +49,7 @@ enum GlacierIcePhase {
 /* Glacier makes ice on the tile ahead, which slides on and pushes an actor along, then spins and spends MP. If the
  * tile is blocked there is no ice and no spin, but the MP is spent. */
 void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
-    GteOffset offsets;
+    SVECTOR offsets;
     u16 collision_flags;
     s16 floor_height;
     s32 particle_index;
@@ -99,13 +99,13 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 
                 owner = NODE_HEADER(actor)->sprite;
                 particle_transform = particle->position;
-                if (resolve_record_orientation_or_fallback(owner->source, owner, &offsets.orientation, 1)) {
+                if (resolve_record_orientation_or_fallback(owner->source, owner, &offsets, 1)) {
                     particle_transform->x.w.i = motion->x.w.i;
                     particle_transform->y.w.i = motion->y.w.i;
                     particle_transform->z.w.i = motion->z.w.i;
-                    particle_transform->x.w.i += offsets.distance[0];
-                    particle_transform->y.w.i += offsets.distance[1];
-                    particle_transform->z.w.i += offsets.distance[2];
+                    particle_transform->x.w.i += offsets.vx;
+                    particle_transform->y.w.i += offsets.vy;
+                    particle_transform->z.w.i += offsets.vz;
                 }
 
                 x = (rand() & 0x1F) - 0x10;

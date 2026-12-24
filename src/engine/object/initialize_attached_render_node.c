@@ -5,16 +5,14 @@
 #include "common.h"
 #include "engine/object.h"
 
-s32 attached_node_initial_word_14 = 0x01DE03E0;
-s32 attached_node_initial_word_18 = 0x00100030;
+WindowPoint attached_node_initial_word_14 = { 0x3E0, 0x1DE };
+WindowSize attached_node_initial_word_18 = { 0x30, 0x10 };
 
 
 /* Registers an attached message-window node with fade, drawing and update callbacks and variant data. */
 void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, WindowModel *attached_object, WindowObjectBody *parent, s16 object_id, ScriptController *owner)
 {
     s32 color;
-    s32 initial_state_14;
-    s32 initial_state_18;
     ObjectNodeHeader *node;
     AttachedMessageWindowBody *object;
     ObjectPosition *aux_state;
@@ -36,17 +34,13 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     object->draw.render.model = attached_object;
     object->draw.render.image = 0;
     object->draw.render.draw_callback = draw_window_rects;
-    copy_window_params(&object->draw, (const WindowParameters *)attached_node_default_parameters);
+    copy_window_params(&object->draw, &attached_node_default_parameters);
     prepend_embedded_object_node(owner, object);
 
     color = COLOR_NEUTRAL;
-    initial_state_14 = attached_node_initial_word_14;
-    /* The first handler takes only the attached body. A direct slot store reorders the page write. */
-    *(void (**)(AttachedMessageWindowBody *)) & object->handler = install_speaker_name_plate_handler;
-    /* Both packed pairs are initialized with one word each. */
-    *(s32 *)&object->draw.textured.page = initial_state_14;
-    initial_state_18 = attached_node_initial_word_18;
-    *(s32 *)&object->draw.textured.texture_size = initial_state_18;
+    object->draw.textured.page = attached_node_initial_word_14;
+    object->handler = install_speaker_name_plate_handler;
+    object->draw.textured.texture_size = attached_node_initial_word_18;
     aux_state->x.w.i = 0;
     render_state->color.word = color;
     render_state->source = attached_node_default_render_data;

@@ -11,16 +11,16 @@
 /* Selects a data pointer by ID, using default data for unhandled IDs. */
 void *select_scene_text_by_id(struct TownObjectSet *unused_set, s32 entry_index, s32 data_id)
 {
-    switch (data_id - 12) {
-    case 7:
+    switch (data_id) {
+    case 19:
         return scene_choice_text;
-    case 6:
+    case 18:
         return bar_choice_eighteen_message;
-    case 0:
+    case 12:
         return event_string_fallback;
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(data_id);
     default:
         return scene_string_fallback;

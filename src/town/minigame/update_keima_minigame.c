@@ -153,7 +153,7 @@ void update_race_track_minigame(KeimaState *game) {
                 pair_value += timer_bits;
                 fall_position->x.v = pair_value;
                 fall_random = rand(fall_position);
-                if (fall_random == ((fall_random / 3) * 3)) {
+                if (fall_random % 3 == 0) {
                     spawn_person_radial_effects(game->rec[object_index]);
                 }
                 object_index -= 1;
@@ -176,7 +176,7 @@ void update_race_track_minigame(KeimaState *game) {
             drop_position = game->rec[object_index];
             drop_position->x.v += -0x100000;
             drop_random = rand();
-            if (drop_random == ((drop_random / 3) * 3)) {
+            if (drop_random % 3 == 0) {
                 spawn_person_radial_effects(game->rec[object_index]);
             }
         }

@@ -58,7 +58,7 @@ void invoke_menu_motion_handler(void *obj, struct ObjectPosition *position, stru
 void tick_menu_motion_fade(MenuRingAnimationState *obj, struct ObjectPosition *center);
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
 
-void draw_textured_sprite_quad(void *sprite, struct ObjectPosition *position);
+void draw_textured_sprite_quad(struct DoorTransitionEffect *effect, struct ObjectPosition *position);
 void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* Animated menu ring callback installed by its object creator. */

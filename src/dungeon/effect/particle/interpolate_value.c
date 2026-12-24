@@ -51,7 +51,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     }
     effect->frame_counter--;
     for (row = 0; row < 7; row++) {
-        node = allocate_flagged_object_node(0x12);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node != NULL) {
             segment = NODE_BODY(node);
             segment->ticks_left = 1;

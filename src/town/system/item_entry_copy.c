@@ -1,6 +1,7 @@
 /* Item entry copy and its file-private helper. */
 #include "engine/resource.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/item_lookup.h"
 #include "town/shop.h"
 #include "engine/entity.h"
@@ -39,7 +40,7 @@ static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *sou
         GAME_STATE->item_monsters[record_index] = *record_buffer;
         __builtin_memcpy(GAME_STATE->item_monsters[record_index].name, get_mode_table_entry(entry->subtype),
                          CREATURE_DEFAULT_NAME_SIZE);
-        entry->flags = (entry->flags & 0xC0) | record_index;
+        entry->flags = (entry->flags & ~(FAMILIAR_RECORD_MASK | ITEM_IN_USE)) | record_index;
     }
     state = GAME_STATE;
     state->item_list[slot_index] = entry;

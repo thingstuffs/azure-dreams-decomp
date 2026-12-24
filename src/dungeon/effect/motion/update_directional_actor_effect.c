@@ -50,9 +50,9 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
     case SPIRAL_DARKENING_BEGIN:
         upload_rect.words[0] = 0x01000340;
         upload_rect.words[1] = 0x200020;
-        draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect.rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect, 1, 0);
         upload_rect.words[0] = 0x01000360;
-        draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect.rect, 1, 0);
+        draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect, 1, 0);
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
@@ -237,7 +237,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     s32 offset;
 
     if (spiral_effect_stop_flag != 0) return;
-    node = allocate_list_node(0x212, &anchor->next);
+    node = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &anchor->next);
     if (node == 0) return;
     node->update_callback = update_spiraling_effect_growth_and_fade;
     register_node(node, linked_mesh_processor_address);
@@ -297,7 +297,7 @@ void create_spiral_spawner(ObjectNodeHeader *alloc_arg, s16 value_26, s16 value_
     ObjectNodeHeader *object;
     SpiralingEffectObjectBody *state;
 
-    object = allocate_list_node(0x200, &alloc_arg->next);
+    object = allocate_list_node(NODE_EVICTABLE, &alloc_arg->next);
     if (object != 0) {
         object->update_callback = update_spiral_spawner;
         state = NODE_BODY(object);

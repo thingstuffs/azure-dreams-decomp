@@ -17,7 +17,7 @@
  */
 ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    GteOffset offset;
+    SVECTOR offset;
     ObjectPosition *reference;
     ObjectNodeHeader * obj;
     ObjectPosition *coords;
@@ -43,13 +43,13 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
         part = NODE_BODY(obj);
         part->path = *position;
 
-        offset.distance[0] = offset.distance[1] = offset.distance[2] = 0;
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset.orientation, 1) != 0) {
-            part->path.x.w.i += offset.distance[0];
+        offset.vx = offset.vy = offset.vz = 0;
+        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 1) != 0) {
+            part->path.x.w.i += offset.vx;
             coords->x.w.i = part->path.x.w.i;
-            part->path.y.w.i += offset.distance[1];
+            part->path.y.w.i += offset.vy;
             coords->y.w.i = part->path.y.w.i;
-            part->path.z.w.i += offset.distance[2];
+            part->path.z.w.i += offset.vz;
             coords->z.w.i = part->path.z.w.i;
         }
 

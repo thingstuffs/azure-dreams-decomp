@@ -19,8 +19,8 @@
 /* ActorRecord.action_phase of the dive. */
 enum UboatDivePhase {
     UBOAT_DIVE_SINK = 0, /* sink to the floor and create the dark spot */
-    UBOAT_DIVE_DIVE = 1, /* play the dive frames */
-    UBOAT_DIVE_RAISE_PERISCOPE = 2, /* play the periscope frames, then give control back */
+    UBOAT_DIVE_DIVE = 1, /* show the dive frames, for two ticks at most; off screen go on at once */
+    UBOAT_DIVE_RAISE_PERISCOPE = 2, /* show the periscope frames for three ticks, then give control back; off screen at once */
 };
 
 /* Lowers U-Boat to the floor and dives until only the periscope shows, with a dark spot turning on the floor.
@@ -56,7 +56,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->tail.scratch.u_boat.submerged = 1;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
-            effect = allocate_list_node(0x12, allocation_head);
+            effect = allocate_list_node(NODE_WITH_SPRITE, allocation_head);
             if (effect != NULL) {
                 body->tail.scratch.u_boat.effect = effect;
                 effect->update_callback = update_u_boat_dark_spot;

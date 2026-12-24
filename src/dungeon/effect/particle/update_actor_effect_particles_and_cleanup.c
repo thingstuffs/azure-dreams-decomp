@@ -1,5 +1,4 @@
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
 #include "shared/dungeon_effect_views.h"
 #include "slus/imports.h"
 /* Shaded particle drawing, accelerating return particles, and staged actor effect cleanup. */
@@ -43,45 +42,46 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
     GameWork *state_slot = &g_game_work;
     GpuContext *state =
         g_game_work.draw_buffer;
-    LinkedPointScratch *scratch = (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *prim;
-    LinkedPointPacket *tile_prim;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    DR_MODE *prim;
+    PointPacket *tile_prim;
     u32 draw_mode;
     ObjectNodeHeader *next_object;
-    LinkedPointPacket *packet_start;
+    void *packet_start;
     GpuContext *final_state;
 
     packet_start = state->packetCursor;
-    scratch->ot = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->cursor = packet_start;
+    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
 
     do {
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        tile_prim = scratch->cursor++;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        tile_prim = scratch->packet_cursor;
+        scratch->packet_cursor = tile_prim + 1;
 
-        scratch->index = RotTransPers(scratch, &tile_prim->point.data,
-            &scratch->xy, &scratch->depth);
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile_prim->data,
+            &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile_prim->point.r = particle->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < 0x1E0U) {
+            *(u32 *)&tile_prim->r = particle->color; /* BYTES: Channel stores change brightness scaling. */
 
-            tile_prim->point.r = (tile_prim->point.r * particle->intensity) / 0x100;
-            tile_prim->point.g = (tile_prim->point.g * particle->intensity) / 0x100;
-            tile_prim->point.b = (tile_prim->point.b * particle->intensity) / 0x100;
+            tile_prim->r = (tile_prim->r * particle->intensity) / 0x100;
+            tile_prim->g = (tile_prim->g * particle->intensity) / 0x100;
+            tile_prim->b = (tile_prim->b * particle->intensity) / 0x100;
 
-            setlen(&tile_prim->point, 2);
-            tile_prim->point.code = 0x6A;
+            setlen(tile_prim, 2);
+            tile_prim->code = 0x6A;
 
-            addPrim(&scratch->ot[scratch->index], &tile_prim->point);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile_prim);
 
-            prim = scratch->cursor;
-            scratch->cursor = prim + 1;
+            prim = scratch->packet_cursor;
+            scratch->packet_cursor = prim + 1;
             draw_mode = GetTPage(0, 1, 0, 0);
-            SetDrawMode(&prim->mode, 0, 0, draw_mode & 0xFFFF, 0);
+            SetDrawMode(prim, 0, 0, draw_mode & 0xFFFF, 0);
 
-            addPrim(&scratch->ot[scratch->index], &prim->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], prim);
         }
         next_object = NODE_HEADER(particle)->chain_next;
         if (next_object == 0) {
@@ -93,7 +93,7 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
     } while (1);
 
     final_state = state_slot->draw_buffer;
-    final_state->packetCursor = scratch->cursor;
+    final_state->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -133,7 +133,7 @@ void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 setting_1
     ReturningParticleBody *state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(0x211, &parent->next);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = accelerate_particle_toward_source;
         effect->position->x.w.i = parent->position->x.w.i + offset_x;
@@ -330,7 +330,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         if (angle < -0x300 || angle > 0xD00) {
             sprite->angle_z = angle - 0xD00;
         }
-        task = allocate_flagged_object_node(0x212);
+        task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (task != 0) {
             ObjectPosition *task_motion;
             SpriteFrameState *task_render;

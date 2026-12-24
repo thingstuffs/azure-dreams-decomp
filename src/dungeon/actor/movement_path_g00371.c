@@ -21,8 +21,6 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     ActorActionHandler callback;
     ActorRecord *actor;
     s16 previous_direction;
-    s32 direction_sector;
-    s32 state_direction;
     s16 lookup_direction;
     s16 compare_direction;
     s16 floor_height;
@@ -58,10 +56,8 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
 
     model_flags = sprite->flags;
     if (!(model_flags & SPRITE_OFFSCREEN)) {
-        direction_sector = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        state_direction = direction_sector & 7;
-        lookup_direction = state_direction;
-        compare_direction = state_direction;
+        lookup_direction = VIEW_DIRECTION(entity->facing);
+        compare_direction = lookup_direction;
         if (entity->sprite_direction != compare_direction) {
             unsigned char **direction_table = sprite->frameTable;
             if (direction_table != 0) {
@@ -69,7 +65,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
                               direction_table[compare_direction],
                               sprite->frame_index);
             }
-            entity->sprite_direction = state_direction;
+            entity->sprite_direction = lookup_direction;
         }
 
         if (dir_sprite_flag[lookup_direction] != 0) {

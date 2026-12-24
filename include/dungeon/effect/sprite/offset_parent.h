@@ -13,6 +13,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgpu_packets.h"
+#include "engine/scene.h"
 
 /* The draw cursor reserves 0x34 bytes for each 0x28-byte packet. */
 typedef struct VerticalQuadSlot {
@@ -20,13 +21,8 @@ typedef struct VerticalQuadSlot {
     u8 pad_28[12];
 } VerticalQuadSlot;
 
-typedef struct Row_818E6F98_WorkOutput {
-    s32 w[2];
-} Row_818E6F98_WorkOutput;
-
 /* Queues a textured quad at the supplied world position. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void unlink_node(void *);
 s32 directional_particle_node_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void directional_particle_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

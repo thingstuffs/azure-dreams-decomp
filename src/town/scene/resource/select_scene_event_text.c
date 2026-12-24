@@ -17,8 +17,8 @@
 char *select_scene_event_text(struct TownObjectSet *set, s32 index, s32 text_selector)
 {
 
-    switch (text_selector - 12) {
-    case 7:
+    switch (text_selector) {
+    case 19:
     {
         char *text;
         /* BYTES: without the loop that runs once, set and text_selector are copied to other registers at the entry. */
@@ -31,7 +31,7 @@ char *select_scene_event_text(struct TownObjectSet *set, s32 index, s32 text_sel
         }
         return bar_address_input_fallback_message;
     }
-    case 6:
+    case 18:
     {
         char *text = select_response_and_set_sbs32_flags();
         scene_event_results[0] = text;
@@ -44,11 +44,11 @@ char *select_scene_event_text(struct TownObjectSet *set, s32 index, s32 text_sel
         }
         return bar_pair_fallback_message;
     }
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(text_selector);
-    case 0:
+    case 12:
         return event_string_fallback;
     default:
         return scene_string_fallback;

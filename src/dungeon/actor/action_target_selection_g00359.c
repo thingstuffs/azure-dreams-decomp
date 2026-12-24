@@ -179,7 +179,7 @@ check_flag_8:
         goto fail;
     }
 
-    if ((u16)(-get_actor_height_difference(target_actor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(target_actor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -194,7 +194,7 @@ check_flag_8:
     object->action_phase = 0;
     object->action_callback.handler = 0;
     object->action_id = ACTOR_STATE_ATTACK;
-    actor->accuracy = 0x80;
+    actor->accuracy = ACCURACY_FULL;
     action_mode = 0;
     actor->attack_bonus = 0;
     actor->flags14 |= ACTOR_CLASS_ENABLED;
@@ -209,7 +209,6 @@ check_flag_8:
 /* Selects a target and updates the object's state before dispatching its action. */
 s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor;
-    s32 clear_flag_mask;
     SpriteFrameState *target;
     ActorRecord *found_entry;
     ActorRecord *target_entry;
@@ -219,10 +218,9 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, ObjectPosition 
     actor->flags1C |= ACTOR_PLAYER_SIDE;
     actor->target = choose_best_eligible_entry(sprite, actor, 4);
 
-    clear_flag_mask = -0x2001;
-    actor->flags14 &= clear_flag_mask;
+    actor->flags14 &= ~ACTOR_CLASS_ENABLED;
     target_entry = actor->target;
-    actor->flags1C &= clear_flag_mask;
+    actor->flags1C &= ~ACTOR_PLAYER_SIDE;
     if (target_entry != 0) {
         target = NODE_HEADER(target_entry)->sprite;
         actor->flags14 |= ACTOR_CLASS_ENABLED;
@@ -231,8 +229,8 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, ObjectPosition 
             actor,
             sprite->tile_x,
             sprite->tile_y);
-        actor->flags14 &= clear_flag_mask;
-        actor->flags1C &= clear_flag_mask;
+        actor->flags14 &= ~ACTOR_CLASS_ENABLED;
+        actor->flags1C &= ~ACTOR_PLAYER_SIDE;
         if (found_entry == actor->target) {
             try_attack_target_tile(actor, position, sprite, actor);
             return 0;

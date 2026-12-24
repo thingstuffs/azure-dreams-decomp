@@ -20,7 +20,8 @@
         "0x80174820": "0x80168820",
         "0x80174860": "0x80168860",
         "0x80170E84": "0x80164E84",
-        "0x80170A28": "0x80164A58"
+        "0x80170A28": "0x80164A58",
+        "0x80170E54": "0x80164E84"
       },
       "evidence": "r124w_carve1 run 2: complete registered-home section equality"
     },
@@ -163,7 +164,8 @@
       "vma": "0x80166288",
       "size": 1000,
       "bindings": {
-        "0x8016C8C4": "0x8016C8C4"
+        "0x8016C8C4": "0x8016C8C4",
+        "0x80170E54": "0x80164E84"
       }
     },
     {
@@ -190,7 +192,8 @@
       "vma": "0x801666D4",
       "size": 496,
       "bindings": {
-        "0x8016C8C4": "0x8016C8C4"
+        "0x8016C8C4": "0x8016C8C4",
+        "0x80170E54": "0x80164E84"
       }
     },
     {
@@ -204,7 +207,8 @@
         "0x80170E84": "0x80164E84",
         "0x801740FC": "0x801680FC",
         "0x80174820": "0x80168820",
-        "0x80174850": "0x80168850"
+        "0x80174850": "0x80168850",
+        "0x80170E54": "0x80164E84"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80A250C4 onto dungeon/func_80A1F0C4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
@@ -225,7 +229,8 @@
         "0x80083460": "0x80083460",
         "0x80170E84": "0x80164E84",
         "0x801730B8": "0x801670B8",
-        "0x8016C8C4": "0x8016C8C4"
+        "0x8016C8C4": "0x8016C8C4",
+        "0x80170E54": "0x80164E84"
       },
       "evidence": "LL3a attestation sha256:7f4111d2f53a677f34d2d332f609aed99e4d7b022e67d0ba3e78d2b44d27104e; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -315,7 +320,8 @@
       "vma": "0x8016788C",
       "size": 864,
       "bindings": {
-        "0x8016C8C4": "0x8016C8C4"
+        "0x8016C8C4": "0x8016C8C4",
+        "0x80170E54": "0x80164E84"
       }
     },
     {

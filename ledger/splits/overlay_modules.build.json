@@ -120871,7 +120871,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -121291,7 +121291,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -121711,7 +121711,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -122131,7 +122131,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -122551,7 +122551,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -122971,7 +122971,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123391,7 +123391,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn.c",
+      "source": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -184674,7 +184674,7 @@
       "source": "src/town/devkit/find_devkit_callback_value_index.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80874D84"
@@ -184684,7 +184684,7 @@
       "source": "src/town/devkit/record_devkit_input_and_advance_slot.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80874E18"
@@ -184694,7 +184694,7 @@
       "source": "src/town/devkit/update_input_flag_and_selection.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80874F4C"
@@ -184714,7 +184714,7 @@
       "source": "src/town/devkit/dispatch_devkit_callback_by_run_length.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875060"
@@ -184724,7 +184724,7 @@
       "source": "src/town/devkit/state/run_devkit_page_flag_scan.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875124"
@@ -184734,7 +184734,7 @@
       "source": "src/town/devkit/rounded_bit_index.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087514C"
@@ -184754,7 +184754,7 @@
       "source": "src/town/devkit/entry_pass_indexed_table.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875238"
@@ -184764,7 +184764,7 @@
       "source": "src/town/devkit/set_stage_flag_two_if_ready.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808752CC"
@@ -184774,7 +184774,7 @@
       "source": "src/town/devkit/set_stage_flag_four_if_ready.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875364"
@@ -184804,7 +184804,7 @@
       "source": "src/town/devkit/state/run_devkit_page_1_failure_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808754F0"
@@ -184814,7 +184814,7 @@
       "source": "src/town/scene/advance_stage_2_when_ready.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875518"
@@ -184824,7 +184824,7 @@
       "source": "src/town/devkit/handle_devkit_page_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808755AC"
@@ -184834,7 +184834,7 @@
       "source": "src/town/devkit/handle_devkit_page_2_clear.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875618"
@@ -184864,7 +184864,7 @@
       "source": "src/town/devkit/state/run_devkit_page_2_failed_test_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875778"
@@ -184874,7 +184874,7 @@
       "source": "src/town/devkit/set_devkit_value_to_nine.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808757A0"
@@ -184891,30 +184891,30 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/set_indexed_flag_bit.c",
+      "source": "src/town/shop/state/shop_set_indexed_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875808"
       ]
     },
     {
-      "source": "src/town/scene/flags/clear_indexed_flag_bit.c",
+      "source": "src/town/shop/state/shop_clear_indexed_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80875858"
       ]
     },
     {
-      "source": "src/town/scene/flags/test_indexed_flag_bit.c",
+      "source": "src/town/shop/state/shop_test_indexed_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808758AC"
@@ -185174,7 +185174,7 @@
       "source": "src/town/devkit/dev_copy_overlay_work_and_trace.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80878974"
@@ -185194,7 +185194,7 @@
       "source": "src/town/devkit/load_scene_data_block.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80878A78"
@@ -185211,7 +185211,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185221,7 +185221,7 @@
       ]
     },
     {
-      "source": "src/town/scene/is_next_entry_zero_after_skipping_b.c",
+      "source": "src/town/devkit/shop_skip_accepted_entries.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185234,17 +185234,17 @@
       "source": "src/town/devkit/grid_run_bit_set_operation_a.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087FD58"
       ]
     },
     {
-      "source": "src/town/devkit/run_stage_updates_when_ready.c",
+      "source": "src/town/devkit/advance_devkit_entry_step_152.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087FDA4"
@@ -185264,7 +185264,7 @@
       "source": "src/town/devkit/grid_process_six_entry_pairs_a.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087FE98"
@@ -185274,7 +185274,7 @@
       "source": "src/town/devkit/state/dev_dispatch_flag_test_and_get_result.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087FEF0"
@@ -185294,7 +185294,7 @@
       "source": "src/town/devkit/call_helper_fixed_id.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087FFD0"
@@ -185304,7 +185304,7 @@
       "source": "src/town/devkit/call_helper_fixed_id_b.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8087FFF0"
@@ -185314,7 +185314,7 @@
       "source": "src/town/devkit/call_helper_fixed_id_c.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80880010"
@@ -185324,7 +185324,7 @@
       "source": "src/town/devkit/call_helper_fixed_id_d.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80880030"
@@ -185334,7 +185334,7 @@
       "source": "src/town/devkit/call_helper_fixed_id_e.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80880050"
@@ -185344,7 +185344,7 @@
       "source": "src/town/devkit/call_helper_fixed_id_f.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80880070"
@@ -185384,14 +185384,14 @@
       "source": "src/town/devkit/copy_trace_overlay_work_record.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80880194"
       ]
     },
     {
-      "source": "src/town/scene/advance_table_index_eight_byte_stride.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185444,7 +185444,7 @@
       "source": "src/town/devkit/trigger_selected_entry_operation.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8088116C"
@@ -185454,7 +185454,7 @@
       "source": "src/town/devkit/advance_devkit_entry_step_278.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808811B4"
@@ -185464,7 +185464,7 @@
       "source": "src/town/devkit/finish_stage_for_index.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_8088124C"
@@ -185484,7 +185484,7 @@
       "source": "src/town/devkit/clear_table_flag_pair.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808813CC"
@@ -185504,7 +185504,7 @@
       "source": "src/town/devkit/read_selected_table_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80881478"
@@ -185521,7 +185521,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/clear_indexed_flag_bit_unless_index_one.c",
+      "source": "src/town/shop/state/shop_clear_indexed_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185544,14 +185544,14 @@
       "source": "src/town/devkit/copy_trace_overlay_work_record.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808815D4"
       ]
     },
     {
-      "source": "src/town/devkit/scale_stored_value_and_base_alt.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185564,14 +185564,14 @@
       "source": "src/town/devkit/redraw_busy_entry_list.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808816D8"
       ]
     },
     {
-      "source": "src/town/devkit/copy_shop_runtime_callback_devkit.c",
+      "source": "src/town/shop/shop_invoke_runtime_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185581,7 +185581,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/dev_report_kind_mode_sno_alt.c",
+      "source": "src/town/devkit/dev_report_kind_mode_sno.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185614,7 +185614,7 @@
       "source": "src/town/scene/post_slot_ready_code.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80883198"
@@ -185624,7 +185624,7 @@
       "source": "src/town/scene/post_entry_gates_allow_handler.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808831E0"
@@ -185641,17 +185641,17 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/process_pair_bit_table.c",
+      "source": "src/town/devkit/clear_table_flag_pair.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_808832D4"
       ]
     },
     {
-      "source": "src/town/devkit/copy_devkit_scene_step_reset.c",
+      "source": "src/town/devkit/reset_cursor_and_redraw_list.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185661,10 +185661,10 @@
       ]
     },
     {
-      "source": "src/town/scene/read_selected_devkit_entry_value.c",
+      "source": "src/town/devkit/read_selected_table_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80883380"
@@ -185711,7 +185711,7 @@
       ]
     },
     {
-      "source": "src/town/scene/shift_index_and_add_offset.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185721,17 +185721,17 @@
       ]
     },
     {
-      "source": "src/town/devkit/redraw_devkit_list_and_rekey_rows.c",
+      "source": "src/town/devkit/redraw_busy_entry_list.c",
       "recipe": {
         "cfg": "2.6.3-G0",
-        "row_asflags": "--aspsx-version=2.40"
+        "row_asflags": "--aspsx-version=2.34"
       },
       "rows": [
         "town/func_80883548"
       ]
     },
     {
-      "source": "src/town/devkit/propagate_devkit_flag_pair.c",
+      "source": "src/town/devkit/propagate_devkit_page_flag_pair.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185751,7 +185751,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/forward_indexed_table_value.c",
+      "source": "src/town/devkit/clear_devkit_flag_for_index.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185771,7 +185771,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/find_callback_value_index.c",
+      "source": "src/town/devkit/find_devkit_callback_value_index.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185821,7 +185821,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/run_flag_pair_3_leading_id_dispatch.c",
+      "source": "src/town/devkit/state/run_devkit_page_flag_scan.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185841,7 +185841,7 @@
       ]
     },
     {
-      "source": "src/town/map/state/select_flag_test_page_and_redraw_grid.c",
+      "source": "src/town/devkit/run_devkit_page_redraw_scan.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185891,7 +185891,7 @@
       ]
     },
     {
-      "source": "src/town/scene/dispatch_first_failed_entry.c",
+      "source": "src/town/devkit/call_devkit_callback_at_first_failure.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185901,7 +185901,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/run_flag_pair_1_first_failed_dispatch.c",
+      "source": "src/town/devkit/state/run_devkit_page_1_failure_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185951,7 +185951,7 @@
       ]
     },
     {
-      "source": "src/town/scene/dispatch_first_failed_entry_b.c",
+      "source": "src/town/scene/call_indexed_callback_failed_test.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185961,7 +185961,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/run_flag_pair_2_first_failed_dispatch.c",
+      "source": "src/town/devkit/state/run_devkit_page_2_failed_test_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186001,7 +186001,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/clear_indexed_flag_bit_unless_index_one.c",
+      "source": "src/town/shop/state/shop_clear_indexed_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186021,7 +186021,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/dev_copy_overlay_work_and_trace_48.c",
+      "source": "src/town/devkit/trace_work_record_kinds.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186061,7 +186061,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186121,7 +186121,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/get_selected_flag_stage.c",
+      "source": "src/town/devkit/state/shop_check_selected_entry_state.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186131,7 +186131,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/update_combined_flag_from_two_flags.c",
+      "source": "src/town/devkit/state/shop_update_availability_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186281,7 +186281,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/shift_index_and_add_offset_b.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186301,7 +186301,7 @@
       ]
     },
     {
-      "source": "src/town/scene/invoke_runtime_callback_offset_zero.c",
+      "source": "src/town/shop/shop_invoke_runtime_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186321,7 +186321,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186341,7 +186341,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/grid_run_bit_set_operation_b.c",
+      "source": "src/town/devkit/grid_run_bit_set_operation_a.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186361,7 +186361,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/select_first_unset_devkit_entry.c",
+      "source": "src/town/devkit/shop_find_first_eligible_entry.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186371,7 +186371,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/grid_process_six_entry_pairs_b.c",
+      "source": "src/town/devkit/grid_process_six_entry_pairs_a.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186501,7 +186501,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/shift_index_and_add_offset_c.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186531,7 +186531,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186541,7 +186541,7 @@
       ]
     },
     {
-      "source": "src/town/scene/is_next_entry_zero_after_skipping.c",
+      "source": "src/town/devkit/shop_skip_accepted_entries.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186551,7 +186551,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/call_entry_has_bit.c",
+      "source": "src/town/devkit/trigger_selected_entry_operation.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186561,7 +186561,7 @@
       ]
     },
     {
-      "source": "src/town/shop/advance_shop_entry_index_278.c",
+      "source": "src/town/devkit/advance_devkit_entry_step_278.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186571,7 +186571,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/clear_flags_and_dispatch_rejected_entry.c",
+      "source": "src/town/devkit/finish_stage_for_index.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186581,7 +186581,7 @@
       ]
     },
     {
-      "source": "src/town/scene/dispatch_first_rejected_entry_b.c",
+      "source": "src/town/devkit/dispatch_first_rejected_entry.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186591,7 +186591,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/pass_pair_bit_table.c",
+      "source": "src/town/devkit/clear_table_flag_pair.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186661,7 +186661,7 @@
       ]
     },
     {
-      "source": "src/town/scene/multiply_array_value_by_eight_and_add_offset.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186681,7 +186681,7 @@
       ]
     },
     {
-      "source": "src/town/scene/invoke_runtime_callback_zero.c",
+      "source": "src/town/shop/shop_invoke_runtime_callback.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186741,7 +186741,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186751,7 +186751,7 @@
       ]
     },
     {
-      "source": "src/town/scene/is_next_entry_zero_after_skipping_b.c",
+      "source": "src/town/devkit/shop_skip_accepted_entries.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186761,7 +186761,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/post_code_107_if_entry_bit_0.c",
+      "source": "src/town/scene/post_slot_ready_code.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186771,7 +186771,7 @@
       ]
     },
     {
-      "source": "src/town/shop/advance_shop_entry_index_107.c",
+      "source": "src/town/scene/post_entry_gates_allow_handler.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186781,7 +186781,7 @@
       ]
     },
     {
-      "source": "src/town/scene/select_first_unmet_table_entry.c",
+      "source": "src/town/devkit/shop_find_first_eligible_entry.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186791,7 +186791,7 @@
       ]
     },
     {
-      "source": "src/town/scene/pass_pair_table_values.c",
+      "source": "src/town/devkit/clear_table_flag_pair.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186801,7 +186801,7 @@
       ]
     },
     {
-      "source": "src/town/scene/reset_scene_cursor_and_redraw_list.c",
+      "source": "src/town/devkit/reset_cursor_and_redraw_list.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186811,7 +186811,7 @@
       ]
     },
     {
-      "source": "src/town/scene/get_selected_table_value_plus_offset.c",
+      "source": "src/town/scene/get_table_entry_plus_global.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186851,7 +186851,7 @@
       ]
     },
     {
-      "source": "src/town/scene/copy_block_to_global_buffer.c",
+      "source": "src/town/devkit/copy_scene_buffer_data.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186861,7 +186861,7 @@
       ]
     },
     {
-      "source": "src/town/scene/shift_index_and_add_offset.c",
+      "source": "src/town/devkit/scale_stored_value_and_base.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -186871,7 +186871,7 @@
       ]
     },
     {
-      "source": "src/town/scene/load_fixed_record_list.c",
+      "source": "src/town/scene/setup_data_resolve_record_indices.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""

@@ -22,10 +22,6 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     s16 *x_steps;
     s16 *y_step;
     s32 direction;
-    s32 target_x;
-    s32 offset_x;
-    s32 target_y;
-    s32 offset_y;
     s32 actor_ref;
 
     direction = FACING_DIRECTION(actor->movement_facing);
@@ -87,12 +83,8 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            target_x = tile_origin(sprite->tile_x);
-            offset_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = (target_x - offset_x) << 0x10 >> 1;
-            target_y = tile_origin(sprite->tile_y);
-            offset_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (target_y - offset_y) << 0x10 >> 1;
+            motion->velocity_x.v = distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10 >> 1;
+            motion->velocity_y.v = distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10 >> 1;
         }
 
         body->action_timer--;

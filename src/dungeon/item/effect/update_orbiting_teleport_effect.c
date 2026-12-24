@@ -107,29 +107,12 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
     case 2: {
         move_ticks = anim->phase_ticks;
         if (move_ticks != 0) {
-            s32 y_work;
-            s32 y_step;
-            s32 x_work;
-            s32 x_step;
+            SpriteFrameState *owner_sprite = anim->owner_sprite;
 
-            x_work = (s32) anim->owner_sprite;
-            x_step = ((SpriteFrameState *)x_work)->tile_x;
-            x_work = position->x.w.i;
-            x_step <<= 6;
-            x_work -= 0x20;
-            x_step -= x_work;
-            x_step /= move_ticks;
-            position->x.w.i += x_step;
-
-            y_work = (s32) anim->owner_sprite;
+            position->x.w.i += ((owner_sprite->tile_x << 6) + 0x20 - position->x.w.i) / move_ticks;
+            owner_sprite = anim->owner_sprite;
             height_delta = anim->phase_ticks;
-            y_step = ((SpriteFrameState *)y_work)->tile_y;
-            y_work = position->y.w.i;
-            y_step <<= 6;
-            y_work -= 0x20;
-            y_step -= y_work;
-            y_step /= height_delta;
-            position->y.w.i += y_step;
+            position->y.w.i += ((owner_sprite->tile_y << 6) + 0x20 - position->y.w.i) / height_delta;
             position->z.w.i += (anim->owner->ground_height - position->z.w.i) / anim->phase_ticks;
         }
         anim->phase_ticks--;

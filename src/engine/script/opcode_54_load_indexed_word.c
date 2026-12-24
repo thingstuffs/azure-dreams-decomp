@@ -2,6 +2,7 @@
 
 #include "engine/script.h"
 #include "engine/message.h"
+#include "engine/script/vm.h"
 
 /* Opcode 0x36: Load word: v[var] = LE32(addr32 + 4 * u8). */
 void script_load_table_word_a(MessageWindow *window) {
@@ -13,6 +14,7 @@ void script_load_table_word_a(MessageWindow *window) {
     u8 src_index;
     u32 src_offset;
     u32 base_address;
+    u8 *table;
 
     operand_ptr = window->cursor;
     dst_index = operand_ptr[0];
@@ -28,8 +30,9 @@ void script_load_table_word_a(MessageWindow *window) {
     window->cursor = operand_ptr + 5;
     controller = window->controller;
 
-    controller->variables[dst_index] = *(u8 *)(base_address + src_offset);
-    src_bytes = (u8 *)(base_address + src_offset);
+    table = script_address_from_word(base_address);
+    controller->variables[dst_index] = table[src_offset];
+    src_bytes = &table[src_offset];
     controller->variables[dst_index] += src_bytes[1] << 8;
     controller->variables[dst_index] += src_bytes[2] << 16;
     controller->variables[dst_index] += (u32)src_bytes[3] << 24;

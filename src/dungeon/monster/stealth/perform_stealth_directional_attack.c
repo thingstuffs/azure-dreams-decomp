@@ -53,7 +53,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
         }
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = stealth_behavior_entry;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

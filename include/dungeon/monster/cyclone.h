@@ -104,8 +104,8 @@ enum CycloneState {
 /* ActorRecord.action_phase of the actions with which Cyclone creates an effect object. */
 enum CycloneEffectPhase {
     CYCLONE_EFFECT_CREATE = 0, /* wait for frame 1, then create the object; off screen go to FINISH */
-    CYCLONE_EFFECT_WAIT = 1, /* wait for the ticks of the object; the anorexia action sets or clears the status at the end */
-    CYCLONE_EFFECT_FINISH = 2, /* wait four ticks, spend MP, give control back */
+    CYCLONE_EFFECT_WAIT = 1, /* wait for the ticks of the object (one tick in advance_source_adjusted_motion_action, see its BUG note); the anorexia action sets or clears the status at the end */
+    CYCLONE_EFFECT_FINISH = 2, /* wait four ticks or until the frames end, spend MP, give control back */
 };
 
 #endif

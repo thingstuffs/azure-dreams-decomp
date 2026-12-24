@@ -44,7 +44,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/direction.h"
 
-void * (*const resource10_slot0_entry0)(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height) = spawn_snowman;
+ActorRecord *(*const resource10_slot0_entry0)(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_snowman;
 void (*const resource10_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) = update_actor_callbacks_animation_and_ground;
 
 /* Projects linked effect positions and queues their colored pixel and drawing-mode packets by depth. */
@@ -203,7 +203,7 @@ void create_converging_fading_sprite(
 
 /* Creates a Snowman actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -957,7 +957,7 @@ s16 try_snowman_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -969,7 +969,7 @@ s16 try_snowman_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, snowman_direction_frames, actor->facing);
         actor->pending_turn_updates--;
@@ -993,7 +993,7 @@ void begin_snowman_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             SELECT_VIEW_FRAMES(sprite, snowman_direction_frames, actor->facing);
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
     }
@@ -1049,7 +1049,7 @@ void move_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     void *check_value = sprite;
 
     if (update_actor_movement_to_tile(body, motion, check_value, actor) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(check_value, actor) > 0) {
             body->action_callback.handler = update_snowman_behavior;
@@ -1079,7 +1079,7 @@ void hop_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, snowman_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
 
@@ -1102,7 +1102,7 @@ void hop_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 body->action_count;
 
             body->action_data.height =
-                (-rsin(body->action_count * 0x199)) << 10;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         height = body->height_offset.value;
@@ -1142,7 +1142,7 @@ void hop_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     globals = &g_dungeon_status;
@@ -1298,7 +1298,7 @@ void advance_snowman_spell_action(ActorRecord *body, ObjectPosition *motion, Spr
                     actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, 0x10);
+                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
@@ -1408,7 +1408,7 @@ const SnowmanDirectionTable oscillating_effect_directions = {{
 
 /* Applies a value change and directional displacement, then returns the actor to its tile and restores
  * movement. */
-void advance_snowman_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_knock_back_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 return_frames;
     s32 origin_y;
     s16 previous_frames;
@@ -1813,9 +1813,9 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
                 height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
                     ActorRecord *current = actor;
-                    if (current->species >= 0x33 && current->species <= 0x36) {
+                    if (current->species >= MONSTER_WALL_OF_FIRE && current->species <= MONSTER_ROCK) {
                         s16 angle;
-                        Resource10DirectionOffset *offset;
+                        SignedPair16 *offset;
 
                         current->hp = 0;
                         current->hp_delta = -1;
@@ -1862,8 +1862,8 @@ void prepare_directional_attacks_for_neighbor_entities(ActorRecord *cursor, s32 
             (tile->tile_y == (match_y & 0xFFFF)) &&
             (height = height_data->z.w.i, height <= target_height + 0x38) &&
             (height > target_height - 0x38) &&
-            (cursor->species < 0x33 || cursor->species > 0x36)) {
-            actor->accuracy = 0x7C;
+            (cursor->species < MONSTER_WALL_OF_FIRE || cursor->species > MONSTER_ROCK)) {
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus =
                 (actor->current_attack * 3) >> 1;
             prepare_directional_attack(actor, owner,
@@ -1904,7 +1904,7 @@ void update_snowman_break_obstacles(ActorRecord *body, ObjectPosition *position,
     case ACTOR_BREAK_OBSTACLES_STRIKE:
         if (((--body->action_timer) == 0x11) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            Resource10DirectionOffset *direction_offset;
+            SignedPair16 *direction_offset;
             s32 height;
             s32 target_x;
             s32 tile_x;
@@ -1927,7 +1927,7 @@ void update_snowman_break_obstacles(ActorRecord *body, ObjectPosition *position,
         }
         if ((body->action_timer == 9) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            Resource10DirectionOffset *direction_offset;
+            SignedPair16 *direction_offset;
             u16 angle;
             s32 height;
             s32 tile_x;
@@ -2015,14 +2015,14 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
     s32 height_step;
     s32 cosine_product;
     s32 heading_y;
-    Resource10DirectionOffset *direction_entry;
+    SignedPair16 *direction_entry;
     s32 heading_x;
     s32 radius;
     s32 x_step;
     s32 x_product;
     s32 y_step;
     s32 y_product;
-    Resource10DirectionOffset direction;
+    SignedPair16 direction;
     SnowmanDirectionTable directions;
     s32 render_step;
     s32 phase_angle;
@@ -2137,13 +2137,13 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
 /* Spawns a small gray oscillating sprite near the source, oriented relative to the camera. */
 void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    Resource10DirectionOffset direction;
+    SignedPair16 direction;
     SnowmanDirectionTable directions;
     s16 angle;
     s32 jitter;
     s32 coordinate;
     s32 x_offset;
-    Resource10DirectionOffset *direction_entry;
+    SignedPair16 *direction_entry;
     ObjectNodeHeader *object;
     RandomizedOscillatingEffectBody *state;
     ObjectPosition *transform;

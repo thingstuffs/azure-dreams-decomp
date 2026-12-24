@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
@@ -18,6 +19,6 @@ void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteF
         entity->action_callback.handler = update_beldo_turn_action;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        entity->height_offset.parts.high = -0x20;
+        entity->height_offset.parts.high = HOVER_HEIGHT;
     }
 }

@@ -6,6 +6,7 @@
 #include "shared/object_node.h"
 #include "sdk/libgpu.h"
 #include "dungeon/monster/ifrit.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
@@ -50,26 +51,18 @@ extern void transform_rotated_vertices();
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center
  * displacement.
  */
-/* UNION: render_linked_textured_strips initializes min_xy and max_xy by halves and updates those same local
- * bounds as masked words. */
-typedef union {
-    s32 word;
-    struct { u16 x; u16 y; } parts;
-} PackedScreenPoint;
-
 s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
 {
     IfritStripWork storage;
     s32 depth;
-    s32 biased_depth;
     s32 prev_depth;
     s32 next_depth;
     s32 extends_right;
     SVECTOR *vertices;
     s32 right_bound;
     s32 ot_offset;
-    PackedScreenPoint min_xy;
-    PackedScreenPoint max_xy;
+    ScratchPair min_xy;
+    ScratchPair max_xy;
     s32 i;
     s32 *scratch_ptr;
     s32 screen_width;
@@ -151,8 +144,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
             vertex_depth = RotTransPers(&vertices[i], &storage.screen.word, scratch_ptr, scratch_ptr);
             prev_depth = depth;
             screen_x = storage.screen.parts.x;
-            biased_depth = prev_depth - 8;
-            next_depth = biased_depth + vertex_depth;
+            next_depth = prev_depth + (vertex_depth - 8);
             extends_right = (s16)max_xy.word < screen_x;
             depth = next_depth;
             bits_x = storage.screen.parts.x;

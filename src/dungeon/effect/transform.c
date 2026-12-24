@@ -17,7 +17,7 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
     SpriteFrameState *display;
     ObjectPosition *input_copy;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = advance_arcing_effect_motion;
@@ -127,7 +127,7 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
     TransformGrowthSpriteBody *state;
     ObjectPosition *object_transform;
 
-    return_value = allocate_flagged_object_node(0x212);
+    return_value = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (return_value != 0) {
         state = NODE_BODY(return_value);
         return_value->update_callback = &update_brightening_growth_effect;

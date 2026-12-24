@@ -29,7 +29,7 @@ void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             actor->attack_bonus = 0x10;
         } else {
             body->action_id = ACTOR_STATE_ATTACK;
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
         SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);

@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "engine/graphics/sprite_animation.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/object_node.h"
@@ -28,12 +29,12 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void * (*const resource07_slot0_entry0)(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a) = spawn_grineut;
+ActorRecord *(*const resource07_slot0_entry0)(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a) = spawn_grineut_slot_g;
 void (*const resource07_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_grineut_motion_and_facing;
 
 /* Creates a Grineut actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_grineut(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_grineut_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -241,7 +242,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
     SpriteSourceEntry *base;
     void *base_word;
     u16 scratch;
-    s16 offset[3];
+    SVECTOR offset;
     s8 result;
     u16 state;
     u8 *table;
@@ -249,7 +250,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 
@@ -437,7 +438,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
             0);
     }
 
-    if (!resolve_record_orientation_or_fallback(sprite->source, sprite, offset, 1)) {
+    if (!resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 1)) {
         return;
     }
     if (sprite->frameTable != grineut_frame_set_1) {
@@ -455,11 +456,11 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
     color = COLOR_NEUTRAL;
     effect_node->update_callback = griffon_object_callback;
     effect_node->position->x.w.i =
-        position->x.w.i + offset[0];
+        position->x.w.i + offset.vx;
     effect_node->position->y.w.i =
-        position->y.w.i + offset[1];
+        position->y.w.i + offset.vy;
     effect_node->position->z.w.i =
-        position->z.w.i + offset[2];
+        position->z.w.i + offset.vz;
     sub = effect_node->sprite;
     base = &secondary_sprite;
     child = NODE_BODY(effect_node);
@@ -477,7 +478,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
-void advance_grineut_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_monster_path_step_or_hop(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 tile_mask;
     s16 move_result;
     s16 direction;
@@ -790,7 +791,7 @@ s16 try_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -802,7 +803,7 @@ s16 try_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, grineut_frame_set_1, actor->facing);
         actor->pending_turn_updates--;
@@ -826,7 +827,7 @@ void begin_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             SELECT_VIEW_FRAMES(sprite, grineut_frame_set_1, actor->facing);
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
     }
@@ -881,7 +882,7 @@ s16 relink_grineut_path(ActorRecord *actor, ObjectPosition *position, SpriteFram
  */
 void move_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
@@ -916,7 +917,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, grineut_frame_set_6, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->tail.scratch.grineut.timer = 5;
+        body->tail.scratch.grineut.timer = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
 
@@ -939,7 +940,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 body->tail.scratch.grineut.timer;
 
             body->action_data.height =
-                (-rsin(body->tail.scratch.grineut.timer * 0x199)) << 10;
+                (-rsin(body->tail.scratch.grineut.timer * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         height_offset = body->height_offset.value;
@@ -974,7 +975,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     global_base = &g_dungeon_status;
@@ -1218,7 +1219,7 @@ copy_existing:
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing,
-                    0x10);
+                    SPELL_CAST_SCAN_TILES);
                 x = actor->target_tile_x;
                 y = actor->target_tile_y;
                 x = abs(x);
@@ -1461,7 +1462,7 @@ void grow_hopping_grineut(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 }
 
 /* Waits for a status effect to clear, updates actor status and activity counts, then restores movement. */
-void update_sleeping_grineut(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_monster_and_lie_down_again(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
     DungeonGlobalStatus *dungeon_counters;

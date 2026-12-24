@@ -26,7 +26,7 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
     const u8 *interaction_script;
     u32 color;
 
-    object = allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         color = COLOR_NEUTRAL;

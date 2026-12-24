@@ -41,7 +41,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
     callback = update_trailing_effect_animation;
     effect_entry = linked_effect_direction_entries;
     while (effect_index < 6) {
-        effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
         if (effect != NULL) {
             effect->update_callback = callback;
             register_node(effect, draw_linked_segment_aligned_quads);
@@ -63,8 +63,8 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             effect_data->target = (TrailVector *)target_pos;
             effect_data->owner = actor;
-            effect_data->timer.s = 0x20;
-            effect_data->shade_offset.s = effect_index;
+            effect_data->timer = 0x20;
+            effect_data->shade_offset = effect_index;
             do {
                 effect_data->history[point_index].x = effect_pos->x.w.i;
                 effect_data->history[point_index].y = effect_pos->y.w.i;

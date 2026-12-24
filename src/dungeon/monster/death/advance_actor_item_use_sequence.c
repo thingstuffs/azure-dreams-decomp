@@ -28,9 +28,9 @@
 enum DeathSpellPhase {
     DEATH_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     DEATH_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
-    DEATH_SPELL_GATHER = 2, /* hold frame 2 for 22 ticks and draw particles in */
+    DEATH_SPELL_GATHER = 2, /* hold frame 2 for 22 ticks and draw particles in; off screen go on at once */
     DEATH_SPELL_RELEASE = 3, /* at frame 5 let the spell go with a burst of particles */
-    DEATH_SPELL_HOLD = 4, /* hold that frame for 20 ticks or until the spell has ended */
+    DEATH_SPELL_HOLD = 4, /* hold that frame for 20 ticks, or until the frames or the spell end */
     DEATH_SPELL_FINISH = 5, /* wait until the spell has ended, then end the pose and give control back */
 };
 
@@ -106,7 +106,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                     actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, 0x10);
+                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
@@ -163,7 +163,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         if (!(body->action_timer & 1) || body->action_timer < 0x13) {
             return;
         }
-        node = allocate_flagged_object_node(0x212);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (node == NULL) {
             return;
         }

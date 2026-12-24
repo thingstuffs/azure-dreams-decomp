@@ -48,7 +48,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
          * (adrando.com/guide/bugs.html).
          */
         if (entity->species >= MONSTER_KEWNE) {
-            if (!(entity->status_flags & 0x800000)) {
+            if (!(entity->status_flags & TALENT_KEEPS_APPEARANCE)) {
                 if (entity->carried_item.kind == 0) {
                     if (feed_actor_restore_mp(entity,
                             (entity_action_selectors[entity->species] >> 6) & 3,
@@ -62,7 +62,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
                     entity->carried_item.kind = item->kind;
                     entity->carried_item.amount = item->amount;
                     entity->carried_item.flags = item->flags;
-                    entity->status_flags |= 0x800000;
+                    entity->status_flags |= TALENT_KEEPS_APPEARANCE;
                     create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
                     stored = 1;
                     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
@@ -76,7 +76,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
     new_context = stored;
     if (new_context == 0 &&
         ((entity->species < MONSTER_KEWNE) ||
-         (entity->status_flags & 0x800000) ||
+         (entity->status_flags & TALENT_KEEPS_APPEARANCE) ||
          (entity->carried_item.kind != 0))) {
         text_cursor = get_unused_text_buffer();
         call_entity = entity;

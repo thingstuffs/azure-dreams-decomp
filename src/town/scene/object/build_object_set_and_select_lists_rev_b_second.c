@@ -58,11 +58,11 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
         do {
             flags = row->flags;
             group = (flags >> 24) & 0x3F;
-            bank = flags >> 21;
             if (group != previous_group) {
+                bank = (flags >> 23) & 1;
                 pp++;
                 previous_group = group;
-                town_scene_root->banks[(bank & 4) >> 2][group].position_entry.entry_list = pp;
+                town_scene_root->banks[bank][group].position_entry.entry_list = pp;
                 *pp = 0;
             }
             if (row->object_record != 0 && ((row->flags >> 15) & 1) == 0) {

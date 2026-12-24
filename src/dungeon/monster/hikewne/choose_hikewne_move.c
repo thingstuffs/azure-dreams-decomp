@@ -25,7 +25,7 @@
 #include "dungeon/actor/state.h"
 
 #include "dungeon/item/get_actor_height_difference_api.h"
-extern s16 check_directional_move_and_terrain(s16, void *, void *, s32);
+extern s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/level/tile.h"
@@ -35,7 +35,7 @@ extern s16 check_directional_move_and_terrain(s16, void *, void *, s32);
 
 
 /* Selects a movement direction and updates the actor's position and movement state. */
-void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     u16 dungeon_flags = g_dungeon_status.flags;
     s32 limit_detour = 0;
     s16 detour_check;

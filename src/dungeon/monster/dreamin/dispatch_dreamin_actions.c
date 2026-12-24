@@ -31,7 +31,7 @@
 #include "dungeon/level/room_flags.h"
 
 
-/* Dispatch actor behavior and update its facing animation from dungeon state. */
+/* Selects Dreamin's movement, attacks, hypnosis (TURN_ACTION_SPECIAL) and spells, and restores its idle frames. */
 void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 initial_flags;
@@ -47,7 +47,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
     dungeon_status = &g_dungeon_status;
     if (dungeon_status->flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 
@@ -80,7 +80,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
             if (actor->flags1C & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
-                update_kewne_parent_motion(body, position, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 return;
             }
 
@@ -99,7 +99,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             }
 
             if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-                choose_block_move_slot_a(body, position, sprite, actor);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
 
@@ -110,12 +110,12 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                     }
                 }
 
-                if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+                if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
                 actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
                 if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
-                    choose_block_move_slot_a(body, position, sprite, actor);
+                    choose_monster_move(body, position, sprite, actor);
                     return;
                 }
             }
@@ -163,7 +163,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             case TURN_ACTION_SPECIAL_2:
             case TURN_ACTION_MOVE:
             default:
-                choose_block_move_slot_a(body, position, sprite, actor);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }

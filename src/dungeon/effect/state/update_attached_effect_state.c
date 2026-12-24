@@ -91,7 +91,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
             return 0;
         }
         caster->hp_delta += delta;
-        create_actor_value_popup(0x10, caster, amount, 1);
+        create_actor_value_popup(POPUP_HP_RESTORED, caster, amount, 1);
         return 0;
     }
     case 4:

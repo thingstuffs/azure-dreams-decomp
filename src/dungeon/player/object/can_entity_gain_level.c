@@ -17,6 +17,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "engine/entity/experience_data.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/record_ptrs.h"
 #include "engine/town.h"
 #include "engine/item.h"
@@ -320,6 +321,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             ability_table = item_action_definitions;
             gained_flag = 1;
             levels_left = 100 - level;
+            /* BYTES: A loop over the ability array changes the order of the values set before it. */
             ability_slot = ((u8 *)actor) + 6;
 loop_0:
             gained = gained_base + slot;
@@ -359,11 +361,11 @@ loop_0:
                 dungeon_event_pending_flag = 1;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
-            stat_gain_m = 0x8003;
+            stat_gain_m = POPUP_FLASHING | 3;
             if ((actor->flags14 & ACTOR_CLASS_ENABLED) != 0) {
-                stat_gain_m = 0x8002;
+                stat_gain_m = POPUP_FLASHING | 2;
             }
-            create_actor_value_popup(stat_gain_m, actor, -2, 1);
+            create_actor_value_popup(stat_gain_m, actor, POPUP_LABEL_LEVEL_UP, 1);
 
             message = get_unused_text_buffer();
             text_end = expand_text_control_codes(dungeon_level_up_banner_message, message);
@@ -644,7 +646,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         dungeon_event_pending_flag = 1;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
-    create_actor_value_popup(0x8003, body, -3, 1);
+    create_actor_value_popup(POPUP_FLASHING | 3, body, POPUP_LABEL_LEVEL_DOWN, 1);
     play_sound_if_enabled(0x615);
 
     message_start = get_unused_text_buffer();
@@ -823,11 +825,11 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
     }
     if ((s8)defeated_actor->target->species >= 0) {
         experience = defeated_actor->exp_reward;
-        if (defeated_actor->target->status_flags & 0x20) {
+        if (defeated_actor->target->status_flags & TALENT_GROWTH_PROMOTED) {
             experience *= 2;
         }
 
-        if (defeated_actor->status_flags & 0x40) {
+        if (defeated_actor->status_flags & TALENT_REWARD_DOUBLED) {
             experience *= 2;
         }
         recipient_count = 1;
@@ -855,7 +857,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
                         bonus_shift = level_delta < 2 ? 0 : 1;
                         award = experience + (experience >> bonus_shift);
                     }
-                    create_actor_value_popup(0x82, member, award, 1);
+                    create_actor_value_popup(POPUP_EXPERIENCE | 2, member, award, 1);
                     /*
                      * BUG: masking the award to 16 bits wraps EXP above 65535 before the accumulator can
                      * saturate it. Clamp the wide award first.
@@ -887,13 +889,13 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
              * (adrando.com/guide/bugs.html).
              */
             accumulate_experience_award(global_member, award & 0xFFFF);
-            create_actor_value_popup(0x82, dungeon_actor_ring_anchor, award, 1);
+            create_actor_value_popup(POPUP_EXPERIENCE | 2, dungeon_actor_ring_anchor, award, 1);
             return award;
         }
 
         experience = defeated_actor->exp_reward;
         accumulate_experience_award(defeated_actor->target, experience);
-        create_actor_value_popup((defeated_actor->target->flags14 & ACTOR_CLASS_ENABLED) ? 0x82 : 0x83, defeated_actor->target, defeated_actor->exp_reward, 1);
+        create_actor_value_popup((defeated_actor->target->flags14 & ACTOR_CLASS_ENABLED) ? POPUP_EXPERIENCE | 2 : POPUP_EXPERIENCE | 3, defeated_actor->target, defeated_actor->exp_reward, 1);
     }
     return experience;
 }
@@ -1022,10 +1024,10 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
                 actor->flags1C |= ACTOR_OUT_OF_ACTION;
                 actor->flags1C |= ACTOR_PLAYER_AWARE;
                 entry = player->familiar_items[slot_index];
-                entry->flags &= 0xDF;
+                entry->flags &= ~ITEM_IN_USE;
                 ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
                 update_mode = 3;
-                record_index = entry->flags & 0x1F;
+                record_index = entry->flags & FAMILIAR_RECORD_MASK;
                 familiar_record_slots[record_index] = saved = &familiar_record_storage[record_index];
                 __builtin_memcpy(saved, actor, sizeof(*saved));
                 break;

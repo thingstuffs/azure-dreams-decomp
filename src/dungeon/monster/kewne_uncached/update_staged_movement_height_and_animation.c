@@ -20,7 +20,7 @@
 /* Updates the actor's staged movement, height, and directional animation. */
 void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u32 direction_offset;
+    u32 direction_index;
 
     switch (body->action_phase) {
 
@@ -40,11 +40,11 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         }
 
         sprite->frame_ticks -= 2;
-        direction_offset = (actor->facing >> 8) & 0xE;
+        direction_index = FACING_DIRECTION(actor->facing);
         motion->velocity_x.v -=
-            dir_step_x[direction_offset >> 1] << 16;
+            dir_step_x[direction_index] << 16;
         motion->velocity_y.v -=
-            dir_step_y[direction_offset >> 1] << 16;
+            dir_step_y[direction_index] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
             SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_rise_direction_frames, actor->facing);
             body->action_phase++;

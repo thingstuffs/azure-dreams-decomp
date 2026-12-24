@@ -18,10 +18,10 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     s16 number_buf[8];
     s16 time_buf[4];
     s16 icon_x;
-    s32 *icon_cursor;
-    s32 *inactive_icon;
+    void **icon_cursor;
+    void **inactive_icon;
     s32 icon_index;
-    s32 icon_data;
+    void *icon_data;
     s32 bit_one;
     s16 icon_y;
     u32 hours;
@@ -38,7 +38,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     CardMenuDisplayNode *widget;
 
     u8 *footer_buf;
-    s32 *icon_table;
+    void **icon_table;
 
     widget = &panel->entries[4]->display;
     func_8003830C(panel->selected_slot + 1, text_buf);
@@ -46,13 +46,13 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     strcat_8007BF50(text_buf, card_slot_detail_records[panel->selected_slot].title);
     slot_text = panel->text_buffers[0];
     func_80051B50(slot_text, text_buf, 1);
-    widget->payload.data = slot_text;
+    widget->draw_commands = slot_text;
     widget->block->fields.x = 0xA9;
     widget->block->fields.y = 0x110;
     widget = &panel->entries[5]->display;
     memcpy(text_buf, card_slot_details_text_source, 0x2A);
     func_80051B50(panel->text_buffers[1], text_buf, 1);
-    widget->payload.data = panel->text_buffers[1];
+    widget->draw_commands = panel->text_buffers[1];
     widget->block->fields.x = 0xBC;
     widget->block->fields.y = 0x110;
     if (card_slot_header_cache[panel->selected_slot].unk_08 != 0) {
@@ -63,7 +63,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
         strcat_8007BF50(text_buf, card_slot_extra_detail_suffix_text);
         detail_text = panel->text_buffers[2];
         func_80051B50(detail_text, text_buf, 1);
-        widget->payload.data = detail_text;
+        widget->draw_commands = detail_text;
         widget->block->fields.x = 0xBC;
         widget->block->fields.y = 0x140;
     }
@@ -72,7 +72,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     remap_flagged_string_bytes_80051900(text_buf);
     value_text = panel->text_buffers[3];
     build_positioned_text_glyphs_80051520(value_text, text_buf, 1);
-    widget->payload.data = value_text;
+    widget->draw_commands = value_text;
     widget->block->fields.x = 0x140;
     widget->block->fields.y = 0x110;
     widget = &panel->entries[8]->display;
@@ -92,7 +92,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     remap_flagged_string_bytes_80051900(text_buf);
     time_text = panel->text_buffers[4];
     build_positioned_text_glyphs_80051520(time_text, text_buf, 1);
-    widget->payload.data = time_text;
+    widget->draw_commands = time_text;
     widget->block->fields.x = 0x147;
     widget->block->fields.y = 0x120;
     widget = &panel->entries[9]->display;
@@ -100,7 +100,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     remap_flagged_string_bytes_80051900(text_buf);
     count_text = panel->text_buffers[5];
     build_positioned_text_glyphs_80051520(count_text, text_buf, 1);
-    widget->payload.data = count_text;
+    widget->draw_commands = count_text;
     widget->block->fields.x = 0xF2;
     widget->block->fields.y = 0x120;
     widget = &panel->entries[10]->display;
@@ -116,7 +116,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     icon_y = 0xB0;
     icon_x = 0x38;
     icon_cursor = icon_table;
-    widget->payload.data = footer_text;
+    widget->draw_commands = footer_text;
     widget->block->fields.x = 0x180;
     widget->block->fields.y = 0x130;
     do {
@@ -127,7 +127,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
             icon_data = *inactive_icon;
         }
         icon_cursor += 1;
-        widget->payload.word = icon_data;
+        widget->draw_commands = icon_data;
         icon_index += 1;
         widget->block->fields.x = icon_x;
         widget->block->fields.y = icon_y;

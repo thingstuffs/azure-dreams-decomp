@@ -16,7 +16,7 @@ void create_black_sprite_at_view_reference(s32 unused_0, s32 unused_1, s32 unuse
     SpriteFrameState *effect;
     ObjectPosition *position;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node_params = NODE_BODY(node);
         node_params[11] = 0x1E;

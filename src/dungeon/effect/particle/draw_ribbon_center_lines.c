@@ -18,21 +18,11 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     GpuContext *render_state = g_game_work.draw_buffer;
     u32 draw_flags;
     GameWork *work;
-    ShadedLinePacket *packet;
+    FlatLinePacket *packet;
     DR_MODE *mode;
     s8 *texture_entry;
     u32 color;
     s32 ot_index;
-    s32 mid_a_x;
-    s32 mid_b_x;
-    s32 mid_a_y;
-    s32 mid_b_y;
-    s32 mid_a_z;
-    s32 mid_b_z;
-    SVECTOR *point_a;
-    SVECTOR *point_b;
-    SVECTOR *point_a_copy;
-    SVECTOR *point_b_copy;
     u16 render_flags;
     s16 saved_depth_bias;
     MATRIX matrix;
@@ -64,26 +54,16 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         packet = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = packet + 1;
 
-        point_a = &scratch->vertices[0];
-        mid_a_x = (geometry->vertices[0][0] + geometry->vertices[1][0]) / 2;
-        scratch->vertices[0].vx = scratch->vertices[2].vx = mid_a_x;
-        point_b = &scratch->vertices[1];
-        mid_b_x = (geometry->vertices[2][0] + geometry->vertices[3][0]) / 2;
-        scratch->vertices[1].vx = scratch->vertices[3].vx = mid_b_x;
-        point_a_copy = &scratch->vertices[2];
-        mid_a_y = (geometry->vertices[0][1] + geometry->vertices[1][1]) / 2;
-        scratch->vertices[0].vy = scratch->vertices[2].vy = mid_a_y;
-        point_b_copy = &scratch->vertices[3];
-        mid_b_y = (geometry->vertices[2][1] + geometry->vertices[3][1]) / 2;
-        scratch->vertices[1].vy = scratch->vertices[3].vy = mid_b_y;
-        mid_a_z = (geometry->vertices[0][2] + geometry->vertices[1][2]) / 2;
-        scratch->vertices[0].vz = scratch->vertices[2].vz = mid_a_z;
-        mid_b_z = (geometry->vertices[2][2] + geometry->vertices[3][2]) / 2;
-        scratch->vertices[1].vz = scratch->vertices[3].vz = mid_b_z;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = (geometry->vertices[0][0] + geometry->vertices[1][0]) / 2;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = (geometry->vertices[2][0] + geometry->vertices[3][0]) / 2;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = (geometry->vertices[0][1] + geometry->vertices[1][1]) / 2;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = (geometry->vertices[2][1] + geometry->vertices[3][1]) / 2;
+        scratch->vertices[0].vz = scratch->vertices[2].vz = (geometry->vertices[0][2] + geometry->vertices[1][2]) / 2;
+        scratch->vertices[1].vz = scratch->vertices[3].vz = (geometry->vertices[2][2] + geometry->vertices[3][2]) / 2;
 
-        ot_index = RotAverage4(point_a, point_b, point_a_copy, point_b_copy,
-                                 (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                 (s32 *)&packet->x0, (s32 *)&packet->x1,
+        ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                                 &packet->first_xy, &packet->second_xy,
+                                 &packet->first_xy, &packet->second_xy,
                                  &scratch->depth_cue, &scratch->gte_flag) - saved_depth_bias - 6;
         scratch->ot_index = ot_index;
 
@@ -98,10 +78,9 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         }
 
         color = geometry->colors[0].word;
-        packet->tag.bytes.len = 3;
-        /* BYTES: Copy the color word before setting the line command. */
-        *(u32 *)&packet->r0 = color;
-        packet->code = 0x42;
+        setlen(packet, 3);
+        packet->color.word = color;
+        packet->color.c.code = 0x42;
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 

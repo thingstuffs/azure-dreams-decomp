@@ -142,7 +142,7 @@ void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, Sprit
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;

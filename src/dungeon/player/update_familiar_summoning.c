@@ -5,6 +5,7 @@
 #include "shared/entity.h"
 #include "shared/dungeon_actor_callbacks.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "shared/slus_cd_callback.h"
 #include "shared/slus_callbacks.h"
@@ -95,7 +96,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             actor->ground_height - 0x20);
         if (object != 0) {
             actor->target = object;
-            familiar_record_slots[resource_info->flags & 0x1F] = object;
+            familiar_record_slots[resource_info->flags & FAMILIAR_RECORD_MASK] = object;
             object_scale = NODE_HEADER(object)->sprite;
             object_scale->scale_x = object_scale->scale_y = ONE / 2;
             object_position = NODE_HEADER(object)->position;

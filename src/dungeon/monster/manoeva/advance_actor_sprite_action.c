@@ -53,7 +53,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
     case ACTOR_ATTACK_STRIKE:
         body->action_timer++;
 
-        if (body->action_timer == state ||
+        if (body->action_timer == 2 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }

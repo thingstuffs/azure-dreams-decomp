@@ -41,11 +41,6 @@ struct MotionSource;
 extern struct MotionSource vivian_outing_service_270_input;
 extern struct InputRecord town_overlay_map_change_input;
 
-typedef struct SceneCommandWords {
-    s32 values[3];
-} SceneCommandWords;
-
-
 extern struct InputRecord town_scene_map_change_input;
 
 #endif

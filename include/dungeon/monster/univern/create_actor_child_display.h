@@ -9,13 +9,13 @@
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/system/random.h"
 
 typedef unsigned long uptr;
 
 
 
 
-extern s32 generate_random_value(void);
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/texture.h"
 

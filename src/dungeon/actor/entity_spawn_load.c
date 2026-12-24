@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "shared/dungeon_effect_status.h"
 #include "dungeon/player.h"
 #include "shared/object_flags.h"
@@ -81,7 +82,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
     ActorRecord *base;
     s16 offset;
     void *load_result;
-    u8 *resource_slot;
+    MonsterResourceSlot *resource_slot;
     ObjectNodeHeader *saved_next_header;
     ObjectNodeHeader *saved_previous_header;
     s32 global_flags;
@@ -235,7 +236,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
                 record_data = ((PlayerRecord *)player)->familiar_items[offset];
                 player->tail.player.familiars[offset] = replacement;
                 record_data->subtype = entity->species;
-                familiar_record_slots[record_data->flags & 0x1F] = replacement;
+                familiar_record_slots[record_data->flags & FAMILIAR_RECORD_MASK] = replacement;
 
                 entity_data = NODE_HEADER(replacement)->sprite;
                 entity_data->scale_x = entity_data->scale_y = ONE;

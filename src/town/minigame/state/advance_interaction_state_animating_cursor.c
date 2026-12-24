@@ -16,7 +16,6 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
     s32 x_range_check;
     s32 entry_index;
     s32 target_x;
-    s32 counter_value;
     s32 current_x;
     s32 x_distance;
     s32 next_state;
@@ -25,15 +24,8 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
     self->counter--;
     switch (self->state) {
     case 0:
-        entry_index = 0;
-        if (GAME_STATE->storage_items[0].kind != 0) {
-            entry_index = 1;
-        } else {
-            counter_value = GAME_STATE->town_money;
-            if ((u32)counter_value >= 0x1388U) {
-                entry_index = 1;
-            }
-        }
+        entry_index = GAME_STATE->storage_items[0].kind != 0 ||
+                      (u32)GAME_STATE->town_money >= 0x1388U;
         MoveImage(&entries.entries[entry_index], 0x188, 0x180);
     /* fallthrough */
     case 3:

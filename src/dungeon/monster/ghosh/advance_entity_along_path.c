@@ -22,15 +22,13 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
     s16 heading;
     s32 x;
     s32 y;
-    s32 move_state;
 
 
     if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
 
-    move_state = ACTOR_STATE_WALK;
-    if (body->action_id != move_state) {
+    if (body->action_id != ACTOR_STATE_WALK) {
         body->height_offset.value = 0;
         position->velocity_z.v = 0;
         body->fall_ticks = 0;
@@ -67,7 +65,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
             body->action_id = ACTOR_STATE_WALK;
         }
     } else {
-        body->action_id = move_state;
+        body->action_id = ACTOR_STATE_WALK;
     }
 
     body->action_callback.handler = 0;

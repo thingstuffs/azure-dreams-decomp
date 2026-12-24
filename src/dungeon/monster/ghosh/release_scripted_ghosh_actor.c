@@ -4,7 +4,7 @@
 #include "dungeon/player/object.h"
 
 // Processes and clears slot zero's entry, setting entry and global status flags.
-void release_scripted_ghosh_actor(void) {
+void release_scripted_actor(void) {
     void *entryData;
 
     entryData = ghosh_scripted_actor;

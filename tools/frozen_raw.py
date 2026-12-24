@@ -23,8 +23,3 @@ def entry(relative: str | Path, root: Path = ROOT) -> dict | None:
 def sha(relative: str | Path, root: Path = ROOT) -> str | None:
     rec = entry(relative, root)
     return rec["sha256"] if rec else None
-
-
-def names(relative: str | Path, root: Path = ROOT) -> set[str]:
-    rec = entry(relative, root)
-    return set(rec.get("noreturn", ())) if rec else set()

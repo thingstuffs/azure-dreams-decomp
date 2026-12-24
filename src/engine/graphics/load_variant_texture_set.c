@@ -21,25 +21,25 @@ void load_variant_texture_set(void)
     Control_CD(CdlReadN, scene_common_texture_resource_0, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
     Control_CD(CdlReadN, scene_common_texture_resource_1, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
     Control_CD(CdlReadN, scene_common_texture_resource_2, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
     Control_CD(CdlReadN, scene_common_texture_resource_3, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
 
@@ -95,7 +95,7 @@ void load_variant_texture_set(void)
     Control_CD(command, resource, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(0);
     runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].tile_entry, town_map_resource_stream);
 }

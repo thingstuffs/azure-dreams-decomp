@@ -16,7 +16,7 @@ void create_sprite_above_boss(void) {
     GhoshOverheadBurstBody *effect_state;
 
     source_pos = ghosh_boss_node->position;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != (void *)0) {
         effect_state = NODE_BODY(effect);
         effect_state->countdown.remaining_ticks = 0x1E;

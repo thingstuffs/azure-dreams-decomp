@@ -9,6 +9,7 @@
 #include "shared/object_flags.h"
 
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/level/tile.h"
 
 #include "engine/cd.h"
@@ -110,7 +111,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
         if (actor->species != 0) {
             spawn_mode = 1;
             if (actor->species == MONSTER_FROG) {
-                u8 *resource;
+                MonsterResourceSlot *resource;
                 int tile_x;
                 int tile_y;
                 int attach_owner;
@@ -123,7 +124,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 }
                 resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
                 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-                actor->flags1C |= 0x10000;
+                actor->flags1C |= ACTOR_UNAVAILABLE;
                 is_registered = (actor->flags14 >> 14) & 1;
                 tile_x = child->tile_x;
                 tile_y = child->tile_y;
@@ -149,14 +150,14 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                     }
                 }
                 update_actor_status_and_mp(created_actor);
-                created_actor->flags1C &= ~0x10000;
+                created_actor->flags1C &= ~ACTOR_UNAVAILABLE;
 
                 if (actor->flags14 & ACTOR_PARTY_MEMBER) {
                     PlayerRecord *player;
 
                     spawn_mode = find_linked_object_slot_index(actor);
                     player = (PlayerRecord *)dungeon_actor_ring_anchor;
-                    familiar_record_slots[player->familiar_items[spawn_mode]->flags & 0x1F] = created_actor;
+                    familiar_record_slots[player->familiar_items[spawn_mode]->flags & FAMILIAR_RECORD_MASK] = created_actor;
                     player->actor.tail.player.familiars[spawn_mode] = created_actor;
                 }
 

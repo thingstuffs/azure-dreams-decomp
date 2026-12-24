@@ -19,6 +19,7 @@
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+#include "engine/graphics.h"
 struct ObjectNodeHeader;
 
 typedef struct RotatingDirectionalSpriteBody {
@@ -58,6 +59,8 @@ typedef struct EntityEffectSequenceBody {
 typedef struct LinkedTrailSpellBody {
     SpellEffectHeader spell;
     u8 padC[0x20];
+    /* get_sprite_attachment_vector writes its result to x, y and z: three halfwords only, without a pad. So the next
+     * member stands at +6 and the record cannot hold an SVECTOR here. */
     s16 x;
     s16 y;
     s16 z;
@@ -71,8 +74,6 @@ typedef struct LinkedTrailSpellBody {
     s16 base[3];
 } LinkedTrailSpellBody;
 
-/* Advance the entity effect sequence, spawning particles and trails before cleanup. */
-struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 s32 func_80069EF8(void);
 #include "slus.h"
 

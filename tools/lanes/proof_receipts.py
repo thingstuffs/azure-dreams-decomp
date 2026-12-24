@@ -58,8 +58,7 @@ def sha(path):
 def input_snapshot():
     token = _SNAPSHOT.set({})
     try:
-        import gen_noreturn_syms as C
-        with C.scoped_input_snapshot():yield
+        yield
     finally:
         _SNAPSHOT.reset(token)
 
@@ -253,34 +252,6 @@ def source_inputs(root,names,version,flags,G):
     return value
 
 
-def bank_inputs(root,family,offsets,rosters,G):
-    cache=_SNAPSHOT.get();_,S=_authorities()
-    if cache is None or family not in ('town','dungeon'):
-        return S.noreturn(root,family,offsets,rosters,{},G)
-    import gen_noreturn_syms as C
-    stamp_key=('bank_stamps',str(root),family)
-    if stamp_key not in cache:cache[stamp_key]=C._scope_stamps(root,family)
-    stamps=cache[stamp_key]
-    selected=set();regions=[];seen=set();scopes=set()
-    rr=records(root/f'config/overlays/{family}.rowbase.jsonl')
-    for off in sorted(set(offsets)):
-        scope,sources=C._scope_sources(root,family,stamps,off)
-        scopes.add((scope if scope is not None else (off,off,'isolated:'+format(off,'X')),sources))
-        selected.update(sources)
-        if scope is not None and scope[2] not in seen:
-            seen.add(scope[2]);regions.append(next(r for r in rr if r['region']==scope[2]))
-    key=('bank_inputs',str(root),family,tuple(sorted(scopes,key=repr)))
-    if key not in cache:
-        # Same frozen-source selector as compile evidence, without repeatedly
-        # decoding/indexing an entire split table at every isolated offset.
-        paths={str(p.relative_to(root)):C.frozen_sha(root,str(p.relative_to(root))) for p in selected}
-        cache[key]=dict(semantic=C.scoped_inputs(family,offsets,root=root),regions=regions,
-                        frozen_sources=dict(sorted(paths.items())),
-                        false_member_records=[r for r in records(root/'config/noreturn_false_members.jsonl')
-                                              if r.get('family',r.get('container'))==family])
-    return cache[key]
-
-
 def window_inputs(root, target):
     """Production window's semantic records + actual -M closure + byte identities.
 
@@ -299,7 +270,7 @@ def window_inputs(root, target):
     if not 0 <= start < end:
         raise ValueError('empty production window')
     family = S.family(cfg['name'].split('_')[0])
-    sources = {};rosters = {};versions = set();offsets = set()
+    sources = {};rosters = {};versions = set()
     groups = [{'results':sb['split_results']}, *sb.get('matched_sources', [])]
     for group in groups:
         name = group['results'];parts = Path(name).parts
@@ -320,17 +291,14 @@ def window_inputs(root, target):
             kind = row.get('source_kind', 'c')
             if kind == 'c':
                 version, flags = S.parse_config_label(root, row.get('config') or '2.7.2', G)
-                versions.add(version);offsets.add(row['foff'])
+                versions.add(version)
                 name = S.matched_source(root, group, row)
                 sources.update(source_inputs(root, [name], version, flags, G))
             elif kind in ('platform_asm', 'game_asm'):
                 sources.update(assembly_inputs(root, row['asm_path']))
             else:
                 raise ValueError('unknown window source kind: ' + kind)
-    # Link-list placements compile with their home's bank evidence (linklist.evidence_foff): bind it too.
     from gate import linklist
-    cross = linklist.cross_evidence(root, family, offsets)  # decision 75 (A)
-    offsets.update(linklist.evidence_offsets(root, family, offsets))
     modules = []
     selected_modules=modules_for_window(root,cfg,target)
     if selected_modules:
@@ -340,7 +308,6 @@ def window_inputs(root, target):
                       *(p for p in m['review_inputs'] if p.endswith(('.c','.h'))),
                       *(d['declaration'] for d in m['imports'] if d['kind']=='runtime_data')]
             sources.update(source_inputs(root, starts, version, '-G0', G))
-            offsets.update(a['foff'] for a in G.all_members(m))
             modules.append(dict(entry=m, fingerprint=module_fingerprint(root,m)))
     registry = [r for r in records(root/'ledger/rows.jsonl')
                 if S.family(r.get('container','')) == family and S.intersects(r, start, end)]
@@ -349,8 +316,6 @@ def window_inputs(root, target):
                'config/overlays/abs_syms.txt', cfg.get('options',{}).get('symbol_addrs_path'),
                f'config/overlays/{family}.as_flags.jsonl',f'config/overlays/{family}.rodata_owners.jsonl',
                f'config/overlays/{family}.rowbase.jsonl','config/overlay_modules_disabled']
-    suffix = '' if family == 'main' else '.'+family
-    symbols.extend(f'config/{kind}_syms{suffix}.txt' for kind in ('noreturn','sibcall'))
     # Link lists (docs/LINK_LISTS.md): the image files that decide this window's placements. Empty (and
     # therefore no change to any digest) while the window holds no placement row.
     symbols.extend(linklist.window_files(root, ids))
@@ -376,17 +341,10 @@ def window_inputs(root, target):
         stream.seek(start);retail = stream.read(end-start)
     if len(retail) != end-start:
         raise ValueError('truncated retail window')
-    extra_keys = {}
-    if cross:
-        extra_keys['cross_noreturn'] = {f: dict(noreturn=bank_inputs(root, f, sorted(o), rosters, G),
-                                                symbols=optional(root, ['config/%s_syms%s.txt' % (k, '' if f == 'main' else '.' + f)
-                                                                        for k in ('noreturn', 'sibcall')]))
-                                        for f, o in sorted(cross.items())}
-    return dict(schema=SCHEMA, kind='overlay-window', target=target, config=cfg, **extra_keys,
+    return dict(schema=SCHEMA, kind='overlay-window', target=target, config=cfg,
                 config_sha256=sha(root/target), registry=registry, splits=rosters, sources=sources,
                 assignments=[r for r in records(root/'ledger/modules.jsonl') if r['id'] in ids],
                 modules=modules, headers=headers, symbols=optional(root,symbols),
-                noreturn=bank_inputs(root,family,offsets,rosters,G),
                 retail=dict(container_sha256=sha(container),slice_sha256=hashlib.sha256(retail).hexdigest(),
                             start=start,end=end),
                 tools=dict(canonical=S.identities(root,versions,G),extra=extra_tools(root)),
@@ -524,8 +482,7 @@ def validate_view(root,view,target):
     for p in (root/'config').glob('*'):
         # mk_ovl exports these shared build/evidence inputs at identical paths.
         if p.is_file() and (p.name in ('names.tsv','slus_006.14.yaml','slus_006.14.symbols.txt',
-                          'overlay_fingerprint_schema','noreturn_false_members.jsonl')
-                          or p.name.startswith(('noreturn_syms','sibcall_syms'))):
+                          'overlay_fingerprint_schema')):
             if sha(view/'config'/p.name)!=sha(p):raise ValueError('stale exported config: '+p.name)
     cfg=yaml.safe_load((root/target).read_text());sb=cfg['standalone_build']
     family=cfg['name'].partition('_')[0]

@@ -20,7 +20,7 @@
 /* ActorRecord.action_phase of the ribbon attack. */
 enum BeldoRibbonAttackPhase {
     BELDO_RIBBON_BEGIN = 0, /* create the light */
-    BELDO_RIBBON_CHARGE = 1, /* hold it for five ticks */
+    BELDO_RIBBON_CHARGE = 1, /* hold it for five ticks or until the frames end; off screen go on at once */
     BELDO_RIBBON_STRIKE = 2, /* let the ribbon go, make the player react to it and shake the view */
     BELDO_RIBBON_WAIT_FRAMES = 3, /* wait for the end of the frames, then stand */
     BELDO_RIBBON_PAUSE = 4, /* stand for 81 ticks */

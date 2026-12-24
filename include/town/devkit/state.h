@@ -5,20 +5,8 @@
 #include "common.h"
 #include "town/devkit.h"
 
-/* run_devkit_page_1_failure_callback.c */
-void run_devkit_page_1_failure_callback(void);
-
-/* run_devkit_page_2_failed_test_callback.c */
-void run_devkit_page_2_failed_test_callback(void);
-
-/* shop_check_selected_entry_state.c */
-s32 get_selected_flag_state(s32 unused_selection);
-
 /* shop_set_entry_step_flag.c */
 void set_entry_bit_flag(s32 row_index, s32 entry_index);
-
-/* shop_update_availability_flag.c */
-void update_combined_flag(void);
 
 extern s32 D_807009B4;
 extern u8 devkit_flag_test_location_format[];

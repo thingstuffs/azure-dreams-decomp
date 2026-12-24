@@ -24,7 +24,7 @@ void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position,
             body->action_phase = 0;
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 6;
         }
     }

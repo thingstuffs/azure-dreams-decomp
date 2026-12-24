@@ -9,7 +9,7 @@
 
 /* Queues drawing commands and a black 64-by-64 rectangle in the active draw buffer. */
 void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition) {
-    s32 draw_rect[2];
+    GpuRectBuffer draw_rect;
     s32 rect_y;
     s32 adjust_y;
     GpuContext *draw_buffer;
@@ -17,8 +17,8 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition)
     TILE *rect_packet;
     DR_AREA *area_packet;
 
-    draw_rect[0] = 0xC00300;
-    draw_rect[1] = 0x400040;
+    draw_rect.words[0] = 0xC00300;
+    draw_rect.words[1] = 0x400040;
     draw_buffer = g_game_work.draw_buffer;
     adjust_y = draw_buffer != upper_draw_context;
     ordering_table = &draw_buffer->orderTag[528];
@@ -34,18 +34,18 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition)
     *(s32 *)&rect_packet->r0 = 0x60000000;
     setlen(rect_packet, 3);
     /* BYTES: Writing the coordinates as halfwords changes the rectangle setup. */
-    *(s32 *)&rect_packet->x0 = draw_rect[0];
+    *(s32 *)&rect_packet->x0 = draw_rect.words[0];
     rect_y = rect_packet->y0;
     if (adjust_y) {
         rect_y -= 0xE0;
     }
     rect_packet->y0 = rect_y;
     /* BYTES: Writing the dimensions as halfwords changes the rectangle setup. */
-    *(s32 *)&rect_packet->w = draw_rect[1];
+    *(s32 *)&rect_packet->w = draw_rect.words[1];
     AddPrim(ordering_table, rect_packet);
 
     area_packet = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = area_packet + 1;
-    SetDrawArea(area_packet, (RECT *)draw_rect);
+    SetDrawArea(area_packet, &draw_rect.rect);
     AddPrim(ordering_table, area_packet);
 }

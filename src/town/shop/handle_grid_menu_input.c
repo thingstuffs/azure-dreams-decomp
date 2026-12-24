@@ -2,6 +2,7 @@
 #include "shared/audio_commands.h"
 #include "engine/script.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/game_work.h"
 #include "engine/menu.h"
 #include "slus.h"
@@ -43,7 +44,7 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         SD_Call(AUDIO_ACCEPT);
         runtime_script_state.variables[14] = 1;
         close_twin_shop(NODE_HEADER(menu));
-        menu->entry_base[menu->selected_index].flags |= 0x20;
+        menu->entry_base[menu->selected_index].flags |= SHOP_ENTRY_SELECTED;
         return;
     }
     if (!(held_buttons & PAD_DIRECTIONS))

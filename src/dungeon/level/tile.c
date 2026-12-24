@@ -38,6 +38,7 @@ struct ObjectNodeHeader;
 #include "shared/monster_ids.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/item/position.h"
 
 
 /* Apply scaled velocity and reset the entity motion state. */
@@ -98,8 +99,6 @@ void insert_node_before_primary_actor(ObjectNodeHeader *node)
     neighbor_links->next_actor_header = node;
 }
 
-
-
 /* Unlink a node and advance the global cursor if it references that node. */
 void unlink_entity_node(ActorRecord *actor) {
     ObjectNodeHeader *cursor = actor_update_node_cursor;
@@ -156,8 +155,6 @@ extern struct {
     int pad[2];
 } active_node_list_head;
 
-
-
 /*
  * Processes active nodes with flag 0x1000, then clears dungeon_floor_flags bit 28 unless the word
  * at 0x80012090 is one.
@@ -206,11 +203,12 @@ s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor) {
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags)
 {
     GameWork *state = &g_game_work;
+    TerrainMapCell *cells = state->map.cells;
     TerrainMapCell *cell;
     u16 cycled_flags;
     u16 new_flags;
 
-    cell = &((TerrainMapCell *)state->map.cells)[x + (y << state->map.shiftX)];
+    cell = &cells[x + (y << state->map.shiftX)];
     if (flags & 0xC832) {
         new_flags = cell->flags | flags;
     } else {
@@ -630,7 +628,7 @@ s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, 
         if (object != 0) {
             if (object->flags1C & ACTOR_PLAYER_SIDE) {
                 if (!(object->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED))) {
-                    if (!(object->flags14 & 0x40000000)) {
+                    if (!(object->flags14 & ACTOR_CHARGED)) {
                         if (*(s16 *)&object->turn_fraction + ((object->turn_speed * g_dungeon_status.turn_scale) >> 8) < 0x100) {
                             return -1;
                         }
@@ -706,16 +704,12 @@ s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x,
 
 
 
-s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
-
-
 /* Checks successive tiles in a direction and returns the stopping distance. */
 s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps) {
     u16 tile_flags;
     s32 direction_index;
     s32 direction;
     s16 height_result;
-    s32 check_x;
     s16 step;
     s32 world_y;
     s32 world_x;
@@ -733,11 +727,10 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
     if ((s16)max_steps > 0) {
         direction = direction_index;
         do {
-            check_x = (s16) tile_x;
-            if (is_map_coordinate_out_of_bounds(check_x, (s16) tile_y) != 0) {
+            if (is_map_coordinate_out_of_bounds(tile_x, tile_y) != 0) {
                 return (s16) (step - 1);
             }
-            if (get_offset_map_cell_value_and_flags(check_x, tile_y, direction, &tile_flags) != 0) {
+            if (get_offset_map_cell_value_and_flags(tile_x, tile_y, direction, &tile_flags) != 0) {
                 tile_x += (u16)dir_step_x[direction];
                 tile_y += (u16)dir_step_y[direction];
                 if (tile_flags & TILE_OCCUPANT_COUNT_MASK) {
@@ -750,7 +743,7 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
                             if (!(occupant->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
                                 if ((s8)((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124->species < 0) {
                                     thrown_item_barong_catch = 1;
-                                    occupant->flags14 |= 0x800000;
+                                    occupant->flags14 |= ACTOR_EVENT_PENDING;
                                 }
                             }
                         }
@@ -994,8 +987,6 @@ void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
     return 0;
 }
 
-
-
 /* Updates the object's coordinates when a target passes the checks and new coordinates are found. */
 s16 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *actor) {
     s16 next_x;
@@ -1017,7 +1008,6 @@ s16 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *ac
     return 0;
 }
 
-extern s32 is_map_coordinate_out_of_bounds(s32, s32);
 
 /* Adds the supplied tile offset to the center coordinate. */
 static __inline__ s16 offset_tile(u16 center, u16 offset)
@@ -1107,7 +1097,7 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
     if (occupied[0] == 0) {
         center_x = target_x;
         center_y = target_y;
-        if ((is_map_coordinate_out_of_bounds(center_x, center_y) == 0) &&
+        if ((is_map_coordinate_out_of_bounds(target_x, target_y) == 0) &&
             (get_offset_map_cell_value_and_flags(target_x - 1, center_y, 0, &tile_flags) != 0) &&
             ((tile_flags & TILE_BLOCKED) == 0) &&
             ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->flags1C & ACTOR_HOVERING) != 0) &&
@@ -1130,7 +1120,7 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
             near_dx = dir_step_x + near_dir;
             near_dy = dir_step_y + near_dir;
             if ((near_offset_x = near_dx[0], near_offset_y = near_dy[0],
-                 is_map_coordinate_out_of_bounds((s16)(target_x + near_offset_x), (s16)(target_y + near_offset_y))) == 0 &&
+                 is_map_coordinate_out_of_bounds(target_x + near_offset_x, target_y + near_offset_y)) == 0 &&
                 get_offset_map_cell_value_and_flags(near_x, far_x, near_dir, &tile_flags) != 0 &&
                 (tile_flags & TILE_BLOCKED) == 0 &&
                 ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->flags1C & ACTOR_HOVERING) != 0) &&

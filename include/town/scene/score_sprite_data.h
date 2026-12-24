@@ -88,12 +88,8 @@ extern void *score_object_images[3];
 extern u8 score_sprite_draw_callback_address[];
 
 extern u8 shop_panel_alternate_sprite_entries[];
-extern s32 D_805305A0;
-extern s32 D_805305A4;
-extern s32 D_805305A8;
-extern s32 D_805305AC;
-extern s32 D_805305B0;
-extern s32 D_805305B4;
+/* Start position of the player object that initialize_global_player_object_8024A884 makes. */
+extern struct ObjectPosition D_805305A0;
 typedef struct RootPair {
     char *entries[2];
 } RootPair;

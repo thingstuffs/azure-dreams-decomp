@@ -32,10 +32,8 @@ enum TyrantGoWildPhase {
 /* Tyrant hops twice on its tile. Then bit 0x8000 of action_state_flags is set, with which it takes any actor for a
  * target, its own side too, and a status of 8 to 15 turns starts. */
 void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor) {
-    s32 value;
-    u16 flags;
+    enum { ANIMATION_STOP_FLAGS = SPRITE_ANIM_DONE | SPRITE_OFFSCREEN };
     s32 state;
-    s32 accum;
     s32 timer;
 
     state = body->action_phase;
@@ -44,12 +42,11 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case TYRANT_GO_WILD_FIRST_START:
     case TYRANT_GO_WILD_SECOND_START:
         play_sound_if_enabled(0x51C);
-        flags = part_b->flags;
-        if (flags & SPRITE_OFFSCREEN) {
+        if (part_b->flags & SPRITE_OFFSCREEN) {
             body->action_phase = TYRANT_GO_WILD_FINISH;
             return;
         }
-        if (!(flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(part_b->flags & ANIMATION_STOP_FLAGS)) {
             return;
         }
         SELECT_VIEW_FRAMES(part_b, tyrant_hop_start_direction_frames, actor->facing);
@@ -62,20 +59,14 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         return;
     case TYRANT_GO_WILD_FIRST_JUMP:
     case TYRANT_GO_WILD_SECOND_JUMP:
-        accum = body->height_offset.value;
-        value = body->action_work.height;
         timer = body->action_timer;
-        body->height_offset.value = accum - value;
+        body->height_offset.value -= body->action_work.height;
         if (timer != 0) {
-            accum = value;
-            value = motion->velocity_z.v;
-            body->action_work.height = accum + value;
+            body->action_work.height += motion->velocity_z.v;
             motion->velocity_z.v += 0x30000;
         }
-        accum = body->height_offset.value;
-        value = body->action_work.height;
         timer = body->action_timer;
-        body->height_offset.value = accum + value;
+        body->height_offset.value += body->action_work.height;
         if (timer > 0) {
             return;
         }
@@ -93,14 +84,14 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_phase++;
         return;
     case TYRANT_GO_WILD_PAUSE:
-        if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(part_b->flags & ANIMATION_STOP_FLAGS)) {
             return;
         }
         SELECT_VIEW_FRAMES(part_b, tyrant_frame_set_1, actor->facing);
         body->action_phase++;
         return;
     case TYRANT_GO_WILD_FINISH:
-        if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(part_b->flags & ANIMATION_STOP_FLAGS)) {
             return;
         }
         SELECT_VIEW_FRAMES(part_b, tyrant_direction_frames, actor->facing);

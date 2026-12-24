@@ -7,6 +7,7 @@
 #include "shared/object_flags.h"
 #include "engine/node.h"
 #include "dungeon/system.h"
+#include "dungeon/level/floor_flags.h"
 
 /* object_flag_block's first word, declared as a scalar: the struct member lets the stores change order. */
 extern int D_800814A0;
@@ -49,7 +50,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             *node_flags |= NODE_REMOVE;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             if (body->mode == 0) {
-                dungeon_floor_flags = merged_flags & 0xFFFBFFFF;
+                dungeon_floor_flags = merged_flags & ~FLOOR_CAMERA_LOCKED;
             }
         }
     }

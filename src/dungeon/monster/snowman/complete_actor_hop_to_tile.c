@@ -1,6 +1,7 @@
 #include "dungeon/monster/snowman_hop_data.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/monster/snowman_frames.h"
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
@@ -44,7 +45,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
         SELECT_VIEW_FRAMES(sprite, snowman_slot_c_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
 
@@ -67,7 +68,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 body->action_count;
 
             body->action_data.height =
-                (-rsin(body->action_count * 0x199)) << 10;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         height = body->height_offset.value;
@@ -106,7 +107,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     global_state = &g_dungeon_status;

@@ -14,7 +14,7 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition 
     const u8 *interaction_script;
 
     interaction_script = casino_empty_interaction_script;
-    allocated = allocate_flagged_object_node(0x136);
+    allocated = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (allocated != 0) {
         payload = NODE_BODY(allocated);
         *payload = *source_data;

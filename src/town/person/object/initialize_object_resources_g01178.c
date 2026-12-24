@@ -98,7 +98,7 @@ void *create_gray_sprite_user_object(ObjectNodeHeader *owner)
     ObjectNodeHeader *object;
     GraySpriteUserBody *body;
 
-    object = allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object == NULL) {
         return NULL;
     }

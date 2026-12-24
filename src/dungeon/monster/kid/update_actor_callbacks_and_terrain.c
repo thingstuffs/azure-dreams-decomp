@@ -131,10 +131,10 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
                 if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                     hover_ground_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - HEIGHT_STEP) - actor_base->ground_height;
-                    if (actor->height_offset.parts.high > (hover_ground_offset - 0x20)) {
-                        actor->height_offset.parts.high -= 8;
+                    if (actor->height_offset.parts.high > (hover_ground_offset + HOVER_HEIGHT)) {
+                        actor->height_offset.parts.high -= HOVER_STEP;
                     } else if (actor->height_offset.parts.high < (hover_ground_offset - 0x2A)) {
-                        actor->height_offset.parts.high += 8;
+                        actor->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             } else {
@@ -199,10 +199,10 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *moti
                     hidden_hover_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - HEIGHT_STEP) - actor_base->ground_height;
                     height_offset = actor->height_offset.parts.high;
-                    if (height_offset > (hidden_hover_offset - 0x20)) {
-                        actor->height_offset.parts.high -= 8;
+                    if (height_offset > (hidden_hover_offset + HOVER_HEIGHT)) {
+                        actor->height_offset.parts.high -= HOVER_STEP;
                     } else if (height_offset < (hidden_hover_offset - 0x2A)) {
-                        actor->height_offset.parts.high += 8;
+                        actor->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             }

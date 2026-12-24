@@ -147,7 +147,7 @@ void create_random_color_offset_effect(
     ObjectNodeHeader *effect;
     SteeringEffectWork *effect_data;
 
-    effect = allocate_list_node(0x211, &parent->next);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = update_weadog_steered_fading_effect;
 

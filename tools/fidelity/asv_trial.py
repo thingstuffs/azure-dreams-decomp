@@ -177,7 +177,7 @@ def slus_judge(obj: bytes, row, td) -> dict:
 def overlay_judge(cap, ver, as_flags, ctx) -> dict:
     """The per-row scorer at --aspsx-version=`ver`: match.build_text with the scorer's own argv, then
     linked_words_equal against the retail slice."""
-    ofc, _ = AD._ofc()
+    ofc = AD._ofc()
     a, k = cap
     a = list(a); a[3] = ver; a[5] = as_flags
     k = dict(k); k["asm_output"] = None
@@ -218,7 +218,7 @@ def process_row(row, keep=False):
         if row["kind"] == "slus":
             ctx, err = AD.prepare_slus(row, cfile, row["cfg"], row.get("row_asflags") or "", td)
         else:
-            ofc, _ = AD._ofc()
+            ofc = AD._ofc()
             orig = ofc.M.build_text
             calls = []
 

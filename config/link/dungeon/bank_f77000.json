@@ -183,7 +183,10 @@
       "foff": "0xF78FB4",
       "vma": "0x8014E7B4",
       "size": 1960,
-      "evidence": "placement: re-homed from relinked copy dungeon/func_80F46FB4 onto dungeon/func_80F34FB4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80F46FB4 onto dungeon/func_80F34FB4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)",
+      "bindings": {
+        "0x80171E20": "0x8014CE94"
+      }
     },
     {
       "row": "dungeon/func_80F5975C",
@@ -194,7 +197,8 @@
       "size": 1280,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8014CE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -207,7 +211,8 @@
       "size": 788,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8014CE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -373,7 +378,8 @@
       "size": 1216,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x8014CE94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },

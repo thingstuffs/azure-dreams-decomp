@@ -1,4 +1,5 @@
 /* Lshop. */
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/object/lshop_g00008.h"
 #include "town/shop/object.h"
 #include "shared/item_ids.h"
@@ -15,7 +16,7 @@ void clear_shop_object_and_link(DungeonItemEntry *object_ref)
     context = town_scene_root;
     snapshots = context->town_state->item_monsters;
     state = context->town_state;
-    slot = object_ref->flags & 0x1F;
+    slot = object_ref->flags & FAMILIAR_RECORD_MASK;
 
     if (object_ref->subtype != snapshots[slot].species) {
         context->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x41);
@@ -113,7 +114,7 @@ void append_town_item(const DungeonItemEntry *item)
         town_scene_root->services->callback_174(1);
     }
     *entry = *item;
-    entry->flags &= 0x5F;
+    entry->flags &= ~(SHOP_ENTRY_UNAVAILABLE | SHOP_ENTRY_SELECTED);
     while (*slot != 0) {
         slot++;
     }

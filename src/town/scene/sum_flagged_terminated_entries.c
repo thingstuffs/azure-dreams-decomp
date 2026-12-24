@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
 #include "shared/town_root.h"
@@ -13,7 +14,7 @@ s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 callback_mode) {
 
     total = 0;
     while (item->kind != 0) {
-        if (item->flags & 0x20) {
+        if (item->flags & SHOP_ENTRY_SELECTED) {
             if (callback_mode == 0) {
                 callback = town_scene_root->services->get_item_buy_money;
             } else {

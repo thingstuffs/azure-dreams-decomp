@@ -329,7 +329,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
 
     case 3:
         flags = owner->particle_flags;
-        if ((s16)owner->particle_flags & 0x8000) {
+        if (owner->particle_flags & 0x8000) {
             owner->particle_flags = flags & 0x7FFF;
             return;
         }

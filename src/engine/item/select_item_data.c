@@ -44,7 +44,7 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
     }
     else
         if (item->kind == ITEM_KIND_FAMILIAR) {
-            item_text = GAME_STATE->item_monsters[item->flags & 0x1F].name;
+            item_text = GAME_STATE->item_monsters[item->flags & FAMILIAR_RECORD_MASK].name;
         }
         else {
             ItemCategory *category_table;

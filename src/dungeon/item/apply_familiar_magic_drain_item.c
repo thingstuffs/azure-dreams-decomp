@@ -19,6 +19,7 @@
 #include "dungeon/item/message.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/monster_ids.h"
 
 /* Processes an entity action, preserves its state flag, and updates the shared counter. */
 s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *action, s16 action_param) {
@@ -30,7 +31,7 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if (entity->species >= 1 && entity->species <= 0x2E && (u32)entity < KSEG1_BASE) {
+    if (entity->species >= 1 && entity->species <= MONSTER_FROG && (u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, action, action_param);
         saved_flag = (entity->flags1C >> 3) & 1;
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {

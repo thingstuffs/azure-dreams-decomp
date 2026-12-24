@@ -6,7 +6,7 @@
 
 extern int D_800814A0;
 
-/* Recycles the object's data and sets bit 0x8000 in its flags and the global flags. */
+/* Destroys the selection menu and asks for the removal of its owner. */
 void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_owner)
 {
     unsigned short *flags = &NODE_HEADER(menu_owner)->flags;

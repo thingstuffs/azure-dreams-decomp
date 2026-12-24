@@ -51,11 +51,9 @@ enum SelectionShadeState {
    while blinking. */
 void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 move_ticks;
-    s32 target_y;
     ObjectPosition *target_pos;
     ObjectNodeHeader *target_node;
     Objects *owner;
-    s32 current_y;
     s32 node_index;
     s16 *update_counts;
     s16 blink_ticks;
@@ -64,12 +62,9 @@ void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition
     node_index = owner->unk_26;
     update_counts = selection_animation_counters;
     target_node = owner->extra[node_index];
-    current_y = position->x.w.i;
     target_pos = target_node->position;
-    target_y = target_pos->x.w.i;
     update_counts[0]++;
-    if ((target_y != current_y) || (target_pos->y.w.i
-        != position->y.w.i)) {
+    if ((target_pos->x.w.i != position->x.w.i) || (target_pos->y.w.i != position->y.w.i)) {
         blink->move_ticks = 2;
     }
     move_ticks = blink->move_ticks;
@@ -83,7 +78,7 @@ void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition
             blink->move_ticks = 0;
         }
     }
-    advance_sprite_animation_and_textures(sprite, target_y, target_pos, position);
+    advance_sprite_animation_and_textures(sprite);
     blink_ticks = selection_blink_timer[0];
     if (blink_ticks != 0) {
         selection_blink_timer[0] = blink_ticks - 1;
@@ -665,7 +660,7 @@ void update_selection_menu_controller(SelectionController *controller)
         }
         entity->mp = 0x64;
         entity->ground_height = 0;
-        entity->flags1C &= ~0x1EF8;
+        entity->flags1C &= ~(ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
         entity->flags1C &= ~ACTOR_REFRESH_GROUND;
         entity->flags1C |= ACTOR_HOVERING;
         unlink_entity_node(entity);
@@ -794,7 +789,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     s32 i;
 
     vertices = geometry->vertices;
-    normals = (SVECTOR *)geometry->surface_planes;
+    normals = geometry->surface_planes;
     PushMatrix();
     cell_y = -0x60;
     scratch = (DungeonMenuTerrainScratch *)0x1F800000;
@@ -872,12 +867,12 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     saved_rotation[0] = work->view.camera_rotation.parts.camera_rotation_x;
     saved_rotation[1] = work->view.camera_rotation.parts.camera_rotation_y;
     saved_rotation[2] = work->view.camera_rotation.parts.viewAngle;
-    saved_rotation_offset[0] = work->view.view_rotation_offset.view_rotation_offset_x;
-    saved_rotation_offset[1] = work->view.view_rotation_offset.view_rotation_offset_y;
-    saved_rotation_offset[2] = work->view.view_rotation_offset.view_rotation_offset_z;
-    work->view.view_rotation_offset.view_rotation_offset_x = 0;
-    work->view.view_rotation_offset.view_rotation_offset_y = 0;
-    work->view.view_rotation_offset.view_rotation_offset_z = 0;
+    saved_rotation_offset[0] = work->view.view_rotation_offset.vx;
+    saved_rotation_offset[1] = work->view.view_rotation_offset.vy;
+    saved_rotation_offset[2] = work->view.view_rotation_offset.vz;
+    work->view.view_rotation_offset.vx = 0;
+    work->view.view_rotation_offset.vy = 0;
+    work->view.view_rotation_offset.vz = 0;
     work->view.camera_rotation.parts.camera_rotation_x = render_params->rotation[0];
     work->view.camera_rotation.parts.camera_rotation_y = render_params->rotation[1];
     work->view.camera_rotation.parts.viewAngle = render_params->rotation[2];
@@ -901,9 +896,9 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
         draw_sprite_clipped(NODE_BODY(node), node->position, node->sprite, scratch->depth_base);
     }
 
-    work->view.view_rotation_offset.view_rotation_offset_x = saved_rotation_offset[0];
-    work->view.view_rotation_offset.view_rotation_offset_y = saved_rotation_offset[1];
-    work->view.view_rotation_offset.view_rotation_offset_z = saved_rotation_offset[2];
+    work->view.view_rotation_offset.vx = saved_rotation_offset[0];
+    work->view.view_rotation_offset.vy = saved_rotation_offset[1];
+    work->view.view_rotation_offset.vz = saved_rotation_offset[2];
     work->view.camera_rotation.parts.camera_rotation_x = saved_rotation[0];
     work->view.camera_rotation.parts.camera_rotation_y = saved_rotation[1];
     work->view.camera_rotation.parts.viewAngle = saved_rotation[2];

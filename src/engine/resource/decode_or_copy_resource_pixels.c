@@ -40,19 +40,11 @@ u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start)
                     }
                     dst_byte = dst;
                     if (dst_high == 0) {
-                        if (src_low != 0) {
-                            *dst = packed & 0xF;
-                        } else {
-                            *dst = packed >> 4;
-                        }
+                        *dst = src_low ? packed & 0xF : packed >> 4;
                     } else {
                         saved_byte = *dst;
                         dst++;
-                        if (src_low != 0) {
-                            high_nibble = (packed << 4) & 0xF0;
-                        } else {
-                            high_nibble = packed & 0xF0;
-                        }
+                        high_nibble = src_low ? (packed << 4) & 0xF0 : packed & 0xF0;
                         *dst_byte = saved_byte | high_nibble;
                     }
                     src_low ^= 1;

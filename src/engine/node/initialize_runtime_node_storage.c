@@ -14,7 +14,7 @@ void *initialize_runtime_node_storage(s32 flags, void *storage, s16 word_count, 
     ObjectNodeHeader *node;
     s32 payload_flags;
 
-    flags |= 0x80;
+    flags |= NODE_KEEP_STORAGE;
     node = storage;
     zero_words(node, word_count);
     node->next = *list_head;
@@ -24,18 +24,18 @@ void *initialize_runtime_node_storage(s32 flags, void *storage, s16 word_count, 
     if (old_head != NULL) {
         old_head->pprev = &node->next;
     }
-    node->flags = flags | 0x4000;
+    node->flags = flags | NODE_ACTIVE;
     payload_cursor += word_count << 2;
-    if (flags & 6) {
+    if (flags & NODE_SPRITE_MASK) {
         payload_cursor -= 0x24;
         node->sprite = (struct SpriteFrameState *)payload_cursor;
-        payload_flags = flags & 0x57;
-    } else if (flags & 0x41) {
+        payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
+    } else if (flags & NODE_PLAIN_SPRITE_MASK) {
         payload_cursor -= 0x18;
         node->sprite = (struct SpriteFrameState *)payload_cursor;
-        payload_flags = flags & 0x57;
+        payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     } else {
-        payload_flags = flags & 0x57;
+        payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     }
     if (payload_flags != 0) {
         payload_cursor -= 0x18;

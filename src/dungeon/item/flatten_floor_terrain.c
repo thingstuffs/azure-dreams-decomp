@@ -100,7 +100,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
             y += 1;
         }
         refresh_packed_grid_nibbles();
-        clear_mask = 0x3FF7FFFF;
+        clear_mask = ~(FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_LOWERED | FLOOR_GROUND_RAISED);
         dungeon_floor_flags &= clear_mask;
         flag_nodes_with_callback_for_removal(update_long_lived_trap_effect);
     } else {

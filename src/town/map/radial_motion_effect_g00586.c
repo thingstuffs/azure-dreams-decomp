@@ -22,7 +22,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
     ObjectNodeHeader *effect;
 
     direction = (flags >> 9) & 7;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;
         sprite = effect->sprite;

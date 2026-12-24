@@ -3,6 +3,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "engine/entity/effect_slots.h"
+struct SpriteAttachmentEntry;
 struct ActorRecord;
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -33,20 +34,18 @@ struct ObjectPosition;
 #include "dungeon/player/object.h"
 #include "dungeon/actor/status.h"
 #include "engine/texture.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 
 
-s32 generate_random_value(void);
-s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-s32 resolve_record_orientation_or_fallback();
+#include "engine/scene.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/motion.h"
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 
@@ -54,7 +53,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/particle.h"
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 extern u8 grineut_frame_set_1[];
 extern u8 grineut_alt_direction_frames[];
 extern ActorActionHandler grineut_callbacks[];
@@ -68,7 +66,9 @@ extern u8 grineut_frame_set[];
 extern u8 grineut_attack_direction_frames[];
 extern u8 grineut_spell_direction_frames[];
 extern u8 grineut_defeat_direction_frames[];
-void *spawn_grineut(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+/* The spawner stands once in each load slot. */
+struct ActorRecord *spawn_grineut_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_grineut_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_grineut_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
@@ -86,7 +86,7 @@ void remove_defeated_grineut(ActorRecord *body, ObjectPosition *motion, SpriteFr
 void shrink_hopping_grineut(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_grineut_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void grow_hopping_grineut(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_sleeping_grineut(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_monster_and_lie_down_again(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_for_grineut_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_grineut_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void update_thrown_grineut(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);

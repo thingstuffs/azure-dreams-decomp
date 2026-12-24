@@ -9,5 +9,5 @@
 void town_movie3_call(void) {
     scene_music_hold = 0;
     play_movie_with_fixed_display_flag(0x14, 0x304);
-    file_load_com(town_scene_resource_descriptor);
+    file_load_com(&town_scene_resource_descriptor);
 }

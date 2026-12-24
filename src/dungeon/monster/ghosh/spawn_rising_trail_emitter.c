@@ -29,7 +29,7 @@ void spawn_rising_trail_emitter(void)
     s32 coord;
 
     source_pos = ghosh_boss_node->position;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->remaining_ticks = 0x1E;
@@ -44,15 +44,11 @@ void spawn_rising_trail_emitter(void)
         effect_pos->z.v = source_pos->z.v;
         random_offset = rand(sprite_header);
         coord = ((u16)(effect_pos->x.w.i));
-        random_offset &= 0x3F;
-        coord -= 0x20;
-        coord += random_offset;
+        coord += (random_offset & 0x3F) - 0x20;
         effect_pos->x.w.i = coord;
         random_offset = rand();
         coord = ((u16)(effect_pos->y.w.i));
-        random_offset &= 0x3F;
-        coord -= 0x20;
-        coord += random_offset;
+        coord += (random_offset & 0x3F) - 0x20;
         effect_pos->y.w.i = coord;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE;

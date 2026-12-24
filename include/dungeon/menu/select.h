@@ -55,24 +55,7 @@ typedef struct SelectionBlinkBody {
     s16 move_ticks;
 } SelectionBlinkBody;
 
-typedef struct S_8002520C_17 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    u8 pad_10[0x1490];
-    s32 unk_14A0;
-} S_8002520C_17;
 
-
-typedef struct S_8002520C_19 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_8002520C_19;
-
-
-typedef struct S_8002520C_21 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_8002520C_21;   /* (s32 *) slot_v0 in func_8002520C */
 
 /* Body of the main sprite node, linked to the selection menu at +0x58. */
 typedef struct DirectionalPreview {
@@ -225,7 +208,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
 void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 call_mode, s32 call_extra);
 s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *position);
 
-extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
+#include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_source.h"
 #include "slus/menu_effect_sprite_entries.h"
 #include "sdk/libgpu.h"

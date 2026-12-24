@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/item_lookup.h"
 #include "town/shop.h"
 #include "shared/item_ids.h"
@@ -19,7 +20,7 @@ void install_slot_record_with_extra_data(s32 entry_index, const DungeonItemEntry
     if (tag == ITEM_KIND_FAMILIAR) {
         data_slot = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
         GAME_STATE->item_monsters[data_slot] = town_slot_snapshot;
-        record->flags = (record->flags & 0xC0) | data_slot;
+        record->flags = (record->flags & ~(FAMILIAR_RECORD_MASK | ITEM_IN_USE)) | data_slot;
     }
     GAME_STATE->item_list[entry_index] = record;
     GAME_STATE->item_list[entry_index + 1] = 0;

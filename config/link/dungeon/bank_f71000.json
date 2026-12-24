@@ -21,7 +21,8 @@
         "0x80174A7C": "0x80156A7C",
         "0x80174AD4": "0x80156AD4",
         "0x80170E94": "0x80152E94",
-        "0x80170A28": "0x80152A68"
+        "0x80170A28": "0x80152A68",
+        "0x80171E20": "0x80152E94"
       }
     },
     {
@@ -148,7 +149,10 @@
       "foff": "0xF72FB4",
       "vma": "0x801547B4",
       "size": 1960,
-      "evidence": "placement: re-homed from relinked copy dungeon/func_80F46FB4 onto dungeon/func_80F34FB4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80F46FB4 onto dungeon/func_80F34FB4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)",
+      "bindings": {
+        "0x80171E20": "0x80152E94"
+      }
     },
     {
       "row": "dungeon/func_80F5375C",
@@ -156,7 +160,10 @@
       "home": "dungeon/func_80F3575C",
       "foff": "0xF7375C",
       "vma": "0x80154F5C",
-      "size": 1280
+      "size": 1280,
+      "bindings": {
+        "0x80171E20": "0x80152E94"
+      }
     },
     {
       "row": "dungeon/func_80F53C5C",
@@ -164,7 +171,10 @@
       "home": "dungeon/func_80F35C5C",
       "foff": "0xF73C5C",
       "vma": "0x8015545C",
-      "size": 788
+      "size": 788,
+      "bindings": {
+        "0x80171E20": "0x80152E94"
+      }
     },
     {
       "row": "dungeon/func_80F53F70",
@@ -283,7 +293,10 @@
       "home": "dungeon/func_80F36D0C",
       "foff": "0xF74D0C",
       "vma": "0x8015650C",
-      "size": 1216
+      "size": 1216,
+      "bindings": {
+        "0x80171E20": "0x80152E94"
+      }
     }
   ],
   "symbols": {

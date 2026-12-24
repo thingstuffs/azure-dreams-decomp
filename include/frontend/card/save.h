@@ -44,9 +44,6 @@ typedef struct CardDevSaveMenuBody {
     s32 slot_focus;
 } CardDevSaveMenuBody;
 
-/* card_dev_dispatch_callback_by_index at its MAIN card server address 0x804062F4. */
-void invoke_indexed_object_callback(struct CardSaveOperationBody *object);
-
 /* handle_object_menu_input.c */
 void handle_object_menu_input(struct CardSaveOperationBody *menu);
 

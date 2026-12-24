@@ -30,7 +30,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
     s32 angle;
     s32 color;
 
-    particle = allocate_flagged_object_node(0x212);
+    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (particle != NULL) {
         effect_state = NODE_BODY(particle);
         motion = particle->position;
@@ -67,7 +67,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
     }
 
     for (spokes_left = 0x10; spokes_left > 0; spokes_left--) {
-        particle = allocate_flagged_object_node(0x212);
+        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
             effect_state = NODE_BODY(particle);
             angle = spokes_left << 8;

@@ -7,22 +7,7 @@
 #include "dungeon/monster/zu.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-/* A gouraud quad whose corner colours are written as whole words. */
-typedef struct GradientQuadPacket {
-    s32 tag;
-    s32 color0;
-    u16 x0;
-    s16 y0;
-    s32 color1;
-    u16 x1;
-    s16 y1;
-    s32 color2;
-    s16 x2;
-    s16 y2;
-    s32 color3;
-    s16 x3;
-    s16 y3;
-} GradientQuadPacket;
+#include "dungeon/effect/projected_quad_scratch.h"
 
 typedef struct {
     ScreenPoint16 xy;
@@ -44,7 +29,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
     s32 max_xy;
     s32 min_xy;
     s32 address_mask;
-    GradientQuadPacket *quad;
+    ProjectedShadedQuad *quad;
     s32 *draw_mode;
     ObjectNodeHeader *next_node;
     s32 bottom_y;
@@ -156,23 +141,23 @@ project_endpoint:
             gw->draw_buffer->packetCursor = quad + 1;
             if (side != 0) {
                 color = effect->shade;
-                quad->color2 = quad->color3 = 0;
-                quad->color0 = quad->color1 = color;
+                quad->color2.word = quad->color3.word = 0;
+                quad->color0.word = quad->color1.word = color;
                 center_x = screen.z;
-                quad->x2 = quad->x3 = max_xy;
-                quad->x0 = quad->x1 = center_x;
+                quad->xy2.parts.x = quad->xy3.parts.x = max_xy;
+                quad->xy0.parts.x = quad->xy1.parts.x = center_x;
             } else {
-                quad->color0 = quad->color1 = 0;
+                quad->color0.word = quad->color1.word = 0;
                 color = effect->shade;
-                quad->color2 = quad->color3 = color;
+                quad->color2.word = quad->color3.word = color;
                 center_x = screen.z;
-                quad->x0 = quad->x1 = min_xy;
-                quad->x2 = quad->x3 = center_x;
+                quad->xy0.parts.x = quad->xy1.parts.x = min_xy;
+                quad->xy2.parts.x = quad->xy3.parts.x = center_x;
             }
             SetPolyG4(quad);
             SetSemiTrans(quad, 1);
-            quad->y0 = quad->y2 = 0;
-            quad->y1 = quad->y3 = bottom_y;
+            quad->xy0.parts.y = quad->xy2.parts.y = 0;
+            quad->xy1.parts.y = quad->xy3.parts.y = bottom_y;
             coord_bits = (u32)gw->draw_buffer;
             color = quad->tag;
             link = ot_offset + coord_bits;

@@ -14,8 +14,8 @@ void *select_message_text_marking_pad25(struct TownObjectSet *handler_arg_a, s32
 {
     void *result;
 
-    switch (selector - 12) {
-    case 7:
+    switch (selector) {
+    case 19:
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             result = select_address_based_input(handler_arg_a, handler_arg_b);
@@ -25,7 +25,7 @@ void *select_message_text_marking_pad25(struct TownObjectSet *handler_arg_a, s32
             return result;
         }
         return bar_address_input_fallback_message;
-    case 6:
+    case 18:
         result = select_response_and_set_sbs32_flags();
         scene_event_results[0] = result;
         if (result != 0) {
@@ -33,11 +33,11 @@ void *select_message_text_marking_pad25(struct TownObjectSet *handler_arg_a, s32
         }
         set_script_flag_bit(F_sbs32_pad25);
         return bar_pad25_message;
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(selector);
-    case 0:
+    case 12:
         return event_string_fallback;
     default:
         return scene_string_fallback;

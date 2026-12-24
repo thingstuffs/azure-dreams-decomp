@@ -42,7 +42,7 @@ void create_scripted_encounter_object(void) {
     SpriteFrameState *sprite;
     ActorRecord *st;
 
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *facing_frames;
 
@@ -67,7 +67,7 @@ void create_scripted_encounter_object(void) {
         st->flags1C |= ACTOR_HOVERING;
         st->action_work.height = 0;
         masked_flags = active_flag(st->flags1C);
-        st->height_offset.parts.high = -0x20;
+        st->height_offset.parts.high = HOVER_HEIGHT;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;
         cell_mask = TILE_OTHER_SIDE_COUNT_MASK;

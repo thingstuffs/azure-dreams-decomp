@@ -94,7 +94,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
                     return;
                 }
                 actor_state->flags1C &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = naplass_action_continuation_address;
+                body->action_callback.handler = dispatch_monster_actions_with_special;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -163,7 +163,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         if (sprite->flags & SPRITE_OFFSCREEN) {
             if (!(body->action_state_flags & NAPLASS_HIT_ASLEEP)) {
                 actor_state->flags1C &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = naplass_action_continuation_address;
+                body->action_callback.handler = dispatch_monster_actions_with_special;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -224,10 +224,10 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
             body->action_phase++;
             return;
         }
-        body->action_callback.handler = naplass_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         return;
     case NAPLASS_SLEEP_STRIKE_BACK:
-        begin_dragon_attack(body, transform, sprite, actor_state);
+        begin_monster_attack(body, transform, sprite, actor_state);
         return;
     }
 }

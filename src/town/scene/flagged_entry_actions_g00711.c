@@ -1,4 +1,5 @@
 /* Process flagged entries and clear scene history. */
+#include "shared/dungeon_item_entries.h"
 #include "town/scene/flagged_entry_actions_g00711.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -27,7 +28,7 @@ void process_flagged_goods_entries(void) {
     }
 
     do {
-        if ((entry_code == ITEM_KIND_FURNITURE) && (entry->flags & 0x20)) {
+        if ((entry_code == ITEM_KIND_FURNITURE) && (entry->flags & SHOP_ENTRY_SELECTED)) {
             entry_code = entry->subtype;
             if (entry_code == 0x20) {
                 clear_state_history_and_head_indices();

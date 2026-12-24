@@ -11,8 +11,6 @@ void card_boot_layout_command_panel(CardCommandPanelBody *panel) {
     s32 left_x;
     s32 right_x;
     s32 middle_x;
-    s32 row_y;
-    s32 lower_y;
     s32 row_index;
 
     panel->animation_frames = 1;
@@ -25,20 +23,16 @@ void card_boot_layout_command_panel(CardCommandPanelBody *panel) {
     left_x = 9;
     right_x = 0x42;
     middle_x = 0x24;
-    row_y = 0xA;
-    lower_y = 0x82;
     panel->entries[CARD_COMMAND_HEADING]->block->fields.y = 0x1A;
     do {
         panel->entries[CARD_COMMAND_LABELS + row_index]->block->fields.x = lower_x;
-        panel->entries[CARD_COMMAND_LABELS + row_index]->block->fields.y = lower_y;
+        panel->entries[CARD_COMMAND_LABELS + row_index]->block->fields.y = 0x82 + row_index * 0x10;
         panel->entries[CARD_COMMAND_LEFT + row_index]->block->fields.x = left_x;
-        panel->entries[CARD_COMMAND_LEFT + row_index]->block->fields.y = row_y;
+        panel->entries[CARD_COMMAND_LEFT + row_index]->block->fields.y = 0xA + row_index * 0x10;
         panel->entries[CARD_COMMAND_RIGHT + row_index]->block->fields.x = right_x;
-        panel->entries[CARD_COMMAND_RIGHT + row_index]->block->fields.y = row_y;
+        panel->entries[CARD_COMMAND_RIGHT + row_index]->block->fields.y = 0xA + row_index * 0x10;
         panel->entries[CARD_COMMAND_HIGHLIGHT + row_index]->block->fields.x = middle_x;
-        lower_y += 0x10;
-        panel->entries[CARD_COMMAND_HIGHLIGHT + row_index]->block->fields.y = row_y;
-        row_y += 0x10;
+        panel->entries[CARD_COMMAND_HIGHLIGHT + row_index]->block->fields.y = 0xA + row_index * 0x10;
         row_index += 1;
     } while (row_index < 3);
     card_boot_reset_command_panel_highlight(panel);

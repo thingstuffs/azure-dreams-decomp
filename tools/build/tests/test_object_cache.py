@@ -141,46 +141,6 @@ class CacheTests(unittest.TestCase):
         with patch.dict(os.environ, CPATH='untracked'):
             self.assertIsNone(C.key_inputs(self.root, self.recipe, self.spec))
 
-    def test_maspsx_default_tables_bind_only_recipes_that_leave_them_to_maspsx(self):
-        """A cc.sh recipe naming no evidence table reads config/noreturn_syms.txt and sibcall_syms.txt."""
-        for name in list(C.MASPSX_TABLES.values()) + ['config/other.txt']:
-            (self.root/name).write_text('func_80010000\n')
-        evidence = 'build/.state/evidence/frozen.txt'
-        (self.root/evidence).parent.mkdir(parents=True)
-        (self.root/evidence).write_text('func_80010000\n')
-        named = {k: evidence for k in C.MASPSX_TABLES}
-        specs = {'overlay': dict(self.spec, wrapper='build_ovl/tools/cc.sh', env={}),
-                 'named': dict(self.spec, wrapper='build_ovl/tools/cc.sh', env=named,
-                               dependencies=self.spec['dependencies'] + [evidence]),
-                 'assembler': dict(self.spec, wrapper='build_ovl/tools/as.sh', env={}),
-                 'slus': dict(self.spec, command='tools/cc.sh src/a.c build/a.o 2.7.2 "" ""',
-                              config_tables={'MASPSX_NORETURN_FILE': 'config/other.txt'})}
-        self.assertEqual(C.maspsx_tables(specs['overlay']), C.MASPSX_TABLES)
-        self.assertEqual(C.maspsx_tables(specs['named']), {})
-        self.assertEqual(C.maspsx_tables(specs['assembler']), {})
-        self.assertEqual(C.maspsx_tables(specs['slus']), {'MASPSX_SIBCALL_FILE': 'config/sibcall_syms.txt'})
-        # genuine ASPSX with a name_input is built by the module gate, which names both tables itself
-        genuine = dict(specs['overlay'], assembler='genuine_aspsx_verified', module={'container': 'main'})
-        self.assertEqual(C.maspsx_tables(dict(genuine, name_input='build/.state/names/x.json')), {})
-        # without a name_input (env={}) the wrapper runs cc.sh -> maspsx on the default tables
-        self.assertEqual(C.maspsx_tables(genuine), C.MASPSX_TABLES)
-        specs['genuine'] = genuine
-        key = lambda label: C.key_for(C.key_inputs(self.root, self.recipe, specs[label]))
-        for table, readers in (('config/noreturn_syms.txt', {'overlay', 'genuine'}),
-                               ('config/sibcall_syms.txt', {'overlay', 'slus', 'genuine'})):
-            first = {label: key(label) for label in specs}
-            (self.root/table).write_text('func_80010000\nfunc_80020000\n')
-            changed = {label for label in specs if key(label) != first[label]}
-            self.assertEqual(changed, readers, table)
-        # the named evidence copy is what the named recipe binds
-        first = key('named')
-        (self.root/evidence).write_text('func_80030000\n')
-        self.assertNotEqual(first, key('named'))
-        # an absent default table is an empty set to maspsx: bound as absent, not an error
-        (self.root/'config/noreturn_syms.txt').unlink()
-        absent = C.key_inputs(self.root, self.recipe, specs['overlay'])
-        self.assertIsNone(absent['inputs']['config/noreturn_syms.txt'])
-
     def test_maspsx_scalar_switches_bind_keys_and_manifest_hooks_bypass(self):
         first = self.key()
         with patch.dict(os.environ, MASPSX_GP_LIMIT_FROM_CC1='1'):
@@ -258,15 +218,6 @@ class CacheTests(unittest.TestCase):
         for call in ('glabel "file" include', 'glabel "file", include',
                      'glabel visibility=include,label="file"'):
             self.assertIsNone(C.assembly_inputs(self.root, prefix+call, self.root))
-
-    def test_absent_native_defaults_bind_presence(self):
-        self.spec.update(assembler='genuine_aspsx_verified', module={'container': 'main'})
-        first = self.key()
-        (self.root/'config/noreturn_syms.main.txt').write_text('symbol\n')
-        self.assertNotEqual(first, self.key())
-        (self.root/'config/noreturn_syms.main.txt').unlink()
-        (self.root/'config/noreturn_syms.txt').write_text('global_symbol\n')
-        self.assertNotEqual(first, self.key())
 
     def native_compile(self):
         calls, build = self.traced_compile()
@@ -538,23 +489,19 @@ class CacheTests(unittest.TestCase):
         self.assertIn('build/a.unsplit.o', C.artifacts(spec))
         self.assertIn('build/a.data-pieces.json', C.artifacts(spec))
 
-    def traced_compile(self, configs=False):
+    def traced_compile(self):
         self.spec['name_input'] = 'build/names.json'
         self.spec['dependencies'] += [self.spec['name_input'], 'config/names.tsv']
-        if configs:
-            self.spec['config_tables'] = dict(MASPSX_NORETURN_FILE='config/noreturn_syms.txt',
-                                              MASPSX_SIBCALL_FILE='config/sibcall_syms.txt')
         self.recipe.write_text(json.dumps(self.spec))
         calls = []
         def build():
             calls.append(1)
             names = N.table(self.root/'config/names.tsv')
-            value = N.witness(['.ent used\n', 'used:\n', 'jal missing\n', '.end used\n'], names,
-                              N.evidence_at(self.root, self.spec.get('config_tables', {}).values()))
+            value = N.witness(['.ent used\n', 'used:\n', 'jal missing\n', '.end used\n'], names)
             if 'module' in self.spec:
                 value['reverse'] = N.project_reverse(N.reverse_symbols(self.spec['module']), self.root)
             N.write(self.root/self.spec['name_input'], value)
-            payload = [value['rows'], value['sets']]
+            payload = [value['rows']]
             if 'reverse' in value:
                 payload.append(value['reverse'])
             (self.root/'build/a.o').write_bytes(C.encode(payload))
@@ -574,7 +521,7 @@ class CacheTests(unittest.TestCase):
         table.write_text(table.read_text() + 'slus\tfunc_80020000\tunused\n')
         self.assertEqual(first, self.key())
         # A configure placeholder is not authority for what a cached TU read.
-        N.write(self.root/self.spec['name_input'], dict(schema=1, tokens=[], rows={}, sets={}))
+        N.write(self.root/self.spec['name_input'], dict(schema=2, tokens=[], rows={}))
         self.compile(build)
         self.assertEqual(len(calls), 1)
         self.assertIn('used', N.read(self.root/self.spec['name_input'])['tokens'])
@@ -609,26 +556,6 @@ class CacheTests(unittest.TestCase):
         self.compile(build)
         self.assertEqual(len(calls), 2)
 
-    def test_config_projection_binds_canonical_membership_and_absent_table(self):
-        calls, build = self.traced_compile(configs=True)
-        (self.root/'config/names.tsv').write_text('slus\tfunc_80010000\tused\n')
-        self.compile(build)
-        first = self.key()
-        path = self.root/'config/noreturn_syms.txt'
-        path.write_text('unrelated\n')
-        self.assertEqual(first, self.key())
-        self.compile(build)
-        self.assertEqual(len(calls), 1)
-        path.write_text('unrelated\nfunc_80010000\n')
-        self.compile(build)
-        self.assertEqual(len(calls), 2)
-        path.write_text('unrelated\n')
-        self.compile(build)
-        self.assertEqual(len(calls), 2)
-        (self.root/'config/sibcall_syms.txt').write_text('missing\n')
-        self.compile(build)
-        self.assertEqual(len(calls), 3)
-
     def test_corrupt_witness_manifest_and_blob_are_rejected(self):
         calls, build = self.traced_compile()
         self.compile(build)
@@ -646,17 +573,6 @@ class CacheTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'corrupt.*witness'):
             self.compile(build)
         self.assertEqual(len(calls), 1)
-
-    def test_missing_config_evidence_is_never_published(self):
-        _, build = self.traced_compile(configs=True)
-        def incomplete():
-            build()
-            value = N.read(self.root/self.spec['name_input'])
-            value['sets'] = {}
-            N.write(self.root/self.spec['name_input'], value)
-        with self.assertRaisesRegex(ValueError, 'name witness'):
-            self.compile(incomplete)
-        self.assertEqual(C.entry_sizes(self.directory), [])
 
     def test_table_edit_during_compile_never_publishes(self):
         _, build = self.traced_compile()
@@ -735,7 +651,7 @@ class CacheTests(unittest.TestCase):
         witness = N.witness(['.ent used\n', 'used:\n', 'jal missing\n', '.end used\n'],
                             N.table(other/'config/names.tsv'))
         N.write(other/self.spec['name_input'], witness)
-        (other/'build/a.o').write_bytes(C.encode([witness['rows'], witness['sets']]))
+        (other/'build/a.o').write_bytes(C.encode([witness['rows']]))
         context = multiprocessing.get_context('spawn')
         processes, pipes = [], []
         try:
@@ -756,7 +672,7 @@ class CacheTests(unittest.TestCase):
             self.assertEqual(len(list((self.directory/key).iterdir())), 2)
             self.assertTrue(C.restore(self.directory, key, inputs, self.root, outputs))
             self.assertTrue(C.restore(self.directory, key, inputs, other, outputs))
-            self.assertEqual((other/'build/a.o').read_bytes(), C.encode([witness['rows'], witness['sets']]))
+            self.assertEqual((other/'build/a.o').read_bytes(), C.encode([witness['rows']]))
             self.assertFalse(list(self.directory.glob('.publish-*')))
         finally:
             for process in processes:
@@ -794,7 +710,7 @@ class CacheTests(unittest.TestCase):
         trace = self.root/'build/native.trace'
         ccproc = Path(C.__file__).with_name('ccproc.py')
         env = dict(os.environ, CCPROC_NAMES_TRACE=str(trace), CCPROC_CONFIG_ROOT=str(self.root),
-                   CCPROC_CONFIG_TABLES='[]', CCPROC_NAMES_MERGE='1')
+                   CCPROC_NAMES_MERGE='1')
         command = [sys.executable, str(ccproc), '--names-tsv', str(table)]
         assembly = '.ent used\nused:\njr $31\nnop\n.end used\n'
         for flags in ([], ['--names-only']):
@@ -952,19 +868,15 @@ class ObjectToolKeyTests(unittest.TestCase):
         self.assertNotEqual(first, self.key())
         self.assertEqual(second, self.key(other))
 
-    def test_module_live_and_switch_keep_the_whole_tool_list(self):
+    def test_module_and_switch_keep_the_whole_tool_list(self):
         gate = 'tools/gate/overlay_module_gate.py'
-        text = (self.root/'src/a.c').read_text()
-        cases = {'module': dict(self.spec, module={'members': []}),
-                 'live': dict(self.spec, live={'base_names': []}, declaration_context_sha256='0'*64)}
-        for label, spec in cases.items():
-            with patch.object(C, 'dependency_inputs', return_value=dict(files=[], preprocessed={})):
-                first = C.key_inputs(self.root, self.recipe, spec)
-                self.assertNotIn('object_tools', first, label)
-                self.edit(gate, 'def run():\n    return %r\n' % label)
-                self.assertNotEqual(C.key_for(first), self.key(spec), label)
-        current = dict(self.spec, live={'base_names': []}, declaration_context_sha256=C.digest(text.encode()))
-        self.assertEqual(C.key_inputs(self.root, self.recipe, current)['object_tools']['kind'], 'overlay')
+        spec = dict(self.spec, module={'members': []})
+        with patch.object(C, 'dependency_inputs', return_value=dict(files=[], preprocessed={})):
+            first = C.key_inputs(self.root, self.recipe, spec)
+            self.assertNotIn('object_tools', first)
+            self.edit(gate, "def run():\n    return 'module'\n")
+            self.assertNotEqual(C.key_for(first), self.key(spec))
+        self.assertEqual(C.key_inputs(self.root, self.recipe, self.spec)['object_tools']['kind'], 'overlay')
         with patch.dict(os.environ, {C.TOOL_KEY_ENV: 'all'}):
             whole = C.key_inputs(self.root, self.recipe, self.spec)
         self.assertNotIn('object_tools', whole)

@@ -2,22 +2,15 @@
 #include "common.h"
 #include "town/data.h"
 #include "town/devkit.h"
-#include "town/devkit/flag_test_imports.h"
-#include "town/shop/state.h"
 
-
-/* Advance the entry at `index`: start its 0x152 step when eligible, otherwise run the entry's operation with 0 and return the index. */
-s32 advance_devkit_entry_step_152(s32 index)
-{
-    if (test_indexed_flag(devkit_uncached_step_guard_flag[0]) == 0 && test_indexed_flag(0x152) != 0) {
-        if (test_flag_list_terminator(index) != 0) {
-            set_indexed_flag(devkit_uncached_step_flag_links[index].first);
-            clear_indexed_flag(0x152);
-            return select_first_unset_devkit_entry();
-        }
-        grid_run_bit_set_operation_b(index, 0);
-        return index;
+/* Advance the row at index. When step flag 0x152 is set and the row's flag list is set to its end, set the row's flag, clear the
+ * step flag and go on to the first row whose flag is clear. Otherwise look at the row's entry 0 and return the index. */
+s32 advance_devkit_entry_step_152(s32 index) {
+    if (test_indexed_flag(devkit_uncached_step_guard_flag[0]) == 0 && test_indexed_flag(0x152) != 0 && test_flag_list_terminator(index) != 0) {
+        set_indexed_flag(devkit_uncached_step_flag_links[index].first);
+        clear_indexed_flag(0x152);
+        return advance_clear_flag_row();
     }
-    grid_run_bit_set_operation_b(index, 0);
+    set_flag_152_if_entry_bit_0(index, 0);
     return index;
 }

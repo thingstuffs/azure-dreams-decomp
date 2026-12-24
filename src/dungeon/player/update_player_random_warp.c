@@ -14,7 +14,7 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
     switch (body->action_phase) {
     case ACTOR_RANDOM_WARP_BEGIN:
         actor->movement_facing = actor->facing & 0xFFF;
-        actor->flags1C &= 0xFFFEFFFF;
+        actor->flags1C &= ~ACTOR_UNAVAILABLE;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_RANDOM_WARP_RISE:
@@ -50,7 +50,7 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->facing = actor->movement_facing;
         actor->flags1C &=
-            0xFFFEFFFF;
+            ~ACTOR_UNAVAILABLE;
         restore_player_control_callback(body, actor);
 
         return;

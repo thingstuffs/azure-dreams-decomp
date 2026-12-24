@@ -18,6 +18,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/viper.h"
+#include "dungeon/monster/turn_dispatch.h"
 #include "dungeon/data.h"
 
 #include "dungeon/actor/effect.h"
@@ -129,7 +130,7 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
         motion->y.v = entity->tail.scratch.viper.origin_y << 16;
         motion->velocity_x.v = motion->velocity_y.v = 0;
         spend_actor_mp(actor, MP_POINTS(1));
-        entity->action_callback.handler = func_80170E94;
+        entity->action_callback.handler = dispatch_monster_actions_with_special;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

@@ -29,7 +29,6 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
     ActorActionHandler update_callback;
     ActorRecord *entity_base = entity;
     s16 old_state;
-    s32 height_offset;
     s16 direction;
     s16 ground_height;
     s32 flags;
@@ -137,17 +136,11 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
 
             height_step = entity->action_state_flags & ACTION_NO_GRAVITY;
             if (height_step == 0) {
-                flags = (u16)entity->height_offset.parts.high;
-                height_offset = entity->height_offset.parts.high;
-                if (height_step >= height_offset) {
-                    height_step = height_offset < -8;
-                    if (height_step != 0) {
-                        height_step = flags + 8;
-                        entity->height_offset.parts.high = height_step;
-                    }
-                } else {
-                    height_step = flags - 8;
-                    entity->height_offset.parts.high = height_step;
+                /* height_step is 0 here: the no-gravity bit is clear. */
+                if (entity->height_offset.parts.high > height_step) {
+                    entity->height_offset.parts.high -= 8;
+                } else if (entity->height_offset.parts.high < -8) {
+                    entity->height_offset.parts.high += 8;
                 }
             }
         } else {
@@ -214,17 +207,11 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
 
             height_step = entity->action_state_flags & ACTION_NO_GRAVITY;
             if (height_step == 0) {
-                flags = (u16)entity->height_offset.parts.high;
-                height_offset = entity->height_offset.parts.high;
-                if (height_step < height_offset) {
-                    height_step = flags - 8;
-                    entity->height_offset.parts.high = height_step;
-                } else {
-                    height_step = height_offset < -8;
-                    if (height_step != 0) {
-                        height_step = flags + 8;
-                        entity->height_offset.parts.high = height_step;
-                    }
+                /* height_step is 0 here: the no-gravity bit is clear. */
+                if (entity->height_offset.parts.high > height_step) {
+                    entity->height_offset.parts.high -= 8;
+                } else if (entity->height_offset.parts.high < -8) {
+                    entity->height_offset.parts.high += 8;
                 }
             }
         }

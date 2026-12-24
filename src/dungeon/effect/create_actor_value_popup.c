@@ -21,7 +21,6 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     s16 callback_bits;
     s32 callback_kind;
     s32 number;
-    s16 space;
     s32 format;
     s16 text_style;
     u16 saved_flags;
@@ -42,7 +41,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     ObjectPosition *source_position;
     ObjectPosition *anchor;
 
-    new_object = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    new_object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     saved_flags = flags;
     object = new_object;
     saved_value = value;
@@ -59,7 +58,6 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         anchor = state->fade.anchor_position;
         state->fade.anchor_x = anchor_x;
         anchor_y = anchor->y.w.i;
-        space = 0x20;
         position->y.w.i = anchor_y;
         text_style = flags & 0xF;
         state->fade.anchor_y = anchor_y;
@@ -68,8 +66,8 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         state->fade.anchor_z = anchor_z;
         text_link->source = state->glyphs;
         text = text_link->source;
-        text_link->depth_bias = space;
-        if (flags & 0x8000) {
+        text_link->depth_bias = 0x20;
+        if (flags & POPUP_FLASHING) {
             state->fade.flashing = 1;
         }
         format = flags & 0xF0;
@@ -81,10 +79,10 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
          */
         number = value;
         if (number >= 0) {
-            flags = 0x50;
+            flags = 'P';
             text_cursor = text_buffer;
             switch (format) {
-            case 0x10:
+            case POPUP_HP_RESTORED:
                 glyph_or_index = 0x7F;
                 text_buffer[0] = glyph_or_index;
                 text_cursor = text_buffer + 1;
@@ -99,43 +97,44 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
              * the plus sign or stat glyph. Both should advance past the prefix as the sibling cases do.
              */
             case 0x30:
-                text_buffer[0] = 0x2B;
+                text_buffer[0] = '+';
                 break;
             case 0x40:
-                glyph_or_index = 0x2D;
+                glyph_or_index = '-';
                 text_buffer[0] = glyph_or_index;
                 text_cursor = text_buffer + 1;
                 break;
-            case 0x50:
+            case POPUP_STAT_HALVED:
                 text_buffer[0] = 0x81;
                 break;
             case 0x60:
                 text_buffer[0] = 0x82;
                 text_cursor = text_buffer + 1;
                 break;
-            case 0x80:
+            case POPUP_EXPERIENCE:
                 uint_to_dec_str(number, text_cursor);
                 text_cursor += strlen(text_cursor);
-                *text_cursor++ = 0x45;
-                *text_cursor++ = 0x58;
+                *text_cursor++ = 'E';
+                *text_cursor++ = 'X';
                 *text_cursor++ = flags;
                 *text_cursor++ = 0;
                 build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
-            case 0xA0:
-                text_buffer[0] = space;
+            case POPUP_PERCENT:
+                text_buffer[0] = ' ';
                 format = number;
                 number = (s32)(text_buffer + 1);
+                /* BYTES: A text pointer of its own changes the registers of the whole routine. */
                 format_int_space_padded(format, 3, (u8 *)number);
                 text_cursor = text_buffer + 6;
-                text_buffer[4] = 0x25;
+                text_buffer[4] = '%';
                 text_buffer[5] = 0;
                 build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
-            case 0x90:
+            case POPUP_GOLD:
                 format_int_space_padded(number, 4, text_cursor);
                 text_cursor = text_buffer + 6;
-                text_buffer[4] = 0x47;
+                text_buffer[4] = 'G';
                 text_buffer[5] = 0;
                 build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;

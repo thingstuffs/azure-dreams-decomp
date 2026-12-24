@@ -110,7 +110,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
                     actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
+                        actor->facing, SPELL_CAST_SCAN_TILES);
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
                     actor->target_tile_x = dx;
@@ -189,7 +189,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             s16 color_choice;
             ObjectNodeHeader *particle;
 
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle == 0) {
                 continue;
             }

@@ -107,7 +107,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
 
         if (can_entity_gain_level(entity) != 0) {
             if (process_selected_actor_record(actor, position, sprite, entity) != 0) {
-                wait_for_kid_action_slot(actor, position, sprite, entity);
+                wait_to_begin_monster_replacement(actor, position, sprite, entity);
             }
         }
     }
@@ -132,7 +132,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
             action_state = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -146,10 +146,10 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFra
         switch ((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
         case TURN_ACTION_ATTACK - 1:
         case TURN_ACTION_SPECIAL - 1:
-            if (try_dragon_attack(actor, position, sprite, entity) != 0) {
+            if (try_monster_attack(actor, position, sprite, entity) != 0) {
                 return;
             }
-            begin_kid_attack_action(actor, position, sprite, entity);
+            begin_monster_attack_without_gravity_in_current_frames(actor, position, sprite, entity);
             return;
 
         case TURN_ACTION_WAIT - 1:

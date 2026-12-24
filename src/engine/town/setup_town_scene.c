@@ -26,9 +26,9 @@ void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     town_movie_exe(0x16, 0x5DB);
     SetDispMask(1);
     file_load_com(&town_scene_resource);
-    file_load_com(town_scene_resource_descriptor);
-    file_load_com(town_map_kind_5_default_resource);
-    file_load_com(town_map_shared_second_resource);
+    file_load_com(&town_scene_resource_descriptor);
+    file_load_com(&town_map_kind_5_default_resource);
+    file_load_com(&town_map_shared_second_resource);
     load_town_sprite_bundle_and_clear_alternates();
     init_town_runtime_objects();
     find_or_load_runtime_resource_key(&town_scene_setup_resource);

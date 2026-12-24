@@ -23,6 +23,7 @@
 
 #include "engine/graphics/line_packet.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 void AddPrim(void *, void *);
@@ -97,7 +98,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
         if (obj->counter >= 0x21) {
             if (obj->owner->species == 0) {
                 begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
-                dungeon_actor_ring_anchor->action_phase = 0x11;
+                dungeon_actor_ring_anchor->action_phase = PLAYER_ITEM_EFFECT_HOLD;
                 reference_tile_object.frameTable = return_magic_frames;
                 set_sprite_animation_frame(
                     &reference_tile_object,

@@ -8,6 +8,7 @@
 #include "dungeon/effect/travel/linked_warp_projectile.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "sdk/rand.h"
+#include "dungeon/effect/sprite.h"
 typedef struct FollowerRecord {
     u8 pad_00[8];
     ObjectNodeHeader *owner;
@@ -44,11 +45,10 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle);
 void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading);
 void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
-void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
-void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *sprite);
-void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused_position, SpriteFrameState *sprite);
-s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite);
+void set_effect_gte_matrix(MATRIX *base_matrix, ObjectPosition *position, SpriteFrameState *sprite);
+void fade_warp_color_by_half(MATRIX *owner, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *sprite);
+void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 struct WavingSegmentEffectBody;
 struct SpriteFrameState;
 void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *body, ObjectPosition *points, struct SpriteFrameState *sprite);

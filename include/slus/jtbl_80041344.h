@@ -5,8 +5,11 @@
 
 #include "common.h"
 #include "sdk/libgpu.h"
+#include "sdk/memory.h"
 
-typedef struct {
+/* One command of an image load list: the command number, the byte distance to the next command (0 ends the list)
+ * and the offset of its data from the start of the resource. */
+typedef struct ImageLoadCommand {
     u16 cmd;
     u16 size;
     s32 offset;
@@ -16,9 +19,7 @@ typedef struct {
         struct { u16 x, y, w; } t;
         struct { s32 a, b; } m;
     } u;
-} S_80041344;
-
-extern void *memcpy(void *dst, void *src, u32 size);
+} ImageLoadCommand;
 
 /* Process resource commands to upload images, copy data, and relocate pointers. */
 

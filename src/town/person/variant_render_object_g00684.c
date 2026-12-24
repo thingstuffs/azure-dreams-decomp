@@ -16,7 +16,7 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
     TownObjectRecord *state;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }

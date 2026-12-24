@@ -6,7 +6,7 @@
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 
 /* Creates an object at an offset position and initializes its selected variant. */
-void create_rotating_clipped_sprite(u32 *source_pos, s16 variant) {
+void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant) {
     ObjectPosition *buffer;
     SpriteFrameState *child;
     RotatingClippedSpriteBody *state;
@@ -28,9 +28,9 @@ void create_rotating_clipped_sprite(u32 *source_pos, s16 variant) {
         child->depth_bias = 0;
         child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         buffer = object->position;
-        buffer->x.v = source_pos[0];
-        buffer->y.v = source_pos[1];
-        buffer->z.v = source_pos[2] + (-0x780000);
+        buffer->x.v = source_pos->x.v;
+        buffer->y.v = source_pos->y.v;
+        buffer->z.v = source_pos->z.v - 0x780000;
         child = object->sprite;
         child->scale_x = child->scale_y = ONE;
         child->color.c.r = child->color.c.g = child->color.c.b = COLOR_NEUTRAL_LEVEL;

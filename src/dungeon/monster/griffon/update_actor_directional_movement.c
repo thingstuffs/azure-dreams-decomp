@@ -93,18 +93,8 @@ void update_actor_directional_movement(ActorRecord *body, ObjectPosition *motion
     case ACTOR_RECOIL_LONG_SETTLE:
         timer = body->action_timer;
         if (timer != 0) {
-            s32 target_x;
-            s32 current_x;
-            s32 target_y;
-            s32 current_y;
-
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
-            target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((target_y - current_y) << 15) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / timer;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
         }
 
         body->action_timer--;

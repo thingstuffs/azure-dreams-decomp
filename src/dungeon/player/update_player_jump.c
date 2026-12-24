@@ -68,7 +68,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        if ((entity->flags1C & (ACTOR_THROW_ACTIVE | ACTOR_CARRYING)) == 0x100000) {
+        if ((entity->flags1C & (ACTOR_THROW_ACTIVE | ACTOR_CARRYING)) == ACTOR_CARRYING) {
             if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
                 effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
                 if (effect_id != 0) {

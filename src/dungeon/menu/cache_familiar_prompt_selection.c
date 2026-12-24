@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/menu_cache_stats.h"
 #include "dungeon/menu_cache.h"
 #include "engine/item.h"
@@ -25,7 +26,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
                 DungeonItemEntry *item = GAME_STATE->item_list[index];
 
                 if (item != 0 && item->kind == ITEM_KIND_FAMILIAR
-                    && (item->flags & 0x1f) == slot) {
+                    && (item->flags & FAMILIAR_RECORD_MASK) == slot) {
                     found = item;
                     break;
                 }

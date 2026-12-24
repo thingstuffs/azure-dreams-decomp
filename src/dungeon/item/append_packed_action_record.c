@@ -9,7 +9,7 @@
 /* Records an object action in the dungeon buffer, combining compatible entries. */
 void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte) {
     ActionLog *state = &GAME_STATE->log;
-    u16 saved_action = action_code;
+    s16 saved_action = action_code;
     s32 saved_payload = payload;
     s8 saved_extra = extra_byte;
     ActionLogEntry *entry;
@@ -21,8 +21,6 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     s32 entry_action;
     u8 entry_tag;
     s32 flag_bit;
-    s16 action_offset;
-    u32 dispatch_index;
 
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return;
@@ -53,25 +51,23 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         }
     }
 
-    action_offset = saved_action - 8;
-    dispatch_index = action_offset;
-    switch (dispatch_index) {
-    case 0:
+    switch (saved_action) {
     case 8:
     case 16:
     case 24:
     case 32:
-    case 88:
+    case 40:
+    case 96:
         entry->action = saved_action | kind;
         entry->payload++;
         break;
-    case 40:
-    case 56:
-    case 160:
+    case 48:
+    case 64:
+    case 168:
         entry->action = saved_action | kind;
         entry->payload = saved_payload | 0x80;
         break;
-    case 64:
+    case 72:
         entry->action = saved_action | kind;
         entry->payload = saved_payload | 0x80;
         entry[1].payload = saved_extra;
@@ -79,10 +75,10 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         state->head.length += 2;
         entry++;
         break;
-    case 104:
     case 112:
     case 120:
-    case 136:
+    case 128:
+    case 144:
         old_entry = entry;
         entry_tag = saved_action | kind;
         entry = find_matching_action_record(entry_tag, (saved_payload & 1) << 5);
@@ -94,12 +90,12 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
             return;
         }
                 /* fall through */
-    case 72:
     case 80:
-    case 96:
-    case 128:
-    case 144:
+    case 88:
+    case 104:
+    case 136:
     case 152:
+    case 160:
         entry->action = saved_action | kind;
         entry->payload = ((saved_payload & 1) << 5) | -0x80 | (saved_extra & 0x1F);
         break;

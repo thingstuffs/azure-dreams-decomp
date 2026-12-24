@@ -12,7 +12,6 @@
 /* Update the object's orbit, apply a movement offset, and advance its timed state. */
 void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 check_param) {
     CollisionOverlap *motion_entry;
-    s32 axis;
     u16 angle;
 
     if (select_object_setup_path(object, position, sprite) != 0) {
@@ -29,8 +28,8 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
         object->origin_x;
 
     motion_entry = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
-    if (motion_entry != 0 && (axis = motion_entry->axis) != 2) {
-        if (axis == 0) {
+    if (motion_entry != 0 && motion_entry->axis != 2) {
+        if (motion_entry->axis == 0) {
             position->x.v -= motion_entry->amount;
         } else {
             position->y.v -= motion_entry->amount;

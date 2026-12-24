@@ -3,6 +3,7 @@
 struct TownCollectionSequence;
 
 #include "common.h"
+#include "shared/word_blocks.h"
 #include "shared/entity.h"
 #include "shared/town_state.h"
 
@@ -171,13 +172,8 @@ extern u8 scene_snowball_target_rebound_frames_b[];
 extern u8 scene_snowball_target_terminal_hit_frames[];
 extern u8 scene_snowball_target_finish_frames_a[];
 extern u8 scene_snowball_target_finish_frames_b[];
-/* Three words a routine copies into its scratch as one block. */
-typedef struct SceneWordTriple {
-    s32 word[3];
-} SceneWordTriple;
-
-extern SceneWordTriple scene_snowball_target_launch_animations;
-extern SceneWordTriple falling_object_kind_values;
+extern WordBlock12 scene_snowball_target_launch_animations;
+extern WordBlock12 falling_object_kind_values;
 
 extern const u8 devkit_score_empty_interaction_script[];
 

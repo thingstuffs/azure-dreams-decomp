@@ -20,6 +20,7 @@
 #include "shared/sprite_part_command.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+#include "dungeon/system/random.h"
 /* Body of the chasing star's trailing sparkle: the countdown its update ticks, and the sprite part command its sprite
  * source points at. */
 typedef struct ChasingStarEffectBody {
@@ -108,10 +109,9 @@ ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 #include "engine/node/registration.h"
 extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
-struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
+#include "engine/graphics.h"
 #include "dungeon/actor/state.h"
 extern void drain_audio_commands_and_service_channels(void);
-extern s32 generate_random_value(void);
 
 extern SpritePartTexture chasing_star_sprite_commands_template;
 

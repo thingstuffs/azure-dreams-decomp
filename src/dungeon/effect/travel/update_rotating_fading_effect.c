@@ -26,7 +26,7 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
         }
         target->hp_delta += adjusted_amount;
         cap_pending_actor_value_delta(target);
-        base_amount = 0x8004;
+        base_amount = POPUP_FLASHING | 4;
         create_actor_value_popup(base_amount, target, target->hp_delta, 1);
         apply_clamped_actor_value_delta(target);
     }
@@ -125,7 +125,7 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != NULL) {
         s32 trig_x_2;
 

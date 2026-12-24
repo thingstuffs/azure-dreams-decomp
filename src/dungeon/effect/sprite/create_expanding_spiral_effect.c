@@ -21,7 +21,7 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
     ExpandingSpiralBody *state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         phase_step = effect_index * 3;
         state = NODE_BODY(effect);

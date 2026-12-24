@@ -128,7 +128,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing,
-                    0x10);
+                    SPELL_CAST_SCAN_TILES);
                 abs_x = abs(actor->target_tile_x);
                 abs_y = abs(actor->target_tile_y);
                 actor->target_tile_x = abs_x;
@@ -154,7 +154,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = naplass_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -184,7 +184,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                 effect_base = &secondary_sprite;
                 for (; index >= 0; index--) {
                     SpriteFrameState *particle_data;
-                    particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                    particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (particle != 0) {
                         s32 random_x;
                         s32 origin_x;
@@ -263,7 +263,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = naplass_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;

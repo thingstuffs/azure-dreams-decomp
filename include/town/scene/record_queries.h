@@ -10,8 +10,6 @@ s32 test_town_counter_threshold(void);
 s32 get_current_nested_record_value(void);
 s32 func_8001A220(void);
 
-extern s32 devkit_scene_selected_entry_offsets[3];
-extern s32 devkit_scene_selected_entry_base[3];
 extern s32 scene_table_query_selected_index;
 extern s32 scene_table_query_entry_offsets[3];
 extern s32 scene_table_query_entry_base[3];

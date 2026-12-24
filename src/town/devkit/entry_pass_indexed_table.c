@@ -2,18 +2,15 @@
 #include "town/devkit/stage_dispatch.h"
 #include "town/devkit.h"
 #include "town/devkit/state.h"
-#include "town/devkit/flag_test_imports.h"
-
-extern void shift_index_and_add_offset(s32 entry);
 
 /* When the gate and the counter both pass, set the stage flag and return the stage handler's result. */
 s32 set_stage_flag_one_if_ready(s32 fallback_result) {
 
     if ((check_devkit_secondary_condition(1) != 0) && (*devkit_stage_value_owner[0]->value >= 1)) {
-        shift_index_and_add_offset(1);
+        clear_devkit_flag_for_index(1);
         devkit_flag_state->stage_flags |= 1;
-        return call_devkit_callback_at_first_failure();
+        return call_page_1_callback_at_first_clear_flag();
     }
-    set_devkit_flag_by_index(1);
+    set_devkit_flag_for_index(1);
     return fallback_result;
 }

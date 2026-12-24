@@ -30,9 +30,7 @@ extern u8 garuda_slot_f_sleep_direction_frames[];
 extern u8 griffon_slot_c_direction_frames[];
 extern u8 griffon_slot_c_sleep_direction_frames[];
 
-/* Ifrit */
-void ifrit_slot_a_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void ifrit_slot_d_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+#include "dungeon/monster/turn_dispatch.h"
 
 /* Killer */
 extern u8 killer_slot_b_direction_frames[];

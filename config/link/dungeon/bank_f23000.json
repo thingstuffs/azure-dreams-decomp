@@ -77,7 +77,8 @@
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
         "0x8014D810": "0x8014D810",
-        "0x80171320": "0x8014D8E0"
+        "0x80171320": "0x8014D8E0",
+        "0x80171E20": "0x8014DCE8"
       }
     },
     {
@@ -277,7 +278,8 @@
       "size": 668,
       "bindings": {
         "0x80171CE8": "0x8014DCE8",
-        "0x80174EE0": "0x80150EE0"
+        "0x80174EE0": "0x80150EE0",
+        "0x80171E20": "0x8014DCE8"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -291,7 +293,8 @@
       "bindings": {
         "0x80171498": "0x8014D498",
         "0x80171CE8": "0x8014DCE8",
-        "0x80174EB8": "0x80150EB8"
+        "0x80174EB8": "0x80150EB8",
+        "0x80171E20": "0x8014DCE8"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -304,7 +307,8 @@
       "size": 488,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80171E20": "0x8014DCE8"
       }
     },
     {
@@ -515,7 +519,8 @@
         "0x80083460": "0x80083460",
         "0x801748E0": "0x801508E0",
         "0x8016D2C0": "0x8016D2C0",
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80171E20": "0x8014DCE8"
       },
       "evidence": "LL3a attestation sha256:20349181d9d7ef3ebe5ee6da9ff4503cb0e0fefdb8b7baba2cf5416f14b0cfe5; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     }

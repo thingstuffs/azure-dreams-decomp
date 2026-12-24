@@ -11,12 +11,9 @@
 #include "dungeon/effect/motion.h"
 
 /* Creates a gray half-scale spark at the source position plus the supplied offsets. */
-void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset) {
+void create_offset_half_scale_spark(ObjectPosition *source_position, s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
-    s32 z_fixed;
-    u16 x;
-    u16 y;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
@@ -32,14 +29,10 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offse
         position = obj->position;
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
-        x = position->x.w.i;
-        z_fixed = source_position->z.v;
-        position->x.w.i = x + x_offset;
-        y = position->y.w.i;
-        position->z.v = z_fixed;
-        z_fixed = ((u16)(position->z.w.i)) + z_offset;
-        position->y.w.i = y + y_offset;
-        position->z.w.i = z_fixed;
+        position->z.v = source_position->z.v;
+        position->x.w.i += x_offset;
+        position->y.w.i += y_offset;
+        position->z.w.i += z_offset;
         sprite = obj->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

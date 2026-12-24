@@ -31,13 +31,11 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
             voice->unk_41 = 0;
             phase = voice->tremolo_phase;
             if (phase < 0) {
-                s8 double_phase;
                 s8 wave;
                 s32 phase_mag = -phase;
-                double_phase = phase_mag << 1;
-                wave = double_phase;
-                if ((phase_mag << 25) < 0) {
-                    wave = -double_phase;
+                wave = phase_mag << 1;
+                if (wave < 0) {
+                    wave = -wave;
                 }
                 scaled_offset = voice->tremolo_depth * wave;
                 if (scaled_offset > 0) {
@@ -45,13 +43,11 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 }
             }
             else {
-                s8 double_phase;
                 s8 wave;
                 s32 phase_mag = phase;
-                double_phase = phase_mag << 1;
-                wave = double_phase;
-                if ((phase_mag << 25) < 0) {
-                    wave = -double_phase;
+                wave = phase_mag << 1;
+                if (wave < 0) {
+                    wave = -wave;
                 }
                 scaled_offset = voice->tremolo_depth * wave;
                 if (scaled_offset < 0) {

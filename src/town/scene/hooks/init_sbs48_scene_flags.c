@@ -13,21 +13,16 @@
 #include "modules/town_ovl_4d9100.h"
 
 void init_sbs48_scene_flags(void) {
-    s16 *label_cursor;
-    s16 *state_cursor;
     s32 state;
     s32 slot;
 
     state = town_scene_root->services->callback_330(0);
-    label_cursor = vivian_outing_state_script_flags;
-    state_cursor = vivian_outing_state_match_values;
     for (slot = 0; slot < 4; slot++) {
-        if (state == *state_cursor) {
-            set_script_flag_bit(*label_cursor++);
+        if (state == vivian_outing_state_match_values[slot]) {
+            set_script_flag_bit(vivian_outing_state_script_flags[slot]);
         } else {
-            clear_script_flag_bit(*label_cursor++);
+            clear_script_flag_bit(vivian_outing_state_script_flags[slot]);
         }
-        state_cursor += 1;
     }
     if (town_scene_root->services->callback_334(0) != 5) {
         set_script_flag_bit(F_sbs48_pad06);

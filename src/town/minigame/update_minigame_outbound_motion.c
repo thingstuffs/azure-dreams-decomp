@@ -4,29 +4,13 @@
 #include "town/minigame.h"
 #include "shared/object_node.h"
 
-/* The label has a four-byte prefix and a five-column value. It
- * remains in place until process_slot_machine_state enters state 3, the
- * countdown before closing the display. The sign of the vertical step
- * sends the label towards the nearer edge of the screen. */
-typedef struct SlotValueLabel {
-    u16 state;
-    s16 step_y;
-    char *text;
-    u16 *units;
-    SlotMachineBody *machine;
-    u8 pad_10[6];
-    s16 y;
-} SlotValueLabel;
-
 /* Updates the display value and retires the label once it leaves the screen.
  * The second increment adds a quarter of the signed step. */
-void update_minigame_outbound_motion(void *object)
+void update_minigame_outbound_motion(SlotValueLabel *label)
 {
-    SlotValueLabel *label;
     SlotMachineBody *machine;
     s16 state;
 
-    label = object;
     state = label->state;
     machine = label->machine;
 

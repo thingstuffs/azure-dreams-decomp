@@ -149,13 +149,10 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
                 distance_y = 0 - distance_y;
             }
             if (distance_y >= 5) {
-                turn_step = 0x20;
                 if (pos_y >= steer_y) {
-                    if ((0 - turn_limit) < heading_error) {
-                        turn_step = -0x20;
-                    }
-                } else if (turn_limit < heading_error) {
-                    turn_step = -0x20;
+                    turn_step = -turn_limit < heading_error ? -0x20 : 0x20;
+                } else {
+                    turn_step = turn_limit < heading_error ? -0x20 : 0x20;
                 }
             }
         } else {
@@ -179,13 +176,10 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
                 distance_x = 0 - distance_x;
             }
             if (distance_x >= 5) {
-                turn_step = 0x20;
                 if (pos_x < steer_x) {
-                    if ((0 - turn_limit) < heading_error) {
-                        turn_step = -0x20;
-                    }
-                } else if (turn_limit < heading_error) {
-                    turn_step = -0x20;
+                    turn_step = -turn_limit < heading_error ? -0x20 : 0x20;
+                } else {
+                    turn_step = turn_limit < heading_error ? -0x20 : 0x20;
                 }
             }
         }

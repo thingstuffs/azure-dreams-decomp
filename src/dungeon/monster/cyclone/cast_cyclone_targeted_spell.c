@@ -44,7 +44,7 @@ enum CycloneSpellPhase {
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and
  * movement. */
 void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    GteOffset offset;
+    SVECTOR offset;
     s16 is_special;
     u8 *effect_id;
     u8 state;
@@ -129,7 +129,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing,
-                    0x10);
+                    SPELL_CAST_SCAN_TILES);
                 actor->target_tile_x =
                     abs(actor->target_tile_x);
                 actor->target_tile_y =
@@ -186,14 +186,14 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         sprite->frame_entry = selected_frame;
 
         sprite->source = selected_frame->source;
-        offset.distance[0] = offset.distance[1] = offset.distance[2] = 0;
+        offset.vx = offset.vy = offset.vz = 0;
         if (resolve_record_orientation_or_fallback(
-                sprite->source, sprite, &offset.orientation, 0) != 0) {
+                sprite->source, sprite, &offset, 0) != 0) {
             s16 height_offset;
 
-            motion->x.w.i += offset.distance[0];
-            motion->y.w.i += offset.distance[1];
-            height_offset = offset.distance[2];
+            motion->x.w.i += offset.vx;
+            motion->y.w.i += offset.vy;
+            height_offset = offset.vz;
             body->tail.scratch.cyclone.offset = height_offset;
             body->height_offset.parts.high =
                 motion->z.w.i - actor->ground_height +
@@ -273,9 +273,9 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             body->height_offset.value = 0;
             active_child = body->action_work.effect_node;
             child_flags = ~active_child->flags;
-            child_flags &= 0x7FFF;
+            child_flags &= ~NODE_REMOVE;
             child_flags = ~child_flags;
-            D_800814A0 = pool_flags | 0x8000;
+            D_800814A0 = pool_flags | OBJECT_REMOVE_PENDING;
             active_child->flags = child_flags;
             body->action_work.effect_node = 0;
         }

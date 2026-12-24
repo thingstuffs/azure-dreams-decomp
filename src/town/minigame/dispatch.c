@@ -93,20 +93,17 @@ s32 change_map_of(s32 map_index, s32 unused_1, s32 unused_2, s32 unused_3) {
 
 void sync_resident_flag_pairs(void) {
     s16 *test_id;
-    s16 *target_id;
 
     test_id = resident_flag_sync_pairs;
     if (*test_id != -1) {
         s32 sentinel = -1;
-        target_id = test_id + 1;
         do {
             if (test_resident_bitmap_bit(*test_id) != 0) {
-                set_resident_bitmap_bit(*target_id);
+                set_resident_bitmap_bit(test_id[1]);
             } else {
-                clear_resident_bitmap_bit(*target_id);
+                clear_resident_bitmap_bit(test_id[1]);
             }
             test_id += 2;
-            target_id += 2;
         } while (*test_id != sentinel);
     }
 }

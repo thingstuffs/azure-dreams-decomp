@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "town/scene/motion.h"
 #include "town/data.h"
+#include "shared/object_node_flags.h"
 
 /* Advance the three motion components and set completion flags when the countdown expires. */
 void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosition *motion) {
@@ -14,7 +15,7 @@ void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosit
     ticks_left = --effect->ticks;
     if ((ticks_left << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(effect)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

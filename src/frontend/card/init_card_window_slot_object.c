@@ -7,6 +7,7 @@
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_menu.h"
+#include "shared/object_node_flags.h"
 
 /* Create or reset a slot record, initialize its body, install its callback and return it. */
 CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slot_index)
@@ -35,7 +36,7 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
         func_80040560(record, card_dev_render_panel_hierarchy);
     } else {
         card_dev_refresh_slot_window(record);
-        record->node.flags &= 0x7FFF;
+        record->node.flags &= ~NODE_REMOVE;
         bzero_8007BFE0(body, 0x340);
     }
 

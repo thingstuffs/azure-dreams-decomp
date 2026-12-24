@@ -19,13 +19,13 @@ void clear_town_item_entries(void)
             DungeonItemEntry *entry = *entry_slot;
 
             if (entry->kind == ITEM_KIND_FAMILIAR) {
-                TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & 0x1F);
+                TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & FAMILIAR_RECORD_MASK);
                 s8 slot_code = snapshot->town_monster_slot;
                 s32 record_code = slot_code;
 
                 if (record_code >= 0) {
                     itm_mon_koyaw_set(record_code & 0x3F, entry,
-                                      &GAME_STATE->item_monsters[entry->flags & 0x1F], 0);
+                                      &GAME_STATE->item_monsters[entry->flags & FAMILIAR_RECORD_MASK], 0);
                     del_t_item_w_ptr(*entry_slot);
                     continue;
                 }

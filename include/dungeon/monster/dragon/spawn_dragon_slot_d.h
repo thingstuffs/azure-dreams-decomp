@@ -8,15 +8,14 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 
 
-extern s32 generate_random_value(void);
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void dragon_slot_d_action_callback(ActorRecord *body, ObjectPosition *position,
-                                   struct SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/turn_dispatch.h"
 extern u8 dragon_slot_d_direction_frames[];
 extern u8 dragon_slot_d_sleep_direction_frames[];
 

@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "shared/object_node.h"
@@ -33,12 +34,12 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void * (*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_griffon_slot_g;
+ActorRecord *(*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_griffon_slot_g;
 void (*const resource08_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) = update_griffon_motion_and_facing;
 
 /* Creates a Griffon actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -248,7 +249,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     s32 tint;
     SpriteSourceEntry *sprite_data;
     u16 distance;
-    s16 effect_offset[3];
+    SVECTOR effect_offset;
     s8 room_id;
     u16 action_state;
     u8 *anim_table;
@@ -445,7 +446,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
             0);
     }
 
-    if (!resolve_record_orientation_or_fallback(object->source, object, effect_offset, 1)) {
+    if (!resolve_record_orientation_or_fallback(object->source, object, &effect_offset, 1)) {
         return;
     }
     if (object->frameTable != griffon_direction_frames) {
@@ -464,11 +465,11 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     tint = COLOR_NEUTRAL;
     effect_node->update_callback = griffon_object_callback;
     effect_node->position->x.w.i =
-        position->x.w.i + effect_offset[0];
+        position->x.w.i + effect_offset.vx;
     effect_node->position->y.w.i =
-        position->y.w.i + effect_offset[1];
+        position->y.w.i + effect_offset.vy;
     effect_node->position->z.w.i =
-        position->z.w.i + effect_offset[2];
+        position->z.w.i + effect_offset.vz;
     sprite = effect_node->sprite;
     sprite_data = &secondary_sprite;
     child = NODE_BODY(effect_node);
@@ -802,7 +803,7 @@ s16 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -814,7 +815,7 @@ s16 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, griffon_direction_frames, actor->facing);
         actor->pending_turn_updates--;
@@ -838,7 +839,7 @@ void begin_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             SELECT_VIEW_FRAMES(sprite, griffon_direction_frames, actor->facing);
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
     }
@@ -893,7 +894,7 @@ s16 relink_griffon_path(ActorRecord *actor, ObjectPosition *position, SpriteFram
  */
 void finish_griffon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
@@ -928,7 +929,7 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, griffon_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->tail.scratch.griffon.move_ticks = 5;
+        body->tail.scratch.griffon.move_ticks = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
 
@@ -951,7 +952,7 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 body->tail.scratch.griffon.move_ticks;
 
             body->action_data.height =
-                (-rsin(body->tail.scratch.griffon.move_ticks * 0x199)) << 10;
+                (-rsin(body->tail.scratch.griffon.move_ticks * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         height_offset = body->height_offset.value;
@@ -986,7 +987,7 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     global_base = &g_dungeon_status;
@@ -1205,7 +1206,7 @@ void update_item_activation_and_cleanup(ActorRecord *body, ObjectPosition *motio
                         sprite->tile_x,
                         sprite->tile_y,
                         actor->facing,
-                        0x10);
+                        SPELL_CAST_SCAN_TILES);
                     actor->target_tile_x = abs(actor->target_tile_x);
                     actor->target_tile_y = abs(actor->target_tile_y);
                 }

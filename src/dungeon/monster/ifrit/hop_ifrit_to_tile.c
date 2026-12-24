@@ -84,7 +84,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (body->action_timer <= 0) {
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
         global_counter = &g_dungeon_status;
@@ -108,7 +108,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        body->action_callback.address = ifrit_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         on_actor_status_updated(actor);
     }
     sprite->scale_x = frame_path.point[body->action_timer].x;

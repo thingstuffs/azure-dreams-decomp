@@ -55,7 +55,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
     ActorRecord *stats;
     s8 room_id;
     u16 distance;
-    GteOffset spawn_offset;
+    SVECTOR spawn_offset;
     u32 initial_flags = g_dungeon_status.flags;
 
     actor = body;
@@ -65,7 +65,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
 
     if (initial_flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(actor, context, sprite, stats);
+        begin_monster_path_step_or_hop(actor, context, sprite, stats);
         return;
     }
 
@@ -134,7 +134,7 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
     if (stats->pending_turn_updates > 0) {
         if (!(stats->flags1C & ACTOR_PARALYZED)) {
             if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-                choose_block_move_slot_a(actor, context, sprite, stats);
+                choose_monster_move(actor, context, sprite, stats);
                 return;
             }
             if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
@@ -145,26 +145,26 @@ void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, 
                         return;
                     }
                 }
-                if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
+                if (resolve_monster_turn_choice(actor, context, sprite, 0) == 0) {
                     return;
                 }
                 stats->action_flags |= ACTOR_ACTION_AUTOMATIC;
                 if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
-                    choose_block_move_slot_a(actor, context, sprite, stats);
+                    choose_monster_move(actor, context, sprite, stats);
                     return;
                 }
             }
 
             switch (stats->action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ATTACK:
-                if (try_dragon_attack(actor, context, sprite, stats) == 0) {
-                    begin_dragon_attack(actor, context, sprite, stats);
+                if (try_monster_attack(actor, context, sprite, stats) == 0) {
+                    begin_monster_attack(actor, context, sprite, stats);
                     return;
                 }
                 return;
 
             case TURN_ACTION_SPECIAL:
-                begin_saber_break_obstacles(actor, context, sprite, stats);
+                begin_monster_special_action(actor, context, sprite, stats);
                 return;
 
             case TURN_ACTION_COMBINED_1:
@@ -205,7 +205,7 @@ aaf_cleanup:
         return;
 
 ordinary_cleanup:
-        choose_block_move_slot_a(actor, context, sprite, stats);
+        choose_monster_move(actor, context, sprite, stats);
         return;
     } else if (!(stats->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
@@ -273,12 +273,12 @@ ordinary_cleanup:
                 owner = NODE_HEADER(actor)->sprite;
 
                 if (resolve_record_orientation_or_fallback(
-                        owner->source, owner, &spawn_offset.orientation, 0xF)) {
+                        owner->source, owner, &spawn_offset, 0xF)) {
                     ObjectPosition *object_position = object->position;
 
-                    object_position->x.w.i += spawn_offset.distance[0];
-                    object_position->y.w.i += spawn_offset.distance[1];
-                    object_position->z.w.i += spawn_offset.distance[2];
+                    object_position->x.w.i += spawn_offset.vx;
+                    object_position->y.w.i += spawn_offset.vy;
+                    object_position->z.w.i += spawn_offset.vz;
                 }
                 object_sprite = object->sprite;
                 object_sprite->flags |= SPRITE_HIDDEN;

@@ -4,6 +4,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 
 /* Step the record's two-state timer, raising the finished bit when it runs out. */
 void play_timed_sound_sequence(TimedSoundObject *object) {
@@ -25,7 +26,7 @@ void play_timed_sound_sequence(TimedSoundObject *object) {
 
         SD_Call_80058F88(0x1603);
         flags = &NODE_HEADER(object)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

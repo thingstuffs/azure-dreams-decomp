@@ -67,7 +67,7 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
                 CardBootSlotDetailsEntry *node;
 
                 node = panel->pointers[4 + entry_index];
-                node->display.payload.data = panel->text_buffers[entry_index];
+                node->display.draw_commands = panel->text_buffers[entry_index];
                 node->display.block->fields.x = node_kind;
                 node->display.block->fields.y = node_value;
                 entry_index += 1;
@@ -93,7 +93,7 @@ void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
     while (entry_index < 2) {
         entry = panel->pointers[4 + entry_index];
         position = entry->display.block;
-        entry->display.payload.data = panel->text_buffers[entry_index];
+        entry->display.draw_commands = panel->text_buffers[entry_index];
         position->fields.x = x;
         entry_index += 1;
         entry->display.block->fields.y = y;

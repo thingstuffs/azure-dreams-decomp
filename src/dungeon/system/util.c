@@ -9,6 +9,7 @@
 #include "dungeon/effect.h"
 struct PulsingEffectWork;
 #include "dungeon/item/message/text.h"
+#include "dungeon/system/random.h"
 
 void *get_unused_text_buffer(); /* Unprototyped: this retail caller sets three ignored arguments. */
 #include "shared/actor_status_ids.h"
@@ -199,7 +200,7 @@ void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *stat
         state_data->timer = 4;
         resource_params.words[0] = 0x01800340;
         resource_params.words[1] = 0x400040;
-        draw_textured_ellipse(&pulsing_effect_ellipse_parameters, &resource_params.rect, 1, 0);
+        draw_textured_ellipse(&pulsing_effect_ellipse_parameters, &resource_params, 1, 0);
         play_sound_if_enabled(0x60F);
     }
     return object;
@@ -341,9 +342,9 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
             damage = current_hp - 1;
         }
         if (damage != 0) {
-            entity->flags1C &= 0xDFFFFFFF;
+            entity->flags1C &= ~ACTOR_HURT_BY_EFFECT;
             if (!(NODE_HEADER(entity)->sprite->flags & SPRITE_OFFSCREEN)) {
-                create_actor_value_popup(3, entity, damage, 0);
+                create_actor_value_popup(POPUP_NUMBER | 3, entity, damage, 0);
                 entity->hp_delta -= damage;
                 spawn_randomized_particle_burst(effect_pos->x.w.i, effect_pos->y.w.i, effect_pos->z.w.i - 8, 0x802080, 0x20,
                     1);
@@ -387,9 +388,11 @@ s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
     render_ctx_ref = &g_game_work.draw_buffer;
     SetDrawMode(draw_mode, 0, 0, body->tpage, 0);
     /* The color and command share a word. SetPolyF4 sets the command byte below. */
+    /* BYTES: Storing the color by member changes the compiled unit. */
     *(s32 *)&quad->red = body->color;
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
+    /* BYTES: Storing the corners by member changes the compiled unit. */
     *(u32 *)&quad->x2 = 0xE00000;
     *(u32 *)&quad->x0 = 0;
     quad->y1 = 0;
@@ -447,10 +450,10 @@ void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
     } else {
         ramp->intensity = 0xFF;
         ramp->ticks_left = 0;
-        dungeon_floor_flags |= 0x02000000;
+        dungeon_floor_flags |= FLOOR_SCENE_COVERED;
     }
-    if (!(dungeon_floor_flags & 0x01000000)) {
-        dungeon_floor_flags &= ~0x02000000;
+    if (!(dungeon_floor_flags & FLOOR_MAP_BACKDROP)) {
+        dungeon_floor_flags &= ~FLOOR_SCENE_COVERED;
         /* BYTES: the two marks form one statement; written apart, the header flags are loaded before the floor flags are stored. */
         do {
             NODE_HEADER(ramp)->flags |= NODE_REMOVE;
@@ -620,9 +623,9 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     u8 sound_y;
 
     object_table = familiar_record_slots;
-    index = handle->flags & 0x1F;
+    index = handle->flags & FAMILIAR_RECORD_MASK;
     object_slot = &object_table[index];
-    object = (ActorRecord *)*object_slot;
+    object = *object_slot;
     *object_slot = 0;
     index = object->town_monster_slot;
 
@@ -631,7 +634,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
         build_entity_slot_snapshot(&GAME_STATE->town_monsters[index], object);
     }
 
-    if (handle->flags & 0x20) {
+    if (handle->flags & ITEM_IN_USE) {
         index = find_linked_object_slot_index(object);
         if (index >= 0) {
             dungeon_actor_ring_anchor->tail.player.familiars[index] = 0;
@@ -691,7 +694,6 @@ void clear_pending_action_event(void) {
     }
 }
 
-s32 generate_random_value(void);
 
 /* Combine the adjusted input divided by four with the helper result low bits. */
 s32 get_random_scaled_value(s16 input_value) {
@@ -918,7 +920,6 @@ void restore_dungeon_random_seed(s32 saved_seed) {
     g_game_work.randSeed = saved_seed;
 }
 
-extern s32 generate_random_value(void);
 
 /* Return a 16-bit random value within the inclusive bounds. */
 u16 random_dungeon_range_16(u32 bound_a, u32 bound_b) {

@@ -38,7 +38,6 @@ extern s16 D_80174F48[];
 #include "engine/cd_commands.h"
 #include "dungeon/monster/nyuel.h"
 
-s32 lookup_masked_byte_table(ActorRecord *actor);
 
 /* Replaces Nyuel by the staged monster: turns it, tints the view, plays the overlay, removes the old actor and loads
  * the new one with the old facing. */

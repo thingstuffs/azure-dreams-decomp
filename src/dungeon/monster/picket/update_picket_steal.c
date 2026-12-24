@@ -35,11 +35,11 @@
 /* ActorRecord.action_phase of the theft. */
 enum PicketStealPhase {
     PICKET_STEAL_BEGIN = 0, /* leave the tile */
-    PICKET_STEAL_DASH = 1, /* run at the target for four ticks */
+    PICKET_STEAL_DASH = 1, /* run at the target for four ticks; off screen go on at once */
     PICKET_STEAL_BACK_OFF = 2, /* step back until the end of the frames; one on the player's side stays on its tile */
     PICKET_STEAL_TURN = 3, /* turn to facing 0x400 */
     PICKET_STEAL_CHOOSE_TILE = 4, /* look for a new tile */
-    PICKET_STEAL_APPEAR = 5, /* stretch to full size there, spend MP, give control back */
+    PICKET_STEAL_APPEAR = 5, /* stretch to full size there in eight ticks, off screen at once, then spend MP, give control back */
 };
 
 /* Updates movement, destination selection, and recovery animation for the object. */

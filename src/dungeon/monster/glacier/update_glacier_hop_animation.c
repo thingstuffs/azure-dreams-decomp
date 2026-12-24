@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/glacier.h"
@@ -42,7 +43,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
         SELECT_VIEW_FRAMES(sprite, glacier_hop_takeoff_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fallthrough */
@@ -63,7 +64,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
                 ((tile_origin(sprite->tile_y) - position_component) << 16) /
                 body->action_count;
             body->action_data.height =
-                (-rsin(body->action_count * 0x199)) << 9;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
         height = body->height_offset.value;
@@ -104,7 +105,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     sprite->scale_x = ONE;
     sprite->scale_y = ONE;
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     global_base = &g_dungeon_status;

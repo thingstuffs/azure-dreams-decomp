@@ -2,6 +2,7 @@
 #define DUNGEON_ITEM_SLOT_VIEW_MARKER_H
 
 #include "common.h"
+#include "shared/game_state.h"
 
 /* Direction and decaying speed of the backward-moving particle. */
 typedef struct ReverseDirectionParticleBody {
@@ -31,11 +32,7 @@ typedef struct SlotViewMarkerBody {
 } SlotViewMarkerBody;
 
 /* The boundary script is copied to the action log in a single eight-byte transfer. */
-typedef struct {
-    u8 bytes[8];
-} __attribute__((packed)) Packed8;
-
-extern Packed8 map_boundary_lift_timed_sequence;
+extern ActionLogEntry map_boundary_lift_timed_sequence[4];
 
 struct LinkedParticleEffectBody;
 void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *body);

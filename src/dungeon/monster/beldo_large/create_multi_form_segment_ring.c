@@ -21,7 +21,6 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
     s32 end_angle;
     s32 segment_index;
     void (*effect_handler)(MultiFormSegmentRingBody *, ObjectPosition *, SpriteFrameState *);
-    ObjectNodeHeader **effect_slot;
     SpriteFrameState *appearance;
     MultiFormSegmentRingBody *effect_data;
     ObjectNodeHeader *effect;
@@ -29,10 +28,8 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
 
     segment_index = 0;
     effect_handler = &emit_multi_form_ring_geometry;
-    effect_slot = multi_form_ring_segments;
-    end_angle = 0x100;
     while (segment_index < 0x10) {
-        effect = allocate_flagged_object_node(0x12);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != 0) {
             effect_data = NODE_BODY(effect);
             effect_data->phase_timer = 0x32;
@@ -54,6 +51,7 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             effect_data->vertices[3][2] = 0;
             effect_data->vertices[2][2] = 0;
             start_angle = segment_index << 8;
+            end_angle = start_angle + 0x100;
             end_x = (rcos(end_angle) << 5) >> 0xC;
             effect_data->vertices[2][0] = end_x;
             effect_data->vertices[0][0] = end_x;
@@ -75,10 +73,8 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             effect_data->base_r = appearance->color.c.r;
             effect_data->base_g = appearance->color.c.g;
             effect_data->base_b = appearance->color.c.b;
-            *effect_slot = effect;
+            multi_form_ring_segments[segment_index] = effect;
         }
-        effect_slot++;
         segment_index += 1;
-        end_angle += 0x100;
     }
 }

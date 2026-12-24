@@ -43,7 +43,7 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
             copy_entity_record(entity, actor);
             entity->flags14 |= ACTOR_STAND_IN;
             entity->flags1C =
-                (entity->flags1C | (ACTOR_ARRIVE_PENDING | ACTOR_ASLEEP)) & 0xFFFEFFFF;
+                (entity->flags1C | (ACTOR_ARRIVE_PENDING | ACTOR_ASLEEP)) & ~ACTOR_UNAVAILABLE;
         }
     } else {
         entity_spawn_variant_code = 1;
@@ -77,7 +77,7 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
             NODE_HEADER(entity)->sprite->clut =
                 NODE_HEADER(source_entity)->sprite->clut & 3;
             entity->flags14 |= ACTOR_STAND_IN;
-            entity->flags1C = (entity->flags1C | ACTOR_ARRIVE_PENDING) & 0xFFFEFFFF;
+            entity->flags1C = (entity->flags1C | ACTOR_ARRIVE_PENDING) & ~ACTOR_UNAVAILABLE;
         }
     }
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {

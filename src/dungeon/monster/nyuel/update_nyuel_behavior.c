@@ -45,7 +45,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         entity->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(entity, position, sprite, actor);
+        begin_monster_path_step_or_hop(entity, position, sprite, actor);
         return;
     }
     if (actor->mp == 0) {
@@ -98,7 +98,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
         }
         if (can_entity_gain_level(actor) != 0) {
             if (process_selected_actor_record(entity, position, sprite, actor) != 0) {
-                wait_for_kid_action_slot(entity, position, sprite, actor);
+                wait_to_begin_monster_replacement(entity, position, sprite, actor);
             }
         }
     }
@@ -119,7 +119,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, Sprite
                     return;
                 }
             }
-            if (relink_hikewne_path(entity, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(entity, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;

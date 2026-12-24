@@ -12,11 +12,12 @@
 #include "town/data.h"
 #define AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 #undef AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 
 void SD_Call_80058F88();         /* SD_Call_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
 typedef struct CollectionLineSpawnData {
-    CollectionLineVector points[2];
+    SVECTOR points[2];
     SpriteColor colors[2];
     u8 pad_18[0x10];
 } CollectionLineSpawnData;
@@ -73,7 +74,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         town_motion_state.velocity_z.v = -0x200000;
         town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = -0x200000;
         work->action_callback = (s32) &invoke_object_state_callback_802483B8;
-        work->sub_callback = advance_accumulator_reset_lowering_stored;
+        work->sub_callback = fall_to_ground_height;
 
     /* fallthrough */
     case 1:
@@ -177,15 +178,15 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             }
             sequence->flags = direction_flags;
         }
-        line_params.points[0].z = line_params.points[1].z = 0;
-        line_params.points[0].x = sequence->saved_x;
-        line_params.points[0].y = sequence->saved_y;
+        line_params.points[0].vz = line_params.points[1].vz = 0;
+        line_params.points[0].vx = sequence->saved_x;
+        line_params.points[0].vy = sequence->saved_y;
         orbit_offset = rsin_8006A3A4(sequence->angle) / 24;
-        line_params.points[1].x = sequence->saved_x + orbit_offset;
+        line_params.points[1].vx = sequence->saved_x + orbit_offset;
         cosine = rcos_8006A470(sequence->angle);
         orbit_offset = cosine / 24;
         line_params.colors[0].word = line_params.colors[1].word = 0x202020;
-        line_params.points[1].y = sequence->saved_y - orbit_offset;
+        line_params.points[1].vy = sequence->saved_y - orbit_offset;
         if (actor->state == 9) {
             stop_scene_player_and_defer_action_setup_80244588();
             apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
@@ -313,7 +314,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
     case 0x100:
         {
             u16 *flags = &NODE_HEADER(sequence)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
         }
         scene_object_flags |= 0x8000;
         break;

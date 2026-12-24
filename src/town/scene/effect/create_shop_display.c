@@ -17,11 +17,9 @@
 /* Build the shop display: the root object plus three item panels and their sprites. */
 s32 create_shop_display(void)
 {
-    u8 *copy_ptr;
     RootPair roots[2];
     TownScoreCounterBody *base;
     ObjectNodeHeader *obj;
-    RisingScorePanelNode **slot;
     s32 label_y;
     RisingScorePanel *panel;
     RisingScoreTextDisplay *label;
@@ -48,12 +46,11 @@ s32 create_shop_display(void)
     }
 
     scale = ONE;
-    slot = &base->panels[2];
     do {
         obj = allocate_flagged_object_node_800373DC(0x136);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null counter pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        *slot = (RisingScorePanelNode *)obj;
+        base->panels[i] = (RisingScorePanelNode *)obj;
         if (obj != 0) {
             SpriteFrameState *part;
             ObjectPosition *position;
@@ -77,7 +74,6 @@ s32 create_shop_display(void)
             func_8023FA58(panel->work, obj->position, shop_display_panel_collision_bounds);
         }
         i--;
-        slot--;
     } while (i >= 0);
 
     i = 1;
@@ -102,13 +98,11 @@ s32 create_shop_display(void)
 
     i = 1;
 
-    copy_ptr = copy_src + 1;
     while (i >= 0) {
         char *dst_first;
         char *dst_second;
 
-        value = *copy_ptr;
-        copy_ptr--;
+        value = copy_src[i];
         dst_first = roots[1].entries[0];
         dst_second = roots[1].entries[1];
         dst_first += i;

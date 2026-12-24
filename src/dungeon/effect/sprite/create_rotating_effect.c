@@ -12,7 +12,7 @@ void create_rotating_effect(void)
     RotatingEffectBody *effect;
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-    object = allocate_list_node(2, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = update_effect_controller;
         effect = NODE_BODY(object);

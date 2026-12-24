@@ -8,7 +8,7 @@ void copy_camera_position_from_object(void *slot_work)
     ViewSlotWork *object = slot_work;
     ObjectPosition *source = object->position_source;
 
-    g_game_work.view.camera_position.camera_position_x = source->x.w.i;
-    g_game_work.view.camera_position.camera_position_y = source->y.w.i;
-    g_game_work.view.camera_position.camera_position_z = source->z.w.i;
+    g_game_work.view.camera_position.vx = source->x.w.i;
+    g_game_work.view.camera_position.vy = source->y.w.i;
+    g_game_work.view.camera_position.vz = source->z.w.i;
 }

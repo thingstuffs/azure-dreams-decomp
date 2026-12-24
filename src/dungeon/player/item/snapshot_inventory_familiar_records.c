@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/player/item.h"
 #include "engine/scene.h"
 #include "shared/game_state.h"
@@ -29,7 +30,7 @@ void snapshot_inventory_familiar_records(void)
     record = &GAME_STATE->items[0].flags;
 loop_1:
     if (record[-2] == record_type) {
-        slot_index = record[0] & 0x1F;
+        slot_index = record[0] & FAMILIAR_RECORD_MASK;
         linked_slot = slot_table[slot_index];
         if (linked_slot != 0) {
             build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);

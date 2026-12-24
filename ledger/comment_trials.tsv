@@ -1,6 +1,5 @@
 # Trials behind a comment: the form of the statement was tried in other spellings under these numbers.
 file	function	trials	comment
-src/dungeon/actor/create_six_trailing_effects.c	create_six_trailing_effects	B20-275a	BYTES: Passing the offset vector directly changes sprite allocation code.
 src/dungeon/actor/effect/effect.c	select_random_eligible_item_entry	P20-3b	BYTES: A scalar update changes the subtype store.
 src/dungeon/actor/effect/effect.c	select_random_eligible_item_entry	P20-4b	BYTES: A scalar update changes the kind store.
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-10b	BYTES: Copying zero changes the color clear.
@@ -11,7 +10,6 @@ src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-7b	BYTES: A temporary changes the UV store.
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-8b	BYTES: A temporary changes the UV store.
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-9b	BYTES: Copying zero changes the color clear.
-src/dungeon/actor/textured_quad_batches_g00338.c	submit_textured_quad	B20-278a	BYTES: Sharing a command pointer across the palette store changes the texture page lookup.
 src/dungeon/actor/textured_quad_batches_g00338.c	transform_linked_quad_batches	B20-277a	BYTES: Packing the three screen points from their components changes the facing test.
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-18a B20-18b	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-19a	BYTES: Separate U and V stores change the texture setup.
@@ -20,11 +18,7 @@ src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_str
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-22a B20-22b	BYTES: Separate channels change the quad setup.
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	draw_linked_brightness_points	B20-23a B20-23b	BYTES: Channel stores change brightness scaling.
 src/dungeon/effect/mesh/render_map_cell_mesh.c	render_map_cell_mesh	P20-24a P20-24b	BYTES: Splitting the UV, count and flags changes the face transfer.
-src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c	transform_and_queue_mesh_primitives	P20-25b	BYTES: Separate U and V stores change the mesh setup.
-src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c	transform_and_queue_mesh_primitives	P20-26b	BYTES: Separate U and V stores change the mesh setup.
-src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c	transform_and_queue_mesh_primitives	P20-27b	BYTES: Separate U and V stores change the mesh setup.
 src/dungeon/effect/mesh/wave.c	draw_linked_brightness_points	B20-30a	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/particle/create_two_row_object_group.c	draw_fading_linked_quads	B20-39a	BYTES: Writing the tag directly changes the link update.
 src/dungeon/effect/particle/render_textured_effect_parts.c	draw_shaded_point_chain	B20-57a	BYTES: Channel stores change brightness scaling.
 src/dungeon/effect/particle/update_actor_effect_particles_and_cleanup.c	draw_actor_effect_points	B20-58a	BYTES: Channel stores change brightness scaling.
 src/dungeon/effect/particle/view_parameter_transition.c	draw_linked_brightness_points	B20-66a	BYTES: Channel stores change brightness scaling.
@@ -35,7 +29,6 @@ src/dungeon/effect/sprite/render_rotated_effect_quads.c	draw_effect_and_restore_
 src/dungeon/effect/sprite/route.c	project_linked_shaded_points	B20-84a	BYTES: Channel stores change brightness scaling.
 src/dungeon/effect/update_orbit_burst_spell.c	update_orbit_burst_spell	B20-291a	BYTES: Using the flag block changes the order of the removal updates.
 src/dungeon/effect/update_orbit_ring_spell.c	update_orbit_ring_spell	B20-292a	BYTES: Using the flag block changes the order of the removal updates.
-src/dungeon/item/append_entity_display_text.c	append_entity_display_text	B20-219a	BYTES: Naming the species table changes the text lookup.
 src/dungeon/item/update_return_magic_sacrifice.c	update_return_magic_sacrifice	B20-293a	BYTES: Naming the shared flags changes the removal code.
 src/dungeon/item/update_return_magic_sacrifice.c	update_return_magic_sacrifice	B20-294a	BYTES: Naming the shared flags changes the removal code.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-113a B20-113b	BYTES: Separate U and V stores change the texture setup.
@@ -50,7 +43,6 @@ src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-124a B20-124b	BYTES: Writing the texture page separately changes the UV transfer.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-125a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-126a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/spawn.c	generate_random_dungeon_item_drops	B20-228a	BYTES: Using the position array changes drop placement.
 src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	B20-128a B20-128b	BYTES: Writing the texture page separately changes the UV transfer.
 src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	B20-129a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	B20-130a	BYTES: Separate U and V stores change the texture setup.
@@ -62,107 +54,31 @@ src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_tran
 src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_transition_object	B20-141a B20-141b	BYTES: Halfword stores change the viewport setup.
 src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_transition_object	B20-142a B20-142b	BYTES: Halfword stores change the viewport setup.
 src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_transition_object	B20-143a B20-143b	BYTES: Halfword stores change the viewport setup.
-src/dungeon/menu/panel.c	build_floating_number_widget	B20-299a	BYTES: Storing through the body local changes the icon tint update.
-src/dungeon/menu/panel.c	build_owned_floating_number_widget	B20-300a	BYTES: Storing through the body local changes the icon tint update.
-src/dungeon/menu/panel.c	create_actor_status_panel	B20-298a	BYTES: Storing through the body local changes the command assignment.
 src/dungeon/menu/queue_black_draw_buffer_rectangle.c	queue_black_draw_buffer_rectangle	B20-144a B20-144b	BYTES: Separate color and command stores change the rectangle setup.
 src/dungeon/menu/queue_black_draw_buffer_rectangle.c	queue_black_draw_buffer_rectangle	B20-145a B20-145b	BYTES: Writing the coordinates as halfwords changes the rectangle setup.
 src/dungeon/menu/queue_black_draw_buffer_rectangle.c	queue_black_draw_buffer_rectangle	B20-146a B20-146b	BYTES: Writing the dimensions as halfwords changes the rectangle setup.
-src/dungeon/monster/barong/select_random_replacement_item.c	select_random_replacement_item	bytes-20261221-m48	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots.c	reset_and_release_beldo_effect_slots	bytes-20261221-m4	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots.c	reset_and_release_beldo_effect_slots	bytes-20261221-m5	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots.c	reset_and_release_beldo_effect_slots	bytes-20261221-m6	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c	reset_and_release_beldo_effect_slots_variant	bytes-20261221-m7	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c	reset_and_release_beldo_effect_slots_variant	bytes-20261221-m8	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_beldo_effect_state.c	reset_beldo_effect_state	bytes-20261221-m1	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_beldo_effect_state.c	reset_beldo_effect_state	bytes-20261221-m2	BYTES: the member store moves the script load
-src/dungeon/monster/beldo/reset_beldo_effect_state.c	reset_beldo_effect_state	bytes-20261221-m3	BYTES: the member store moves the script load
-src/dungeon/monster/beldo_large/advance_timed_actor_effect_sequence.c	advance_timed_actor_effect_sequence	bytes-20261221-m25	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/beldo_large/set_direction_table.c	set_direction_table	bytes-20261221-m23	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/beldo_large/update_multi_form_actor_movement.c	update_multi_form_actor_movement	bytes-20261221-m47	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/cyclone/face_target_and_start_action_g00250.c	search_ahead_and_start_action	bytes-20261221-m38	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/flame/flame_actions.c	append_linked_shaded_point_packets	bytes-20261220-601 bytes-20261220-602	BYTES: Splitting the color word changes the subsequent per-channel scaling code.
-src/dungeon/monster/ghosh/leave_map_screen_and_clear_flags.c	leave_map_screen_and_clear_flags	bytes-20261221-m10	BYTES: The halfword cast keeps the body address separate from the field displacement.
-src/dungeon/monster/ghosh/leave_map_screen_and_release_objects.c	leave_map_screen_and_release_objects	bytes-20261221-m11	BYTES: The halfword cast keeps the body address separate from the field displacement.
-src/dungeon/monster/ghosh/teardown_boss_secondary_state.c	teardown_boss_secondary_state	bytes-20261221-m12	BYTES: The halfword cast keeps the body address separate from the field displacement.
-src/dungeon/monster/ghosh/update_ghosh_recoil.c	update_ghosh_recoil	bytes-20261221-m24	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/ghosh/update_main_actor_action_and_facing.c	update_main_actor_action_and_facing	bytes-20261221-m27	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/advance_attack_animation.c	advance_attack_animation	bytes-20261221-m26	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/update_glacier_ice.c	update_glacier_ice	bytes-20261221-m36	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/glacier/update_glacier_ice.c	update_glacier_ice	bytes-20261221-m37	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/golem/begin_golem_charged_punch.c	begin_golem_charged_punch	bytes-20261221-m33	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
-src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_attack	bytes-20261221-m34	BYTES: the byte-offset sum keeps the unit; both table index spellings change it
-src/dungeon/monster/kewne/try_kewne_attack.c	try_kewne_attack	bytes-20261220-681	BYTES: Loading the named angle changes the frame selection code.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-603 bytes-20261220-604	BYTES: Separate channel and command stores change the rectangle setup.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-605 bytes-20261220-606	BYTES: Separate width and height stores change the packet write.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-606 bytes-20261220-611	BYTES: Reading the dimensions separately changes the size transfer.
-src/dungeon/monster/kewne_uncached/update_jump_movement_and_landing.c	update_jump_movement_and_landing	bytes-20261221-m28	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/kewne_uncached/update_jump_movement_and_landing.c	update_jump_movement_and_landing	bytes-20261221-m29	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/picket/move_eligible_item.c	move_eligible_item	bytes-20261221-m46	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/picket/pick_up_adjacent_item.c	pick_up_adjacent_item	bytes-20261221-m45	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/select_directional_object_effect_tables.c	select_directional_object_effect_tables	bytes-20261221-m18	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/select_kind_display_entry.c	select_kind_display_entry	bytes-20261221-m19	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m39	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m40	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m41	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m42	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/update_actor_activity_state.c	update_directional_action_display	bytes-20261221-m15	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/update_direction_table_for_entity_kinds.c	update_direction_table_for_entity_kinds	bytes-20261221-m20	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/update_kind_directional_tables.c	update_kind_directional_tables	bytes-20261221-m14	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/update_kind_to_direction_tables.c	update_kind_13_to_15_direction_tables	bytes-20261221-m16	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/update_troll_behavior.c	update_troll_behavior	bytes-20261221-m22	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/troll/update_troll_kind_frames.c	update_troll_kind_frames	bytes-20261221-m17	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
-src/dungeon/monster/u_boat/begin_u_boat_scouting.c	begin_u_boat_scouting	bytes-20261220-682	BYTES: Naming the floor flags changes the actor update code.
-src/dungeon/monster/u_boat/prepare_actor_directional_action.c	prepare_actor_directional_action	bytes-20261220-661 bytes-20261220-662	BYTES: The actor and halfword views both change the flags update.
-src/dungeon/monster/weadog/update_flight_landing_and_fall.c	update_flight_landing_and_fall	bytes-20261221-m32	BYTES: the offset is added to the table address by hand; indexing the table does not match.
-src/dungeon/monster/weadog/update_weadog_flight.c	advance_item_flight_to_floor	bytes-20261221-m31	BYTES: the offset is added to the table address by hand; indexing the table does not match.
-src/dungeon/monster/weadog/update_weadog_item_throw.c	update_weadog_item_throw	bytes-20261221-m30	BYTES: the offset is added to the table address by hand; indexing the table does not match.
 src/dungeon/player/frame_render.c	queue_framebuffer_strip_quads	B20-170a B20-170b	BYTES: Channel stores change the quad setup.
 src/dungeon/player/frame_render.c	queue_framebuffer_strip_quads	B20-171a	BYTES: Channel stores change the quad setup.
 src/engine/effect/render_screen_fade_decreasing_intensity.c	render_screen_fade_decreasing_intensity	B20-176a B20-176b	BYTES: Writing the channels separately changes the quad setup.
 src/engine/effect/render_screen_fade_increasing_intensity.c	render_screen_fade_increasing_intensity	B20-177a	BYTES: Writing the channels separately changes the quad setup.
-src/engine/effect/update_fade_in_out_effect.c	update_fade_in_out_effect	B20-271a	BYTES: Naming the shared flags changes the store sequence.
-src/engine/effect/update_fade_in_out_effect.c	update_fade_in_out_effect	B20-272a	BYTES: Naming the shared flags changes the store sequence.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-183b	BYTES: Separate U and V stores change the clipped quad.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-184b	BYTES: Separate U and V stores change the clipped quad.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-185b	BYTES: Separate U and V stores change the clipped quad.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-186b	BYTES: Separate U and V stores change the clipped quad.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-187b	BYTES: Separate U and V stores change the clipped quad.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-188b	BYTES: Separate U and V stores change the clipped quad.
-src/engine/graphics/draw_sprite_clipped.c	draw_sprite_clipped	P20-189b	BYTES: Separate channel stores change the final color transfer.
-src/engine/graphics/multiply_rgb_tint_saturated_second.c	build_elliptical_triangle_fan	B20-186a	BYTES: Extracting the signed Y offset from the extent changes the vertex setup.
-src/engine/menu/create_animated_selection_menu_owner.c	create_animated_selection_menu_owner	B20-243a	BYTES: Naming the global flags changes the menu removal sequence.
 src/engine/scene/init_double_buffered_gpu_environments.c	init_double_buffered_gpu_environments	B20-187a B20-187b	BYTES: Clearing the three channels separately changes the draw environment setup.
-src/engine/scene/update_deferred_resource_transition_task.c	update_deferred_resource_transition_task	B20-305a	BYTES: The named flags word changes the store sequence.
-src/engine/window/create_animated_menu_panel.c	create_animated_menu_panel	B20-273a	BYTES: Naming the shared flags changes the store sequence.
 src/frontend/libcard/card_boot_select_channel_mode.c	card_boot_select_channel_mode	B20-274a	BYTES: Naming the selected channel changes the store sequence.
-src/frontend/settings/initialize_settings_screen.c	initialize_settings_screen	B20-188a	BYTES: Shifting the options color changes the green channel load.
-src/frontend/settings/initialize_settings_screen.c	initialize_settings_screen	B20-189a	BYTES: Shifting the options color changes the blue channel load.
-src/town/event/actor_script_motion_g00549.c	dispatch_active_town_object_script	bytes-20261220-624	BYTES: Reusing the collider pointer changes the lookup after the branches join.
-src/town/event/item_query_checks_g01145.c	select_response_text	bytes-20261220-625 bytes-20261220-636	BYTES: Copying the pointer to the named script changes the shared store.
-src/town/map/forward_surface_query_with_argument_g01117.c	find_greatest_cell_intersection	B20-191a	BYTES: A full-width mask changes the surface test.
-src/town/map/forward_surface_query_with_argument_g01117.c	find_highest_surface_within_range	B20-190a	BYTES: A full-width mask changes the surface test.
-src/town/map/forward_surface_query_with_argument_g01117.c	find_highest_valid_cell_height	B20-193a	BYTES: A full-width mask changes the surface test.
-src/town/map/forward_surface_query_with_argument_g01117.c	find_lowest_surface_height	B20-192a	BYTES: A full-width mask changes the surface test.
-src/town/map/mark_referenced_building_records.c	mark_referenced_building_records	B20-307a	BYTES: Removing the one-trip loop changes the building scan.
 src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-199a P20-199b	BYTES: Combining the plane and UV halves changes the load.
 src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-200a P20-200b	BYTES: Combining the UV and flag halves changes the load.
 src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-201a P20-201b	BYTES: Splitting the UV and traversal fields changes the store.
 src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-202a P20-202b	BYTES: Separate X and Y stores change the vertex transfer.
 src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-203a P20-203b	BYTES: Separate X and Y stores change the vertex transfer.
 src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-204a P20-204b	BYTES: Separate X and Y stores change the vertex transfer.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-206a P20-206b	BYTES: A halfword test changes the signed flag check.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf1	BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf2	BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit.
-src/town/menu/effect/draw_textured_sprite_quad.c	draw_textured_sprite_quad	bytes-20261220-607 bytes-20261220-608	BYTES: Both channel stores and a second typed cursor change quad setup.
-src/town/menu/window.c	dispatch_object_or_switch_alternate_state	P20-208a P20-208b	BYTES: A word update changes the saved state store.
 src/town/player/draw_entry_overlays.c	draw_entry_overlays	bytes-20261221-tf3	BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit.
-src/town/scene/event/give_and_equip_event15_kewne.c	give_and_equip_event15_kewne	bytes-20261220-649	BYTES: Keeping a separate state pointer changes the load after the flag write.
-src/town/scene/event_selection_g00721.c	start_event_or_init_selection	bytes-20261220-650	BYTES: Reading the named root member changes the script store.
-src/town/scene/flags/dispatch_flag_test_state.c	dispatch_flag_test_state	bytes-20261220-651	BYTES: Indexing the table directly changes the address calculation.
 src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-654	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-655	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-656	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
-src/town/scene/process_town_records.c	flag_dependency_at	bytes-20261220-657	BYTES: Indexing a typed dependency table changes the address calculation.
-src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	B20-204a	BYTES: Updating the color with a word mask changes the shade store.
-src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	B20-206a	BYTES: Updating the color with a word mask changes the shade store.

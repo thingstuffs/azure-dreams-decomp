@@ -53,7 +53,7 @@ void update_spawn_controller(MoleGameController *controller)
                     controller->countdown--;
                 }
 
-                object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+                object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
                 if (object != 0) {
                     u16 object_phase;
                     MoleActorBody *object_tail = NODE_BODY(object);
@@ -86,7 +86,7 @@ void update_spawn_controller(MoleGameController *controller)
             break;
         }
 
-        object = allocate_list_node(1, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_a;
@@ -99,7 +99,7 @@ void update_spawn_controller(MoleGameController *controller)
             object_data->timer = 0x96;
         }
 
-        object = allocate_list_node(1, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_b;
@@ -117,7 +117,7 @@ void update_spawn_controller(MoleGameController *controller)
         break;
 
     case 2:
-        object = allocate_list_node(1, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_a;
@@ -130,7 +130,7 @@ void update_spawn_controller(MoleGameController *controller)
             object_data->timer = 0x96;
         }
 
-        object = allocate_list_node(1, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             object_data = NODE_BODY(object);
             object->update_callback = minigame_display_callback_b;

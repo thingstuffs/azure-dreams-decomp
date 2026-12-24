@@ -33,17 +33,17 @@ enum BattnelAttackPhase {
 
 /* Advances the actor's movement sequence and resets motion and animation on landing. */
 void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 direction_offset;
+    s32 direction_index;
     s32 x_step;
     s32 y_step;
     s32 ticks_left;
     s32 state;
     s32 height_delta;
 
-    direction_offset = (actor->facing >> 8) & 0xE;
-    x_step = dir_step_x[direction_offset >> 1];
+    direction_index = FACING_DIRECTION(actor->facing);
+    x_step = dir_step_x[direction_index];
     ticks_left = (u16)body->action_timer - 1;
-    y_step = dir_step_y[direction_offset >> 1];
+    y_step = dir_step_y[direction_index];
     state = body->action_phase;
     body->action_timer = ticks_left;
 

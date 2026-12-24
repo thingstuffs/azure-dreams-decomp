@@ -9,36 +9,26 @@
  * value low six bits with 14 through the node carrying terminator flag 0x80.
  */
 void stamp_sprite_part_chain_values(SpritePartList *entries) {
-    SpritePartListEntry *entry_pos;
-    AnimationFrameEntry **list = entries->list;
     SpritePartCommand *node;
     SpritePartListEntry *entry;
     volatile u16 *value_ptr;
     u32 masked_value;
-    signed char value_mask;
 
-    entry_pos = (SpritePartListEntry *)(list + entries->index);
-    if (entry_pos < entries->listEnd) {
-        entry = entry_pos;
-        value_mask = ~0x3F;
-        do {
-            if (entry->kind == 2) {
-                node = entry->parts;
-                masked_value = node->flags;
-                if (!(masked_value & 8)) {
-                    node->flags = masked_value | 8;
-                    value_ptr = &node->tpage;
-                    do {
-                        masked_value = (*value_ptr) & value_mask;
-                        /* BYTES: the loop that runs once makes the add come before the second store, as in the original. */
-                        do { *value_ptr = masked_value; } while (0);
-                        *value_ptr = masked_value + 0xE;
-                        value_ptr += sizeof(SpritePartCommand) / sizeof(*value_ptr);
-                    } while (!((node++)->flags & 0x80));
-                }
+    for (entry = (SpritePartListEntry *)(entries->list + entries->index); entry < entries->listEnd; entry++) {
+        if (entry->kind == 2) {
+            node = entry->parts;
+            masked_value = node->flags;
+            if (!(masked_value & 8)) {
+                node->flags = masked_value | 8;
+                value_ptr = &node->tpage;
+                do {
+                    masked_value = (*value_ptr) & ~0x3F;
+                    /* BYTES: the loop that runs once makes the add come before the second store, as in the original. */
+                    do { *value_ptr = masked_value; } while (0);
+                    *value_ptr = masked_value + 0xE;
+                    value_ptr += sizeof(SpritePartCommand) / sizeof(*value_ptr);
+                } while (!((node++)->flags & 0x80));
             }
-            entry++;
-            entry_pos++;
-        } while (entry_pos < entries->listEnd);
+        }
     }
 }

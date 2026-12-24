@@ -20,7 +20,7 @@
 /* Queues a textured quad at the supplied world position. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
+#include "engine/scene.h"
 void unlink_node(void *);
 #include "dungeon/effect/sprite/offset_parent.h"
 #endif

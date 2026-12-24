@@ -3,6 +3,7 @@
 #include "town/scene/animation.h"
 #include "shared/object_node.h"
 #include "town/data.h"
+#include "shared/object_node_flags.h"
 
 /* After linked flag 2 is set, subtracts 0x080808 per update and retires the node at <= 0x080808. */
 void fade_scene_color_after_linked_flag(FallingScenePanel *panel)
@@ -22,7 +23,7 @@ void fade_scene_color_after_linked_flag(FallingScenePanel *panel)
         panel->color -= 0x80808;
         if (panel->color <= 0x80808) {
             u16 *flags = &NODE_HEADER(panel)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;
         }
         break;

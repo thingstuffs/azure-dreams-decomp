@@ -17,7 +17,7 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
     DirectionalRandomVelocityEffectBody *sprite;
     ActorDirectionStep *direction_step;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         SpriteFrameState *part;
 

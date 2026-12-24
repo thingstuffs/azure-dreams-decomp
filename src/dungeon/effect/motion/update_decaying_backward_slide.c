@@ -81,14 +81,9 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
     case ACTOR_RECOIL_SETTLE:
         frames_left = motion_state->action_timer;
         if (frames_left != 0) {
-            s32 pos_y;
-            s32 target_y;
-            s32 target_x = tile_origin(sprite->tile_x);
-            s32 pos_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - pos_x) << 0xf) / frames_left;
-            pos_y = motion->y.w.i - TILE_SIZE / 2;
-            target_y = tile_origin(sprite->tile_y);
-            motion->velocity_y.v = ((target_y - pos_y) << 0xf) / motion_state->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0xf) / frames_left;
+            motion->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xf) / motion_state->action_timer;
         }
         motion_state->action_timer--;
         if (motion_state->action_timer > 0) {

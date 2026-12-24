@@ -27,7 +27,7 @@ typedef struct TownServiceTable {
     /* 0x03C */ s32 (*town_map_set)(void *, s32); /* entry 15, S_town_map_set */
     /* 0x040 */ unsigned char pad_040[0x4];
     /* 0x044 */ int (*callback_044)(int); /* town_map_del */
-    /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(u8, void *); /* entry 18, S_CheckBuildBuildingLandNo */
+    /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(s32, void *); /* entry 18, S_CheckBuildBuildingLandNo */
     /* 0x04C */ void (*BuildLandBuilding)(int, int);
     /* 0x050 */ int (*get_item_buy_money)();
     /* 0x054 */ int (*rand_sn)(int limit);

@@ -80,7 +80,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
         center[1] = rect_table.rect[slot].y + 0x30;
         draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center, 1, 1);
 
-        child = allocate_flagged_object_node(0x212);
+        child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (child != 0) {
             child_work = NODE_BODY(child);
             child_work->remaining = 7;
@@ -126,7 +126,7 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
     DisplaySpawnerEffectBody *state;
     ObjectPosition *parent_position;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         state = NODE_BODY(object);
         state->timer = 0x9;
@@ -182,7 +182,7 @@ void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *
 #define TINT_FLASH_BRIGHT 0x80E080
 #define TINT_FLASH_DIM 0x709070
 #define TINT_TARGET_HIGHLIGHT 0x80FF80
-#define PARTICLE_ALLOC_ID 0x212
+#define PARTICLE_ALLOC_ID (NODE_WITH_SPRITE | NODE_EVICTABLE)
 #define PARTICLE_SCALE_BASE 0xC00
 
 enum TransitionPhase {
@@ -238,7 +238,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
         ellipse_palette_channel_limits.high_b = 0xFF;
         upload_rect.words[0] = 0x01000340;
         upload_rect.words[1] = 0x400040;
-        draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
+        draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
         parent_effect_update_flag = 1;
         body->spell.phase++;
         /* fallthrough */
@@ -545,7 +545,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
         break;
     }
     /* Alternate palette uploads once the transition is active. */
-    if ((body->spell.phase >= 2) && (body->ticks >= 0xC)) {
+    if ((body->spell.phase >= PHASE_ENTER) && (body->ticks >= 0xC)) {
         if (!(body->countdown & 1)) {
             first_palette = &ellipse_palette_channel_limits;
             upload_value = 0;
@@ -565,7 +565,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
         first_palette->high_g = upload_value;
         first_palette->high_b = upload_value;
         upload_rect = (GpuRectBuffer) {0x01400380, 0x00400040};
-        draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
+        draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
         if (body->ticks >= 0xF) {
             if (!(body->countdown & 1)) {
                 ellipse_palette_channel_limits.low_r = 0;
@@ -584,7 +584,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
             }
             upload_rect.words[0] = 0x01800380;
             upload_rect.words[1] = 0x400040;
-            draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
+            draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
         }
     }
 }

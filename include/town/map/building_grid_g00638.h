@@ -30,9 +30,5 @@ typedef struct {
     u8 texture_v;
 } Event6;
 
-typedef struct TownFourWords {
-    s32 value[4];
-} TownFourWords;
-
 
 #endif

@@ -48,8 +48,7 @@ typedef struct CatalogDisplay {
     u8 pad_3C[0xC];
     /* 0x48 */ CatalogViewLinks links;
     struct ItemMenuPart *last_node;
-    /* The 98-pointer part table (catalog_display_node_slots). Slot 97 is the cursor. */
-    struct CatalogNodeSlots *parts;
+    struct ItemMenuPart **parts; /* the 98-pointer part table (catalog_display_node_slots) */
     /* 0x5C */ u16 *allocations[1]; /* first slot of the null-terminated release list */
 } CatalogDisplay;
 

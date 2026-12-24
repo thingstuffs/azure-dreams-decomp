@@ -38,8 +38,8 @@ typedef struct CachedPagedMenu {
     ObjectNodeHeader *owner;
     struct DungeonItemEntry *item;
     struct OutlinedGradientCommands *panel_packets;
-    s32 position_words[4];
-    s32 background_words[3];
+    StorageDisplayBlock display;
+    ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
     struct ItemMenuPart *draw_chain;

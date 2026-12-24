@@ -39,7 +39,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
 
     if (dungeon_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 
@@ -88,7 +88,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
 
         if (actor->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, position, sprite, actor);
-            update_kewne_parent_motion(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 
@@ -106,7 +106,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             return;
         }
         if (sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y) {
-            choose_block_move_slot_a(body, position, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
@@ -116,12 +116,12 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(body, position, sprite, actor);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -169,7 +169,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, update_dungeon_entity_action_and_facing);
             return;
         default:
-            choose_block_move_slot_a(body, position, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     } else if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {

@@ -10,19 +10,18 @@ with a level change as long as it's picked up at some level"), so it no longer c
 `blocking`.  It is still picked up at L4 below, unchanged: `tools/split_audit.py` only ever audits
 `tail_jump_targets` members (see its own docstring), so an exempted target is by construction
 already counted in `tail_jumps`.  L2 also no M2C_FIELD.  L3 a Layer-2 pass journalled (locals/comments) AND every
-tail-jump dependency of the row -- a noreturn pseudo-call in the text, or a call to a symbol in
-this row's container `config/sibcall_syms*.txt`/`config/noreturn_syms*.txt` -- carries a
+tail-jump dependency of the row -- a noreturn pseudo-call in the text -- carries a
 `ledger/split_audit.jsonl` record (owner ruling 2026-09-22 evening: a retail `j` to a "function"
 symbol may mean a mis-split, and that deserves a check before L3) whose `kind` is neither `intra`
 (mis-split/pseudo-call) nor `unresolved`; a row with no tail-jump dependency is unaffected.  L4
 adds current make-checked image placement in a module with a shared header
 (the former certificate rule is available with --legacy-certificates) AND pins == 0 AND no tail-jump dependency of any
-kind, audited or not -- the sibcall/noreturn tail-jump scaffolding is a residue class in its own
+kind, audited or not -- the tail-jump scaffolding is a residue class in its own
 right (owner ruling: "needs to be covered by a level, somewhere") -- EXCEPT a call-verified target (owner
 ruling 2026-10-14): the latest `ledger/split_audit.jsonl` record for (row, target) is `byte_verified`, its
 `observed_opcodes` at the row's own sites are all `jal` (a real call, no `j`), it records `maspsx_fired: []` (no
 assembler rewrite fires on the current source) and its kind is not `intra`/`unresolved`.  That is a genuine call
-(e.g. a real noreturn assert exit, or a returning callee on a family sibcall list), not scaffolding: it still
+(e.g. a real noreturn assert exit), not scaffolding: it still
 lists in `split_audit` and needs its L3 audit, but does not count in `tail_jumps` (see `tail_calls_verified`).
 L5 STRICT: no fidelity site of
 ANY audit class, no computed-goto table, no inline asm, no NON_MATCHING guard (pins and tail-jumps
@@ -64,7 +63,7 @@ import call_arity
 #   * the returning-call shim `#define func_X_returning func_X` and its `__mips__` twin
 #     `__asm__(".set func_X_returning, func_X")` (src/dungeon/func_81898B70.c, func_80CEB850.c).
 #     It HIDES: `func_X_returning(` never matches `func_[0-9A-F]{8}\s*\(`, so no record was ever
-#     demanded of a call the container's noreturn list does cover (§5.1).
+#     demanded of that call (§5.1).
 # The alias map is read from the WHOLE file, both preprocessor arms on purpose: a `_returning`
 # shim spells the same alias in each arm, and taking it only from the arm arm_labels() keeps would
 # make the result depend on which arm that is.
@@ -107,8 +106,7 @@ def resolve_spellings(text):
 
 def _noreturn_call_targets(text):
     """func_ targets declared noreturn or asm-aliased anywhere in this text AND actually called
-    via a tail-call statement (`return TARGET(...)` or `TARGET(...)` at the start of a line) --
-    the pseudo-call shape maspsx's tail-jal->j pass produces.  No extent filter: intra_tail_calls
+    via a tail-call statement (`return TARGET(...)` or `TARGET(...)` at the start of a line).  No extent filter: intra_tail_calls
     narrows this to targets inside the row's own [base, base+size); tail_jump_targets does not,
     because a target OUTSIDE the row is exactly the case the owner's 2026-09-22 ruling asks a
     level to check (a retail `j` to a "function" symbol may mean the row was split wrong).
@@ -116,12 +114,8 @@ def _noreturn_call_targets(text):
     "declared noreturn" covers the literal `__attribute__((noreturn))` spelling AND the bare
     `NORETURN` macro token (`#define NORETURN __attribute__((noreturn))` / `#define NORETURN`
     under `#else`, the portable-noreturn idiom this tree uses, e.g. src/dungeon/func_81988E48.c
-    pre-landing: `extern void func_80024908(void) NORETURN;`) -- tools/gate/gen_noreturn_syms.py
-    has treated the two as equivalent since it exists (`_NORETURN_MACRO_RE`); this regex did not,
-    so a row whose ONLY spelling of a target's noreturn-ness is the macro was silently invisible
-    to this per-row source detector, independent of whether the target is on the container's
-    sibcall/noreturn list (found 2026-09-22, docs/evidence -- dungeon/func_81988E48's own
-    func_80024908() pseudo-call, in-extent, never got a split_audit.jsonl record)."""
+    pre-landing: `extern void func_80024908(void) NORETURN;`): a row whose ONLY spelling of a
+    target's noreturn-ness is the macro counts like any other."""
     text = resolve_spellings(text)
     # only the arms the build compiles: a noreturn declaration + call that live solely inside an
     # `#ifdef NON_MATCHING` (or `#if 0`) arm is text no compiler sees, so it is not a tail call in
@@ -242,85 +236,14 @@ def live_fidelity_sites(r, text, defidx=None):
     status.py's shape census both call this, so the STATUS clean column and levels.jsonl cannot drift apart."""
     return fidelity_blocking_sites(r, text, live_audit_keyed_sites(r, text), real_tail_call_targets(text), defidx)
 
-_CONTAINER_SYMS = {}
-def container_tail_syms(container):
-    """The union of config/sibcall_syms[.<container>].txt and config/noreturn_syms[.<container>].txt
-    for this row's container: symbols retail reaches only by `j` (a genuine tail dispatcher, LEAD
-    22) or that maspsx's own noreturn pass rewrote from `jal` to `j` (LEAD 18).  `main` has no
-    suffix; town/dungeon/ovmovie do (see the files themselves).  A call of one of these from a row
-    is a tail-jump dependency under the owner's 2026-09-22 ruling, whether or not it is also a
-    noreturn pseudo-call in the C.  Cached per container; missing files are silently empty."""
-    if container not in _CONTAINER_SYMS:
-        out = set()
-        suffix = "" if container == "main" else f".{container}"
-        for stem in ("sibcall_syms", "noreturn_syms"):
-            p = ROOT / "config" / f"{stem}{suffix}.txt"
-            if p.exists():
-                for line in p.read_text(errors="replace").splitlines():
-                    tok = line.split("#", 1)[0].split()
-                    if tok:
-                        out.add(tok[0])
-        _CONTAINER_SYMS[container] = out
-    return _CONTAINER_SYMS[container]
-
-def row_tail_syms(r):
-    """Use frozen load-region evidence for banked rows, plus their family sibcalls."""
-    family = 'dungeon' if r['container'] == 'dungeon_engine' else r['container']
-    if family not in ('town', 'dungeon') or not isinstance(r.get('foff'), int):
-        return container_tail_syms(r['container'])
-    from gate.gen_noreturn_syms import scoped_census
-    result = set(scoped_census(family, r['foff'], root=ROOT)['names'])
-    p = ROOT / 'config' / ('sibcall_syms.' + family + '.txt')
-    if p.exists():
-        for line in p.read_text(errors='replace').splitlines():
-            tokens = line.split('#', 1)[0].split()
-            if tokens:
-                result.add(tokens[0])
-    return result
-
-
-CALL_TOKEN_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
-IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")   # a genuine identifier scan: comment-stripping
-                                                        # can JOIN text (`func_X/* */()`), so CALL_TOKEN_RE
-                                                        # on raw text is not provably a superset of
-                                                        # _call_text's tokens, but an atomic identifier is
-
-def _call_text(text):
-    """Comment-stripped, definition-header-blanked, declaration-blanked, port/dead-arm-blanked
-    text: the same view census.live_sites reads a call from, reused here so a prototype, the
-    row's own definition header, or text the build never compiles is never counted as a
-    tail-jump dependency.  Without the definition-header blank, a row whose own name is in its
-    container's noreturn/sibcall list (a noreturn function or dispatcher defined in-tree) would
-    list itself as a tail-jump dependency off its own `void func_X(...) {` header alone.  Alias
-    shims are expanded and jump tables blanked first (resolve_spellings), so the token a call is
-    counted under is the symbol the preprocessor really emits."""
-    text = resolve_spellings(text)
-    if HAS_PP_RE.search(text):
-        text = "\n".join("" if lab in ("port", "dead") else ln
-                         for ln, lab in zip(text.splitlines(), arm_labels(text)))
-    code = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
-    code = DEF_HEADER_RE.sub("{", code)
-    return "\n".join(l for l in code.splitlines() if not DECL_LINE.match(l) and not l.lstrip().startswith("#"))
-
 def tail_jump_targets(r, text, nr_targets=None):
     """Every tail-jump dependency of this row, sorted: a noreturn-declared/asm-aliased func_
     target actually called anywhere in the text (not only inside the row's own extent -- that
-    narrower question is intra_tail_calls, the mis-split detector) UNION any call of a symbol in
-    this row's container sibcall/noreturn list.  Each target needs a ledger/split_audit.jsonl
-    record -- schema azure-clean.split-audit.v1, one record per (row, target) -- to clear L3, and
-    none at all to clear L4.  `nr_targets`, if given, is a precomputed _noreturn_call_targets(text)
-    (see intra_tail_calls).  The container-list side is skipped when that list is empty (e.g.
-    slus, which has no config/sibcall_syms.slus.txt) or when a cheap raw-text token scan already
-    rules it out -- filtering (_call_text) only ever removes text, so a raw-text miss means the
-    filtered text cannot match either, and the expensive scan is skipped.  resolve_spellings does
-    REWRITE tokens, but only to a symbol the raw text already contains (the right-hand side of the
-    `#define`/`.set` that names the alias), so the raw-text prefilter stays a valid superset."""
-    targets = set(nr_targets if nr_targets is not None else _noreturn_call_targets(text))
-    csyms = row_tail_syms(r)
-    if csyms and (csyms & set(IDENT_RE.findall(text))):
-        called = set(CALL_TOKEN_RE.findall(_call_text(text)))
-        targets |= csyms & called
-    return sorted(targets)
+    narrower question is intra_tail_calls, the mis-split detector).  Each target needs a
+    ledger/split_audit.jsonl record -- schema azure-clean.split-audit.v1, one record per (row,
+    target) -- to clear L3, and none at all to clear L4.  `nr_targets`, if given, is a precomputed
+    _noreturn_call_targets(text) (see intra_tail_calls)."""
+    return sorted(nr_targets if nr_targets is not None else _noreturn_call_targets(text))
 
 def split_audit_index():
     """{(row id, target): kind} from ledger/split_audit.jsonl (schema azure-clean.split-audit.v1).
@@ -575,12 +498,12 @@ def main():
             raw_text += "\n" + context
         with cache.phase("dependencies"):
             # All non-argument reads of evaluate_row are represented explicitly:
-            # audit/arity/void config, scoped raw tail symbols and fidelity ledger.
+            # audit/arity/void config and fidelity ledger.
             fp, dep = fidelity_index()
             inputs = [er, text_key(text), text_key(raw_text), facts.for_row(er),
                       r["id"] in promoted, sorted(k for k, v in sweeps.items() if r["id"] in v),
                       split_by_row[r["id"]], sorted(verified_by_row[r["id"]], key=str),
-                      sorted(row_tail_syms(er)), _fid_id(er) in fp, sorted(dep.get(_fid_id(er), ()))]
+                      _fid_id(er) in fp, sorted(dep.get(_fid_id(er), ()))]
         rec = cache.get(r["id"], inputs, lambda: evaluate_row(
             er, text, raw_text, promoted, sweeps, split_idx, call_verified=call_verified), names=facts.slice)
         rec["id"] = r["id"]; rec["evidence"] = list(_ev.get(r["id"], []))
@@ -596,6 +519,4 @@ def main():
     print(f"on shared record headers (T7): {tally['records_rows']} rows, {tally['records']:,} B ({100*tally['records']/tot:.1f}%)")
 
 if __name__ == "__main__":
-    from gate.gen_noreturn_syms import scoped_census_snapshot
-    with scoped_census_snapshot():
-        main()
+    main()

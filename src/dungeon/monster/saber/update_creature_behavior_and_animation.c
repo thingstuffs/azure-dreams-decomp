@@ -122,7 +122,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -136,14 +136,14 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         action_flags = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_flags) {
         case TURN_ACTION_ATTACK:
-            if (try_dragon_attack(body, position, sprite, actor) != 0) {
+            if (try_monster_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_dragon_attack(body, position, sprite, actor);
+            begin_monster_attack(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_SPECIAL:
-            begin_saber_break_obstacles(body, position, sprite, actor);
+            begin_monster_special_action(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1:

@@ -5,6 +5,8 @@
 #define DUNGEON_OVL_188898C_H
 #include "common.h"
 #include "engine/node/registration.h"
+#include "dungeon/system/random.h"
+#include "dungeon/player/object.h"
 
 typedef struct LinkedPathEffectBody LinkedPathEffectBody;
 #include "shared/object_flags.h"
@@ -51,8 +53,6 @@ struct LinkedPathEffectBody {
     s16 cell_x;
     s16 cell_y;
 };
-extern s16 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord *actor);
-extern s32 generate_random_value(void);
 #include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_source.h"
 struct ObjectNodeHeader;

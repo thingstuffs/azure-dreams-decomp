@@ -45,9 +45,9 @@ s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr
     entry->marker = slot;
     entry->source = header;
     offset_blocks = header_fields->ps;
-    entry->header_size = (offset_blocks << 9) + 0xA20;
+    entry->data_size = (offset_blocks << 9) + 0xA20;
     entry->transfer.spu_address = spu_addr;
-    entry->transfer.body_size = header_fields->fsize - entry->header_size;
+    entry->transfer.body_size = header_fields->fsize - entry->data_size;
     entry->transfer.volume = header_fields->mvol;
     entry->transfer.pan = header_fields->pan;
 

@@ -28,7 +28,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
     DampedFadeBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(0x211, &parent->next);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = advance_damped_effect_and_expire;
         effect->position->x.w.i =

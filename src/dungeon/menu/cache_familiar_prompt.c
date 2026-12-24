@@ -203,11 +203,10 @@ s32 find_familiar_prompt_actor(ActorRecord **actors, ActorRecord *actor, s32 cou
     s32 selected = 0;
 
     for (index = 0; index < count; index++) {
-        if (*actors == actor) {
+        if (actors[index] == actor) {
             selected = index;
             break;
         }
-        actors++;
     }
     return selected;
 }

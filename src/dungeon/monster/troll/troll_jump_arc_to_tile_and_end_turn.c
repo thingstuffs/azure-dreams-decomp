@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/troll/troll_jump_arc_to_tile_and_end_turn.h"
@@ -24,7 +25,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
                         /* fall through */
@@ -47,7 +48,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
                 body->action_count;
 
             body->action_work.height =
-                (-rsin(body->action_count * 0x199)) << 10;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         height = body->height_offset.value;
@@ -81,7 +82,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     global_base = &g_dungeon_status;

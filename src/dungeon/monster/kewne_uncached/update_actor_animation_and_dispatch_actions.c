@@ -112,7 +112,7 @@ void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosit
             actor->action_work.parts.high = 0;
             actor->action_count = 0;
             actor->height_offset.parts.high = height_delta;
-            update_kewne_parent_motion(actor, position, sprite, entity);
+            update_carried_monster(actor, position, sprite, entity);
             return;
         }
 
@@ -141,7 +141,7 @@ void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosit
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
             entity->action_flags |= ACTOR_ACTION_AUTOMATIC;

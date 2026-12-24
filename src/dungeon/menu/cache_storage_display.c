@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/shop_window_layout_g00610.h"
 #include "engine/graphics.h"
 #include "engine/texture.h"
@@ -239,7 +240,7 @@ void cancel_storage_selection(CachedStoragePanel *panel)
         schedule_menu_pair_close(panel->owner);
     } else {
         list->script_pending = 0;
-        selected_item_record_alias.item->flags &= ~0x40;
+        selected_item_record_alias.item->flags &= ~ITEM_MARKED;
         selected_item_record_alias.item = 0;
         selected_item_record_alias.request = 0;
         refresh_storage_panel(panel);
@@ -272,7 +273,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
             DungeonItemEntry *item = panel->extra_entries[index];
             const ItemRecord *records = categories[item->kind].records.full;
 
-            if ((records[item->subtype].flags & 0x800) && (item->flags & 0x40)) {
+            if ((records[item->subtype].flags & 0x800) && (item->flags & ITEM_MARKED)) {
                 mode = 6;
             }
             flag_optional_object_for_removal(panel->parts[index + 6]->handler);
@@ -383,7 +384,7 @@ void confirm_storage_selection(CachedStoragePanel *panel)
         DungeonItemEntry *selected = selection->item;
 
         selection->secondary_item = panel->extra_entries[panel->selected_extra_index];
-        selected->flags &= ~0x40;
+        selected->flags &= ~ITEM_MARKED;
         finish_menu_pair_cleanup(panel->owner);
     }
 }

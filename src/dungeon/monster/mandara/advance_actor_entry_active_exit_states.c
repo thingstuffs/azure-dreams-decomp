@@ -37,7 +37,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
     MandaraEntryEffectBody *effect_state;
 
     switch (body->action_phase) {
-    case 0:
+    case MANDARA_SLEEP_BEGIN:
     {
         SpritePartCommand *record;
         u8 *direction_table;
@@ -64,7 +64,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
         if (effect != 0) {
             effect->update_callback = mandara_object_callback;
@@ -82,7 +82,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         return;
     }
 
-    case 1:
+    case MANDARA_SLEEP_CHANGE_COLOURS:
     {
         s32 angle_shifted;
         s32 signed_angle;
@@ -111,7 +111,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         return;
     }
 
-    case 2:
+    case MANDARA_SLEEP_WAIT:
     {
         u32 actor_flags;
         SpritePartCommand *record;
@@ -138,7 +138,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
             direction_table = mandara_frame_set_1;
             SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
 
-            effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
             effect_state = NODE_BODY(effect);
             if (effect != 0) {
                 effect->update_callback = mandara_object_callback;
@@ -232,7 +232,7 @@ second_call:
         exit_table = mandara_frame_set_1;
         SELECT_VIEW_FRAMES(sprite, exit_table, actor->facing);
 
-        effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
         if (effect != 0) {
             s16 angle;
@@ -253,7 +253,7 @@ second_call:
         return;
     }
 
-    case 3:
+    case MANDARA_SLEEP_END:
     {
         s32 angle_shifted;
         s32 signed_angle;

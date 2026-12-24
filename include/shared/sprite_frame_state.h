@@ -79,9 +79,6 @@ typedef struct SpriteFrameState {
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
 } SpriteFrameState;
 
-/* The tile pair (tile_x, tile_y) read as one halfword, for a comparison with a halfword of an earlier image. */
-#define SPRITE_TILE_PAIR(sprite) (*(u16 *)&(sprite)->tile_x)
-
 /* The sprite part of a node drawn by draw_linked_lit_meshes, which indexes the map face table with mesh_index.
  * A creator that registers that routine casts the node's sprite slot to this record; all other nodes hold a
  * SpriteFrameState there. The two agree up to +0x07 and from +0x0C to +0x1E. */

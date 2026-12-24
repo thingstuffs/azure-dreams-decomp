@@ -196,23 +196,23 @@ s32 classify_object_against_bounds(TownObjectRecord *object, ObjectPosition *pos
         }
     }
     if (check_four_vector_half_turn_gaps(
-            (s16)(scaled_window_quad_points[0] - position_data->x.w.i),
-            (s16)(scaled_window_quad_points[1] - position_data->y.w.i),
-            (s16)(scaled_window_quad_points[4] - position_data->x.w.i),
-            (s16)(scaled_window_quad_points[5] - position_data->y.w.i),
-            (s16)(scaled_window_quad_points[8] - position_data->x.w.i),
-            (s16)(scaled_window_quad_points[9] - position_data->y.w.i),
-            (s16)(scaled_window_quad_points[0xC] - position_data->x.w.i),
-            (s16)(scaled_window_quad_points[0xD] - position_data->y.w.i)) == 0) {
+            scaled_window_quad_points[0] - position_data->x.w.i,
+            scaled_window_quad_points[1] - position_data->y.w.i,
+            scaled_window_quad_points[4] - position_data->x.w.i,
+            scaled_window_quad_points[5] - position_data->y.w.i,
+            scaled_window_quad_points[8] - position_data->x.w.i,
+            scaled_window_quad_points[9] - position_data->y.w.i,
+            scaled_window_quad_points[0xC] - position_data->x.w.i,
+            scaled_window_quad_points[0xD] - position_data->y.w.i) == 0) {
         geometry_result = check_four_vector_half_turn_gaps(
-            (s16)(scaled_window_quad_points[0] - object->origin_x),
-            (s16)(scaled_window_quad_points[1] - object->origin_y),
-            (s16)(scaled_window_quad_points[4] - object->origin_x),
-            (s16)(scaled_window_quad_points[5] - object->origin_y),
-            (s16)(scaled_window_quad_points[8] - object->origin_x),
-            (s16)(scaled_window_quad_points[9] - object->origin_y),
-            (s16)(scaled_window_quad_points[0xC] - object->origin_x),
-            (s16)(scaled_window_quad_points[0xD] - object->origin_y));
+            scaled_window_quad_points[0] - object->origin_x,
+            scaled_window_quad_points[1] - object->origin_y,
+            scaled_window_quad_points[4] - object->origin_x,
+            scaled_window_quad_points[5] - object->origin_y,
+            scaled_window_quad_points[8] - object->origin_x,
+            scaled_window_quad_points[9] - object->origin_y,
+            scaled_window_quad_points[0xC] - object->origin_x,
+            scaled_window_quad_points[0xD] - object->origin_y);
         result = 2;
         if (geometry_result == 0) {
             return result;
@@ -247,15 +247,15 @@ s32 classify_record_by_state_and_position(TownObjectRecord *object, ObjectPositi
         }
     }
     if (check_four_vector_half_turn_gaps(
-        (s16)(scaled_window_quad_points[0] - position->x.w.i), (s16)(scaled_window_quad_points[1] - position->y.w.i),
-        (s16)(scaled_window_quad_points[4] - position->x.w.i), (s16)(scaled_window_quad_points[5] - position->y.w.i),
-        (s16)(scaled_window_quad_points[8] - position->x.w.i), (s16)(scaled_window_quad_points[9] - position->y.w.i),
-        (s16)(scaled_window_quad_points[0xC] - position->x.w.i), (s16)(scaled_window_quad_points[0xD] - position->y.w.i)) == 0) {
+        scaled_window_quad_points[0] - position->x.w.i, scaled_window_quad_points[1] - position->y.w.i,
+        scaled_window_quad_points[4] - position->x.w.i, scaled_window_quad_points[5] - position->y.w.i,
+        scaled_window_quad_points[8] - position->x.w.i, scaled_window_quad_points[9] - position->y.w.i,
+        scaled_window_quad_points[0xC] - position->x.w.i, scaled_window_quad_points[0xD] - position->y.w.i) == 0) {
         geom_result = check_four_vector_half_turn_gaps(
-            (s16)(scaled_window_quad_points[0] - object->origin_x), (s16)(scaled_window_quad_points[1] - object->origin_y),
-            (s16)(scaled_window_quad_points[4] - object->origin_x), (s16)(scaled_window_quad_points[5] - object->origin_y),
-            (s16)(scaled_window_quad_points[8] - object->origin_x), (s16)(scaled_window_quad_points[9] - object->origin_y),
-            (s16)(scaled_window_quad_points[0xC] - object->origin_x), (s16)(scaled_window_quad_points[0xD] - object->origin_y));
+            scaled_window_quad_points[0] - object->origin_x, scaled_window_quad_points[1] - object->origin_y,
+            scaled_window_quad_points[4] - object->origin_x, scaled_window_quad_points[5] - object->origin_y,
+            scaled_window_quad_points[8] - object->origin_x, scaled_window_quad_points[9] - object->origin_y,
+            scaled_window_quad_points[0xC] - object->origin_x, scaled_window_quad_points[0xD] - object->origin_y);
         result = 2;
         if (geom_result == 0) {
             return result;
@@ -598,14 +598,14 @@ void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 or
                 entry_x = test_x;
                 entry_y = test_y;
                 if ((check_four_vector_half_turn_gaps(
-                         (s16)(bounds[0] - test_x),
-                         (s16)(bounds[1] - test_y),
-                         (s16)(bounds[4] - test_x),
-                         (s16)(bounds[5] - test_y),
-                         (s16)(bounds[8] - test_x),
-                         (s16)(bounds[9] - test_y),
-                         (s16)(bounds[12] - test_x),
-                         (s16)(bounds[13] - test_y)) != 0) ||
+                         bounds[0] - test_x,
+                         bounds[1] - test_y,
+                         bounds[4] - test_x,
+                         bounds[5] - test_y,
+                         bounds[8] - test_x,
+                         bounds[9] - test_y,
+                         bounds[12] - test_x,
+                         bounds[13] - test_y) != 0) ||
                     (map_runtime_state.scene_selector == 12) ||
                     (entries->flags & 0x10)) {
                     if (spawn_town_entry_object(entries->callback_id, entries->facing_index, entries->state_94, entries->state_95,
@@ -678,7 +678,7 @@ void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPositi
 
     update = entity->state_callback;
     update(entity, entity, position, sprite);
-    if (!(*flags & 0x8000)) {
+    if (!(*flags & NODE_REMOVE)) {
         set_state_bytes_from_flags(update_state_when_active(position), entity);
         if (entity->item.kind == ITEM_KIND_FAMILIAR) {
             advance_sprite_animation_and_textures(sprite);
@@ -756,7 +756,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *item, Fixed161
         TownSlotSnapshot *copy_table = GAME_STATE->item_monsters;
         TownSlotSnapshot *copy_src;
 
-        copy_src = &copy_table[object->item.flags & 0x1F];
+        copy_src = &copy_table[object->item.flags & FAMILIAR_RECORD_MASK];
         town_slot_snapshot = *copy_src;
     }
 
@@ -767,7 +767,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *item, Fixed161
         initialize_optional_object_state(object, position, render_state, item_object_state_handlers);
     }
 
-    if (object->item.kind >= 0x12 && object->item.kind <= 0x13) {
+    if (object->item.kind >= ITEM_KIND_EGG && object->item.kind <= ITEM_KIND_FAMILIAR) {
         object->collider.head.bounds = &tall_item_object_bounds;
     }
     type = object->item.kind;
@@ -799,14 +799,14 @@ s32 store_target_record_script_state(void) {
     runtime_script_state.variables[0] = town_target_record->item.amount;
     runtime_script_state.variables[1] = item_subtype_script_words[town_target_record->item.subtype];
     runtime_script_state.variables[2] =
-        (u32)GAME_STATE->town_monsters[town_target_record->item.flags & 0x3F].name;
+        (u32)GAME_STATE->town_monsters[town_target_record->item.flags & TOWN_MONSTER_RECORD_MASK].name;
     return 0;
 }
 
 /* Initializes the shared state from the selected table entry and stores the result. */
 s32 open_monster_status_window(void) {
     TownSlotSnapshot *record_table = GAME_STATE->town_monsters;
-    u32 record_index = town_target_record->item.flags & 0x3F;
+    u32 record_index = town_target_record->item.flags & TOWN_MONSTER_RECORD_MASK;
     struct ActorRecord *state = &town_actor_scratch;
 
     restore_actor_stats_from_snapshot(state, record_table + record_index);
@@ -823,7 +823,7 @@ s32 close_monster_status_window(void) {
 // Processes the selected town record and saves the returned result.
 s32 create_selected_record_view(void)
 {
-    s32 selectedRecordIndex = town_target_record->item.flags & 0x3F;
+    s32 selectedRecordIndex = town_target_record->item.flags & TOWN_MONSTER_RECORD_MASK;
 
     active_item_view = create_item_view_for_entry(
         0,
@@ -832,7 +832,7 @@ s32 create_selected_record_view(void)
     return 0;
 }
 
-/* Returns flag 0x8000 from the active item-view record. */
+/* Nonzero once the item view has asked for its removal, that is when its window is closed. */
 s32 get_current_high_bit_flag(void) {
     return active_item_view->flags & NODE_REMOVE;
 }
@@ -854,7 +854,7 @@ s32 kewn_namewin_close_check(void) {
         strcpy(GAME_STATE->kewne_name, GAME_STATE->town_monsters[0].name);
         matched_item = find_item_by_kind_and_type(2, 0x13);
         if (matched_item != 0) {
-            strcpy(GAME_STATE->item_monsters[matched_item->flags & 0x1F].name,
+            strcpy(GAME_STATE->item_monsters[matched_item->flags & FAMILIAR_RECORD_MASK].name,
                    GAME_STATE->town_monsters[0].name);
         }
     }
@@ -909,7 +909,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
     } else {
         NODE_HEADER(object)->update_callback = dispatch_object_or_switch_alternate_state;
     }
-    if (object->item.kind >= 0x12 && object->item.kind <= 0x13) {
+    if (object->item.kind >= ITEM_KIND_EGG && object->item.kind <= ITEM_KIND_FAMILIAR) {
         object->collider.head.bounds = &tall_item_object_bounds;
     }
 
@@ -923,7 +923,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
             object,
             sprite,
             object->item.subtype,
-            game->town_monsters[game->town_monster_entries[object->item_slot].flags & 0x3F].flags14);
+            game->town_monsters[game->town_monster_entries[object->item_slot].flags & TOWN_MONSTER_RECORD_MASK].flags14);
         return;
     } else {
         resource = lookup_item_category_mapped_value(object->item.kind, object->item.subtype);
@@ -991,7 +991,7 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
         sprite->source = item_effect_descriptor;
     } else {
         set_window_sprite_for_mode(entity, sprite, entity->item.subtype,
-            game->town_monsters[game->town_monster_entries[entity->item_slot].flags & 0x3F].flags14);
+            game->town_monsters[game->town_monster_entries[entity->item_slot].flags & TOWN_MONSTER_RECORD_MASK].flags14);
     }
     register_node_if_unregistered(entity, project_sprite_chain);
     init_flags = BLEND_ADD;

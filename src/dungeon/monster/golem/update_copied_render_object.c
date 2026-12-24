@@ -17,7 +17,7 @@
  */
 void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    GteOffset offsets;
+    SVECTOR offsets;
     SpriteFrameState *object;
     s32 copy_word_a;
     s32 offset_mode;
@@ -38,10 +38,10 @@ void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *p
     offset_mode = 0;
     object_id = object->source;
     if (resolve_record_orientation_or_fallback(object_id, object,
-                      &offsets.orientation, offset_mode) != 0) {
-        position->x.w.i += offsets.distance[0];
-        position->y.w.i += offsets.distance[1];
-        position->z.w.i += offsets.distance[2];
+                      &offsets, offset_mode) != 0) {
+        position->x.w.i += offsets.vx;
+        position->y.w.i += offsets.vy;
+        position->z.w.i += offsets.vz;
     }
 
     old_ticks = body->frames;

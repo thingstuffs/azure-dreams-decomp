@@ -10,6 +10,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/object/menu_visual_data.h"
+#include "shared/object_node_flags.h"
 
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
 void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -367,7 +368,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     case 0x109:
         unlink_scene_list_node_8023FB18(in0);
         flags = &NODE_HEADER(in0)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
         return;
     }

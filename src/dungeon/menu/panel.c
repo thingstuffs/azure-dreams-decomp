@@ -388,7 +388,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
                 node->body.slots[0] = (void *)value;
                 icons = count;
                 record = hud_icon_record_lists[icon];
-                record = copy_record_list((void *)value, &record->part);
+                record = copy_record_list(node->body.slots[0], &record->part);
                 node->body.tints[0] = 0x808080;
             } else {
                 icons = 0;

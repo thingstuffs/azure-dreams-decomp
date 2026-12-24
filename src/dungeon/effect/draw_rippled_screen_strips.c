@@ -61,7 +61,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
         request.rotation.vx = request.rotation.vy = 0;
         request.source = vertices;
         request.destination = vertices;
-        request.rotation.vz = game->view.view_rotation_offset.view_rotation_offset_z -
+        request.rotation.vz = game->view.view_rotation_offset.vz -
                               game->view.camera_rotation.parts.viewAngle;
         request.translation = body->position;
         request.count = 4;
@@ -100,7 +100,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
             if (area.y / 224 != limit / 224) {
                 limit = limit / 224 * 224;
             }
-            if (game->view.view_rotation_offset.view_rotation_offset_z) {
+            if (game->view.view_rotation_offset.vz) {
                 bottom = 40 - body->ticks_left;
                 top = area.y;
                 if (bottom > 8) {

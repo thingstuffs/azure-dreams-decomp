@@ -73,7 +73,6 @@ class InlinedFragments(unittest.TestCase):
                  patch.multiple(A, ROOT=root, _NAMES=None, _DEFIDX=None), \
                  patch.object(A, "rows", return_value=[]), \
                  patch.object(L, "ROOT", root), \
-                 patch.object(L, "_CONTAINER_SYMS", {"dungeon": set()}), \
                  patch.object(L, "_FID", (set(), {})):
                 return fn(root, by_id)
 

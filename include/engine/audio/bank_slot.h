@@ -15,14 +15,14 @@ typedef struct SoundSlotTransfer {
 } SoundSlotTransfer;
 
 /* The bank initializers save the VAB pointer and the offset to its samples.
+ * A raw upload records its sample pointer both at +4 and at +0x0C.
  * The directory readers and the volume helpers index these 0x1C-byte slots. */
-typedef struct S_80086A40 {
+typedef struct SoundBankSlot {
     s16 marker;
     u8 pad02[2];
     void *source;
-    s32 header_size;
+    s32 data_size; /* size of the bank header before its samples, or of a raw sample */
     SoundSlotTransfer transfer;
-} S_80086A40;
-typedef S_80086A40 SoundBankSlot;
+} SoundBankSlot;
 
 #endif

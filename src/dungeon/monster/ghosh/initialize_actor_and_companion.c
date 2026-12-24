@@ -25,14 +25,9 @@ struct ObjectNodeHeader;
  * Creates Ghosh and its companion one tile to the right, stores both nodes, and retains the
  * companion's resources.
  */
-void *initialize_actor_and_companion(s16 mode_flags, s32 tile_x, s32 tile_y, s32 spawn_height)
+ActorRecord *initialize_actor_and_companion(s16 mode_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s32 spawn_mode;
-    s32 companion_tile_x;
-    s32 companion_tile_y;
     ActorRecord *work_copy;
-    s32 saved_tile_x;
-    s16 saved_tile_y;
     ObjectNodeHeader *object;
     ActorRecord *work;
     ObjectPosition *part_a;
@@ -40,13 +35,9 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 tile_x, s32 tile_y, s32
     u8 *callback;
     ActorRecord *spawned;
     s32 mode_kind;
-    u16 saved_height;
 
     work = 0;
-    saved_tile_x = tile_x;
-    saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    saved_height = spawn_height;
     if (object != 0) {
         work = NODE_BODY(object);
         ghosh_actor_node = object;
@@ -61,9 +52,9 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 tile_x, s32 tile_y, s32
         part_b = object->sprite;
         mode_kind = mode_flags & 3;
         part_b->frameTable = callback;
-        part_b->tile_x = saved_tile_x;
+        part_b->tile_x = tile_x;
 
-        part_b->tile_y = saved_tile_y;
+        part_b->tile_y = tile_y;
         if (mode_kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -89,11 +80,7 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 tile_x, s32 tile_y, s32
         work->carried_item.flags = 1;
     }
 
-    spawn_mode = mode_flags;
-    companion_tile_x = saved_tile_x + 1;
-    tile_y = saved_tile_y << 16;
-    companion_tile_y = tile_y >> 16;
-    spawned = allocate_boss_actor(spawn_mode, companion_tile_x, companion_tile_y, saved_height);
+    spawned = allocate_boss_actor(mode_flags, tile_x + 1, tile_y, spawn_height);
     retain_spawn_resource(spawned->species, 1);
     func_80042640(spawned, spawned->species);
     spawned->town_monster_slot = 0xFF;

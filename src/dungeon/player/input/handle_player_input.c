@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
 #include "dungeon/system/random.h"
 #include "engine/menu.h"
@@ -32,7 +33,6 @@
 #include "engine/graphics.h"
 #include "engine/resource.h"
 extern void (*actor_command_handlers[])(void);
-extern u8 active_actor_command_code;
 #include "dungeon/player/button_latch_data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/pad_state.h"
@@ -101,7 +101,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
     g_dungeon_status.flags &= ~TURN_FAST;
     value = actor->hp_delta;
     if ((value < 0) || (player->damage_reaction_flags & 1)) {
-        begin_player_damage_reaction(&player->actor, motion, sprite, actor);
+        begin_player_damage_reaction(player, motion, sprite, actor);
         return;
     }
     if (value > 0) {
@@ -145,9 +145,9 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
             }
             input_flags = GAME_STATE->log.head.flags;
             if (input_flags & LOG_PLAYBACK) {
-                player->actor.action_work.player.input_flags = action_flags & 0xFFFE;
+                player->actor.action_work.player.input_flags = action_flags & ~PLAYER_LANDING_DUE;
                 if (action_flags & PLAYER_ON_MENU_TILE) {
-                    player->actor.action_work.player.input_flags = action_flags & 0xFDFE;
+                    player->actor.action_work.player.input_flags = action_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
                     command = advance_monster_timed_sequence();
                     if (command == NULL) {
                         return;
@@ -249,7 +249,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         read_monster_script_entry();
                         return;
                     case LOG_ACTION_HOLD_ITEM:
-                        begin_holding_item(&player->actor, motion, sprite, select_item_record_pointer(command->payload & 0x1F));
+                        begin_holding_item(player, motion, sprite, select_item_record_pointer(command->payload & 0x1F));
                         return;
                     case LOG_ACTION_FAMILIAR_CALL:
                         selected_target = select_item_record_pointer(command->payload & 0x1F);
@@ -290,7 +290,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         return;
                     case LOG_ACTION_SUMMON:
                         target = select_item_record_pointer(command->payload & 0x1F, old_angle);
-                        if (target->flags & 0x20) {
+                        if (target->flags & ITEM_IN_USE) {
                             resolve_familiar_deployment_request(&player->actor, motion, sprite, target);
                         } else {
                             begin_familiar_summoning(player, motion, sprite, target);
@@ -344,8 +344,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                             actor->facing = input_angle;
                             if (!(input->buttons & PAD_TRIANGLE)) {
                                 move_flags = player->actor.action_work.player.input_flags;
-                                if (!(move_flags & 0x400)) {
-                                    player->actor.action_work.player.input_flags = move_flags & 0xFFFE;
+                                if (!(move_flags & PLAYER_TURNING)) {
+                                    player->actor.action_work.player.input_flags = move_flags & ~PLAYER_LANDING_DUE;
                                     if (actor->flags1C & ACTOR_CONFUSED) {
                                         actor->facing =
                                             (actor->facing + (generate_random_value() & 0xE00));
@@ -363,7 +363,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         }
                         button_bits = input->buttons;
                         if ((button_bits & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
-                            player->actor.action_work.player.input_flags &= 0xFFFE;
+                            player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                             begin_player_wait_turn(&player->actor, motion, sprite, actor);
                             return;
                         }
@@ -377,7 +377,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         } else {
                             angle_or_flags = button_bits & PAD_CROSS;
                             if (angle_or_flags != 0) {
-                                player->actor.action_work.player.input_flags = button_flags & 0xFFFE;
+                                player->actor.action_work.player.input_flags = button_flags & ~PLAYER_LANDING_DUE;
                                 if (!(input->buttons & PAD_CIRCLE)) {
                                     if (begin_front_tile_attack(player, motion, sprite, actor) != 0) {
                                         break;
@@ -408,8 +408,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
         /* fallthrough */
         default:
             turn_flags = player->actor.action_work.player.input_flags;
-            if (turn_flags & 1) {
-                player->actor.action_work.player.input_flags = turn_flags & 0xFFFE;
+            if (turn_flags & PLAYER_LANDING_DUE) {
+                player->actor.action_work.player.input_flags = turn_flags & ~PLAYER_LANDING_DUE;
                 sprite->frameTable = player_landing_frame_set;
                 set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->facing)], 0, 1);
             }

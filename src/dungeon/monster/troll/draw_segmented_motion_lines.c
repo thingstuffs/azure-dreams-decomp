@@ -20,10 +20,10 @@ void draw_segmented_motion_lines(FlashLineBody *body,
     GpuContext **context_ref = &g_game_work.draw_buffer;
     GpuContext *initial_context = *context_ref;
     SegmentedLineScratch *scratch = SEGMENTED_LINE_SCRATCH;
-    ShadedLinePacket *line;
+    FlatLinePacket *line;
     DR_MODE *draw_mode;
     MATRIX matrix;
-    s32 length, segments, index, next;
+    s32 length, segments, index;
     s32 color;
     u16 draw_page;
     s16 saved_depth_bias = depth_bias;
@@ -53,28 +53,26 @@ void draw_segmented_motion_lines(FlashLineBody *body,
         line = (*context_ref)->packetCursor;
         (*context_ref)->packetCursor = line + 1;
         scratch->point[0].vx = scratch->point[2].vx = body->vector_x.w.i * index / segments;
-        next = index + 1;
-        scratch->point[1].vx = scratch->point[3].vx = body->vector_x.w.i * next / segments;
+        scratch->point[1].vx = scratch->point[3].vx = body->vector_x.w.i * (index + 1) / segments;
         scratch->point[0].vy = scratch->point[2].vy = body->vector_y.w.i * index / segments;
-        scratch->point[1].vy = scratch->point[3].vy = body->vector_y.w.i * next / segments;
+        scratch->point[1].vy = scratch->point[3].vy = body->vector_y.w.i * (index + 1) / segments;
         scratch->point[0].vz = scratch->point[2].vz = body->vector_z.w.i * index / segments;
-        scratch->point[1].vz = scratch->point[3].vz = body->vector_z.w.i * next / segments;
+        scratch->point[1].vz = scratch->point[3].vz = body->vector_z.w.i * (index + 1) / segments;
         scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1],
-            &scratch->point[2], &scratch->point[3], (s32 *)&line->x0, (s32 *)&line->x1,
-            (s32 *)&line->x0, (s32 *)&line->x1, &scratch->projection,
+            &scratch->point[2], &scratch->point[3], &line->first_xy, &line->second_xy,
+            &line->first_xy, &line->second_xy, &scratch->projection,
             &scratch->projection_flags) - saved_depth_bias - 6;
         if (scratch->flags & 8) {
             if (scratch->flags & 4) sprite->color.c.code |= 2;
             else sprite->color.c.code &= 0xFD;
         }
         color = sprite->color.word;
-        line->tag.bytes.len = 3;
-        /* BYTES: Copy the packed color before setting the line command. */
-        *(s32 *)&line->r0 = color;
-        line->code = 0x40;
+        setlen(line, 3);
+        line->color.word = color;
+        line->color.c.code = 0x40;
         if (scratch->flags & 8) {
-            if (scratch->flags & 4) line->code |= 2;
-            else line->code &= 0xFD;
+            if (scratch->flags & 4) line->color.c.code |= 2;
+            else line->color.c.code &= 0xFD;
         }
         addPrim(&scratch->ordering_table[scratch->depth], line);
     }

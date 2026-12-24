@@ -34,7 +34,6 @@ void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPositi
     s16 old_state;
     s8 old_state_byte;
     s32 height_offset;
-    s32 height_offset_2;
     u16 height_bits;
     s16 direction;
     s16 ground_height;
@@ -150,17 +149,13 @@ void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPositi
 
             height_work = body->action_state_flags & ACTION_NO_GRAVITY;
             if (height_work == 0) {
+                /* height_work is 0 here: the no-gravity bit is clear. */
                 height_offset = body->height_offset.parts.high;
                 height_bits = body->height_offset.parts.high;
-                if (height_work < height_offset) {
-                    height_work = height_bits - 8;
-                    body->height_offset.parts.high = height_work;
-                } else {
-                    height_work = height_offset < -8;
-                    if (height_work != 0) {
-                        height_work = height_bits + 8;
-                        body->height_offset.parts.high = height_work;
-                    }
+                if (height_offset > height_work) {
+                    body->height_offset.parts.high = height_bits - 8;
+                } else if (height_offset < -8) {
+                    body->height_offset.parts.high = height_bits + 8;
                 }
             }
         } else {
@@ -233,17 +228,11 @@ void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPositi
 
             height_work = body->action_state_flags & ACTION_NO_GRAVITY;
             if (height_work == 0) {
-                height_offset_2 = body->height_offset.parts.high;
-                height_bits = body->height_offset.parts.high;
-                if (height_work < height_offset_2) {
-                    height_work = height_bits - 8;
-                    body->height_offset.parts.high = height_work;
-                } else {
-                    height_work = height_offset_2 < -8;
-                    if (height_work != 0) {
-                        height_work = height_bits + 8;
-                        body->height_offset.parts.high = height_work;
-                    }
+                /* height_work is 0 here: the no-gravity bit is clear. */
+                if (body->height_offset.parts.high > height_work) {
+                    body->height_offset.parts.high -= 8;
+                } else if (body->height_offset.parts.high < -8) {
+                    body->height_offset.parts.high += 8;
                 }
             }
         }

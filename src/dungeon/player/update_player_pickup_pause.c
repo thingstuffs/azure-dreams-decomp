@@ -27,7 +27,7 @@ void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_pos
             if (shared_data->pressed_buttons == 0) {
                 return;
             }
-            if (GAME_STATE->dungeon_mode_state == state) {
+            if (GAME_STATE->dungeon_mode_state == 1) {
                 return;
             }
         }

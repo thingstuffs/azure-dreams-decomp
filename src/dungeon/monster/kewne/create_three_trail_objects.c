@@ -20,7 +20,6 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
     u16 second_component;
     u16 third_component;
     u16 clut_id;
-    u8 entry_flags;
     SpritePartCommand *texture_entry;
     ObjectNodeHeader *object;
     SpriteTrailHistory *object_data;
@@ -31,7 +30,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
     object_index = 0;
     object_callback = &update_effect_fade_and_history;
     while (object_index < 3) {
-        object = allocate_list_node(0x12, &parent->next);
+        object = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
         if (object != NULL) {
             object_data = NODE_BODY(object);
             object->update_callback = object_callback;
@@ -53,14 +52,9 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
             register_node(object, project_sprite_chain);
             if (object_index == 0) {
                 texture_entry = parent->sprite->source;
-                do {
-                    entry_flags = texture_entry->flags;
+                while (texture_entry->flags & 0x20) {
                     texture_entry++;
-                    if (!(entry_flags & 0x20)) {
-                        texture_entry--;
-                        break;
-                    }
-                } while (1);
+                }
                 clut_id = texture_entry->clut;
                 palette_rect[3] = 1;
                 palette_rect[2] = 0x10;

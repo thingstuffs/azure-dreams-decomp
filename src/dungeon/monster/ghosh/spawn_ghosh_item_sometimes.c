@@ -34,7 +34,7 @@ void spawn_ghosh_item_sometimes(void) {
     source_pos = ghosh_actor_node->position;
     source_state = NODE_BODY(source);
     if (((count & 3) == 1) && !(rand() & 1)) {
-        effect = allocate_flagged_object_node(0x12);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
             effect_state->phase = 3;

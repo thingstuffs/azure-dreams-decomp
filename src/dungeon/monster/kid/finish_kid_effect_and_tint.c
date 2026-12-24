@@ -11,7 +11,7 @@
 #include "dungeon/data.h"
 
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
-void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
+void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     GameWork *fade_state = &g_game_work;
 

@@ -130,8 +130,10 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             volume = audio_bank_slots[bank].transfer.volume;
             volume = ((volume * audio_voice_records[channel].program_volume) * audio_voice_records[channel].tone_volume) >> 7;
             if (pan >= 0x40) {
+                s32 left_weight = 0x40 - (pan & 0x3F);
+
                 right_volume = volume;
-                left_volume = ((0x40 - (pan & 0x3F)) * (right_volume << 1)) >> 7;
+                left_volume = (left_weight * (right_volume << 1)) >> 7;
             }
             else {
                 left_volume = volume;

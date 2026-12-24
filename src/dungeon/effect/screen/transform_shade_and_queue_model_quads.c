@@ -18,7 +18,6 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 {
     SpriteQuadScratch *scratch;
     ShadedModelQuad *face;
-    u16 *indices;
     PackedQuadVertex *positions;
     SVECTOR *normals;
     ShadedModelPacket *packet;
@@ -26,18 +25,13 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     GpuContext *state;
     GameWork *work = &g_game_work;
     ShadedModel *descriptor;
-    SVECTOR *vertex0;
-    SVECTOR *vertex1;
-    SVECTOR *vertex2;
-    SVECTOR *vertex3;
-    s32 vertex_xy;
-    u32 last_index;
-    s32 vertex3_xy;
-    s32 winding;
-    volatile s32 *winding_slot;
+    u32 xy;
+    u32 second;
+    u32 third;
+    u32 fourth;
+    u32 last;
     s32 flags;
     MATRIX saved_transform;
-    s32 screen_xy0, screen_xy1, screen_xy2;
 
 
     PushMatrix();
@@ -92,63 +86,45 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     normals = descriptor->normals;
 
     for (;;) {
-        indices = face->vertices;
-        vertex_xy = positions[indices[0]].xy;
-        *(s32 *)&scratch->vertices[0] = vertex_xy;
-        vertex_xy = positions[indices[1]].xy;
-        *(s32 *)&scratch->vertices[1] = vertex_xy;
-        /* Reading indices[3] here changes the order of the vertex loads. */
-        last_index = *(u16 *)((u8 *)indices + 6);
-        *(s32 *)&scratch->vertices[2] = positions[indices[2]].xy;
-        vertex3_xy = positions[last_index].xy;
-
-        scratch->vertices[0].vz = positions[indices[0]].z;
-
-        vertex0 = &scratch->vertices[0];
-        scratch->vertices[1].vz = positions[indices[1]].z;
-
-        vertex1 = &scratch->vertices[1];
-        vertex2 = &scratch->vertices[2];
-        scratch->vertices[2].vz = positions[indices[2]].z;
-
-        vertex3 = &scratch->vertices[3];
-        *(s32 *)&scratch->vertices[3] = vertex3_xy;
-        scratch->vertices[3].vz = positions[indices[3]].z;
-        scratch->sort_depth = RotAverage4(vertex0, vertex1,
-                              vertex2, vertex3,
+        /* BYTES: Each vertex word is read before the previous one is stored; copying x and y separately changes the loads. */
+        xy = positions[face->vertices[0]].xy;
+        second = face->vertices[1];
+        ((PackedQuadVertex *)&scratch->vertices[0])->xy = xy;
+        xy = positions[second].xy;
+        third = face->vertices[2];
+        ((PackedQuadVertex *)&scratch->vertices[1])->xy = xy;
+        fourth = face->vertices[3];
+        ((PackedQuadVertex *)&scratch->vertices[2])->xy = positions[third].xy;
+        xy = positions[fourth].xy;
+        scratch->vertices[0].vz = positions[face->vertices[0]].z;
+        scratch->vertices[1].vz = positions[face->vertices[1]].z;
+        scratch->vertices[2].vz = positions[face->vertices[2]].z;
+        last = face->vertices[3];
+        ((PackedQuadVertex *)&scratch->vertices[3])->xy = xy;
+        scratch->vertices[3].vz = positions[last].z;
+        scratch->sort_depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
+                              &scratch->vertices[2], &scratch->vertices[3],
                               &packet->xy0, &packet->xy1,
                               &packet->xy2, &packet->xy3,
                               &scratch->depth_cue, &scratch->gte_flag);
 
         switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
         case 0:
-            screen_xy0 = packet->xy0;
-            screen_xy1 = packet->xy1;
-            screen_xy2 = packet->xy2;
+            scratch->winding = NormalClip(packet->xy0, packet->xy1, packet->xy2);
             break;
         case 1:
-            screen_xy0 = packet->xy1;
-            screen_xy1 = packet->xy0;
-            screen_xy2 = packet->xy2;
+            scratch->winding = NormalClip(packet->xy1, packet->xy0, packet->xy2);
             break;
         case 2:
-            screen_xy0 = packet->xy2;
-            screen_xy1 = packet->xy1;
-            screen_xy2 = packet->xy0;
+            scratch->winding = NormalClip(packet->xy2, packet->xy1, packet->xy0);
             break;
         default:
-            screen_xy0 = packet->xy2;
-            screen_xy1 = packet->xy0;
-            screen_xy2 = packet->xy1;
+            scratch->winding = NormalClip(packet->xy2, packet->xy0, packet->xy1);
             break;
         }
-        winding = NormalClip(screen_xy0, screen_xy1, screen_xy2);
-        /* retail stores the NormalClip result in its scratch slot and reads the slot back for the test */
-        winding_slot = &scratch->winding;
-        *winding_slot = winding;
-        if (*winding_slot > 0) {
+        if (scratch->winding > 0) {
             scratch->sort_depth -= depth_bias;
-            if (scratch->sort_depth < 0x1E0) {
+            if (scratch->sort_depth < 0x1E0U) {
                 NormalColorCol(&normals[face->normals[0]],
                               base_color, &packet->color0);
                 NormalColorCol(&normals[face->normals[1]],
@@ -257,7 +233,7 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
 
     cursor = work->draw_buffer->packetCursor;
     second_buffer = work->draw_buffer != upper_draw_context;
-    if (scratch->sort_depth < 480) {
+    if (scratch->sort_depth < 480U) {
         source_x = scratch->screen_origin.x;
         source_y = scratch->screen_origin.y;
         dest_x = source_x + copy_rect->delta_x;

@@ -140,7 +140,10 @@
       "foff": "0xF66FB4",
       "vma": "0x801607b4",
       "size": 1960,
-      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH",
+      "bindings": {
+        "0x80171E20": "0x8015EE94"
+      }
     },
     {
       "row": "dungeon/func_80F4775C",
@@ -149,7 +152,10 @@
       "foff": "0xF6775C",
       "vma": "0x80160f5c",
       "size": 1280,
-      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH",
+      "bindings": {
+        "0x80171E20": "0x8015EE94"
+      }
     },
     {
       "row": "dungeon/func_80F47C5C",
@@ -167,7 +173,8 @@
         "0x800A2B04": "0x800A2B04",
         "0x80083460": "0x80083460",
         "0x80170E94": "0x8015EE94",
-        "0x8017345C": "0x8016145C"
+        "0x8017345C": "0x8016145C",
+        "0x80171E20": "0x8015EE94"
       },
       "evidence": "LL3a attestation sha256:6b27babe0085e3ac1819bdeb326d31ad2413f834b13e42e31863f6107ba8b53d; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -300,7 +307,10 @@
       "home": "dungeon/func_80F36D0C",
       "foff": "0xF68D0C",
       "vma": "0x8016250C",
-      "size": 1216
+      "size": 1216,
+      "bindings": {
+        "0x80171E20": "0x8015EE94"
+      }
     }
   ],
   "symbols": {

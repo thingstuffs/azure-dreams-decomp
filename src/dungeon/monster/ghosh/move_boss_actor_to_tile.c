@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
@@ -37,7 +38,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fall through */
@@ -56,7 +57,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
             y_offset = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = x_step;
             motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_offset) << 0x10) / body->action_count;
-            body->action_data.height = (0 - rsin(body->action_count * 0x199)) << 0xA;
+            body->action_data.height = (0 - rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 0xA;
         }
         height = body->height_offset.value;
         height += body->action_data.height;

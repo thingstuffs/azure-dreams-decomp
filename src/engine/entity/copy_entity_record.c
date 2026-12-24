@@ -3,6 +3,7 @@
 #include "shared/entity.h"
 #include "shared/actor_property_flags.h"
 #include "shared/item_ids.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Copy record fields, merge flags, update the tagged group, and refresh the destination. */
@@ -25,7 +26,7 @@ void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record)
     dst_record->species = src_record->species;
     dst_record->flags14 = (dst_record->flags14 | src_record->flags14) & ~ACTOR_MOTION_HELD;
     dst_record->experience = src_record->experience;
-    dst_record->flags1C = (dst_record->flags1C | src_record->flags1C) & 0xEFF6FEFF;
+    dst_record->flags1C = (dst_record->flags1C | src_record->flags1C) & ~(ACTOR_PUSH_PENDING | ACTOR_UNAVAILABLE | ACTOR_LIFTED | ACTOR_NO_STATUS_TINT);
     dst_record->attack_power = src_record->attack_power;
     dst_record->defense_power = src_record->defense_power;
     /* The fraction and whole points of the current MP are copied as one halfword. */

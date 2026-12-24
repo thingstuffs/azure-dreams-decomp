@@ -3,8 +3,8 @@
 
 A probe never edits a tracked file.  The variant text is written next to the TU as
 `.sigprobe_<pid>_<file>.c` (so quoted includes resolve exactly as for the TU), compiled by the root's own
-`tools/build/mkbuild.compile_uncached` with the recipe's args, environment, evidence and live noreturn
-derivation, into `build/.sigprobe/<pid>/`, and deleted.  Objects compiled from a sibling path differ from
+`tools/build/mkbuild.compile_uncached` with the recipe's args, environment and evidence, into
+`build/.sigprobe/<pid>/`, and deleted.  Objects compiled from a sibling path differ from
 the production object only in metadata (STT_FILE), so the comparison is `abi_facts.object_difference`:
 allocated section bytes, relocations and the global symbol set.
 
@@ -313,7 +313,7 @@ def _compile_variant(mk, run, task):
         if shadow is not None:
             (mk.ROOT / shadow).unlink(missing_ok=True)
         path.unlink(missing_ok=True)
-        for extra in (obj.with_suffix('.proof.json'), obj.with_suffix('.noreturn.txt'),
+        for extra in (obj.with_suffix('.proof.json'),
                       run / (tag + '.names.json')):
             (mk.ROOT / extra).unlink(missing_ok=True)
     return dict(object=str(obj))

@@ -2,6 +2,7 @@
 #include "sdk/libc.h"
 
 #include "shared/dungeon_item_entries.h"
+#include "shared/item_ids.h"
 
 /* The item kind selects the range of the signed amount and the high
  * flag bits. Kinds 15 through 17 can receive a negative adjustment.
@@ -16,12 +17,12 @@ void randomize_person_entry_values(DungeonItemEntry *item) {
 
     amount = flags = 0;
     switch (item->kind) {
-    case 4:
+    case ITEM_KIND_BALL:
         amount = (rand() & 7) | 4;
         break;
-    case 15:
-    case 16:
-    case 17:
+    case ITEM_KIND_SWORD:
+    case ITEM_KIND_WAND:
+    case ITEM_KIND_SHIELD:
         flags = -128;
         if ((rand() & 3) != 0) {
             break;
@@ -33,10 +34,10 @@ void randomize_person_entry_values(DungeonItemEntry *item) {
         }
         flags = -64;
         break;
-    case 18:
+    case ITEM_KIND_EGG:
         amount = rand() % 40 + 60;
         break;
-    case 14:
+    case ITEM_KIND_COIN:
         amount = 1;
         flags = 0;
         break;

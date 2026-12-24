@@ -11,7 +11,7 @@
 
 
 /* Update entity state and flags according to the state query result. */
-s16 relink_hikewne_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
+s16 resolve_monster_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = actor;   /* the copy is load-bearing: it changes the callee-save order */
@@ -19,7 +19,7 @@ s16 relink_hikewne_path(ActorRecord *actor, ObjectPosition *position, SpriteFram
     state_type = relink_entity_and_clear_high_flag(position, secondary_context, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
     if (state_type < 0) return 0;
     if ((s16)force_move != 0) {
-        choose_hikewne_move(entity, position, secondary_context, entity);
+        choose_hovering_monster_move(entity, position, secondary_context, entity);
         result = 0;
         return result;
     }
@@ -30,7 +30,7 @@ s16 relink_hikewne_path(ActorRecord *actor, ObjectPosition *position, SpriteFram
         result = 0;
         return result;
     case TURN_CHOICE_MOVE:
-        choose_hikewne_move(entity, position, secondary_context, entity);
+        choose_hovering_monster_move(entity, position, secondary_context, entity);
         result = 0;
         return result;
     case TURN_CHOICE_ACT:

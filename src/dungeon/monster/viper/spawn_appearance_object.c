@@ -39,7 +39,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
         if (actor_data->carried_item.kind != ITEM_KIND_NONE) {
-            spawned_obj = allocate_flagged_object_node(0x12);
+            spawned_obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (spawned_obj != 0) {
                 spawned_transform = spawned_obj->position;
                 pos_x = transform->x.v;

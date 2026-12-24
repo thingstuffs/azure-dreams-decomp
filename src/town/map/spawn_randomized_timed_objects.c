@@ -37,13 +37,13 @@ void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
     if (spawn_count >= 0) {
         update = update_falling_object;
         do {
-            object = allocate_list_node(0x202, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 coords = NODE_BODY(object);
                 object->update_callback = update;
                 register_node(object, draw_depth_sorted_gradient_lines);
                 random_value = rand();
-                coord_term = town->view.camera_position.camera_position_x;
+                coord_term = town->view.camera_position.vx;
                 random_coord = coord_term + random_value % 1024 - 512;
                 coords->tail.vx = random_coord;
                 coords->motion.fixed.x.w.i = random_coord;

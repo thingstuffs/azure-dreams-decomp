@@ -116,7 +116,7 @@ void initialize_floor_generation_state(void) {
     state->view.tint.word = color_command;
     map->cells = generation_cells;
     build_dungeon_floor();
-    dungeon_music_restart_pending[0] = 0;
+    dungeon_music_restart_pending = 0;
     camera_transition_timer = 0;
     set_continuation_value((u8 *)generation_cells - 0x9C14);
 }
@@ -411,8 +411,8 @@ retry_position:
     __builtin_memcpy(entity->name, GAME_STATE->player_name, sizeof(entity->name));
     entity->pending_experience_low = 0;
     entity->pending_experience_high = 0;
-    *(s32 *)&player->pad_DC[0] = object_color;
-    *(s32 *)&player->pad_DC[4] = object_color;
+    player->unk_DC[0] = object_color;
+    player->unk_DC[1] = object_color;
 
     display_table = camera_pitch_presets;
     tile_x = state->tile_x;
@@ -551,7 +551,7 @@ void initialize_dungeon_record_kinds(void)
     MonsterResourceSlot *record;
     short record_index;
     s32 record_kind;
-    record = (MonsterResourceSlot *)monster_resource_cache_slots;
+    record = monster_resource_cache_slots;
     type1_count = 0;
     record_index = 0;
     record_kind = 1;
@@ -596,7 +596,7 @@ void initialize_dungeon_region_records(void) {
     s16 record_id;
     s8 record_type;
 
-    record = (MonsterResourceSlot *)monster_resource_cache_slots;
+    record = monster_resource_cache_slots;
     count = 0;
     record_id = count;
     record_type = 1;
@@ -719,20 +719,20 @@ void initialize_random_effect_position(ObjectPosition *target_position, s16 base
 
     if (!(system_update_flags & LOG_RESTORE)) {
         offset = target_position->x.w.i + rcos(angle) * 2;
-        view->camera_position.camera_position_x = offset;
+        view->camera_position.vx = offset;
         if (offset < 0) {
-            view->camera_position.camera_position_x = 0;
+            view->camera_position.vx = 0;
         } else if (offset >= map->spanX) {
-            view->camera_position.camera_position_x = map->spanX - 1;
+            view->camera_position.vx = map->spanX - 1;
         }
         offset = target_position->y.w.i + rsin(angle) * 2;
-        view->camera_position.camera_position_y = offset;
+        view->camera_position.vy = offset;
         if (offset < 0) {
-            view->camera_position.camera_position_y = 0;
+            view->camera_position.vy = 0;
         } else if (offset >= map->spanY) {
-            view->camera_position.camera_position_y = map->spanY - 1;
+            view->camera_position.vy = map->spanY - 1;
         }
-        view->camera_position.camera_position_z = target_position->z.w.i - 0x400;
+        view->camera_position.vz = target_position->z.w.i - 0x400;
         view->camera_rotation.parts.camera_rotation_x = 0;
         view->camera_rotation.parts.viewAngle = (rand() & 1) ? 0x800 : -0x800;
         camera->output = &camera->target_x;
@@ -743,7 +743,7 @@ void initialize_random_effect_position(ObjectPosition *target_position, s16 base
         camera->target_view_offset_z = base_offset;
         view->slot[0].callback = blend_entity_toward_target_state;
         offset = base_offset + (camera->transition_frames_left + 1) * 0x30;
-        view->view_offset.parts.view_offset_z = offset;
+        view->view_offset.parts.vz = offset;
         camera->depth_offset = offset;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }

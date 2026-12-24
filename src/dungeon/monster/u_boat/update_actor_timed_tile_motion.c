@@ -1,5 +1,6 @@
 #include "dungeon/monster/u_boat_frames.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
@@ -42,7 +43,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             1);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->tail.scratch.u_boat.ticks = 5;
+        body->tail.scratch.u_boat.ticks = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fallthrough */
@@ -69,7 +70,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             motion->velocity_y.v =
                 (tile_delta << 16) / body->tail.scratch.u_boat.ticks;
             body->action_data.height =
-                -rsin(body->tail.scratch.u_boat.ticks * 0x199) << 9;
+                -rsin(body->tail.scratch.u_boat.ticks * (ANGLE_HALF_TURN / HOP_FRAMES)) << 9;
         }
 
         body->height_offset.value += body->action_data.height;

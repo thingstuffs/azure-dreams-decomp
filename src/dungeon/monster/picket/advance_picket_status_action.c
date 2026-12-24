@@ -28,14 +28,6 @@
 #include "shared/actor_status_flags.h"
 
 
-/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
-enum PicketSleepPhase {
-    PICKET_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
-    PICKET_SLEEP_WAIT = 1, /* wait asleep */
-    PICKET_SLEEP_WAKE = 2, /* wait for the end of the first frames after the sleep */
-    PICKET_SLEEP_END = 3, /* wait for the end of the next ones, then give control back */
-};
-
 /* Advances an actor's action state, updating directional animations and status transitions. */
 void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
     ActorRecord *actor = in_actor;

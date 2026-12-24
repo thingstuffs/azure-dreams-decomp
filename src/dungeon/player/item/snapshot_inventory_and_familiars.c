@@ -3,6 +3,7 @@
 #include "shared/actor_status_ids.h"
 #include "shared/game_state.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/player/item.h"
 #include "engine/entity.h"
 #include "engine/scene.h"
@@ -28,8 +29,8 @@ void snapshot_inventory_and_familiars(void *input_state) {
 
     entry = GAME_STATE->items;
     for (slot_index = 0x13; slot_index >= 0; slot_index--) {
-        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & 0x20)) {
-            record_index = entry->flags & 0x1F;
+        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & ITEM_IN_USE)) {
+            record_index = entry->flags & FAMILIAR_RECORD_MASK;
             /* The slot points at the live actor, whose first part is the record, or at the saved record. */
             stored = familiar_record_slots[record_index];
             src_cursor = familiar_record_slots[record_index];

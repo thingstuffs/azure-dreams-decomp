@@ -17,7 +17,7 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     GpuContext *state;
     POLY_GT3 *packet;
     RadialBandQuadScratch *scratch = RADIAL_BAND_SCRATCH;
-    MeshEffectOrigin *vertex_offset;
+    FixedVector3 *vertex_offset;
     s32 *screen_xy1;
     s32 *screen_xy2;
     void *depth_cue;

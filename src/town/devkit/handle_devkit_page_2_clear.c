@@ -9,12 +9,12 @@ s32 handle_devkit_page_2_clear(s32 value)
     s32 result;
 
     if (check_devkit_secondary_condition(2) == 0) {
-        set_devkit_flag_by_index(2);
+        set_devkit_flag_for_index(2);
         result = value;
     } else {
         clear_devkit_flag_for_index(2);
         devkit_flag_state->stage_flags |= 0x20;
-        result = call_indexed_callback_failed_test();
+        result = call_page_2_callback_at_first_clear_flag();
     }
     return result;
 }

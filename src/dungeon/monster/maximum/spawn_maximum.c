@@ -19,7 +19,7 @@
  * prototypes would drop the pointer results; declare what this file uses. */
 
 /* Allocate Maximum, set its spawn state and frames, and try a valid tile. */
-void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -74,7 +74,7 @@ void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = dispatch_dragon_actions;
+        actor->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(actor, position, sprite, work);
     }
     return work;

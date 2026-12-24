@@ -8,6 +8,6 @@ void fade_four_entries(CardDevDialogDisplay *dialog) {
     s32 index;
 
     for (index = 0; index < 4; index++) {
-        func_80051FBC(dialog->entries[index]->payload.data);
+        func_80051FBC(dialog->entries[index]->draw_commands);
     }
 }

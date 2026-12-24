@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/level/tile.h"
 #include "engine/graphics.h"
 #include "dungeon/actor/actor_page.h"
@@ -223,7 +224,7 @@ void place_random_floor_elevators(void) {
     u8 x;
     u8 y;
     MapGrid *grid = &g_game_work.map;
-    DungeonGenerationCell *cells = (DungeonGenerationCell *)grid->cells;
+    DungeonGenerationCell *cells = grid->cells;
     DungeonFloorMarker *markers;
     DungeonFloorMarker *marker;
     s32 marker_count;
@@ -557,7 +558,7 @@ void load_dungeon_layout(s16 layout_number)
     s32 entry_index;
     s16 layout_index;
     s32 x_or_marker;
-    void *layout_id;
+    struct CdReadCommand *layout_descriptor;
     s32 map_value;
     u16 tile_value;
     u16 shift_y;
@@ -565,10 +566,10 @@ void load_dungeon_layout(s16 layout_number)
     layout_index = layout_number - 1;
     layout_data = gpu_scratch_buffer_base;
     gpu_scratch_write_pointer = layout_data;
-    layout_id = floor_layout_resource_descriptors[layout_index];
+    layout_descriptor = floor_layout_resource_descriptors[layout_index];
     cfg = &g_game_work.map;
     map = cfg->cells;
-    Control_CD(CdlReadN, layout_id, 0);
+    Control_CD(CdlReadN, layout_descriptor, 0);
     drain_cd_command_queue();
     entry_index = 0;
 
@@ -711,7 +712,7 @@ void build_dungeon_floor(void) {
     FloorTrackConfiguration *track;
     s32 value;
     s32 track_no;
-    void *action;
+    struct CdReadCommand *variant_descriptor;
     s32 i;
 
     log = &GAME_STATE->log;
@@ -798,17 +799,17 @@ void build_dungeon_floor(void) {
     } else {
         if (GAME_STATE->dungeon_mode_state != 2) {
             create_circular_segment_object(floor_generation_track_variant % 24 + 3);
-            action = floor_variant_resource_descriptors[floor_generation_track_variant % 24];
+            variant_descriptor = floor_variant_resource_descriptors[floor_generation_track_variant % 24];
         } else {
             s32 random_remainder;
 
             random_remainder = generate_random_value() & 0xFFFF;
             random_remainder %= 24;
             create_circular_segment_object((s16)(random_remainder + 3));
-            action = floor_variant_resource_descriptors[random_remainder];
+            variant_descriptor = floor_variant_resource_descriptors[random_remainder];
         }
 
-        file_load_com(action);
+        file_load_com(variant_descriptor);
         dungeon_floor_flags |= FLOOR_CAN_FLATTEN;
         runtime_load_packed_resource_chunks(0x29, floor_resource_buffer);
         create_wrapped_texture_scroll(2);
@@ -888,7 +889,7 @@ s32 setup_dungeon_floor_encounters(void)
                 dungeon_floor_object_positions[0].x = 1;
                 dungeon_floor_object_positions[0].y = 1;
                 floor_objects[0].subtype = MONSTER_BELDO;
-                floor_objects[0].kind = 0x13;
+                floor_objects[0].kind = ITEM_KIND_FAMILIAR;
                 floor_objects[0].flags = 0;
                 floor_objects[0].amount = 0x63;
                 dungeon_floor_flags |= FLOOR_NO_SPAWNS;
@@ -2453,7 +2454,7 @@ void initialize_random_room_slot(DungeonRoom *room, s32 unused)
                 slot_data->y = room->y + y_offset;
                 slot_info->subtype = 0x13;
                 slot_info->kind = ITEM_KIND_TRAP;
-                slot_info->flags = 0xC0;
+                slot_info->flags = TRAP_HIDDEN | TRAP_STAYS_HIDDEN;
                 slot_info->amount = size;
                 slot_data->sprite_source_word = 0;
                 return;
@@ -2520,7 +2521,7 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                     floor_objects[slot_index].subtype = stored_kind;
                 }
                 floor_objects[slot_index].kind = ITEM_KIND_TRAP;
-                floor_objects[slot_index].flags = 0x80;
+                floor_objects[slot_index].flags = TRAP_HIDDEN;
                 floor_objects[slot_index].amount = 0;
                 cycle_map_cell_flags(dungeon_floor_object_positions[slot_index].x,
                                      dungeon_floor_object_positions[slot_index].y,
@@ -2939,26 +2940,26 @@ outer_loop:
 x_loop_done:
                 tile_id = &generation_cells[(y << map_config->shiftX) + x].kind;
                 if (is_value_within_inclusive_bounds(*tile_id, 0x13, 0x1C) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x13, amount_small);
+                    empty_floor_tile_hook(x, y, tile_id, 0x13, amount_small);
                     if ((y & 1) ? (x & 1) : !(x & 1)) {
                         *tile_id += 10;
                     }
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x27, 0x30) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x27, amount_small);
+                    empty_floor_tile_hook(x, y, tile_id, 0x27, amount_small);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x31, 0x3A) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x31, amount_small);
+                    empty_floor_tile_hook(x, y, tile_id, 0x31, amount_small);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x3B, 0x44) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x3B, amount_small);
+                    empty_floor_tile_hook(x, y, tile_id, 0x3B, amount_small);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x45, 0x4E) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x45, amount_small);
+                    empty_floor_tile_hook(x, y, tile_id, 0x45, amount_small);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x6B, 0x6F) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x6B, amount_large);
+                    empty_floor_tile_hook(x, y, tile_id, 0x6B, amount_large);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x70, 0x74) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x70, amount_large);
+                    empty_floor_tile_hook(x, y, tile_id, 0x70, amount_large);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x75, 0x79) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x75, amount_large);
+                    empty_floor_tile_hook(x, y, tile_id, 0x75, amount_large);
                 } else if (is_value_within_inclusive_bounds(*tile_id, 0x7A, 0x7E) != 0) {
-                    empty_dungeon_hook(x, y, tile_id, 0x7A, amount_large);
+                    empty_floor_tile_hook(x, y, tile_id, 0x7A, amount_large);
                 }
                 x++;
                 if (x >= x_end) {
@@ -2976,5 +2977,5 @@ x_loop_done:
     goto outer_loop;
 }
 
-/* Returns without reading or changing state. */
-void empty_dungeon_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount) { }
+/* Does nothing: called for each floor tile of a decorated kind with the first number of its kind range and an amount. */
+void empty_floor_tile_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount) { }

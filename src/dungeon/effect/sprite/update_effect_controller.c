@@ -29,7 +29,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
         controller->phase++;
         play_sound_if_enabled(0x600);
         for (spawn_index = 0x96; spawn_index >= 0; spawn_index--) {
-            entry = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            entry = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (entry != NULL) {
                 entry_data = NODE_BODY(entry);
                 entry->update_callback = update_orbiting_effect_particle;

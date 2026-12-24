@@ -16,7 +16,7 @@ void *create_randomized_position_effect(ObjectPosition *source_position) {
     ObjectNodeHeader *object;
     TimedPrimitiveBody *effect_state;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         position = object->position;
         sprite = object->sprite;

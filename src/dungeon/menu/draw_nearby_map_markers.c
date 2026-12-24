@@ -163,9 +163,9 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
     do {
         if (info[playerAndIndex].kind != ITEM_KIND_NONE &&
             info[playerAndIndex].subtype != 0 &&
-            !(info[playerAndIndex].flags & 0x40)) {
+            !(info[playerAndIndex].flags & TRAP_STAYS_HIDDEN)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
-                (!(info[playerAndIndex].flags & 0x80) &&
+                (!(info[playerAndIndex].flags & TRAP_HIDDEN) &&
                  get_packed_tile_height(position[playerAndIndex].x,
                                position[playerAndIndex].y))) {
                 append_map_dot_tile(position[playerAndIndex].x,

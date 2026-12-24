@@ -17,6 +17,8 @@
 #include "dungeon/system.h"
 #include "sdk/abs.h"
 #include "sdk/rand.h"
+#include "dungeon/system/random.h"
+#include "dungeon/actor/position.h"
 /* Owner of the launched sprite sequence and its child counter at +0x14. */
 typedef struct LaunchedEffectBody {
     /* PAD: Bytes 0x1D-0x97 keep the body layout. Nothing uses them after the node is cleared. */
@@ -59,9 +61,7 @@ extern SpritePartCommand random_rotation_particle_source[];
 extern SpriteSourceEntry randomized_grayscale_effect_sprite_sources[];
 extern SpriteSourceEntry counted_sprite_effect_sprite_sources[];
 extern u8 sprite_effect_with_data_sprite_sources[];
-extern void *create_actor_sprite_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void func_80042640(void *, s32);
-extern s32 generate_random_value(void);
 void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *origin, s16 initial_value);
 void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);

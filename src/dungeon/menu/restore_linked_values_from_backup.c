@@ -6,21 +6,12 @@
 
 /* Restore 12 referenced values from the backup array. */
 void restore_linked_values_from_backup(struct CatalogDisplay *unused_display) {
-    ItemMenuPart **table_base;
-    ItemMenuPart **value_slot;
-    ItemMenuPart *value_ptr;
-    void **backup_value;
-    s32 value_index;
+    s32 i = 16;
+    void **backup = menu_value_backup;
+    ItemMenuPart **slots = catalog_display_node_slots;
+    ItemMenuPart **slot = slots + 16;
 
-    value_index = 0x10;
-    backup_value = menu_value_backup;
-    table_base = catalog_display_node_slots;
-    value_slot = table_base + 16;
-    while (value_index < 0x1C) {
-        value_ptr = *value_slot;
-        value_slot++;
-        value_index++;
-        value_ptr->handler = *backup_value;
-        backup_value++;
+    for (; i < 28; slot++, i++, backup++) {
+        (*slot)->handler = *backup;
     }
 }

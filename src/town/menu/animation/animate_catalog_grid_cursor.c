@@ -1,4 +1,5 @@
 #include "town/menu/catalog.h"
+#include "town/menu/catalog_parts.h"
 #include "common.h"
 #include "town/menu.h"
 #include "town/menu/animation.h"
@@ -12,8 +13,8 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
     s32 slot_index;
     s32 row_offset;
     s32 column;
-    CatalogCursorPosition *source_sprite;
-    CatalogCursorPosition *hidden_sprite;
+    ItemMenuPartPosition *source_sprite;
+    ItemMenuPartPosition *hidden_sprite;
 
     switch (display->transition_frame) {
     case CATALOG_CURSOR_NUMBER:
@@ -23,27 +24,27 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
         slot_index = slot_base + 33;
         entry_id = (display->page_index << 4) + row_offset + column;
         if (is_catalog_entry_available(entry_id) != 0) {
-            display->parts->entries[slot_index]->handler = catalog_number_marker;
+            display->parts[slot_index]->handler = catalog_number_marker;
             slot_index = slot_base + 34;
-            display->parts->entries[slot_index]->handler = catalog_normal_digits[(entry_id + 1) / 10];
+            display->parts[slot_index]->handler = catalog_normal_digits[(entry_id + 1) / 10];
             slot_index = slot_base + 35;
-            display->parts->entries[slot_index]->handler = catalog_normal_digits[(entry_id + 1) % 10];
+            display->parts[slot_index]->handler = catalog_normal_digits[(entry_id + 1) % 10];
         }
         break;
     case CATALOG_CURSOR_HIDE:
-        hidden_sprite = display->parts->cursor->position;
-        hidden_sprite->scale_x = hidden_sprite->scale_y = 0;
+        hidden_sprite = display->parts[CATALOG_CURSOR_PART]->position;
+        hidden_sprite->scale_x = hidden_sprite->ramp = 0;
         return;
     case CATALOG_CURSOR_POSITION:
-        display->parts->cursor->position->x = catalog_cursor_column_x[display->column_index];
-        display->parts->cursor->position->y = catalog_cursor_row_y[display->row_index];
+        display->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[display->column_index];
+        display->parts[CATALOG_CURSOR_PART]->position->y = catalog_cursor_row_y[display->row_index];
         break;
     default:
         return;
     }
-    display->parts->cursor->vector->position.offset_x = display->parts->cursor->position->x;
-    display->parts->cursor->vector->position.offset_y = display->parts->cursor->position->y;
-    source_sprite = display->parts->cursor->position;
-    source_sprite->scale_x = source_sprite->scale_y = ONE / 2;
+    display->parts[CATALOG_CURSOR_PART]->vector->position.offset_x = display->parts[CATALOG_CURSOR_PART]->position->x;
+    display->parts[CATALOG_CURSOR_PART]->vector->position.offset_y = display->parts[CATALOG_CURSOR_PART]->position->y;
+    source_sprite = display->parts[CATALOG_CURSOR_PART]->position;
+    source_sprite->scale_x = source_sprite->ramp = ONE / 2;
 
 }

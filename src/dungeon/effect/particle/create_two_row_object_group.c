@@ -28,7 +28,7 @@ void create_two_row_object_group(void *payload, s16 value_scale) {
     s32 column;
     do {
         for (column = 7; column >= 0; column--) {
-            ObjectNodeHeader *object = allocate_flagged_object_node(2);
+            ObjectNodeHeader *object = allocate_flagged_object_node(NODE_SPRITE);
             if (object != 0) {
                 TwoRowObjectGroupBody *data = NODE_BODY(object);
                 data->unk_00 = 0;
@@ -255,7 +255,7 @@ void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_val
     ScatteredObjectSpawnerBody *object_data;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = spawn_scattered_timed_objects;
         object->position->x.w.i = source_pos->x.w.i;
@@ -290,7 +290,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     remaining = 12;
     link = &secondary_sprite;
     while (remaining >= 0) {
-        object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object != 0) {
             object->update_callback = update_timed_effect_animation;
             register_node(object, project_sprite_chain);
@@ -416,7 +416,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
     do {
         effects_left = 3;
         do {
-            effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (effect != 0) {
                 effect->update_callback = callback;
                 visual = effect->sprite;
@@ -545,6 +545,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
             accum_x = accum_y = accum_z = 0;
             do {
                 PolyFT4 *primitive;
+                POLY_GT4 *reservation;
                 s32 ordering_index;
                 transform.point.vx = (rsin(offset_phase) * current_item->horizontal.amplitude) >> 12;
                 transform.point.vy = transform.point.vz = 0;
@@ -567,7 +568,8 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
                 primitive = work->draw_buffer->packetCursor;
                 offset_phase += current_item->horizontal.phase_step;
                 /* The renderer reserves room for a POLY_GT4 per quad. */
-                work->draw_buffer->packetCursor = (POLY_GT4 *)primitive + 1;
+                reservation = work->draw_buffer->packetCursor;
+                work->draw_buffer->packetCursor = reservation + 1;
                 ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1],
                     &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
                     &projection_scratch, &projection_scratch) - 8;
@@ -670,6 +672,7 @@ void transform_rotated_vertices(void *transform_data) {
             vertex[index].vy = scratch.output_y;
             /* The Z store reuses the byte offset computed before RotTrans. */
             vertex_byte_offset = (s32)transform->destination + vertex_byte_offset;
+            /* BYTES: Storing Z through the destination vector computes the vertex address again. */
             *(u16 *) (vertex_byte_offset + 4) = scratch.output_z;
             index++;
             if (index >= transform->count) {

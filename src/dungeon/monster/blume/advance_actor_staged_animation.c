@@ -53,7 +53,7 @@ void advance_actor_staged_animation(ActorRecord *body, ObjectPosition *motion, S
     case ACTOR_STAGED_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = dispatch_blume_actions;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

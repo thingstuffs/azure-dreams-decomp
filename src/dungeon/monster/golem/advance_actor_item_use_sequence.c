@@ -106,7 +106,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
                 actor->target = scan_actor_along_heading(actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing, 0x10);
+                    actor->facing, SPELL_CAST_SCAN_TILES);
                 target_x = __builtin_abs(actor->target_tile_x);
                 target_y = __builtin_abs(actor->target_tile_y);
                 actor->target_tile_x = target_x;

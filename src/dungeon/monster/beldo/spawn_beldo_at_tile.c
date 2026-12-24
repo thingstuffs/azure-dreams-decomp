@@ -19,7 +19,7 @@
 /* Create a dungeon entity and initialize its state and placement. */
 /* Creates Beldo and two attached sprites above the player's height, restores sprite scale, and starts its
  * effect. */
-void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 spawn_height) {
+ActorRecord *spawn_beldo_at_tile(s16 entity_id, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *entity_state = NULL;
     s16 saved_tile_x;
     s16 saved_height;

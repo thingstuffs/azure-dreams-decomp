@@ -26,33 +26,6 @@ class NameInputsTests(unittest.TestCase):
         self.state = self.root/'names.json'
         self.names.write_text('0x1\tfunc_1\treadable\tevidence\n')
 
-    def test_default_config_rows_use_canonical_assembly_symbols(self):
-        config = self.root/'config'; config.mkdir()
-        path = config/'noreturn_syms.txt'; path.write_text('func_1\n')
-        table = N.table(self.names)
-        N.write(self.state, N.witness(['jal readable\n'], table,
-            {'config/noreturn_syms.txt': N.symbols(path)}))
-        self.assertEqual(N.read(self.state)['sets'], {'config/noreturn_syms.txt': ['func_1']})
-        before = self.state.stat().st_mtime_ns
-        path.write_text('func_1 # new evidence\nunused\n')
-        N.refresh(self.state, table, self.root)
-        self.assertEqual(before, self.state.stat().st_mtime_ns)
-        path.write_text('unused\n')
-        with self.assertRaisesRegex(ValueError, 'stale config-input'):
-            N.verify(self.state, table, self.root)
-        N.refresh(self.state, table, self.root)
-        self.assertEqual(N.read(self.state)['sets'], {'config/noreturn_syms.txt': []})
-
-    def test_absent_default_config_binds_future_symbol_rows(self):
-        (self.root/'config').mkdir()
-        path = self.root/'config/sibcall_syms.txt'
-        table = N.table(self.names)
-        N.write(self.state, N.witness(['jal readable\n'], table,
-            {'config/sibcall_syms.txt': N.symbols(path)}))
-        path.write_text('func_1\n')
-        with self.assertRaisesRegex(ValueError, 'stale config-input'):
-            N.verify(self.state, table, self.root)
-
     def test_lookup_misses_bind_future_rows_and_removals(self):
         N.write(self.state, N.witness(['jal later\n'], N.table(self.names)))
         before = self.state.read_bytes()
@@ -100,9 +73,16 @@ class NameInputsTests(unittest.TestCase):
             N.verify(self.state, N.table(self.names))
 
     def test_corrupt_vocabulary_is_refused(self):
-        self.state.write_text('{"schema":1,"tokens":["a","a"],"rows":{}}')
+        self.state.write_text('{"schema":2,"tokens":["a","a"],"rows":{}}')
         with self.assertRaisesRegex(ValueError, 'invalid name-input'):
             N.refresh(self.state, {})
+
+    def test_a_witness_of_the_older_schema_counts_as_missing(self):
+        self.state.write_text('{"schema":1,"tokens":["readable"],"rows":{"readable":"func_1"},"sets":{}}')
+        with self.assertRaisesRegex(ValueError, 'invalid name-input'):
+            N.verify(self.state, N.table(self.names))
+        N.refresh(self.state, N.table(self.names))
+        self.assertEqual(N.read(self.state), {'schema': 2, 'tokens': [], 'rows': {}})
 
     def test_missing_table_binds_future_presence(self):
         self.names.unlink()
@@ -357,19 +337,6 @@ class GeneratedContentTests(unittest.TestCase):
                     B.projection_dependency('town/a', 'a', rows)
                 self.assertEqual(B.read(path), [dict(member_id='town/a', offset=10)])
 
-    def test_self_served_evidence_preserves_mtime(self):
-        from tools.gate import overlay_evidence as E
-        with tempfile.TemporaryDirectory() as td:
-            with patch.object(E, 'candidate_noreturn_syms', return_value={'own'}), \
-                 patch.object(E, 'evidence_env', return_value={}), \
-                 patch.object(E, 'family_for', return_value='main'), \
-                 patch.object(E, 'load_noreturn_file', return_value=set()):
-                first = E.evidence_env_with_candidate('main', 'candidate', td)
-                path = Path(first['MASPSX_NORETURN_FILE'])
-                before = path.stat().st_mtime_ns
-                self.assertEqual(first, E.evidence_env_with_candidate('main', 'candidate', td))
-                self.assertEqual(before, path.stat().st_mtime_ns)
-
     def test_exported_rows_preserve_mtime(self):
         from tools import row_db
         import types
@@ -387,7 +354,6 @@ class GeneratedContentTests(unittest.TestCase):
 
     def test_generated_content_imports_work_in_isolation(self):
         result = subprocess.run([sys.executable, '-m', 'unittest',
-            'tools.tests.test_compile_inputs.GeneratedContentTests.test_self_served_evidence_preserves_mtime',
             'tools.tests.test_compile_inputs.GeneratedContentTests.test_exported_rows_preserve_mtime'],
             cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -431,7 +397,7 @@ class GeneratedContentTests(unittest.TestCase):
 
 
 class SlusManifestInputsTests(unittest.TestCase):
-    def test_fresh_slus_compile_creates_directories_and_binds_local_defaults(self):
+    def test_fresh_slus_compile_creates_directories_and_binds_names(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); state = root/'build/.state'; state.mkdir(parents=True)
             view = root/'build_slus'
@@ -439,8 +405,6 @@ class SlusManifestInputsTests(unittest.TestCase):
                 (view/directory).mkdir(parents=True)
             (root/'config').mkdir()
             (root/'config/names.tsv').write_text('0x1\tfunc_1\treadable\tx\n')
-            (root/'config/noreturn_syms.txt').write_text('func_1\n')
-            (root/'config/sibcall_syms.txt').write_text('')
             (view/'config/names.tsv').symlink_to(root/'config/names.tsv')
             ccproc = Path(os.environ.get('FASTLAND3_TEST_CCPROC', str(B.ROOT/'tools/build/ccproc.py')))
             shutil.copyfile(ccproc, view/'tools/ccproc.py')
@@ -454,13 +418,10 @@ class SlusManifestInputsTests(unittest.TestCase):
                 output = 'build_slus/build/src/a.o'
                 name_input = B.name_dependency(output, N.table(root/'config/names.tsv'))
                 spec = dict(command='tools/cc.sh src/a.c build/src/a.o', output=output,
-                    name_input=name_input, dependencies=['build_slus/src/a.c', name_input],
-                    config_tables=dict(MASPSX_NORETURN_FILE='config/noreturn_syms.txt',
-                                       MASPSX_SIBCALL_FILE='config/sibcall_syms.txt'))
+                    name_input=name_input, dependencies=['build_slus/src/a.c', name_input])
                 path = state/'recipe.json'; B.put(path, spec)
                 B.slus_compile_one(path)
-                value = N.verify(root/name_input, N.table(root/'config/names.tsv'), root)
-                self.assertEqual(value['sets']['config/noreturn_syms.txt'], ['func_1'])
+                N.verify(root/name_input, N.table(root/'config/names.tsv'), root)
                 self.assertIn('jal func_1', (root/output).read_text())
                 self.assertGreaterEqual((root/output).stat().st_mtime_ns,
                                         (root/name_input).stat().st_mtime_ns)

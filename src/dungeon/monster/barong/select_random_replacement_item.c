@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/system/random_range.h"
 #include "shared/entity.h"
 #include "dungeon/monster/barong.h"
@@ -60,7 +61,7 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
             selection->amount = 0;
             selection->flags = 0;
             if (category_index == 4) {
-                selection->flags = 0x80;
+                selection->flags = ITEM_UNIDENTIFIED;
                 if (item_index == 17) {
                     item_param = 1;
                 } else {

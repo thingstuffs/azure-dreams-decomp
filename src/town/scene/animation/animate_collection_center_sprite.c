@@ -193,19 +193,12 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         ctrl->phase_value = 0;
     /* fallthrough */
     case 7:
-        dx = 0;
-        dy = 0x7A;
-        do {
-            local.rect.x = dy;
+        for (dx = 0; dx < 3; dx++) {
+            local.rect.x = 0x7A + dx * 0x10;
             local.rect.w = 6;
             x = ((s16)ctrl->phase_value >> 1) + dx;
             LoadImage_8006E854(&local.rect, collection_center_image_cycle_tiles_alias + ((x % 3) << 5));
-            dy += 0x10;
-            dx++;
-            if (dx >= 3) {
-                break;
-            }
-        } while (1);
+        }
         case5_old = ctrl->phase_value;
         ctrl->phase_value = case5_old + 1;
         if (case5_old >= 0xC6) {

@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -40,7 +41,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, manoeva_hop_launch_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
                         /* fallthrough */
@@ -62,7 +63,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_y.v =
                 (tile_delta << 16) / body->action_count;
             body->action_work.height =
-                (-rsin(body->action_count * 0x199)) << 9;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
         body->height_offset.value += body->action_work.height;
@@ -93,7 +94,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
         action_counter = &g_dungeon_status;

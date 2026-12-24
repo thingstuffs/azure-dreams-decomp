@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "town.h"
 #include "town/menu/motion.h"
 #include "engine/item.h"
@@ -263,7 +264,7 @@ s32 request_marked_item_use(CachedPagedMenu *menu)
     DungeonItemEntry *item;
     DungeonMenuItemSelection *selection;
 
-    menu->item->flags |= 0x40;
+    menu->item->flags |= ITEM_MARKED;
     selection = &selected_item_record_alias;
     item = menu->item;
     selection->request = USE_MARKED_SELECTED_ITEM;
@@ -531,7 +532,7 @@ void setup_paged_menu(CachedPagedMenu *menu, s32 item_index, s32 selected_row,
                              s32 owner_action, s32 source_mode)
 {
     initialize_paged_request(menu, item_index, selected_row, owner, item, owner_action, source_mode);
-    init_item_menu_list_position((ItemMenuTransition *)menu, &menu->links, menu->position_words, menu->background_words, x, y);
+    init_item_menu_list_position((ItemMenuTransition *)menu, &menu->links, &menu->display, &menu->display_position, x, y);
     initialize_paged_rows(menu);
 }
 

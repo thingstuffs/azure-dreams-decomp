@@ -1,4 +1,5 @@
 #include "town/menu/catalog.h"
+#include "town/menu/catalog_parts.h"
 #include "common.h"
 #include "town/menu.h"
 #include "town/menu/animation.h"
@@ -13,7 +14,7 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     s32 index_base;
     s32 side_stride16;
     s32 side_stride8;
-    CatalogCursorPosition *primary;
+    ItemMenuPartPosition *primary;
     ItemMenuDisplayPosition *secondary;
     s16 state = obj->transition_frame;
 
@@ -31,36 +32,36 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
         if (is_catalog_entry_available(entry_index) != 0) {
             s32 display_number = entry_index + 1;
 
-            obj->parts->entries[slot_index]->handler = catalog_number_marker;
+            obj->parts[slot_index]->handler = catalog_number_marker;
             slot_index = side_offset + 34;
-            obj->parts->entries[slot_index]->handler = catalog_normal_digits[display_number / 10];
+            obj->parts[slot_index]->handler = catalog_normal_digits[display_number / 10];
             slot_index = side_offset + 35;
-            obj->parts->entries[slot_index]->handler = catalog_normal_digits[display_number % 10];
+            obj->parts[slot_index]->handler = catalog_normal_digits[display_number % 10];
         }
         break;
 
     case CATALOG_CURSOR_HIDE:
     {
-        CatalogCursorPosition *first_pair = obj->parts->cursor->position;
-        first_pair->scale_x = first_pair->scale_y = 0;
+        ItemMenuPartPosition *first_pair = obj->parts[CATALOG_CURSOR_PART]->position;
+        first_pair->scale_x = first_pair->ramp = 0;
         return;
     }
 
     case CATALOG_CURSOR_POSITION:
-        obj->parts->cursor->position->x = catalog_cursor_column_x[obj->column_index];
-        obj->parts->cursor->position->y = catalog_cursor_row_y[0];
+        obj->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[obj->column_index];
+        obj->parts[CATALOG_CURSOR_PART]->position->y = catalog_cursor_row_y[0];
         break;
 
     default:
         return;
     }
 
-    primary = obj->parts->cursor->position;
-    secondary = obj->parts->cursor->vector;
+    primary = obj->parts[CATALOG_CURSOR_PART]->position;
+    secondary = obj->parts[CATALOG_CURSOR_PART]->vector;
     secondary->position.offset_x = primary->x;
-    primary = obj->parts->cursor->position;
-    secondary = obj->parts->cursor->vector;
+    primary = obj->parts[CATALOG_CURSOR_PART]->position;
+    secondary = obj->parts[CATALOG_CURSOR_PART]->vector;
     secondary->position.offset_y = primary->y;
-    primary = obj->parts->cursor->position;
-    primary->scale_x = primary->scale_y = ONE / 2;
+    primary = obj->parts[CATALOG_CURSOR_PART]->position;
+    primary->scale_x = primary->ramp = ONE / 2;
 }

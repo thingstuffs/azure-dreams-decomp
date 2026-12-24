@@ -43,6 +43,10 @@ struct SpriteFrameState;
 
 #include "dungeon/monster/block/expand_shrink_effect.h"
 #include "dungeon/modules.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
+#include "dungeon/player/object.h"
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -232,7 +236,7 @@ extern void *memcpy(void *, const void *, u32);
 
 
 
-s32 Control_CD();
+s32 Control_CD(s32 event_code, void *event_data, void *payload);
 
 
 
@@ -282,24 +286,18 @@ extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_h
 #include "engine/graphics.h"
 extern void unlink_node(ObjectNodeHeader *node);
 extern void select_sprite_entry(void *, s16, s16);
-extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
-extern s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/item.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
-extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 struct ObjectNodeHeader;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/actor/motion.h"
 
-extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/effect.h"
@@ -307,7 +305,7 @@ extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, Sp
  * is the existing certified fa7000 contract, not a per-function flag. */
 
 void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void *create_linked_object_position(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
+struct ActorRecord *create_linked_object_position(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

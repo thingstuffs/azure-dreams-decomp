@@ -29,7 +29,7 @@ typedef struct ActorSpriteView ActorSpriteView;
 /* Allocates and initializes a dungeon object with the requested flags and placement. */
 /* Creates Dreamin with default frames at dreamin_slot_b_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_mode;
     SpriteFrameState *placement;
     ObjectPosition *base_data;
@@ -48,7 +48,7 @@ void *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     if (object != NULL) {
         body = object + 1;
         state = body;
-        object->update_callback = &update_dragon_motion_and_facing;
+        object->update_callback = &update_monster_motion_and_facing;
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         base_data = object->position;

@@ -98,7 +98,7 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position, Spr
             } else {
                 actor->target =
                     scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                                  actor->facing, 0x10);
+                                  actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }

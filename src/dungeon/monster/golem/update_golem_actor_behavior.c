@@ -49,7 +49,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
 
     if ((body->tail.scratch.golem.action.parts.effect_state == 0) && (g_dungeon_status.flags & TURN_ACTORS_MOVE)) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 

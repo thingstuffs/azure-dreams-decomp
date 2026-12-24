@@ -59,7 +59,7 @@ void update_block_attack_slot_f(ActorRecord *body, ObjectPosition *motion, Sprit
 
 /* Functions and data declared for other files. */
 #include "shared/tile_object.h"
-void choose_block_move_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+void choose_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* RadialBandSegment.phase. */
 enum RadialBandPhase {

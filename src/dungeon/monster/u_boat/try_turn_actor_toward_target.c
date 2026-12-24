@@ -45,7 +45,7 @@ s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, Sp
         return -1;
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);
-    if (relative_height >= -0x40 && relative_height <= 0x40) {
+    if (relative_height >= -ATTACK_HEIGHT_REACH && relative_height <= ATTACK_HEIGHT_REACH) {
         result = 1;
         if (try_claim_dungeon_action_slot(actor) != 0) {
             return -1;
@@ -59,7 +59,7 @@ s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, Sp
         if (body->tail.scratch.u_boat.submerged == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

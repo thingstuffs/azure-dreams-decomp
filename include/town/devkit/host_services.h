@@ -15,7 +15,7 @@ typedef struct DevkitServiceTable {
     s32 (*request)(s32 code); /* +0x54: request 2 answers the status the selection updaters mirror into bit 30 */
     u8 pad_58[4];
     s32 (*query)(s32 code); /* +0x5C: query 11 returns the value looked up in the kind byte lists */
-    void (*invoke)(s32 code); /* +0x60 */
+    s32 (*invoke)(s32 code);  /* +0x60; scripts repeat the call until it returns nonzero */
     void (*print)(char *format, char *name, s32 value); /* +0x64 */
     u8 pad_68[4];
     void (*flush)(s32 mode); /* +0x6C */
@@ -29,7 +29,7 @@ typedef struct DevkitCachedServiceTable {
     s32 (*request)(s32 code); /* +0x54 */
     u8 pad_58[4];
     s32 (*query)(s32 code); /* +0x5C */
-    void (*invoke)(s32 code); /* +0x60 */
+    s32 (*invoke)(s32 code);  /* +0x60; scripts repeat the call until it returns nonzero */
     void (*invoke_entry)(s32 code, struct SceneEntry *entry, s32 value); /* +0x64 */
     void (*print)(char *format, char *name, s32 value); /* +0x68 */
     u8 pad_6C[8];

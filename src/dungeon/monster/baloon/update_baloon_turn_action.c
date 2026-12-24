@@ -139,7 +139,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                         return;
                     }
                 }
-                if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+                if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
                 action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;

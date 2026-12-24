@@ -138,7 +138,7 @@ typedef struct WarpTrailSpriteBody {
     s16 fade_parameter;
 } WarpTrailSpriteBody;
 
-void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
+void copy_anim_entry_and_widen_fields(MATRIX *dst, AnimEntry *src);
 void fade_warp_color_by_quarter(WarpTrailSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Work initialized by create_tinted_travel_sprite for its motion and fade callback. */

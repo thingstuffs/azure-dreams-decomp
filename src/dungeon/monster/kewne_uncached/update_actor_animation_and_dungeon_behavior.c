@@ -138,7 +138,7 @@ void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosit
                         return;
                     }
                 }
-                if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+                if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                     return;
                 }
                 entity->action_flags |=

@@ -34,7 +34,7 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
     sprite->angle_z = next_angle;
     sprite->depth_bias = owner_value;
     if (next_angle >= 0x1001) {
-        sprite->angle_z = angle - 0xE70;
+        sprite->angle_z = next_angle - 0x1000;
     }
 
     mode = effect->phase;

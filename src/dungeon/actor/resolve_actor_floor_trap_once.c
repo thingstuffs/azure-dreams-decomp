@@ -4,12 +4,13 @@
 #include "dungeon/player/object.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Attempts a pending action and updates dungeon state on success. */
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 result;
 
-    if (body->action_phase == 0) {
+    if (body->action_phase == ACTOR_FLOOR_TRAP_SPRING) {
         actor->movement_queue_state &= PATH_LENGTH_MASK;
         if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
             return 0;
@@ -22,7 +23,7 @@ s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, S
         if ((s16)result != 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count -= 1;
-            body->action_phase = 1;
+            body->action_phase = ACTOR_FLOOR_TRAP_DONE;
         }
     } else {
         result = 1;

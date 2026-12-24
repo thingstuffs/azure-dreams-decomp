@@ -16,6 +16,9 @@
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+#include "dungeon/system/random.h"
+#include "engine/scene.h"
+#include "dungeon/actor/position.h"
 
 /* Body of the launched projectile spell (the module entry update_launched_projectile_effect): the spell header,
  * its direction, the updates counted in a phase and the phase's length, the child sprites alive (each child's
@@ -77,9 +80,6 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosit
 void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 status_param);
 void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
-extern s32 generate_random_value(void);
 extern void func_80042640(void *, s32);
-extern void *create_actor_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
-extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 extern s32 animated_sprite_burst_frames;
 #endif

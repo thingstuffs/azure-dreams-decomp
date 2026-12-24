@@ -23,7 +23,7 @@ void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *sourc
     BeldoExpandingFadeBody *effect_state;
     ObjectPosition *transform;
 
-    effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->ticks_left = 7;

@@ -8,11 +8,11 @@
 #include "shared/slus_callbacks.h"
 #include "shared/object_node.h"
 #include "engine/node/allocation.h"
+#include "dungeon/system/random.h"
 
 typedef void (*Callback)(void);
 
 
-extern s32 generate_random_value(void);
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;

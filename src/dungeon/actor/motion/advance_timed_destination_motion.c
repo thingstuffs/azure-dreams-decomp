@@ -44,12 +44,10 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
     case PLAYER_HOP_LOW_MOVE:
     case PLAYER_HOP_HIGH_MOVE:
         if (g_dungeon_status.movement_frames_left != 0) {
-            s32 target_x, current_x, current_y;
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - current_x) << 16) / g_dungeon_status.movement_frames_left;
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) / g_dungeon_status.movement_frames_left;
+            motion->velocity_x.v =
+                (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / g_dungeon_status.movement_frames_left;
+            motion->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;
         if (g_dungeon_status.movement_frames_left > 0)

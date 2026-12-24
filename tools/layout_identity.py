@@ -32,22 +32,12 @@ def canonical(data):
     return FILE_DIRECTIVE.sub(b'', data)
 
 
-def reassemble(root, data, directory, container, asflags=(), evidence=None):
-    """Assemble one ccproc stream through maspsx.
-
-    `asflags` are the TU's production maspsx flags; `evidence` ({MASPSX_NORETURN_FILE, MASPSX_SIBCALL_FILE:
-    root-relative path}) the production recipe's own tables, else the container-wide config tables."""
+def reassemble(root, data, directory, asflags=()):
+    """Assemble one ccproc stream through maspsx; `asflags` are the TU's production maspsx flags."""
     out = directory / 'canonical.o'
     env = dict(os.environ)
-    for key in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION', 'MASPSX_NORETURN_FILE',
-                'MASPSX_SIBCALL_FILE'):
+    for key in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION'):
         env.pop(key, None)
-    suffix = '.' + container if container != 'main' else ''
-    bank = directory / 'noreturn_syms.bank.txt'
-    env['MASPSX_NORETURN_FILE'] = str(bank if bank.is_file() else root / 'config' / ('noreturn_syms' + suffix + '.txt'))
-    env['MASPSX_SIBCALL_FILE'] = str(root / 'config' / ('sibcall_syms' + suffix + '.txt'))
-    for key, path in (evidence or {}).items():
-        env[key] = str(root / path)
     command = [root / '.venv/bin/python', root / 'tools/maspsx/maspsx.py',
                '--aspsx-version=2.79', '--dont-force-G0', '--run-assembler',
                '--gnu-as-path=mipsel-linux-gnu-as', '-I' + str(root),
@@ -59,7 +49,7 @@ def reassemble(root, data, directory, container, asflags=(), evidence=None):
     return digest(out.read_bytes())
 
 
-def compare(root, name, before, after, container):
+def compare(root, name, before, after):
     root = Path(root).resolve()
     before, after = Path(before).resolve(), Path(after).resolve()
     raw_a, raw_b = ((p / 'module.o').read_bytes() for p in (before, after))
@@ -69,14 +59,10 @@ def compare(root, name, before, after, container):
         raise ValueError(name + ': compiler streams differ beyond .file metadata')
     with tempfile.TemporaryDirectory(prefix='identity-', dir=root / 'build_ovl') as td:
         workspace = Path(td)
-        for label, origin in (('pre', before), ('post', after)):
-            directory = workspace / label
-            directory.mkdir()
-            evidence = origin / 'noreturn_syms.bank.txt'
-            if evidence.is_file():
-                (directory / evidence.name).write_bytes(evidence.read_bytes())
-        object_a = reassemble(root, canon_a, workspace / 'pre', container)
-        object_b = reassemble(root, canon_b, workspace / 'post', container)
+        for label in ('pre', 'post'):
+            (workspace / label).mkdir()
+        object_a = reassemble(root, canon_a, workspace / 'pre')
+        object_b = reassemble(root, canon_b, workspace / 'post')
     if object_a != object_b:
         raise ValueError(name + ': canonical objects differ')
     return {'tu': name, 'raw_before': digest(raw_a), 'raw_after': digest(raw_b),
@@ -90,10 +76,9 @@ def main():
     ap.add_argument('name')
     ap.add_argument('before', type=Path)
     ap.add_argument('after', type=Path)
-    ap.add_argument('--container', required=True, choices=('main', 'town', 'dungeon', 'ovmovie'))
     ap.add_argument('--root', type=Path, default=ROOT)
     args = ap.parse_args()
-    record = compare(args.root, args.name, args.before, args.after, args.container)
+    record = compare(args.root, args.name, args.before, args.after)
     print('\t'.join(str(record[k]) for k in ('tu', 'raw_before', 'raw_after', 'raw_equal',
                                            'canonical_object_before', 'canonical_object_after',
                                            'canonical_equal', 'assembly_without_file_sha256')))

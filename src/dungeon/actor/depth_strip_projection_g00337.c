@@ -37,8 +37,8 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
     scratch->order_tags = &state->orderTag[528];
     segment_data = sprite->source;
     scratch->parts = segment_data;
-    offset_x = (u16)gw->view.view_offset.parts.view_offset_x;
-    offset_y = (u16)gw->view.view_offset.parts.view_offset_y;
+    offset_x = (u16)gw->view.view_offset.parts.vx;
+    offset_y = (u16)gw->view.view_offset.parts.vy;
     segment_byte = segment_data->code;
     flags = sprite->flags;
     sprite->color.c.code = segment_byte;
@@ -203,6 +203,7 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                 corner3_visible = screen_y < 0x121;
             }
             if ((first_three_visible | corner3_visible) != 0) {
+                /* BYTES: Storing the point by member changes the compiled unit. */
                 *(s32 *)&packet_buffer[0].x0 = *(s32 *)&scratch->screen[0];
                 *(s32 *)&packet_buffer[0].x2 = *(s32 *)&scratch->screen[2];
                 *(s32 *)&packet_buffer[1].x1 = *(s32 *)&scratch->screen[1];
@@ -288,6 +289,7 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                     shade_uv += vertex_value;
                     coord_bits <<= 0x10;
                     shade_uv |= coord_bits;
+                    /* BYTES: Storing the texture words by member changes the compiled unit. */
                     *(s32 *)&quad->u0 = shade_uv;
                     coord_bits = scratch->texture_v;
                     shade_uv = scratch->right;
@@ -295,7 +297,9 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                     coord_bits += shade_uv;
                     vertex_value <<= 0x10;
                     coord_bits |= vertex_value;
+                    /* BYTES: Storing the texture words by member changes the compiled unit. */
                     *(s32 *)&quad->u1 = coord_bits;
+                    /* BYTES: Storing the texture words by member changes the compiled unit. */
                     *(s16 *)&quad->u2 = scratch->bottom + scratch->texture_u;
                     *(s16 *)&quad->u3 = scratch->bottom + scratch->right;
                     quad->u1--;

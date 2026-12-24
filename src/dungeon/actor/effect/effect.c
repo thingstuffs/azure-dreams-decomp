@@ -451,7 +451,7 @@ void create_floor_item_renderer(void) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(2);
+    object = allocate_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         render_data = object->sprite;
         object->update_callback = 0;
@@ -525,7 +525,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
                 scratch->screen_origin.x -= 0xA0;
                 scratch->screen_origin.y -= 0x78;
                 scratch->angles.vx = render_params->angle_x;
-                scratch->angles.vz = render_state->view.view_rotation_offset.view_rotation_offset_z + (render_params->angle_z - camera_angles.b);
+                scratch->angles.vz = render_state->view.view_rotation_offset.vz + (render_params->angle_z - camera_angles.b);
                 angle_y = (camera_angles.c + 0x100) & 0x1FF;
                 angle_y_offset = render_params->angle_y - 0x100;
                 scratch->angles.vy = angle_y + angle_y_offset;
@@ -618,7 +618,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
                             shadow_scale.vx = shadow_scale.vz;
                             shadow_scale.vy = shadow_scale.vz / 2;
                             scratch->angles.vx = -camera_angles.a;
-                            scratch->angles.vz = render_state->view.view_rotation_offset.view_rotation_offset_z - camera_angles.b;
+                            scratch->angles.vz = render_state->view.view_rotation_offset.vz - camera_angles.b;
                             RotMatrix(&scratch->angles, rotation_matrix);
                             CompMatrix(&sprite_projection_matrix, rotation_matrix, transform);
                             ScaleMatrix(transform, &shadow_scale);
@@ -682,7 +682,7 @@ ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    object = allocate_list_node(0x12, parent);
+    object = allocate_list_node(NODE_WITH_SPRITE, parent);
     if (object != NULL) {
         position = object->position;
         sprite = object->sprite;
@@ -871,7 +871,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             object_data->ground_height);
         if (hit_object != NULL) {
             if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) && (thrown_item_barong_catch != 0)) {
-                hit_object->flags14 |= 0x800000;
+                hit_object->flags14 |= ACTOR_EVENT_PENDING;
                 *(s32 *)&hit_object->carried_item = *(s32 *)body->item;
                 NODE_MARK_REMOVE(body);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
@@ -932,7 +932,7 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
     DungeonItemPosition *tiles;
     s32 init_value;
 
-    object = allocate_list_node(0x110, &NODE_HEADER(owner)->next);
+    object = allocate_list_node(NODE_ANIMATION | NODE_POSITION, &NODE_HEADER(owner)->next);
     if (object != NULL) {
         data = NODE_BODY(object);
         object->update_callback = update_dropped_object_motion;

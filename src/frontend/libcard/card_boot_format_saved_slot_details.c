@@ -16,7 +16,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     char textBuffer[256];
     char numberBuffer[16];
     s32 coordinate;
-    s32 *tableCursor;
+    void **tableCursor;
     s32 totalMinutes;
     s32 hours;
     s32 value;
@@ -36,7 +36,8 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     SpritePartTexture *asset6;
     CardSlotNumberText *number_text;
     CardBootSlotDetailsEntry *assetSlot;
-    s32 *global_table;
+    void **global_table;
+    void *icon;
 
     assetSlot = panel->pointers[4];
     format_fullwidth_decimal(panel->selected_slot + 1, textBuffer);
@@ -44,14 +45,14 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     strcat(textBuffer, card_save_slot_metadata[panel->selected_slot].title);
     asset0 = panel->text_buffers[0];
     decode_fullwidth_text(asset0, textBuffer, 1);
-    assetSlot->display.payload.data = asset0;
+    assetSlot->display.draw_commands = asset0;
     assetSlot->display.block->fields.x = 0xA8;
     assetSlot->display.block->fields.y = 0x110;
     assetSlot = panel->pointers[5];
     strcpy(textBuffer, card_boot_saved_slot_detail_blank_text);
     asset1 = panel->text_buffers[1];
     decode_fullwidth_text(asset1, textBuffer, 1);
-    assetSlot->display.payload.data = asset1;
+    assetSlot->display.draw_commands = asset1;
     assetSlot->display.block->fields.x = 0xA0;
     assetSlot->display.block->fields.y = 0x110;
     recordBase = card_save_slot_metadata;
@@ -64,7 +65,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
         strcat(textBuffer, number_text->suffix);
         asset2 = panel->text_buffers[2];
         decode_fullwidth_text(asset2, textBuffer, 1);
-        assetSlot->display.payload.data = asset2;
+        assetSlot->display.draw_commands = asset2;
         assetSlot->display.block->fields.x = 0xB8;
         assetSlot->display.block->fields.y = 0x140;
     }
@@ -73,7 +74,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     remap_flagged_string_bytes(textBuffer);
     asset3 = panel->text_buffers[3];
     build_positioned_text_glyphs(asset3, textBuffer, 1);
-    assetSlot->display.payload.data = asset3;
+    assetSlot->display.draw_commands = asset3;
     assetSlot->display.block->fields.x = 0x148;
     assetSlot->display.block->fields.y = 0x110;
     scaledTime = (recordBase + panel->selected_slot)->play_frames / 60;
@@ -94,7 +95,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     remap_flagged_string_bytes(textBuffer);
     asset4 = panel->text_buffers[4];
     build_positioned_text_glyphs(asset4, textBuffer, 1);
-    assetSlot->display.payload.data = asset4;
+    assetSlot->display.draw_commands = asset4;
     assetSlot->display.block->fields.x = 0x150;
     assetSlot->display.block->fields.y = 0x120;
     displayValue = recordBase[panel->selected_slot].unk_2C;
@@ -107,7 +108,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     remap_flagged_string_bytes(textBuffer);
     asset5 = panel->text_buffers[5];
     build_positioned_text_glyphs(asset5, textBuffer, 1);
-    assetSlot->display.payload.data = asset5;
+    assetSlot->display.draw_commands = asset5;
     assetSlot->display.block->fields.x = 0x100;
     assetSlot->display.block->fields.y = 0x120;
     assetSlot = panel->pointers[10];
@@ -122,19 +123,19 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     width = 0xB0;
     coordinate = 0x34;
     tableCursor = global_table;
-    assetSlot->display.payload.data = asset6;
+    assetSlot->display.draw_commands = asset6;
     assetSlot->display.block->fields.x = 0x188;
     assetSlot->display.block->fields.y = 0x130;
     do {
         assetSlot = panel->pointers[11 + value];
         if (loop_base[panel->selected_slot].icon_flags & (one << value)) {
-            displayValue = *tableCursor;
+            icon = *tableCursor;
         } else {
-            displayValue = global_table[8];
+            icon = global_table[8];
         }
         tableCursor += 1;
         value += 1;
-        assetSlot->display.payload.word = displayValue;
+        assetSlot->display.draw_commands = icon;
         assetSlot->display.block->fields.x = coordinate;
         assetSlot->display.block->fields.y = width;
         coordinate += 0x10;

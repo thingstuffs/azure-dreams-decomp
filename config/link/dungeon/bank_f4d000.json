@@ -17,7 +17,8 @@
       "size": 1256,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80171E20": "0x8014CF74"
       }
     },
     {
@@ -214,7 +215,8 @@
       "size": 484,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80171E20": "0x8014CF74"
       }
     },
     {
@@ -224,7 +226,10 @@
       "foff": "0xF4F2A8",
       "vma": "0x8014eaa8",
       "size": 1264,
-      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH",
+      "bindings": {
+        "0x80171E20": "0x8014CF74"
+      }
     },
     {
       "row": "dungeon/func_80F2F798",
@@ -235,7 +240,8 @@
       "size": 788,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80171E20": "0x8014CF74"
       }
     },
     {
@@ -379,7 +385,8 @@
       "size": 200,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80171E20": "0x8014CF74"
       }
     },
     {

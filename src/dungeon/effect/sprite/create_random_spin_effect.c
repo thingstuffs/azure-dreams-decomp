@@ -19,7 +19,7 @@ ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosi
     s32 variant_random;
     s32 random_value;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
 
         payload = NODE_BODY(object);

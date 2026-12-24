@@ -30,6 +30,6 @@ void initialize_object_state_and_position(TownPlayerRecord *player, IntVector3 *
     town_motion_start_position.x = start_position->x;
     position = &town_motion_start_position.x;
     position[1] = start_position->y;
-    town_saved_motion_pointer = &town_motion_orbit_position;
+    town_saved_motion_pointer = town_motion_orbit_position;
     position[2] = start_position->z;
 }

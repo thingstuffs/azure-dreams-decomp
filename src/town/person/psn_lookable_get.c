@@ -4,6 +4,7 @@
 #include "town/person.h"
 #include "shared/object_node.h"
 #include "shared/town_object.h"
+#include "engine/node.h"
 
 extern struct {
     ObjectNodeHeader *head;
@@ -19,7 +20,7 @@ ObjectNodeHeader *psn_lookable_get(s16 target_id)
 
     for (node = active_node_list_head.head; node != 0; node = next) {
         next = node->next;
-        if ((s32)node->update_callback < 0 && !(node->flags & 0x400)) {
+        if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK)) {
             person = NODE_BODY(node);
             if ((node->update_callback == message_motion_type_a || node->update_callback == message_motion_type_b) &&
                 person->slot == target_id &&

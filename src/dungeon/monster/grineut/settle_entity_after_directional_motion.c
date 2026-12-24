@@ -91,18 +91,8 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
     case ACTOR_RECOIL_LONG_SETTLE:
         timer = body->action_timer;
         if (timer != 0) {
-            s32 tile_x;
-            s32 offset_x;
-            s32 tile_y;
-            s32 offset_y;
-
-            tile_x = tile_origin(sprite->tile_x);
-            offset_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
-            tile_y = tile_origin(sprite->tile_y);
-            offset_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((tile_y - offset_y) << 15) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / timer;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
         }
 
         body->action_timer--;

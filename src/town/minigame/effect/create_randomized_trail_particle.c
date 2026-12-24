@@ -18,7 +18,7 @@ void create_randomized_trail_particle(ObjectPosition *source_motion) {
     ObjectPosition *motion;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x136);
+    effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (effect != NULL) {
         effect->update_callback = move_particle_until_animation_ends;
         register_node(effect, project_sprite_chain);

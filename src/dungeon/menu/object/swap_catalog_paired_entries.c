@@ -21,14 +21,11 @@ void swap_catalog_paired_entries(CatalogDisplay *display) {
     slots = catalog_display_node_slots;
     right_slot = slots + 0x10;
     left_slot = slots + 2;
-    while (slot_index < 0xE) {
+    for (; slot_index < 0xE; left_slot++, slot_index++, right_slot++) {
         left_part = *left_slot;
-        left_slot += 1;
         saved_handler = left_part->handler;
-        slot_index += 1;
         left_part->handler = (*right_slot)->handler;
         (*right_slot)->handler = saved_handler;
-        right_slot += 1;
     }
     right = catalog_display_node_slots[22];
     left = catalog_display_node_slots[8];

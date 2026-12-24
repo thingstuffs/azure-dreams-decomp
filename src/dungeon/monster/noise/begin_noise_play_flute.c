@@ -37,7 +37,7 @@ void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteF
 
 /* ActorRecord.action_phase of the action with the flute. */
 enum NoiseFlutePhase {
-    NOISE_FLUTE_WAIT = 0, /* wait for the ticks */
+    NOISE_FLUTE_WAIT = 0, /* wait for the ticks; off screen go on at once */
     NOISE_FLUTE_PLAY = 1, /* play the sound and create the effect mesh */
     NOISE_FLUTE_HOLD = 2, /* wait 45 ticks; off screen go on at once */
     NOISE_FLUTE_FINISH = 3, /* bind the magic of the target, spend MP, give control back */
@@ -83,7 +83,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
         }
         count = 0;
         do {
-            node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             effect_body = NODE_BODY(node);
             if (node == 0) {
                 continue;

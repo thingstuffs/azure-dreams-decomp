@@ -3,8 +3,6 @@
 
 #include "common.h"
 
-extern s32 D_00000FD0[];
-extern s32 D_00001038;
 extern s32 scene_signed_adjustment_values_a[];
 extern s8 scene_signed_adjustment_indices_a[];
 extern s32 scene_signed_adjustment_values_b[];

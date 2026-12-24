@@ -19,18 +19,17 @@
 void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 effect_param)
 {
     s32 color_level;
-    s32 phase_half;
+    s16 phase_half;
+    s16 step;
     s32 random_angle;
     s32 phase;
-    s16 phase_bit;
-    s16 phase_half_s16;
     SpriteFrameState *part;
     PhaseColoredOrbitBody *base;
     ObjectPosition *coords;
     ObjectNodeHeader *node;
     s32 end_z;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node->update_callback = update_orbital_motion_effect;
         base = NODE_BODY(node);
@@ -47,11 +46,10 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         part = node->sprite;
         part->color.c.r = (phase / 4) * 0x80;
         phase_half = phase / 2;
-        phase_half_s16 = phase_half;
-        phase_bit = phase_half_s16 % 2;
-        part->color.c.g = phase_bit * 0x80;
-        phase_bit = phase - (phase_half * 2);
-        part->color.c.b = phase_bit * 0x80;
+        step = phase_half % 2;
+        part->color.c.g = step * 128;
+        step = phase % 2;
+        part->color.c.b = step * 128;
         part->clut = 0x7DCF;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->tpage_abr |= BLEND_ADD;

@@ -24,7 +24,7 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
     u16 pos_z;
     void *result;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = advance_random_rotation_flight_sprite;
         visual = object->sprite;

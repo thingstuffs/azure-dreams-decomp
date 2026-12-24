@@ -9,8 +9,6 @@
 
 /* Initializes the list display entries and activates the list. */
 void initialize_item_menu_list_entries(ItemMenuTransition *list) {
-    s16 row_y;
-    s16 entry_y;
     s32 row_index;
 
     list->parts[ITEM_ROW_CURSOR]->handler = menu_leaf_template_6;
@@ -20,23 +18,19 @@ void initialize_item_menu_list_entries(ItemMenuTransition *list) {
     if (list->entry_count > 0) {
         u8 *row_data_a = cached_selection_row_left_template;
         u8 *row_data_b = cached_selection_row_middle_template;
-        entry_y = 0x82;
-        row_y = 0xA;
         do {
             void *entry_handle;
 
-            list->parts[ITEM_ROW_TEXT + row_index]->position->y = row_y;
+            list->parts[ITEM_ROW_TEXT + row_index]->position->y = 0xA + row_index * 0x10;
             list->parts[ITEM_ROW_TEXT + row_index]->handler = &list->row_panel;
-            list->parts[ITEM_ROW_LEFT + row_index]->position->y = row_y;
+            list->parts[ITEM_ROW_LEFT + row_index]->position->y = 0xA + row_index * 0x10;
             list->parts[ITEM_ROW_LEFT + row_index]->handler = row_data_a;
-            list->parts[ITEM_ROW_MIDDLE + row_index]->position->y = row_y;
+            list->parts[ITEM_ROW_MIDDLE + row_index]->position->y = 0xA + row_index * 0x10;
             list->parts[ITEM_ROW_MIDDLE + row_index]->handler = row_data_b;
-            row_y += 0x10;
             entry_handle = create_label_glyph_entries(get_item_menu_table_entry(list->entry_ids[row_index]), 1);
             list->parts[ITEM_ROW_RIGHT + row_index]->handler = entry_handle;
-            list->parts[ITEM_ROW_RIGHT + row_index]->position->y = entry_y;
+            list->parts[ITEM_ROW_RIGHT + row_index]->position->y = 0x82 + row_index * 0x10;
             row_index++;
-            entry_y += 0x10;
         } while (row_index < list->entry_count);
     }
     list->duration = 1;

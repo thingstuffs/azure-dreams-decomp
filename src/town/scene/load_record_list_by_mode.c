@@ -15,7 +15,7 @@ void load_record_list_by_mode(s32 table_index, s32 mode) {
         overlay_trace_methods->set_mode(1);
     }
     mode_list_entered_flag = 1;
-    shift_index_and_add_offset_b();
+    scale_stored_value_and_base();
     if (mode == 2) {
         overlay_work_state.list_owner->rows = mode_two_scene_list_rows;
     } else {

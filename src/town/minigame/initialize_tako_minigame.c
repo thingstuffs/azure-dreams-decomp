@@ -40,7 +40,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     create_timed_sound(0x5A);
     set_packed_2bit_flag(0x3C, 0);
 
-    object = allocate_flagged_object_node(2);
+    object = allocate_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = update_tako_minigame;
@@ -48,7 +48,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     for (index = 2; index >= 0; index--) {
-        object = allocate_flagged_object_node(0x136);
+        object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->objects[index] = (struct TakoChildNode *)object;
@@ -73,7 +73,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     for (index = 1; index >= 0; index--) {
-        object = allocate_list_node(1, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         left_state = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = retire_scene_label_after_exit_flag;
@@ -93,7 +93,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     for (index = 1; index >= 0; index--) {
-        object = allocate_list_node(1, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         right_state = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_value_text_entry;
@@ -116,7 +116,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         }
     }
 
-    object = allocate_list_node(1, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = fade_scene_tile_after_linked_flag;
         register_node(object, build_menu_line_tile_packets);

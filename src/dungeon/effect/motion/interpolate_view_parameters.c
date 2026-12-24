@@ -27,8 +27,8 @@ void interpolate_view_parameters(ViewSlotWork *tracker) {
     blend_ticks = tracker->transition_frames_left;
     blend_state = &g_game_work.view;
     if (blend_ticks > 0) {
-        blend_state->view_offset.parts.view_offset_z +=
-            (tracker->target_view_offset_z - blend_state->view_offset.parts.view_offset_z) /
+        blend_state->view_offset.parts.vz +=
+            (tracker->target_view_offset_z - blend_state->view_offset.parts.vz) /
             blend_ticks;
     }
     tracker->transition_frames_left--;
@@ -42,17 +42,17 @@ void interpolate_view_parameters(ViewSlotWork *tracker) {
     target_values = tracker->target;
     tracker->target_y = target_values->y.w.i;
     tracker->target_z = target_values->z.w.i;
-    blend_state->camera_position.camera_position_x +=
-        (tracker->target_x - blend_state->camera_position.camera_position_x) >> 2;
-    blend_state->camera_position.camera_position_y +=
-        (tracker->target_y - blend_state->camera_position.camera_position_y) >> 2;
+    blend_state->camera_position.vx +=
+        (tracker->target_x - blend_state->camera_position.vx) >> 2;
+    blend_state->camera_position.vy +=
+        (tracker->target_y - blend_state->camera_position.vy) >> 2;
     if (camera_z_ease_pending_flag[0] != 0) {
-        blend_state->camera_position.camera_position_z +=
-            (tracker->target_z - blend_state->camera_position.camera_position_z) >> 2;
+        blend_state->camera_position.vz +=
+            (tracker->target_z - blend_state->camera_position.vz) >> 2;
     }
-    camera_z_ease_pending_flag[0] = blend_state->camera_position.camera_position_z != tracker->target_z;
-    blend_state->view_offset.parts.view_offset_x >>= 2;
-    blend_state->view_offset.parts.view_offset_y >>= 2;
+    camera_z_ease_pending_flag[0] = blend_state->camera_position.vz != tracker->target_z;
+    blend_state->view_offset.parts.vx >>= 2;
+    blend_state->view_offset.parts.vy >>= 2;
 }
 
 /* Sets camera tracking mode 12, its target and timing, installs the tracking callback, and returns
@@ -114,7 +114,7 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
     ObjectPosition *object_data;
     void *result;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = &update_decelerating_sprite_effect;
@@ -173,7 +173,7 @@ void create_translucent_screen_quad(TargetedDamageSpell *owner) {
     ObjectNodeHeader *object;
     ScreenFlashBody *flash;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = &queue_screen_flash_tile;
         object->sprite->frame_ticks = 4;
@@ -217,7 +217,7 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
     ObjectPosition *object_data;
 
     owner_node = NODE_HEADER(projectile);
-    object = allocate_list_node(0x212, &owner_node->next);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner_node->next);
     if (object != NULL) {
         object->update_callback = &update_completion_counting_particle;
         owner = projectile->owner;
@@ -272,7 +272,7 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
     void *alloc_source;
     s32 step_word;
 
-    alloc_kind = 0x212;
+    alloc_kind = NODE_WITH_SPRITE | NODE_EVICTABLE;
     alloc_source = NODE_HEADER(source);
     effect = allocate_list_node(alloc_kind, alloc_source);
     if (effect != NULL) {
@@ -466,7 +466,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
     s32 random_angle;
 
     owner_node = NODE_HEADER(owner);
-    effect = allocate_list_node(0x212, &owner_node->next);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner_node->next);
     if (effect != 0) {
         effect->update_callback = update_orbit_projectile;
         state = NODE_BODY(effect);
@@ -576,7 +576,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
     ObjectPosition *transform;
     ObjectNodeHeader *effect;
     owner_node = NODE_HEADER(object);
-    effect = allocate_list_node(0x212, &owner_node->next);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner_node->next);
     if (effect != NULL) {
         SpriteFrameState *animated;
         SpriteFrameState *sprite;

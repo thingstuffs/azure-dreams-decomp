@@ -117,7 +117,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 } else {
                     actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
+                        actor->facing, SPELL_CAST_SCAN_TILES);
                     abs_x = abs(actor->target_tile_x);
                     abs_y = abs(actor->target_tile_y);
                     actor->target_tile_x = abs_x;
@@ -144,7 +144,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             player_state->action_data.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_callback.address = ifrit_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
@@ -169,7 +169,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 flags = body->action_state_flags;
                 body->action_state_flags = flags | IFRIT_IMPACT_SPARKS;
-                effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     register_node(effect, project_sprite_chain);
                     effect_state = NODE_BODY(effect);
@@ -203,7 +203,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             particle_count = 7;
             callback = tick_object_motion_and_expire;
             while (particle_count >= 0) {
-                effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     register_node(effect, project_sprite_chain);
                     effect->update_callback = callback;
@@ -255,7 +255,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         if (g_dungeon_status.active_actor == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            body->action_callback.address = ifrit_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             advance_status_timers(actor);
             if (actor->pending_turn_updates > 0) {
                 actor->pending_turn_updates--;

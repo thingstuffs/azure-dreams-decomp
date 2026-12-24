@@ -68,9 +68,9 @@ void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion
         if ((s16)timer == 1) {
             create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 0);
             current_timer = body->action_timer;
-            if (current_timer == (s16)timer) {
-                create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, current_timer);
-                if (body->action_timer == current_timer)
+            if (current_timer == 1) {
+                create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 1);
+                if (body->action_timer == 1)
                     create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 2);
             }
         }

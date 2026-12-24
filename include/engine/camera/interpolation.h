@@ -1,12 +1,7 @@
 #ifndef ENGINE_CAMERA_INTERPOLATION_H
 #define ENGINE_CAMERA_INTERPOLATION_H
 #include "common.h"
-/* Rotation normalization wraps signed angles through their low 12 bits. */
-typedef struct CameraRotationTarget {
-    s16 x;
-    s16 y;
-    s16 z;
-} CameraRotationTarget;
+#include "shared/vec3s.h"
 /* Callback data begins four bytes after the containing ViewSlot's callback.
  * Deltas are written signed and read as unsigned bits before signed scaling. */
 typedef struct CameraInterpolationBody {

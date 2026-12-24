@@ -103,32 +103,10 @@ def window_rows():
         _WROWS = wrows
     return _WROWS
 
-def census_files(cont):
-    """The container family's maspsx tail-call evidence files: config/noreturn_syms[.<family>].txt
-    and config/sibcall_syms[.<family>].txt, in that fixed order, filtered to the ones that exist.
-    Same family mapping split_records uses ('dungeon_engine' folds into 'dungeon') and the same
-    file selection tools/gate/overlay_evidence.py:evidence_env makes for maspsx's $MASPSX_NORETURN_FILE
-    / $MASPSX_SIBCALL_FILE ('main' reads the un-suffixed files -- maspsx's own built-in defaults --
-    every other family reads its '.<family>.txt' override). A family with no override file is
-    omitted rather than erroring: maspsx loads a missing file as an empty, inert evidence set, so
-    that is the correct (and already-safe) hash contribution. Banked noreturn is additionally bound by scoped_inputs below; these tracked files
-    remain audit inputs. Family false members participate in the scoped contribution."""
-    fam = "dungeon" if cont == "dungeon_engine" else cont
-    names = ("noreturn_syms.txt", "sibcall_syms.txt") if fam == "main" \
-        else (f"noreturn_syms.{fam}.txt", f"sibcall_syms.{fam}.txt")
-    return [p for p in (ROOT / "config" / n for n in names) if p.exists()]
-
 def legacy_inputs_sha(yaml_path):
-    """sha over the window YAML, the row table, every src/<container>/*.c inside the window, and
-    the container family's noreturn + sibcall census files (census_files), plus
-    every banked C segment's per-region frozen evidence and family false members.  Those census files are
-    read by maspsx's LEAD 18/22 tail-call passes and flip jal<->j family-wide, so a census edit has
-    to invalidate every window's cached sha even though it touches no YAML, split record or src/
-    file -- before this fix a census edit left every window reporting up to date and gate_all.py
-    silently gated nothing (measured 2026-09-22: `--container dungeon` gated 0 windows; `--retry`
-    gated 1,458).  Changing this function invalidates every window's cached inputs_sha at once; the
-    next standing full gate pays that cost once, which is intended."""
-    h = hashlib.sha256(b"gate_all.inputs.v3.scoped-rowbase\0")
+    """sha over the window YAML, the row table and every src/<container>/*.c inside the window.
+    Changing this function invalidates every window's cached inputs_sha at once."""
+    h = hashlib.sha256(b"gate_all.inputs.v4.rowbase\0")
     h.update(yaml_path.read_bytes())
     cont = container_of(yaml_path.stem)
     # the window's own split records (config, extent, verdict) rather than the whole table, so a
@@ -138,7 +116,7 @@ def legacy_inputs_sha(yaml_path):
     for r in window_rows().get(yaml_path.name, []):
         p = layout_row_path(r, ROOT)
         if p.exists(): h.update(p.read_bytes())
-    # Production C selectors, shared by noreturn and rowbase dependencies.
+    # Production C selectors of the rowbase dependencies.
     records = [*window_rows().get(yaml_path.name, []),
                *(r for r in split_records(cont, yaml_path.name)
                  if r.get("result") == "MATCH" and not r.get("rerun"))]
@@ -148,8 +126,7 @@ def legacy_inputs_sha(yaml_path):
     offsets = [r["foff"] for r in records if isinstance(r.get("foff"), int)
                and r.get("source_kind", "c") == "c"]
     fam = "dungeon" if cont == "dungeon_engine" else cont
-    # scoped_inputs binds region identities and noreturn names, not the delta
-    # or confidence the LINKER reads. Bind complete selected rowbase records.
+    # The linker reads the delta and confidence: bind the complete selected rowbase records.
     rowbase = ROOT / 'config/overlays' / (fam + '.rowbase.jsonl')
     if rowbase.exists():
         from gate.gate_read_cache import read_records
@@ -157,14 +134,8 @@ def legacy_inputs_sha(yaml_path):
                     if any(int(str(r['foff_start']), 0) <= off < int(str(r['foff_end']), 0)
                            for off in offsets)]
         h.update(json.dumps(selected, sort_keys=True, separators=(',', ':')).encode())
-    if cont in {"town", "dungeon", "dungeon_engine"}:
-        from gate.gen_noreturn_syms import scoped_inputs
-        h.update(json.dumps(scoped_inputs(fam, offsets, root=ROOT),
-                            sort_keys=True, separators=(",", ":")).encode())
-    for p in census_files(cont):
-        h.update(p.read_bytes())
     # the family's rodata-owner records (round 85, overlay_local_gate.rodata_owner) decide how an owner row is
-    # linked, so an edit to them must re-gate the family's windows like a census edit does
+    # linked, so an edit to them must re-gate the family's windows
     owners = ROOT / "config/overlays" / f"{'dungeon' if cont == 'dungeon_engine' else cont}.rodata_owners.jsonl"
     if owners.exists():
         h.update(owners.read_bytes())
@@ -289,11 +260,10 @@ def inputs_snapshot():
     Worker run_window hashes are deliberately outside this context. Discard
     the snapshot before compiling and use a new one for the final audit.
     """
-    from gate.gen_noreturn_syms import scoped_input_snapshot
     token = _MODULE_SHA_SNAPSHOT.set({})
     try:
         from lanes.proof_receipts import input_snapshot
-        with scoped_input_snapshot(), input_snapshot():
+        with input_snapshot():
             yield
     finally:
         _MODULE_SHA_SNAPSHOT.reset(token)

@@ -19,23 +19,14 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_height_query.h"
+#include "dungeon/system/random.h"
+#include "dungeon/player/object.h"
 
 DungeonItemEntry *get_selected_item_data(void);
-
-
-typedef struct {
-    u8 pad0[0x11];
-    u8 kind;
-    u8 pad12[2];
-} DungeonEntry;
-
-
 
 #include "engine/item.h"
 #include "sdk/abs.h"
 #include "dungeon/item/position.h"
-extern s32 generate_random_value(void);
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 /* This data symbol has no shared-catalog address. */
 

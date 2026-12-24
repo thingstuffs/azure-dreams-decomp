@@ -18,7 +18,7 @@ void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *b
     vector->unk8 = vector_template->unk8;
     node->block = block;
     node->vector = vector;
-    node->payload.word = 0;
+    node->draw_commands = 0;
     node->block->fields.x = -160;
     node->block->fields.y = -120;
     node->block->fields.depth = 512;

@@ -37,7 +37,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *effect_handle;
     s16 special_or_effect;
-    GteOffset effect_offset;
+    SVECTOR effect_offset;
     ObjectNodeHeader *action_object;
     u8 state;
     ActorRecord *item_target;
@@ -116,7 +116,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
                     actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
+                        actor->facing, SPELL_CAST_SCAN_TILES);
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
                     actor->target_tile_x = dx;
@@ -157,7 +157,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     case ACTOR_CHARGED_SPELL_CHARGE:
         body->action_timer--;
         if (body->action_timer == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            effect_handle = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (effect_handle != 0) {
                 SpriteFrameState *actor_model;
                 SpriteFrameState *item_sprite;
@@ -166,7 +166,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
                 effect_state = NODE_BODY(effect_handle);
                 effect_state->ticks_remaining = 9;
-                effect_handle->update_callback = update_saber_effect_depth_and_lifetime;
+                effect_handle->update_callback = update_timed_effect_depth_against_owner;
                 effect_state->reference_position = motion;
                 effect_state->facing = actor->facing;
                 item_sprite = effect_handle->sprite;
@@ -184,13 +184,13 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 actor_model = action_object->sprite;
                 item_position = effect_handle->position;
                 if (resolve_record_orientation_or_fallback(
-                        actor_model->source, actor_model, &effect_offset.orientation, 1) != 0) {
+                        actor_model->source, actor_model, &effect_offset, 1) != 0) {
                     item_position->x.w.i = motion->x.w.i;
                     item_position->y.w.i = motion->y.w.i;
                     item_position->z.w.i = motion->z.w.i;
-                    item_position->x.w.i += effect_offset.distance[0];
-                    item_position->y.w.i += effect_offset.distance[1];
-                    item_position->z.w.i += effect_offset.distance[2];
+                    item_position->x.w.i += effect_offset.vx;
+                    item_position->y.w.i += effect_offset.vy;
+                    item_position->z.w.i += effect_offset.vz;
                 }
             }
         }

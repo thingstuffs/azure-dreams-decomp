@@ -37,33 +37,109 @@
     },
     {
       "row": "town/func_808C47F0",
-      "tu": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
-      "home": "town/func_808B7DD4",
+      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "home": "town/func_8087807C",
       "foff": "0x8447F0",
       "vma": "0x800007F0",
       "size": 148,
       "bindings": {
-        "0x00003F58": "0x00000DA4",
-        "0x80003C70": "0x80000BE4",
-        "0x80003BCC": "0x80000B40",
-        "0x80003C1C": "0x80000B90",
-        "0x800035D4": "0x800007F0",
-        "0x80003544": "0x80003544",
-        "0x80700D24": "0x80700D24",
-        "0x80702670": "0x80702670",
-        "0x807026C0": "0x807026C0",
-        "0x80702714": "0x80702714"
+        "0x80701DCC": "0x00000DA4"
       },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_8447f0_800007f0 (same load delta) so the merged file's members share one view"
+      "evidence": "placement: re-homed from relinked copy town/func_808B7DD4 onto town/func_8087807C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_808C4884",
-      "home": "town/func_808C4884",
-      "tu": "src/town/scene/is_next_entry_zero_after_skipping_b.c",
+      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "home": "town/func_80878110",
       "foff": "0x844884",
       "vma": "0x80000884",
       "size": 112,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80701DEC": "0x00000DB0",
+        "0x80701DFC": "0x00000DB4"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808C48F4",
+      "tu": "src/town/scene/post_slot_ready_code.c",
+      "home": "town/func_80883198",
+      "foff": "0x8448F4",
+      "vma": "0x800008F4",
+      "size": 72,
+      "bindings": {
+        "0x80700734": "0x00000DC4"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808C493C",
+      "tu": "src/town/scene/post_entry_gates_allow_handler.c",
+      "home": "town/func_808831E0",
+      "foff": "0x84493C",
+      "vma": "0x8000093C",
+      "size": 152,
+      "bindings": {
+        "0x80700714": "0x00000DA4",
+        "0x80700724": "0x00000DB4",
+        "0x80700998": "0x800008F4"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808C49D4",
+      "tu": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "home": "town/func_80878260",
+      "foff": "0x8449D4",
+      "vma": "0x800009D4",
+      "size": 92,
+      "bindings": {
+        "0x80701DFC": "0x00000DB4",
+        "0x807021C8": "0x8000093C"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808C4A30",
+      "tu": "src/town/devkit/clear_table_flag_pair.c",
+      "home": "town/func_808813CC",
+      "foff": "0x844A30",
+      "vma": "0x80000A30",
+      "size": 88,
+      "bindings": {
+        "0x80700638": "0x00000DA4"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808C4A88",
+      "tu": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "home": "town/func_80881424",
+      "foff": "0x844A88",
+      "vma": "0x80000A88",
+      "size": 84,
+      "bindings": {
+        "0x80700630": "0x00000D9C",
+        "0x80700634": "0x00000DA0",
+        "0x80700B4C": "0x800009D4",
+        "0x80700ED8": "0x80000CB0"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808C4ADC",
+      "tu": "src/town/scene/get_table_entry_plus_global.c",
+      "home": "town/func_808BB364",
+      "foff": "0x844ADC",
+      "vma": "0x80000ADC",
+      "size": 100,
+      "bindings": {
+        "0x00000F08": "0x00000D9C",
+        "0x00000F4C": "0x00000DC8",
+        "0x00001028": "0x00000E50",
+        "0x8070096C": "0x800008F4"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808C4B40",
@@ -117,23 +193,47 @@
       "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_844be4_80000be4 (same load delta) so the merged file's members share one view"
     },
     {
+      "row": "town/func_808C4C44",
+      "tu": "src/town/devkit/copy_scene_buffer_data.c",
+      "home": "town/func_808834DC",
+      "foff": "0x844C44",
+      "vma": "0x80000C44",
+      "size": 72,
+      "bindings": {
+        "0x80700E34": "0x00000E50"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
       "row": "town/func_808C4C8C",
-      "tu": "src/town/scene/shift_index_and_add_offset.c",
-      "home": "town/func_80883524",
+      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "home": "town/func_80878A54",
       "foff": "0x844C8C",
       "vma": "0x80000C8C",
       "size": 36,
       "bindings": {
-        "0x80700768": "0x00000DF8",
-        "0x80700E44": "0x00000E60",
-        "0x80700D24": "0x80000C8C",
-        "0x80003544": "0x80003544",
-        "0x800035D4": "0x800035D4",
-        "0x80702670": "0x80702670",
-        "0x807026C0": "0x807026C0",
-        "0x80702714": "0x80702714"
+        "0x80702C14": "0x00000DF8",
+        "0x807030B0": "0x00000E60"
       },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_844c8c_80000c8c (same load delta) so the merged file's members share one view"
+      "evidence": "placement: re-homed from relinked copy town/func_80883524 onto town/func_80878A54; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+    },
+    {
+      "row": "town/func_808C4CB0",
+      "tu": "src/town/scene/setup_data_resolve_record_indices.c",
+      "home": "town/func_808BB5EC",
+      "foff": "0x844CB0",
+      "vma": "0x80000CB0",
+      "size": 236,
+      "bindings": {
+        "0x00000694": "0x00000730",
+        "0x000006BC": "0x00000758",
+        "0x00000FE4": "0x00000E0C",
+        "0x00001020": "0x00000E48",
+        "0x00001034": "0x00000E5C",
+        "0x0000103C": "0x00000E64",
+        "0x00001040": "0x00000E68"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     }
   ]
 }

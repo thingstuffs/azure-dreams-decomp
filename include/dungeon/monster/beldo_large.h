@@ -8,9 +8,10 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
+#include "slus/jtbl_80041344.h"
 
 extern s8 encounter_cd_ready;
-extern u16 encounter_image_load_commands[8];
+extern ImageLoadCommand encounter_image_load_commands[1];
 
 #include "shared/sprite_part_command.h"
 

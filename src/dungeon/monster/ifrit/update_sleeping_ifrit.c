@@ -114,7 +114,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 actor->flags1C &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = ifrit_action_resume_address;
+                body->action_callback.handler = dispatch_monster_actions_without_special;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -124,7 +124,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->flags1C &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = ifrit_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -137,7 +137,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
-        body->action_callback.handler = ifrit_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         return;
     }
 }

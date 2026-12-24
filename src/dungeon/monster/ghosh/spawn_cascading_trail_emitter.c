@@ -24,7 +24,7 @@ void spawn_cascading_trail_emitter(void) {
     ObjectPosition *effect_pos;
 
     source_pos = ghosh_boss_node->position;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         setup_data = project_sprite_chain;
         effect_params = NODE_BODY(effect);

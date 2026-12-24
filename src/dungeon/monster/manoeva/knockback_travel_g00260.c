@@ -87,7 +87,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
         target_y = source_sprite->tile_y + (u16)dir_step_y[direction];
     }
 
-    object = allocate_list_node(0x100, &NODE_HEADER(body)->next);
+    object = allocate_list_node(NODE_ANIMATION, &NODE_HEADER(body)->next);
     if (object == 0) {
         return;
     }
@@ -103,10 +103,10 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     display->animation_resource = source_sprite->animation_resource;
     display->clut = source_sprite->clut;
 
-    offset_x_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 8) & 0xE;
-    local_offset.x = manoeva_knockback_spawn_xy_offsets[offset_x_index];
-    offset_y_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 8) & 0xE;
-    local_offset.y = manoeva_knockback_spawn_xy_offsets[offset_y_index + 1];
+    offset_x_index = VIEW_DIRECTION(actor->facing);
+    local_offset.x = manoeva_knockback_spawn_xy_offsets[offset_x_index * 2];
+    offset_y_index = VIEW_DIRECTION(actor->facing);
+    local_offset.y = manoeva_knockback_spawn_xy_offsets[offset_y_index * 2 + 1];
     local_offset.z = 0;
     project_vector_by_view_angle(&local_offset, &world_offset);
 

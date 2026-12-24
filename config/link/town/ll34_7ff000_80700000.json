@@ -31,32 +31,28 @@
     },
     {
       "row": "town/func_8087FC54",
-      "home": "town/func_808B7DD4",
-      "tu": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
+      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "home": "town/func_8087807C",
       "foff": "0x7FFC54",
       "vma": "0x80700C54",
       "size": 148,
       "bindings": {
-        "0x3f58": "0x807009b8",
-        "0x80003c70": "0x80701134",
-        "0x80003bcc": "0x80701090",
-        "0x80003c1c": "0x807010e0"
+        "0x80701DCC": "0x807009B8"
       },
-      "evidence": "Recorded in the production link map."
+      "evidence": "placement: re-homed from relinked copy town/func_808B7DD4 onto town/func_8087807C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_8087FCE8",
-      "home": "town/func_808C4884",
-      "tu": "src/town/scene/is_next_entry_zero_after_skipping_b.c",
+      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "home": "town/func_80878110",
       "foff": "0x7FFCE8",
       "vma": "0x80700CE8",
       "size": 112,
       "bindings": {
-        "0xdb4": "0x807009dc",
-        "0xdb0": "0x807009d8",
-        "0x80000be4": "0x80701134"
+        "0x80701DEC": "0x807009D8",
+        "0x80701DFC": "0x807009DC"
       },
-      "evidence": "Recorded in the production link map."
+      "evidence": "placement: re-homed from relinked copy town/func_808C4884 onto town/func_80878110; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_8087FD58",
@@ -69,12 +65,17 @@
     },
     {
       "row": "town/func_8087FDA4",
-      "home": "town/func_8087FDA4",
-      "tu": "src/town/devkit/run_stage_updates_when_ready.c",
+      "tu": "src/town/devkit/advance_devkit_entry_step_152.c",
+      "home": "town/func_808B9394",
       "foff": "0x7FFDA4",
       "vma": "0x80700DA4",
       "size": 152,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0xA0700348": "0x80700D58",
+        "0xA07009DE": "0x807009BA",
+        "0xA0700A00": "0x807009DC"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },
     {
       "row": "town/func_8087FE3C",
@@ -222,12 +223,16 @@
     },
     {
       "row": "town/func_80880274",
-      "home": "town/func_80880274",
-      "tu": "src/town/scene/advance_table_index_eight_byte_stride.c",
+      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "home": "town/func_80878A54",
       "foff": "0x800274",
       "vma": "0x80701274",
       "size": 36,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80702C14": "0x80700A3C",
+        "0x807030B0": "0x807013AC"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_80880298",

@@ -13,17 +13,17 @@ void set_sound_task_priority(s32 pad_event, SoundTask *task) {
         task->fade_mode = 2;
     }
 
-    switch ((pad_event & 0xFF) - 0xB1) {
-    case 0:
-    case 3:
+    switch (pad_event & 0xFF) {
+    case 0xB1:
+    case 0xB4:
         priority = 0xF;
         break;
-    case 16:
-    case 19:
+    case 0xC1:
+    case 0xC4:
         priority = 4;
         break;
-    case 32:
-    case 35:
+    case 0xD1:
+    case 0xD4:
         priority = 2;
         break;
     default:

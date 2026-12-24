@@ -27,7 +27,7 @@
 
 /* Creates an Ifrit actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *queue_projected_point_primitives_2(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_ifrit_slot_f(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *object;
@@ -81,7 +81,7 @@ void *queue_projected_point_primitives_2(s16 mask, s16 tile_x, s16 tile_y, s16 s
         initialize_actor_sprite_and_animation(((object)), part_a, part_b, mask);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = ifrit_slot_f_action_resume_address;
+        actor->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

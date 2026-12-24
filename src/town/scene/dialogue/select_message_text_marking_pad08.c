@@ -15,17 +15,17 @@
 char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 selector)
 {
 
-    switch (selector - 12) {
-    case 7:
+    switch (selector) {
+    case 19:
         set_script_flag_bit(F_sbs32_pad08);
         return bar_pad08_message;
-    case 6:
+    case 18:
         return bar_pad08_selector_18_message;
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(selector);
-    case 0:
+    case 12:
         return event_string_fallback;
     default:
         return scene_string_fallback;

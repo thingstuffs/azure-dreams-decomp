@@ -47,7 +47,7 @@ void place_actor_item(struct ActorRecord *actor, struct DungeonItemEntry *item);
 struct ObjectPosition;
 struct TownProbeSample;
 s32 get_maximum_sampled_offset_value(struct ObjectPosition *base_position, struct TownProbeSample *offsets, s32 offset_count);
-s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, u16 x_c, u16 y_c, u16 x_d, u16 y_d);
+s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, s16 x_c, s16 y_c, s16 x_d, s16 y_d);
 
 /* Functions and data declared for other files. */
 s32 display_text_with_fullwidth_adjustment(s8 *text);

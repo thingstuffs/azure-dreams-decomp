@@ -7,6 +7,7 @@
 #include "shared/game_work.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgte.h"
+#include "dungeon/level/floor_flags.h"
 
 
 /* Creates an object at transformed coordinates and initializes its rendering and state. */
@@ -20,12 +21,12 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
     MapGrid *view_config;
     GameView *camera_config;
 
-    alloc_flags = 2;
+    alloc_flags = NODE_SPRITE;
     view_config = &g_game_work.map;
     camera_config = &g_game_work.view;
     scratchpad = SPRITE_SCRATCH;
     if (mode != 0) {
-        alloc_flags = 0x202;
+        alloc_flags = NODE_SPRITE | NODE_EVICTABLE;
     }
     object = allocate_flagged_object_node(alloc_flags);
     if (object != NULL) {
@@ -60,7 +61,7 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
         state->floor_flags = update_param;
         state->mode = mode;
         if (mode == 0) {
-            dungeon_floor_flags |= 0x40000;
+            dungeon_floor_flags |= FLOOR_CAMERA_LOCKED;
         }
     }
     return object;

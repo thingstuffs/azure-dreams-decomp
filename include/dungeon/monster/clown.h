@@ -40,6 +40,9 @@ struct ObjectPosition;
 #include "dungeon/item/actor_target.h"
 #include "dungeon/monster/cyclone.h"
 #include "sdk/abs.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 
 struct SpriteFrameState;
 struct ObjectPosition;
@@ -76,15 +79,11 @@ typedef struct AngledSourceEffectBody {
 
 
 
-s32 Control_CD();
-s32 generate_random_value(void);
+s32 Control_CD(s32 event_code, void *event_data, void *payload);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -93,9 +92,7 @@ struct ObjectNodeHeader;
 
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #include "engine/graphics.h"
-s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 clown_direction_frames[];
@@ -116,7 +113,7 @@ extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;
 extern u8 clown_effect_load_done;
-void *spawn_clown_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height);
+struct ActorRecord *spawn_clown_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_clown_actor(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -153,7 +150,7 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
 void finish_actor_action_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
-void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void clown_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 

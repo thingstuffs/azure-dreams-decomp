@@ -27,7 +27,7 @@
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/data.h"
 
-void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPosition *output);
+void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *output);
 
 /* Converts the grid coordinate to units of 64 and adds random modulo 64. */
 static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
@@ -49,7 +49,7 @@ static __inline__ s32 jitter_coordinate_32(s32 grid, s32 random)
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_199c800_entry)(GrowingTargetSpellBody *, ObjectPosition *) = update_directional_actor_effect;
+void (*const dungeon_199c800_entry)(TimedSpellBody *, ObjectPosition *) = update_directional_actor_effect;
 
 /* spell.phase of the spell. */
 enum RisingSparksSpellPhase {
@@ -61,7 +61,7 @@ enum RisingSparksSpellPhase {
 };
 
 /* Updates a timed effect, spawns particles, and completes its owner's action. */
-void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPosition *position)
+void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *position)
 {
     SVECTOR offsets;
     ActorRecord *owner_data;
@@ -75,28 +75,28 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
     s32 random_value;
 
 
-    owner_data = body->spell.caster;
+    owner_data = body->effect.caster;
     body->ticks_left--;
     owner = NODE_HEADER(owner_data);
 
-    switch (body->spell.phase) {
+    switch (body->effect.phase) {
     case RISING_SPARKS_BEGIN:
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         position->x.v = owner->position->x.v;
         position->y.v = owner->position->y.v;
         position->z.v = owner->position->z.v;
-        body->spell.phase++;
+        body->effect.phase++;
 
     /* fallthrough */
     case RISING_SPARKS_WAIT_RELEASE:
-        if (!(*body->spell.context & 0x80)) {
+        if (!(*body->effect.context & 0x80)) {
             return;
         }
 
         scene = primary_actor_record;
         body->ticks_left = 10;
         scene->action_data.halves.high--;
-        scene->tail.player.attack_spell_id = body->spell.spell_id;
+        scene->tail.player.attack_spell_id = body->effect.spell_id;
         particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (particle != 0) {
             if (resolve_record_orientation_or_fallback(owner->sprite->source,
@@ -123,7 +123,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
             particle_data->owner = body;
             particle_data->state = 0;
         }
-        body->spell.phase++;
+        body->effect.phase++;
         return;
 
     case RISING_SPARKS_TRAIL:
@@ -136,7 +136,7 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
         body->ticks_left = 16;
-        body->spell.phase++;
+        body->effect.phase++;
         return;
 
     case RISING_SPARKS_SPARKS:
@@ -223,19 +223,19 @@ void update_directional_actor_effect(GrowingTargetSpellBody *body, ObjectPositio
             return;
         }
         body->ticks_left = 32;
-        body->spell.phase++;
+        body->effect.phase++;
         return;
 
     case RISING_SPARKS_FINISH:
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN) && body->ticks_left >= 0) {
             return;
         }
-        if ((s16)body->child_flags & 0x8000) {
-            body->child_flags &= 0x7FFF;
+        if (body->particle_flags & 0x8000) {
+            body->particle_flags &= 0x7FFF;
             return;
         }
         apply_attack_power_and_element_effects(primary_actor_record->target, 8,
-                      body->spell.variant, 10,
+                      body->effect.variant, 10,
                       owner_data->facing, owner_data, 2);
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -252,7 +252,7 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
     u16 start_pos[3];
 
     effect->timer++;
-    effect->owner->child_flags |= 0x8000;
+    effect->owner->particle_flags |= 0x8000;
     advance_sprite_animation_and_textures(sprite);
     start_pos[0] = position->x.w.i;
     start_pos[1] = position->y.w.i;
@@ -320,7 +320,7 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
                 s32 x_offset;
                 s32 z_jitter;
                 void *data_word;
-                GrowingTargetSpellBody *parent;
+                TimedSpellBody *parent;
                 SpriteFrameState *state;
                 RisingLandingEffectBody *child;
                 s32 target_y;
@@ -376,7 +376,7 @@ void move_sprite_until_animation_ends(void *render_entry, ObjectPosition *motion
     RisingLandingEffectBody *particle = render_entry;
     s32 delta_y;
     s32 delta_z;
-    GrowingTargetSpellBody *primitive;
+    TimedSpellBody *primitive;
 
     delta_y = motion_data->velocity_y.v;
     delta_z = motion_data->velocity_z.v;
@@ -385,7 +385,7 @@ void move_sprite_until_animation_ends(void *render_entry, ObjectPosition *motion
     motion_data->z.v += delta_z;
 
     primitive = particle->owner;
-    primitive->child_flags |= 0x8000;
+    primitive->particle_flags |= 0x8000;
 
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -413,11 +413,11 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     void *sprite_frames;
     void *effect_data;
     SpriteFrameState *particle_sprite;
-    GrowingTargetSpellBody *owner;
+    TimedSpellBody *owner;
     ObjectNodeHeader *particle;
 
     owner = effect->owner;
-    owner->child_flags |= 0x8000;
+    owner->particle_flags |= 0x8000;
     if (sprite->flags & SPRITE_ANIM_DONE) {
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;

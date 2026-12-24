@@ -41,4 +41,7 @@ PlayerActionHandler refresh_actor_lists_and_select_controller(
 
 void begin_targeted_player_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
+/* The command code of the action in progress, 0 when there is none. */
+extern u8 active_actor_command_code;
+
 #endif

@@ -32,21 +32,13 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
     u8 stop_x;
     u8 stop_y;
     s16 move_ticks;
-    s32 target_x;
-    s32 axis_pos;
     s16 ground_height;
     void *hit_object;
 
     move_ticks = body->action_timer;
     if (move_ticks != 0) {
-        target_x = sprite->tile_x;
-        axis_pos = motion->x.w.i;
-        target_x <<= 6;
-        axis_pos -= TILE_SIZE / 2;
-        motion->velocity_x.v = ((target_x - axis_pos) << 0x10) / move_ticks;
-        axis_pos = motion->y.w.i - TILE_SIZE / 2;
-        motion->velocity_y.v = ((tile_origin(sprite->tile_y) - axis_pos)
-            << 0x10) / body->action_timer;
+        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10) / move_ticks;
+        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10) / body->action_timer;
     }
     body->action_timer--;
     if (body->action_timer <= 0) {

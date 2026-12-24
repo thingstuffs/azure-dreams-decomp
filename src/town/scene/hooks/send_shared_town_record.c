@@ -9,7 +9,7 @@
 
 
 
-/* Pass D_8001BF80 and 0x14 to the object callback. */
+/* Pass shared_town_service_record and 0x14 to the object callback. */
 void send_shared_town_record(void) {
     town_scene_root->services->callback_344(&shared_town_service_record, 0x14);
 }

@@ -45,7 +45,7 @@ typedef struct MenuLineScratch {
     union { u16 halves[4][2]; s32 words[4]; } screen;
 } MenuLineScratch;
 
-void draw_random_colored_line(s32 end_point, void *start_point);
+void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3]);
 /* Copies the integer halves of a 16.16 position into a vertex for the GTE projection. */
 void copy_moving_position_to_menu_point(SVECTOR *dst, Fixed1616 position[3]);
 

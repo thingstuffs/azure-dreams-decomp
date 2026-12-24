@@ -6,7 +6,8 @@
 
 #include "town/devkit/work_trace_data.h"
 
-/* Return the base value plus the signed-index table adjustment. */
-s32 get_signed_indexed_adjustment(void) {
+/* Return the address of the first script of the current mode; the caller's script jumps to it. This build stores the
+ * scripts' offsets and adds the image's base word. */
+s32 get_first_script_for_mode_from_base(void) {
     return overlay_work_state.unk_00 + scene_signed_adjustment_values_a[scene_signed_adjustment_indices_a[scene_captured_flags]];
 }

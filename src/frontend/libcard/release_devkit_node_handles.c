@@ -4,6 +4,7 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Release the devkit node's two allocations and flag its completion. */
 void release_devkit_node_handles(ObjectNodeHeader *node) {
@@ -17,5 +18,5 @@ void release_devkit_node_handles(ObjectNodeHeader *node) {
     card_dev_flag_object_dirty(menu->backdrop);
     card_dev_flag_slot_dirty(menu->choices);
     node->flags |= NODE_REMOVE;
-    card_ui_dirty_flags |= 0x8000;
+    card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
 }

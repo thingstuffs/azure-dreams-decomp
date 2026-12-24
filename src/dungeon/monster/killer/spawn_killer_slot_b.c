@@ -23,7 +23,7 @@
 /* Allocates an actor and initializes its parts, position, and spawn flags. */
 /* Creates Killer with default frames at killer_slot_b_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer_slot_b(s16 spawn_flags, s32 tile_x, s32 tile_y, s16 spawn_height) {
+ActorRecord *spawn_killer_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s16 saved_tile_x;
     s16 saved_tile_y;
     ActorRecord *work;
@@ -49,7 +49,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 tile_x, s32 tile_y, s16 spawn_hei
     if (obj != NULL) {
         actor = NODE_BODY(obj);
         work = actor;
-        obj->update_callback = &update_dragon_motion_and_facing;
+        obj->update_callback = &update_monster_motion_and_facing;
         work->species = MONSTER_KILLER;
         register_node(obj, project_sprite_chain);
         part_a = obj->position;

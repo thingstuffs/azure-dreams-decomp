@@ -4,6 +4,7 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
+#include "shared/object_node_flags.h"
 
 void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -35,7 +36,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
     if (--emitter->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
-        *flag_word |= 0x8000;
+        *flag_word |= NODE_REMOVE;
         particle_object_flags |= 0x8000;
         emitted_effect_counter[0]--;
     }

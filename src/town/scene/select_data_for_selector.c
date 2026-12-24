@@ -11,17 +11,17 @@
 /* Returns the data pointer selected by the given selector. */
 void *select_data_for_selector(struct TownObjectSet *unused_set, s32 entry_index, s32 selector)
 {
-    switch (selector - 6) {
-    case 0:
+    switch (selector) {
     case 6:
-        return event_string_fallback;
-    case 13:
-        return scene_choice_text;
     case 12:
+        return event_string_fallback;
+    case 19:
+        return scene_choice_text;
+    case 18:
         return bar_choice_eighteen_message;
-    case 46:
-    case 47:
-    case 48:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(selector);
     default:
         return scene_string_fallback;

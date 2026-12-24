@@ -28,7 +28,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
 
     freelist_ptr = &free_node_list_head;
     active_ptr_early = &active_node_list_head;
-    if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & 0x200)) {
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & NODE_EVICTABLE)) {
         return 0;
     }
 
@@ -45,22 +45,22 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
             active_head->pprev = &node->next;
         }
 
-        node->flags = flags | 0x4000;
+        node->flags = flags | NODE_ACTIVE;
 
         payload_end = NODE_BODY(node) + SCENE_NODE_BODY_SIZE;
         buffer = payload_end;
-        if (flags & 0x100) {
+        if (flags & NODE_ANIMATION) {
             buffer = payload_end - 0x30;
             node->sprite = buffer;
-        } else if (flags & 0x6) {
+        } else if (flags & NODE_SPRITE_MASK) {
             buffer = payload_end - 0x24;
             node->sprite = buffer;
-        } else if (flags & 0x41) {
+        } else if (flags & NODE_PLAIN_SPRITE_MASK) {
             buffer = payload_end - 0x18;
             node->sprite = buffer;
         }
 
-        if (flags & 0x157) {
+        if (flags & NODE_POSITION_MASK) {
             u8 *position_end = buffer;
             buffer = position_end - 0x18;
             node->position = buffer;
@@ -69,7 +69,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
         return node;
     }
 
-    if (flags & 0x200) {
+    if (flags & NODE_EVICTABLE) {
         return 0;
     }
     return evict_node_and_allocate(flags, 0);

@@ -45,8 +45,6 @@ void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *posit
 /* retire_record_when_status_clear.c */
 void retire_record_when_status_clear(TownObjectRecord *record);
 
-/* select_flag_test_page_and_redraw_grid.c */
-s32 select_flag_test_page_and_redraw_grid(void);
 
 /* store_state_and_update_grid_center.c */
 void store_state_and_update_grid_center(s8 state);

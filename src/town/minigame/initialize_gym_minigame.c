@@ -32,7 +32,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         GAME_STATE->gym_high_score = 20;
     }
 
-    node = allocate_flagged_object_node(2);
+    node = allocate_flagged_object_node(NODE_SPRITE);
     if (node != 0) {
         parent_link = NODE_BODY(node);
         node->update_callback = &update_gym_minigame;
@@ -58,7 +58,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         create_gym_mesh_object(&position, 0x35, rotate_gym_mesh_x, parent_link);
     }
 
-    node = allocate_flagged_object_node(0x136);
+    node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (node != 0) {
         node->update_callback = &toggle_gym_sprite_by_scene_phase;
         object_data = NODE_BODY(node);

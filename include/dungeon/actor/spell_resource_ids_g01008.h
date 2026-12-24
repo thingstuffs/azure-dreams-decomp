@@ -35,13 +35,13 @@ extern u8 spell_mp_costs[];
 extern u8 alternate_spell_mp_costs[];
 extern u8 spell_cast_verb_text[12];
 #include "modules/control_cd.h"
-extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
+#include "slus.h"
 extern u8 spell_resource_load_state;
 extern s32 spell_audio_cues[];
 extern s32 spell_effect_module_read_descriptor[];
 
 /* Functions defined in this file. */
 s16 resolve_spell_effect_resource_id(s16 index);
-s32 load_spell_effect_code(s32 selection_id, s32 alternate_table, s32 unused);
+s32 load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused);
 
 #endif

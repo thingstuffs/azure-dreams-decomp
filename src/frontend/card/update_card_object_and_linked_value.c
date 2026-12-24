@@ -5,7 +5,7 @@
 #include "frontend/card/server_imports.h"
 #include "shared/object_node_flags.h"
 
-/* Run the object update and invoke its follow-up when flag 0x2000 is set. */
+/* Updates the object, and refreshes its value once the task it started is done. */
 void update_card_object_and_linked_value(CardDevLinkedValue *body, s32 first_value, s32 second_value) {
     CardDevAllocatedObject *object = (CardDevAllocatedObject *)NODE_HEADER(body);
 

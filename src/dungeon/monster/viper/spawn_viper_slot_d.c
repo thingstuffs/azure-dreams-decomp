@@ -24,7 +24,7 @@
 
 /* Allocate an actor and initialize its parts and behavior from the spawn flags. */
 /* Creates Viper with default frames at D_80162A7C, applies spawn flags, and attempts valid tile placement. */
-void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *work = 0;
     ObjectNodeHeader *obj;
@@ -43,7 +43,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_VIPER;
         register_node(obj, project_sprite_chain);
 
@@ -82,7 +82,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = dispatch_blume_actions;
+        actor->action_callback.handler = dispatch_monster_actions_with_special;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

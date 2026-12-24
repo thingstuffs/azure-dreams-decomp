@@ -26,6 +26,24 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
+/* ActorRecord.action_phase of PLAYER_STATE_FUSE_FAMILIARS. */
+enum PlayerFusionPhase {
+    PLAYER_FUSION_BEGIN = 0, /* make the sound track ready; without two familiars go to FINISH */
+    PLAYER_FUSION_TURN = 1, /* turn to the camera */
+    PLAYER_FUSION_DROP_STAND_IN = 2, /* let a stand-in body fade out */
+    PLAYER_FUSION_HOLD_FAMILIARS = 3, /* wait for other actions, then stop both familiars */
+    PLAYER_FUSION_GATHER = 4, /* darken the view and bring both to the sides of the player in 32 ticks */
+    PLAYER_FUSION_PLAYER_EFFECTS = 5, /* wait 16 ticks, then create the effects at the player */
+    PLAYER_FUSION_FAMILIAR_EFFECTS = 6, /* wait 32 ticks, then create the effects at both familiars */
+    PLAYER_FUSION_SHOW_PAIR = 7, /* draw both inside the ellipse for 60 ticks */
+    PLAYER_FUSION_CHOOSE_RESULT = 8, /* eight ticks later look up the result; without one go to PAUSE */
+    PLAYER_FUSION_MERGE = 9, /* darken both for 38 ticks, then make one of them */
+    PLAYER_FUSION_PAUSE = 10, /* wait 64 ticks, without a result 32 */
+    PLAYER_FUSION_SEND_BACK = 11, /* brighten the view and send the familiars back in 32 ticks */
+    PLAYER_FUSION_END_POSE = 12, /* set the last frames */
+    PLAYER_FUSION_FINISH = 13, /* wait for the end of the frames, then end the turn */
+};
+
 /* Advance the paired-object sequence, animating both objects and displaying the result. */
 void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -44,9 +62,9 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         s32 object_index_m;
         ObjectPosition *child_position;
         s32 table_index_m;
-    case 0:
+    case PLAYER_FUSION_BEGIN:
         if (body->tail.player.familiars[0] == 0 || body->tail.player.familiars[1] == 0) {
-            body->action_phase = 13;
+            body->action_phase = PLAYER_FUSION_FINISH;
             return;
         }
         sound_set_cd_cue_parameters(0, cd_cue_base, 0, 0x1000530);
@@ -54,7 +72,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         body->action_phase++;
         return;
 
-    case 1:
+    case PLAYER_FUSION_TURN:
     {
         if (VIEW_DIRECTION(actor->facing) == 2) {
             sprite->frameTable = player_facing_camera_direction_frames;
@@ -66,7 +84,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    case 2:
+    case PLAYER_FUSION_DROP_STAND_IN:
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             familiar = body->tail.player.familiars[object_index_m];
             if (familiar->flags14 & ACTOR_STAND_IN) {
@@ -77,7 +95,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         body->action_phase++;
         return;
 
-    case 3:
+    case PLAYER_FUSION_HOLD_FAMILIARS:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
@@ -91,7 +109,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         body->action_phase++;
         body->action_timer = 32;
         /* fallthrough */
-    case 4:
+    case PLAYER_FUSION_GATHER:
         brightness = scene->view.tint.parts.tint_r + (32 - scene->view.tint.parts.tint_r) / body->action_timer;
         tint = &scene->view.tint;
         scene->view.tint.parts.tint_r = brightness;
@@ -132,7 +150,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         body->action_phase++;
         return;
 
-    case 5:
+    case PLAYER_FUSION_PLAYER_EFFECTS:
     {
         body->action_timer--;
         if (body->action_timer > 0) {
@@ -145,7 +163,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    case 6:
+    case PLAYER_FUSION_FAMILIAR_EFFECTS:
     {
         GpuRectBuffer texture_rect;
         body->action_timer--;
@@ -158,14 +176,14 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         }
         body->action_phase++;
         body->action_timer = 60;
-        texture_rect.halves[0] = 0x340;
-        texture_rect.halves[1] = 0x180;
-        texture_rect.halves[2] = texture_rect.halves[3] = 0x40;
-        draw_textured_ellipse(paired_sequence_ellipse_parameters, &texture_rect.rect, 1, 0);
+        texture_rect.rect.x = 0x340;
+        texture_rect.rect.y = 0x180;
+        texture_rect.rect.w = texture_rect.rect.h = 0x40;
+        draw_textured_ellipse(paired_sequence_ellipse_parameters, &texture_rect, 1, 0);
         return;
     }
 
-    case 7:
+    case PLAYER_FUSION_SHOW_PAIR:
         draw_paired_clipped_sprites(body->tail.player.familiars[0], body->tail.player.familiars[1]);
         body->action_timer--;
         if (body->action_timer > 0) {
@@ -175,7 +193,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         body->action_phase++;
         return;
 
-    case 8:
+    case PLAYER_FUSION_CHOOSE_RESULT:
         draw_paired_clipped_sprites(body->tail.player.familiars[0], body->tail.player.familiars[1]);
         body->action_timer--;
         if (body->action_timer > 0) {
@@ -228,13 +246,13 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             message_text = write_text_byte_and_advance(10, message_text);
             message_text = expand_text_control_codes(paired_sequence_second_line_text, message_text);
             body->action_timer = 32;
-            body->action_phase += 2;
+            body->action_phase += PLAYER_FUSION_PAUSE - PLAYER_FUSION_CHOOSE_RESULT;
         }
         clear_byte_and_advance(message_text);
         display_text_with_fullwidth_adjustment(message_id);
         return;
 
-    case 9:
+    case PLAYER_FUSION_MERGE:
         draw_paired_clipped_sprites(body->tail.player.familiars[0], body->tail.player.familiars[1]);
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             familiar = body->tail.player.familiars[object_index_m];
@@ -317,7 +335,7 @@ update_familiar_slot:
         body->action_phase++;
         return;
 
-    case 10:
+    case PLAYER_FUSION_PAUSE:
     {
         body->action_timer--;
         if (body->action_timer > 0) {
@@ -328,7 +346,7 @@ update_familiar_slot:
         return;
     }
 
-    case 11:
+    case PLAYER_FUSION_SEND_BACK:
     {
         s32 shade;
 
@@ -373,13 +391,13 @@ update_familiar_slot:
         return;
     }
 
-    case 12:
+    case PLAYER_FUSION_END_POSE:
         sprite->frameTable = player_facing_camera_end_direction_frames;
         set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         body->action_phase++;
         return;
 
-    case 13:
+    case PLAYER_FUSION_FINISH:
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }

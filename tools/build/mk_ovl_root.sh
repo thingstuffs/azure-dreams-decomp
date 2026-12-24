@@ -60,7 +60,7 @@ link_if_changed "$ROOT/tools/gate/extract_bins.py" "$B/work/overlay_recon/extrac
 # Path(__file__).resolve().parents[2]/tools, and through a symlink that resolves to the repo root
 # (no tools/match.py there), so every scorer run failed with a HARNESS-ERROR after a rebuild.
 # export_gate_tools.py synchronizes this real-file helper too.
-for f in overlay_fingerprint_schema names.tsv slus_006.14.yaml slus_006.14.symbols.txt slus_006.14.c_syms.txt noreturn_evidence.main.c noreturn_syms.txt noreturn_syms.dungeon.txt noreturn_syms.town.txt noreturn_syms.ovmovie.txt sibcall_syms.txt sibcall_syms.dungeon.txt sibcall_syms.town.txt sibcall_syms.ovmovie.txt noreturn_false_members.jsonl; do
+for f in overlay_fingerprint_schema names.tsv slus_006.14.yaml slus_006.14.symbols.txt slus_006.14.c_syms.txt; do
   [ -f "$ROOT/config/$f" ] && link_if_changed "$ROOT/config/$f" "$B/config/$f"
 done
 link_if_changed "$ROOT/build_slus/config/generated" "$B/config/generated"

@@ -21,7 +21,7 @@ void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {
 
     saved_size = size;
 
-    object = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = alternate_effect_shade_and_decay;
         register_node(object, project_sprite_chain);

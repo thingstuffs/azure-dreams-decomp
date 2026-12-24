@@ -18,14 +18,14 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
     width = 2;
     height = 2;
     outer_width = width + 10;
-    i = 0;
-    do {
+    for (i = 0; i < 4; i++) {
         record->width = (width + 8) >> 1;
         record->height = (height + 8) >> 1;
         record->code = 0x48;
         record->color = 0x101010;
         record->flags = values[i];
         record++;
+
         record->width = outer_width / 2;
         outer_height = height + 10;
         outer_height &= 0xFFFF;
@@ -34,8 +34,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
         record->color = 0x101010;
         record->flags = values[i];
         record++;
-        i++;
-    } while (i < 4);
+    }
     record[-2].flags |= 0x80;
     return record;
 }

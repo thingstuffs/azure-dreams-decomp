@@ -5,6 +5,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
+#include "shared/object_node_flags.h"
 
 
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
@@ -37,7 +38,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
     if (--emitter->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
-        *flag_word |= 0x8000;
+        *flag_word |= NODE_REMOVE;
         particle_object_flags |= 0x8000;
         emitted_effect_counter[0]--;
     }

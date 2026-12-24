@@ -64,7 +64,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
 
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         text_buffer = get_unused_text_buffer();
-        if (entity->species >= 3 && entity->species <= 0x2D) {
+        if (entity->species >= MONSTER_DRAGON && entity->species <= MONSTER_MAXIMUM) {
             text_end = append_entity_display_text(entity, text_buffer);
             text_end = expand_text_control_codes(egg_reversion_message, text_end);
         } else {
@@ -78,7 +78,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     }
 
     entity_type = entity->species;
-    if (entity_type >= 3 && entity_type <= 0x2D) {
+    if (entity_type >= MONSTER_DRAGON && entity_type <= MONSTER_MAXIMUM) {
         spawn_data.subtype = entity_type;
         spawn_type = entity->species;
         if ((spawn_type == MONSTER_DRAGON) || (spawn_type == MONSTER_IFRIT) || (spawn_type == MONSTER_GRINEUT) ||

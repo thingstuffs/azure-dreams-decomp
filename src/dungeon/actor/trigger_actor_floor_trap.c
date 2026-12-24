@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 
@@ -20,11 +21,11 @@ s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
     entries = floor_objects;
     entry = entries + entry_index;
     entry_flags = entry->flags;
-    if ((entry_flags & 0x80) == 0) {
+    if ((entry_flags & TRAP_HIDDEN) == 0) {
         return 1;
     }
-    if ((entry_flags & 0x40) == 0) {
-        entry->flags = entry_flags & 0x7F;
+    if ((entry_flags & TRAP_STAYS_HIDDEN) == 0) {
+        entry->flags = entry_flags & ~TRAP_HIDDEN;
     }
     result = call_slot_handler_and_update_status(entry->subtype, actor, entry_index, 0);
     if (result == 0) {

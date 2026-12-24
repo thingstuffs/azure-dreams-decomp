@@ -6,7 +6,7 @@
 #include "shared/town_root.h"
 #include "town/scene/terminal_choice_hook.h"
 #include "town/data.h"
-extern u8 scene_event_data[];
+#include "town/scene/event_buffer_data.h"
 void attach_scene_event_data(void) {
     scene_event_script_active_sets = &scene_event_script_set_data;
     town_scene_root->position->default_script = scene_event_data;

@@ -6,7 +6,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level/floor_flags.h"
 
-/* Tests the global override or flag 0x20000 on the actor or its linked actors. */
+/* Returns 1 when a Garuda may not carry the actor off: on a scripted or boss floor, or by the ability of the creature,
+ * for a party member of either familiar. */
 s32 check_global_or_linked_flag_20000(ActorRecord *actor) {
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return 1;
@@ -15,11 +16,11 @@ s32 check_global_or_linked_flag_20000(ActorRecord *actor) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             ActorRecord *linked_actor = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
-            if ((linked_actor != 0) && (linked_actor->status_flags & 0x20000)) {
+            if ((linked_actor != 0) && (linked_actor->status_flags & TALENT_ABDUCT_PROOF)) {
                 return 1;
             }
         }
-    } else if (actor->status_flags & 0x20000) {
+    } else if (actor->status_flags & TALENT_ABDUCT_PROOF) {
         return 1;
     }
     return 0;

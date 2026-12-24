@@ -63,8 +63,8 @@ void update_actor_gravity(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         base_height_u = (u16)update_obj->ground_height;
         base_height = update_obj->ground_height;
         if (actor->height_offset.parts.high + base_height < ground_height) {
-            u16 object_flags = actor->action_state_flags;
-            actor->action_state_flags = object_flags;
+            /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
+            actor->action_state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (ground_height >= base_height) {
                 actor->height_offset.value = 0;

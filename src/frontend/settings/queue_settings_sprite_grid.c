@@ -23,7 +23,6 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
     s32 row;
     s32 column;
     s32 texture_page;
-    s32 texture_x;
     s32 base_y;
 
     GameWork *draw_work = &g_game_work;
@@ -32,7 +31,6 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
         do {
             column = 1;
             base_y = row << 8;
-            texture_x = 0x280;
             do {
                 sprite = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = sprite + 1;
@@ -49,11 +47,10 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
 
                 draw_mode = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = draw_mode + 1;
-                texture_page = GetTPage(1, 0, texture_x, base_y);
+                texture_page = GetTPage(1, 0, (0x200 + column * 0x80), base_y);
                 SetDrawMode(draw_mode, 0, 0, texture_page & 0xFFFF, 0);
                 column--;
                 addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);
-                texture_x -= 0x80;
             } while (column >= 0);
             row++;
         } while (row < 2);

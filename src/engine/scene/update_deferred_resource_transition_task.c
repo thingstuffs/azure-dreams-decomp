@@ -16,7 +16,9 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
     ObjectNodeHeader *node;
 
     if (state == 2) {
-        if ((*((u8 *) controller->resource)) != 0) {
+        u8 *loaded = controller->resource;
+
+        if (*loaded != 0) {
             s16 slot_arg = controller->slot_argument;
             if (slot_arg != 0) {
                 controller->slot_index = reserve_transition_slot(5, slot_arg);

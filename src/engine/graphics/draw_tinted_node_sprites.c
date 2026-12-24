@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "engine/graphics/sprite_packet.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "common.h"
@@ -39,7 +40,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
     TintedSpriteWork work_buf;
     s32 packet_count;
     TintedSpriteWork *work;
-    POLY_FT4 *packet;
+    SpriteQuadPacket *packet;
     MATRIX *node_matrix;
     MATRIX *sprite_matrix;
     s32 opcode;
@@ -170,42 +171,41 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                             work->command.height--;
                         }
                         setlen(packet, 9);
-                        /* BYTES: packed RGB+code word store into POLY_FT4. */
-                        *(u32 *)&packet->r0 = work->block.words[0];
-                        multiply_rgb_tint_saturated(&packet->r0, &work->parent_tint);
+                        packet->color.word = work->block.words[0];
+                        multiply_rgb_tint_saturated(&packet->color.c.r, &work->parent_tint);
                         opcode = work->command.code;
                         tex_u = work->command.u0;
                         screen_x0 = packet->x0;
-                        packet->code = opcode;
-                        packet->u0 = tex_u;
+                        packet->color.c.code = opcode;
+                        packet->tex0.bytes.u = tex_u;
                         opcode = work->command.clut;
                         tex_u = work->command.v0;
-                        packet->clut = opcode;
-                        packet->v0 = tex_u;
+                        packet->tex0.halves.attr = opcode;
+                        packet->tex0.bytes.v = tex_u;
                         if (packet->x1 < screen_x0 || screen_x0 != packet->x2) {
                             work->command.width--;
                         }
                         tex_v = work->command.v0;
                         screen_y0 = packet->y0;
                         opcode = work->command.u0 + work->command.width;
-                        packet->u1 = packet->u3 = opcode;
-                        packet->v1 = tex_v;
+                        packet->tex1.bytes.u = packet->tex3.bytes.u = opcode;
+                        packet->tex1.bytes.v = tex_v;
                         tex_v = work->command.u0;
-                        packet->tpage = work->command.tpage;
-                        packet->u2 = tex_v;
+                        packet->tex1.halves.attr = work->command.tpage;
+                        packet->tex2.bytes.u = tex_v;
                         if (packet->y2 < screen_y0 || screen_y0 != packet->y1) {
                             work->command.height--;
                         }
-                        packet->v2 = packet->v3 = work->command.v0 + work->command.height;
+                        packet->tex2.bytes.v = packet->tex3.bytes.v = work->command.v0 + work->command.height;
                         addPrim(work->ordering_table + work->parent_depth + work->block.fields.mode, packet);
                         cmd++;
-                        packet = (POLY_FT4 *)((u32 *)packet + ((GpuLinkTag *)packet)->len + 1);
+                        packet = (SpriteQuadPacket *)((u32 *)packet + packet->tag.len + 1);
                     } else {
                         packet_count = 1;
                         cmd = apply_command_colors(&work->parent_tint, &work->block, packet, cmd, &work->command, &packet_count);
                         while (--packet_count != -1) {
                             addPrim(work->ordering_table + work->parent_depth + work->block.fields.mode, packet);
-                            packet = (POLY_FT4 *)((u32 *)packet + ((GpuLinkTag *)packet)->len + 1);
+                            packet = (SpriteQuadPacket *)((u32 *)packet + packet->tag.len + 1);
                         }
                         cmd++;
                     }

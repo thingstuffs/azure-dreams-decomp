@@ -19,6 +19,7 @@
 #include "dungeon/monster/kewne_uncached.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/monster_ids.h"
 
 /* Creates the actor at a tile center and installs its script, movement, and animation callbacks. */
 void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 spawn_height) {
@@ -28,7 +29,7 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 spaw
     ActorRecord *entity;
 
     entity = NULL;
-    parent = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    parent = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (parent != NULL) {
         if (active_action_object == 0) {
             active_action_object = parent;
@@ -46,14 +47,14 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 spaw
         position->y.w.i = tile_center(tile_state->tile_y);
         position->z.w.i = spawn_height;
         entity->facing = (get_direction_toward_target_position(position) << 9);
-        entity->species = 2;
+        entity->species = MONSTER_KEWNE;
         entity->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
         entity->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         initialize_actor_sprite_and_animation(parent, position, tile_state, entity_id);
         entity->action_id = ACTOR_STATE_NONE;
         entity->route_room = -1;
         entity->action_callback.handler = dispatch_kewne_uncached_actions;
-        entity->height_offset.parts.high = -0x20;
+        entity->height_offset.parts.high = HOVER_HEIGHT;
         entity->species = 0x39;
         entity->flags1C |= ACTOR_HOVERING;
         try_move_actor_to_valid_position(entity, position, tile_state, entity);
@@ -473,10 +474,10 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                     }
                 }
                 if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                    if (actor->height_offset.parts.high >= -0x1F) {
-                        actor->height_offset.parts.high -= 8;
-                    } else if (actor->height_offset.parts.high < -0x28) {
-                        actor->height_offset.parts.high += 8;
+                    if (actor->height_offset.parts.high > HOVER_HEIGHT) {
+                        actor->height_offset.parts.high -= HOVER_STEP;
+                    } else if (actor->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
+                        actor->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             } else {
@@ -537,10 +538,10 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                     }
                 }
                 if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                    if (actor->height_offset.parts.high >= -0x1F) {
-                        actor->height_offset.parts.high -= 8;
-                    } else if (actor->height_offset.parts.high < -0x28) {
-                        actor->height_offset.parts.high += 8;
+                    if (actor->height_offset.parts.high > HOVER_HEIGHT) {
+                        actor->height_offset.parts.high -= HOVER_STEP;
+                    } else if (actor->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
+                        actor->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             }

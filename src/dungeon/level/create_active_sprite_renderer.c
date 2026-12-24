@@ -13,7 +13,7 @@ void create_active_sprite_renderer(void)
     ObjectNodeHeader *node;
     SpriteFrameState *render;
 
-    node = allocate_flagged_object_node(2);
+    node = allocate_flagged_object_node(NODE_SPRITE);
     if (node != 0) {
         render = node->sprite;
         node->update_callback = 0;

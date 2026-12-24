@@ -336,7 +336,6 @@ def relocation_added(base, head):
 
 
 _PRODUCTION = {}
-EVIDENCE_ENV = ('MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE')
 
 
 def production_recipes(root):
@@ -344,8 +343,7 @@ def production_recipes(root):
 
     One entry per current overlay recipe that an image links and that compiles the source itself through
     cc.sh (row TUs and native modules; placement copies compile a derived file and SLUS rows have their own
-    capture path): recipe id, cell, cc flags, maspsx flags, maspsx evidence files (the recipe's noreturn /
-    sibcall tables) and the registry rows its image units place.
+    capture path): recipe id, cell, cc flags, maspsx flags and the registry rows its image units place.
     Cached per process until build/.state/index.json changes."""
     root = Path(root).resolve()
     index = root / 'build/.state/index.json'
@@ -372,7 +370,6 @@ def production_recipes(root):
         args = list(spec.get('args') or ()) + ['', '', '']
         table.setdefault(spec['source'], []).append(dict(
             id=rid, cell=args[0], flags=args[1].split(), asflags=args[2].split(),
-            evidence={k: v for k, v in sorted((spec.get('env') or {}).items()) if k in EVIDENCE_ENV},
             rows=sorted(graph.recipe_rows.get(rid, ())), module='module' in spec))
     _PRODUCTION[root] = (stamp, table)
     return table
@@ -391,17 +388,15 @@ def production_compiles(root, rel, recipe):
         linked = [r for r in linked if r['module']] or linked
     if not linked:
         return [dict(id=None, ids=[], cell=recipe['cell'], flags=list(recipe['flags']),
-                     asflags=list(recipe['asflags']), evidence={})]
+                     asflags=list(recipe['asflags']))]
     row = recipe.get('row_id')
     linked = sorted(linked, key=lambda r: (row not in r['rows'], r['module'] != (recipe['kind'] == 'overlay_module'),
                                            r['id']))
     out = {}
     for r in linked:
-        evidence = r.get('evidence') or {}
-        key = (r['cell'], tuple(r['flags']), tuple(r['asflags']), tuple(sorted(evidence.items())))
+        key = (r['cell'], tuple(r['flags']), tuple(r['asflags']))
         if key not in out:
-            out[key] = dict(id=r['id'], ids=[], cell=r['cell'], flags=list(r['flags']), asflags=list(r['asflags']),
-                            evidence=dict(evidence))
+            out[key] = dict(id=r['id'], ids=[], cell=r['cell'], flags=list(r['flags']), asflags=list(r['asflags']))
         out[key]['ids'].append(r['id'])
     return list(out.values())
 
@@ -434,12 +429,12 @@ def capture_one(root, rel, recipe, *, observe_object=None, relocations=False, wi
                 raise ValueError(rel + ': ' + error)
             raw = out.read_bytes()
             stream = (out.parent / 'a.proc.s').read_bytes()
-            asflags, evidence, variants, others = recipe['asflags'], {}, None, []
+            asflags, variants, others = recipe['asflags'], None, []
             reloc_variants, kept = None, {}
             if observe_object is not None:
                 observe_object(None, raw)
         else:
-            # The build's own compiles of this source (cell, cc flags, maspsx flags and evidence tables of each
+            # The build's own compiles of this source (cell, cc flags and maspsx flags of each
             # linked production recipe): proving a different object than the one linked proves nothing.
             compiles = production_compiles(root, rel, recipe)
             streams, objects = {}, {}
@@ -458,15 +453,13 @@ def capture_one(root, rel, recipe, *, observe_object=None, relocations=False, wi
                                            data=asm.read_bytes())
                 raw_dir = workspace / ('raw%d' % n)
                 raw_dir.mkdir()
-                # A stable family census is sufficient for before/after object
-                # identity; the scoped gate remains responsible for retail MATCH.
-                reassemble(root, streams[key], raw_dir, recipe['container'], c['asflags'], c['evidence'])
+                reassemble(root, streams[key], raw_dir, c['asflags'])
                 objects[n] = (raw_dir / 'canonical.o').read_bytes()
                 if observe_object is not None:
                     observe_object(c['id'], objects[n])
             primary = compiles[0]
             stream, raw = streams[(primary['cell'], tuple(primary['flags']))], objects[0]
-            asflags, evidence = primary['asflags'], primary['evidence']
+            asflags = primary['asflags']
             variants = reloc_variants = None
             kept = {}
             if len(compiles) > 1:
@@ -482,8 +475,7 @@ def capture_one(root, rel, recipe, *, observe_object=None, relocations=False, wi
         clean_dir = workspace / 'normalized'
         clean_dir.mkdir()
         clean_sha = reassemble(root, canonical_stream, clean_dir,
-                               recipe['container'] if recipe['container'] != 'slus' else 'main',
-                               asflags if recipe['container'] != 'slus' else (), evidence)
+                               asflags if recipe['container'] != 'slus' else ())
     result = {'source': rel, 'kind': recipe['kind'], 'recipe': recipe,
               'raw_sha256': digest(raw), 'canonical_assembly_sha256': digest(b''.join(listed)),
               'label_normalized_assembly_sha256': digest(b''.join(map(normalize_local_labels, listed))),

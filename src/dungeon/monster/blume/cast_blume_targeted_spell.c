@@ -115,7 +115,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
                     actor_body->target = scan_actor_along_heading(
                         actor_body, action_sprite->tile_x, action_sprite->tile_y,
-                        actor_body->facing, 0x10);
+                        actor_body->facing, SPELL_CAST_SCAN_TILES);
                     dx = abs(actor_body->target_tile_x);
                     dy = abs(actor_body->target_tile_y);
                     actor_body->target_tile_x = dx;
@@ -136,7 +136,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor_body);
         actor_body->pending_turn_updates--;
-        body->action_callback.handler = dispatch_blume_actions;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         actor_body->target_tile_x = actor_body->target_tile_y = 0;
         actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -157,7 +157,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         for (; effect_count < 1; effect_count++) {
             ObjectNodeHeader *effect_node;
 
-            effect_node = allocate_flagged_object_node(0x212);
+            effect_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (effect_node != 0) {
                 BlumeFadingMotionBody *effect_data;
                 SpriteFrameState *sprite;
@@ -255,7 +255,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = dispatch_blume_actions;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         advance_status_timers(actor_body);
         actor_body->target_tile_x = actor_body->target_tile_y = 0;
         actor_body->pending_turn_updates--;

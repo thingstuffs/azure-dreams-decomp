@@ -1,4 +1,3 @@
-/* The same code as func_808B82AC, linked at another address. */
 #include "town/scene/selection_adjustments.h"
 #include "common.h"
 #include "town/scene.h"
@@ -7,7 +6,8 @@
 
 #include "town/devkit/work_trace_data.h"
 
-/* Return the base value plus the signed-index table adjustment. */
-s32 get_adjusted_base_value(void) {
+/* Return the address of the third script of the current mode; the caller's script jumps to it. This build stores the
+ * scripts' offsets and adds the image's base word. */
+s32 get_third_script_for_mode_from_base(void) {
     return overlay_work_state.unk_00 + scene_signed_adjustment_values_c[scene_signed_adjustment_indices_c[scene_captured_flags]];
 }

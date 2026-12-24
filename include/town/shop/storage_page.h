@@ -12,7 +12,7 @@ struct DungeonItemEntry;
 typedef struct StoragePage {
     int current;
     int last;
-    unsigned char pad_08[4];
+    int position; /* selected entry index; its last decimal digit is the place on the page */
     int count;
 } StoragePage;
 typedef struct StorageSource {

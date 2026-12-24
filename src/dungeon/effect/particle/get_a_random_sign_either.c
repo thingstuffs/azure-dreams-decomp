@@ -31,7 +31,7 @@ void lift_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *pos
 
 /* Creates a linked particle at a jittered source offset with the supplied direction, color, and initial brightness. */
 void spawn_linked_effect_particle(ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz) {
-    ObjectNodeHeader *node = allocate_list_node(0x211, owner);
+    ObjectNodeHeader *node = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, owner);
     PointRecord *work;
     if (node != 0) {
         node->update_callback = lift_particle_above_terrain_and_age;

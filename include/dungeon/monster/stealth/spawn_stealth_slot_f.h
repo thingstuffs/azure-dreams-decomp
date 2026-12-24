@@ -9,11 +9,11 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
 
 
 
-extern s32 generate_random_value(void);
 
 #endif

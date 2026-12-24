@@ -17,6 +17,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/monster/ashra.h"
+#include "dungeon/monster/turn_dispatch.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 
@@ -101,7 +102,7 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
             } else {
                 actor->target =
                     scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                                  actor->facing, 0x10);
+                                  actor->facing, SPELL_CAST_SCAN_TILES);
                 offset_x = abs(actor->target_tile_x);
                 offset_y = abs(actor->target_tile_y);
                 actor->target_tile_x = offset_x;
@@ -127,7 +128,7 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = ashra_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -168,7 +169,7 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
         }
         action_globals->activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = ashra_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;

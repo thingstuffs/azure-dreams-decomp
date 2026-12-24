@@ -2,12 +2,10 @@
 #define FRONTEND_LIBCARD_PAIRED_CHOICE_H
 #include "shared/menu_display.h"
 #include "shared/timed_stream.h"
-/* Choice nodes have the shared 16-byte display layout. The payload is
- * installed as a data pointer and cleared as a full word by animation. */
+/* Display node of the card panels: a MenuDisplayNode whose vector is a copy of display_vector_defaults and whose
+ * chain links item-menu parts. */
 typedef struct CardChoiceDisplayNode {
-    /* UNION: card_boot_refresh_paired_choice_labels tests the payload word of an entry and then passes the
-     * same payload as its data record; init_card_choice_templates clears the word of nodes later given data. */
-    union { void *data; s32 word; } payload;
+    void *draw_commands; /* template or generated command list; null hides the node */
     MenuDisplayBlock *block;
     DisplayPositionWords *vector;
     struct ItemMenuPart *next;

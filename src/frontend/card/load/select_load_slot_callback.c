@@ -12,7 +12,7 @@ void select_load_slot_callback(CardDevLoadSlotScreen *screen) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_load_overwrite_confirmation;
         return;
     }
-    if (get_table_entry_by_flag() >= 3) {
+    if (card_dev_get_remaining_block_summary() >= 3) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_saving_progress;
         return;
     }

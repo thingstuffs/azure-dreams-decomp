@@ -9,15 +9,15 @@
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 hikewne_alt_direction_frames[];
 
-void choose_hikewne_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* Slows directional motion, then recenters the entity on its tile. */
-void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 
-void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_hikewne_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_hovering_monster_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -31,7 +31,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 /* Functions and data declared for other files. */
 void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
-s16 relink_hikewne_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_monster_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
@@ -50,12 +50,22 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Linked copies of choose_hikewne_move. */
+/* Linked copies of choose_hovering_monster_move. */
 void func_80171854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_8015F854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-/* Linked copies of relink_hikewne_path. */
+/* Linked copies of resolve_monster_turn_choice. */
 s16 func_8016066C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 s16 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
+
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP; Beldo uses the same routine. */
+enum HikewneSleepPhase {
+    HIKEWNE_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
+    HIKEWNE_SLEEP_SINK = 1, /* wait for the height to reach 0 */
+    HIKEWNE_SLEEP_LIE_DOWN = 2, /* wait three ticks */
+    HIKEWNE_SLEEP_WAIT = 3, /* wait asleep; if it is off screen when the sleep ends, give control back at once */
+    HIKEWNE_SLEEP_WAKE = 4, /* wait for the end of the first frames after the sleep */
+    HIKEWNE_SLEEP_END = 5, /* wait five ticks, then give control back */
+};
 
 #endif

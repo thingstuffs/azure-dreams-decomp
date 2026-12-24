@@ -196,8 +196,7 @@ def build(m,out,root,G,substitutions=None,*,artifact_only=False):
    text=text.replace(line,'#include "'+str(replacement)+'"')
   if replaced!=set(substitutions):raise ValueError('member source is not directly included by TU')
   source=out/'candidate.c';source.write_text(text);candidate_hashes={k:G.sha(v) for k,v in substitutions.items()}
- for key in ['AZURE_MASPSX','AZURE_MASPSX_COMPANION','MASPSX_NORETURN_FILE','MASPSX_SIBCALL_FILE']:env.pop(key,None)
- for kind in ['NORETURN','SIBCALL']:env['MASPSX_'+kind+'_FILE']=str(root/'config'/f'{kind.lower()}_syms.{m["container"]}.txt')
+ for key in ['AZURE_MASPSX','AZURE_MASPSX_COMPANION']:env.pop(key,None)
  gcc=root/'toolchain/compilers'/('gcc-'+G.module_compiler(m))
  def run(cmd,name,stdin=None,cwd=root):return G.command(cmd,cwd,env,out/(name+'.log'),stdin)
  member_dirs=sorted({str((root/a['source']).parent) for a in m['members']})

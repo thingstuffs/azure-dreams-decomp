@@ -24,7 +24,7 @@
 
 /* Creates a Hikewne actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags14;
@@ -75,7 +75,7 @@ void *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s32 spawn_height)
         actor2->route_room = -1;
         actor2->action_callback.handler = update_hikewne_actor_behavior;
         actor->flags1C |= ACTOR_HOVERING;
-        actor2->height_offset.parts.high = -0x20;
+        actor2->height_offset.parts.high = HOVER_HEIGHT;
         part_b->tpage_abr = BLEND_ADD;
         part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor2, part_a, part_b, actor);

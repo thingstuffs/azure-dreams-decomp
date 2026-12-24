@@ -7,7 +7,6 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
     s32 target_level;
     s32 scaled_wave;
     s32 phase;
-    s8 doubled_phase;
     s8 wave;
     u8 delay_ticks;
     u8 ramp_ticks;
@@ -36,20 +35,18 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
         phase = envelope->vibrato_phase;
         if (phase < 0) {
             phase = -phase;
-            doubled_phase = phase << 1;
-            wave = doubled_phase;
-            if ((phase << 25) < 0) {
-                wave = -doubled_phase;
+            wave = phase << 1;
+            if (wave < 0) {
+                wave = -wave;
             }
             scaled_wave = envelope->vibrato_depth * wave;
             if (scaled_wave > 0) {
                 scaled_wave = -scaled_wave;
             }
         } else {
-            doubled_phase = phase << 1;
-            wave = doubled_phase;
-            if ((phase << 25) < 0) {
-                wave = -doubled_phase;
+            wave = phase << 1;
+            if (wave < 0) {
+                wave = -wave;
             }
             scaled_wave = envelope->vibrato_depth * wave;
             if (scaled_wave < 0) {

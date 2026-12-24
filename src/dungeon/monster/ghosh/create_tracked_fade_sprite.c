@@ -18,7 +18,7 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
     GhoshTrackedFadeBody *effect_state;
     ObjectPosition *effect_pos;
 
-    effect = allocate_list_node(0x12, &NODE_HEADER(owner)->next);
+    effect = allocate_list_node(NODE_WITH_SPRITE, &NODE_HEADER(owner)->next);
     if (effect != 0) {
         owner->tail.scratch.common.unk_AC.address = effect;
         effect->update_callback = update_boss_effect_growth;

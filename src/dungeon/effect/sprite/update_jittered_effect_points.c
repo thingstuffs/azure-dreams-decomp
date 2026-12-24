@@ -110,7 +110,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         sequence->phase_timer = 10;
         counter_object->action_data.halves.high--;
         counter_object->tail.player.attack_spell_id = sequence->spell.spell_id;
-        record = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        record = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (record != 0) {
             if (resolve_record_orientation_or_fallback(owner_object->sprite->source,
                               owner_object->sprite, &position_offset, 0) == 0) {
@@ -165,7 +165,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         timer_left = sequence->phase_timer;
         if (timer_left == 7) {
             if (owner->target != 0) {
-                record = allocate_list_node(0x302, &scene_object_list_anchor.next);
+                record = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (record != 0) {
                     SpriteTrailBody *child_data = NODE_BODY(record);
                     ActorRecord *target_object;
@@ -217,7 +217,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_HEADER(sequence)->flags |= NODE_REMOVE;
-        D_800814A0[0] |= 0x8000;
+        D_800814A0[0] |= OBJECT_REMOVE_PENDING;
 
         return;
     }
@@ -264,7 +264,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
             effects_left = 0;
             position->z.v -= rsin((body->stage_ticks << 0xB) / 10) << 9;
             do {
-                effect = allocate_list_node(0x302, &scene_object_list_anchor.next);
+                effect = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
                 if (effect != 0) {
                     SVECTOR *origin;

@@ -82,7 +82,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         }
         if (primary_actor_record->target && effect->ticks >= 25) {
             for (i = 3; i >= 0; i--) {
-                node = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (node) {
                     node->update_callback = update_drifting_effect;
                     register_node(node, project_sprite_chain);
@@ -114,7 +114,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
     }
     burst = effect->ticks >= 18 && effect->ticks < 22;
     for (i = remaining + burst * 4; i >= 0; i--) {
-        node = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (node) {
             node->update_callback = update_drifting_effect;
             register_node(node, project_sprite_chain);

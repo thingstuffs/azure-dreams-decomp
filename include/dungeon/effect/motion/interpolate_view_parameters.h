@@ -103,7 +103,7 @@ void SetTile(void *);
 void AddPrim(void *, void *);
 #include "engine/node/allocation.h"
 #include "sdk/abs.h"
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
+#include "engine/scene.h"
 extern u8 camera_z_ease_pending_flag[16];
 
 #include "dungeon/effect/sprite/shared_entries.h"

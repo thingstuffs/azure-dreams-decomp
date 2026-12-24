@@ -12,13 +12,14 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/ashra.h"
+#include "dungeon/monster/turn_dispatch.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 
 
 /* Advance the actor's animation state and clean up when it finishes. */
-void advance_ashra_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
 
     state = body->action_phase;
@@ -49,7 +50,7 @@ void advance_ashra_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = ashra_action_continuation_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

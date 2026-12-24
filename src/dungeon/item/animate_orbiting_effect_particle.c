@@ -60,7 +60,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
         if (body->mode != 0) {
             if ((rand() & 3) == 0) {
                 ticks_left = body->count;
-                brightness_2 = ((ticks_left << 4) - ticks_left) >> 1;
+                brightness_2 = (ticks_left * 15) >> 1;
             } else {
                 brightness_2 = 0x10;
             }

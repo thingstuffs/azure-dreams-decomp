@@ -10,7 +10,7 @@ void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const Ma
     ObjectNodeHeader *record;
     MainTitleValueEntry *entry;
 
-    record = allocate_flagged_object_node(1);
+    record = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (record != 0) {
         entry = NODE_BODY(record);
         *entry = *data;

@@ -3,6 +3,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
@@ -43,7 +44,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
         SELECT_VIEW_FRAMES(sprite, weadog_frame_set_7, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
 
@@ -64,7 +65,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
                 ((tile_origin(sprite->tile_y) - position_y) << 16) /
                 body->action_count;
             body->action_work.height =
-                (-rsin(body->action_count * 0x199)) << 10;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         body->height_offset.value += body->action_work.height;
@@ -106,7 +107,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(actor, 4);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
     if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
@@ -127,7 +128,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = weadog_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         on_actor_status_updated(actor);
     }
 }

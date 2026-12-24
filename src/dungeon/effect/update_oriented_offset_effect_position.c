@@ -15,7 +15,7 @@
 /* Update the position from a base and offset, and mark completion or timeout. */
 void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosition *position) {
     SVECTOR offset;
-    FuncInput new_position;
+    TrailPoint new_position;
     s16 old_x;
     s16 old_y;
     s32 old_z_shifted;

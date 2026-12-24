@@ -5,19 +5,13 @@
 #include "engine/effect/screen_fade.h"
 #include "engine/effect.h"
 
-
-typedef struct {
-    GpuContext *ctx;
-    char pad4[0x1C0];
-} D80083160_t;
-
-extern D80083160_t g_game_work;
+#include "shared/game_work.h"
 
 
 /* Draw a fading fullscreen overlay and advance its frame counter. */
 s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
 {
-    D80083160_t *render_state;
+    GameWork *render_state;
     DR_MODE *tpage_pkt;
     POLY_F4 *poly;
     s32 blend_mode;
@@ -27,10 +21,10 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     if (fade->elapsed_frames >= fade->param) {
         return 1;
     }
-    tpage_pkt = g_game_work.ctx->packetCursor;
-    g_game_work.ctx->packetCursor = tpage_pkt + 1;
-    poly = g_game_work.ctx->packetCursor;
-    g_game_work.ctx->packetCursor = poly + 1;
+    tpage_pkt = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = tpage_pkt + 1;
+    poly = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = poly + 1;
     blend_mode = (fade->blend_mode == 0) ? 2 : 1;
     SetDrawMode(tpage_pkt, 0, 0, GetTPage(0, blend_mode, 0, 0), 0);
     if (fade->elapsed_frames == 0) {
@@ -46,8 +40,8 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     poly->x0 = poly->x1 = 0;
     poly->y0 = poly->y2 = 0;
     poly->y1 = poly->y3 = 224;
-    addPrim(&render_state->ctx->orderTag[0], poly);
-    addPrim(&render_state->ctx->orderTag[0], tpage_pkt);
+    addPrim(&render_state->draw_buffer->orderTag[0], poly);
+    addPrim(&render_state->draw_buffer->orderTag[0], tpage_pkt);
     fade->elapsed_frames++;
     return 0;
 }

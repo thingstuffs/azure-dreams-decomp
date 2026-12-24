@@ -2,6 +2,7 @@
 #define ENGINE_OBJECT_H
 /* Prototypes of the functions defined in src/engine/object/. */
 
+#include "engine/window/params.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -93,7 +94,7 @@ void set_resident_bitmap_bit(s32 bit_id);
 s32 test_resident_bitmap_bit(s16 bit_id);
 
 /* Data declarations. */
-extern s32 attached_node_initial_word_14;
-extern s32 attached_node_initial_word_18;
+extern WindowPoint attached_node_initial_word_14;
+extern WindowSize attached_node_initial_word_18;
 
 #endif

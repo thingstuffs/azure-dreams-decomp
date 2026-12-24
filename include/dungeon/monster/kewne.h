@@ -11,7 +11,7 @@
 
 void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
+void update_sleeping_hovering_monster(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
 void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -61,7 +61,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *effect, ObjectPosition *posi
 void create_ellipse_ring_effect(struct ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase);
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-void *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -127,14 +127,14 @@ void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPos
 
 extern u8 kewne_effect_item_id;
 extern u8 kewne_spell_duration_table[];
-void update_kewne_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual_data, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Linked copies of update_kewne_parent_motion. */
+/* Linked copies of update_carried_monster. */
 void func_8017531C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_8017430C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_80173AC0(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
@@ -191,7 +191,7 @@ enum KewneEllipseAttackPhase {
     KEWNE_ELLIPSE_ATTACK_RISE = 2, /* rise, then create the rings, which last until the next phase */
     KEWNE_ELLIPSE_ATTACK_DIVE = 3, /* dive forward and do the damage */
     KEWNE_ELLIPSE_ATTACK_GLIDE_BACK = 4, /* slow down on the way back */
-    KEWNE_ELLIPSE_ATTACK_FINISH = 5, /* from tick 7 on stop at the tile centre, spend MP, give control back */
+    KEWNE_ELLIPSE_ATTACK_FINISH = 5, /* wait for tick 7 (off screen go on at once), then stop at the tile centre, spend MP, give control back */
 };
 
 #endif

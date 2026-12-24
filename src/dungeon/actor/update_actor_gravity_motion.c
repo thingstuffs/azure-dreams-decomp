@@ -69,8 +69,8 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
         base_height_u = (u16)update_obj->ground_height;
         base_height = update_obj->ground_height;
         if (body->height_offset.parts.high + base_height < ground_height) {
-            u16 object_flags = body->action_state_flags;
-            body->action_state_flags = object_flags;
+            /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
+            body->action_state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (ground_height >= base_height) {
                 body->height_offset.value = 0;

@@ -28,8 +28,7 @@ extern u8 naplass_wake_effect_direction_frames[];
 
 extern u8 naplass_frame_set_4[8];
 void naplass_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void naplass_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
-                                    SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/turn_dispatch.h"
 
 
 void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state);

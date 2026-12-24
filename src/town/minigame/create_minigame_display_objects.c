@@ -25,7 +25,7 @@ void create_minigame_display_objects(void)
     s32 child_index;
     ObjectNodeHeader *node;
     PairedIndicators *indicator;
-    MinigameDisplayObjectsBody *reel;
+    SlotReelBody *reel;
     SlotMachineBody *parent_state;
     const u8 *interaction_script;
     ObjectPosition *prim;
@@ -55,20 +55,20 @@ void create_minigame_display_objects(void)
     child_index = 2;
     child_script = update_minigame_scroll;
     do {
-        node = allocate_flagged_object_node(2);
+        node = allocate_flagged_object_node(NODE_SPRITE);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        parent_state->reels[child_index] = node;
+        parent_state->reels[child_index] = (SlotReelNode *)node;
         if (node != NULL) {
             node->update_callback = child_script;
             reel = NODE_BODY(node);
-            reel->column = child_index;
-            reel->parent = parent_state;
+            reel->index = child_index;
+            reel->machine = parent_state;
         }
         child_index--;
     } while (child_index >= 0);
 
-    node = allocate_flagged_object_node(0x136);
+    node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (node != NULL) {
         gauge = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
@@ -100,7 +100,7 @@ void create_minigame_display_objects(void)
     }
 
     for (child_index = 4; child_index >= 0; child_index--) {
-        node = allocate_flagged_object_node(0x100);
+        node = allocate_flagged_object_node(NODE_ANIMATION);
         if (node != NULL) {
             indicator = NODE_BODY(node);
             register_node(node, draw_depth_sorted_line_nodes);

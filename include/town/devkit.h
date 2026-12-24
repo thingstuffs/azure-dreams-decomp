@@ -79,6 +79,19 @@ typedef struct DevkitOverlayPage {
 extern DevkitOverlayPage devkit_overlay_page;
 struct CardDevSlotDetails;
 
+/* Pages 0 to 3 of the flag page tool, called by its scripts; one file each. */
+s32 run_devkit_page_0_flag_scan(void);
+void run_devkit_page_1_failure_callback(void);
+s32 run_devkit_page_2_failed_test_callback(void);
+s32 run_devkit_page_3_flag_scan(void);
+s32 call_page_1_callback_at_first_clear_flag(void);
+s32 call_page_2_callback_at_first_clear_flag(void);
+
+/* set_indexed_flag.c, clear_indexed_flag.c, test_indexed_flag.c */
+void set_indexed_flag(s32 bit_index);
+void clear_indexed_flag(s32 bit_index);
+s32 test_indexed_flag(s32 flag_index);
+
 /* advance_devkit_entry_step_152.c */
 s32 advance_devkit_entry_step_152(s32 index);
 
@@ -94,23 +107,9 @@ void propagate_devkit_page_flag_pair(s32 index);
 /* read_flag_row_report_2.c */
 s32 read_flag_row_report_2(void);
 
-/* run_flag_pair_1_first_failed_dispatch.c */
-void run_flag_pair_1_first_failed_dispatch(void);
-
-/* run_flag_pair_2_first_failed_dispatch.c */
-void run_flag_pair_2_first_failed_dispatch(void);
-
-/* run_flag_pair_3_leading_id_dispatch.c */
-void run_flag_pair_3_leading_id_dispatch(void);
-
-/* select_first_unset_devkit_entry.c */
-s32 select_first_unset_devkit_entry(void);
 
 /* set_stage_flag_four_if_ready.c */
 s32 set_stage_flag_four_if_ready(s32 entry_index);
-
-/* call_devkit_callback_at_first_failure.c */
-s32 call_devkit_callback_at_first_failure(void);
 
 /* call_helper_fixed_id.c */
 s32 call_helper_with_fixed_id_1(void);
@@ -136,8 +135,6 @@ s32 check_devkit_secondary_condition(s32 value_index);
 /* clear_stored_id_bits.c */
 void clear_stored_id_bits(void);
 
-/* copy_devkit_scene_step_reset.c */
-s32 copy_devkit_scene_step_reset(void);
 
 /* copy_overlay_work_record_trace.c */
 void copy_overlay_work_record_trace(struct OvWork *p);
@@ -145,8 +142,6 @@ void copy_overlay_work_record_trace(struct OvWork *p);
 /* copy_scene_buffer_data.c */
 void copy_scene_buffer_data(struct CopyBlock *source);
 
-/* copy_shop_runtime_callback_devkit.c */
-void copy_shop_runtime_callback_devkit(void);
 
 /* copy_trace_overlay_work_record.c */
 void copy_and_trace_overlay_work_record(struct OvWork *p);
@@ -154,23 +149,28 @@ void copy_and_trace_overlay_work_record(struct OvWork *p);
 /* dev_copy_overlay_work_and_trace.c */
 void dev_copy_overlay_work_and_trace_47(OvWork *p);
 
-/* dev_copy_overlay_work_and_trace_48.c */
-void dev_copy_overlay_work_and_trace_48(DevkitSelectionWork *p);
 
 /* dev_dispatch_flag_test_and_get_result_alt.c */
 s32 dev_dispatch_flag_test_and_get_result_alt(void);
 
+/* get_selected_flag_state.c */
+s32 get_selected_flag_state(s32 unused_selection);
+
+/* update_combined_flag.c */
+void update_combined_flag(void);
+
+/* print_scene_sequence_number_sno.c */
+void print_scene_sequence_number_sno(s32 kind);
+
 /* dev_report_kind_mode_sno.c */
 void dev_report_kind_mode_sno(s32 kind);
 
-/* dev_report_kind_mode_sno_alt.c */
-void dev_report_kind_mode_sno_alt(s32 kind);
 
 /* dispatch_by_leading_id_flags.c */
 s32 dispatch_by_leading_id_flags(void);
 
 /* dispatch_devkit_callback_by_run_length.c */
-void dispatch_devkit_callback_by_run_length(void);
+s32 dispatch_devkit_callback_by_run_length(void);
 
 /* dispatch_first_rejected_entry.c */
 s32 dispatch_first_rejected_entry(void);
@@ -178,8 +178,6 @@ s32 dispatch_first_rejected_entry(void);
 /* entry_pass_indexed_table.c */
 s32 set_stage_flag_one_if_ready(s32 fallback_result);
 
-/* find_callback_value_index.c */
-s32 find_callback_value_index(void);
 
 /* find_devkit_callback_value_index.c */
 s32 find_devkit_callback_value_index(void);
@@ -187,20 +185,16 @@ s32 find_devkit_callback_value_index(void);
 /* finish_stage_for_index.c */
 s32 finish_stage_for_index(s32 index);
 
-/* grid_process_six_entry_pairs_a.c */
-void grid_process_six_entry_pairs_a(void);
+/* clear_six_flag_pairs.c */
+void clear_six_flag_pairs(void);
 
-/* grid_process_six_entry_pairs_b.c */
-void grid_process_six_entry_pairs_b(void);
 
 /* grid_resolve_indexed_records.c */
 void grid_resolve_indexed_records(s32 list_index);
 
-/* grid_run_bit_set_operation_a.c */
-void grid_run_bit_set_operation_a(s32 row, s32 column);
+/* set_flag_152_if_entry_bit_0.c */
+void set_flag_152_if_entry_bit_0(s32 row, s32 column);
 
-/* grid_run_bit_set_operation_b.c */
-void grid_run_bit_set_operation_b(s32 row, s32 column);
 
 /* run_indexed_operation_and_get_value.c */
 s32 run_indexed_operation_and_get_value(s32 table_index, s32 call_input, s32 call_param, s32 call_extra);
@@ -211,6 +205,9 @@ s32 run_indexed_operation_plus_base(s32 table_index, s32 call_input, s32 call_pa
 /* handle_devkit_page_value.c */
 s32 handle_devkit_page_2_value(s32 carry_value);
 
+/* invoke_runtime_callback.c */
+s32 invoke_runtime_callback(void);
+
 /* invoke_indexed_runtime_operation.c */
 void invoke_indexed_runtime_operation(s32 scene_index);
 
@@ -220,8 +217,8 @@ void load_scene_data_block(s32 scene, s32 mode);
 /* init_card_dev_slot_screen_object.c */
 void *init_card_dev_slot_screen_object(struct ObjectNodeHeader *request, s32 mode);
 
-/* set_devkit_flag_by_index.c */
-void set_devkit_flag_by_index(s32 index);
+/* set_devkit_flag_for_index.c */
+void set_devkit_flag_for_index(s32 index);
 
 /* clear_devkit_flag_for_index.c */
 void clear_devkit_flag_for_index(s32 index);
@@ -245,10 +242,8 @@ void clear_table_flag_pair(void);
 s32 read_selected_table_value(void);
 
 /* redraw_busy_entry_list.c */
-void redraw_busy_entry_list(void);
+void redraw_busy_entry_list(s32 unused_list_length, s32 unused_row_value);
 
-/* redraw_devkit_list_and_rekey_rows.c */
-void redraw_devkit_list_and_rekey_rows(s32 unused_list_length, s32 unused_row_value);
 
 /* dispatch_scene_stage_at_count_two.c */
 s32 dispatch_scene_stage_at_count_two(s32 entry);
@@ -262,14 +257,20 @@ s32 dispatch_scene_stage_at_count_three(s32 entry);
 /* mark_card_dev_object_handles_dirty.c */
 void mark_card_dev_object_handles_dirty(struct ObjectNodeHeader *node);
 
+/* set_flag_107_if_entry_bit_0.c */
+void set_flag_107_if_entry_bit_0(s32 group, s32 slot);
+
+/* advance_devkit_entry_step_107.c */
+s32 advance_devkit_entry_step_107(s32 id);
+
+/* setup_data_and_resolve_record_indices.c */
+void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value);
+
 /* reset_cursor_and_redraw_list.c */
 s32 reset_cursor_and_redraw_list(void);
 
 /* rounded_bit_index.c */
 void clear_six_devkit_bitmap_bits(void);
-
-/* run_devkit_page_redraw_scan.c */
-s32 run_devkit_page_0_redraw_scan(void);
 
 /* stop_card_services.c */
 void stop_card_services(void);
@@ -280,14 +281,10 @@ void init_card_services(void *context);
 /* start_card_services.c */
 void start_card_services(void);
 
-/* run_stage_updates_when_ready.c */
-s32 run_stage_updates_when_ready(s32 entry_index);
 
 /* scale_stored_value_and_base.c */
 void scale_stored_value_and_base(void);
 
-/* scale_stored_value_and_base_alt.c */
-void scale_stored_value_and_base_alt(void);
 
 /* select_memory_task_exit.c */
 
@@ -301,25 +298,20 @@ void set_devkit_value_to_nine(void);
 void set_overlay_kind_from_callback(void);
 
 /* set_slot_bit_when_allowed.c */
-s32 set_slot_bit_when_allowed(s32 slot, s32 query_b, s32 query_c, s32 query_d);
+s32 set_slot_bit_when_allowed(s32 slot);
 
-/* shift_index_and_add_offset_b.c */
-void shift_index_and_add_offset_b(void);
-
-/* shift_index_and_add_offset_c.c */
-void shift_index_and_add_offset_c(void);
 
 /* shop_advance_entry_step.c */
 s32 advance_selected_flag_row(s32 index);
 
-/* shop_dispatch_entry_value.c */
+/* propagate_indexed_flag_pair.c */
 void propagate_indexed_flag_pair(s32 entry_index);
 
-/* shop_find_first_eligible_entry.c */
+/* advance_clear_flag_row.c */
 s32 advance_clear_flag_row(void);
 
-/* shop_get_current_entry_value.c */
-s32 shop_get_current_entry_value(void);
+/* get_first_script_for_mode.c */
+s32 get_first_script_for_mode(void);
 
 /* shop_get_entry_value_or_fallback.c */
 s32 read_flag_row_fallback(void);
@@ -327,11 +319,11 @@ s32 read_flag_row_fallback(void);
 /* shop_get_global_value.c */
 s32 read_stored_runtime_word(void);
 
-/* shop_get_indexed_value_at_f.c */
-s32 get_shop_second_table_value(void);
+/* get_second_script_for_mode.c */
+s32 get_second_script_for_mode(void);
 
-/* shop_get_indexed_value_at_fa.c */
-s32 get_shop_third_table_value(void);
+/* get_third_script_for_mode.c */
+s32 get_third_script_for_mode(void);
 
 /* shop_process_entry_pairs.c */
 void clear_three_flag_pairs(void);
@@ -342,7 +334,7 @@ s32 read_flag_row_report(void);
 /* shop_run_open_sequence.c */
 s32 initialize_flag_selection(void);
 
-/* shop_skip_accepted_entries.c */
+/* test_flag_list_terminator.c */
 s32 test_flag_list_terminator(s32 list_index);
 
 /* store_callback_result_for_key.c */
@@ -354,25 +346,22 @@ s32 store_state_byte_and_return(s32 value);
 /* trace_work_record_kinds.c */
 void trace_work_record_kinds(struct OvWork *p);
 
-/* trigger_selected_entry_operation.c */
-void trigger_selected_entry_operation(s32 row, s32 column);
+/* set_flag_278_if_entry_bit_0.c */
+void set_flag_278_if_entry_bit_0(s32 row, s32 column);
 
 /* update_flag_page_2_value.c */
 s32 update_flag_page_2_value(s32 carry_value);
 
 /* update_flagged_selection_index.c */
-s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s32 input3);
+s32 update_flagged_selection_index(s32 initial_index);
 
 /* update_selection_mask_and_status.c */
-s32 update_selection_mask_and_status(s32 index, s32 input_a, s32 input_b, s32 input_c);
+s32 update_selection_mask_and_status(s32 index);
 
 /* Address-qualified entries of distinct diagnostic devkit builds. */
-void propagate_devkit_flag_pair(s32 index);
 s32 check_devkit_secondary_condition_8070021c(s32 value_index);
 
 extern DevkitPageState *devkit_state_block_pointer;
-extern s32 D_807006F8[3];
-extern s32 D_80701004;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
 extern s32 D_80702C14[];
@@ -398,11 +387,5 @@ extern s16 devkit_page_target_flags[];
 extern s16 devkit_saved_selection_flag_id;
 extern s32 devkit_saved_selection_index;
 
-/* Linked copy of set_devkit_flag_by_index. */
-void func_807002D4(s32);
-extern u32 devkit_packed_index_b;
-extern u32 devkit_packed_index_b_offset;
-extern u32 devkit_packed_index_c;
-extern u32 devkit_packed_index_c_offset;
 
 #endif

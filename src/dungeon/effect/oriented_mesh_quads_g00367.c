@@ -140,7 +140,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
         scratch->scale_y = camera_rot_z;
         scratch->scale_z = camera_rot_y;
         scratch->rotation_x = sprite->angle_x;
-        rotation_z = (sprite->angle_z - camera_rot_z) + render_state->view.view_rotation_offset.view_rotation_offset_z;
+        rotation_z = (sprite->angle_z - camera_rot_z) + render_state->view.view_rotation_offset.vz;
         if (orient_mode == 0) {
             rotation_z += scratch->segment_angle;
         }

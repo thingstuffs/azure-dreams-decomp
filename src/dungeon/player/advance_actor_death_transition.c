@@ -49,7 +49,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
         }
         if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
             if (dungeon_button_latch == 0) {
-                dungeon_button_latch = state;
+                dungeon_button_latch = 1;
                 request_scene_dispatch_state(3);
                 break;
             }

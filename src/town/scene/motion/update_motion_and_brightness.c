@@ -5,6 +5,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 
 /* Updates motion and brightness, processes the visual, and marks flagged objects. */
 void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
@@ -24,7 +25,7 @@ void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFr
     if (visual->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(object)->flags;
 
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

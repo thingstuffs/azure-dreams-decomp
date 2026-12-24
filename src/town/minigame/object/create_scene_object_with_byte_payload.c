@@ -12,7 +12,7 @@ void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTex
 {
     ObjectNodeHeader *obj;
 
-    obj = allocate_list_node(1, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (obj != NULL) {
         TownTextSpriteInit *label = NODE_BODY(obj);
 

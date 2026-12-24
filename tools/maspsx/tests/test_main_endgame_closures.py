@@ -25,8 +25,6 @@ ROOT = HERE.parents[2]
 FRONT_END = ROOT / "tools/maspsx/maspsx.py"
 FIXTURE = HERE / "fixtures/firstpass_80011390_2.7.2.gcc.s"   # gcc 2.7.2 -S output of main-EXE func_80011390 (vendored)
 
-os.environ.setdefault("MASPSX_SIBCALL_FILE", str(ROOT / "config/sibcall_syms.txt"))
-os.environ.setdefault("MASPSX_NORETURN_FILE", str(ROOT / "config/noreturn_syms.txt"))
 sys.path.insert(0, str(HERE.parent))
 
 from maspsx import MaspsxProcessor  # noqa: E402

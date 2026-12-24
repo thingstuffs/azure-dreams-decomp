@@ -6,6 +6,7 @@
 #include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_part_command.h"
+#include "engine/graphics/sprite_packet.h"
 
 
 extern void PushMatrix(void);
@@ -21,11 +22,9 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
 {
     GpuContext **contexts;
     SpriteQuadScratch *scratch;
-    POLY_FT4 *prim;
+    SpriteQuadPacket *prim;
     GpuContext *context;
     SpritePartCommand *parts;
-    u8 *part;
-    u8 *packet;
     s16 depth;
     s16 corner_x;
     s16 corner_y;
@@ -34,7 +33,6 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     s32 origin_x;
     u8 uv_start;
     u8 uv_size;
-    s32 page_or_flags;
 
     context = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
@@ -54,10 +52,8 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     flags = sprite->flags | SPRITE_OFFSCREEN;
     sprite->flags = flags;
     scratch->sprite_flags = flags;
-    part = &parts->code;
     scratch->input.vx = sprite->scale_x;
     origin_x = scratch->position.vx;
-    packet = &prim->r0;
     scratch->input.vy = sprite->scale_y;
     sprite_x = sprite->offset_x;
     scratch->translation.vx = origin_x + sprite_x;
@@ -68,155 +64,136 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     SetRotMatrix(&scratch->matrix_50);
     SetTransMatrix(&scratch->matrix_50);
 
-next_part:
-    if (!(parts->flags & 0x20)) {
-        u16 tpage;
-        u8 prim_code;
-        s32 ot_index;
-        s16 flipped_offset;
-        uv_start = part[7];
-        scratch->uv_u_start = uv_start;
-        uv_size = part[9];
-        scratch->uv_u_extent = uv_size;
-        if (uv_start + uv_size >= 0x100) {
-            scratch->uv_u_extent = uv_size - 1;
-        }
-
-        uv_start = part[8];
-        scratch->uv_v_start = uv_start;
-        uv_size = part[0xA];
-        scratch->uv_v_extent = uv_size;
-        if (uv_start + uv_size >= 0x100) {
-            scratch->uv_v_extent = uv_size - 1;
-        }
-
-        if ((parts->flags ^ scratch->sprite_flags) & 1) {
-            flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -((s8)part[1] << 1) : -(s8)part[1];
-            scratch->vertices[0].vx = scratch->vertices[2].vx = flipped_offset;
-            corner_x = flipped_offset - scratch->uv_u_extent;
-        } else {
-            s16 offset = (s8)part[1];
-            if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {
-                offset <<= 1;
+    for (;; parts++) {
+        if (!(parts->flags & 0x20)) {
+            u8 prim_code;
+            s16 flipped_offset;
+            uv_start = parts->data.texture.u0;
+            scratch->uv_u_start = uv_start;
+            uv_size = parts->data.texture.width;
+            scratch->uv_u_extent = uv_size;
+            if (uv_start + uv_size >= 0x100) {
+                scratch->uv_u_extent = uv_size - 1;
             }
-            scratch->vertices[0].vx = scratch->vertices[2].vx = offset;
-            corner_x = offset + scratch->uv_u_extent;
-        }
-        scratch->vertices[1].vx = scratch->vertices[3].vx = corner_x;
 
-        if ((parts->flags ^ scratch->sprite_flags) & 2) {
-            flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -((s8)part[2] << 1) : -(s8)part[2];
-            scratch->vertices[0].vy = scratch->vertices[1].vy = flipped_offset;
-            corner_y = flipped_offset - scratch->uv_v_extent;
-        } else {
-            s16 offset = (s8)part[2];
-            if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {
-                offset <<= 1;
+            uv_start = parts->data.texture.v0;
+            scratch->uv_v_start = uv_start;
+            uv_size = parts->data.texture.height;
+            scratch->uv_v_extent = uv_size;
+            if (uv_start + uv_size >= 0x100) {
+                scratch->uv_v_extent = uv_size - 1;
             }
-            scratch->vertices[0].vy = scratch->vertices[1].vy = offset;
-            corner_y = offset + scratch->uv_v_extent;
-        }
-        scratch->vertices[2].vy = scratch->vertices[3].vy = corner_y;
 
-        gte_ldv0(&scratch->vertices[0]);
-        gte_rtv0tr();
-        gte_stsv(&prim->x0);
-
-        gte_ldv0(&scratch->vertices[1]);
-        gte_rtv0tr();
-        gte_stsv(&prim->x1);
-
-        gte_ldv0(&scratch->vertices[2]);
-        gte_rtv0tr();
-        gte_stsv(&prim->x2);
-
-        gte_ldv0(&scratch->vertices[3]);
-        gte_rtv0tr();
-        gte_stsv(&prim->x3);
-
-        packet[-1] = 9;
-        sprite->flags &= ~SPRITE_OFFSCREEN;
-        scratch->uv_u_extent += scratch->uv_u_start;
-        scratch->uv_v_extent += scratch->uv_v_start;
-        scratch->uv_v_extent <<= 8;
-        scratch->uv_v_start <<= 8;
-
-        if (scratch->sprite_flags & 0x100) {
-            /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
-            *(u16 *)(packet + 0xA) = sprite->clut;
-        } else {
-            /* BYTES: packet points 4 bytes into the primitive and part 1 byte into the command; plain member access does not match. */
-            *(u16 *)(packet + 0xA) = sprite->clut + *(u16 *)(part + 5);
-        }
-        /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 8) = scratch->uv_v_start + scratch->uv_u_start;
-        /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 0x10) = scratch->uv_v_start + scratch->uv_u_extent;
-
-        page_or_flags = sprite->tpage_abr;
-        if (page_or_flags != 0) {
-            /* BYTES: read through part, which points at the command's code byte; plain member access does not match. */
-            tpage = page_or_flags + (*(u16 *)(part + 3) & 0xFF9F);
-        } else {
-            /* BYTES: read through part, which points at the command's code byte; plain member access does not match. */
-            tpage = *(u16 *)(part + 3);
-        }
-        /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
-        *(u16 *)(packet + 0x12) = tpage;
-        /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 0x18) = scratch->uv_v_extent + scratch->uv_u_start;
-        /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
-        *(s16 *)(packet + 0x20) = scratch->uv_v_extent + scratch->uv_u_extent;
-
-        if (scratch->matrix_50.m[0][0] >= 0x1800) {
-            u8 edge_u = packet[0x20];
-            packet[0x20] = edge_u + 0xFF;
-            packet[0x10] = edge_u;
-        }
-        if (scratch->matrix_50.m[1][1] >= 0x1800) {
-            u8 edge_v = packet[0x21];
-            packet[0x21] = edge_v + 0xFF;
-            packet[0x19] = edge_v;
-        }
-        /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
-        if (*(s16 *)(packet + 4) > *(s16 *)(packet + 0x1C)) {
-            u8 edge_u = packet[0x20];
-            packet[0x20] = edge_u + 0xFF;
-            packet[0x10] = edge_u;
-        }
-        /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
-        if (*(s16 *)(packet + 6) > *(s16 *)(packet + 0x1E)) {
-            u8 edge_v = packet[0x21];
-            packet[0x21] = edge_v + 0xFF;
-            packet[0x19] = edge_v;
-        }
-
-        prim_code = part[0];
-        sprite->color.c.code = prim_code;
-        page_or_flags = scratch->sprite_flags;
-        if (page_or_flags & 8) {
-            u8 blend_code;
-            if (page_or_flags & 4) {
-                blend_code = prim_code | 2;
+            if ((parts->flags ^ scratch->sprite_flags) & 1) {
+                flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -(parts->offset_x << 1) : -parts->offset_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = flipped_offset;
+                corner_x = flipped_offset - scratch->uv_u_extent;
             } else {
-                blend_code = prim_code & 0xFD;
+                s16 offset = parts->offset_x;
+                if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {
+                    offset <<= 1;
+                }
+                scratch->vertices[0].vx = scratch->vertices[2].vx = offset;
+                corner_x = offset + scratch->uv_u_extent;
             }
-            sprite->color.c.code = blend_code;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = corner_x;
+
+            if ((parts->flags ^ scratch->sprite_flags) & 2) {
+                flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -(parts->offset_y << 1) : -parts->offset_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = flipped_offset;
+                corner_y = flipped_offset - scratch->uv_v_extent;
+            } else {
+                s16 offset = parts->offset_y;
+                if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {
+                    offset <<= 1;
+                }
+                scratch->vertices[0].vy = scratch->vertices[1].vy = offset;
+                corner_y = offset + scratch->uv_v_extent;
+            }
+            scratch->vertices[2].vy = scratch->vertices[3].vy = corner_y;
+
+            gte_ldv0(&scratch->vertices[0]);
+            gte_rtv0tr();
+            gte_stsv(&prim->x0);
+
+            gte_ldv0(&scratch->vertices[1]);
+            gte_rtv0tr();
+            gte_stsv(&prim->x1);
+
+            gte_ldv0(&scratch->vertices[2]);
+            gte_rtv0tr();
+            gte_stsv(&prim->x2);
+
+            gte_ldv0(&scratch->vertices[3]);
+            gte_rtv0tr();
+            gte_stsv(&prim->x3);
+
+            prim->tag.len = 9;
+            sprite->flags &= ~SPRITE_OFFSCREEN;
+            scratch->uv_u_extent += scratch->uv_u_start;
+            scratch->uv_v_extent += scratch->uv_v_start;
+            scratch->uv_v_extent <<= 8;
+            scratch->uv_v_start <<= 8;
+
+            if (scratch->sprite_flags & 0x100) {
+                prim->tex0.halves.attr = sprite->clut;
+            } else {
+                prim->tex0.halves.attr = sprite->clut + parts->clut;
+            }
+            prim->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
+            prim->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
+
+            if (sprite->tpage_abr != 0) {
+                prim->tex1.halves.attr = sprite->tpage_abr + (parts->tpage & 0xFF9F);
+            } else {
+                prim->tex1.halves.attr = parts->tpage;
+            }
+            prim->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
+            prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
+
+            if (scratch->matrix_50.m[0][0] >= 0x1800) {
+                u8 edge_u = prim->tex3.bytes.u;
+                prim->tex3.bytes.u = edge_u + 0xFF;
+                prim->tex1.bytes.u = edge_u;
+            }
+            if (scratch->matrix_50.m[1][1] >= 0x1800) {
+                u8 edge_v = prim->tex3.bytes.v;
+                prim->tex3.bytes.v = edge_v + 0xFF;
+                prim->tex2.bytes.v = edge_v;
+            }
+            if (prim->x0 > prim->x3) {
+                u8 edge_u = prim->tex3.bytes.u;
+                prim->tex3.bytes.u = edge_u + 0xFF;
+                prim->tex1.bytes.u = edge_u;
+            }
+            if (prim->y0 > prim->y3) {
+                u8 edge_v = prim->tex3.bytes.v;
+                prim->tex3.bytes.v = edge_v + 0xFF;
+                prim->tex2.bytes.v = edge_v;
+            }
+
+            prim_code = parts->code;
+            sprite->color.c.code = prim_code;
+            if (scratch->sprite_flags & 8) {
+                u8 blend_code;
+                if (scratch->sprite_flags & 4) {
+                    blend_code = prim_code | 2;
+                } else {
+                    blend_code = prim_code & 0xFD;
+                }
+                sprite->color.c.code = blend_code;
+            }
+
+            prim->color.word = sprite->color.word;
+            AddPrim(scratch->ordering_table + depth, prim);
+            prim++;
         }
 
-        ot_index = depth;
-        /* BYTES: packed RGB+code word store via shifted +4 packet cursor. */
-        *(u32 *)packet = sprite->color.word;
-        packet += 0x28;
-        AddPrim(scratch->ordering_table + ot_index, prim++);
-    }
-
-    part += 0xC;
-    if ((s8)parts->flags >= 0) {
-        parts++;
-        goto next_part;
+        if ((s8)parts->flags < 0) {
+            break;
+        }
     }
 
     PopMatrix();
-    contexts[0]->packetCursor = prim;
+    (*contexts)->packetCursor = prim;
 }

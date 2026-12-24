@@ -138,12 +138,8 @@ void create_parent_return_effect(
 {
     ObjectNodeHeader *effect;
     ParentReturnEffectBody *effect_data;
-    s32 step_x;
-    s32 step_y;
-    s32 step_z;
-    s32 rounded_step_x;
 
-    effect = allocate_list_node(0x211, parent_obj);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, parent_obj);
     if (effect != 0) {
         effect->update_callback = advance_effect_toward_target;
 
@@ -159,24 +155,18 @@ void create_parent_return_effect(
         effect_data->target_y = parent_obj->position->y.w.i;
         effect_data->target_z = parent_obj->position->z.w.i;
 
-        step_x = -(offset_x << 16) / (duration / 8);
-        effect_data->velocity_x = step_x / 2;
-        step_y = -(offset_y << 16) / (duration / 8);
-        effect_data->velocity_y = step_y / 2;
-        step_z = -(offset_z << 16) / (duration / 8);
-        effect_data->velocity_z = step_z / 2;
+        effect_data->velocity_x = -(offset_x << 16) / (duration / 8) / 2;
+        effect_data->velocity_y = -(offset_y << 16) / (duration / 8) / 2;
+        effect_data->velocity_z = -(offset_z << 16) / (duration / 8) / 2;
 
         effect_data->acceleration_x = -(offset_x << 16) / (duration / 8) / 4;
-
-        effect_data->acceleration_y = step_y / 4;
-
-        effect_data->acceleration_z = step_z / 4;
+        effect_data->acceleration_y = -(offset_y << 16) / (duration / 8) / 4;
+        effect_data->acceleration_z = -(offset_z << 16) / (duration / 8) / 4;
 
         effect_data->unk_14 = effect_param;
         effect_data->fade_level = duration;
         register_node(effect, build_projected_tile_packets);
-        rounded_step_x = initial_value;
-        effect_data->base_color = rounded_step_x;
+        effect_data->base_color = initial_value;
         effect_data->output_color = initial_value;
     }
 
@@ -189,7 +179,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, register
     ObjectNodeHeader *effect;
     u16 parent_x;
 
-    effect = allocate_list_node(0x211, parent);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, parent);
     if (effect != NULL) {
         effect->update_callback = advance_damped_motion_and_fade_effect;
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */

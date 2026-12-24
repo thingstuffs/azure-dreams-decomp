@@ -14,6 +14,8 @@
  * stay unk_. */
 /* Object-list header preceding a callback-specific body.
  * reset_node_pool seeds free nodes; allocate_list_node clears and links each allocated node. */
+#include "shared/object_node_flags.h"
+
 struct ObjectPosition;
 
 struct SpriteFrameState;
@@ -21,8 +23,8 @@ struct SpriteFrameState;
 typedef struct ObjectNodeHeader {
     /* 0x00 */ struct ObjectNodeHeader *next; /* next object in this list, or null at the end */
     /* 0x04 */ struct ObjectNodeHeader **pprev; /* address of the list slot that points to this node; supports constant-time unlinking */
-    /* 0x08 */ struct ObjectPosition *position; /* optional 0x18-byte motion record; null unless flags include 0x157; lives as long as the node */
-    /* 0x0C */ struct SpriteFrameState *sprite; /* optional sprite/render part; flags 0x100, 0x6 or 0x41 select its payload offset; lifetime follows the node.
+    /* 0x08 */ struct ObjectPosition *position; /* optional 0x18-byte motion record; null unless a bit of NODE_POSITION_MASK was asked for; lives as long as the node */
+    /* 0x0C */ struct SpriteFrameState *sprite; /* optional sprite/render part; NODE_ANIMATION, NODE_SPRITE or NODE_PLAIN_SPRITE select its length; lifetime follows the node.
                 * The registered draw routine decides the record: draw_linked_lit_meshes reads a LitMeshSprite here, whose
                 * word +0x08 is a mesh number (not the part list) and whose halfword +0x20 is the Z scale (not a width). */
     /* 0x10 */ void (*update_callback)(); /* run_active_node_callbacks calls it with (body, position, sprite): the node's own record, ObjectPosition * and SpriteFrameState *.
@@ -43,6 +45,23 @@ extern ObjectNodeHeader scene_object_list_anchor;
  * dispatch_registered_draw_callbacks calls each callback with the chain's body, position and sprite. */
 extern int (*registered_draw_callbacks[0x20])();
 extern ObjectNodeHeader *registered_draw_objects[0x20];
+/* What a node carries beside its body, asked for with the flags given to the allocators (engine/node/allocate_list_node.c).
+ * The sprite record comes in three lengths, and the longest one asked for counts; every request but none at all and
+ * NODE_EVICTABLE alone brings a position record too. */
+#define NODE_PLAIN_SPRITE 0x1 /* sprite record up to angle_x: frame, colour, palette and flags */
+#define NODE_SPRITE 0x2 /* sprite record up to offset_y: with rotation and scale as well */
+#define NODE_SPRITE_4 0x4 /* the same request as NODE_SPRITE */
+#define NODE_POSITION 0x10
+#define NODE_ANIMATION 0x100 /* whole sprite record: with tile, room and animation as well */
+#define NODE_WITH_PLAIN_SPRITE (NODE_POSITION | NODE_PLAIN_SPRITE)
+#define NODE_WITH_SPRITE (NODE_POSITION | NODE_SPRITE)
+#define NODE_WITH_ANIMATION (NODE_POSITION | NODE_SPRITE | NODE_ANIMATION)
+#define NODE_TOWN_OBJECT 0x24 /* objects of the town have these two bits as well: NODE_SPRITE_4, and 0x20, which nothing tests */
+/* The tests of the allocators. 0x40 asks for the short sprite record like NODE_PLAIN_SPRITE; no caller gives it. */
+#define NODE_PLAIN_SPRITE_MASK (NODE_PLAIN_SPRITE | 0x40)
+#define NODE_SPRITE_MASK (NODE_SPRITE | NODE_SPRITE_4)
+#define NODE_POSITION_MASK (NODE_POSITION | NODE_PLAIN_SPRITE_MASK | NODE_SPRITE_MASK | NODE_ANIMATION)
+
 /* Returns pool storage containing this header and a flag-selected body. */
 ObjectNodeHeader *allocate_flagged_object_node(int flags);
 

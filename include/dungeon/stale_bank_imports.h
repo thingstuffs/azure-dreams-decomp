@@ -28,6 +28,7 @@ s16 func_8009EF24(void *, void *);   /* now get_actor_height_difference at 0x800
 void *func_8009F09C(void *, u8, u8);   /* now find_valid_monster_neighbor at 0x800A02AC */
 void *func_8009F2E0(void *, u8, u8, s16);   /* now place_actor_at_directional_neighbor at 0x800A04F0 */
 s16 func_8009F608(s32, s32, s32, s32, void *);   /* now get_rounded_facing_and_rounding_flag at 0x800A0818 */
+void func_8009FB34(void *, s32, void *, u16 *);   /* now select_actor_route_target at 0x800A0E6C */
 void func_800A06B4(void *, void *, s32, s32, void *);   /* now update_actor_proximity_flag at 0x800A19E4 */
 void func_800A4398(s32);   /* now play_sound_if_enabled at 0x800A56E0 */
 s32 func_800A59E8(void);   /* now generate_random_value at 0x800A6D30 */

@@ -22,7 +22,7 @@
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Ifrit with default frames at ifrit_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -80,7 +80,7 @@ void *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = ifrit_slot_d_action_resume_address;
+        actor->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

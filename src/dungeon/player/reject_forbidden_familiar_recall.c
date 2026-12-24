@@ -13,9 +13,7 @@ s32 reject_forbidden_familiar_recall(s32 entry_index) {
 
     entry = dungeon_actor_ring_anchor->tail.player.familiars[(s16)entry_index];
     if (entry != 0) {
-        s32 active_state = 1;
-
-        if (GAME_STATE->dungeon_mode_state == active_state) {
+        if (GAME_STATE->dungeon_mode_state == 1) {
             adjust_source_value_and_finalize(entry, dungeon_familiar_recall_floor_forbidden_tail_message);
             return 1;
         }

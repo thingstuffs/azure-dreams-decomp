@@ -36,7 +36,7 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
                           (post_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
             if (move_result == 1) {
-                begin_actor_overlap_wait(actor, position, sprite, entity);
+                begin_actor_settle(actor, position, sprite, entity);
                 return 1;
             } else {
                 begin_actor_random_warp(actor, position, sprite, entity);
@@ -47,9 +47,9 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
     return 0;
 }
 
-/* Sets the entity state to ACTOR_STATE_OVERLAP_WAIT, clears its progress, and increments the global counter. */
-void begin_actor_overlap_wait(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
-    entity->action_id = ACTOR_STATE_OVERLAP_WAIT;
+/* Sets the entity state to ACTOR_STATE_SETTLE, clears its progress, and increments the global counter. */
+void begin_actor_settle(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
+    entity->action_id = ACTOR_STATE_SETTLE;
     entity->action_phase = 0;
     entity->action_callback.handler = 0;
     entity->action_timer = 4;

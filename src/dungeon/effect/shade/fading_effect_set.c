@@ -274,6 +274,7 @@ static __inline__ s32 first_delta_s32_s32(s32 end, s32 start)
 /* Interpolate and shade a line, project its endpoints, and add it to the ordering table. */
 s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite)
 {
+    s32 timer;
     s32 line_red;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G2 *packet;
@@ -318,14 +319,15 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     scratch->vertices[1].vy = line_data->target[1].w.i;
     scratch->vertices[1].vz = line_data->target[2].w.i;
 
-    switch (line_data->timer - 1) {
-    case 0:
+    timer = line_data->timer;
+    switch (timer) {
     case 1:
     case 2:
     case 3:
     case 4:
     case 5:
     case 6:
+    case 7:
 
         coord_delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx,
             (end_clip_x0 = (u16)scratch->vertices[0].vx)) << 16;
@@ -369,7 +371,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         multiplier = coord_y + 0x40;
         packet->b1 = multiplier;
         break;
-    case 7:
+    case 8:
 
         packet->r0 = 0x40;
         packet->g0 = 0x40;
@@ -378,13 +380,13 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         packet->g1 = 0;
         packet->b1 = 0xFF;
         break;
-    case 8:
     case 9:
     case 10:
     case 11:
     case 12:
     case 13:
     case 14:
+    case 15:
 
         coord_delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx,
             (start_x0 = (u16)scratch->vertices[0].vx)) << 16;

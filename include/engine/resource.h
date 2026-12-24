@@ -10,6 +10,7 @@ struct ResourceTransitionBody;
 struct FadeManagerBody;
 struct SpriteFrameState;
 struct RECT;
+struct CdReadCommand;
 
 /* load_scene_resource_and_clear_views.c */
 void load_scene_resource_and_clear_views(void);
@@ -55,7 +56,7 @@ struct SpeakerResourceEntry *lookup_resource_value(s32 lookup_key);
 s32 has_table_entry(s32 unused, s32 entry_index);
 
 /* konami_runtime_gp_count.c */
-void load_indexed_resource_record(void *key, s32 entry_index);
+void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index);
 
 /* load_dispatch_entry_files.c */
 void load_dispatch_entry_files(u16 entry_index);

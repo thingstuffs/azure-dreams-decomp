@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/tile_flags.h"
@@ -29,7 +30,7 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     entries = floor_objects;
     entry = &entries[slot];
     entry->kind = ITEM_KIND_TRAP;
-    entry->flags = 0xC0;
+    entry->flags = TRAP_HIDDEN | TRAP_STAYS_HIDDEN;
     entry->subtype = entry_type;
     entry->amount = 0;
     dungeon_floor_object_positions[slot].x = x;

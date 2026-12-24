@@ -3,7 +3,6 @@
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
 
-extern AudioChannelControl audio_channel_controls[];
 
 /* Updates voice pitch parameters and clears a completed pitch adjustment. */
 void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {

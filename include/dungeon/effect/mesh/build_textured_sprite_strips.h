@@ -18,6 +18,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte_matrix.h"
+#include "dungeon/system/random.h"
 
 typedef struct ScreenRect {
     u16 x;
@@ -40,7 +41,6 @@ extern const SignedPair16 strip_direction_steps[8];
 #include "shared/entity.h"
 #include "sdk/libgpu.h"
 #include "sdk/rand.h"
-extern s32 generate_random_value(void);
 extern u8 counter_halved_message[];
 extern u8 counter_halve_failed_message[];
 extern struct MATRIX *CompMatrix(void *, void *, void *);

@@ -10,6 +10,7 @@ struct SpriteFrameState;
 /* Paired actor motion. */
 
 #include "common.h"
+#include "shared/word_blocks.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/slus_callbacks.h"
@@ -31,10 +32,6 @@ typedef struct EventToriChildBody {
     u16 counter;
 } EventToriChildBody;
 
-typedef struct {
-    s32 words[2];
-} Copy8;
-
 /* The event copies these four words together. Its child setup also reads
  * the integer halves and complete words of the first three coordinates. */
 typedef struct EventToriOriginCopy {
@@ -46,7 +43,7 @@ typedef struct EventToriOriginCopy {
 typedef struct EventToriInBody {
     /* 0x00 */ ObjectPosition *child_positions[2];
     /* 0x08 */ EventToriOriginCopy position;
-    /* 0x18 */ Copy8 motion;
+    /* 0x18 */ WordBlock8 motion;
     /* 0x20 */ s16 state;
     /* 0x22 */ u16 ticks;
 } EventToriInBody;
@@ -54,7 +51,7 @@ typedef struct EventToriInBody {
 /* What event_tori_in copies into the parent body: where the pair starts and how it moves. */
 typedef struct MotionSource {
     EventToriOriginCopy position;
-    Copy8 motion;
+    WordBlock8 motion;
 } MotionSource;
 
 #include "town/person.h"

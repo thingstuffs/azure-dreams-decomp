@@ -37,7 +37,7 @@ extern u8 status_end_action_20_text[];
 
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item/message/text.h"
-extern u8 *find_or_retain_sprite_resource_slot(int a0, s16 a1);
+extern struct MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 #include "dungeon/actor/motion.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 

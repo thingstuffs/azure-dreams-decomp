@@ -27,7 +27,6 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     s32 brightness;
     s32 initial_angle;
     s32 angle_sector;
-    s32 sector_multiple;
     TownSpawnEntry *spawn_entry;
     s32 scale;
     s32 angle_offset;
@@ -44,7 +43,6 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     s32 blue;
     s32 quadrant;
     s32 part_index;
-    CollisionBounds **part_params;
     SpriteFrameState *sprite;
     LitMeshSprite *mesh;
     ObjectNodeHeader **child_list;
@@ -60,17 +58,14 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         initial_angle += 511;
     }
     angle_sector = initial_angle >> 9;
-    sector_multiple = angle_sector;
-    sector_multiple /= 4;
-    sector_multiple <<= 2;
-    quadrant = angle_sector - sector_multiple;
+    angle_sector %= 4;
+    quadrant = angle_sector;
 
     part_index = 0;
     part_callback = update_angle_driven_offset;
     work = &g_game_work;
-    part_params = map_particle_part_parameters;
     while (part_index < 4) {
-        node = allocate_list_node(0x136, &NODE_HEADER(parent)->next);
+        node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = part_callback;
             register_node(node, lit_mesh_renderer_address);
@@ -101,10 +96,9 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             } else {
                 motion->z.v = 0;
             }
-            init_scene_node_mode_3(&child->collider.head, motion, *part_params);
+            init_scene_node_mode_3(&child->collider.head, motion, map_particle_part_parameters[part_index]);
         }
         part_index++;
-        part_params++;
     }
 
     part_index = 0;
@@ -112,7 +106,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     sprite_texture = map_particle_first_sprite_entries;
     brightness = 0x80;
     while (part_index < 4) {
-        node = allocate_list_node(0x36, &NODE_HEADER(parent)->next);
+        node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = sprite_callback;
             register_node(node, clipped_sprite_renderer_address);
@@ -146,7 +140,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     }
 
     child_list = &NODE_HEADER(parent)->next;
-    node = allocate_list_node(0x36, child_list);
+    node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
     if (node != 0) {
         node->update_callback = spin_object_until_flag_clears;
         register_node(node, clipped_sprite_renderer_address);
@@ -174,7 +168,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         motion->y.v = offset_y;
     }
 
-    node = allocate_list_node(0x136, child_list);
+    node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
     if (node != 0) {
         node->update_callback = map_particle_child_update_address;
         register_node(node, lit_mesh_renderer_address);

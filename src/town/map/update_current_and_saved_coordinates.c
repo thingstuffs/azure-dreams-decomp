@@ -14,7 +14,7 @@ void update_current_and_saved_coordinates(MapSecondaryCallbackState *state)
     /* BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit. */
     position_pair = *(s32 *)&state->current_x;
     if ((position_pair != reference->view.view_offset.words[0]) ||
-        (state->current_z != reference->view.view_offset.parts.view_offset_z)) {
+        (state->current_z != reference->view.view_offset.parts.vz)) {
         /* BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit. */
         if ((position_pair != *(s32 *)&state->saved_x) ||
             (state->current_z != state->saved_z)) {
@@ -23,13 +23,13 @@ void update_current_and_saved_coordinates(MapSecondaryCallbackState *state)
             return;
         }
 
-        coord = reference->view.view_offset.parts.view_offset_x;
+        coord = reference->view.view_offset.parts.vx;
         state->current_x = coord;
         state->saved_x = coord;
-        coord = reference->view.view_offset.parts.view_offset_y;
+        coord = reference->view.view_offset.parts.vy;
         state->current_y = coord;
         state->saved_y = coord;
-        coord = reference->view.view_offset.parts.view_offset_z;
+        coord = reference->view.view_offset.parts.vz;
         state->current_z = coord;
         state->saved_z = coord;
     }

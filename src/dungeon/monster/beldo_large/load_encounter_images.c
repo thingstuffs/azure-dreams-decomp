@@ -7,7 +7,7 @@
 void load_encounter_images(s32 mode)
 {
     if (mode == 1) {
-        encounter_image_load_commands[4] += 0x40;
+        encounter_image_load_commands[0].u.t.x += 0x40;
     }
-    run_image_load_commands(encounter_image_load_commands, 0);
+    run_image_load_commands((u8 *)encounter_image_load_commands, NULL);
 }

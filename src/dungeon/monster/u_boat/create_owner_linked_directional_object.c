@@ -14,13 +14,13 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
     ObjectPosition *position;
     u8 *direction_table;
 
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     object_data = NODE_BODY(object);
     if (object != 0) {
         u16 sprite_field_1c;
         u16 sprite_field_1e;
 
-        object_data->unk_96 = 0x78;
+        object_data->action_timer = 0x78;
         object->update_callback = update_owner_sprite_facing;
         object_data->owner = NODE_HEADER(owner_data);
         object_data->view_sector = owner_data->facing;

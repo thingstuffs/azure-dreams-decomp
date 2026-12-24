@@ -322,7 +322,7 @@ void start_view_marker_transition(void) {
 }
 
 
-/* Set flag 0x800000 on type 0x32 entities in the ring and set the global state to 0x1F. */
+/* Lets every Selfi on the floor know that the next scene is due, and puts the reference tile at column 0x1F. */
 void mark_selfi_actors(void) {
     void *first_entity;
     ActorRecord *entity;
@@ -331,7 +331,7 @@ void mark_selfi_actors(void) {
     first_entity = entity;
     do {
         if (entity->species == MONSTER_SELFI) {
-            entity->flags14 |= 0x800000;
+            entity->flags14 |= ACTOR_EVENT_PENDING;
         }
         entity = NODE_BODY(entity->next_actor_header);
     } while (entity != first_entity);
@@ -368,7 +368,7 @@ void lift_scripted_map_boundary(void *owner) {
     }
 
     clear_player_linked_action_flags();
-    *(Packed8 *)GAME_STATE->log_data = map_boundary_lift_timed_sequence;
+    __builtin_memcpy(GAME_STATE->log_data, map_boundary_lift_timed_sequence, sizeof(map_boundary_lift_timed_sequence));
     game = GAME_STATE;
     game->log.head.cursor = mode - 1;
     game->log.head.repeat = 0;
@@ -485,7 +485,7 @@ s32 get_direction_toward_target_position(ObjectPosition *target)
     }
     return 6;
 }
-/* Return the base of the next type 0x15 entity in the ring, or null if absent. */
+/* Return the base of the next Pulunpa in the ring, or null if absent. */
 void *find_pulunpa_in_ring(ActorRecord *entity)
 {
     ObjectNodeHeader *entity_base;
@@ -495,7 +495,7 @@ void *find_pulunpa_in_ring(ActorRecord *entity)
     first_entity = entity;
     entity = NODE_BODY(next_base);
     if (entity != first_entity) {
-        s32 target_type = 0x15;
+        s32 target_type = MONSTER_PULUNPA;
         do {
             entity_base = NODE_HEADER(entity);
             if (entity->species == target_type) {
@@ -507,24 +507,6 @@ void *find_pulunpa_in_ring(ActorRecord *entity)
     return 0;
 }
 
-typedef struct Scratch Scratch;
-
-struct Scratch {
-    u16 values[3];
-    u8 pad06[0x1A];
-    u32 *ordering_table;
-    u8 pad24[0x4C];
-    u16 x70;
-    u16 y72;
-    u16 z74;
-    u8 pad76[2];
-    u16 x78;
-    u16 y7A;
-    u16 z7C;
-    u8 pad7E[0x42];
-    s32 length;
-};
-
 extern s16 func_80069EF8(void);
 
 
@@ -534,18 +516,18 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
     void *packet_cursor = dungeon->packetCursor;
     POLY_G4 *quad;
     GameWork *root_slot = &g_game_work;
-    Scratch *scratch;
+    SpriteQuadScratch *scratch;
     s16 particle_index = 0;
     s32 *projection_param = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
     s32 *projection_flags;
 
     body->drawn_count = 0;
-    scratch = (Scratch *)0x1F800000;
+    scratch = SPRITE_SCRATCH;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->values[0] = origin[1];
-    scratch->values[1] = origin[3];
+    scratch->position.vx = origin[1];
+    scratch->position.vy = origin[3];
     projection_flags = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
-    scratch->values[2] = origin[5];
+    scratch->position.vz = origin[5];
     for (; particle_index < 32; particle_index++) {
         s16 intensity;
         s8 level;
@@ -564,15 +546,15 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
         /* BYTES: Clearing the channels one by one adds stores. */
         *(u32 *)&quad->red0 = 0;
         *(u32 *)&quad->red1 = 0;
-        scratch->x70 = scratch->values[0] +
+        scratch->vertices[0].vx = scratch->position.vx +
             ((rcos((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
-        scratch->x78 = scratch->x70;
-        scratch->y72 = scratch->values[1] +
+        scratch->vertices[1].vx = scratch->vertices[0].vx;
+        scratch->vertices[0].vy = scratch->position.vy +
             ((rsin((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
-        scratch->y7A = scratch->y72;
-        scratch->z74 = scratch->values[2] -
+        scratch->vertices[1].vy = scratch->vertices[0].vy;
+        scratch->vertices[0].vz = scratch->position.vz -
             body->levels[particle_offset] * 2;
-        scratch->z7C = scratch->z74 + 64;
+        scratch->vertices[1].vz = scratch->vertices[0].vz + 64;
 
         intensity = func_80069EF8();
         level = body->levels[particle_offset];
@@ -589,27 +571,27 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
         quad->blue2 = (body->owner->flags14 & ACTOR_ELEMENT_WATER) ? intensity : 0;
         quad->blue3 = quad->blue2;
 
-        scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,
+        scratch->sort_depth = RotTransPers(&scratch->vertices[0], (s32 *)&quad->x0,
             projection_param, projection_flags);
         quad = packet_cursor;
         /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
         quad->x1 += 4;
-        scratch->length += RotTransPers(&scratch->x78, (s32 *)&quad->x2,
+        scratch->sort_depth += RotTransPers(&scratch->vertices[1], (s32 *)&quad->x2,
             projection_param, projection_flags);
         quad = packet_cursor;
         /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
         quad->x3 += 2;
-        scratch->length >>= 1;
+        scratch->sort_depth >>= 1;
         quad = packet_cursor;
         setlen(quad, 8);
         quad->code = 58;
-        AddPrim(scratch->ordering_table + scratch->length,
+        AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += sizeof(POLY_G4);
         SetDrawMode(packet_cursor, 0, 0, 96, 0);
-        AddPrim(scratch->ordering_table + scratch->length,
+        AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += 12;
         body->drawn_count++;
@@ -812,7 +794,7 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
 void create_owner_attached_color_effect(ActorRecord *owner) {
     GpuRectBuffer texture_rect;
     s32 rect_origin;
-    GpuRect *rect_ptr;
+    GpuRectBuffer *rect_ptr;
     ObjectNodeHeader *child;
     SpriteFrameState *render_state;
     OwnerAttachedColorBody *child_data;
@@ -822,7 +804,7 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
         rect_origin = 0x01000340;
-        rect_ptr = &texture_rect.rect;
+        rect_ptr = &texture_rect;
         render_state = child->sprite;
         render_state->source = owner_attached_color_effect_sprite_source;
         render_state->scale_x = ONE;

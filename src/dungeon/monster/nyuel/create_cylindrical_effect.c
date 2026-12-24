@@ -30,11 +30,9 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
         s16 radial_offset;
         ObjectNodeHeader *init_entity;
         s32 lifetime;
-        u8 color_copy;
-        s32 trig_angle;
         s32 trig_value;
 
-        entity = allocate_flagged_object_node(18);
+        entity = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (entity == 0) {
             continue;
         }
@@ -65,31 +63,27 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
 
         trig_value = rcos(next_angle);
         angle = segment << 8;
-        trig_angle = angle;
         radial_offset = (trig_value * 24) >> 12;
         sub->corners[2][0] = radial_offset;
         sub->corners[0][0] = radial_offset;
 
-        trig_value = rcos(trig_angle);
-        trig_angle = next_angle;
+        trig_value = rcos(angle);
         radial_offset = (trig_value * 24) >> 12;
         sub->corners[3][0] = radial_offset;
         sub->corners[1][0] = radial_offset;
 
-        trig_value = rsin(trig_angle);
-        trig_angle = angle;
+        trig_value = rsin(next_angle);
         radial_offset = (trig_value * 24) >> 12;
         sub->corners[2][1] = radial_offset;
         sub->corners[0][1] = radial_offset;
 
-        trig_value = rsin(trig_angle);
+        trig_value = rsin(angle);
         radial_offset = (trig_value * 24) >> 12;
         sub->corners[3][1] = radial_offset;
         sub->corners[1][1] = radial_offset;
 
         prim = entity->sprite;
         prim->color.c.r = base_color;
-        color_copy = base_color;
         prim->scale_x = prim->scale_y = ONE;
         prim->color.c.g = 128;
         prim->color.c.b = base_color;

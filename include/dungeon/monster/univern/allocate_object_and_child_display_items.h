@@ -8,12 +8,12 @@
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/system/random.h"
 
 typedef unsigned long uptr;
 
 
 
-extern s32 generate_random_value(void);
 #include "engine/graphics/select_sprite_entry_api.h"
 struct SpriteFrameState;
 #include "engine/texture.h"
@@ -25,5 +25,5 @@ extern u8 univern_slot_f_sleep_direction_frames[];
 
 /* Allocates and initializes an object and its child display items. */
 
-void *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

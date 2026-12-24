@@ -1,5 +1,6 @@
 #include "slus.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
@@ -47,7 +48,8 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         (ground_height = (ground_height_raw = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         (entity_ref->ground_height) - HEIGHT_STEP))) < 0x200) {
         if (body->height_offset.parts.high + entity_ref->ground_height < ground_height) {
-            body->action_state_flags &= 0xF7FFFFFF;
+            /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
+            body->action_state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (ground_height >= entity_ref->ground_height) {
                 body->height_offset.value = 0;
@@ -76,8 +78,8 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     pulse_phase++;
     pulse_phase %= 96;
     body->action_count = pulse_phase;
-    if (pulse_phase < 0x19) {
-        brightness = (rsin(pulse_phase * 0x55) >> 4) * 0x60;
+    if (pulse_phase <= 24) {
+        brightness = (rsin(pulse_phase * (ANGLE_HALF_TURN / 24)) >> 4) * 0x60;
         brightness = (brightness >> 8) + 0x80;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     } else {

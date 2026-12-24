@@ -9,7 +9,7 @@
  * the original. */
 extern int D_800814A0;
 
-/* Process a non-null entity's nonzero handles and set its flags and the global flags to include 0x8000. */
+/* Releases the menu's entry objects and asks for its removal, if there is a menu. */
 void destroy_animated_selection_menu(ObjectNodeHeader *entity)
 {
     s32 handle_index;

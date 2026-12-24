@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "town/scene/motion/coordinate_entries.h"
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
@@ -28,7 +29,7 @@ DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer
 
             *write_ptr = *item;
             if ((s16)categories[write_ptr->kind].records.full[write_ptr->subtype].value1 == 0) {
-                write_ptr->flags |= 0x80;
+                write_ptr->flags |= SHOP_ENTRY_UNAVAILABLE;
             }
             entry_ptr++;
             write_ptr++;

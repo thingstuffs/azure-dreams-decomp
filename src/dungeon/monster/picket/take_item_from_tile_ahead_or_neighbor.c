@@ -53,7 +53,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
             if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == ITEM_KIND_FAMILIAR) {
                 return 0;
             }
-            if (GAME_STATE->items[count].flags & 0x20) {
+            if (GAME_STATE->items[count].flags & ITEM_IN_USE) {
                 return 0;
             }
             item = &GAME_STATE->items[count];
@@ -64,7 +64,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
         if (target->carried_item.kind == 0) {
             return 0;
         }
-        if (target->carried_item.flags & 0x20) {
+        if (target->carried_item.flags & ITEM_IN_USE) {
             return 0;
         }
         picket_slot_f_item_result[0] = *(s32 *)&target->carried_item;

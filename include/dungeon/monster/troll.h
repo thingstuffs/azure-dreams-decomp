@@ -74,11 +74,11 @@ enum TrollSword {
 /* ActorRecord.action_phase of the attack. */
 enum TrollAttackPhase {
     TROLL_ATTACK_BEGIN = 0, /* start the count; off screen do the damage at once and end */
-    TROLL_ATTACK_WIND_UP = 1, /* after four ticks set the frames that go with the held item */
-    TROLL_ATTACK_STRIKE = 2, /* do the damage at tick 5 */
+    TROLL_ATTACK_WIND_UP = 1, /* after four ticks set the frames that go with the held item; off screen go on at once */
+    TROLL_ATTACK_STRIKE = 2, /* do the damage at tick 5, off screen at once */
     TROLL_ATTACK_FINISH = 3, /* end the animation, spend MP, give control back */
     TROLL_ATTACK_UNUSED = 4, /* nothing stores this value */
-    TROLL_ATTACK_SHOOT = 5, /* create the shot, do the damage at tick 12 */
+    TROLL_ATTACK_SHOOT = 5, /* create the shot at tick 10, do the damage at tick 12, go on at tick 20; off screen all at once */
 };
 
 #endif

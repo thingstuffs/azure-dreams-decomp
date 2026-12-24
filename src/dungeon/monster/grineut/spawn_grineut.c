@@ -14,7 +14,7 @@
 #include "dungeon/monster/dragon.h"
 
 /* Allocate Grineut, set its spawn state and frames, and try a valid tile. */
-void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_grineut_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -35,7 +35,7 @@ void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_GRINEUT;
         register_node(obj, project_sprite_chain);
         position = obj->position;

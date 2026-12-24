@@ -53,7 +53,7 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
         }
 
         for (child_index = 1; child_index >= 0; child_index--) {
-            child_obj = allocate_flagged_object_node(0x136);
+            child_obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (child_obj != 0) {
                 child_state = NODE_BODY(child_obj);
                 child_obj->update_callback = apply_minigame_object_tint;

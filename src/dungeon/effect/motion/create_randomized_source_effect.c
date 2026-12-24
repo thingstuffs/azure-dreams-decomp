@@ -41,7 +41,7 @@ void *create_randomized_source_effect(TargetLiftSpellBody *parent)
     void *result;
     u16 word_override;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = D_80024048;
@@ -156,7 +156,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
     ScaledRotatingEffectBody *state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         ObjectPosition *transform;
 

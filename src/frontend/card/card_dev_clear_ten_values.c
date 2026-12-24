@@ -8,6 +8,6 @@ void card_dev_clear_ten_values(CardDevMenu10 *window) {
 
     index = 0;
     do {
-        window->entries[index]->display.payload.word = 0;
+        window->entries[index]->display.draw_commands = 0;
     } while (++index < 10);
 }

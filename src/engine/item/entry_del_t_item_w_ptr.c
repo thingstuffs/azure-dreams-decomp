@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/item_pointer_removal_g00615.h"
 #include "shared/item_ids.h"
 
@@ -17,7 +18,7 @@ void delete_negative_status_familiar_items(void)
             DungeonItemEntry *entry = *entry_slot;
 
             if (entry->kind == target_type) {
-                TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & 0x1F);
+                TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & FAMILIAR_RECORD_MASK);
                 s8 status = snapshot->town_monster_slot;
 
                 if (status < 0) {

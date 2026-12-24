@@ -21,7 +21,7 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
     ObjectPosition *position;
     FamiliarDeploymentOverlayBody *effect_state;
 
-    effect = allocate_list_node(0x310, &owner_node->next);
+    effect = allocate_list_node(NODE_ANIMATION | NODE_POSITION | NODE_EVICTABLE, &owner_node->next);
     if (effect != NULL) {
         position = effect->position;
         effect->update_callback = &update_familiar_deployment_overlay;

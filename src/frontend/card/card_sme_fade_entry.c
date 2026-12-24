@@ -6,5 +6,5 @@
 
 /* Pass the object's referenced value to func_80051FBC. */
 void card_sme_fade_entry(CardDevMenu4 *panel) {
-    func_80051FBC(panel->entries[3]->display.payload.data);
+    func_80051FBC(panel->entries[3]->display.draw_commands);
 }

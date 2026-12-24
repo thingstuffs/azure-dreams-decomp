@@ -26,7 +26,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
     s32 direction_fixed;
     SpriteFrameState *parent;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         object->update_callback = update_orbiting_teleport_effect;
         register_node(object, draw_linked_mesh_chain);

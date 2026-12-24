@@ -22,7 +22,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
 
     allocation_head_address = NODE_HEADER(parent_state);
     allocation_head = allocation_head_address;
-    child = allocate_list_node(514, allocation_head);
+    child = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
     if (child != 0) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
@@ -38,6 +38,6 @@ void create_linked_child_object(ActorRecord *parent_state) {
         child_state->ticks_left = 0x30;
         ellipse_rect.words[1] = pair_second;
         ellipse_rect.words[0] = pair_first;
-        draw_textured_ellipse(kewne_linked_ellipse_parameters, &ellipse_rect.rect, 1, 0);
+        draw_textured_ellipse(kewne_linked_ellipse_parameters, &ellipse_rect, 1, 0);
     }
 }

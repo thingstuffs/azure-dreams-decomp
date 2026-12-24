@@ -84,4 +84,14 @@ enum UBoatState {
     U_BOAT_STATE_SURFACE = 0x19, /* come up again and take a tile */
 };
 
+/* ActorRecord.action_phase of the scouting under the floor. */
+enum UBoatScoutingPhase {
+    U_BOAT_SCOUTING_SINK = 0, /* sink to the floor and create the dark spot; off screen show the map at once and go to FINISH */
+    U_BOAT_SCOUTING_DIVE = 1, /* show the dive frames, for three ticks at most */
+    U_BOAT_SCOUTING_RAISE_PERISCOPE = 2, /* wait three ticks, then clear the values of the scouting */
+    U_BOAT_SCOUTING_SCOUT = 3, /* follow the walls with the periscope */
+    U_BOAT_SCOUTING_RETURN = 4, /* go back to the start and surface, in the steps of scratch.u_boat.step */
+    U_BOAT_SCOUTING_FINISH = 5, /* wait six ticks, spend MP, give control back */
+};
+
 #endif

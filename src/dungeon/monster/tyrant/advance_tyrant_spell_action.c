@@ -95,7 +95,7 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, Spri
             } else {
                 new_target = scan_actor_along_heading(
                     actor, sprite->tile_x, sprite->tile_y,
-                    actor->facing, 0x10);
+                    actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target = new_target;
                 abs_x = abs(actor->target_tile_x);
                 abs_y = abs(actor->target_tile_y);

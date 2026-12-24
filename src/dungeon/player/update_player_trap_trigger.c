@@ -40,7 +40,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
             g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
             return;
         }
-        if (!(entry->flags & 0x40)) {
+        if (!(entry->flags & TRAP_STAYS_HIDDEN)) {
 
             u8 *cursor;
             u8 *buffer_start;

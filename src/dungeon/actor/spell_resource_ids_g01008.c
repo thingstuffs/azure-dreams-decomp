@@ -100,15 +100,13 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
     actor_state = NODE_HEADER(actor)->sprite;
     effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (effect != NULL) {
-        s32 mode_arg;
         u8 entry_variant;
 
         effect_mode = mode;
-        mode_arg = effect_mode;
         effect_id = effect_record[0];
         entry_variant = effect_record[1];
         current_spell_effect_variant = entry_variant;
-        effect_data = load_spell_effect_code(effect_id, mode_arg, actor->species);
+        effect_data = load_spell_effect_code(effect_id, effect_mode, actor->species);
         if (effect_data == 0) {
             effect_flags = effect->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -188,9 +186,7 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
 
 /* Caches the selection and, when it changes, queues a CD read of the new spell-effect code. */
 /* Requests changed spell-effect code from CD, sets its sound cue, and returns the loaded entry when ready. */
-s32 load_spell_effect_code(selection_id, alternate_table, unused)
-    s16 selection_id, alternate_table;
-    s32 unused; {
+s32 load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
     register s32 changed;
     s32 change_result;
     u32 index_hi;

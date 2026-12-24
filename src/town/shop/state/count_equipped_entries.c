@@ -14,7 +14,7 @@ s32 count_equipped_entries(DungeonItemEntry *entries) {
     if (entry_id != 0) {
         entry = entries;
         do {
-            if ((entry->flags & 0x20) && (entry_id < 0x17 || entry_id > 0x18)) {
+            if ((entry->flags & SHOP_ENTRY_SELECTED) && (entry_id < 0x17 || entry_id > 0x18)) {
                 count += 1;
             }
             entry++;

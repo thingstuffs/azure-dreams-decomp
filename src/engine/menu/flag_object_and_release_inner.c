@@ -12,7 +12,7 @@ void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused)
     AnimatedMenuPanelBody *inner;
 
     if (obj != 0) {
-        obj->header.flags |= 0x8000;
+        obj->header.flags |= NODE_REMOVE;
         inner = &obj->body;
         object_flag_block_store_alias = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         mark_object_removal_for_inner_release(inner->template_buffer);

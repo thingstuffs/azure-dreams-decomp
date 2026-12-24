@@ -9,7 +9,7 @@
 
 
 /* Projects visible entries in the linked sprite chain using the current transition depth adjustment. */
-s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
+s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;

@@ -14,12 +14,17 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
     s32 cursor;
     s32 item_count;
     u32 buttons;
+    s32 change_column;
     GameWork *input_state;
 
     input_state = &g_game_work;
     cursor = menu->cursor_state[WINDOW_CHOICE_CURSOR];
     buttons = input_state->pressed_buttons;
-    if ((buttons & PAD_RIGHT) ? 1 : (buttons & PAD_LEFT) != 0) {
+    change_column = buttons & PAD_RIGHT;
+    if (!change_column) {
+        change_column = buttons & PAD_LEFT;
+    }
+    if (change_column) {
         next_cursor = cursor + 1;
         if (cursor & 1) {
             cursor -= 1;

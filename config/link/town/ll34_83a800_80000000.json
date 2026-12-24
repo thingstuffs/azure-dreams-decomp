@@ -33,38 +33,95 @@
     },
     {
       "row": "town/func_808BAF54",
-      "tu": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
-      "home": "town/func_808B7DD4",
+      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "home": "town/func_8087807C",
       "foff": "0x83AF54",
       "vma": "0x80000754",
       "size": 148,
       "bindings": {
-        "0x00003F58": "0x00000F10",
-        "0x80003C70": "0x80000C6C",
-        "0x80003BCC": "0x80000BC8",
-        "0x80003C1C": "0x80000C18",
-        "0x800035D4": "0x80000754",
-        "0x80003544": "0x80003544"
+        "0x80701DCC": "0x00000F10"
       },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_83af54_80000754 (same load delta) so the merged file's members share one view"
+      "evidence": "placement: re-homed from relinked copy town/func_808B7DD4 onto town/func_8087807C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+    },
+    {
+      "row": "town/func_808BAFE8",
+      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "home": "town/func_80878110",
+      "foff": "0x83AFE8",
+      "vma": "0x800007E8",
+      "size": 112,
+      "bindings": {
+        "0x80701DEC": "0x00000F20",
+        "0x80701DFC": "0x00000F28"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808BB058",
+      "tu": "src/town/devkit/trigger_selected_entry_operation.c",
+      "home": "town/func_8088116C",
+      "foff": "0x83B058",
+      "vma": "0x80000858",
+      "size": 72,
+      "bindings": {
+        "0x80700670": "0x00000F48"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808BB0A0",
+      "tu": "src/town/devkit/advance_devkit_entry_step_278.c",
+      "home": "town/func_808811B4",
+      "foff": "0x83B0A0",
+      "vma": "0x800008A0",
+      "size": 152,
+      "bindings": {
+        "0x80700638": "0x00000F10",
+        "0x80700650": "0x00000F28",
+        "0x8070096C": "0x80000858",
+        "0x80700B4C": "0x80000A38"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808BB138",
+      "tu": "src/town/devkit/finish_stage_for_index.c",
+      "home": "town/func_8088124C",
+      "foff": "0x83B138",
+      "vma": "0x80000938",
+      "size": 256,
+      "bindings": {
+        "0x80700638": "0x00000F10",
+        "0x80700650": "0x00000F28",
+        "0x80700B4C": "0x80000A38"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
     },
     {
       "row": "town/func_808BB238",
-      "home": "town/func_808BB238",
-      "tu": "src/town/scene/dispatch_first_rejected_entry_b.c",
-      "foff": "0x83b238",
-      "vma": "0x80000a38",
+      "tu": "src/town/devkit/dispatch_first_rejected_entry.c",
+      "home": "town/func_8088134C",
+      "foff": "0x83B238",
+      "vma": "0x80000A38",
       "size": 128,
-      "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B328."
+      "bindings": {
+        "0x80700650": "0x00000F28",
+        "0x807006DC": "0x00000FB4",
+        "0x807006E4": "0x00000FBC"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808BB2B8",
-      "home": "town/func_808BB2B8",
-      "tu": "src/town/scene/flags/pass_pair_bit_table.c",
-      "foff": "0x83b2b8",
-      "vma": "0x80000ab8",
+      "tu": "src/town/devkit/clear_table_flag_pair.c",
+      "home": "town/func_808813CC",
+      "foff": "0x83B2B8",
+      "vma": "0x80000AB8",
       "size": 88,
-      "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B320."
+      "bindings": {
+        "0x80700638": "0x00000F10"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
     },
     {
       "row": "town/func_808BB310",
@@ -82,6 +139,15 @@
         "0x80700ED8": "0x80000DEC",
         "0x8070207C": "0x80000754"
       }
+    },
+    {
+      "row": "town/func_808BB364",
+      "tu": "src/town/scene/get_table_entry_plus_global.c",
+      "home": "town/func_808BB364",
+      "foff": "0x83B364",
+      "vma": "0x80000B64",
+      "size": 100,
+      "evidence": "Its instructions equal the disc at this address."
     },
     {
       "row": "town/func_808BB3C8",
@@ -138,6 +204,19 @@
       }
     },
     {
+      "row": "town/func_808BB5C8",
+      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "home": "town/func_80878A54",
+      "foff": "0x83B5C8",
+      "vma": "0x80000DC8",
+      "size": 36,
+      "bindings": {
+        "0x80702C14": "0x00000FD0",
+        "0x807030B0": "0x00001038"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
       "row": "town/func_808BB5EC",
       "home": "town/func_808BB5EC",
       "tu": "src/town/scene/setup_data_resolve_record_indices.c",
@@ -145,6 +224,18 @@
       "vma": "0x80000dec",
       "size": 236,
       "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B344."
+    },
+    {
+      "row": "town/func_808BB6D8",
+      "tu": "src/town/shop/shop_invoke_runtime_callback.c",
+      "home": "town/func_80878640",
+      "foff": "0x83B6D8",
+      "vma": "0x80000ED8",
+      "size": 48,
+      "bindings": {
+        "0x807030B8": "0x00001040"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     }
   ]
 }

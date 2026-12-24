@@ -28,7 +28,7 @@ void create_linked_object_position(void)
 
     source_pos = beldo_actor_nodes->position;
     source_data = NODE_BODY(beldo_actor_nodes);
-    object = allocate_list_node(0x12, &beldo_actor_nodes->next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &beldo_actor_nodes->next);
     if (object != NULL) {
         object->update_callback = update_vertical_motion_and_effect;
         object_data = NODE_BODY(object);

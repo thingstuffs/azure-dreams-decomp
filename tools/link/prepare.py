@@ -76,9 +76,6 @@ def compile_cache(gate, directory):
             return original(argv, **kwargs)
         source, output = Path(argv[1]), Path(argv[2])
         env = dict(kwargs.get('env') or {})
-        for name in ('MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE'):
-            if name in env:
-                env[name] = hashlib.sha256(Path(env[name]).read_bytes()).hexdigest()
         key = hashlib.sha256(json.dumps([str(source.resolve()), str(source.parent.resolve()),
             hashlib.sha256(source.read_bytes()).hexdigest(), list(map(str, argv[3:])),
             sorted(env.items())], sort_keys=True).encode()).hexdigest()
@@ -100,7 +97,6 @@ def compile_cache(gate, directory):
 def prepare_image(gate, graph, image, directory):
     """Reuse production match selection, compilation, rebinding and symbol rules."""
     from overlay_module_gate import project_segments
-    from overlay_evidence import evidence_env, _gen_noreturn
     import linklist_data
     import match
 
@@ -125,8 +121,7 @@ def prepare_image(gate, graph, image, directory):
     container = gate.ROOT / 'work/s3_splat/extract' / container_name
     data = linklist_data.project_segments(segments, container, build, gate.ROOT, family, start, end)
     project_segments(segments, build, name, gate.ROOT)
-    with _gen_noreturn().scoped_census_snapshot():
-        c_objects = gate.compile_c_segments(segments, obj_dir, env=evidence_env(name), overlay=name)
+    c_objects = gate.compile_c_segments(segments, obj_dir, overlay=name)
     gate.check_bare_text_empty(c_objects)
     gate.compile_asm_segments(segments, obj_dir)
     symbols = build / 'link_data.symbols.txt'

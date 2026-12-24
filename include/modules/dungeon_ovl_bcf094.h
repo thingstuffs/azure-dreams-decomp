@@ -4,12 +4,12 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor/status.h"
+#include "dungeon/system/random.h"
 
    /* (void *)part_ptr in func_80158894 */
 
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
-extern s32 generate_random_value(void);
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;

@@ -7,16 +7,15 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-
-import pytest
+import tempfile
+import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import cast_ast as A  # noqa: E402
 import type_flow as F  # noqa: E402
 import type_flow_solve as S  # noqa: E402
-
-pytestmark = pytest.mark.skipif(shutil.which('clang') is None, reason='clang not installed')
 
 HEADER = r'''
 typedef int s32;
@@ -378,12 +377,12 @@ def test_integer_parameter_with_pointer_at_every_site_is_seeded(tmp_path):
     assert not [s for s in seeds if s['src'] == 'rt_intptr']
 
 
-def test_extension_can_be_switched_off(tmp_path, monkeypatch):
+def test_extension_can_be_switched_off(tmp_path):
     g = slot_graph(tmp_path)
     rt_dir = write_rt(tmp_path, [('handler', 0, 'rk1+0x20=10')])
     write_ext(rt_dir, sites=[('src/flow.c', 'generic', 0, 'src/flow.c', 'caller_a', 15, 'rk1+0x20=5', 5)])
-    monkeypatch.setenv('TYPE_FLOW_RT_EXT', '0')
-    rt = S.Runtime(rt_dir, g)
+    with mock.patch.dict('os.environ', TYPE_FLOW_RT_EXT='0'):
+        rt = S.Runtime(rt_dir, g)
     assert not rt.ext and not rt.derived
 
 
@@ -496,3 +495,26 @@ def test_functions_with_match_notes_are_not_folded():
     text = ('void keep(Body *b) {\n    /* MATCH: retain these views for production byte identity. */\n'
             '    x = *(u16 *)((u8 *)b + 2);\n}\nvoid fold(Body *b) {\n    x = *(u16 *)((u8 *)b + 2);\n}\n')
     assert TA.match_note(text, 'keep') and not TA.match_note(text, 'fold') and not TA.match_note(text, 'absent')
+
+
+# Run by `python3 -m unittest`, as the preflight runs a changed tool's tests: one TestCase method for each test function
+# of this module; a tmp_path argument gets a fresh temporary directory.
+@unittest.skipIf(shutil.which('clang') is None, 'clang not installed')
+class TypeFlowTests(unittest.TestCase):
+    pass
+
+
+def _as_method(function):
+    def method(self):
+        with tempfile.TemporaryDirectory() as folder:
+            function(*[Path(folder)] * function.__code__.co_argcount)
+    return method
+
+
+for _name, _function in list(globals().items()):
+    if _name.startswith('test_') and callable(_function):
+        setattr(TypeFlowTests, _name, _as_method(_function))
+
+
+if __name__ == '__main__':
+    unittest.main()

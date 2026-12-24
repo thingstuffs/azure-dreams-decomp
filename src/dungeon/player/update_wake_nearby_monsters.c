@@ -21,6 +21,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* ActorRecord.action_phase of the shout that wakes the monsters of the room. */
 enum PlayerWakeMonstersPhase {
@@ -32,8 +33,6 @@ enum PlayerWakeMonstersPhase {
 void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 found_match;
-    s32 tile_origin;
-    s32 target_pos;
     s16 match_result;
     s16 frames_left;
     s16 move_frames;
@@ -43,15 +42,9 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
 
     move_frames = g_dungeon_status.movement_frames_left;
     if (move_frames != 0) {
-        target_pos = sprite->tile_x << 6;
-        tile_origin = motion->x.w.i - TILE_SIZE / 2;
-        motion->velocity_x.v =
-            ((target_pos - tile_origin) << 16) / move_frames;
-        tile_origin = motion->y.w.i;
-        tile_origin -= TILE_SIZE / 2;
-        target_pos = sprite->tile_y << 6;
+        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / move_frames;
         motion->velocity_y.v =
-            ((target_pos - tile_origin) << 16) / g_dungeon_status.movement_frames_left;
+            (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / g_dungeon_status.movement_frames_left;
     } else {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;

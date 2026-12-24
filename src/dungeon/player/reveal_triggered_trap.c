@@ -19,14 +19,14 @@ s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, 
         entry = base + slot;
 
         flags = entry->flags;
-        if (!(flags & 0x80)) {
+        if (!(flags & TRAP_HIDDEN)) {
             return 1;
         }
-        if (flags & 0x40) {
+        if (flags & TRAP_STAYS_HIDDEN) {
             result = 0;
             return result;
         }
-        entry->flags = flags & 0x7F;
+        entry->flags = flags & ~TRAP_HIDDEN;
         result = 0;
     }
 

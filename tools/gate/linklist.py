@@ -333,51 +333,6 @@ def is_placement(root, row_id):
     return e is not None and e["home"] != row_id
 
 
-def evidence_foff(root, entry):
-    """The file offset whose frozen bank evidence (maspsx noreturn census) a placement compiles with: its HOME's.
-    The TU's assembly spells home addresses, so the census must too; the home's census is the one that proved
-    the home bytes, and the same text saw the same declarations in every bank it was linked into."""
-    home = load(root)[2][entry["home"]]
-    if home["container"] != entry["container"]:
-        raise ValueError("cross-container placement: use evidence_scope: " + entry["row"])
-    return home["foff"]
-
-
-def evidence_scope(root, entry):
-    """(family, file offset) of the frozen evidence a placement compiles with: its HOME's (decision 75 (A): the
-    home may live in another container; the home's family evidence then applies, exactly as its own window
-    compiles it)."""
-    home = load(root)[2][entry["home"]]
-    return family(home["container"]), home["foff"]
-
-
-def evidence_offsets(root, container, offsets):
-    """Home offsets of the same-container placements among (container, offsets): the extra evidence a window
-    binds.  Cross-container homes are bound by cross_evidence (a separate key, so same-container digests stay)."""
-    by_place = load(root)[1]
-    out = set()
-    for off in offsets:
-        e = by_place.get((family(container), off))
-        if e is not None and e["home"] != e["row"]:
-            fam, foff = evidence_scope(root, e)
-            if fam == family(container):
-                out.add(foff)
-    return out
-
-
-def cross_evidence(root, container, offsets):
-    """{home family: {home offsets}} for the cross-container placements among (container, offsets)."""
-    by_place = load(root)[1]
-    out = {}
-    for off in offsets:
-        e = by_place.get((family(container), off))
-        if e is not None and e["home"] != e["row"]:
-            fam, foff = evidence_scope(root, e)
-            if fam != family(container):
-                out.setdefault(fam, set()).add(foff)
-    return out
-
-
 def _inside(img, address):
     return img["vma"] <= address < img["vma"] + img["size"]
 
@@ -934,6 +889,12 @@ def check(root, splits, registry, tu_of):
             bad.append(where + " extent differs from its split record")
         if split_vma(s) != e["vma"]:
             bad.append("%s vma 0x%X, split record links at 0x%X" % (where, e["vma"], split_vma(s) or 0))
+        # A placement is linked under the name of its address in the image; configure stops at any other name.
+        name = s.get("true_name")
+        if e["home"] != rid and (name or images[e["image"]].get("load_evidence")):
+            expected = "%s_%08X" % ("D" if s.get("row_kind") == "data" else "func", e["vma"])
+            if name != expected:
+                bad.append("%s split true_name %s, the image address names it %s" % (where, name, expected))
         if rid in module_rows and e["home"] != rid:
             # A home may be a module member: its member file is compiled standalone at the placement and the
             # window gate proves it (or fails closed). A placement row inside a module is a module placement.

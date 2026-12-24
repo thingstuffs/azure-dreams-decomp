@@ -116,9 +116,9 @@ void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s
     record->block->fields.y =
         ((row * 0x11) - (dialog->height / 2) + 0x7A);
     card_boot_build_slot_marker_packet(dialog, position, mode);
-    record->payload.data = position;
+    record->draw_commands = position;
     card_boot_highlight_dialog_text_range(
-        dialog->entries[row]->payload.data,
+        dialog->entries[row]->draw_commands,
         row_value,
         mode);
 }

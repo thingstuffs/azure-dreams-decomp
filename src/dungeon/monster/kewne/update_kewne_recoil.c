@@ -14,8 +14,6 @@
 
 /* Decays motion, then aligns the actor with its grid position. */
 void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 tile_coord;
-    s32 center_offset;
     s16 motion_frames;
     s32 align_frames;
 
@@ -68,15 +66,8 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_RECOIL_SETTLE:
         align_frames = body->action_timer;
         if (align_frames != 0) {
-            tile_coord = sprite->tile_x;
-            tile_coord <<= 6;
-            center_offset = motion->x.w.i - TILE_SIZE / 2;
-
-            motion->velocity_x.v = ((tile_coord - center_offset) << 15) /
-                                   align_frames;
-            center_offset = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - center_offset) << 15) /
-                                    body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / align_frames;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

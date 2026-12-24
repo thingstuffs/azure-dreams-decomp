@@ -44,6 +44,7 @@ void build_screen_outline(
     corners[0].vz = corners[1].vz = corners[2].vz = corners[3].vz =
         ReadGeomScreen();
 
+    /* BYTES: The zero point is cleared as two whole words; clearing the three members of an SVECTOR changes the code. */
     world_to_local_position(
         (SVECTOR *)screen_origin,
         &points[5]);
@@ -58,9 +59,9 @@ void build_screen_outline(
 
     if (use_fallback != 0) {
         angle = view_geometry->view.camera_rotation.parts.viewAngle + 0x600;
-        screen_point.vx = view_geometry->view.view_offset.parts.view_offset_x;
-        screen_point.vy = view_geometry->view.view_offset.parts.view_offset_y;
-        screen_point.vz = view_geometry->view.view_offset.parts.view_offset_z;
+        screen_point.vx = view_geometry->view.view_offset.parts.vx;
+        screen_point.vy = view_geometry->view.view_offset.parts.vy;
+        screen_point.vz = view_geometry->view.view_offset.parts.vz;
         world_to_local_position(&screen_point, &center);
 
         for (corner_index = 3; corner_index >= 0; corner_index--) {

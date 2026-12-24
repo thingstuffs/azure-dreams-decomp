@@ -17,7 +17,7 @@
 /* Allocates and initializes an object and its child display items. */
 /* Creates Univern with frames at univern_slot_a_direction_frames and a directional child display linked to the actor's sprite
  * resources. */
-void *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;

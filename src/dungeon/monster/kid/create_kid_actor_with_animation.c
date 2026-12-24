@@ -14,7 +14,7 @@
 #include "dungeon/effect/sprite.h"
 
 /* Creates a Kid actor and its linked directional display, then initializes status and tile placement. */
-void *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -63,7 +63,7 @@ void *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         body->route_room = -1;
         body->action_callback.handler = update_kid_behavior;
         actor->flags1C |= ACTOR_HOVERING;
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         body->tail.scratch.kid.bob_frame = 0;
         body->action_count = 1;
         body->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */

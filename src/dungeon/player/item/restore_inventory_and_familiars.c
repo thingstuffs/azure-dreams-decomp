@@ -4,6 +4,7 @@
 #include "shared/game_state.h"
 #include "dungeon/player.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "shared/sys_flags.h"
 #include "shared/entity.h"
@@ -91,7 +92,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     do {
         if (slot_ptr->kind == ITEM_KIND_FAMILIAR) {
             i = 0;
-            if (slot_ptr->flags & 0x20) {
+            if (slot_ptr->flags & ITEM_IN_USE) {
                 scratch = 0;
                 do {
                     if (dungeon->familiar_items[i] == slot_ptr) {
@@ -123,12 +124,12 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                                           spawned->species,
                                           slot_ptr);
                             dungeon->familiar_items[slot_index] = slot_ptr;
-                            slot_ptr->flags |= 0x20;
+                            slot_ptr->flags |= ITEM_IN_USE;
                             familiar_turn_counters_alias[slot_index] = 0;
                             if (spawned->mp == 0) {
                                 spawned->flags1C |= ACTOR_MP_EMPTY;
                             }
-                            familiar_record_slots[slot_ptr->flags & 0x1F] =
+                            familiar_record_slots[slot_ptr->flags & FAMILIAR_RECORD_MASK] =
                                 spawned;
                             update_owner_class_bits(spawned);
                             retain_spawn_resource(slot_ptr->subtype, 3);

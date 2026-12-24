@@ -11,26 +11,17 @@
 #include "engine/texture.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo_large.h"
+#include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
-
-void create_random_velocity_child_effect(); /* Unprototyped: canonical s16 parameters change this caller's argument setup; no shared prototype keeps it */
-void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset); /* matches the definition; kept local because dungeon/effect/particle.h also prototypes create_random_velocity_child_effect, which this caller keeps unprototyped */
 
 /* Updates the effect phases, particle bursts, movement, and directional sprite. */
 /* Shrinks Beldo while emitting particles, sustains spark bursts, then turns, moves, and hides the
  * encounter sprite. */
 void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 distance;
-    s32 burst_y;
-    s16 sustain_y;
     s32 direction;
-    s16 burst_x;
-    s16 sustain_x;
-    s32 random_bits;
     s32 count;
     s32 phase_active;
-    s32 rounded_step;
-    u16 width;
     s16 turn_ticks;
     s16 turned_angle;
     u16 angle;
@@ -38,8 +29,6 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     ActorRecord *heading;
     ActorRecord *linked_entity;
     SpriteFrameState *linked_object;
-    void *shrink_source;
-    void *burst_source;
     u32 common_page;
     s16 *table_page;
     u16 table_angle;
@@ -58,28 +47,15 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     case 0:
     {
         s32 shrink_step;
-        s32 scaled_step;
         heading->facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         actor->action_timer++;
         sprite->scale_y -= 0x14;
-        width = sprite->scale_x;
-        scaled_step = sprite->scale_y;
-        width -= 0x14;
-        scaled_step <<= 6;
-        scaled_step = 0 - scaled_step;
-        sprite->scale_x = width;
-        if (scaled_step < 0)
-            scaled_step += 0xFFF;
-        rounded_step = scaled_step;
-        count = 0;
-        shrink_step = rounded_step >> 0xC;
-        shrink_source = NODE_HEADER(actor);
-        while (count < 6) {
-            create_random_velocity_child_effect(shrink_source, 0xFFFFFF, 0xE, 0, 0, shrink_step);
-            count += 1;
-            shrink_source = NODE_HEADER(actor);
+        sprite->scale_x -= 0x14;
+        shrink_step = -(sprite->scale_y << 6) / 0x1000;
+        for (count = 0; count < 6; count++) {
+            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, shrink_step);
         }
         if (actor->action_timer == 1)
             play_sound_if_enabled(0xB1);
@@ -93,27 +69,16 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     case 1:
     {
         s32 burst_step;
-        s32 scaled_step;
         heading->facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-        scaled_step = 0 - (sprite->scale_y << 6);
-        if (scaled_step < 0)
-            scaled_step += 0xFFF;
-        count = 0;
-        burst_step = scaled_step >> 0xC;
-        burst_source = NODE_HEADER(actor);
-        while (count < 6) {
-            create_random_velocity_child_effect(burst_source, 0xFFFFFF, 0xE, 0, 0, burst_step);
-            count += 1;
-            burst_source = NODE_HEADER(actor);
+        burst_step = -(sprite->scale_y << 6) / 0x1000;
+        for (count = 0; count < 6; count++) {
+            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, burst_step);
         }
         actor->action_timer++;
         if (!(actor->action_timer & 1)) {
-            burst_x = (rand() & 0x1F) - 0xF;
-            burst_x = (burst_x << 16) >> 16;
-            burst_y = (s16)((rand() & 0x1F) - 0xF);
-            create_offset_half_scale_spark(position, burst_x, burst_y, (s16)((0 - (rand() & 0x1F)) - 0xA));
+            create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF, -(rand() & 0x1F) - 0xA);
         }
         if (!(actor->action_timer & 7))
             play_sound_if_enabled(0x817);
@@ -129,12 +94,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
         if (!(actor->action_timer & 7))
             play_sound_if_enabled(0x817);
         if (!(actor->action_timer & 1)) {
-            random_bits = rand();
-            sustain_x = (random_bits & 0x1F) - 0xF;
-            sustain_x = (sustain_x << 16) >> 16;
-            sustain_y = (rand() & 0x1F) - 0xF;
-            sustain_y = (sustain_y << 16) >> 16;
-            create_offset_half_scale_spark(position, sustain_x, sustain_y, (s16)((0 - (rand() & 0x1F)) - 0xA));
+            create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF, -(rand() & 0x1F) - 0xA);
         }
         break;
     case 4:

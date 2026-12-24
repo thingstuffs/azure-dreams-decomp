@@ -36,34 +36,34 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
 
     related = effect->follow;
     if (related == 0) {
-        phase = effect->state.s;
+        phase = effect->state;
         switch (phase) {
         case 0:
-            transform->x.w.i += ((effect->target->x.parts.whole.s - transform->x.w.i) * 4) /
-                               effect->timer.s;
-            transform->y.w.i += ((effect->target->y.parts.whole.s - transform->y.w.i) * 4) /
-                               effect->timer.s;
+            transform->x.w.i += ((effect->target->x.w.i - transform->x.w.i) * 4) /
+                               effect->timer;
+            transform->y.w.i += ((effect->target->y.w.i - transform->y.w.i) * 4) /
+                               effect->timer;
             transform->z.v +=
-                (effect->target->z.value -
-                 (rsin(effect->timer.s * 42) << 12) -
+                (effect->target->z.v -
+                 (rsin(effect->timer * 42) << 12) -
                  transform->z.v) /
-                effect->timer.s;
+                effect->timer;
 
-            if (effect->brightness.s < 0xC0) {
-                effect->brightness.u += 0x10;
+            if (effect->brightness < 0xC0) {
+                effect->brightness += 0x10;
             }
-            fade_in_brightness = effect->brightness.byte;
+            fade_in_brightness = effect->brightness;
             sprite->color.c.g = fade_in_brightness;
             sprite->color.c.b = fade_in_brightness;
             sprite->color.c.r = fade_in_brightness;
 
-            frames_left = effect->timer.u - 1;
-            effect->timer.s = frames_left;
+            frames_left = effect->timer - 1;
+            effect->timer = frames_left;
             if (frames_left <= 0) {
-                transform->x.w.i = effect->target->x.parts.whole.u;
-                transform->y.w.i = effect->target->y.parts.whole.u;
-                transform->z.w.i = effect->target->z.parts.whole.u;
-                effect->state.u++;
+                transform->x.w.i = effect->target->x.w.i;
+                transform->y.w.i = effect->target->y.w.i;
+                transform->z.w.i = effect->target->z.w.i;
+                effect->state++;
             }
             break;
         case 1:
@@ -76,15 +76,15 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
                 related_sprite->color.c.b = ((effect->ticks & 3) * 0x10) + 0x40;
             }
 
-            fade_brightness = effect->brightness.s;
+            fade_brightness = effect->brightness;
             fade_brightness -= fade_brightness >> 3;
-            effect->brightness.u = fade_brightness;
-            fade_out_brightness = effect->brightness.byte;
+            effect->brightness = fade_brightness;
+            fade_out_brightness = effect->brightness;
             sprite->color.c.g = fade_out_brightness;
             sprite->color.c.b = fade_out_brightness;
             sprite->color.c.r = fade_out_brightness;
 
-            if (effect->brightness.s < 0x11) {
+            if (effect->brightness < 0x11) {
                 NODE_MARK_REMOVE(effect);
             }
         }
@@ -99,15 +99,15 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
         related = parent->sprite;
         related_sprite = related;
         source_brightness = related_sprite->color.c.r;
-        brightness_offset = effect->shade_offset.u;
+        brightness_offset = effect->shade_offset;
         brightness_delta = source_brightness - brightness_offset;
         brightness = brightness_delta;
         if ((s16)brightness_delta < 0x20) {
             brightness = 0;
         }
 
-        frames_left = effect->timer.u - 1;
-        effect->timer.s = frames_left;
+        frames_left = effect->timer - 1;
+        effect->timer = frames_left;
         if ((frames_left <= 0) && (brightness == 0)) {
             NODE_MARK_REMOVE(effect);
         }

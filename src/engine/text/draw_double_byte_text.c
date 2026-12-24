@@ -35,12 +35,12 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y)
             cursor += 2;
             if (code_u16 == 0x8140) {
                 tile_index = 0;
-            } else if (((u32)((glyph_code + 0x7DA0) & 0xFFFF)) < 0x1AU) {
-                tile_index = glyph_code + 0x7DC1;
-            } else if (((u32)((glyph_code + 0x7D7F) & 0xFFFF)) < 0x1AU) {
-                tile_index = glyph_code + 0x7DC0;
-            } else if (((u32)((glyph_code + 0x7DB1) & 0xFFFF)) < 0xAU) {
-                tile_index = glyph_code + 0x7DC1;
+            } else if (((u32)((glyph_code - 0x8260) & 0xFFFF)) < 0x1AU) {
+                tile_index = glyph_code - 0x8260 + 33;
+            } else if (((u32)((glyph_code - 0x8281) & 0xFFFF)) < 0x1AU) {
+                tile_index = glyph_code - 0x8281 + 65;
+            } else if (((u32)((glyph_code - 0x824F) & 0xFFFF)) < 0xAU) {
+                tile_index = glyph_code - 0x824F + 16;
             } else {
                 switch (code_u16) {
                 default: draw_enabled = 0; break;

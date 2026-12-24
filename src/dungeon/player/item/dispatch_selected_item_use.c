@@ -55,8 +55,8 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     case ITEM_KIND_LOUPE:
     case ITEM_KIND_SAND:
     case 11:
-    case 12:
-    case 13:
+    case ITEM_KIND_GOODS:
+    case ITEM_KIND_TOWN_ITEM:
     case ITEM_KIND_COIN:
         result = dispatch_dungeon_category_action(actor, selected_item_record_alias.item, 3, 0);
         break;

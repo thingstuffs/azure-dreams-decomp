@@ -8,13 +8,13 @@
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/system/random.h"
 extern u8 kid_slot_a_child_display_direction_frames[];
 
 typedef unsigned long uptr;
 
 
 
-extern s32 generate_random_value(void);
 #include "engine/graphics/select_sprite_entry_api.h"
 struct SpriteFrameState;
 #include "engine/texture.h"

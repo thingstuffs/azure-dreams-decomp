@@ -112,7 +112,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = stealth_behavior_entry;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
 
         return;
     default:

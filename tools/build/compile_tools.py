@@ -16,7 +16,7 @@ import sys
 ENTRY_POINTS = (
     'tools/build/mkbuild.py', 'tools/build/ccproc.py', 'tools/build/asproc.py',
     'tools/build/slus_rodata_trim.py', 'tools/build/slus_data_pieces.py',
-    'tools/gate/overlay_module_gate.py', 'tools/gate/gen_noreturn_syms.py',
+    'tools/gate/overlay_module_gate.py',
     'tools/gate/overlay_local_gate.py', 'tools/maspsx/maspsx.py',
 )
 FUNCTIONS = {
@@ -25,8 +25,6 @@ FUNCTIONS = {
     'tools/build/slus_data_pieces.py': ('main',),
     # The native builder calls through a module passed as G to allocation code.
     'tools/gate/overlay_module_gate.py': ('build', 'sections', 'payload_spec'),
-    # overlay_evidence loads this module by filename and calls through its result.
-    'tools/gate/gen_noreturn_syms.py': ('scan_text',),
     # load_gate imports this module by name, rather than a Python import statement.
     'tools/gate/overlay_local_gate.py': (),
     'tools/maspsx/maspsx.py': ('main',),
@@ -39,8 +37,8 @@ SHELL_SCRIPTS = ('tools/build/cc.sh', 'tools/build/as.sh')
 # the evidence. Placement, link, layout and gate tools stay in compiletools.list
 # (they still schedule every compile rule) and in linktools.list, which every
 # image rule depends on, so an edit to one of them reruns the gates and relinks
-# while identical objects are restored. Native module recipes and recipes on the
-# live noreturn path run gate code inside the compile and keep the whole list.
+# while identical objects are restored. Native module recipes run
+# gate code inside the compile and keep the whole list.
 #
 # Subprocess front ends of every object: cc.sh -> ccproc.py (+ name_inputs.py)
 # -> maspsx -> GNU as, as.sh -> asproc.py, and the SLUS post-compile scripts.

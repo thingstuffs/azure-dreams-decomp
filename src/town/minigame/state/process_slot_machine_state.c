@@ -171,7 +171,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
         index = 2;
         reel_mode = index;
         while (index >= 0) {
-            MinigameDisplayObjectsBody *reel = NODE_BODY(state->reels[index]);
+            SlotReelBody *reel = &state->reels[index]->body;
             index--;
             reel->state = reel_mode;
         }
@@ -182,7 +182,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
     case 5:
     {
         s16 reel_index = state->ticks;
-        MinigameDisplayObjectsBody *reel = NODE_BODY(state->reels[reel_index]);
+        SlotReelBody *reel = &state->reels[reel_index]->body;
         if (reel->state != 3) {
             return;
         }
@@ -198,9 +198,9 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             state->stop_delay = 0;
         if ((input->pressed_buttons & PAD_CROSS) != 0 &&
             state->stop_delay == 0) {
-            MinigameDisplayObjectsBody *reel;
+            SlotReelBody *reel;
             SD_Call(AUDIO_SLOT_REEL_STOP);
-            reel = NODE_BODY(state->reels[state->ticks]);
+            reel = &state->reels[state->ticks]->body;
             reel->state = 4;
             state->stop_delay = 10;
             state->ticks++;
@@ -215,9 +215,9 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             do {
                 s32 *symbol_out = &symbols[index][angle];
                 u8 *strip = slot_machine_column_tiles[index];
-                MinigameDisplayObjectsBody *reel = NODE_BODY(state->reels[index]);
+                SlotReelBody *reel = &state->reels[index]->body;
 
-                *symbol_out = strip[(angle + reel->column_offset) % 12];
+                *symbol_out = strip[(angle + reel->symbol) % 12];
             } while (--angle >= 0);
         } while (--index >= 0);
 
@@ -308,7 +308,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
         }
 
         if ((state->win_flags & 1) != 0) {
-            coin = allocate_flagged_object_node(0x100);
+            coin = allocate_flagged_object_node(NODE_ANIMATION);
             if (coin != NULL) {
                 coin->update_callback = update_minigame_image_animation;
             }
@@ -371,7 +371,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             return;
         }
 
-        coin = allocate_flagged_object_node(0x136);
+        coin = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         if (coin == NULL) {
             return;
         }

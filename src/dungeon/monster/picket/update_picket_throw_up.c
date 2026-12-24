@@ -17,7 +17,7 @@
 /* ActorRecord.action_phase of the action with which Picket shows the stolen item. */
 enum PicketThrowUpPhase {
     PICKET_THROW_UP_BEGIN = 0, /* play the sound and create the item sprite */
-    PICKET_THROW_UP_HOLD = 1, /* wait eleven ticks, then spend MP and give control back */
+    PICKET_THROW_UP_HOLD = 1, /* wait eleven ticks (off screen go on at once), then spend MP and give control back */
 };
 
 /* Picket throws the carried item out: the item's own update puts it on the floor, and Picket carries nothing. After ten

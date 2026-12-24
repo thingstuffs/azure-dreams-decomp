@@ -40,6 +40,9 @@ struct ObjectPosition;
 #include "engine/node/allocation.h"
 #include "dungeon/actor/state.h"
 #include "sdk/libgte.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 
 struct SpriteFrameState;
 struct ObjectPosition;
@@ -67,7 +70,7 @@ typedef struct SnowmanConvergingSpriteBody {
     s32 acceleration_z;
 } SnowmanConvergingSpriteBody;
 
-typedef DirectionOffsetTable SnowmanDirectionTable;
+typedef EffectDirectionOffsets SnowmanDirectionTable;
 
 /* Motion, phase, sprite source, and radial extent for oscillating particles. */
 typedef struct RandomizedOscillatingEffectBody {
@@ -82,17 +85,13 @@ typedef struct RandomizedOscillatingEffectBody {
 } RandomizedOscillatingEffectBody;
 
 
-extern s32 Control_CD();
+extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 extern const SnowmanDirectionTable snowman_attack_direction_offsets;
 extern const SnowmanDirectionTable oscillating_effect_directions;
-s32 generate_random_value(); /* Callers pass zero or one argument. The function replaces the argument value before reading it. */
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -100,9 +99,7 @@ struct ObjectNodeHeader;
 #include "engine/cd.h"
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #include "engine/graphics.h"
-s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
@@ -136,7 +133,7 @@ void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPo
 void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z);
-void *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height);
+struct ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_snowman_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *state);
@@ -150,7 +147,7 @@ void hop_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 void update_snowman_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void advance_timed_attack_animation_and_damage(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_snowman_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_snowman_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_monster_knock_back_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void remove_defeated_snowman(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void shrink_hopping_snowman(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_snowman_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

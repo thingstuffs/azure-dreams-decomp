@@ -98,13 +98,12 @@ void update_actor_movement_and_tile_position(ActorRecord *body, ObjectPosition *
             else {
                 u16 next_angle;
                 s32 direction = actor->approach_direction;
-                s32 direction_offset;
                 s32 target_x;
                 s32 target_y;
                 direction += primary_actor_record->facing >> 9;
-                direction_offset = (direction & 7) * 2;
-                target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction_offset >> 1];
-                target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction_offset >> 1];
+                direction &= 7;
+                target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction];
+                target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction];
                 if ((sprite->tile_x == (u16) target_x) && (sprite->tile_y == (u16) target_y)) {
                     actor->movement_queue_state &= PATH_LENGTH_MASK;
                     return;

@@ -7,8 +7,8 @@
 
 extern s32 D_800814A0;
 
-/* Clear the owner's sequence word, count the sequence complete in the owner, and set bit 0x8000 in the sequence
- * node's, each child's and the global flags. */
+/* Clear the owner's sequence word, count the sequence complete in the owner, and ask for the removal of the
+ * sequence node and its 16 children. */
 void mark_group_for_removal(ObjectNodeHeader *node)
 {
     s32 child_index;

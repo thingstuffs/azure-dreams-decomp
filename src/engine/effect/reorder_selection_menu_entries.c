@@ -7,17 +7,13 @@
 void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
     AnimatedSelectionEntry *sorted[4];
     s32 index;
-    AnimatedSelectionEntry **dest;
-    AnimatedSelectionEntry **pair;
 
     index = 0;
     if (list->count > 0) {
-        dest = sorted;
         do {
             AnimatedSelectionEntry *entry = list->entries[index];
+            sorted[index] = entry;
             index++;
-            *dest = entry;
-            dest++;
         } while (index < list->count);
     }
 
@@ -26,11 +22,9 @@ void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
 
     index = 0;
     if (list->count - 1 > 0) {
-        pair = sorted;
         do {
-            void *current = pair[0];
-            void *next = pair[1];
-            pair++;
+            void *current = sorted[index];
+            void *next = sorted[index + 1];
             link_typed_list_node(current, next);
             index++;
         } while (index < list->count - 1);

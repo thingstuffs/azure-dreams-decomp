@@ -62,11 +62,9 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         case 1:
             direction_offset = FACING_DIRECTION(motion->source_actor->facing);
             motion->unk_28.w.i =
-                (actor->tail.scratch.golem.tile_x * 64) +
-                ((dir_step_x[direction_offset] + 1) * 32);
+                actor->tail.scratch.golem.tile_x * 64 + (1 + dir_step_x[direction_offset]) * (64 / 2);
             motion->unk_2C.w.i =
-                (motion->owner->tail.scratch.golem.tile_y * 64) +
-                ((dir_step_y[direction_offset] + 1) * 32);
+                motion->owner->tail.scratch.golem.tile_y * 64 + (1 + dir_step_y[direction_offset]) * (64 / 2);
             motion->unk_30.w.i = base.z.w.i;
 
             work.offset.distance[0] = abs(motion->unk_28.w.i - base.x.w.i);
@@ -165,24 +163,11 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     case 2:
     {
         s32 random_angle;
-        s32 elevation_base;
-        s32 quotient;
-        s32 elevation_remainder;
-        s32 azimuth_base;
-        s32 quotient_2;
-        s32 azimuth_remainder;
-        random_angle = rand();
-        elevation_base = (u16)motion->elevation_angle + 0x400;
 
-        quotient = random_angle / 2048;
-        elevation_remainder = random_angle - (quotient << 11);
-        motion->elevation_angle = elevation_base + elevation_remainder;
         random_angle = rand();
-        azimuth_base = (u16)motion->azimuth_angle + 0x400;
-
-        quotient_2 = random_angle / 2048;
-        azimuth_remainder = random_angle - (quotient_2 << 11);
-        motion->azimuth_angle = azimuth_base + azimuth_remainder;
+        motion->elevation_angle += 0x400 + random_angle % 2048;
+        random_angle = rand();
+        motion->azimuth_angle += 0x400 + random_angle % 2048;
 
         position->x.v = motion->unk_28.v + (((rsin(motion->elevation_angle) >> 4) *
             (rsin(motion->azimuth_angle) >> 4)) << 5);

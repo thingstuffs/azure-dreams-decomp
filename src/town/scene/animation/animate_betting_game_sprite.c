@@ -4,6 +4,7 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/collection.h"
+#include "shared/object_node_flags.h"
 
 /* Moves the sprite into place, bobs it, and marks it for removal after it moves out. */
 void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition *motion_data) {
@@ -81,7 +82,7 @@ void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition 
         if (motion_data->z.v <= (s32)0xFE000000) {
             u16 *flags = &NODE_HEADER(state_data)->flags;
 
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;
         }
         return;

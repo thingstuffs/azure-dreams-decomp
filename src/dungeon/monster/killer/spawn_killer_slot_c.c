@@ -28,7 +28,7 @@ typedef struct ActorSprite ActorSprite;
 /* Allocates and initializes a dungeon object with flags and placement parameters. */
 /* Creates Killer with default frames at killer_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_killer_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;

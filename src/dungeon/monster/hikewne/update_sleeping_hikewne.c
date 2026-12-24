@@ -23,20 +23,10 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
 
-/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
-enum HikewneSleepPhase {
-    HIKEWNE_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
-    HIKEWNE_SLEEP_SINK = 1, /* wait for the height to reach 0 */
-    HIKEWNE_SLEEP_LIE_DOWN = 2, /* wait three ticks */
-    HIKEWNE_SLEEP_WAIT = 3, /* wait asleep; if it is off screen when the sleep ends, give control back at once */
-    HIKEWNE_SLEEP_WAKE = 4, /* wait for the end of the first frames after the sleep */
-    HIKEWNE_SLEEP_END = 5, /* wait five ticks, then give control back */
-};
-
 /* Advances the actor state sequence and selects effects for its facing direction. */
-/* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
+/* Animates the monster's status-slot-1 entry and recovery, updates MP and turns while active, then restores
  * its normal callback. */
-void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
     case HIKEWNE_SLEEP_BEGIN:

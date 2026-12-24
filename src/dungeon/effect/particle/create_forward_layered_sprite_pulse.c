@@ -35,7 +35,7 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
     source_state = NODE_BODY(beldo_actor_nodes);
     source_pos = beldo_actor_nodes->position;
     for (effect_index = 0; effect_index < 0x10; effect_index++) {
-        effect = allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
             effect_state->ticks_remaining = 0xE;

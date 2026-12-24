@@ -24,7 +24,7 @@ ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, Ob
     ObjectPosition *effect_data;
     void *effect_name;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
         effect_name = random_variant_sprite_entries;

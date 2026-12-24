@@ -20,7 +20,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
 
         do {
             ObjectNodeHeader *object;
-            void *allocation = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            void *allocation = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
 
             if (allocation != NULL) {
                 SpriteFrameState *primitive;

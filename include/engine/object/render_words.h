@@ -7,9 +7,9 @@
 #include "engine/node/allocation.h"
 #include "engine/node/registration.h"
 #include "engine/window.h"
+#include "engine/window/params.h"
 
-/* The import declares the first 12 bytes of the 0x54-byte template. */
-extern const u8 attached_node_default_parameters[12];
+extern const WindowParameters attached_node_default_parameters;
 extern s16 attached_node_variant_data[];
 extern SpritePartCommand attached_node_default_render_data[1];
 

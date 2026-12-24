@@ -22,6 +22,14 @@
 typedef struct Node Node;
 
 
+/* ActorRecord.action_phase of the attack. */
+enum PicketAttackPhase {
+    PICKET_ATTACK_BEGIN = 0, /* set the frames; off screen do the damage at once and go to RETURN */
+    PICKET_ATTACK_LEAP = 1, /* leap at frame 1; off screen at once */
+    PICKET_ATTACK_STRIKE = 2, /* fly for four ticks, do the damage at the first */
+    PICKET_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
+};
+
 /* Updates movement animation and settles the actor at its target tile. */
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -39,9 +47,9 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     direction_y = dir_step_y[direction_offset >> 1];
     state = body->action_phase;
     switch (state) {
-    case 0:
+    case PICKET_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 0xFF;
+            body->action_phase = PICKET_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -54,7 +62,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             0);
         body->action_phase++;
         return;
-    case 1:
+    case PICKET_ATTACK_LEAP:
         if ((sprite->frame_index == state &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -68,7 +76,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_phase++;
         }
         return;
-    case 2:
+    case PICKET_ATTACK_STRIKE:
         body->action_timer--;
         if (body->action_timer == 3) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -84,10 +92,10 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
         motion->velocity_z.v = 0;
-        body->action_phase = 0xFF;
+        body->action_phase = PICKET_ATTACK_RETURN;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         return;
-    case 0xFF:
+    case PICKET_ATTACK_RETURN:
         target_x = tile_origin(sprite->tile_x);
         current_x = motion->x.w.i - TILE_SIZE / 2;
 

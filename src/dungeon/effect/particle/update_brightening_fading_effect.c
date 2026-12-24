@@ -42,7 +42,7 @@ extern s32 D_80027328;
 /* The module entry occupies the
  * first read-only word. The aligned switch
  * table follows, before the code. */
-void (*const dungeon_197e800_entry)(void *) = update_seven_by_seven_tile_grid_spell;
+void (*const dungeon_197e800_entry)(SevenBySevenTileSpellBody *) = update_seven_by_seven_tile_grid_spell;
 
 /* spell.phase of the spell on seven by seven tiles. */
 enum TileGridSpellPhase {
@@ -54,15 +54,14 @@ enum TileGridSpellPhase {
 };
 
 /* Advances the object's state and draws its 7-by-7 grid. */
-void update_seven_by_seven_tile_grid_spell(void *body)
+void update_seven_by_seven_tile_grid_spell(SevenBySevenTileSpellBody *object_bytes)
 {
-    SevenBySevenTileSpellBody *object_bytes = body;
     GameWork *palette = &g_game_work;
     ActorRecord *source;
     LitMeshFace **row;
     LitMeshFace **clear_row;
     LitMeshFace **clear_cell;
-    GpuRect rect;
+    GpuRectBuffer rect;
     s32 row_index;
     s32 col_index;
     s32 y;
@@ -155,21 +154,21 @@ void update_seven_by_seven_tile_grid_spell(void *body)
         break;
     }
 
-    rect.x = 0x340;
-    rect.y = 0x180;
-    rect.data.half.z = 0x70;
-    rect.data.half.w = 0x70;
+    rect.rect.x = 0x340;
+    rect.rect.y = 0x180;
+    rect.rect.w = 0x70;
+    rect.rect.h = 0x70;
     draw_textured_ellipse(&brightening_effect_ellipse_data, &rect, 0, 2);
 
     for (row_index = 0, cell_size = 0x10, row = terrain_effect_cell_surfaces[0], y = 0x180;
          row_index < 7; row_index++) {
         for (col_index = 0; col_index < 7;) {
-            rect.x = 0x340 + col_index * 0x10;
-            rect.y = y;
-            rect.data.half.z = cell_size;
-            rect.data.half.w = cell_size;
+            rect.rect.x = 0x340 + col_index * 0x10;
+            rect.rect.y = y;
+            rect.rect.w = cell_size;
+            rect.rect.h = cell_size;
             cell_face = row[col_index];
-            draw_buffered_textured_quad_pair(&rect, cell_face);
+            draw_buffered_textured_quad_pair(&rect.rect, cell_face);
             col_index++;
         }
         row += 8;
@@ -251,10 +250,10 @@ void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *sour
     if (obj != NULL) {
         rect.words[0] = 0x01000340;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(&shared_effect_ellipse_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &rect, 1, 0);
         rect.words[0] = 0x01000360;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(&brightening_effect_ellipse_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(&brightening_effect_ellipse_parameters, &rect, 1, 0);
         motion = obj->position;
         obj->update_callback = update_brightening_fading_effect;
         motion->x.w.i = origin->x.w.i;
@@ -364,28 +363,26 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
 }
 
 /* Animate nearby tile heights and fade the color, then finalize the dungeon transition. */
-void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin) {
-    FadeColor *fade_color;
+void animate_tile_heights_and_transition(TileGridBody *body, ObjectPosition *origin) {
+    DungeonParameters *ellipse;
     s32 grid_x;
     s32 grid_y;
     s32 tile_x;
-    s32 grid_y_fixed;
     s32 tile_y;
-    s32 grid_x_fixed;
     s32 scratch;
     s32 offset_y;
     s32 random_value;
     ActorRecord *tile;
 
     terrain_effect_update_count++;
-    if (state->active == 0) {
-        if (!(state->timer & 3)) {
+    if (body->phase == 0) {
+        if (!(body->ticks_left & 3)) {
             initialize_timed_motion_step(8, 16);
         }
-        fade_color = &brightening_effect_ellipse_data;
-        fade_color->red += (0xF0 - fade_color->red) / (s16)state->timer;
-        fade_color->green += (0x40 - fade_color->green) / (s16)state->timer;
-        fade_color->blue += (0x20 - fade_color->blue) / (s16)state->timer;
+        ellipse = &brightening_effect_ellipse_data;
+        ellipse->center_color.c.r += (0xF0 - ellipse->center_color.c.r) / (s16)body->ticks_left;
+        ellipse->center_color.c.g += (0x40 - ellipse->center_color.c.g) / (s16)body->ticks_left;
+        ellipse->center_color.c.b += (0x20 - ellipse->center_color.c.b) / (s16)body->ticks_left;
 
         for (grid_y = 1; grid_y < 7; grid_y++) {
             scratch = ((u16)origin->y.w.i >> 6) - 3;
@@ -408,13 +405,10 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
             }
         }
 
-        state->timer--;
-        if ((s16)state->timer <= 0) {
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
             for (grid_y = 0; grid_y < 7; grid_y++) {
-                grid_x = 0;
-                grid_y_fixed = grid_y << 16;
-                grid_x_fixed = grid_x;
-                while (grid_x < 7) {
+                for (grid_x = 0; grid_x < 7; grid_x++) {
                     scratch = grid_x - 3;
                     tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor,
                                          (((u16)origin->x.w.i >> 6) + scratch) & 0xFFFF,
@@ -422,24 +416,21 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                     if (tile != 0 && tile != bright_effect_source_actor) {
                         apply_attack_power_and_element_effects(
                             tile, 16, bright_effect_config_byte, 9,
-                            calculate_planar_heading(grid_x_fixed >> 16,
-                                               grid_y_fixed >> 16, 3, 3),
+                            calculate_planar_heading(grid_x, grid_y, 3, 3),
                             bright_effect_attacker_actor, 2);
                         tile->flags14 &= ~ACTOR_MOTION_HELD;
                     }
-                    create_terrain_tile_quad(grid_x_fixed >> 16, grid_y_fixed >> 16, origin);
-                    grid_x_fixed += 0x10000;
-                    grid_x++;
+                    create_terrain_tile_quad(grid_x, grid_y, origin);
                 }
             }
-            state->timer = 8;
-            state->active++;
+            body->ticks_left = 8;
+            body->phase++;
             return;
         }
     } else {
-        state->timer--;
-        if ((s16)state->timer <= 0) {
-            NODE_MARK_REMOVE(state);
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
+            NODE_MARK_REMOVE(body);
         }
     }
 }
@@ -448,7 +439,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
 void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, SpriteFrameState *sprite, s16 tile_x, s16 tile_y)
 {
     GpuContext **render_state = &g_game_work.draw_buffer;
-    HeightGridQuadScratch *scratch = (HeightGridQuadScratch *)0x1F800000;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     TerrainQuadPacket *packet;
     SpritePartTexture *texture;
     s16 left;
@@ -459,11 +450,12 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     s32 visible_3;
     s32 visible_01;
     s32 visible_012;
+    s32 texture_end;
 
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->object_matrix.t[0] = origin->x.w.i + ((tile_x - 3) << 6);
-    scratch->object_matrix.t[1] = origin->y.w.i + ((tile_y - 3) << 6);
-    scratch->object_matrix.t[2] = origin->z.w.i;
+    scratch->matrix_D0.t[0] = origin->x.w.i + ((tile_x - 3) << 6);
+    scratch->matrix_D0.t[1] = origin->y.w.i + ((tile_y - 3) << 6);
+    scratch->matrix_D0.t[2] = origin->z.w.i;
 
     scratch->vertices[0].vz = terrain_effect_height_grid[tile_x][tile_y] / 2;
     scratch->vertices[1].vz = terrain_effect_height_grid[tile_x + 1][tile_y] / 2;
@@ -473,16 +465,16 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     packet = g_game_work.draw_buffer->packetCursor;
     PushMatrix();
 
-    scratch->scale.x = sprite->scale_x * 2;
-    scratch->scale.y = sprite->scale_y * 2;
-    scratch->scale.z = 0x2000;
-    scratch->object_angles.vx = scratch->object_angles.vz = scratch->object_angles.vy = 0;
-    RotMatrix(&scratch->object_angles, &scratch->object_matrix);
-    ReadRotMatrix(&scratch->camera_matrix);
-    CompMatrix(&scratch->camera_matrix, &scratch->object_matrix, &scratch->composed_matrix);
-    ScaleMatrix(&scratch->composed_matrix, &scratch->scale);
-    SetTransMatrix(&scratch->composed_matrix);
-    SetRotMatrix(&scratch->composed_matrix);
+    scratch->input.vx = sprite->scale_x * 2;
+    scratch->input.vy = sprite->scale_y * 2;
+    scratch->input.vz = 0x2000;
+    scratch->angles.vx = scratch->angles.vz = scratch->angles.vy = 0;
+    RotMatrix(&scratch->angles, &scratch->matrix_D0);
+    ReadRotMatrix(&scratch->view_matrix);
+    CompMatrix(&scratch->view_matrix, &scratch->matrix_D0, &scratch->matrix_50);
+    ScaleMatrix(&scratch->matrix_50, &scratch->input);
+    SetTransMatrix(&scratch->matrix_50);
+    SetRotMatrix(&scratch->matrix_50);
 
     texture = sprite->source;
     scratch->vertices[0].vx = scratch->vertices[2].vx = left = texture->offset_x;
@@ -496,7 +488,7 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
                           &packet->xy2.word, &packet->xy3.word,
                           &scratch->depth_cue, &scratch->gte_flag);
 
-    if (scratch->sort_depth < 0x1E0) {
+    if (scratch->sort_depth < 0x1E0U) {
         visible_0 = 0;
         if ((u16)(packet->xy0.parts.x + 0x20) < 0x181) {
             visible_0 = (u16)(packet->xy0.parts.y + 0x20) < 0x121;
@@ -517,10 +509,10 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
         }
 
         if ((visible_012 | visible_3) != 0) {
-            scratch->texture_u = texture->u0;
-            scratch->texture_width = texture->width;
-            scratch->texture_v = texture->v0;
-            scratch->texture_height = texture->height;
+            scratch->uv_u_start = texture->u0;
+            scratch->uv_u_extent = texture->width;
+            scratch->uv_v_start = texture->v0;
+            scratch->uv_v_extent = texture->height;
 
             packet->uv0.h.attr = sprite->clut + texture->clut;
             if (sprite->tpage_abr != 0) {
@@ -529,25 +521,27 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
                 packet->uv1.h.attr = texture->tpage;
             }
 
-            if (scratch->texture_u + scratch->texture_width >= 0x100) {
-                scratch->texture_width--;
+            texture_end = scratch->uv_u_start + scratch->uv_u_extent;
+            if (texture_end >= 0x100) {
+                scratch->uv_u_extent--;
             }
-            if (scratch->texture_v + scratch->texture_height >= 0x100) {
-                scratch->texture_height--;
+            texture_end = scratch->uv_v_start + scratch->uv_v_extent;
+            if (texture_end >= 0x100) {
+                scratch->uv_v_extent--;
             }
-            scratch->texture_width += scratch->texture_u;
-            scratch->texture_height += scratch->texture_v;
-            scratch->texture_v <<= 8;
-            scratch->texture_height <<= 8;
-            packet->uv0.h.uv = scratch->texture_v + scratch->texture_u;
-            packet->uv1.h.uv = scratch->texture_v + scratch->texture_width;
-            packet->uv2.h.uv = scratch->texture_height + scratch->texture_u;
-            packet->uv3.h.uv = scratch->texture_height + scratch->texture_width;
+            scratch->uv_u_extent += scratch->uv_u_start;
+            scratch->uv_v_extent += scratch->uv_v_start;
+            scratch->uv_v_start <<= 8;
+            scratch->uv_v_extent <<= 8;
+            packet->uv0.h.uv = scratch->uv_v_start + scratch->uv_u_start;
+            packet->uv1.h.uv = scratch->uv_v_start + scratch->uv_u_extent;
+            packet->uv2.h.uv = scratch->uv_v_extent + scratch->uv_u_start;
+            packet->uv3.h.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
-            if (scratch->composed_matrix.m[0][0] >= 0x1800) {
+            if (scratch->matrix_50.m[0][0] >= 0x1800) {
                 packet->uv1.b.texel_u = packet->uv3.b.texel_u--;
             }
-            if (scratch->composed_matrix.m[1][1] >= 0x1800) {
+            if (scratch->matrix_50.m[1][1] >= 0x1800) {
                 packet->uv2.b.texel_v = packet->uv3.b.texel_v--;
             }
             if ((s16)packet->xy0.parts.x > (s16)packet->xy3.parts.x) {
@@ -576,7 +570,7 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
 }
 
 /* Sets tile bounds and dispatches tiles for a seven-by-seven grid. */
-s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_seven_by_seven_tile_grid(TileGridBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 column;
     s32 row;
     s32 tile_y;
@@ -593,19 +587,19 @@ s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *
     do {
         row_arg = (s16)row;
         for (column = 0; column < 7; column++) {
-            tile_data->u0 = column * 0x10;
-            tile_data->v0 = tile_y;
+            body->part.u0 = column * 0x10;
+            body->part.v0 = tile_y;
             if (column == last_tile) {
-                tile_data->width = edge_size;
+                body->part.width = edge_size;
             } else {
-                tile_data->width = tile_size;
+                body->part.width = tile_size;
             }
             if (row == last_tile) {
-                tile_data->height = edge_size;
+                body->part.height = edge_size;
             } else {
-                tile_data->height = tile_size;
+                body->part.height = tile_size;
             }
-            project_height_grid_object_quad(tile_data, position, sprite, column, row_arg);
+            project_height_grid_object_quad(&body->part, position, sprite, column, row_arg);
         }
         row += 1;
         tile_y += 0x10;
@@ -935,7 +929,7 @@ void restore_saved_map_tile_region(void)
 
    /* Select a cell surface at the given position using plane height and containment tests. */
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
-    Work *scratch;
+    TerrainQueryScratch *scratch;
     LitMeshFace *polygon;
     MapVertex *vertices;
     SVECTOR *planes;
@@ -947,7 +941,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     u16 cell_x;
     u16 cell_y;
 
-    scratch = (Work *)0x1F800000;
+    scratch = (TerrainQueryScratch *)0x1F800000;
     scratch->query.best_height = 0x400;
     scratch->query.query_x = world_x & 0x3F;
     scratch->query.query_y = world_y & 0x3F;
@@ -1024,7 +1018,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
 }
 
 /* Renders data with the active buffer offset between ordering-table commands. */
-void draw_buffered_textured_quad_pair(GpuRect *cell_rect, LitMeshFace *face)
+void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face)
 {
     u8 *start_packet;
     u8 *end_packet;
@@ -1070,7 +1064,7 @@ void draw_buffered_textured_quad_pair(GpuRect *cell_rect, LitMeshFace *face)
 
     end_context = *draw_contexts;
     end_packet = end_context->packetCursor; end_context->packetCursor += 0xC;
-    SetDrawArea(end_packet, (struct RECT *)cell_rect);
+    SetDrawArea(end_packet, cell_rect);
     AddPrim(ordering_table, end_packet);
 }
 
@@ -1084,7 +1078,7 @@ static __inline__ u16 translate_x(s32 x, u16 offset) { x -= 0xA0; return offset 
 static __inline__ s32 translate_y(s32 y, u16 offset, s32 buffer_offset) { y -= 0x78; return y + (offset + buffer_offset); }
 
 /* Builds and submits a shaded textured quad at the requested screen position. */
-void build_shaded_textured_quad(s32 y_offset, GpuRect *cell_rect, LitMeshFace *source_face, u32 *ordering_table) {
+void build_shaded_textured_quad(s32 y_offset, RECT *cell_rect, LitMeshFace *source_face, u32 *ordering_table) {
     GpuContext *root = g_game_work.draw_buffer;
     TerrainQuadPacket *record;
     GameWork *globals;
@@ -1343,7 +1337,7 @@ s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosi
 }
 
    /* Creates a terrain tile quad using grid heights and the supplied origin. */
-void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
+void create_terrain_tile_quad(s16 tile_x, s16 tile_y, ObjectPosition *origin) {
     ObjectNodeHeader *object;
     TerrainTileQuadBody *quad;
     SpriteFrameState *sprite;
@@ -1413,10 +1407,10 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
  * and the
  * fade exits share
  * the state update. */
-void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *sprite)
+void interpolate_target_and_finish_transition(FlashTransitionBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR position_offset;
-    SVECTOR position;
+    SVECTOR point;
     s32 distance;
     s32 current_coord;
     s16 smoothed_coord;
@@ -1424,83 +1418,83 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 
     terrain_effect_update_count++;
 
-    switch (state->state) {
+    switch (body->phase) {
     case 0:
     {
         s32 direction;
 
-        position.vx = view_reference_entity.x.w.i;
-        position.vy = view_reference_entity.y.w.i;
-        position.vz = dungeon_actor_ring_anchor->ground_height - 0x50;
+        point.vx = view_reference_entity.x.w.i;
+        point.vy = view_reference_entity.y.w.i;
+        point.vz = dungeon_actor_ring_anchor->ground_height - 0x50;
         direction = VIEW_DIRECTION(dungeon_actor_ring_anchor->facing);
         resolve_record_orientation_or_fallback(actor_direction_sprites[direction], &reference_tile_object,
                       &position_offset, 0);
-        position.vx += position_offset.vx;
-        state->x = position.vx;
-        position.vy += position_offset.vy;
-        state->y = position.vy;
-        position.vz += position_offset.vz;
-        state->z = position.vz;
-        state->state++;
+        point.vx += position_offset.vx;
+        body->target_x = point.vx;
+        point.vy += position_offset.vy;
+        body->target_y = point.vy;
+        point.vz += position_offset.vz;
+        body->target_z = point.vz;
+        body->phase++;
     }
     /* fallthrough */
     case 1:
     {
         s32 step_offset;
 
-        current_coord = state->cur_x;
-        step_offset = ((state->x - current_coord) / 8) * (state->step + 1);
-        target->x += (current_coord + step_offset - target->x) / state->timer;
+        current_coord = body->x;
+        step_offset = ((body->target_x - current_coord) / 8) * (body->trail_index + 1);
+        position->velocity_x.w.i += (current_coord + step_offset - position->velocity_x.w.i) / body->ticks_left;
     }
         {
             s32 step_offset;
 
-            current_coord = state->cur_y;
-            step_offset = ((state->y - current_coord) / 8) * (state->step + 1);
-            target->y += (current_coord + step_offset - target->y) / state->timer;
+            current_coord = body->y;
+            step_offset = ((body->target_y - current_coord) / 8) * (body->trail_index + 1);
+            position->velocity_y.w.i += (current_coord + step_offset - position->velocity_y.w.i) / body->ticks_left;
         }
         {
             s32 step_offset;
 
-            current_coord = state->cur_z;
-            distance = state->z - current_coord;
-            step_offset = (distance / 8) * (state->step + 1);
-            target->z += (current_coord + step_offset - target->z) / state->timer;
+            current_coord = body->z;
+            distance = body->target_z - current_coord;
+            step_offset = (distance / 8) * (body->trail_index + 1);
+            position->velocity_z.w.i += (current_coord + step_offset - position->velocity_z.w.i) / body->ticks_left;
         }
 
-        smoothed_coord = state->cur_x + ((target->x - state->cur_x) >> 2);
-        state->cur_x = smoothed_coord;
-        target->cur_x = smoothed_coord;
-        smoothed_coord = state->cur_y + ((target->y - state->cur_y) >> 2);
-        state->cur_y = smoothed_coord;
-        target->cur_y = smoothed_coord;
-        smoothed_coord = state->cur_z + ((target->z - state->cur_z) >> 2);
-        state->cur_z = smoothed_coord;
-        target->cur_z = smoothed_coord;
+        smoothed_coord = body->x + ((position->velocity_x.w.i - body->x) >> 2);
+        body->x = smoothed_coord;
+        position->x.w.i = smoothed_coord;
+        smoothed_coord = body->y + ((position->velocity_y.w.i - body->y) >> 2);
+        body->y = smoothed_coord;
+        position->y.w.i = smoothed_coord;
+        smoothed_coord = body->z + ((position->velocity_z.w.i - body->z) >> 2);
+        body->z = smoothed_coord;
+        position->z.w.i = smoothed_coord;
 
-        state->timer--;
-        if (state->timer > 0) {
+        body->ticks_left--;
+        if (body->ticks_left > 0) {
             return;
         }
-        spawn_blinking_sprite_flash(state->x, state->y, state->z);
+        spawn_blinking_sprite_flash(body->target_x, body->target_y, body->target_z);
         const_reg = 5;
-        state->timer = const_reg; state->state++;
+        body->ticks_left = const_reg; body->phase++;
         return;
 
     case 2:
-        sprite->color.c.r -= sprite->color.c.r / state->timer;
-        state->timer--;
-        if (state->timer > 0) {
+        sprite->color.c.r -= sprite->color.c.r / body->ticks_left;
+        body->ticks_left--;
+        if (body->ticks_left > 0) {
             return;
         }
-        if (state->step == 0) {
+        if (body->trail_index == 0) {
             sprite->color.c.r = 0;
             const_reg = 4;
-            state->phase = const_reg;
-            state->state++;
+            body->grid_delay = const_reg;
+            body->phase++;
             return;
         }
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(body);
         return;
 
     case 3:
@@ -1509,9 +1503,9 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         SpriteFrameState *table;
 
         table = &reference_tile_object;
-        resolve_record_orientation_or_fallback(table->source, table, &position, 0);
-        state->phase--;
-        if (state->phase > 0) {
+        resolve_record_orientation_or_fallback(table->source, table, &point, 0);
+        body->grid_delay--;
+        if (body->grid_delay > 0) {
             return;
         }
         direction = FACING_DIRECTION(dungeon_actor_ring_anchor->facing);
@@ -1521,7 +1515,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
             ((table->tile_y +
                     (dir_step_y[direction] * 4)) << 6) + TILE_SIZE / 2,
             dungeon_actor_ring_anchor->ground_height);
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(body);
         return;
     }
     }
@@ -1543,7 +1537,7 @@ void *allocate_nine_position_objects(ObjectPosition *position)
     u16 pos_y;
     u16 pos_z;
     SpriteFrameState *control;
-    State *state;
+    FlashTransitionBody *body;
     ObjectPosition *positions;
 
     slot = 0;
@@ -1557,18 +1551,18 @@ void *allocate_nine_position_objects(ObjectPosition *position)
             register_node(object, linked_mesh_processor_address);
             positions = object->position;
             pos_x = position->x.w.i;
-            state = NODE_BODY(object);
+            body = NODE_BODY(object);
             positions->x.w.i = pos_x;
             positions->velocity_x.w.i = pos_x;
-            state->cur_x = pos_x;
+            body->x = pos_x;
             pos_y = position->y.w.i;
             positions->y.w.i = pos_y;
             positions->velocity_y.w.i = pos_y;
-            state->cur_y = pos_y;
+            body->y = pos_y;
             pos_z = position->z.w.i;
             positions->z.w.i = pos_z;
             positions->velocity_z.w.i = pos_z;
-            state->cur_z = pos_z;
+            body->z = pos_z;
             control = object->sprite;
             control->source = control_handler;
             if (slot != last_slot) {
@@ -1581,11 +1575,11 @@ void *allocate_nine_position_objects(ObjectPosition *position)
             control_scale = control->scale_y;
             control->color.c.r = control_value;
             control->scale_x = control_scale;
-            state->step = slot;
+            body->trail_index = slot;
             if (slot == last_slot) {
-                state->step = 7;
+                body->trail_index = 7;
             }
-            state->timer = last_slot;
+            body->ticks_left = last_slot;
         }
         slot += 1;
     }

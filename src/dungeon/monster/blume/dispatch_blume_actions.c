@@ -32,10 +32,9 @@
 
 
 
-/* Updates an actor's dungeon behavior, facing, and animation. */
-/* Selects Blume's movement, target actions, spells, and turn processing, restoring directional idle frames
- * when ready. */
-void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Selects movement, attacks, the targeted action of TURN_ACTION_SPECIAL, spells and turn processing, and restores
+ * the directional idle frames when ready. Stands in the banks of Blume, Naplass, Stealth, Viper and Weadog. */
+void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 initial_flags = g_dungeon_status.flags;
     s16 distance;
     s32 status_flags;
@@ -129,7 +128,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
@@ -142,10 +141,10 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
 
         switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if (try_dragon_attack(body, position, sprite, actor) != 0) {
+            if (try_monster_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_dragon_attack(body, position, sprite, actor);
+            begin_monster_attack(body, position, sprite, actor);
             return;
         case TURN_ACTION_SPECIAL:
             begin_actor_directional_target_action(body, position, sprite, actor);
@@ -159,7 +158,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             player = primary_actor_record;
             actor->facing = facing;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, blume_spell_direction_frames, dispatch_blume_actions);
+                begin_actor_spell_action(body, position, sprite, blume_spell_direction_frames, dispatch_monster_actions_with_special);
                 return;
             }
             /* fallthrough */
@@ -169,7 +168,7 @@ void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, blume_spell_direction_frames, dispatch_blume_actions);
+            begin_actor_spell_action(body, position, sprite, blume_spell_direction_frames, dispatch_monster_actions_with_special);
             return;
         default:
             set_action_sprite_frame(body, position, sprite, actor);

@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "dungeon/level/tile_flags.h"
 #include "engine/node/registration.h"
 #include "shared/entity.h"
@@ -61,7 +62,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
     RandomAngleSpriteEffectBody *effect_state;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
         effect->update_callback = advance_shrinking_arc_effect;
@@ -299,7 +300,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
     vertex_base = &scratch->vertices[0];
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     for (; point_index < 5; point_index++) {
-        angle_x_or_mask_2 = (point_index * 2 + 1) * 0x199;
+        angle_x_or_mask_2 = (point_index * 2 + 1) * (ANGLE_FULL_TURN / 10);
         target_x = radial_coordinate(origin->x.v, rsin(angle_x_or_mask_2 + effect->angle), effect->scale);
         row_off = rcos(angle_x_or_mask_2 + effect->angle);
         row_off >>= 4;
@@ -464,7 +465,7 @@ void create_screen_overlay_effect(FivePointOrbitBody *orbit) {
     ObjectNodeHeader *object;
     ScreenOverlayFadeBody *body;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = draw_screen_overlay_fade;
         object->sprite->frame_ticks = 0x10;
@@ -622,7 +623,7 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
     FivePointOrbitBody *fields;
     ObjectPosition *object_data;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = update_five_point_orbit_effect;
         fields = NODE_BODY(obj);

@@ -83,23 +83,15 @@ s32 draw_adjacent_row_quads(void)
                     DR_MODE *draw_mode;
 
                     if ((quad_index % 32) < 16) {
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red1 = *&row_quad_top_color.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = row_quad_top_color.word;
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red3 = *&row_quad_bottom_color.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = row_quad_bottom_color.word;
+                        /* BYTES: Each color and its command byte share one word store. */
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_top_color.word;
+                        /* BYTES: Each color and its command byte share one word store. */
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = row_quad_bottom_color.word;
                     } else {
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red3 = *&row_quad_top_color.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = row_quad_top_color.word;
-                        /* BYTES: color and command byte are stored as one word; *& keeps this load apart from the next one, the plain member pairs them. */
-                        *(u32 *)&quad->red1 = *&row_quad_bottom_color.word;
-                        /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = row_quad_bottom_color.word;
+                        /* BYTES: Each color and its command byte share one word store. */
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = row_quad_top_color.word;
+                        /* BYTES: Each color and its command byte share one word store. */
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_bottom_color.word;
                     }
 
                     SetPolyG4(quad);

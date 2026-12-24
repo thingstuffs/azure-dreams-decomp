@@ -32,7 +32,7 @@ TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, voi
     tag_bits = tag << 16;
     header_or_addr = (unsigned long)record;
 loop_0:
-    copy_words((s32 *)header_or_addr, (s32 *)entry, 5);
+    copy_words((s32 *)header_or_addr, entry, 5);
     if (record_flags != 0) {
         record->creation_argument = header_word;
     }
@@ -42,11 +42,10 @@ loop_0:
     record->callback_id = packed_word | half_bits;
     if (entry->active != 0) {
         ((EntryCallback)entry->creation_argument)(record);
-        entry++;
     } else {
         record++;
-        entry++;
     }
+    entry++;
     header_or_addr = (unsigned long)record;
     if (entry[-1].flags != 0x80)
         goto loop_0;

@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/nyuel.h"
 #include "shared/actor_action_flags.h"
@@ -60,7 +61,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
                 ((tile_origin(sprite->tile_y) - axis_pos) << 16) /
                 body->action_count;
             body->action_work.height =
-                (-rsin(body->action_count * 0x155)) << 9;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / 6))) << 9;
         }
         body->height_offset.value += body->action_work.height;
         next_move_ticks = --body->action_count;

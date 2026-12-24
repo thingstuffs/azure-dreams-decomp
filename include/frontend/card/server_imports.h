@@ -96,7 +96,7 @@ void func_80051898(u32, void *);
 void remap_flagged_string_bytes_80051900(u8 *);
 void *func_80051B50(void *, const void *, s32);
 s32 step_card_menu_selection_80056450(s32 index, s32 step, u8 limit);
-s32 func_80056F14(s32);
+void *func_80056F14(s32);
 s32 advance_card_menu_index_80058FF0(s32 index, s32 delta, s32 limit);
 void SD_Call_80063FF8(s32 command);
 s32 VSync_800702F0(s32 mode);

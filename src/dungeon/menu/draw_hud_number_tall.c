@@ -15,25 +15,21 @@ void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y,
     char_ptr = first_buf;
     format_reversed_decimal_space_padded(first_number, width, first_buf);
     format_reversed_decimal_space_padded(second_number, width, second_buf);
-    if (first_buf[0] != 0) {
-        do {
-            u8 character;
+    for (; *char_ptr != 0; char_ptr++, y -= 4) {
+        u8 character;
 
-            if (mode != 0 &&
-                (numeric_character_flags[character = *char_ptr] & 4) == 0) {
-                record.x = 0x1C0;
-            } else if (mode != 0 ||
-                       (numeric_character_flags[character = *char_ptr] & 4) != 0) {
-                record.x = (character << 2) + 0x100;
-            } else {
-                record.x = 0x1EC;
-            }
-            record.y = 0x1B0;
-            record.w = 4;
-            record.h = 16;
-            MoveImage(&record, y, (s16)x);
-            char_ptr++;
-            y -= 4;
-        } while (*char_ptr != 0);
+        if (mode != 0 &&
+            (numeric_character_flags[character = *char_ptr] & 4) == 0) {
+            record.x = 0x1C0;
+        } else if (mode != 0 ||
+                   (numeric_character_flags[character = *char_ptr] & 4) != 0) {
+            record.x = (character << 2) + 0x100;
+        } else {
+            record.x = 0x1EC;
+        }
+        record.y = 0x1B0;
+        record.w = 4;
+        record.h = 16;
+        MoveImage(&record, y, (s16)x);
     }
 }

@@ -14,7 +14,7 @@
 /* Allocates an object, initializes its parts and actor state, and returns its work area. */
 /* Creates Naplass with default frames at naplass_frame_set_1, applies spawn flags, and attempts valid tile
  * placement. */
-void *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -33,7 +33,7 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 s
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_NAPLASS;
         register_node(obj, project_sprite_chain);
 
@@ -65,7 +65,7 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 s
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = naplass_action_continuation_address;
+        actor->action_callback.handler = dispatch_monster_actions_with_special;
         part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

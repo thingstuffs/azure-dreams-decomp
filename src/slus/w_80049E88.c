@@ -7,7 +7,6 @@
 /* Selects a table value from descending object queries, with an adjustment for query 7. */
 s32 select_mapped_object_status_code(struct ActorRecord *actor) {
     s32 query_index;
-    u8 *result_entry;
     u8 query_id;
 
     for (query_index = 0xB; query_index > 0; query_index--) {
@@ -21,7 +20,5 @@ s32 select_mapped_object_status_code(struct ActorRecord *actor) {
         query_index--;
     }
 
-    result_entry = mapped_object_status_codes;
-    result_entry += query_index;
-    return *result_entry;
+    return mapped_object_status_codes[query_index];
 }

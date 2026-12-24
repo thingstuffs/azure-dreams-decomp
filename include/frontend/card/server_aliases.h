@@ -18,9 +18,6 @@ void run_slot_operation_code_five(void);
 
 /* clear_global_if_value_zero at 0x8040293C */
 struct CardDevDialogDisplay;
-/* refresh_card_message_object at 0x8040343C */
-s32 process_global(s32 flag_linked_object);
-
 /* release_card_screen_parts at 0x80406720 */
 void card_dev_refresh_save_screen(void *object);
 

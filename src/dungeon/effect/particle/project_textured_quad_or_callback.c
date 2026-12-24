@@ -1,5 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/direction_offset.h"
+#include "engine/graphics/sprite_packet.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -84,25 +85,23 @@ typedef void (*Callback)(void *, void *, void *, void *);
 /* Projects a textured quad and queues it for drawing, or invokes its texture callback. */
 void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    GpuContext *render_state = g_game_work.draw_buffer;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    POLY_FT4 *packet;
+    SpriteQuadPacket *packet;
     u32 tex_attr;
     SpritePartCommand *texture;
     Callback callback;
     s32 depth_index;
-    u16 draw_flags;
     s32 tex_adjust;
     u8 tex_flags;
     MATRIX view_matrix;
 
-    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
 
-    packet = render_state->packetCursor;
-    render_state->packetCursor = packet + 1;
+    packet = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = packet + 1;
 
     sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
@@ -155,7 +154,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 SPRITE_ON_SCREEN(packet->x3, packet->y3)
                 ) {
                 setlen(packet, 9);
-                packet->code = 0x2C;
+                packet->color.c.code = 0x2C;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
@@ -172,56 +171,50 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 tex_adjust = sprite->clut;
                 if (tex_adjust) {
                     if (scratch->render_flags & 0x100) {
-                        packet->clut = tex_adjust;
+                        packet->tex0.halves.attr = tex_adjust;
                     } else {
                         tex_attr = tex_adjust + texture->clut;
-                        packet->clut = tex_attr;
+                        packet->tex0.halves.attr = tex_attr;
                     }
                 } else {
-                    packet->clut = texture->clut;
+                    packet->tex0.halves.attr = texture->clut;
                 }
 
-                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                *(u16 *)&packet->u0 = scratch->uv_v_start +
+                packet->tex0.halves.uv = scratch->uv_v_start +
                                           scratch->uv_u_start;
-                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                *(u16 *)&packet->u1 = scratch->uv_v_start +
+                packet->tex1.halves.uv = scratch->uv_v_start +
                                            scratch->uv_u_extent;
 
                 tex_adjust = sprite->tpage_abr;
                 if (tex_adjust) {
-                    packet->tpage = tex_adjust +
+                    packet->tex1.halves.attr = tex_adjust +
                                    (texture->tpage & 0xFF9F);
                 } else {
-                    packet->tpage = texture->tpage;
+                    packet->tex1.halves.attr = texture->tpage;
                 }
 
-                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                *(u16 *)&packet->u2 = scratch->uv_v_extent +
+                packet->tex2.halves.uv = scratch->uv_v_extent +
                                            scratch->uv_u_start;
-                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                *(u16 *)&packet->u3 = scratch->uv_v_extent +
+                packet->tex3.halves.uv = scratch->uv_v_extent +
                                            scratch->uv_u_extent;
 
                 if (packet->x0 > packet->x3) {
-                    packet->u1--;
-                    packet->u3--;
+                    packet->tex1.bytes.u--;
+                    packet->tex3.bytes.u--;
                 }
                 if (packet->y0 > packet->y3) {
-                    packet->v2--;
-                    packet->v3--;
+                    packet->tex2.bytes.v--;
+                    packet->tex3.bytes.v--;
                 }
 
                 tex_flags = texture->code;
                 sprite->color.c.code = tex_flags;
-                draw_flags = scratch->render_flags;
-                if (draw_flags & 8) {
-                    sprite->color.c.code = (draw_flags & 4) ?
+                if (scratch->render_flags & 8) {
+                    sprite->color.c.code = (scratch->render_flags & 4) ?
                         (tex_flags | 2) : (tex_flags & 0xFD);
                 }
 
-                /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-                *(u32 *)&packet->r0 = sprite->color.word;
+                packet->color.word = sprite->color.word;
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
@@ -624,12 +617,10 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
     s32 r2;
     s32 r3;
     s32 velocity;
-    s32 state;
 
-    state = p->mode;
     sphere_particle_effect_updated = 1;
 
-    switch (state) {
+    switch (p->mode) {
     case 0:
         h0 = p->current_radius;
         p->radius.w.frac = 0;
@@ -789,7 +780,7 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
         next_angle = angle - 0x64;
         effect->angle = next_angle;
         if (next_angle < 0) {
-            effect->angle = angle + 0xF9C;
+            effect->angle = next_angle + 0x1000;
         }
         if (owner->spell.phase < WATER_PROTECT_WAIT_BURST) {
             return;

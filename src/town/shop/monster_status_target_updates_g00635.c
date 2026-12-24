@@ -31,7 +31,7 @@ void release_monster_status_entries(ItemMenuPart **entries) {
 
 }
 
-/* Process an object's pointer array and embedded state, then set its and the global 0x8000 flags. */
+/* Releases what the monster status display holds and asks for its removal, if there is one. */
 void destroy_monster_status_object(ObjectNodeHeader *object)
 {
     ShopFirstCallbackObject *objectState;

@@ -4,8 +4,8 @@
 #include "common.h"
 
 
-/* Both cache installers supply a byte count followed by the CD location.
- * The command copy replaces the count with a sector count and destination. */
+/* The CD header of a resource: how many bytes to read, and from where. The object sets hold them, the packed resource
+ * lists point at them, and the cache installers pass them to start_cd_read, which reads through a copy of its own. */
 typedef struct CdReadDescriptor {
     u32 byte_count;
     u32 location;
@@ -17,10 +17,7 @@ typedef struct CdReadCommand {
     u32 location;
 } CdReadCommand;
 
-extern s32 cd_read_command_second_word;
-
 /* Builds and submits a command from the source fields and buffer address. */
-
-void start_cd_read(u32 *source, u8 *buffer);
+void start_cd_read(CdReadDescriptor *source, u8 *buffer);
 
 #endif

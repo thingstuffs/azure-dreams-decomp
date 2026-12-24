@@ -34,7 +34,7 @@ void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, Spr
             actor->attack_bonus = 8;
         } else {
             body->action_id = ACTOR_STATE_ATTACK;
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 8;
         }
         SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor->facing);

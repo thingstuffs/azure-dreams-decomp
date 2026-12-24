@@ -4,12 +4,10 @@
 from __future__ import annotations
 
 import argparse
-import atexit
 import importlib.util
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -384,45 +382,6 @@ def _augment_reloc_suspect(record: dict[str, Any]) -> dict[str, Any]:
     return record
 
 
-_CANONICAL_NORETURN = {"", ".town", ".dungeon", ".ovmovie"}
-
-
-def _assert_evidence_not_clobbered(ev_mod: Any, c_text: str) -> None:
-    """Fail closed if the selected maspsx noreturn evidence would silently drop
-    the candidate's OWN zero-arg noreturn declarations, or if it points at a
-    writable path inside config/.
-
-    Historical defect (residual_routing_20260712.md A2/B5, zq_maspsx_leads P1):
-    overlay_func_compare force-pointed ``$MASPSX_NORETURN_FILE`` at an often-empty
-    per-family census, suppressing the LEAD-18 self-serve so a candidate's
-    ``noreturn`` tail calls stayed ``jal`` and never matched retail's ``j``. The
-    fix (``evidence_env_with_candidate``) unions the candidate's decls into a
-    scratch file; this guard makes any regression to the clobber path impossible:
-    the effective noreturn set MUST contain every symbol the candidate declares,
-    and a merged/self-serve file MUST live outside config/ so a compare can never
-    overwrite a tracked census."""
-    candidate = ev_mod.candidate_noreturn_syms(c_text)
-    nr_file = os.environ.get("MASPSX_NORETURN_FILE") or str(ev_mod.DEFAULT_NORETURN_FILE)
-    effective = ev_mod.load_noreturn_file(nr_file)
-    missing = sorted(candidate - effective)
-    if missing:
-        raise SystemExit(
-            "overlay_func_compare: maspsx noreturn evidence CLOBBERED -- the "
-            f"candidate declares zero-arg noreturn {missing} but the effective "
-            f"$MASPSX_NORETURN_FILE ({nr_file}) omits them, so the jal->j "
-            "tail-call conversion would silently not fire. Refusing to compare "
-            "against a clobbered evidence set (see evidence_env_with_candidate).")
-    config_dir = str((ev_mod.ROOT / "config").resolve())
-    canonical = {str((ev_mod.ROOT / f"config/noreturn_syms{sfx}.txt").resolve())
-                 for sfx in _CANONICAL_NORETURN}
-    resolved = str(Path(nr_file).resolve())
-    if resolved.startswith(config_dir + os.sep) and resolved not in canonical:
-        raise SystemExit(
-            f"overlay_func_compare: $MASPSX_NORETURN_FILE points inside config/ at "
-            f"a non-canonical path ({nr_file}); a merged/self-serve evidence file "
-            "must live in scratch so a compare can never overwrite a tracked census.")
-
-
 def _attach_assembly(record: dict, asm_output: str | None) -> None:
     """Record the raw compiler assembly build_text just published (path/size/sha256).
 
@@ -521,33 +480,6 @@ def main() -> int:
     # exactly the one compile whose record is being printed.
     if args.asm_output and not args.summary_json:
         parser.error("--asm-output requires --summary-json")
-
-    # Per-container maspsx evidence selection (tools/overlay_evidence.py):
-    # town/dungeon evidence must never fire on the other family's compile
-    # (0x80080000 vram aliasing). Set BEFORE any compile below -- both the
-    # direct CC_SH calls and match.py's maspsx subprocess inherit os.environ.
-    # LEAD-18 self-serve: the candidate is compiled in isolation, OUTSIDE the
-    # dirs the per-family census scans, so its own zero-arg noreturn decls are
-    # unioned into $MASPSX_NORETURN_FILE here (the census alone would leave the
-    # jal->j tail-call conversion inert). Scratch dir lives for the whole run.
-    ev_spec = importlib.util.spec_from_file_location(
-        "overlay_evidence", ROOT / "tools/overlay_evidence.py")
-    ev_mod = importlib.util.module_from_spec(ev_spec)
-    assert ev_spec.loader is not None
-    ev_spec.loader.exec_module(ev_mod)
-    c_file = cfg_path(args.c_file)
-    try:
-        c_text = c_file.read_text(errors="replace")
-    except OSError:
-        c_text = ""
-    ev_scratch = tempfile.mkdtemp(prefix="ofc_ev_")
-    atexit.register(lambda: shutil.rmtree(ev_scratch, ignore_errors=True))
-    row = find_row(
-        args.func, args.overlay, foff=args.foff, vram=args.vram, size=args.size)
-    os.environ.update(
-        ev_mod.evidence_env_with_candidate(
-            args.overlay, c_text, ev_scratch, foff=int(row["foff"])))
-    _assert_evidence_not_clobbered(ev_mod, c_text)
 
     row = find_row(
         args.func, args.overlay, foff=args.foff, vram=args.vram, size=args.size)

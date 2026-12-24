@@ -22,7 +22,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
         }
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
-        process_global(card_message_object_mode != 2);
+        refresh_card_message_object(card_message_object_mode != 2);
         card_message_object_flags &= 0x7FFF;
         bzero_8007BFE0(child, 0x764);
     }

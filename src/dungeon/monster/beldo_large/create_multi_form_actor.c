@@ -32,7 +32,7 @@ ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s
     tile_x = value24;
     tile_y = value25;
     if (clear_center_tile_flags_when_enabled() == 0) {
-        obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (obj != NULL) {
             result = NODE_BODY(obj);
             beldo_actor_nodes = obj;

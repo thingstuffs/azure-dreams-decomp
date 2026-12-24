@@ -1,10 +1,10 @@
 #include "common.h"
 #include "town/devkit.h"
-#include "town/devkit/state.h"
 #include "town/scene.h"
 
-/* Devkit flag-test entry: select page 2, then call the callback of the first failed value test. */
-void run_devkit_page_2_failed_test_callback(void) {
+/* Page 2 of the flag test: settle the page's flag pair and return the result of the callback for its first clear flag. The script
+ * jumps on the result. */
+s32 run_devkit_page_2_failed_test_callback(void) {
     propagate_devkit_page_flag_pair(2);
-    call_indexed_callback_failed_test();
+    return call_page_2_callback_at_first_clear_flag();
 }

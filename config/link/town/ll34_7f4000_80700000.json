@@ -251,30 +251,39 @@
     },
     {
       "row": "town/func_80875808",
-      "home": "town/func_80875808",
-      "tu": "src/town/scene/flags/set_indexed_flag_bit.c",
+      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "home": "town/func_80878670",
       "foff": "0x7F5808",
       "vma": "0x80701808",
       "size": 80,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x807030A4": "0x80701968"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },
     {
       "row": "town/func_80875858",
-      "home": "town/func_80875858",
-      "tu": "src/town/scene/flags/clear_indexed_flag_bit.c",
+      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "home": "town/func_808786C0",
       "foff": "0x7F5858",
       "vma": "0x80701858",
       "size": 84,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x807030A4": "0x80701968"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },
     {
       "row": "town/func_808758AC",
-      "home": "town/func_808758AC",
-      "tu": "src/town/scene/flags/test_indexed_flag_bit.c",
+      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "home": "town/func_80878714",
       "foff": "0x7F58AC",
       "vma": "0x807018AC",
       "size": 96,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x807030A4": "0x80701968"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },
     {
       "row": "town/func_8087590C",

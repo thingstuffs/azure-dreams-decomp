@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/saber.h"
 #include "dungeon/effect/screen.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -12,7 +13,7 @@
  * Scans the actor ring at the target tile and height, preparing an attack for each entry outside
  * classes 0x33-0x36.
  */
-void saber_attack_actors_on_target_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height)
+void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height)
 {
     s32 match_x = tile_x;
     s32 match_y = tile_y;
@@ -31,8 +32,8 @@ void saber_attack_actors_on_target_tile(ActorRecord *cursor, s32 tile_x, s32 til
             (tile->tile_y == (match_y & 0xFFFF)) &&
             (height = height_data->z.w.i, height <= target_height + 0x38) &&
             (height > target_height - 0x38) &&
-            (cursor->species < 0x33 || cursor->species > 0x36)) {
-            actor->accuracy = 0x7C;
+            (cursor->species < MONSTER_WALL_OF_FIRE || cursor->species > MONSTER_ROCK)) {
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus =
                 (actor->current_attack * 3) >> 1;
             prepare_directional_attack(actor, sprite,

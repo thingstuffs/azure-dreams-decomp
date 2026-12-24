@@ -19,7 +19,7 @@ void finish_maximum_tile_move(ActorRecord *body, ObjectPosition *position, Sprit
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        body->action_callback.handler = &dispatch_dragon_actions;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {

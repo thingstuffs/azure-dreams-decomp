@@ -27,18 +27,18 @@
 enum HikewneSpellPhase {
     HIKEWNE_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     HIKEWNE_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
-    HIKEWNE_SPELL_PAUSE = 2, /* wait nine ticks */
-    HIKEWNE_SPELL_WAIT_LANDING = 3, /* wait up to 16 ticks for the height to reach 0 */
-    HIKEWNE_SPELL_SWING = 4, /* swing with a trail */
-    HIKEWNE_SPELL_HOLD = 5, /* hold the pose until eleven ticks after the start of the swing */
+    HIKEWNE_SPELL_PAUSE = 2, /* wait nine ticks; off screen go on at once */
+    HIKEWNE_SPELL_WAIT_LANDING = 3, /* wait up to 16 ticks for the height to reach 0; off screen go on at once */
+    HIKEWNE_SPELL_SWING = 4, /* swing with a trail for four ticks or until the frames end */
+    HIKEWNE_SPELL_HOLD = 5, /* hold the pose until eleven ticks after the start of the swing; off screen go on at once */
     HIKEWNE_SPELL_RELEASE = 6, /* let the spell go */
     HIKEWNE_SPELL_PLAY_OUT = 7, /* play the frames to their end */
     HIKEWNE_SPELL_FINISH = 8, /* wait until the spell has ended, then give control back */
     HIKEWNE_SPELL_ALONE_WAIT_CD = 0x10, /* wait until the CD queue is empty */
-    HIKEWNE_SPELL_ALONE_PAUSE = 0x11, /* wait nine ticks */
-    HIKEWNE_SPELL_ALONE_WAIT_LANDING = 0x12, /* wait up to 16 ticks for the height to reach 0 */
-    HIKEWNE_SPELL_ALONE_SWING = 0x13, /* swing with a trail */
-    HIKEWNE_SPELL_ALONE_RELEASE = 0x14, /* hold the pose until eleven ticks after the start of the swing, then let the spell go */
+    HIKEWNE_SPELL_ALONE_PAUSE = 0x11, /* wait nine ticks; off screen go on at once */
+    HIKEWNE_SPELL_ALONE_WAIT_LANDING = 0x12, /* wait up to 16 ticks for the height to reach 0; off screen go on at once */
+    HIKEWNE_SPELL_ALONE_SWING = 0x13, /* swing with a trail for three ticks or until the frames end */
+    HIKEWNE_SPELL_ALONE_RELEASE = 0x14, /* hold the pose until eleven ticks after the start of the swing (off screen go on at once), then let the spell go */
     HIKEWNE_SPELL_ALONE_PLAY_OUT = 0x15, /* play the frames to their end */
     HIKEWNE_SPELL_ALONE_REST = 0x16, /* wait six ticks in the next frames */
     HIKEWNE_SPELL_ALONE_END = 0x17, /* go on with RELEASE */
@@ -142,7 +142,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
 
                     target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
+                        actor->facing, SPELL_CAST_SCAN_TILES);
                     actor->target = target;
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
@@ -262,7 +262,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
 
         SELECT_VIEW_FRAMES(sprite, model, actor->facing);
         body->action_count = 0;
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         return;
 
     case HIKEWNE_SPELL_FINISH:

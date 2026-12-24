@@ -18,6 +18,7 @@ struct ResourceTransitionBody;
 #include "slus/window_choice_data.h"
 #include "engine/window/params.h"
 #include "engine/scene/command_words.h"
+#include "engine/effect/cd_sequence.h"
 
 struct InputRecord;
 struct WindowModel;
@@ -114,7 +115,7 @@ extern SpritePartCommand cursor_texture_template_5[];
 extern s16 cursor_variant_values[];
 extern struct WindowModel default_window_model_storage;
 extern ObjectNodeHeader default_window_node_storage[]; /* WINDOW_NODE_STORAGE */
-extern char direct_load_resource_descriptor;
+extern CdReadCommand direct_load_resource_descriptor;
 extern s32 dispatch_entry_resource_values[ ];
 extern u8 entity_class_lookup[ 9 ];
 extern s32 entity_cubic_table_constant[ 3 ];
@@ -135,7 +136,7 @@ extern struct RECT graphics_clear_rectangle_1;
 extern struct InputRecord *home_rank_primary_map_table[];
 extern struct InputRecord *home_rank_secondary_map_table[];
 extern struct InputRecord *home_rank_tertiary_map_table[];
-extern void *indexed_resource_packages[ ];
+extern CdReadCommand *indexed_resource_packages[ ];
 #include "slus/indexed_sprite_bundle_data.h"
 extern struct SpritePartCommand *item_display_icon_words[ 256 ];
 extern char *item_name_suffix_texts[ ];
@@ -240,7 +241,7 @@ extern u8 session_reset_default_pair[ 10 ];
 /* Table of CD read descriptors; the first entry is the movie overlay. */
 extern u32 resource_read_descriptors[2];
 extern s8 movie_overlay_loaded;
-extern s32 sixteen_sprite_sequence_source[ 4 ];
+extern CdCueSequenceFrame sixteen_sprite_sequence_source[];
 extern s32 sound_ram_reserved_sizes[ 9 ];
 extern s32 sound_stream_primary_marker_address[ 4 ];
 extern s32 sound_stream_secondary_marker_address[ 4 ];
@@ -253,26 +254,26 @@ extern u8 sprite_transform_copy_flags[ ];
 extern SpuRamBlock spu_allocation_record_storage[];
 extern u16 timed_entity_motion_delta_alias[ ];
 extern u16 town_facing_angles[ ];
-extern M2C_UNK town_initial_object_resource_0;
-extern M2C_UNK town_initial_object_resource_1;
-extern M2C_UNK town_initial_object_resource_2;
+extern CdReadCommand town_initial_object_resource_0;
+extern CdReadCommand town_initial_object_resource_1;
+extern CdReadCommand town_initial_object_resource_2;
 extern MovieListNode town_movie_descriptor_0;
 extern MovieListNode town_movie_descriptor_1;
 extern MovieListNode town_movie_descriptor_2;
 extern MovieListNode town_movie_descriptor_3;
 extern MovieListNode town_movie_descriptor_4;
 extern MovieListNode town_movie_descriptor_5;
-extern u32 town_movie_primary_resource[2];
+extern CdReadCommand town_movie_primary_resource;
 extern MovieListNode town_movie_resource_descriptor;
-extern u32 town_movie_secondary_resource[2];
+extern CdReadCommand town_movie_secondary_resource;
 extern s32 town_record_capacities[ ];
 extern s16 town_saved_sequence_command;
 extern s16 town_saved_stream_index;
-extern u32 town_scene_resource;
-extern M2C_UNK town_scene_setup_resource;
+extern CdReadCommand town_scene_resource;
+extern CdReadCommand town_scene_setup_resource;
 extern u8 town_transition_map_descriptor[ 12 ];
-extern u8 transition_data_resource;
-extern unsigned char transition_texture_resource[ 12 ];
+extern CdReadCommand transition_data_resource;
+extern CdReadCommand transition_texture_resource;
 extern ObjectNodeHeader triggered_cursor_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern struct WindowModel triggered_cursor_record_storage[];
 extern s32 user_name_window_value[ ];

@@ -62,7 +62,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
                 entity->flags1C &= ~ACTOR_ASLEEP;
                 entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
                 sprite->color.word = COLOR_NEUTRAL;
-                body->action_callback.address = maximum_action_continuation_address;
+                body->action_callback.handler = dispatch_monster_actions_without_special;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -130,7 +130,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
             entity->flags1C &= ~ACTOR_ASLEEP;
             entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
             sprite->color.word = COLOR_NEUTRAL;
-            body->action_callback.address = maximum_action_continuation_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             return;
         }
 
@@ -149,7 +149,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
         entity->flags1C &= ~ACTOR_ASLEEP;
-        body->action_callback.address = maximum_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
 
         return;
     default:

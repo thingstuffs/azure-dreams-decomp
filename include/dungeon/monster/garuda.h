@@ -16,8 +16,8 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
 void update_creature_animation_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *creature);
 
 void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor);
-void *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void *spawn_garuda_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
@@ -26,8 +26,8 @@ extern u8 garuda_frame_set[];
 
 extern ActorActionHandler garuda_callbacks[];
 
-void *spawn_garuda_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void *spawn_garuda_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 struct ActorRecord;
 struct ObjectPosition;

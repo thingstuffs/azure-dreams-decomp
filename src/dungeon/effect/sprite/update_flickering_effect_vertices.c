@@ -44,8 +44,6 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     SpriteFrameState *actor_data;
     s32 step_x;
     s32 step_y;
-    s32 offset_x;
-    s32 offset_y;
     s32 distance_or_script;
     s32 abs_y;
     s32 dir_offset;
@@ -88,11 +86,9 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         actor->target = target;
         if (target == 0) {
             distance_or_script = 0;
-            offset_y = 0;
-            offset_x = 0;
             while (distance_or_script < 2) {
-                coord_x = ((actor_data->tile_x + offset_x) << 6) + TILE_SIZE / 2;
-                coord_y = ((actor_data->tile_y + offset_y) << 6) + TILE_SIZE / 2;
+                coord_x = ((actor_data->tile_x + step_x * distance_or_script) << 6) + TILE_SIZE / 2;
+                coord_y = ((actor_data->tile_y + step_y * distance_or_script) << 6) + TILE_SIZE / 2;
                 effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
                 if (check_enabled_neighbor_height((u32)effect, (u16)coord_y,
                     sample_terrain_surface_height((u32)effect, coord_y, TERRAIN_FROM_TOP),
@@ -100,8 +96,6 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
                     break;
                 }
                 distance_or_script++;
-                offset_y += step_y;
-                offset_x += step_x;
             }
             actor->target_tile_x = actor_data->tile_x + (step_x * distance_or_script);
             actor->target_tile_y = actor_data->tile_y + (step_y * distance_or_script);
@@ -146,7 +140,7 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         coord_x = 2;
         distance_or_script = (s32)&update_flickering_effect_vertices;
 next_effect:
-        effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             effect->update_callback = (void *)distance_or_script;
             register_node(effect, draw_jittered_triangle_trails);

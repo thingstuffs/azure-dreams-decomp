@@ -133,7 +133,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
         ribbon_vertices[effect_data->ribbon_index][0][0][1] != 400 &&
         ribbon_vertices[effect_data->ribbon_index][0][0][2] != 400) {
         for (row = 0; row < 7; row++) {
-            node = allocate_flagged_object_node(0x212);
+            node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (node != NULL) {
                 segment = NODE_BODY(node);
                 segment->ticks_left = 1;

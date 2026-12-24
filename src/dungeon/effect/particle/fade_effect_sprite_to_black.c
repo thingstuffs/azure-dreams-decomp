@@ -226,7 +226,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
         distance_x = 0x14;
         trail_texture = directional_effect_entries;
 spawn_trail:
-        object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object != 0) {
             SpriteFrameState *trail_sprite;
 
@@ -360,7 +360,7 @@ spawn_trail:
                 apply_attack_power_and_element_effects(owner->target, 0xA, effect->spell.variant, 2,
                     owner->facing, owner, 2);
                 for (distance_x = 0x50; distance_x >= 0; distance_x--) {
-                    object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (object != 0) {
                         burst_sprite = object->sprite;
                         object->update_callback = update_falling_damped_sprite_effect;

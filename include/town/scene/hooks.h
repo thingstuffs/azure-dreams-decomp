@@ -36,8 +36,6 @@ s32 forward_data_and_value_b(struct TownObjectSet *set, s32 entry_index);
 /* forward_entry_index.c */
 void forward_entry_index(struct TownObjectSet *set, s32 entry_index);
 
-/* forward_indexed_table_value.c */
-void forward_indexed_table_value(s32 index);
 
 /* forward_pair_to_handler.c */
 s32 forward_pair_to_handler(struct TownObjectSet *set, s32 entry_index);
@@ -142,7 +140,6 @@ void set_saved_choice_entry_flag(void);
 void *dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 selection);
 
 struct InputRecord;
-extern s16 devkit_clearable_flag_bits[];
 
 extern u8 scene_template_required_flags[];
 extern u8 scene_shared_buffer_l[];

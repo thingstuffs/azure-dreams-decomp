@@ -6,6 +6,7 @@
 #include "dungeon/menu_cache_close.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/system/random.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
@@ -31,7 +32,6 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 extern s32 (*actor_command_handlers[])(s32, u16);
-extern u8 active_actor_command_code;
 
 /* Handles commands while carrying an object, including movement, menus, familiar actions, putting it
    down, and throwing. */
@@ -79,7 +79,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
     g_dungeon_status.flags &= ~TURN_FAST;
     value = entity->hp_delta;
     if ((value < 0) || (player->damage_reaction_flags & 1)) {
-        begin_player_damage_reaction(&player->actor, motion, sprite, entity);
+        begin_player_damage_reaction(player, motion, sprite, entity);
         return;
     }
     if (value > 0) {
@@ -132,9 +132,9 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
             }
             if (GAME_STATE->log.head.flags & LOG_PLAYBACK) {
                 input_flags = player->actor.action_work.player.input_flags;
-                player->actor.action_work.player.input_flags = input_flags & 0xFFFE;
+                player->actor.action_work.player.input_flags = input_flags & ~PLAYER_LANDING_DUE;
                 if (input_flags & PLAYER_ON_MENU_TILE) {
-                    player->actor.action_work.player.input_flags = input_flags & 0xFDFE;
+                    player->actor.action_work.player.input_flags = input_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
                 }
                 record = advance_monster_timed_sequence();
                 if (record != NULL) {
@@ -245,7 +245,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         return;
                     case LOG_ACTION_SUMMON:
                         looked_up = select_item_record_pointer(record->payload & 0x1F);
-                        if (looked_up->flags & 0x20) {
+                        if (looked_up->flags & ITEM_IN_USE) {
                             resolve_familiar_deployment_request(&player->actor, motion, sprite, looked_up);
                             return;
                         }
@@ -301,8 +301,8 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         entity->facing = new_facing;
                         if (!(held_D_80083160->buttons & PAD_TRIANGLE)) {
                             flags_a2_late = player->actor.action_work.player.input_flags;
-                            if (!(flags_a2_late & 0x400)) {
-                                player->actor.action_work.player.input_flags = flags_a2_late & 0xFFFE;
+                            if (!(flags_a2_late & PLAYER_TURNING)) {
+                                player->actor.action_work.player.input_flags = flags_a2_late & ~PLAYER_LANDING_DUE;
                                 if (entity->flags1C & ACTOR_CONFUSED) {
                                     entity->facing =
                                         (entity->facing + (generate_random_value() & 0xE00));
@@ -315,7 +315,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     }
                     tail_data_flags = held_D_80083160->buttons;
                     if ((tail_data_flags & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
-                        player->actor.action_work.player.input_flags &= 0xFFFE;
+                        player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                         begin_player_wait_turn(&player->actor, motion, sprite, entity);
                         return;
                     }

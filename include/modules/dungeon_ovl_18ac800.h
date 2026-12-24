@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_18AC800_H
 #define DUNGEON_OVL_18AC800_H
+struct SpriteAttachmentEntry;
+struct SpriteFrameState;
 struct ActorRecord;
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/shade/staged_fade_data.h"
@@ -9,7 +11,7 @@ struct ActorRecord;
 #include "sdk/libgte.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
 #include "dungeon/data.h"
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
+#include "engine/graphics.h"
 #include "engine/node/registration.h"
 #include "dungeon/effect/travel_callbacks_api.h"
 #include "dungeon/effect/screen.h"

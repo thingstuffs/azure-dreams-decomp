@@ -6,8 +6,8 @@
 // Returns the table value selected by the callback invoked with zero.
 s32 get_table_value_by_callback_index(void)
 {
-    SceneCommandWords valueTable = home_callback_values;
+    WordBlock12 valueTable = home_callback_values;
     TownServiceTable *callbackTable = town_scene_root->services;
 
-    return valueTable.values[callbackTable->callback_2D4(0)];
+    return valueTable.words[callbackTable->callback_2D4(0)];
 }

@@ -24,7 +24,7 @@
 
 /* Creates a Garuda actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_garuda_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_garuda_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;

@@ -24,7 +24,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
     VerticalDriftBody *effect_state;
     ObjectPosition *position;
 
-    object_type = 0x212;
+    object_type = NODE_WITH_SPRITE | NODE_EVICTABLE;
     offset_angle = direction;
     effect = allocate_flagged_object_node(object_type);
     if (effect != NULL) {

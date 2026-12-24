@@ -54,16 +54,15 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
     s32 offset_y;
     s32 distance;
 
-    s32 direction_offset;
+    s32 direction_index;
     caster = effect->spell.caster;
     facing_or_tile = (u16)caster->facing;
     caster_obj = NODE_HEADER(caster);
     sprite = NODE_HEADER(caster)->sprite;
     caster_sprite = sprite;
-    direction_offset = facing_or_tile >> 8;
-    direction_offset &= 0xE;
-    step_x = dir_step_x[direction_offset >> 1];
-    step_y = dir_step_y[direction_offset >> 1];
+    direction_index = FACING_DIRECTION(facing_or_tile);
+    step_x = dir_step_x[direction_index];
+    step_y = dir_step_y[direction_index];
 
     if (effect->spell.phase >= TIMED_PROJECTILE_START && effect->spell.phase <= TIMED_PROJECTILE_HIT) {
         for (index_or_x = 9; index_or_x >= 0; index_or_x--) {
@@ -297,9 +296,9 @@ next_record:
         tex_u = (tex_u & 3) << 5;
         poly->u0 = poly->u1 = tex_u;
         poly->u2 = poly->u3 = tex_u + 31;
-        tex_v = (frame_record->frame >> 2) * 32;
-        poly->v0 = poly->v2 = tex_v - 128;
-        poly->v1 = poly->v3 = tex_v - 97;
+        tex_v = (frame_record->frame >> 2) * 32 - 128;
+        poly->v0 = poly->v2 = tex_v;
+        poly->v1 = poly->v3 = tex_v + 31;
 
         addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], poly);
     }

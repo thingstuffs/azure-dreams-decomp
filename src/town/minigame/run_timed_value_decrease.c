@@ -22,8 +22,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
         if ((s16)owner->stage != 3) {
             break;
         }
-        state = 0x18;
-        sequence->timer = state; sequence->state++;
+        sequence->timer = 0x18; sequence->state++;
         break;
     }
 

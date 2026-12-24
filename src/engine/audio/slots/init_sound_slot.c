@@ -34,8 +34,8 @@ s32 init_sound_slot(VabHdr *sound, s16 requested_slot)
     slot = &audio_bank_slots[result_index];
     slot->marker = slot_index;
     slot->source = sound;
-    slot->header_size = (sound->ps << 9) + 0xA20;
-    slot->transfer.body_size = sound->fsize - slot->header_size;
+    slot->data_size = (sound->ps << 9) + 0xA20;
+    slot->transfer.body_size = sound->fsize - slot->data_size;
     slot->transfer.volume = sound->mvol;
     slot->transfer.pan = sound->pan;
     slot->transfer.spu_address = reserve_sound_ram_region(slot->transfer.body_size);

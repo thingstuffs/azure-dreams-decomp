@@ -15,7 +15,7 @@ void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition
     ObjectPosition *position;
     SpriteFrameState *display_sub;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node->update_callback = &func_80170D60;
         register_node(node, project_sprite_chain);

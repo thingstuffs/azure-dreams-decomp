@@ -116,7 +116,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         } else if (item_kind == ITEM_KIND_COIN) {
             pickup_value = get_scaled_byte_value(special_item);
             player->dungeon_money += pickup_value;
-            create_actor_value_popup(151, stats_actor, pickup_value, 1);
+            create_actor_value_popup(POPUP_GOLD | 7, stats_actor, pickup_value, 1);
         }
         consumed_id = item_id;
         pickup_slot = &GAME_STATE->pickup_item;

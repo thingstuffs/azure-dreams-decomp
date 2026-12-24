@@ -9,20 +9,19 @@
 /* Collect pointers to enabled entries and terminate the list with 0. */
 void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count) {
     DungeonItemEntry **output;
-    DungeonItemEntry *entry;
+    DungeonItemEntry *storage;
     s32 entry_index;
 
     output = entries;
     entry_index = 0;
     if (entry_count > 0) {
-        entry = GAME_STATE->storage_items;
+        storage = GAME_STATE->storage_items;
         do {
-            if (entry->kind != 0) {
-                *output = entry;
+            if (storage[entry_index].kind != 0) {
+                *output = &storage[entry_index];
                 output += 1;
             }
             entry_index += 1;
-            entry += 1;
         } while (entry_index < entry_count);
     }
     *output = 0;
@@ -30,16 +29,10 @@ void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count)
 
 /* Count the item pointers before the list terminator. */
 s32 count_nonzero_entries(DungeonItemEntry **entries) {
-    DungeonItemEntry **entry;
-    s32 count;
+    s32 count = 0;
 
-    entry = entries;
-    count = 0;
-    if (*entry != 0) {
-        do {
-            entry += 1;
-            count += 1;
-        } while (*entry != 0);
+    while (entries[count] != 0) {
+        count++;
     }
     return count;
 }

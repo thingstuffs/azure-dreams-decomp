@@ -23,7 +23,7 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
     AttachedEffectBody *effect_state;
     ObjectPosition *source_position;
 
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     effect_state = NODE_BODY(effect);
     if (effect != 0) {
         effect_state->unk_5A = 0x78;

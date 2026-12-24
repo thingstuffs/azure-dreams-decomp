@@ -86,7 +86,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         self->direction = FACING_DIRECTION(owner_flags);
         rect.words[0] = init_flags;
         rect.words[1] = init_size;
-        draw_textured_ellipse(effect_params - 12, &rect.rect, 1, 0);
+        draw_textured_ellipse(effect_params - 12, &rect, 1, 0);
         self->spell.phase++;
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
@@ -273,7 +273,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         part->color.c.r -= part->color.c.r >> 2;
         part->color.c.g -= part->color.c.g >> 2;
         part->color.c.b -= part->color.c.b >> 2;
-        if (!(self->child->flags & 0x8000)) {
+        if (!(self->child->flags & NODE_REMOVE)) {
             break;
         }
         if (owner->target != 0) {

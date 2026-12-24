@@ -24,14 +24,14 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
     void **selected_digits;
     s16 digit_base;
     s32 blank_count;
-    CatalogCursorPosition *display_sprite;
+    ItemMenuPartPosition *display_sprite;
 
     draw_catalog_entry_page(menu);
-    menu->parts->entries[28]->handler = catalog_slot_28_commands;
-    menu->parts->entries[29]->handler = catalog_slot_29_commands;
-    menu->parts->entries[30]->handler = catalog_detail_pages[menu->page_index];
-    menu->parts->entries[31]->handler = catalog_slot_31_page_commands[menu->page_index];
-    menu->parts->entries[32]->handler = catalog_slot_32_commands;
+    menu->parts[28]->handler = catalog_slot_28_commands;
+    menu->parts[29]->handler = catalog_slot_29_commands;
+    menu->parts[30]->handler = catalog_detail_pages[menu->page_index];
+    menu->parts[31]->handler = catalog_slot_31_page_commands[menu->page_index];
+    menu->parts[32]->handler = catalog_slot_32_commands;
 
     if (menu->page_index == 3) {
         sprite_slot = 33;
@@ -41,36 +41,33 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         normal_digits = catalog_normal_digits;
         entry_id = digit_base;
         entry_number = digit_base | 1;
-        do {
+        for (; entry_index < 2; entry_index++, entry_id++, entry_number++) {
             if (is_catalog_entry_available(entry_id) != 0) {
-                menu->parts->entries[sprite_slot++]->handler = catalog_number_marker;
+                menu->parts[sprite_slot++]->handler = catalog_number_marker;
                 if (entry_index == menu->column_index) {
-                    menu->parts->entries[sprite_slot]->handler = selected_digits[entry_number / 10];
+                    menu->parts[sprite_slot]->handler = selected_digits[entry_number / 10];
                     sprite_slot++;
-                    menu->parts->entries[sprite_slot++]->handler = selected_digits[entry_number % 10];
+                    menu->parts[sprite_slot++]->handler = selected_digits[entry_number % 10];
                 } else {
-                    menu->parts->entries[sprite_slot]->handler = normal_digits[entry_number / 10];
+                    menu->parts[sprite_slot]->handler = normal_digits[entry_number / 10];
                     sprite_slot++;
-                    menu->parts->entries[sprite_slot++]->handler = normal_digits[entry_number % 10];
+                    menu->parts[sprite_slot++]->handler = normal_digits[entry_number % 10];
                 }
             } else {
-                menu->parts->entries[sprite_slot++]->handler = catalog_unavailable_marker;
-                menu->parts->entries[sprite_slot++]->handler = 0;
-                menu->parts->entries[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = catalog_unavailable_marker;
+                menu->parts[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = 0;
             }
 
             for (blank_count = 0; blank_count < 21; blank_count++) {
-                menu->parts->entries[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = 0;
             }
-            entry_index++;
-            entry_id++;
-            entry_number++;
-        } while (entry_index < 2);
+        }
 
-        menu->parts->cursor->position->x = catalog_cursor_column_x[menu->column_index];
-        menu->parts->cursor->position->y = catalog_cursor_row_y[0];
+        menu->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[menu->column_index];
+        menu->parts[CATALOG_CURSOR_PART]->position->y = catalog_cursor_row_y[0];
         if (menu->column_index != 0) {
-            menu->parts->entries[30]->handler = catalog_detail_fallback;
+            menu->parts[30]->handler = catalog_detail_fallback;
         }
     } else {
         sprite_slot = 33;
@@ -80,33 +77,30 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         normal_digits = catalog_normal_digits;
         entry_id = digit_base;
         entry_number = digit_base | 1;
-        do {
+        for (; entry_index < 16; entry_index++, entry_id++, entry_number++) {
             if (is_catalog_entry_available(entry_id) != 0) {
-                menu->parts->entries[sprite_slot++]->handler = catalog_number_marker;
+                menu->parts[sprite_slot++]->handler = catalog_number_marker;
                 if (entry_index == menu_row_index(menu->column_index, menu->row_index)) {
-                    menu->parts->entries[sprite_slot]->handler = selected_digits[entry_number / 10];
+                    menu->parts[sprite_slot]->handler = selected_digits[entry_number / 10];
                     sprite_slot++;
-                    menu->parts->entries[sprite_slot++]->handler = selected_digits[entry_number % 10];
+                    menu->parts[sprite_slot++]->handler = selected_digits[entry_number % 10];
                 } else {
-                    menu->parts->entries[sprite_slot]->handler = normal_digits[entry_number / 10];
+                    menu->parts[sprite_slot]->handler = normal_digits[entry_number / 10];
                     sprite_slot++;
-                    menu->parts->entries[sprite_slot++]->handler = normal_digits[entry_number % 10];
+                    menu->parts[sprite_slot++]->handler = normal_digits[entry_number % 10];
                 }
             } else {
-                menu->parts->entries[sprite_slot++]->handler = catalog_unavailable_marker;
-                menu->parts->entries[sprite_slot++]->handler = 0;
-                menu->parts->entries[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = catalog_unavailable_marker;
+                menu->parts[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = 0;
             }
 
-            entry_index++;
-            entry_id++;
-            entry_number++;
-        } while (entry_index < 16);
+        }
 
-        menu->parts->cursor->position->x = catalog_cursor_column_x[menu->column_index];
-        menu->parts->cursor->position->y = catalog_cursor_row_y[menu->row_index];
+        menu->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[menu->column_index];
+        menu->parts[CATALOG_CURSOR_PART]->position->y = catalog_cursor_row_y[menu->row_index];
     }
 
-    display_sprite = menu->parts->cursor->position;
-    display_sprite->scale_x = display_sprite->scale_y = ONE;
+    display_sprite = menu->parts[CATALOG_CURSOR_PART]->position;
+    display_sprite->scale_x = display_sprite->ramp = ONE;
 }

@@ -21,13 +21,13 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     kind = item->kind;
     if (kind == ITEM_KIND_BALL) {
         item_flags = ((item_category_tables[0][item->subtype].flags & 0x400) != 0) << 10;
-        if (item->flags & 0x80) {
-            item_flags |= 0x80;
+        if (item->flags & ITEM_UNIDENTIFIED) {
+            item_flags |= ITEM_UNIDENTIFIED;
         }
         return item_flags;
     }
     if (3 > ((u32) (kind - ITEM_KIND_SWORD))) {
-        return item->flags & 0x80;
+        return item->flags & ITEM_UNIDENTIFIED;
     }
     categories = itemCategoryTable;
     category_id = item->kind;

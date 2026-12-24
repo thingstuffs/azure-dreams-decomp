@@ -19,7 +19,7 @@ void start_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             body->action_phase = 0;
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
-            entity->accuracy = 0x80;
+            entity->accuracy = ACCURACY_FULL;
             entity->attack_bonus = 0x20;
         }
     }

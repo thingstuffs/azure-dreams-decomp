@@ -53,7 +53,7 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
     }
 
     for (segment_index = 0; segment_index < 7; segment_index++) {
-        object = allocate_flagged_object_node(0x212);
+        object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (object != 0) {
             payload = NODE_BODY(object);
             payload->ticks_left = 1;

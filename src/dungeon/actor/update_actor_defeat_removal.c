@@ -1,6 +1,7 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
@@ -90,7 +91,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             if (!(entity_flags & ACTOR_PARTY_MEMBER)) {
                 distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
-                if (entity->carried_item.kind != 0 && !(entity->carried_item.flags & 0x20)) {
+                if (entity->carried_item.kind != 0 && !(entity->carried_item.flags & ITEM_IN_USE)) {
                     create_item_drop_effect(position->x.w.i, position->y.w.i,
                         entity->ground_height, &entity->carried_item);
                 }

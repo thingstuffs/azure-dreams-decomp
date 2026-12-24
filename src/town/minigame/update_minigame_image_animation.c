@@ -54,24 +54,20 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
     switch (phase) {
     case 0:
     {
-        u32 *image = minigame_image_backup + 16;
-
         rect.x = 0xC0;
-        LoadImage(&rect, image);
+        LoadImage(&rect, minigame_image_backup + 16);
         rect.x = 0xD0;
         rect.w = 0x20;
-        LoadImage(&rect, image - 16);
+        LoadImage(&rect, minigame_image_backup);
         break;
     }
     case 1:
     {
-        u32 *image = minigame_image_backup;
-
         rect.x = 0xE0;
-        LoadImage(&rect, image);
+        LoadImage(&rect, minigame_image_backup);
         rect.x = 0xC0;
         rect.w = 0x20;
-        LoadImage(&rect, image + 8);
+        LoadImage(&rect, minigame_image_backup + 8);
         break;
     }
     case 2:

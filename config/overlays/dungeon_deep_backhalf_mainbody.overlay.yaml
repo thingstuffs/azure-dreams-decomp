@@ -1,8 +1,6 @@
 # Standalone overlay seed -- DUNGEON back-half MAIN-BODY region, base_confidence: proven-static-xref.
-# Do NOT add to configure.py / build.ninja. Purpose: a PROVEN-base sibcall-evidence window for
-# tools/gen_sibcall_syms.py so the arg-carrying j-only dispatchers tail-called from the dungeon
-# back-half main body (foff 0xBB769C..0xBB9FC4, synthetic vram ~0x80B90000) are collected. Wired
-# into tools/gen_sibcall_syms.py CONTAINERS["dungeon"]["windows"].
+# Do NOT add to configure.py / build.ninja. Purpose: a PROVEN-base window for the
+# dungeon back-half main body (foff 0xBB769C..0xBB9FC4, synthetic vram ~0x80B90000).
 #
 # ============================ BASE PROOF (proven-static-xref) ============================
 # Established 2026-07-17 by STATIC cross-reference from retail bytes alone (no emulator/RAM

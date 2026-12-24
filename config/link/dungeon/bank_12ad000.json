@@ -235,6 +235,7 @@
       "vma": "0x8015EBE0",
       "size": 1864,
       "bindings": {
+        "0x80172328": "0x8015F328",
         "0x800F67A4": "0x800F67A4",
         "0x81254430": "0x81254430",
         "0x81254248": "0x81254248",
@@ -249,12 +250,12 @@
     },
     {
       "row": "dungeon/func_8128EB28",
-      "tu": "src/town/scene/hooks/return_zero_fn.c",
-      "home": "town/func_8032FD14",
+      "tu": "src/dungeon/monster/beldo/return_zero_beldo_hook.c",
+      "home": "dungeon/func_81252B28",
       "foff": "0x12AEB28",
       "vma": "0x8015f328",
       "size": 8,
-      "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
+      "evidence": "the hook of the same step routine as in the released Beldo banks, at its place in this bank; the same two words"
     },
     {
       "row": "dungeon/func_8128EB30",

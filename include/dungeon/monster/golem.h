@@ -53,7 +53,6 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
 void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite);
 
 void update_golem_actor_behavior(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void func_80170E94(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats); /* Viper's bank-local action dispatcher. */
 
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 golem_frame_set_1[];
@@ -76,7 +75,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *effect, Object
 
 extern ActorActionHandler golem_behavior_handlers[];
 
-void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height);
+struct ActorRecord *create_golem_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void initialize_directional_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

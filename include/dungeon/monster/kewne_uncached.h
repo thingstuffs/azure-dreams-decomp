@@ -58,6 +58,9 @@ extern u8 kewne_uncached_slot_f_turn_direction_frames[];
 
 void update_actor_animation_and_dispatch_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_animation_and_dungeon_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_dungeon_actor_animation(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_kewne_actor_state(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void choose_kewne_uncached_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kewne_uncached_turn_direction_frames[];
 extern u8 kewne_uncached_hurt_direction_frames[];

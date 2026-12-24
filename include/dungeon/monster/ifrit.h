@@ -47,8 +47,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
 extern u8 ifrit_attack_direction_frames[];
 extern u8 ifrit_defeat_direction_frames[];
 extern u8 ifrit_item_use_direction_frames[];
-void ifrit_action_resume_address(ActorRecord *body, ObjectPosition *position,
-                                 SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/turn_dispatch.h"
 void ifrit_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void ifrit_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void ifrit_object_callback_4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -59,11 +58,12 @@ extern u8 ifrit_slot_d_sleep_direction_frames[];
 extern u8 ifrit_slot_f_direction_frames[];
 extern u8 ifrit_slot_f_sleep_direction_frames[];
 
-void *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-
-void *queue_linked_point_packets(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void *queue_projected_point_primitives_2(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height);
-void *build_projected_tile_packets(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height);
+/* The spawner stands once in each load slot. */
+struct ActorRecord *spawn_ifrit_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_ifrit_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_ifrit_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_ifrit_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* ActorRecord.action_state_flags of this monster. */
 #define IFRIT_IMPACT_SPARKS 0x8000 /* sparks are made every frame, for six frames from the release */

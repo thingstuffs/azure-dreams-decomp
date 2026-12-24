@@ -87,7 +87,8 @@
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
         "0x8016D7B0": "0x8016D7B0",
-        "0x80171320": "0x801658E0"
+        "0x80171320": "0x801658E0",
+        "0x80171E20": "0x80165CE8"
       }
     },
     {
@@ -233,7 +234,8 @@
       "size": 668,
       "bindings": {
         "0x80171CE8": "0x80165CE8",
-        "0x80174EE0": "0x80168EE0"
+        "0x80174EE0": "0x80168EE0",
+        "0x80171E20": "0x80165CE8"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80EE7D14 onto dungeon/func_80EE1D14; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
@@ -247,7 +249,8 @@
       "bindings": {
         "0x80171498": "0x80165498",
         "0x80171CE8": "0x80165CE8",
-        "0x80174EB8": "0x80168EB8"
+        "0x80174EB8": "0x80168EB8",
+        "0x80171E20": "0x80165CE8"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80EE7FB0 onto dungeon/func_80EE1FB0; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
@@ -260,7 +263,8 @@
       "size": 488,
       "bindings": {
         "0x8016D2C0": "0x8016D2C0",
-        "0x8016D7B0": "0x8016D7B0"
+        "0x8016D7B0": "0x8016D7B0",
+        "0x80171E20": "0x80165CE8"
       }
     },
     {
@@ -470,7 +474,8 @@
         "0x80083460": "0x80083460",
         "0x801748E0": "0x801688E0",
         "0x8016D2C0": "0x8016D2C0",
-        "0x8016D7B0": "0x8016D7B0"
+        "0x8016D7B0": "0x8016D7B0",
+        "0x80171E20": "0x80165CE8"
       },
       "evidence": "LL3a attestation sha256:920cbf8a4fbf1cc6b8dad7d4e699984685214338813e994cbd2c32ee6640e638; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     }

@@ -21,8 +21,7 @@ void apply_spu_voice_attributes(SpuVoiceAttr_ *attr)
     u16 raw_volume;
     u16 sample_note;
     u16 note;
-    s16 mode_offset;
-    s32 mode_index;
+    s16 volume_setting;
     volatile s32 delay_step;
     volatile s32 delay_value;
 
@@ -48,28 +47,27 @@ void apply_spu_voice_attributes(SpuVoiceAttr_ *attr)
                 raw_volume = attr->volume.left;
                 left_volume = raw_volume & 0x7FFF;
                 if (set_all || (mask & 0x4)) {
-                    mode_offset = attr->volmode.left - 1;
-                    mode_index = mode_offset;
-                    switch (mode_index) {
-                    case 0:
+                    volume_setting = attr->volmode.left;
+                    switch (volume_setting) {
+                    case 1:
                         volume_mode = 0x8000;
                         break;
-                    case 1:
+                    case 2:
                         volume_mode = 0x9000;
                         break;
-                    case 2:
+                    case 3:
                         volume_mode = 0xA000;
                         break;
-                    case 3:
+                    case 4:
                         volume_mode = 0xB000;
                         break;
-                    case 4:
+                    case 5:
                         volume_mode = 0xC000;
                         break;
-                    case 5:
+                    case 6:
                         volume_mode = 0xD000;
                         break;
-                    case 6:
+                    case 7:
                         volume_mode = 0xE000;
                         break;
                     default:
@@ -90,28 +88,27 @@ void apply_spu_voice_attributes(SpuVoiceAttr_ *attr)
                 raw_volume = attr->volume.right;
                 right_volume = raw_volume & 0x7FFF;
                 if (set_all || (mask & 0x8)) {
-                    mode_offset = attr->volmode.right - 1;
-                    mode_index = mode_offset;
-                    switch (mode_index) {
-                    case 0:
+                    volume_setting = attr->volmode.right;
+                    switch (volume_setting) {
+                    case 1:
                         volume_mode = 0x8000;
                         break;
-                    case 1:
+                    case 2:
                         volume_mode = 0x9000;
                         break;
-                    case 2:
+                    case 3:
                         volume_mode = 0xA000;
                         break;
-                    case 3:
+                    case 4:
                         volume_mode = 0xB000;
                         break;
-                    case 4:
+                    case 5:
                         volume_mode = 0xC000;
                         break;
-                    case 5:
+                    case 6:
                         volume_mode = 0xD000;
                         break;
-                    case 6:
+                    case 7:
                         volume_mode = 0xE000;
                         break;
                     default:

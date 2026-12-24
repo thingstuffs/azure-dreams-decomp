@@ -27,7 +27,7 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     body->timer = 0;
     body->slot_index = 0;
     body->trigger = 0;
-    body->frame = (CdCueSequenceFrame *)&sixteen_sprite_sequence_source;
+    body->frame = sixteen_sprite_sequence_source;
 
     do {
         slot = allocate_list_node(0x212, &node->next);

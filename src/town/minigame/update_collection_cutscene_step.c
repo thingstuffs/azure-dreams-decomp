@@ -27,7 +27,7 @@
 void update_collection_cutscene_step(TownCollectionSequence *scene)
 {
     TownTextSpriteInit draw;
-    CollectionLineVector pos[2];
+    SVECTOR pos[2];
     SpriteColor color[2];
     TownPlayerRecord *global = &scene_object_payload_alias;
     ObjectPosition *work;
@@ -195,15 +195,15 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             }
             scene->flags = selected_flags;
         }
-        pos[0].z = pos[1].z = 0;
-        pos[0].x = scene->saved_x;
-        pos[0].y = scene->saved_y;
-        pos[1].x = scene->saved_x +
+        pos[0].vz = pos[1].vz = 0;
+        pos[0].vx = scene->saved_x;
+        pos[0].vy = scene->saved_y;
+        pos[1].vx = scene->saved_x +
                   rsin(scene->angle) / 24;
         t = rcos(scene->angle);
 
         color[0].word = color[1].word = 0x202020;
-        pos[1].y = scene->saved_y - t / 24;
+        pos[1].vy = scene->saved_y - t / 24;
         if (part->state == 9) {
             stop_scene_player_and_defer_action_setup();
             apply_global_scene_value(movement_interaction_direction_frames);

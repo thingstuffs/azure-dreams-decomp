@@ -3,10 +3,7 @@
 
 #include "common.h"
 #include "sdk/libgpu.h"
-
-typedef struct {
-    s32 v[4];
-} Word4;
+#include "shared/word_blocks.h"
 
 struct SpriteSourceEntry;
 typedef struct RaceTrackSpriteSources {
@@ -14,7 +11,7 @@ typedef struct RaceTrackSpriteSources {
 } RaceTrackSpriteSources;
 
 extern RaceTrackSpriteSources race_track_projected_sprite_source_pointers[];
-extern Word4 tako_score_label[];
+extern WordBlock16 tako_score_label[];
 
 /* The cursor update selects the normal or available image for MoveImage. */
 typedef struct InteractionCursorRects {

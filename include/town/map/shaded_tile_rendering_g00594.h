@@ -13,7 +13,7 @@
 
 /* Scratchpad of render_shaded_map_tiles. The GTE projection fills the two depths and the clip area. The
  * empty-cell pass reuses this storage with its own edge count and normal. */
-typedef struct S_func_800AED64_4 {
+typedef struct ShadedTileScratch {
     s32 base_color;
     s32 lit_color;
     s32 edge_x;
@@ -22,7 +22,7 @@ typedef struct S_func_800AED64_4 {
     s32 min_x;
     s32 max_x;
     ScanEdge edges[4];
-    s32 ordering_table_address;
+    u32 *ordering_table; /* the depth buckets of the frame */
     s32 tile_index;
     u8 pad_C4[0x4];
     s32 depth;
@@ -61,7 +61,7 @@ typedef struct S_func_800AED64_4 {
     u16 draw_flags;
     u8 pad_17A[0x2];
     s32 tile_flags;
-} S_func_800AED64_4;
+} ShadedTileScratch;
 
 
 /* The tile-texture setter fills these fields in the order copied to a textured quad. */
@@ -84,15 +84,7 @@ typedef struct MapTilePacketCoords {
 
 /* UNION: render_shaded_map_tiles uses the scratchpad base both as an address to OR offsets into and as a
  * record pointer; casts do not match. */
-typedef union { S_func_800AED64_4 *ptr; u32 address; } ScratchAddress;
-
-/* The empty-cell loop biases the scratch base by the edge index first.
- * The selected edge remains 0x1C bytes beyond that address. */
-typedef struct MapEdgeCursor {
-    u8 pad_00[0x1C];
-    ScanEdge edge;
-} MapEdgeCursor;
-
+typedef union { ShadedTileScratch *ptr; u32 address; } ScratchAddress;
 
 typedef struct MapQuadScratch {
     s32 color;

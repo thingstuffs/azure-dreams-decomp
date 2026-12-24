@@ -31,7 +31,7 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             SELECT_VIEW_FRAMES(sprite, cyclone_attack_start_direction_frames, actor->facing);
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         }

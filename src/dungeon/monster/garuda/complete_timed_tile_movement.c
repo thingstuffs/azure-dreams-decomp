@@ -2,6 +2,8 @@
 #include "dungeon/monster/garuda.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/direction.h"
 #include "shared/actor_action_flags.h"
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
@@ -54,7 +56,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & 7], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
-        body->tail.scratch.garuda.move_ticks = 5;
+        body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
         break;
@@ -68,7 +70,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & 7], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
-        body->tail.scratch.garuda.move_ticks = 5;
+        body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
         body->action_work.height = 0;
         body->height_offset.value -= 0x400000;
         body->action_phase++;
@@ -89,7 +91,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
                 ((tile_origin(sprite->tile_y) - world_y) << 16) /
                 body->tail.scratch.garuda.move_ticks;
 
-            arc_base = (0 - rsin(body->tail.scratch.garuda.move_ticks * 0x199)) << 10;
+            arc_base = (0 - rsin(body->tail.scratch.garuda.move_ticks * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
             body->action_work.height = arc_base + (arc_base >> 1);
         }
 
@@ -133,7 +135,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
 
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(entity, 4);
+    spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
     advance_status_timers(entity);
 
     global_base = &g_dungeon_status;

@@ -7,9 +7,6 @@
 #include "sdk/libc.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
-
-
-void func_80024C48(void *effect, void *motion, SpriteFrameState *visual);
 #include "dungeon/effect/shade.h"
 
 /* Creates an object with randomized state and initializes its rendering and data. */
@@ -24,7 +21,7 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
         state = NODE_BODY(object);
-        object->update_callback = &func_80024C48;
+        object->update_callback = animate_color_cycling_sprite_burst;
         state->owner = owner;
         state->phase = 0;
         state->elapsed_ticks = 0;

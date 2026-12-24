@@ -42,7 +42,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         }
     }
 
-    if ((u16)(-get_actor_height_difference(target, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -56,7 +56,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     body->action_id = ACTOR_STATE_ATTACK;
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    actor->accuracy = 0x7C;
+    actor->accuracy = ACCURACY_NORMAL;
     actor->attack_bonus = 0;
     state_flag = body->action_state_flags & TYRANT_WILD;
     /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */

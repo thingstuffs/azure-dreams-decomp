@@ -10,6 +10,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* Slows directional motion, then aligns the entity to its tile and finishes the motion state. */
@@ -67,19 +68,8 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_SETTLE:
         frames_left = body->action_timer;
         if (frames_left > 0) {
-            s32 tile_coord;
-            s32 coord_offset;
-
-            tile_coord = sprite->tile_x << 6;
-            coord_offset = motion->x.w.i;
-            coord_offset -= TILE_SIZE / 2;
-            motion->velocity_x.v = ((tile_coord - coord_offset) << 16) / frames_left;
-
-            coord_offset = motion->y.w.i;
-            coord_offset -= TILE_SIZE / 2;
-            tile_coord = sprite->tile_y << 6;
-            motion->velocity_y.v =
-                ((tile_coord - coord_offset) << 16) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / frames_left;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
         }
 
         body->action_timer--;

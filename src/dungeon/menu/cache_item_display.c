@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "shared/menu_display.h"
 #include "town/shop/shop_window_layout_g00610.h"
 #include "town/data.h"
@@ -268,7 +269,7 @@ void populate_item_page_text(MenuPanelState *display)
         }
         text = select_item_data(display->list->entries[index], &mode);
         entry = display->list->entries[index];
-        if ((categories[entry->kind].records.full[entry->subtype].flags & 0x800) && (entry->flags & 0x40)) {
+        if ((categories[entry->kind].records.full[entry->subtype].flags & 0x800) && (entry->flags & ITEM_MARKED)) {
             mode = 6;
         }
         index++;
@@ -299,7 +300,7 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
             break;
         }
         entry = display->list->entries[index];
-        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & 0x20)) {
+        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & ITEM_IN_USE)) {
             slot = get_menu_actor_index(resolve_item_record_slot_value(entry));
             if (slot != 2) {
                 SpritePartCommand *marker = get_assigned_familiar_marker(slot);
@@ -326,7 +327,7 @@ void cancel_item_selection(MenuPanelState *display)
         schedule_menu_pair_close(display->owner);
     } else {
         list->script_pending = 0;
-        selected_item_record_alias.item->flags &= ~0x40;
+        selected_item_record_alias.item->flags &= ~ITEM_MARKED;
         selected_item_record_alias.item = 0;
         selected_item_record_alias.request = 0;
         refresh_item_cursor_graphics(display);
@@ -394,7 +395,7 @@ void confirm_item_selection(MenuPanelState *display)
         DungeonItemEntry *selected = selection->item;
 
         selection->secondary_item = next;
-        selected->flags &= ~0x40;
+        selected->flags &= ~ITEM_MARKED;
         finish_menu_pair_cleanup(display->owner);
     }
 }

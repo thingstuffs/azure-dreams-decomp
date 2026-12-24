@@ -26,7 +26,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
     s16 setup_mode;
 
     parent_object = NODE_HEADER(parent_data);
-    effect_object = allocate_list_node(0x112, &parent_object->next);
+    effect_object = allocate_list_node(NODE_WITH_ANIMATION, &parent_object->next);
     effect_data = NODE_BODY(effect_object);
     if (effect_object != NULL) {
         effect_data->action_timer = 0x78;

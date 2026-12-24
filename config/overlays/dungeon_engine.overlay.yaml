@@ -72,8 +72,6 @@ standalone_build:
     # RUNTIME-TRUE load base, T8 RAM-proven (file 0xA0000 -> 0x80085760, +0x5760). Documentation
     # + future tooling only; the byte gate never reads this. base_confidence attests THIS value.
     true_vram_start: 0x80085760
-    # tools/gen_sibcall_syms.py uses only [file_start,file_end) and requires base_confidence to
-    # be a proven-family value; it does not read either vram field as a coordinate.
     base_confidence: proven-ram-capture
   # Function split source: one row per discovered dungeon-engine function
   # fragment. Non-matched rows become incbin-backed INCLUDE_ASM-equivalent

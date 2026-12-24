@@ -15,9 +15,9 @@ void card_dev_layout_two_rows_callbacks(CardDevSlotMenu *menu) {
     firstChild = &menu->entry_table[0]->display;
     firstChild->block->fields.x = 0x40;
     firstChild->block->fields.y = 0x20;
-    firstChild->payload.data = &card_dev_slot_menu_entry_0_display_payload;
+    firstChild->draw_commands = &card_dev_slot_menu_entry_0_display_payload;
     firstChild = &menu->entry_table[1]->display;
     firstChild->block->fields.x = 0xC0;
     firstChild->block->fields.y = 0x20;
-    firstChild->payload.data = &card_dev_slot_menu_entry_1_display_payload;
+    firstChild->draw_commands = &card_dev_slot_menu_entry_1_display_payload;
 }

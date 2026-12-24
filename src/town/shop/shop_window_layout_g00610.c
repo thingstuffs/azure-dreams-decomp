@@ -9,9 +9,6 @@
 
 /* Initialize UI resources and position five rows of display elements. */
 void initialize_shop_window_layout(ShopWindow *ui) {
-    s32 lower_y;
-    s32 left_y;
-    s32 right_y;
     s32 row;
     void *header;
 
@@ -23,25 +20,19 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     position_shop_row_widgets(ui);
     initialize_scaled_entry_cursor(&ui->cursor_record, &shop_cursor_template, &ui->widgets->cursor->handler);
     row = 4;
-    lower_y = 0xC8;
-    right_y = 0x55;
-    left_y = 0x58;
     ui->widgets->row_highlight->handler = shop_row_highlight_commands;
     do {
         ui->widgets->rows[0][row]->position->x = -0x50;
-        ui->widgets->rows[0][row]->position->y = left_y;
+        ui->widgets->rows[0][row]->position->y = 0x18 + row * 0x10;
         ui->widgets->rows[1][row]->position->x = 0x56;
-        ui->widgets->rows[1][row]->position->y = right_y;
+        ui->widgets->rows[1][row]->position->y = 0x15 + row * 0x10;
         ui->widgets->rows[2][row]->position->x = 0x3C;
-        ui->widgets->rows[2][row]->position->y = lower_y;
+        ui->widgets->rows[2][row]->position->y = 0x88 + row * 0x10;
         ui->widgets->rows[3][row]->position->x = 0x8C;
-        ui->widgets->rows[3][row]->position->y = lower_y;
+        ui->widgets->rows[3][row]->position->y = 0x88 + row * 0x10;
         ui->widgets->rows[4][row]->position->x = 0x34;
-        left_y -= 0x10;
-        right_y -= 0x10;
-        ui->widgets->rows[4][row]->position->y = lower_y;
+        ui->widgets->rows[4][row]->position->y = 0x88 + row * 0x10;
         row -= 1;
-        lower_y -= 0x10;
     } while (row >= 0);
     position_shop_child_elements(ui);
     populate_shop_item_rows(ui);

@@ -8,6 +8,7 @@
 #include "town/map/variant_data.h"
 #define AZ_FOREIGN_LOCAL_RAND_80071494
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 #undef AZ_FOREIGN_LOCAL_RAND_80071494
 
 extern s32 rand_80071494(); /* rand_80071494 is rand(). It is declared without a prototype because the extra arguments some calls pass are needed to match. */
@@ -240,7 +241,7 @@ state0_finish:
             func_80050D68(obj);
             {
                 u16 *flags = &NODE_HEADER(obj)->flags;
-                *flags |= 0x8000;
+                *flags |= NODE_REMOVE;
             }
             scene_object_flags |= 0x8000;
         }

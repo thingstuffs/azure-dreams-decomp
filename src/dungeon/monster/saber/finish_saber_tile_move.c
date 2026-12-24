@@ -10,12 +10,12 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
 /* Updates the actor and resets the entity state when the checks succeed. */
-void finish_saber_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
+void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
     void *check_value = sprite;
     void *actor = actor_arg;
 
     if (update_actor_movement_to_tile(entity, motion, check_value, actor_arg) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(check_value, actor) > 0) {
             entity->action_callback.handler = saber_behavior_entry;

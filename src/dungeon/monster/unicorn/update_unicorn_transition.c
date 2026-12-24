@@ -29,7 +29,6 @@ struct ObjectPosition;
 
 
 
-extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
@@ -114,8 +113,8 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         if (node == NULL) {
             return;
         }
-        node->update_callback = finish_kid_effect_and_tint;
-        register_node(node, project_kid_sprite_chain);
+        node->update_callback = play_replacement_effect_and_restore_tint;
+        register_node(node, project_replacement_sprite_chain);
         body->tail.scratch.unicorn.effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;

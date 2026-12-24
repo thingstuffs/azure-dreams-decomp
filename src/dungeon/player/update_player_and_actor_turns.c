@@ -54,6 +54,7 @@ struct Elem;
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates the actor, applies movement and input, and processes dungeon actor turns. */
 void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -160,7 +161,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         input_flags = g_dungeon_status.flags;
         if (!(input_flags & TURN_PLAYER_STEP) && (g_dungeon_status.activity_counts.parts.pending_movement_count == 0)
             && (g_dungeon_status.trap_counts.pending_trap_count == 0) && !(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING)
-            && ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) && !(input_flags & 0x2E01)) {
+            && ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) && !(input_flags & (TURN_PASS_BUSY | TURN_TIMED_EFFECT_DUE | TURN_PLAYER_ATTACK | TURN_ACTORS_DUE | TURN_ACTORS_CHOOSE))) {
             if (set_monster_reachability_flag() != 0) {
                 create_record_with_effect_callback();
             }
@@ -542,7 +543,7 @@ begin_linked_pass:
                     pending_action = has_pending_actor_or_turn_action(0);
                     if (loop_status->trap_counts.pending_trap_count != 0) {
                         if (pending_action == 0) {
-                            if (((ActorRecord *)NODE_BODY(node))->action_id == 0x15 && ((ActorRecord *)NODE_BODY(node))->action_phase == 0) {
+                            if (((ActorRecord *)NODE_BODY(node))->action_id == ACTOR_STATE_FLOOR_TRAP && ((ActorRecord *)NODE_BODY(node))->action_phase == ACTOR_FLOOR_TRAP_SPRING) {
                                 loop_status->active_actor =  NODE_BODY(node);
                             } else {
                                 node = actor_update_node_cursor;

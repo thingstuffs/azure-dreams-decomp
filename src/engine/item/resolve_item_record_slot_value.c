@@ -14,7 +14,7 @@
 ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *item)
 {
     if (item->subtype != 0) {
-        return resolve_familiar_slot_value(item->flags & 0x1F);
+        return resolve_familiar_slot_value(item->flags & FAMILIAR_RECORD_MASK);
     }
     return primary_actor_record;
 }

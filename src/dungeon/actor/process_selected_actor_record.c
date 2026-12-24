@@ -2,6 +2,7 @@
 #include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
+#include "shared/monster_ids.h"
 
 struct ObjectPosition;
 #include "common.h"
@@ -22,8 +23,6 @@ struct ObjectPosition;
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 
-extern s8 dungeon_music_restart_pending;
-
 /* Processes the selected record, checks eligibility, and clears completed state. */
 s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 eligible;
@@ -42,10 +41,10 @@ s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
                             dungeon_music_restart_pending = 1;
                             scene_music_hold = 0;
                         }
-                        if (!(actor->status_flags & 0x800000) && (actor->flags14 & ACTOR_PARTY_MEMBER)) {
+                        if (!(actor->status_flags & TALENT_KEEPS_APPEARANCE) && (actor->flags14 & ACTOR_PARTY_MEMBER)) {
                             type_id = actor->species;
                             if (((monster_species_table[0] + type_id)[-1].flags & 0x80)
-                                && (type_id >= 2U) && (actor->level >= 0x14U)
+                                && (type_id >= MONSTER_KEWNE) && (actor->level >= 0x14U)
                                 && !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) && (get_entity_effect_value(actor, 0x18) == 0)) {
                                 eligible = 1;
                             }

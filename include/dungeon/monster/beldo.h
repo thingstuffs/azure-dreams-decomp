@@ -13,18 +13,13 @@ typedef struct AttachedSpriteWithOffsetBody {
     u8 pad_00[0x2A];
     u16 facing;
     u8 pad_2C[0x68];
-    u16 unk_94;
+    u16 sprite_direction; /* the owner facing at creation; never read */
     u8 pad_96[0x16];
     struct ObjectNodeHeader *owner;
     s16 previous_offset_x;
     s16 previous_offset_y;
     s16 previous_offset_z;
     s16 offset_id;
-    u8 pad_B8[0x1C];
-    u32 pad_D4[4];
-    u16 pad_E4[8];
-    u32 pad_F4[4];
-    u8 pad_104[0xE];
 } AttachedSpriteWithOffsetBody;
 
 void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg);
@@ -37,7 +32,7 @@ void update_actor_movement_and_height(ActorRecord *entity_arg, ObjectPosition *m
 
 void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 spawn_height);
+struct ActorRecord *spawn_beldo_at_tile(s16 entity_id, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out);
 void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite);
 void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor);
@@ -49,7 +44,7 @@ extern u8 beldo_hurt_direction_frames[];
 
 void beldo_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void reset_beldo_effect_state_for_entry(s32 entry_index);
+void start_scene_script(s32 entry_index);
 void reset_beldo_effect_state(void);
 void reset_and_release_beldo_effect_slots(void);
 extern struct ActionLogEntry *beldo_entry_log_script_pointers[];
@@ -63,8 +58,8 @@ void func_80173C30(void);
 
 extern u8 beldo_effect_pool_script[];
 
-void remove_beldo_active_entity(void);
-s32 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor_data);
+void remove_scene_actor(void);
+s16 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor_data);
 void shift_beldo_entity_tile(s32 offset_index);
 
 #endif

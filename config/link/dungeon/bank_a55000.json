@@ -28,7 +28,8 @@
         "0x800A9C18": "0x800A9C18",
         "0x80170E84": "0x80158E84",
         "0x800AA36C": "0x800AA36C",
-        "0x80170A28": "0x80158A58"
+        "0x80170A28": "0x80158A58",
+        "0x80170E54": "0x80158E84"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -150,7 +151,10 @@
       "home": "dungeon/func_80A1EA88",
       "foff": "0xA56A88",
       "vma": "0x8015A288",
-      "size": 1000
+      "size": 1000,
+      "bindings": {
+        "0x80170E54": "0x80158E84"
+      }
     },
     {
       "row": "dungeon/func_80A36E70",
@@ -173,7 +177,10 @@
       "home": "dungeon/func_80A1EED4",
       "foff": "0xA56ED4",
       "vma": "0x8015A6D4",
-      "size": 496
+      "size": 496,
+      "bindings": {
+        "0x80170E54": "0x80158E84"
+      }
     },
     {
       "row": "dungeon/func_80A370C4",
@@ -186,7 +193,8 @@
         "0x80170E84": "0x80158E84",
         "0x801740FC": "0x8015C0FC",
         "0x80174820": "0x8015C820",
-        "0x80174850": "0x8015C850"
+        "0x80174850": "0x8015C850",
+        "0x80170E54": "0x80158E84"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -205,7 +213,8 @@
         "0x800AAA54": "0x800AAA54",
         "0x800AD4D0": "0x800AD4D0",
         "0x80170E84": "0x80158E84",
-        "0x80174838": "0x8015C838"
+        "0x80174838": "0x8015C838",
+        "0x80170E54": "0x80158E84"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -290,7 +299,10 @@
       "home": "dungeon/func_80A2008C",
       "foff": "0xA5808C",
       "vma": "0x8015B88C",
-      "size": 864
+      "size": 864,
+      "bindings": {
+        "0x80170E54": "0x80158E84"
+      }
     },
     {
       "row": "dungeon/func_80A383EC",

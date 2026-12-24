@@ -75,17 +75,14 @@ void clear_shop_record_queue(void) {
 
 /* Inserts a record into the first free slot, discarding the first record if full. */
 void enqueue_shop_record(DungeonItemEntry *item) {
-    QueuedTownItem *dst;
     s32 slot;
 
     slot = 0;
-    dst = shop_record_queue;
     while (slot < 20) {
-        if (dst->item.kind == 0) {
+        if (shop_record_queue[slot].item.kind == 0) {
             break;
         }
         slot++;
-        dst++;
     }
 
     if (slot == 20) {
@@ -111,23 +108,14 @@ DungeonItemEntry *get_shop_record_queue(void) {
  */
 void dequeue_shop_record(void) {
     s32 entry_index;
-    QueuedTownItem *entries = shop_record_queue;
-    QueuedTownItem *write_entry;
-    QueuedTownItem *src;
 
-    entry_index = 0;
-    write_entry = entries;
-    src = entries + 1;
-    while (entry_index < 19) {
-        if (write_entry->item.kind == 0) {
+    for (entry_index = 0; entry_index < 19; entry_index++) {
+        if (shop_record_queue[entry_index].item.kind == 0) {
             break;
         }
-        *write_entry = *src;
-        src++;
-        entry_index++;
-        write_entry++;
+        shop_record_queue[entry_index] = shop_record_queue[entry_index + 1];
     }
-    entries[entry_index].word = 0;
+    shop_record_queue[entry_index].word = 0;
 }
 
 /* Run the follow-up action when the current record has an eligible type and passes the check. */

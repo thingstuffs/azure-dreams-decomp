@@ -296,7 +296,7 @@ def prep(A, row, cfg, td, compilers=None):
     """aspsx_diff's context for `row` at `cfg`, optionally with every cell's compiler taken from `compilers`."""
     from common import clean_path
     import verify
-    ofc = A._ofc()[0]
+    ofc = A._ofc()
     saved = (verify.COMPILERS, ofc.compiler_for)
     try:
         if compilers is not None:

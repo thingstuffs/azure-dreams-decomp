@@ -173,11 +173,11 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         s32 *global_flags_ptr = &object_flag_block.flags;
         s32 updated_flags;
 
-        *object_flags |= 0x8000;
-        updated_flags = global_flags_ptr[0] | 0x8000;
+        *object_flags |= NODE_REMOVE;
+        updated_flags = global_flags_ptr[0] | OBJECT_REMOVE_PENDING;
         global_flags_ptr[0] = updated_flags;
         if (obj->timer <= 0) {
-            *object_flags |= 0x8000;
+            *object_flags |= NODE_REMOVE;
             global_flags_ptr[0] = updated_flags;
         }
         break;

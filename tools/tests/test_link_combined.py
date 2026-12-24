@@ -72,9 +72,8 @@ class CombinedTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'objects or their inputs changed'):
                 C.load_prepared(self.root,None,receipt)
 
-    def test_compile_reuse_precedes_rebinding_and_keys_evidence_and_flags(self):
+    def test_compile_reuse_precedes_rebinding_and_keys_flags(self):
         source = self.root/'source.c'; source.write_text('int f(void) { return 1; }')
-        evidence = self.root/'evidence.txt'; evidence.write_text('callee_a\n')
         calls = []
         def compiler(argv, **kwargs):
             calls.append(argv)
@@ -83,17 +82,15 @@ class CombinedTests(unittest.TestCase):
         original, stats = compile_cache(gate,self.root/'cache')
         first,second = self.root/'a.o',self.root/'b.o'
         argv = ['cc.sh',str(source),str(first),'2.7.2','-G0','']
-        gate.run(argv,env={'MASPSX_NORETURN_FILE':str(evidence)})
+        gate.run(argv)
         first.write_bytes(b'placement-specific rebound fixture')
         argv[2] = str(second)
-        gate.run(argv,env={'MASPSX_NORETURN_FILE':str(evidence)})
+        gate.run(argv)
         self.assertEqual(second.read_bytes(),b'pristine ET_REL fixture')
         self.assertEqual(stats,dict(compiles=1,reused=1))
-        evidence.write_text('callee_b\n')
-        gate.run(argv,env={'MASPSX_NORETURN_FILE':str(evidence)})
         argv[4] = '-G8'
-        gate.run(argv,env={'MASPSX_NORETURN_FILE':str(evidence)})
-        self.assertEqual(stats,dict(compiles=3,reused=1))
+        gate.run(argv)
+        self.assertEqual(stats,dict(compiles=2,reused=1))
 
     def test_input_change_during_frozen_recipe_snapshot_is_rejected(self):
         config = self.root/'lists.json'; config.write_text('original')

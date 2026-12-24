@@ -5,18 +5,16 @@
 #include "shared/object_flags.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 struct SpriteFrameState;
 
-typedef struct {
-    s32 words[3];
-} TownRecord;
 
 #include "engine/node.h"
 #include "town/menu.h"
 extern s32 washed_dish_sprite_indices[3];
 
 extern s32 dish_counter;
-extern TownRecord washed_dish_sprite_sources[];
+extern SpritePartCommand washed_dish_sprite_sources[];
 
 /* Functions defined in this file. */
 void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

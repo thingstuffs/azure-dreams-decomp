@@ -36,7 +36,7 @@ void create_shrinking_entry_particle_effect(struct ObjectNodeHeader *target, Obj
 void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
 /* The leading transform receives the expanded sprite entry for the owner-following effect. */
 typedef struct OwnerFollowingWork {
-    AnimFrame transform;
+    MATRIX transform;
     ObjectNodeHeader *owner;
     u8 pad_24[8];
     u16 state;
@@ -56,7 +56,7 @@ typedef struct OwnerFollowingWork {
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
 s32 func_80025CE8(s32, s32, s32, s32);
-void copy_effect_transform(AnimFrame *dst, AnimEntry *src);
+void copy_effect_transform(MATRIX *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
 void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s16,s16,s16,s16,s16,s16);

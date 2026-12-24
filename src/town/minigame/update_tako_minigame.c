@@ -49,13 +49,13 @@ void update_tako_minigame(TakoMinigameState *minigame)
             TakoChildNode *first_object;
             u16 round_delay;
 
-            scene_data->view.view_offset.parts.view_offset_x +=
-                (-0x80 - scene_data->view.view_offset.parts.view_offset_x) >> 1;
+            scene_data->view.view_offset.parts.vx +=
+                (-0x80 - scene_data->view.view_offset.parts.vx) >> 1;
             first_object = minigame->objects[0];
             if (first_object->body.state != 1) {
                 break;
             }
-            scene_data->view.view_offset.parts.view_offset_x = -0x80;
+            scene_data->view.view_offset.parts.vx = -0x80;
             minigame->counter = 0;
             round_delay = tako_target_timing_table[minigame->table_y][minigame->table_x].delay;
             minigame->state = 2;
@@ -128,7 +128,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
 
     case 4:
         if (minigame->timer < 15) {
-            scene_data->view.view_offset.parts.view_offset_x >>= 1;
+            scene_data->view.view_offset.parts.vx >>= 1;
         }
         minigame->timer--;
         if (minigame->timer >= 0) {
@@ -151,7 +151,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
         if (minigame->timer > 0) {
             break;
         }
-        scene_data->view.view_offset.parts.view_offset_x = 0;
+        scene_data->view.view_offset.parts.vx = 0;
         minigame->state = 5;
         minigame->flags |= 8;
         break;

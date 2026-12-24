@@ -20,7 +20,7 @@
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_tyrant_in_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_tyrant_in_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *record;
     ActorRecord *body;
     s32 value;

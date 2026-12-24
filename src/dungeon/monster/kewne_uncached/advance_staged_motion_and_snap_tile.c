@@ -8,12 +8,11 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates staged motion and snaps to the target tile when the countdown ends. */
 void advance_staged_motion_and_snap_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
-    s32 target_pos;
-    s32 current_pos;
     s32 active_flag;
     s32 state;
 
@@ -51,14 +50,9 @@ void advance_staged_motion_and_snap_tile(ActorRecord *body, ObjectPosition *moti
     case ACTOR_RECOIL_SETTLE:
         ticks_left = body->action_timer;
         if (ticks_left != 0) {
-            target_pos = sprite->tile_x << 6;
-            current_pos = motion->x.w.i;
-            current_pos -= TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_pos - current_pos) << 0xF) / ticks_left;
-            target_pos = sprite->tile_y << 6;
-            current_pos = motion->y.w.i;
-            current_pos -= TILE_SIZE / 2;
-            motion->velocity_y.v = ((target_pos - current_pos) << 0xF) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0xF) / ticks_left;
+            motion->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xF) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer <= 0) {

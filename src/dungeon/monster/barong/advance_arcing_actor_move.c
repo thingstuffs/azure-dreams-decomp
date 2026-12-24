@@ -2,6 +2,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/actor_action_flags.h"
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
@@ -47,7 +48,7 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
         sprite->scale_y = ONE;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
     }
@@ -69,7 +70,7 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
                 body->action_count;
 
             body->action_data.height =
-                (-rsin(body->action_count * 0x199)) << 10;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
         height_offset = body->height_offset.value;

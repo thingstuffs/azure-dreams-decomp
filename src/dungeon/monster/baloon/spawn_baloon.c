@@ -28,7 +28,7 @@
  * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
  * to a valid tile.
  */
-void *spawn_baloon(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_baloon(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -89,7 +89,7 @@ void *spawn_baloon(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         actor->route_room = -1;
         actor->action_callback.handler = update_baloon_turn_action;
         work->flags1C |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = -0x20;
+        actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

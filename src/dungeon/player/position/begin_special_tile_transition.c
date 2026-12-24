@@ -34,7 +34,7 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
         slot_index = reserve_transition_slot(6, 0x20);
         transition_runtime_slot_index = slot_index;
         runtime_transition_slots[slot_index].blend_mode = 1;
-        body->action_phase = 0x10;
+        body->action_phase = FLOOR_EXIT_LEAVE_TOWER;
         return;
     }
     if (tile_type == 4) {

@@ -237,7 +237,6 @@ class LadderReadsTheNewKind(unittest.TestCase):
     def test_cross_image_row_reaches_l3_but_not_l4(self):
         """End to end through evaluate_row, in tools/tests/test_levels.py's shape: a tail-jump
         dependency with a `cross-image` record clears L3 and still blocks L4."""
-        L._CONTAINER_SYMS["main"] = set()
         r = {"id": "main/func_800207D4", "size": 92, "container": "main", "kind": "overlay",
              "true_name": "func_804077D4", "func": "func_800207D4", "defs": None}
         text = ('#include "common.h"\n'

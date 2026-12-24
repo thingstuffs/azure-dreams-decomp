@@ -1,20 +1,11 @@
 """Uniform native recipe admission binds the actual compiler and complete flag order."""
-import importlib.util,sys,unittest,os,tempfile
+import importlib.util,sys,unittest
 from pathlib import Path
 R=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(R/'tools/gate'))
 spec=importlib.util.spec_from_file_location('recipe_selection_gate',R/'tools/gate/overlay_module_gate.py')
 G=importlib.util.module_from_spec(spec);sys.modules[spec.name]=G;spec.loader.exec_module(G)
 class NativeRecipeSelection(unittest.TestCase):
- def test_ovmovie_noreturn_content_and_absence_bound(self):
-  import overlay_scoped_fingerprint as F
-  with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR',str(R/'work'))) as td:
-   root=Path(td);p=root/'config/noreturn_syms.ovmovie.txt';p.parent.mkdir(parents=True)
-   missing=F.noreturn(root,'ovmovie',[],{},[],G)
-   p.write_text('func_80177838\n');present=F.noreturn(root,'ovmovie',[],{},[],G)
-   p.write_text('func_80177844\n');changed=F.noreturn(root,'ovmovie',[],{},[],G)
-   self.assertNotEqual(missing,present);self.assertNotEqual(present,changed)
-   p.unlink();self.assertEqual(missing,F.noreturn(root,'ovmovie',[],{},[],G))
  def test_ordinary_compilers(self):
   self.assertEqual(G.module_compiler({'recipe':{'cfg':'2.7.2-cdk-G0','row_asflags':''}}),'2.7.2-cdk')
   self.assertEqual(G.module_compiler({'recipe':{'cfg':'2.7.2-G0','row_asflags':''}}),'2.7.2')

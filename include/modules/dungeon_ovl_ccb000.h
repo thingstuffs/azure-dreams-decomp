@@ -41,6 +41,10 @@ struct SpriteFrameState;
 
 
 #include "dungeon/monster/block/expand_shrink_effect.h"
+#include "dungeon/system/random.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
+#include "dungeon/player/object.h"
+#include "dungeon/actor/status.h"
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -250,7 +254,7 @@ extern void *memcpy(void *, const void *, u32);
 
 
 
-s32 Control_CD();
+s32 Control_CD(s32 event_code, void *event_data, void *payload);
 
 
 
@@ -284,7 +288,7 @@ extern u8 block_slot_c_hop_start_direction_frames[8];
 extern u8 block_slot_c_hop_direction_frames[];
 extern u8 block_slot_c_landing_direction_frames[];
 extern u8 block_slot_c_attack_direction_frames[];
-extern M2C_UNK block_slot_c_defeat_direction_frames;
+extern u8 block_slot_c_defeat_direction_frames[];
 extern u8 block_slot_c_spell_direction_frames[8];
 extern u8 block_slot_c_frame_set[8];
 extern u8 ccb000_frame_set_1[];
@@ -305,20 +309,15 @@ extern ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
-extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/item.h"
-extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/item/position.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
-s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
-extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 struct ObjectNodeHeader;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/actor/motion.h"
@@ -330,7 +329,7 @@ struct ObjectNodeHeader;
  * is the existing certified fa7000 contract, not a per-function flag. */
 
 void initialize_block_sprite_copy_slot_c(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void *spawn_block_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
+struct ActorRecord *spawn_block_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void dispatch_block_turn_actions_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_block_path_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_block_move_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
@@ -346,7 +345,7 @@ void update_block_defeat_slot_c(ActorRecord *body,ObjectPosition *position,Sprit
 void update_block_hop_shrink_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_removal_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_hop_grow_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void update_block_status_animation_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_monster_without_clearing_asleep(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_block_mp_recovery_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
 void update_block_parent_motion_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_thrown_travel_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

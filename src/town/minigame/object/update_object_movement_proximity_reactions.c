@@ -122,7 +122,7 @@ loop_0:
         projectile->flags |= 4;
         object->parent->threshold++;
         do {
-            effect = allocate_flagged_object_node(0x136);
+            effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (effect != 0) {
                 effect_state = NODE_BODY(effect);
                 effect->update_callback = drift_and_shrink_reaction_effect;
@@ -156,7 +156,7 @@ loop_0:
             x_jitter = (rand() & 0xFF) - 0x80;
             particle_x = position->x.v + (x_jitter << 14);
             create_tinted_animated_particle(0, particle_x, position->y.v + 0x80000,
-                ((rand() % 80) << 16) + (-0x500000));
+                ((rand() % 80) << 16) - (80 << 16));
         }
         goto common_countdown;
 
@@ -175,7 +175,7 @@ loop_0:
         object->flags |= 2;
         for (remaining = 7; remaining >= 0; remaining--) {
             burst_x = (((rand() & 0xFF) - 0x80) << 14) + 0x5600000;
-            burst_velocity = ((rand() & 0x3F) << 16) | 0xFFC00000;
+            burst_velocity = ((rand() & 0x3F) << 16) - (64 << 16);
             create_tinted_animated_particle(0, burst_x, position->y.v + 0x80000, burst_velocity);
         }
 common_countdown:

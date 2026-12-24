@@ -195,7 +195,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         ground_z = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             -0x200);
         ground_z -= 0x11;
-        height_offset = -0x20;
+        height_offset = HOVER_HEIGHT;
         position->z.w.i = ground_z;
         body->height_offset.parts.high = height_offset;
         body->action_work.height = 0;

@@ -15,7 +15,7 @@
 
 
 /* Process nodes at the target tile and height, triggering type-specific effects. */
-void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
+void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
 {
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     ActorRecord *head = actor;
@@ -45,7 +45,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
                 height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
                     ActorRecord *current = actor;
-                    if (current->species >= 0x33 && current->species <= 0x36) {
+                    if (current->species >= MONSTER_WALL_OF_FIRE && current->species <= MONSTER_ROCK) {
                         s16 angle;
                         SignedPair16 *offset;
 

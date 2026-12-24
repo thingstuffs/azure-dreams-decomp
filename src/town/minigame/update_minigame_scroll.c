@@ -3,53 +3,53 @@
 
 
 /* Updates scrolling through 12 positions, accelerating or settling according to state. */
-void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
+void update_minigame_scroll(SlotReelBody *reel)
 {
-    switch (scroll->state) {
+    switch (reel->state) {
 
     case 0:
-        scroll->scroll_offset = 0;
-        scroll->step = 0;
-        draw_scrolling_column(scroll->column,
-                      scroll->column_offset,
-                      scroll->scroll_offset);
-        scroll->state = 1;
+        reel->angle = 0;
+        reel->step = 0;
+        draw_scrolling_column(reel->index,
+                      reel->symbol,
+                      reel->angle);
+        reel->state = 1;
         return;
 
     case 2:
     {
         u16 tick;
-        tick = scroll->ticks++;
+        tick = reel->counter++;
         if ((tick & 1) != 0) {
-            if (scroll->step < 12) {
-                scroll->step++;
+            if (reel->step < 12) {
+                reel->step++;
             } else {
-                scroll->state = 3;
+                reel->state = 3;
             }
         }
     }
 
     /* fallthrough */
     case 3:
-        scroll->scroll_offset = scroll->scroll_offset - scroll->step;
-        if (scroll->scroll_offset < 0) {
+        reel->angle = reel->angle - reel->step;
+        if (reel->angle < 0) {
             do {
-                scroll->scroll_offset += 32;
-                scroll->column_offset = (scroll->column_offset + 1) % 12;
-            } while (scroll->scroll_offset < 0);
+                reel->angle += 32;
+                reel->symbol = (reel->symbol + 1) % 12;
+            } while (reel->angle < 0);
         }
-        draw_scrolling_column(scroll->column, scroll->column_offset, scroll->scroll_offset);
+        draw_scrolling_column(reel->index, reel->symbol, reel->angle);
         return;
 
     case 4:
-        scroll->scroll_offset -= scroll->scroll_offset >> 2;
-        if (scroll->scroll_offset < 4) {
-            scroll->scroll_offset = 0;
-            scroll->state = 0;
+        reel->angle -= reel->angle >> 2;
+        if (reel->angle < 4) {
+            reel->angle = 0;
+            reel->state = 0;
         }
-        draw_scrolling_column(scroll->column,
-                      scroll->column_offset,
-                      scroll->scroll_offset);
+        draw_scrolling_column(reel->index,
+                      reel->symbol,
+                      reel->angle);
         return;
 
     case 1:

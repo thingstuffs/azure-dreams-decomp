@@ -266,7 +266,7 @@ s32 allocate_menu_part_handle(TextEditorChild *child)
     DisplayPositionWords *initial_pos;
     s32 success = 0;
 
-    if ((*(s32 *)&child->parts = func_80048EE4(&child->part_pool, 4)) != 0) {
+    if ((child->parts = func_80048EE4(&child->part_pool, 4)) != 0) {
         initial_pos = &display_vector_defaults;
         child->part_vector.words.unk0 = initial_pos->unk0;
         child->part_vector.words.unk4 = initial_pos->unk4;

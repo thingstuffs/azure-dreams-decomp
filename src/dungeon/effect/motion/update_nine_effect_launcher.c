@@ -41,8 +41,8 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
     case LAUNCHER_SPELL_BEGIN:
         setup_args.words[0] = 0x010003A0;
         setup_args.words[1] = 0x400020;
-        decode_and_upload_image(&tint_transition_image, (RECT *)&setup_args);
-        upload_vram_row_and_cache(&tint_transition_vram_row, 0x7AC0, 1, 2);
+        decode_and_upload_image(tint_transition_image, &setup_args.rect);
+        upload_vram_row_and_cache(tint_transition_vram_row, 0x7AC0, 1, 2);
         tint_transition_image_pending = 1;
         transition_kind = transition->spell.variant;
         active_state = (PlayerRecord *)primary_actor_record;
@@ -187,10 +187,10 @@ EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_po
     if (obj != NULL) {
         rect.words[0] = 0x01000340;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(&double_ellipse_first_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(&double_ellipse_first_parameters, &rect, 1, 0);
         rect.words[0] = 0x01200340;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(&launcher_second_ellipse_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(&launcher_second_ellipse_parameters, &rect, 1, 0);
         position = obj->position;
         obj->update_callback = update_nine_effect_launcher;
         position->x.w.i = source_position->x.w.i;
@@ -916,20 +916,13 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
     return objects[0];
 }
 
-/*
- * Copies the leading words, then widens the source halfword and three following bytes into the
- * destination fields.
- */
-void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src)
+/* Expands an animation entry into a matrix: the rotation is copied, the byte translation widened. */
+void copy_anim_entry_and_widen_fields(MATRIX *dst, AnimEntry *src)
 {
-    s32 halfword;
-
-    dst->words = src->words;
-    halfword = src->m22;
-    dst->m22 = halfword;
-    dst->tx = src->tx;
-    dst->ty = src->ty;
-    dst->tz = src->tz;
+    __builtin_memcpy(dst->m, src->m, sizeof(dst->m));
+    dst->t[0] = src->t[0];
+    dst->t[1] = src->t[1];
+    dst->t[2] = src->t[2];
 }
 
 /* Resets the entry substate, clears flags 0x6000, and selects the indexed 0x16-byte animation entry. */
@@ -982,7 +975,7 @@ void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index) {
     sprite->frame_entry = &slot->entries[entry_index];
 }
 
-/* Clears flag 0x2000 in every object header in the circular actor list except the primary actor's header. */
+/* Lets an area effect strike every actor except the player again. */
 void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor)
 {
     ActorRecord *actor;
@@ -991,7 +984,7 @@ void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor)
     actor = primary_actor_record;
     for (actor = NODE_BODY(actor->next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->next_actor_header)) {
         node = NODE_HEADER(actor);
-        node->flags &= 0xDFFF;
+        node->flags &= ~NODE_EFFECT_STRUCK;
     }
 }
 
@@ -1049,8 +1042,8 @@ void ease_launcher_camera(ViewSlotWork *tracker) {
     blend_ticks = tracker->transition_frames_left;
     state = &g_game_work.view;
     if (blend_ticks > 0) {
-        state->view_offset.parts.view_offset_z +=
-            (tracker->target_view_offset_z - state->view_offset.parts.view_offset_z) / blend_ticks;
+        state->view_offset.parts.vz +=
+            (tracker->target_view_offset_z - state->view_offset.parts.vz) / blend_ticks;
     }
     tracker->transition_frames_left--;
     if (tracker->transition_frames_left < -0x80) {
@@ -1063,17 +1056,17 @@ void ease_launcher_camera(ViewSlotWork *tracker) {
     target = tracker->target;
     tracker->target_y = target->y.w.i;
     tracker->target_z = target->z.w.i;
-    state->camera_position.camera_position_x +=
-        (tracker->target_x - state->camera_position.camera_position_x) >> 2;
-    state->camera_position.camera_position_y +=
-        (tracker->target_y - state->camera_position.camera_position_y) >> 2;
+    state->camera_position.vx +=
+        (tracker->target_x - state->camera_position.vx) >> 2;
+    state->camera_position.vy +=
+        (tracker->target_y - state->camera_position.vy) >> 2;
     if (launcher_camera_z_ease_pending_flag[0] != 0) {
-        state->camera_position.camera_position_z +=
-            (tracker->target_z - state->camera_position.camera_position_z) >> 2;
+        state->camera_position.vz +=
+            (tracker->target_z - state->camera_position.vz) >> 2;
     }
-    launcher_camera_z_ease_pending_flag[0] = state->camera_position.camera_position_z != tracker->target_z;
-    state->view_offset.parts.view_offset_x >>= 2;
-    state->view_offset.parts.view_offset_y >>= 2;
+    launcher_camera_z_ease_pending_flag[0] = state->camera_position.vz != tracker->target_z;
+    state->view_offset.parts.vx >>= 2;
+    state->view_offset.parts.vy >>= 2;
 }
 
 /* Sets camera tracking mode 13, its target and timing, installs the tracking callback, and returns change flags. */

@@ -27,7 +27,7 @@
  * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
  * to a valid tile.
  */
-void *spawn_metal_actor(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_metal_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -82,7 +82,7 @@ void *spawn_metal_actor(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height)
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
         result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->action_callback.address = metal_action_resume_address;
+        result_copy->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
 

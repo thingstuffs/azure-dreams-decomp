@@ -28,7 +28,7 @@ typedef void (*Callback)(void);
 
 /* Creates Mandara with frames at func_80175258, copies its palette row and four strips, and attempts tile
  * placement. */
-void *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *created;
     ActorRecord *work = 0;

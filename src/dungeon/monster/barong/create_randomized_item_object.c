@@ -20,7 +20,7 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     ItemCategory *item_category;
     SpritePartCommand **results;
 
-    entity = allocate_flagged_object_node(0x12);
+    entity = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (entity == 0) {
         return;
     }

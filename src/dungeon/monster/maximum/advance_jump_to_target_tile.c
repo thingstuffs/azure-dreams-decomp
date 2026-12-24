@@ -99,7 +99,7 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
         }
 
         if (check_actor_floor_trap(sprite, entity) > 0) {
-            body->action_callback.address = maximum_action_continuation_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             on_actor_status_updated(entity);
         }
     }

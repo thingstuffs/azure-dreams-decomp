@@ -8,7 +8,7 @@ void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *position)
     s32 half_scale;
     s32 full_scale;
 
-    draw_random_colored_line((s32)position, target);
+    draw_random_colored_line(&position->x, target);
 
     half_scale = town_mesh_scale / 2;
     town_event_half_scale_mesh.scale.vx = half_scale;
@@ -26,10 +26,10 @@ void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *position)
 }
 
 /* Adds the supplied offset to position X and returns the previously read rotation angle. */
-static inline s32 add_x_and_get_angle(IntVector3 *position, s32 x_offset, Fixed1616 *rotation)
+static inline s32 add_x_and_get_angle(Fixed1616 position[3], s32 x_offset, Fixed1616 *rotation)
 {
     s32 next_angle = rotation->w.i;
-    position->x += x_offset;
+    position[0].v += x_offset;
     return next_angle;
 }
 
@@ -40,13 +40,13 @@ void update_positions_from_origin(ObjectPosition *origin)
 
     town_motion_x_phase += town_motion_x_step;
     angle = town_event_motion_pair.w.i;
-    town_motion_orbit_position.x = origin->x.v;
-    town_motion_orbit_position.y = origin->y.v;
-    town_motion_orbit_position.z = origin->z.v;
+    town_motion_orbit_position[0].v = origin->x.v;
+    town_motion_orbit_position[1].v = origin->y.v;
+    town_motion_orbit_position[2].v = origin->z.v;
     town_motion_y_phase += town_motion_y_step;
-    town_motion_orbit_position.y += rcos(add_x_and_get_angle(
-        &town_motion_orbit_position, rsin(angle) * town_orbit_radius, &town_event_motion_pair)) * town_orbit_radius;
-    draw_random_colored_line((s32)&town_motion_orbit_position, origin);
+    town_motion_orbit_position[1].v += rcos(add_x_and_get_angle(
+        town_motion_orbit_position, rsin(angle) * town_orbit_radius, &town_event_motion_pair)) * town_orbit_radius;
+    draw_random_colored_line(town_motion_orbit_position, &origin->x);
     town_motion_offset_position[0].v = origin->x.v + town_orbit_radius * 0x1800;
     town_motion_offset_position[1].v = origin->y.v;
     town_motion_offset_position[2].v = origin->z.v;

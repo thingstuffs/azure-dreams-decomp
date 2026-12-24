@@ -14,19 +14,19 @@
  */
 char *select_text_with_milestone_awards(struct TownObjectSet *unused_set, s32 entry_index, s32 text_id)
 {
-    switch (text_id - 12) {
-    case 7:
+    switch (text_id) {
+    case 19:
         return scene_choice_text;
-    case 6:
+    case 18:
         return bar_choice_eighteen_message;
-    case 0:
+    case 12:
         if (get_script_flag_mask(F_sbs32_pad32) != 0) {
             return D_8001D6B5;
         }
         return D_8001D7A5;
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(text_id);
     default:
         return scene_string_fallback;

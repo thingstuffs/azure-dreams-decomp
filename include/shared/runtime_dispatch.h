@@ -40,6 +40,7 @@ typedef struct DispatchVramRow {
     /* 0x08 */ int unk_08;
 } DispatchVramRow;
 
+struct CdReadCommand;
 /* One image of a dispatch entry's images list (decode_and_upload_image_array.c defines it). */
 struct DispatchImage;
 
@@ -50,7 +51,7 @@ typedef struct DispatchEntryHandlers {
     /* 0x00 */ SceneUpdateCallback *callbacks;
     /* 0x04 */ DispatchVramRow *vram_rows;
     /* 0x08 */ struct DispatchImage *images;
-    /* 0x0C */ void **files;
+    /* 0x0C */ struct CdReadCommand **files;
 } DispatchEntryHandlers;
 
 /* Movie of a category-4 entry: load_scene_resource_group reads its start sector and frame control. */

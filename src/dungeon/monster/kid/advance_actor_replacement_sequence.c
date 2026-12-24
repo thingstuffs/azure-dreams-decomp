@@ -32,7 +32,6 @@
 
 #include "engine/graphics/run_cd_image_commands_api.h"
 #include "engine/texture/select_indirect_table_entry_api.h"
-s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/decrement_monster_entry_count_api.h"
@@ -118,8 +117,8 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         if (node == NULL) {
             return;
         }
-        node->update_callback = finish_kid_effect_and_tint;
-        register_node(node, project_kid_sprite_chain);
+        node->update_callback = play_replacement_effect_and_restore_tint;
+        register_node(node, project_replacement_sprite_chain);
         body->tail.scratch.kid.effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;

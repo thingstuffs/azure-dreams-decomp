@@ -7,8 +7,6 @@
 #include "town/scene/collision.h"
 #include "shared/object_index_slots.h"
 
-extern TownIndexedHandler common_script_handlers[];
-
 /* Dispatches the record handler or clears its pending state. */
 void dispatch_record_handler(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, int check_arg) {
     s8 motion_id;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 #include "shared/game_state.h"
 #include "dungeon/actor/motion.h"
 #include "shared/sys_flags.h"
@@ -29,7 +30,7 @@ void advance_actor_movement_to_tile(ActorRecord *entity_ptr, ObjectPosition *pos
     }
 
     if (g_dungeon_status.flags & TURN_FAST) {
-        entity_ptr->height_offset.parts.high = -0x20;
+        entity_ptr->height_offset.parts.high = HOVER_HEIGHT;
     }
 }
 

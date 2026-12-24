@@ -34,6 +34,7 @@ typedef struct TownFlagDependency {
     u8 pad_06[2];
 } TownFlagDependency;
 
+struct CdReadDescriptor;
 /* One 0x1C-byte row of the scene's object-set table. The table is retail data in each scene image; a zero first
  * word ends it. build_object_set_and_select_lists walks it, find_eligible_entry and the choice callbacks receive a
  * row, and save_context_and_dispatch_entry_type indexes it by the root's current entry. */
@@ -45,9 +46,9 @@ typedef struct TownObjectSet {
     s32 flags;
     /* +0x04 the first spawn entry this row produced; the builder stores it and copies it into the select lists. */
     TownSpawnEntry *object_record;
-    /* +0x08 a CD header block {data offset, id}; non-zero means +0x10 is a choice table. */
-    s32 *cd_header;
-    /* +0x0C the row's data inside the scene image; its offset is written into the CD header at +0x08. */
+    /* +0x08 the CD header of the row's data; non-zero means +0x10 is a choice table. */
+    struct CdReadDescriptor *cd_header;
+    /* +0x0C the row's data inside the scene image; the bytes up to it are written into the CD header at +0x08. */
     s8 *data;
     TownSceneChoice *choices;
     TownFlagDependency *flag_dependencies;

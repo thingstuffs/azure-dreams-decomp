@@ -152,7 +152,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
                     return;
                 }
             }
-            if (relink_hikewne_path(entity, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(entity, position, sprite, 0) == 0) {
                 return;
             }
             action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;

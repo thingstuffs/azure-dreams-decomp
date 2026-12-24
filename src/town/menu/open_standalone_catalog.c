@@ -27,10 +27,10 @@ void open_standalone_catalog(void) {
         if (initialize_catalog_display_nodes(obj_data) != 0) {
             animation_tick_scale = 1;
             initialize_catalog_glyph_cache();
-            obj->sprite = (u8 *)obj + 0x68;
+            obj->sprite = &obj_data->links;
             initialize_catalog_state(obj_data);
-            register_node(obj, &draw_tinted_node_sprites_scratch);
-            obj->update_callback = &update_catalog;
+            register_node(obj, draw_tinted_node_sprites_scratch);
+            obj->update_callback = update_catalog;
             g_game_work.view.projection_distance = 0x200;
             SetGeomScreen(0x200);
             SetGeomOffset(0xA0, 0x78);

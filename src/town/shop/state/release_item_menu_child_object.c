@@ -7,7 +7,7 @@
 
 extern s32 D_800814A0;
 
-// Process a non-null object and set its local and global 0x8000 flags.
+// Releases what the item menu holds and asks for its removal, if there is one.
 void release_item_menu_child_object(ItemMenuObjectNode *menu_node)
 {
     ItemMenuObject *menu;
@@ -16,7 +16,7 @@ void release_item_menu_child_object(ItemMenuObjectNode *menu_node)
         menu = &menu_node->menu;
         release_null_terminated_entries(menu_node->menu.allocations);
         clear_item_menu_entry_groups(menu->parts);
-        menu_node->header.flags |= 0x8000;
+        menu_node->header.flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

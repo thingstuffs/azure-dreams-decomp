@@ -33,7 +33,7 @@ typedef void (*Callback)(void);
 /* Creates a monster actor and initializes its state, placement, and palette. */
 /* Creates Mandara with frames at mandara_slot_a_direction_frames, copies its palette row and four strips, and attempts tile
  * placement. */
-void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *actor_state;
@@ -51,7 +51,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_he
     if (created != 0) {
         actor = NODE_BODY(created);
         actor_state = actor;
-        created->update_callback = update_dragon_motion_and_facing;
+        created->update_callback = update_monster_motion_and_facing;
         actor_state->species = MONSTER_MANDARA;
         register_node(created, project_sprite_chain);
 

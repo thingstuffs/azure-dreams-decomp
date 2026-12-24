@@ -21,32 +21,8 @@ typedef struct {
     s8 flags; /* bit 0 skips the face; bit 7 ends the low-nibble-1 face list */
 } Primitive;
 
-/* Packed pair of tile-local corner coordinates in terrain-query scratch storage.
- * sample_terrain_surface_height fills it from a vertex and subtracts the query position. */
-/* UNION: sample_terrain_surface_height copies each vertex word into its scratchpad pair and subtracts the
- * query coordinates from the two halves. */
-typedef union {
-    u32 word; /* packed X/Y halfwords copied from the vertex */
-    struct {
-        u16 x; /* corner X relative to the query point, in world units */
-        s16 y; /* corner Y relative to the query point, in world units */
-    } half;
-} WorkPair;
-
-/* Scratchpad work for one terrain-height query, filled by sample_terrain_surface_height.
- * The query uses this view at scratchpad offset +0x140 and returns its best height. */
-typedef struct S_800BCE7C_0 {
-    u8 pad000[0x140];
-    TerrainQueryFields query;
-    WorkPair p0; /* first corner relative to the query point */
-    WorkPair p1; /* second corner relative to the query point */
-    WorkPair p2; /* third corner relative to the query point */
-    WorkPair p3; /* fourth corner relative to the query point */
-    ScratchQuadTurnOutput turn;
-} Work;
-
 /* Functions defined in this file. */
 /* The result is the sign-extended terrain-height halfword. */
-s32 is_point_in_quad(Work *poly);
+s32 is_point_in_quad(TerrainQueryScratch *poly);
 
 #endif

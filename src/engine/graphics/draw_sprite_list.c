@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/graphics/sprite_packet.h"
 #include "shared/game_work.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/graphics.h"
@@ -12,7 +13,7 @@
 void draw_sprite_list(void)
 {
     SpriteQuadScratch *scratch;
-    POLY_FT4 *prim;
+    SpriteQuadPacket *prim;
     SpritePartCommand *sprite;
     GpuContext **contexts;
     s32 tex_start;
@@ -34,7 +35,7 @@ void draw_sprite_list(void)
     SetRotMatrix(&scratch->matrix_50);
     SetTransMatrix(&scratch->matrix_50);
 
-    do {
+    for (;; sprite++) {
         tex_start = sprite->data.texture.u0;
         scratch->uv_u_start = tex_start;
         tex_size = sprite->data.texture.width;
@@ -85,34 +86,29 @@ void draw_sprite_list(void)
             (scratch->uv_v_extent + scratch->uv_v_start) << 8;
         scratch->uv_v_start <<= 8;
 
-        prim->clut = sprite->clut;
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u0 = scratch->uv_v_start + scratch->uv_u_start;
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u1 = scratch->uv_v_start + scratch->uv_u_extent;
-        prim->tpage = sprite->tpage;
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u2 = scratch->uv_v_extent + scratch->uv_u_start;
-        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
+        prim->tex0.halves.attr = sprite->clut;
+        prim->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
+        prim->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
+        prim->tex1.halves.attr = sprite->tpage;
+        prim->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
+        prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
         if (prim->x0 > prim->x3) {
-            prim->u1 = prim->u3--;
+            prim->tex1.bytes.u = prim->tex3.bytes.u--;
         }
         if (prim->y0 > prim->y3) {
-            prim->v2 = prim->v3--;
+            prim->tex2.bytes.v = prim->tex3.bytes.v--;
         }
 
         setlen(prim, 9);
-        prim->code = 0x2C;
-        prim->r0 = prim->g0 = prim->b0 = 0x80;
+        prim->color.c.code = 0x2C;
+        prim->color.c.r = prim->color.c.g = prim->color.c.b = 0x80;
         DrawPrim(prim);
         prim++;
         if ((s8)sprite->flags < 0) {
             break;
         }
-        sprite++;
-    } while (1);
+    }
 
     PopMatrix();
     contexts[0]->packetCursor = prim;

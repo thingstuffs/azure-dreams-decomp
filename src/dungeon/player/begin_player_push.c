@@ -24,7 +24,7 @@ ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s
 /* Checks the next tile and updates the actor's movement state and directional animation. */
 void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state) {
-    s32 direction_offset;
+    s32 direction_index;
     s32 next_x;
     s32 next_y;
     ActorRecord *target;
@@ -38,10 +38,10 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
     player->actor.action_callback.handler = 0;
 
     if (move_state != -2) {
-        direction_offset = ((actor->facing >> 8) & 0xE);
-        x_step = &dir_step_x[direction_offset >> 1];
+        direction_index = FACING_DIRECTION(actor->facing);
+        x_step = &dir_step_x[direction_index];
         next_x = sprite->tile_x + (u16)*x_step;
-        y_step = &dir_step_y[direction_offset >> 1];
+        y_step = &dir_step_y[direction_index];
         next_y = sprite->tile_y + (u16)*y_step;
         target = find_eligible_actor_at_tile_and_height(actor, next_x & 0xFFFF, next_y & 0xFFFF,
                                actor->ground_height);

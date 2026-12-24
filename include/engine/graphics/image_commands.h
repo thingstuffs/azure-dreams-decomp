@@ -9,22 +9,24 @@ typedef struct {
     u32 source;
 } CdImageCommand;
 
+/* One command of an image stream: the common prefix and the arguments of its type. */
 typedef struct {
     CdImageCommand header;
-    /* LoadImage reads a rectangle here. Row uploads reuse its first three halfwords. */
-    u16 x;
-    u16 y;
-    s16 flags;
-    u16 height;
-} CdImageUploadCommand;
-
-/* Copy and decompression commands place a destination after the common
- * command prefix. Only the copy command reads the byte count. */
-typedef struct {
-    CdImageCommand header;
-    void *destination;
-    u32 size;
-} CdImageCopyCommand;
+    /* UNION: header.type selects the arm: run_cd_image_commands reads `copy` for types 3 and 4 and `upload` for the others. */
+    union {
+        struct {
+            /* LoadImage reads a rectangle here. Row uploads reuse its first three halfwords. */
+            u16 x;
+            u16 y;
+            s16 flags;
+            u16 height;
+        } upload;
+        struct {
+            void *destination;
+            u32 size;
+        } copy;
+    } args;
+} CdImageStreamCommand;
 
 typedef struct {
     u32 unk_00;
@@ -33,6 +35,9 @@ typedef struct {
 
 void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
 
-void run_image_load_commands(s32 data_base, void *scratch);
+/* The fixed RAM buffer that receives an image resource, which starts with its command list. */
+#define IMAGE_LOAD_BUFFER ((u8 *)0x80020000)
+
+void run_image_load_commands(u8 *data_base, void *scratch);
 
 #endif

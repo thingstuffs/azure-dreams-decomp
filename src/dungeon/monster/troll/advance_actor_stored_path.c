@@ -385,7 +385,7 @@ s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(initial_target, actor) + 0x40) >= 0x81) {
+    if ((u16)(-get_actor_height_difference(initial_target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return result;
     }
 

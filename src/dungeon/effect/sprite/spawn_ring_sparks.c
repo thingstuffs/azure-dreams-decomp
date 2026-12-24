@@ -22,7 +22,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
     sign_bits = -0x800;
     scale = 0x20;
     while (i < 0x20) {
-        obj = allocate_flagged_object_node(0x212);
+        obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (obj != NULL) {
             obj->update_callback = advance_damped_motion;
             register_node(obj, queue_linked_visible_rectangle_copies);

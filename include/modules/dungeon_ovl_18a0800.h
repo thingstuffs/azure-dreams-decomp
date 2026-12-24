@@ -31,5 +31,5 @@ void create_spark_effect(struct ObjectPosition *,s16,s16,s16);
 void fade_effect_color_below_eight(void *,struct ObjectPosition *,SpriteFrameState *);
 void apply_indexed_effect_condition(struct ActorRecord *,u8,struct ActorRecord *);
 #include "shared/sprite_source.h"
-s32 get_sprite_attachment_vector(void *,void *,s16 *,s32);
+#include "engine/graphics.h"
 #endif

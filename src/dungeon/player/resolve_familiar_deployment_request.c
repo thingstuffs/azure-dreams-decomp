@@ -1,5 +1,6 @@
 #include "dungeon/item.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/actor.h"
 #include "shared/object_node.h"
@@ -32,7 +33,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     s32 index;
     s16 result;
 
-    object = familiar_record_slots[selection->flags & 0x1F];
+    object = familiar_record_slots[selection->flags & FAMILIAR_RECORD_MASK];
     if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
         u8 *message;
         u8 *text;
@@ -56,7 +57,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     if (index >= 0) {
         object = player->actor.tail.player.familiars[index];
         if (object->flags14 & ACTOR_STAND_IN) {
-            object->flags1C |= 0x10000;
+            object->flags1C |= ACTOR_UNAVAILABLE;
             begin_actor_flagged_action(object, NODE_HEADER(object)->position,
                                        NODE_HEADER(object)->sprite, object);
             return;

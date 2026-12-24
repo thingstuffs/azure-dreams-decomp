@@ -19,7 +19,7 @@ void try_apply_attached_actor_status(struct ActorRecord *owner);
 
 struct FadingMotionParticleBody;
 void advance_centered_fading_effect(struct FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset);
+void create_offset_half_scale_spark(ObjectPosition *source_position, s16 x_offset, s16 y_offset, s16 z_offset);
 void advance_projectile_burst_and_impact(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Per ribbon, eight samples of two XYZ endpoints. */
@@ -244,7 +244,7 @@ typedef struct EightPartTexturedRibbonBody {
  * registers draw_rippled_screen_strips on it and installs ramp_progress_value_over_countdown. The brightness starts at
  * -64 and rises by 8 a tick up to 0x50, then falls to eight times the countdown (from 40) over its last 8 ticks. */
 typedef struct GrowingTargetRipple {
-    GrowingTargetSpellBody *spell;
+    TimedSpellBody *spell;
     SVECTOR position;
     s32 brightness; /* the strips are drawn in grey of this level while it is positive */
     s16 ticks_left;
@@ -263,7 +263,7 @@ typedef struct TimedEffectBody {
 #include "shared/dungeon_effect_views.h"
 struct JitteredGroupEffectBody;
 struct FadingProjectileSpellBody;
-struct GrowingTargetSpellBody;
+struct TimedSpellBody;
 void advance_jittered_effect_modes(struct JitteredGroupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -271,7 +271,7 @@ struct JitteringFivePointEffect;
 void fade_packed_object_color_to_zero(struct JitteringFivePointEffect *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void run_fading_sprite_projectile(struct FadingProjectileSpellBody *action, ObjectPosition *motion_arg);
-void run_growing_target_effect(struct GrowingTargetSpellBody *effect_state, struct ObjectPosition *motion);
+void run_growing_target_effect(struct TimedSpellBody *effect_state, struct ObjectPosition *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
@@ -285,6 +285,9 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
 void create_layered_sprite_pulse(ObjectPosition *origin);
 void create_random_velocity_child_effect(struct ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z);
 void create_short_lived_child_particle(struct ObjectNodeHeader *parent, s16 effect_param, s32 state_value, s16 offset_x, s16 offset_y, s16 offset_z, s32 motion_z);
+void create_short_lived_colored_particle(struct ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
+void create_ballistic_landing_particle(struct ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
+void create_short_lived_red_spark(struct ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Lifetime and original position for a short-lived red spark. */
@@ -427,7 +430,7 @@ s32 D_80166914(void *body, struct ObjectPosition *position, struct SpriteFrameSt
 extern SpritePartTexture tint_particle_display_a_source[];
 extern SpritePartTexture tint_particle_display_b_source[];
 
-void create_rotating_clipped_sprite(u32 *source_pos, s16 variant);
+void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant);
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *target_position, s32 input_color_mode);
 void advance_rising_quad_countdown(RisingPointEffectBody *body, ObjectPosition *position);
 s32 project_scaled_colored_point(RisingPointEffectBody *body, ObjectPosition *position);

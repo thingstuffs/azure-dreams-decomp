@@ -50,7 +50,7 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
     ObjectPosition *dst_data;
     s32 random_rotation;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = advance_accelerating_spin_effect;
         state = NODE_BODY(obj);
@@ -111,7 +111,7 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
     ObjectNodeHeader *object;
     VerticalAccelerationSpriteBody *state;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = accelerate_and_expire_animated_sprite;
         state = NODE_BODY(object);
@@ -264,7 +264,7 @@ void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg
     TimedTransformCopyEffectBody *body;
     ObjectPosition *data;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
 
     if (object != NULL) {
         object->update_callback = expire_counted_child_effect;
@@ -320,7 +320,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
     AnimatedSpriteBurstBody *status;
     s32 brightness;
     s32 particle_index;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         status = NODE_BODY(effect);
         effect->update_callback = emit_animated_transform_copies;
@@ -337,7 +337,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         create_timed_transform_copy_effect(source, payload, 8, -0x40);
     }
     for (particle_index = 0; particle_index < 8; particle_index++) {
-        effect = allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         status = NODE_BODY(effect);
         if (effect != NULL) {
             effect->update_callback = step_sprite_height_and_animation;
@@ -419,7 +419,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     case SUMMON_SPELL_AT_CASTER:
         owner_data = NODE_HEADER(owner);
         owner_node = owner_data->sprite;
-        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, scratch.probe, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, &scratch.probe, 0) == 0) {
             if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -430,9 +430,9 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         source_z = (u16)owner_motion->z.w.i;
         effect_motion->z.w.i = source_z;
         if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
-            effect_motion->x.w.i += scratch.probe[0];
-            effect_motion->y.w.i += scratch.probe[1];
-            effect_motion->z.w.i += scratch.probe[2];
+            effect_motion->x.w.i += scratch.probe.vx;
+            effect_motion->y.w.i += scratch.probe.vy;
+            effect_motion->z.w.i += scratch.probe.vz;
         } else {
             effect_motion->z.w.i = source_z - 0x40;
         }
@@ -442,7 +442,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         target_pos = &scratch.target;
         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
          * consulted. Retail compiles it as written. */
-        if ((owner_data->flags | 0x2000) != 0) {
+        if ((owner_data->flags | NODE_EFFECT_STRUCK) != 0) {
             short *x_table;
             short *y_table;
             SpriteFrameState *position_base = &reference_tile_object;
@@ -478,7 +478,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         } else {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
-            if ((owner_data->flags | 0x2000) == 0) {
+            if ((owner_data->flags | NODE_EFFECT_STRUCK) == 0) {
                 effect_state->status = 2;
             } else {
                 effect_state->status = 1;
@@ -488,15 +488,15 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
 
         delta_x = target_pos->x.w.i - effect_motion->x.w.i;
         delta_x = abs(delta_x);
-        scratch.probe[0] = delta_x;
+        scratch.probe.vx = delta_x;
         delta_y = target_pos->y.w.i - effect_motion->y.w.i;
         delta_y = abs(delta_y);
-        scratch.probe[1] = delta_y;
+        scratch.probe.vy = delta_y;
 
         delta_z = target_pos->z.w.i;
         delta_z -= effect_motion->z.w.i;
         delta_z = abs(delta_z);
-        scratch.probe[2] = delta_z;
+        scratch.probe.vz = delta_z;
         effect_state->duration = 12;
         effect_motion->velocity_x.v = (target_pos->x.v - effect_motion->x.v) / effect_state->duration;
         effect_motion->velocity_y.v = (target_pos->y.v - effect_motion->y.v) / effect_state->duration;

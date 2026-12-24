@@ -21,17 +21,15 @@ void update_encounter_retreat_fade(void) {
     ObjectNodeHeader *node;
     s32 intensity;
     s16 elapsed;
-    s32 state;
     s32 duration;
 
     node = ghosh_pulunpa_node;
     effect = NODE_BODY(node);
     position = node->position;
-    state = effect->action_id;
     sprite = node->sprite;
     direction_data = effect;
 
-    switch (state) {
+    switch (effect->action_id) {
     case 0:
         effect->action_id = 1;
         effect->action_timer = 0;

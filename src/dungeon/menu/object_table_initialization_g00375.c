@@ -10,11 +10,10 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        /* BYTES: keep the packed field copies before setting the block mode. */
-        setup->blocks[i].fields.unk_00 = display_block_defaults.fields.unk_00;
-        __builtin_memcpy(&setup->blocks[i].fields.scale_x, &display_block_defaults.fields.scale_x, sizeof(s32));
-        __builtin_memcpy(&setup->blocks[i].fields.x, &display_block_defaults.fields.x, sizeof(s32));
-        __builtin_memcpy(&setup->blocks[i].fields.depth, &display_block_defaults.fields.depth, sizeof(s32));
+        setup->blocks[i].words[0] = display_block_defaults.words[0];
+        setup->blocks[i].words[1] = display_block_defaults.words[1];
+        setup->blocks[i].words[2] = display_block_defaults.words[2];
+        setup->blocks[i].words[3] = display_block_defaults.words[3];
         setup->blocks[i].fields.mode = 4;
         setup->vectors[i].words.unk0 = display_vector_defaults.unk0;
         setup->vectors[i].words.unk4 = display_vector_defaults.unk4;

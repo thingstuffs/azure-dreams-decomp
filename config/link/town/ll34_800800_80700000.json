@@ -134,15 +134,15 @@
     },
     {
       "row": "town/func_80881520",
-      "home": "town/func_808B356C",
-      "tu": "src/town/scene/flags/clear_indexed_flag_bit_unless_index_one.c",
+      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "home": "town/func_808786C0",
       "foff": "0x801520",
       "vma": "0x80700D20",
       "size": 84,
       "bindings": {
-        "0xa0700f44": "0x80700ff8"
+        "0x807030A4": "0x80700FF8"
       },
-      "evidence": "Recorded in the production link map."
+      "evidence": "placement: re-homed from relinked copy town/func_808B356C onto town/func_808786C0; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_80881574",
@@ -176,12 +176,16 @@
     },
     {
       "row": "town/func_808816B4",
-      "home": "town/func_808816B4",
-      "tu": "src/town/devkit/scale_stored_value_and_base_alt.c",
+      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "home": "town/func_80878A54",
       "foff": "0x8016B4",
       "vma": "0x80700EB4",
       "size": 36,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x80702C14": "0x807006F8",
+        "0x807030B0": "0x80701004"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808816D8",
@@ -194,12 +198,15 @@
     },
     {
       "row": "town/func_808817C4",
-      "home": "town/func_808817C4",
-      "tu": "src/town/devkit/copy_shop_runtime_callback_devkit.c",
+      "tu": "src/town/shop/shop_invoke_runtime_callback.c",
+      "home": "town/func_80878640",
       "foff": "0x8017C4",
       "vma": "0x80700FC4",
       "size": 48,
-      "evidence": "Recorded in the production link map."
+      "bindings": {
+        "0x807030B8": "0x8070100C"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     }
   ]
 }

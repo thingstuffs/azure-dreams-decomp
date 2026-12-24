@@ -109,7 +109,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             actor->target = target;
             if (target != 0) {
                 state = target->species;
-                if (state < 1 || state > 0x2D || (state == MONSTER_MANOEVA)) {
+                if (state < 1 || state > MONSTER_MAXIMUM || (state == MONSTER_MANOEVA)) {
                     text_end = get_unused_text_buffer();
                     text_buffer = text_end;
                     text_end = append_entity_display_text(actor, text_start = text_buffer);
@@ -157,7 +157,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
 
-        actor->flags1C |= 0x10000;
+        actor->flags1C |= ACTOR_UNAVAILABLE;
         effect = spawn_manoeva_from_record(body, position, sprite, actor);
         body->action_data.address = effect;
         if (effect != 0) {
@@ -183,7 +183,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         cycle_map_cell_flags(sound_x, sound_y, tile_mask);
-        actor->flags1C &= 0xFFFEFFFF;
+        actor->flags1C &= ~ACTOR_UNAVAILABLE;
         return;
 
     case MANOEVA_TRANSFORM_FADE_OUT:

@@ -8,7 +8,7 @@
 extern u8 town_resource_queue[16];
 
 /* Read commands of the files a queued slot number selects.  The words after the sixteenth are resource ids. */
-extern void *town_resource_descriptors[16];
+extern CdReadCommand *town_resource_descriptors[16];
 /* The read commands of the resident files, up to a zero. */
 extern CdReadCommand *town_resource_ids[];
 extern CdReadCommand town_character_reusable_resource[];

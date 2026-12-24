@@ -9,6 +9,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/actor/sprite_resource_completion_data.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "shared/slus_cd_callback.h"
@@ -160,7 +161,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             if (new_object != NULL) {
                 familiar_slot = &player->actor.tail.player.familiars[familiar_deployment_slots];
                 *familiar_slot = new_object;
-                familiar_record_slots[(*selected_item)->flags & 0x1F] = new_object;
+                familiar_record_slots[(*selected_item)->flags & FAMILIAR_RECORD_MASK] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
                 object_scale->scale_x = object_scale->scale_y = ONE / 2;
                 object_position = NODE_HEADER(new_object)->position;
@@ -173,7 +174,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 object_slot = familiar_deployment_slots;
                 new_object->flags1C = object_flags | ACTOR_ARRIVE_PENDING;
                 player->familiar_items[object_slot] = selected_item_record_alias.item;
-                selected_item_record_alias.item->flags |= 0x20;
+                selected_item_record_alias.item->flags |= ITEM_IN_USE;
                 message_text = get_unused_text_buffer();
                 create_message = message_text;
                 if (familiar_removed_during_change == 0) {

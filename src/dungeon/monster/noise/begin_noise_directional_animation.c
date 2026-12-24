@@ -9,7 +9,7 @@
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, sets action_count to two, and selects a camera-relative
  * eight-way entry from noise_hop_start_direction_frames.
  */
-void begin_noise_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_monster_hop_with_two_frame_windup(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 2;

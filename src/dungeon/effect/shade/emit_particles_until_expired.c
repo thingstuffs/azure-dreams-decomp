@@ -37,7 +37,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
     emitter->age++;
     if (emitter->age < 0x14) {
         for (particle_index = 0; particle_index < 4; particle_index++) {
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 init_fading_particle_from_emitter(particle, emitter, position, init_param);
                 particle_state = NODE_BODY(particle);

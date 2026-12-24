@@ -36,7 +36,7 @@
 #include "engine/cd_commands.h"
 #include "dungeon/actor/animation.h"
 
-void *(*const ccb000_spawn_entry)(s16,s16,s16,s32) = spawn_block_slot_c;
+ActorRecord *(*const ccb000_spawn_entry)(s16,s16,s16,s16) = spawn_block_slot_c;
 void (*const ccb000_update_entry)(ActorRecord *,ObjectPosition *,SpriteFrameState *) = update_block_motion_and_facing_slot_c;
 
 /* Links a sprite effect, stores its owner value, copies its position, and sets neutral color and scale. */
@@ -105,7 +105,7 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *u
 }
 
 /* Creates an actor at the supplied tile and height, selects its initial status, and installs its behavior. */
-void *spawn_block_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_block_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -319,7 +319,7 @@ void dispatch_block_turn_actions_slot_c(ActorRecord *body, ObjectPosition *motio
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == ccb000_frame_set_1) {
             body->action_id = ACTOR_STATE_ASLEEP;
-            body->action_phase = 1;
+            body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
             actor->flags1C &= ~ACTOR_HOVERING;
             return;
@@ -743,7 +743,7 @@ s16 try_begin_block_attack_slot_c(ActorRecord *body, ObjectPosition *position, S
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -755,7 +755,7 @@ s16 try_begin_block_attack_slot_c(ActorRecord *body, ObjectPosition *position, S
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, block_slot_c_direction_frames, actor->facing);
         actor->pending_turn_updates--;
@@ -777,7 +777,7 @@ void begin_block_attack_slot_c(ActorRecord *body, ObjectPosition *position, Spri
             SELECT_VIEW_FRAMES(render_state, block_slot_c_direction_frames, entity->facing);
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, render_state, entity->facing, 1, 0);
-            entity->accuracy = 0x7C;
+            entity->accuracy = ACCURACY_NORMAL;
             entity->attack_bonus = 0;
         }
     }
@@ -831,7 +831,7 @@ s16 check_block_action_ready_slot_c(struct ActorRecord *actor, ObjectPosition *p
  */
 void finish_block_tile_move_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
     if (update_actor_movement_to_tile(body, position, render_state, entity) != 0) {
-        spend_actor_mp(entity, 4);
+        spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
         advance_status_timers(entity);
         if (check_actor_floor_trap(render_state, entity) > 0) {
             body->action_callback.handler = dispatch_block_turn_actions_slot_c;
@@ -848,7 +848,6 @@ void update_block_hop_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFr
     s32 actor_flags;
     s32 scaled_height_delta;
     s32 move_value;
-    s32 flags_mask;
     s32 move_operand;
     u16 timer_or_flags;
 
@@ -860,7 +859,7 @@ void update_block_hop_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFr
         SELECT_VIEW_FRAMES(sprite, block_slot_c_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
         body->action_data.halves.high = sample_terrain_surface_height(tile_center(sprite->tile_x),
@@ -894,18 +893,14 @@ void update_block_hop_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 height_frame = body->action_count;
                 switch (height_frame) {
                 case 6:
-                    flags_mask = 0xF7FF0000;
                     body->height_offset.value = -0x20000 - ((body->action_data.halves.high
                         - body->tail.scratch.block.saved_height) << 0x10);
-                    flags_mask |= 0xFFFF;
-                    actor->flags1C &= flags_mask;
+                    actor->flags1C &= ~ACTOR_GROUNDED;
                     break;
                 case 5:
-                    flags_mask = 0xF7FF0000;
                     body->height_offset.value = 0 - ((body->action_data.halves.high
                         - body->tail.scratch.block.saved_height) << 0x10);
-                    flags_mask |= 0xFFFF;
-                    actor->flags1C &= flags_mask;
+                    actor->flags1C &= ~ACTOR_GROUNDED;
                     break;
                 case 4:
                     scaled_height_delta = (body->action_data.halves.high
@@ -949,7 +944,7 @@ void update_block_hop_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFr
     if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
@@ -1107,7 +1102,7 @@ void update_block_spell_slot_c(ActorRecord *body, ObjectPosition *position, Spri
                 actor->target =
                     scan_actor_along_heading(actor, sprite->tile_x,
                                   sprite->tile_y,
-                                  actor->facing, 0x10);
+                                  actor->facing, SPELL_CAST_SCAN_TILES);
                 target_x = abs(actor->target_tile_x);
                 target_y = abs(actor->target_tile_y);
                 actor->target_tile_x = target_x;
@@ -1240,7 +1235,7 @@ void update_block_value_reaction_slot_c(ActorRecord *body, ObjectPosition *motio
             body->action_timer = wait_ticks;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, &block_slot_c_defeat_direction_frames);
+            begin_actor_display_action(body, motion, sprite, block_slot_c_defeat_direction_frames);
             return;
         }
     /* fallthrough */
@@ -1255,7 +1250,7 @@ void update_block_value_reaction_slot_c(ActorRecord *body, ObjectPosition *motio
             return;
         if (entity->hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, &block_slot_c_defeat_direction_frames);
+            begin_actor_display_action(body, motion, sprite, block_slot_c_defeat_direction_frames);
             return;
         }
         initialize_timed_motion_step(1, 1);
@@ -1304,7 +1299,7 @@ void finish_block_hop_grow_slot_c(ActorRecord *body, ObjectPosition *position, S
 
 /* Maintains the status-slot-1 animation, services pending actions, and restores behavior when the
    status clears. */
-void update_block_status_animation_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_sleeping_monster_without_clearing_asleep(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     DungeonGlobalStatus *status;
     s32 actor_flags;

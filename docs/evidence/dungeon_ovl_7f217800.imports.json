@@ -243,24 +243,6 @@
         "src/dungeon/func_80F21054.c"
       ],
       "basis": "Direct call or address-only callback token; natural whole-TU relocation verified against retail."
-    },
-    "func_80158F74": {
-      "vma": 2148896628,
-      "foff": 15996788,
-      "map": "native_bank",
-      "first_word": {
-        "$retail": {
-          "file": "DUNGEON/DUNGEON.BIN",
-          "offset": 15996788,
-          "length": 4,
-          "sha256": "fd5c703657561a503e7d33be9169523ac0f8713b208038fe5f8ebb60b730cb6f"
-        },
-        "format": "hex"
-      },
-      "source_clients": [
-        "src/dungeon/func_80F21054.c"
-      ],
-      "basis": "Direct call or address-only callback token; natural whole-TU relocation verified against retail."
     }
   },
   "source_access_bounds": {

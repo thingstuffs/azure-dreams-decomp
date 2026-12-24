@@ -13,7 +13,7 @@ void town_rain_in(s16 x, s16 y) {
     TownMapSpawnState *state;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(2, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = spawn_randomized_timed_objects;
         state = NODE_BODY(object);

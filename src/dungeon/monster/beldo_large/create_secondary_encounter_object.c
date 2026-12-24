@@ -21,7 +21,7 @@ void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2,
     SecondaryEncounterObjectBody *body;
 
     source_data = beldo_actor_nodes->sprite;
-    object = allocate_flagged_object_node(0x112);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION);
     if (object != NULL) {
         render_data = object->sprite;
         body = NODE_BODY(object);

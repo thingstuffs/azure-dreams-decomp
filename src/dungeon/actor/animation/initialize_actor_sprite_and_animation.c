@@ -48,7 +48,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
             load_and_upload_sprite_resource(entity_data->species);
         }
         entity_kind = entity_data->species;
-        bind_sprite_resource_slot_record((struct Source_827C *)node, entity_kind);
+        bind_sprite_resource_slot_record(node, entity_kind);
     }
 
     sprite->room_index =

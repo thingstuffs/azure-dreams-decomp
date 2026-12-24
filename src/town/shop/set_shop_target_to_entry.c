@@ -8,7 +8,7 @@
 s32 set_shop_target_to_entry(s32 entryIndex) {
     TownRectangle *root = town_script_state_slots[0];
     TownSpawnEntry *entries;
-    ShopTargetPosition *output;
+    FixedVector3 *output;
     u32 rootX;
     u16 rootY;
     u32 entryX;

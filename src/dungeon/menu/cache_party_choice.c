@@ -273,17 +273,9 @@ void ease_cached_party_choice_focus(CachedPartyChoice *choice)
         MenuDisplayBlock *block = choice->entries[row]->display->block;
         s32 x = block->fields.x;
         s32 distance;
-        s32 adjusted;
         s32 current;
 
-        /* BYTES: the corrected X is a separate value, subtracted in both arms, as the original does; shorter forms do not match. */
-        if (column != 0) {
-            adjusted = x - 3;
-            distance = target - adjusted;
-        } else {
-            adjusted = x + 3;
-            distance = target - adjusted;
-        }
+        distance = target + (column != 0 ? 3 : -3) - x;
         /* BYTES: Read X through the entry again. Using block makes the function 28 bytes shorter. */
         current = choice->entries[row]->display->block->fields.x;
         block->fields.x = current + (row != 0 ? distance + choice->spacing : distance) / 4;

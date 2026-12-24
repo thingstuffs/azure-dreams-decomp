@@ -11,7 +11,7 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
     ObjectPosition *sprite;
     JitterEffectBody *work;
     SpriteFrameState *render;
-    node = allocate_list_node(0x212, &previous->next);
+    node = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &previous->next);
     if (node != 0) {
         s32 index;
 

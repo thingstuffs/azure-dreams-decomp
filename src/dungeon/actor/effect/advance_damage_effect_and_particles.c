@@ -28,17 +28,10 @@ enum FlameDivePhase {
 
 /* Advances the actor rotation and color effect through fading and cleanup. */
 void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 fade_ticks_left;
     s16 restore_ticks;
     s16 restore_ticks_left;
     s16 next_duration;
-    s32 green_result;
-    s32 red_result;
-    s32 green_step;
-    s32 red_step;
-    s32 fade_ticks;
     s32 phase_or_ticks;
-    s32 blue_step;
     s32 rotation_done;
     u8 fade_blue;
     s32 restore_blue;
@@ -79,20 +72,12 @@ void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *posi
         spawn_salam_particles(effect_base, actor->facing, body->tail.scratch.damage.color.value);
         create_source_linked_fading_effect(effect_base, 1);
         red_2 = body->tail.scratch.damage.color.parts.mode;
-        red_step = (0xE0 - red_2) / body->action_timer;
         fade_green = body->tail.scratch.damage.color.parts.action_marker;
-        /* BYTES: Keep the packed timer word read for the green fade division. */
-        fade_ticks = *(s32 *)&body->sprite_direction >> 16;
-        green_step = (8 - fade_green) / fade_ticks;
-        green_result = fade_green + green_step;
-        red_result = red_2 + red_step;
-        body->tail.scratch.damage.color.parts.mode = red_result;
+        body->tail.scratch.damage.color.parts.mode = red_2 + (0xE0 - red_2) / body->action_timer;
         fade_blue = body->tail.scratch.damage.color.parts.effect_state;
-        blue_step = (8 - fade_blue) / body->action_timer;
-        body->tail.scratch.damage.color.parts.action_marker = green_result;
-        fade_ticks_left = --body->action_timer;
-        body->tail.scratch.damage.color.parts.effect_state = fade_blue + blue_step;
-        if (fade_ticks_left > 0) {
+        body->tail.scratch.damage.color.parts.action_marker = fade_green + (8 - fade_green) / body->action_timer;
+        body->tail.scratch.damage.color.parts.effect_state = fade_blue + (8 - fade_blue) / body->action_timer;
+        if (--body->action_timer > 0) {
             return;
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 0);

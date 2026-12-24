@@ -33,8 +33,8 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
         row = id_table - (-choice->selection);
         id = (*row)[slot];
         entry = choice->pointers[id + 2];
-        if (entry->payload.word != 0) {
-            initialize_scaled_entry_cursor(&choice->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->payload.data);
+        if (entry->draw_commands != 0) {
+            initialize_scaled_entry_cursor(&choice->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->draw_commands);
         }
 
         first_link = choice->pointers[slot];

@@ -6,7 +6,7 @@
 
 extern ObjectNodeHeader *active_node_list_head;
 
-/* Detaches nodes flagged 0x8000 from the global list and frees those without flag 0x80 after detachment. */
+/* Unlinks every node marked NODE_REMOVE, then returns it to the free list unless it has NODE_KEEP_STORAGE. */
 void remove_marked_active_nodes(void)
 {
     ObjectNodeHeader *node;

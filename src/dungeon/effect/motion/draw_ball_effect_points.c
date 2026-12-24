@@ -1,35 +1,13 @@
+#include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/motion.h"
+#include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-
-typedef struct BallPointPacket {
-    GpuLinkTag tag;
-    /* UNION: draw_ball_effect_points copies point->color into tile->rgb.color on the tile it takes from the
-     * packet cursor, then scales the r, g and b bytes of that same word and sets its code byte. */
-    union {
-        u32 color;
-        struct { u8 r, g, b, code; } channels;
-    } rgb;
-    s32 xy;
-} BallPointPacket;
-
-typedef struct BallPointScratch {
-    SVECTOR position;
-    u8 pad_08[0x10];
-    void *packet_cursor;
-    u8 pad_1C[4];
-    u32 *ordering_table;
-    u8 pad_24[0x6C];
-    s32 depth_cue;
-    s32 gte_flag;
-    u8 pad_98[0x28];
-    u32 ot_index;
-} BallPointScratch;
 
 /* Mark the ball effect active and queue its brightness-scaled point tiles. */
 s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position)
@@ -39,8 +17,8 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
     GameWork *render_state;
     GpuContext *render_ctx;
     void *packet_start;
-    BallPointScratch *scratch;
-    BallPointPacket *tile;
+    SpriteQuadScratch *scratch;
+    ProjectedPointPacket *tile;
     DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
     s32 color_value;
@@ -52,7 +30,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
     point = first_point;
     position = first_position;
     render_state = &g_game_work;
-    scratch = (BallPointScratch *)0x1F800000;
+    scratch = SPRITE_SCRATCH;
 
     render_ctx = g_game_work.draw_buffer;
     packet_start = render_ctx->packetCursor;
@@ -65,26 +43,26 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->ot_index = RotTransPers(&scratch->position, &tile->xy, &scratch->depth_cue, &scratch->gte_flag);
-        if (scratch->ot_index < 480U) {
-            tile->rgb.color = point->color;
-            color_value = tile->rgb.channels.r * point->brightness;
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy, &scratch->depth_cue, &scratch->gte_flag);
+        if (scratch->sort_depth < 480U) {
+            tile->color.word = point->color;
+            color_value = tile->color.c.r * point->brightness;
             if (color_value < 0) { color_value += 255; }
-            tile->rgb.channels.r = color_value >> 8;
-            color_value = tile->rgb.channels.g * point->brightness;
+            tile->color.c.r = color_value >> 8;
+            color_value = tile->color.c.g * point->brightness;
             if (color_value < 0) { color_value += 255; }
-            tile->rgb.channels.g = color_value >> 8;
-            color_value = tile->rgb.channels.b * point->brightness;
+            tile->color.c.g = color_value >> 8;
+            color_value = tile->color.c.b * point->brightness;
             if (color_value < 0) { color_value += 255; }
-            tile->rgb.channels.b = color_value >> 8;
-            tile->tag.len = 2;
-            tile->rgb.channels.code = 0x6A;
-            addPrim(&scratch->ordering_table[scratch->ot_index], tile);
+            tile->color.c.b = color_value >> 8;
+            setlen(tile, 2);
+            tile->color.c.code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
-            addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
         next_node = NODE_HEADER(point)->chain_next;
         if (next_node != 0) {

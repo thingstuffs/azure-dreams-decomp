@@ -21,7 +21,7 @@ void create_fixed_tile_effect_if_available(void) {
 
     if (test_resident_bit(0xA2) == 0) {
         file_load_com(&fixed_tile_effect_resource_desc);
-        object = allocate_flagged_object_node(0x12);
+        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != NULL) {
             object->update_callback = &update_pulsing_actor_color;
             register_node(object, draw_linked_sprites_clipped);

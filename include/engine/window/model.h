@@ -3,8 +3,8 @@
  * copy_window_params loads it from a WindowParameters template. draw_linked_sprite_nodes places a root at its
  * node position and a child at translation_x/y/z under the parent's cached matrix, applies
  * RotMatrix(&rotation_x) and ScaleMatrix(scale), caches the result in .matrix, then applies offset_x/y/z
- * after the render rotation. ordering_depth goes to the scratch for the ordering table. unk_00 is set to 1 by
- * init_unit_scale_record; no reader is known. */
+ * after the render rotation. ordering_depth goes to the scratch for the ordering table. unk_00 marks a pool
+ * record in use: init_unit_scale_record sets it to 1, find_free_pool_record takes one whose low byte is 0. */
 #ifndef ENGINE_WINDOW_MODEL_H
 #define ENGINE_WINDOW_MODEL_H
 

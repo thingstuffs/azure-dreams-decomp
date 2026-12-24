@@ -12,7 +12,7 @@
 #include "town/shop.h"
 #include "engine/node.h"
 
-/* Process an object action and set the object and global 0x8000 flags. */
+/* Breaks the object into parts, asks for its removal and creates the queued item in its place. */
 void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPosition *position)
 {
     SD_Call(0x600);

@@ -20,7 +20,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
-extern s16 check_directional_move_and_terrain(s16, void *, ActorRecord *, u16);
+extern s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"

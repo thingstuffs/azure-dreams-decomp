@@ -12,6 +12,7 @@ enum ActorStatusFlags {
     ACTOR_MP_EMPTY = 0x8, /* MP-exhaustion state gates normal actions/MP spending; feeding clears it when MP is restored */
     ACTOR_PUSH_PENDING = 0x100, /* queued push state consumed and cleared by begin_pushed_actor_move */
     ACTOR_PLAYER_SIDE = 0x2000, /* current side selects 0x300 occupancy rather than 0x3000; distinct from class enablement at actor +0x14 */
+    ACTOR_UNAVAILABLE = 0x10000, /* is off its tile for a warp, a transformation, a recall or the end of the frog state: it is no target meanwhile */
     ACTOR_PLAYER_AWARE = 0x20000, /* inferred player-awareness state; action selection tests it and blindness clears it */
     ACTOR_LIFTED = 0x80000, /* carried actor state; target points back to the carrier, release clears this bit */
     ACTOR_CARRYING = 0x100000, /* carrier state; the player keeps the carried actor in PlayerRecord.unk_124 */
@@ -35,6 +36,7 @@ enum ActorStatusFlags {
     ACTOR_CRITICAL_HIT = 0x1000000, /* luck roll of the attacker succeeded: damage times 1.5, sound and flash */
     ACTOR_ARRIVE_PENDING = 0x2000000, /* newly placed body; the lifecycle routine clears it and starts the arrival action (or the stand-in fade) */
     ACTOR_OUT_OF_ACTION = 0x4000000, /* hit points ran out; also set on the stored copy of a familiar that left */
+    ACTOR_HURT_BY_EFFECT = 0x20000000, /* the last damage came from a spell, a throw, a trap, a warp or a reflection, not from a blow or poison; the player shows other frames */
     ACTOR_NO_STATUS_TINT = 0x10000000, /* an effect owns the sprite colour, so the status tint is not applied */
 };
 

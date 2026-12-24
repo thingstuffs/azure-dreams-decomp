@@ -32,14 +32,14 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 
-void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 extern u8 pulunpa_move_direction_frames[];
 
 extern s8 dungeon_pulunpa_collar_jack_attack_message[9];
 extern u8 dungeon_pulunpa_collar_took_over_tail_message[9];
 void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void pulunpa_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+#include "dungeon/monster/turn_dispatch.h"
 
 
 s32 select_nearby_target_and_start_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);

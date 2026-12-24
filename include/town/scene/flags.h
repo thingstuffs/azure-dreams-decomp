@@ -13,16 +13,9 @@ void clear_referenced_object_active_flag(void);
 void set_referenced_object_active_flag(void);
 
 
-/* clear_indexed_flag_bit_unless_index_one.c */
-void clear_indexed_flag_bit_unless_index_one(s32 bit_index);
-
-
 /* copy_flag_state_to_target.c */
 void copy_flag_state_to_target(s16 sourceId, s16 targetId);
 
-
-/* set_indexed_flag_bit.c */
-void set_indexed_flag_bit(s32 flag_id);
 
 /* The deferred list passes the four words stored with each callback. */
 void play_movie_and_reload_town_files(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
@@ -52,16 +45,13 @@ void dispatch_flag_test_state(void);
 s32 apply_record_value_for_either_flag(struct TownObjectSet *set, s32 entry_index);
 s32 dispatch_entry_for_active_flags(struct TownObjectSet *set, s32 entry_index);
 u8 *select_kenka_override_data(struct TownObjectSet *dispatch_arg, s32 unused, s32 dispatch_option);
-void post_code_107_if_entry_bit_0(s32 row, s32 column);
 s32 resolve_entry_flag(void *entry_table, struct TownObjectSet *set, s32 entry_key);
 u8 *select_context_data_with_flag_override(struct TownObjectSet *set, s32 unused, s32 selector);
 s32 set_record_flag_on_query_failure(struct TownObjectSet *record_field, s32 query_value);
-s32 test_indexed_flag_bit(s32 bit);
 s32 mirror_sbs11_pad32_flag(void);
 
 #include "shared/entity.h"
 struct ScenePositionEntry;
-s32 get_selected_flag_stage(s32 unused_captured_value);
 s32 query_referenced_flag_for_table_entry(struct ScenePositionEntry *entry_table, struct TownObjectSet *set, s32 entry_key);
 void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, s32 value);
 void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, s32 value);
@@ -73,34 +63,14 @@ s32 update_scene_action_flags(struct TownObjectSet *row, s32 entry_index);
 struct SpawnDisplayObject;
 void decrement_timer_and_set_completion_flag(struct SpawnDisplayObject *object);
 
-void clear_indexed_flag_bit(s32 flag_id);
-void process_pair_16_bit_table(void);
 
 void clear_indexed_entry_flag(void);
 void set_indexed_entry_flag(struct TownObjectSet *record, s32 entry_index);
 void set_current_entry_flag(void);
 s32 replace_record_flag_with_entry_flag(struct TownObjectSet *set, s32 entry_index);
 
-/* Address-qualified entries of distinct diagnostic devkit builds. */
-void clear_indexed_flag_bit_unless_index_one_80700d20(s32 bit_index);
-
-/* Additional diagnostic copies recovered while resolving import floors. */
-void dispatch_entry_flags_a0700244(s32 index);
-void dispatch_entry_flags_80700c54(s32 index);
-
-void update_entry_value_flag_from_test_flag(s32 entry_index);
-void update_combined_flag_from_two_flags(void);
-
-
-typedef struct FlagPair {
-    u16 test_flag;
-    u16 value;
-} FlagPair;
-
-extern FlagPair scene_entry_test_value_flag_pairs[];
 
 extern s16 record_flag_global_guard_flag_id;
-extern s32 *devkit_flag_bitset_pointer[];
 
 s32 get_referenced_object_active_flag(void);
 void func_80016CD8(void);
@@ -110,9 +80,6 @@ void func_800179A0(void);
 
 /* set_current_entry_script_flag at 0x800178D0. */
 void func_800178D0(void);
-
-/* update_entry_value_flag_from_test_flag at 0x800007F0. */
-void func_800007F0(s32 entry_index);
 
 /* Linked copies of set_current_entry_script_flag. */
 void func_80019988(void);
@@ -132,7 +99,5 @@ struct MapRuntimeState;
 struct CdReadCommand;
 void invoke_scene_callback_unless_pool_event(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
 
-void call_entry_has_bit_0(s32 row, s32 column);
-void pass_pair_16_bit_table(void);
 
 #endif

@@ -9,10 +9,7 @@
  */
 s32 dispatch_effect_rendering(OrbitBurstSpell *spell, s32 position, s32 render_param)
 {
-    s32 dispatch_index;
-
-    dispatch_index = spell->effect.phase;
-    switch (dispatch_index) {
+    switch (spell->effect.phase) {
     case 3:
         draw_concentric_effect_layers(spell, position, render_param);
         return 0;

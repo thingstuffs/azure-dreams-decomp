@@ -144,11 +144,9 @@ def _measure(row, source, view, out):
     if len(target) != row['size']:
         raise ValueError('retail container does not cover the row extent')
     source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
-    env = gate.evidence_env(cfg['name'])
     # gate.run merges overrides over os.environ; empty values force cc.sh's
     # registered default even when the invoking shell has a companion hook.
-    env['AZURE_MASPSX'] = ''
-    env['AZURE_MASPSX_COMPANION'] = ''
+    env = {'AZURE_MASPSX': '', 'AZURE_MASPSX_COMPANION': ''}
     objects = gate.compile_c_segments([seg], out / 'obj', env=env, overlay=cfg['name'])
     if len(objects) != 1:
         raise ValueError('row compile did not emit exactly one object')

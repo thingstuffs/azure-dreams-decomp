@@ -29,12 +29,17 @@ typedef struct KidTrailParticleBody {
 
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
-void *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+/* The spawner stands once in each load slot. */
+struct ActorRecord *spawn_kid_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kid_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kid_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kid_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kid_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
 
@@ -49,14 +54,14 @@ typedef struct RandomlyRotatedOffsetEffectBody {
     u8 sprite_source[12];
 } RandomlyRotatedOffsetEffectBody;
 void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void wait_to_begin_monster_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale);
 
-void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void begin_kid_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
+void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
 
 void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -79,12 +84,12 @@ extern u8 kid_hurt_direction_frames[];
 struct MovingPosition;
 void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
-s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
+s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
 
 struct MonsterTintTransition;
 struct ObjectPosition;
 
-/* Linked copy of finish_kid_effect_and_tint. */
+/* Linked copy of play_replacement_effect_and_restore_tint. */
 void func_8017487C(struct MonsterTintTransition *, struct ObjectPosition *, struct SpriteFrameState *);
 
 extern s16 kid_effect_depth_offset;

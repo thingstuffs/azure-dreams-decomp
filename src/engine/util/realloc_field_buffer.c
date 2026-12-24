@@ -38,16 +38,14 @@ ItemMenuPart **rebuild_pointer_pool(u16 **buffer_slot, s32 entry_count, s32 clea
                 if (entry_count > 0) {
                     s32 entry_index = 0;
                     u16 **banks = bank_bases;
-                    ItemMenuPart **entry_slot = entries;
                     ItemMenuPart *record;
                     do {
                         s32 bank_index = (u32) entry_index >> 4;
                         s32 record_index = entry_index & 0xF;
-                        entry_index++;
                         record = (ItemMenuPart *) banks[bank_index] + record_index;
-                        *entry_slot = record;
+                        entries[entry_index] = record;
                         record->position = (ItemMenuPartPosition *) banks[bank_index + 16] + record_index;
-                        entry_slot++;
+                        entry_index++;
                     } while (entry_index < entry_count);
                 }
                 apply_display_block_defaults(entries, entry_count);

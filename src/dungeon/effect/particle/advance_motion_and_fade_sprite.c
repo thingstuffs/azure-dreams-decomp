@@ -1,4 +1,5 @@
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/rotating_quad.h"
 #include "dungeon/effect/screen.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
@@ -383,13 +384,12 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
 /* Project linked shapes and queue four textured quads for each visible shape. */
 s32 project_linked_shape_quads(void *shape_data)
 {
-    u16 points[5][2];
+    ScratchPair points[5];
     s32 half_width;
     FivePointProjectionBody *shape;
     GameWork *draw_state_p = &g_game_work;
     s32 depth_or_tag_mask;
     s32 y_span;
-    s32 width_divisor;
     s32 point_index;
     ObjectNodeHeader *next;
 
@@ -399,35 +399,23 @@ s32 project_linked_shape_quads(void *shape_data)
         point_index = 4;
         for (; point_index >= 0; point_index--) {
             s32 point_depth;
-            s32 biased_depth_sum;
 
-            point_depth = RotTransPers(&shape->points[point_index], (s32 *)points[point_index],
+            point_depth = RotTransPers(&shape->points[point_index], &points[point_index].word,
                                    &half_width, &half_width);
-            biased_depth_sum = depth_or_tag_mask - 8;
-            depth_or_tag_mask = biased_depth_sum + point_depth;
+            depth_or_tag_mask += point_depth - 8;
         }
 
-        y_span = (s16)points[0][1];
-        y_span -= (s16)points[4][1];
-        width_divisor = shape->width_divisor;
+        y_span = (s16)points[0].parts.y;
+        y_span -= (s16)points[4].parts.y;
         y_span = abs(y_span);
-        y_span = y_span / (width_divisor + 2);
+        y_span = y_span / (shape->width_divisor + 2);
         depth_or_tag_mask /= 5;
         half_width = y_span;
 
         if ((u32)depth_or_tag_mask < 0x1E0) {
-            point_index = 0;
-            do {
+            for (point_index = 0; point_index < 4; point_index++) {
                 GpuContext *draw_state = draw_state_p->draw_buffer;
                 POLY_FT4 *primitive = draw_state->packetCursor;
-                s32 next_index;
-                u16 *current_point;
-                u16 *next_point;
-                u16 texture_attr;
-                u16 start_x;
-                u16 width_u16;
-                u16 start_y;
-                u16 end_y;
                 u8 tex_coord;
                 u8 right_u_or_top_v;
                 u8 tex_span;
@@ -438,25 +426,16 @@ s32 project_linked_shape_quads(void *shape_data)
                 SetPolyFT4(primitive);
                 SetSemiTrans(primitive, 1);
 
-                current_point = points[point_index];
-                texture_attr = shape->tpage;
-                next_index = point_index + 1;
-                primitive->tpage = texture_attr;
-                texture_attr = shape->clut;
-                primitive->clut = texture_attr;
+                primitive->tpage = shape->tpage;
+                primitive->clut = shape->clut;
 
-                start_x = current_point[0];
-                width_u16 = half_width;
-                next_point = points[next_index];
-                primitive->x0 = start_x - width_u16;
-                primitive->x1 = next_point[0] - width_u16;
-                primitive->x2 = current_point[0] + width_u16;
-                primitive->x3 = next_point[0] + width_u16;
+                primitive->x0 = points[point_index].parts.x - half_width;
+                primitive->x1 = points[point_index + 1].parts.x - half_width;
+                primitive->x2 = points[point_index].parts.x + half_width;
+                primitive->x3 = points[point_index + 1].parts.x + half_width;
 
-                start_y = current_point[1];
-                primitive->y0 = primitive->y2 = start_y;
-                end_y = next_point[1];
-                primitive->y1 = primitive->y3 = end_y;
+                primitive->y0 = primitive->y2 = points[point_index].parts.y;
+                primitive->y1 = primitive->y3 = points[point_index + 1].parts.y;
 
                 tex_coord = shape->u0;
                 primitive->u0 = primitive->u2 = tex_coord;
@@ -471,8 +450,7 @@ s32 project_linked_shape_quads(void *shape_data)
 
                 addPrim(&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask], primitive);
 
-                point_index = next_index;
-            } while (point_index < 4);
+            }
         }
         next = NODE_HEADER(shape_data)->chain_next;
         if (next == 0) {

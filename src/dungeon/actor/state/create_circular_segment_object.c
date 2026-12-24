@@ -26,7 +26,7 @@ void create_circular_segment_object(s16 new_state) {
         load_indexed_resource_package(new_state);
         *state = new_state;
     }
-    obj = allocate_flagged_object_node(0x12);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
         obj->update_callback = &advance_object_phase_counters;
         register_node(obj, &process_circular_segments);
@@ -46,7 +46,7 @@ void create_circular_segment_object(s16 new_state) {
                 return;
             }
         } else if (mode == 2) {
-            obj_state->state = mode;
+            obj_state->state = 2;
         }
     }
 }

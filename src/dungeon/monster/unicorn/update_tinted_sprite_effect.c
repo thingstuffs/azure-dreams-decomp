@@ -25,7 +25,7 @@ void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosit
     ObjectNodeHeader *effect;
     ObjectPosition *effect_pos;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
         effect_state->remaining_ticks = 0xF;
@@ -91,7 +91,7 @@ void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *ori
     ObjectPosition *position;
     s16 wrapped_angle;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     wrapped_angle = angle;
     if (effect != 0) {
         effect_state = NODE_BODY(effect);

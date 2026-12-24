@@ -27,7 +27,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
     slot = 1;
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {
 
-        status_mask = 0x40000;
+        status_mask = TALENT_BARK_PROOF;
         do {
             linked_object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
             if ((linked_object != 0) && (linked_object->status_flags & status_mask)) {
@@ -38,7 +38,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
             }
             slot--;
         } while (slot >= 0);
-    } else if (actor->status_flags & 0x40000) {
+    } else if (actor->status_flags & TALENT_BARK_PROOF) {
         message_target = actor;
         message = status_flag_blocked_action_message;
         adjust_source_value_and_finalize(message_target, message);

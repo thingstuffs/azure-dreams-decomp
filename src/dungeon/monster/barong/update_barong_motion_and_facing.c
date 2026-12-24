@@ -50,9 +50,9 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         return;
     }
 
-    if (body->flags14 & 0x00800000) {
+    if (body->flags14 & ACTOR_EVENT_PENDING) {
         if (body->action_id != BARONG_STATE_REPLACE_ITEM) {
-            body->flags14 &= 0xFF7FFFFF;
+            body->flags14 &= ~ACTOR_EVENT_PENDING;
             wait_for_barong_activity(body, motion, sprite, body);
         }
     }

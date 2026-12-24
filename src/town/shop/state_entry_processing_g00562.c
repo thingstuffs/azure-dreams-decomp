@@ -1,4 +1,5 @@
 /* State entry processing. */
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/state_entry_processing_g00562.h"
 #include "engine/town.h"
 #include "town/shop.h"
@@ -27,7 +28,7 @@ void refresh_active_slot_snapshots(void) {
         state = state_page->town_monster_entries[entry_index].kind;
         if (state != 0) {
             if (state == ITEM_KIND_FAMILIAR) {
-                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[state_page->town_monster_entries[entry_index].flags & 0x3F]);
+                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[state_page->town_monster_entries[entry_index].flags & TOWN_MONSTER_RECORD_MASK]);
                 set_resident_bitmap_bit(paired_scene_flag_ids[entry_index]);
             }
         }
@@ -45,7 +46,7 @@ void refresh_item_list_snapshots(void) {
     u32 table_base;
 
     if (town_item_list != 0) {
-        object_type = 0x13;
+        object_type = ITEM_KIND_FAMILIAR;
 
         table_base = 0x800102F0;
 
@@ -53,7 +54,8 @@ void refresh_item_list_snapshots(void) {
         do {
             object = *object_entry;
             if (object->kind == object_type) {
-                refresh_entity_slot_snapshot((TownSlotSnapshot *)((object->flags & 0x1F) * sizeof(TownSlotSnapshot) + table_base));
+                /* BYTES: Indexing the snapshots swaps the operands of the snapshot address. */
+                refresh_entity_slot_snapshot((TownSlotSnapshot *)((object->flags & FAMILIAR_RECORD_MASK) * sizeof(TownSlotSnapshot) + table_base));
             }
             object_entry++;
         } while (*object_entry != 0);

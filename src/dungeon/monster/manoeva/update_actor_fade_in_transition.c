@@ -109,7 +109,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
             break;
         }
         if ((actor_data->flags14 & ACTOR_PARTY_MEMBER) &&
-            (actor_data->flags1C & 0x10000)) {
+            (actor_data->flags1C & ACTOR_UNAVAILABLE)) {
             entry_index = find_linked_object_slot_index(actor_data);
             if (entry_index < 0) {
                 break;
@@ -117,7 +117,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
             resolve_familiar_deployment_request(dungeon_actor_ring_anchor, &view_reference_entity,
                     &reference_tile_object,
                     ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[entry_index]);
-            actor_data->flags1C &= 0xFFFEFFFF;
+            actor_data->flags1C &= ~ACTOR_UNAVAILABLE;
             break;
         }
         if (get_entity_effect_value(actor_data, STATUS_FROG) != 0) {

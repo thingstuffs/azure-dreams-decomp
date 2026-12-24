@@ -14,9 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools/gate"))
 sys.path.insert(0, str(ROOT / "tools/build"))
-from gen_noreturn_syms import scan_text  # noqa: E402
 from slus_partitions import read_aliases, spans  # noqa: E402
 
 DEF_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_ \*]*?\b\**(func_[0-9A-F]{8})\s*\(", re.M)
@@ -36,9 +34,6 @@ def render(raw_root: Path, root: Path = ROOT) -> str:
         source = data.decode(errors="replace")
         rec = {"path": rel, "sha256": hashlib.sha256(data).hexdigest(),
                "size": len(data)}
-        names = sorted(scan_text(source))
-        if names:
-            rec["noreturn"] = names
         if rel.startswith("raw/slus/"):
             rec["defs"] = sorted(set(DEF_RE.findall(source)))
             if rel in canonical:

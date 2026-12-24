@@ -10,8 +10,8 @@ output is kept under a digest of those bytes, and a command that has to run runs
            the same base name (a file that would now answer an include first has that base name; see
            tu_dependency_cache for the argument);
   ccproc   its program files, the assembly, and the name-table entry of every word in the assembly;
-  maspsx   its program files, the assembler, the command line, the assembly, the two evidence tables, and every file the
-           assembly includes, by content.
+  maspsx   its program files, the assembler, the command line, the assembly, and every file the assembly
+           includes, by content.
 
 The checkout's own path is replaced by a mark in all of them, so checkouts share entries.  An edited header therefore
 costs its readers one gcc run each, and the rest only where the assembly changed.
@@ -50,14 +50,13 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import tu_dependency_cache  # noqa: E402
 
-SCHEMA = 'compile-memo-1'
+SCHEMA = 'compile-memo-2'
 MARK = b'@CHECKOUT@'
 KEEP_DAYS = 7
 KEEP_BYTES = 6 << 30
 STEERING = ('CCPROC_', 'MASPSX_', 'AZURE_MASPSX', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONOPTIMIZE', 'GCC_', 'CPATH',
             'C_INCLUDE_PATH', 'CPLUS_INCLUDE_PATH', 'OBJC_INCLUDE_PATH', 'COMPILER_PATH', 'LIBRARY_PATH',
             'DEPENDENCIES_OUTPUT', 'SUNPRO_DEPENDENCIES', 'COLUMNS', 'AS_')
-EVIDENCE = ('MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE')
 WORD = re.compile(rb'\w+')
 METADATA = re.compile(rb'\s*(?:\.file(?:\s|$)|#)')            # the lines ccproc takes the checkout's path out of
 INCLUDES = re.compile(rb'(?i)include|incbin')
@@ -79,7 +78,7 @@ def location():
 
 def steered(env):
     """A variable in env that changes what the tools do, or ''."""
-    return next((k for k in sorted(env) if k.startswith(STEERING) and k not in EVIDENCE), '')
+    return next((k for k in sorted(env) if k.startswith(STEERING)), '')
 
 
 class Store:
@@ -337,7 +336,7 @@ class Steps:
             return result
         cwd = Path(cwd or os.getcwd()).resolve()
         plain = lambda: self.execute(argv, cwd, input, env, more)
-        if more or not capture_output or steered({k: v for k, v in (env or {}).items() if k not in EVIDENCE}):
+        if more or not capture_output or steered(env or {}):
             return plain()
         name = os.path.basename(argv[1]) if len(argv) > 1 else ''
         try:
@@ -346,7 +345,7 @@ class Steps:
             if name == 'ccproc.py' and input is not None:
                 return self.ccproc(argv, input, plain)
             if name == 'maspsx.py' and input is not None and cwd == self.root:
-                return self.maspsx(argv, input, os.environ if env is None else env, plain)
+                return self.maspsx(argv, input, plain)
         except (OSError, sqlite3.Error, ValueError, KeyError, ImportError) as exc:
             self.count('odd ' + type(exc).__name__)
         return plain()
@@ -449,11 +448,9 @@ class Steps:
             rows += [[name, digest], *more]
         return rows
 
-    def maspsx(self, argv, data, env, plain):
+    def maspsx(self, argv, data, plain):
         if self.off or argv[-2] != '-o' or os.path.realpath(argv[0]) != self.python:
             return plain()
-        own = Path(argv[1]).resolve().parents[2]/'config'         # where maspsx looks when a variable is not set
-        evidence = [self.content(env.get(k) or own/n) for k, n in zip(EVIDENCE, ('noreturn_syms.txt', 'sibcall_syms.txt'))]
         places = [self.root, *(self.root/a[2:] for a in argv if a.startswith('-I'))]
         flags = [a for a in argv[2:-2] if not a.startswith('-I')]
         files = None if '-I' in argv else self.included(data, places)
@@ -461,7 +458,7 @@ class Steps:
             self.count('maspsx not kept')
             return plain()
         key = key_of('maspsx', self.program(argv[1], str(Path(argv[1]).parent/'maspsx')), sys.version,
-                     self.binary('mipsel-linux-gnu-as'), self.unmarked(flags), sha(data), evidence, files)
+                     self.binary('mipsel-linux-gnu-as'), self.unmarked(flags), sha(data), files)
         body = self.get(key)
         if body is not None:
             Path(argv[-1]).write_bytes(body)

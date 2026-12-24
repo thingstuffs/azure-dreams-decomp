@@ -25,7 +25,7 @@
 
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
-void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *work;
     ObjectNodeHeader *obj;
@@ -50,7 +50,7 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
     saved_spawn_flags = spawn_flags;
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_MANDARA;
         register_node(obj, project_sprite_chain);
 

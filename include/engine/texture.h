@@ -23,7 +23,7 @@ struct ItemMenuPart;
 union StorageVector;
 void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *value, s32 count);
 
-struct S_800485E0_Obj;
+struct SlotLinkOwner;
 struct SpritePartList;
 
 /* build_reverse_indexed_chain.c */
@@ -51,7 +51,7 @@ void mark_sprite_resource_for_purge(s16 lookup_key);
 void mark_sprite_resources_for_purge(void);
 
 /* offset_sprite_part_chains.c */
-void offset_sprite_part_chains(void *data, u16 flagged_x_offset, u16 y_offset, u16 x_offset);
+void offset_sprite_part_chains(struct SpritePartList *entries, u16 flagged_x_offset, u16 y_offset, u16 x_offset);
 
 /* prepare_uncached_sprite_resource.c */
 SpriteBundle *prepare_uncached_sprite_resource(s16 entity_index);
@@ -65,6 +65,9 @@ void queue_sprite_resource_slot_reads(int slot_index, int value);
 /* register_and_upload_sprite_resource.c */
 
 /* register_sprite_resource.c */
+
+struct ActorRecord;
+s32 lookup_masked_byte_table(struct ActorRecord *actor);
 
 /* relocate_sprite_metadata_pointers.c */
 s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle);
@@ -94,7 +97,7 @@ void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_
 void stamp_sprite_part_chain_values(struct SpritePartList *entries);
 
 /* init_slot_end_record.c */
-void *init_slot_end_record(struct S_800485E0_Obj *obj, s16 slot_index, s16 base_index, s16 entry_index);
+void *init_slot_end_record(struct SlotLinkOwner *obj, s16 slot_index, s16 base_index, s16 entry_index);
 
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
 void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id);

@@ -58,7 +58,7 @@ s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *posi
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         direction_table = nyuel_frame_set_8;
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);

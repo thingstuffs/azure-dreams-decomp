@@ -5,6 +5,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
+#include "shared/direction.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
@@ -51,7 +52,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             position->velocity_y.v =
                 ((target_y - current_y) << 16) / body->action_data.halves.low;
             body->action_work.height =
-                (-rsin(body->action_data.halves.low * 292)) << 9;
+                (-rsin(body->action_data.halves.low * (ANGLE_HALF_TURN / 7))) << 9;
         }
 
         body->height_offset.value += body->action_work.height;

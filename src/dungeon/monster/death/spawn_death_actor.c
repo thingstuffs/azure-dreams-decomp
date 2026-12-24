@@ -23,7 +23,7 @@
 
 /* Creates a Death actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_death_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_death_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;

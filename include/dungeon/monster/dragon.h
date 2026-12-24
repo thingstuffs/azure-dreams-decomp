@@ -37,18 +37,17 @@ struct ActorRecord;
 #include "sdk/rand.h"
 
 
-s32 generate_random_value(void);
 
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 
@@ -56,7 +55,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/particle.h"
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 dragon_direction_frames[];
 extern u8 dragon_alt_direction_frames[];
 extern ActorActionHandler dragon_callbacks[];
@@ -73,10 +71,14 @@ extern u8 dragon_attack_effect_direction_frames[];
 extern u8 dragon_frame_set_4[];
 extern u8 dragon_defeat_direction_frames[];
 extern u8 dragon_wake_direction_frames[];
-void *spawn_dragon(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void *spawn_dragon_slot_f(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
-void dispatch_dragon_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
+/* The spawner stands once in each load slot. */
+struct ActorRecord *spawn_dragon_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dragon_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dragon_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dragon_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dragon_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
+#include "dungeon/monster/turn_dispatch.h"
 void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 #include "dungeon/monster/dragon/transition_effect.h"
 s16 relink_dragon_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
@@ -90,8 +92,8 @@ void remove_defeated_dragon(ActorRecord *body, ObjectPosition *position, SpriteF
 void shrink_hopping_dragon(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_dragon_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_dragon_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *in_actor);
-void wait_for_dragon_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_sleeping_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *in_actor);
+void wait_for_monster_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_dragon_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_dragon_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void finish_dragon_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -102,12 +104,10 @@ void finish_dragon_action_flag(ActorRecord *body, ObjectPosition *motion, Sprite
 /* Compatibility for registered relink copies pending LL4 deletion.
  * Production home members use the shared concept directly. */
 
-/* Linked copies of update_dragon_motion_and_facing. */
+/* Linked copies of update_monster_motion_and_facing. */
 void update_entity_facing_motion_and_ground(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_killer_motion_and_facing_slot_c(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_mandara_motion_and_facing(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-/* dispatch_dragon_actions at 0x8016AE84. */
-void ifrit_slot_f_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif

@@ -386,15 +386,13 @@ void fade_and_spin_sprite_until_expired(FadingSequenceChildBody *fade, ObjectPos
 /* Advances a timed visual update and sets completion flags when the countdown expires. */
 void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual)
 {
-    s16 countdown;
-    s32 step_index;
+    s32 ticks_left;
     u16 field_value;
 
     fading_quad_effect_updated = 1;
-    countdown = --effect->ticks_left;
-    step_index = countdown;
-    if ((u32)step_index < 20U) {
-        switch (step_index) {
+    ticks_left = --effect->ticks_left;
+    if ((u32)ticks_left < 20U) {
+        switch (ticks_left) {
         case 0: case 9: case 10: case 19:
             field_value = 0x20;
             break;

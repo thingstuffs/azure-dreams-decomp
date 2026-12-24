@@ -186,7 +186,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     }
 
     update_actor_proximity_flag(sprite, creature, saved_lower_limit, (s16)upper_limit, status_out_addr);
-    if ((creature->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) == 0x2000) {
+    if ((creature->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) == ACTOR_PLAYER_SIDE) {
         ActorRecord *player_anchor = dungeon_actor_ring_anchor;
         behavior_byte = creature->ai_mode;
         if ((player_anchor->flags1C & (ACTOR_PARALYZED | ACTOR_ASLEEP)) || get_entity_effect_value(player_anchor, STATUS_FROG) != 0) {
@@ -1079,7 +1079,7 @@ check_forward_target:
         if (target != NULL) {
             ActorRecord *candidate = target;
             u8 target_kind = candidate->species;
-            if (target_kind < 1 || target_kind > 0x2D || target_kind == species) {
+            if (target_kind < 1 || target_kind > MONSTER_MAXIMUM || target_kind == species) {
                 target = NULL;
             }
         }

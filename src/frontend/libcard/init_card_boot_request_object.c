@@ -6,6 +6,7 @@
 #include "main/data.h"
 #include "sdk/libc.h"
 #include "slus.h"
+#include "shared/object_node_flags.h"
 
 /* card_boot_chooser_node is declared with its full size on purpose; without it the access does not match. */
 
@@ -21,7 +22,7 @@ CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) 
         node = initialize_scene_object_in_buffer(0, node, 25);
     } else {
         card_boot_destroy_card_chooser(&node->header);
-        node->header.flags &= 0x7FFF;
+        node->header.flags &= ~NODE_REMOVE;
         bzero(node_data, 0x44);
     }
     runtime_dispatch_state.flags0F |= 0x80;

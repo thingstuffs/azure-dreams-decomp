@@ -12,6 +12,27 @@ typedef struct DungeonItemEntry {
     /* 0x02 */ signed char amount; /* signed per-item value (enhancement or charges); the item-name formatter prints it signed */
     /* 0x03 */ unsigned char flags;
 } DungeonItemEntry;
+/* DungeonItemEntry.flags. The byte is used in four ways: by items, by the traps of a floor, by the lists of a shop, and
+ * by familiars, whose low bits are the index of their record. For coins the low five bits times ten multiply the amount. */
+/* The weapon or shield worn, the familiar that is out, the item whose effect is running, and the sword a Troll carries.
+ * An item of a monster with this flag is neither dropped nor stolen. */
+#define ITEM_IN_USE 0x20
+#define ITEM_CURSED 0x40 /* a sword, wand or shield that cannot be taken off */
+#define ITEM_MARKED 0x40 /* the same bit in the item menu: chosen first, while the menu asks for the second item */
+#define ITEM_UNIDENTIFIED 0x80 /* the name is shown without its amount until the item is identified or worn */
+
+/* The flags of a trap in floor_objects. */
+#define TRAP_STAYS_HIDDEN 0x40 /* stepping on it does not reveal it, and neither the map nor a message shows it */
+#define TRAP_HIDDEN 0x80 /* not seen yet; only a hidden trap goes off */
+
+/* The flags of a familiar. */
+#define FAMILIAR_RECORD_MASK 0x1F /* carried by the player: index of its record, 0 to 19 */
+#define TOWN_MONSTER_RECORD_MASK 0x3F /* kept in town: index into GameState.town_monsters */
+
+/* The flags in a list of goods. */
+#define SHOP_ENTRY_SELECTED 0x20
+#define SHOP_ENTRY_UNAVAILABLE 0x80 /* shown in grey, cannot be selected: goods already owned, or without a price */
+
 extern DungeonItemEntry dungeon_ground_items[64];
 /* Objects the floor generator places: traps (kind 0x15, flags bit 0x80 hidden, 0x40 kept)
  * and monsters waiting to spawn (kind 0x13, amount = their level); entry i pairs with

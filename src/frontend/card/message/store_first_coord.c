@@ -35,6 +35,6 @@ void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 column, s32 mod
     store_first_coord(record, dialog, column_tripled);
     store_second_coord(record, dialog, row);
     init_menu_row_entry(dialog, position, mode);
-    record->payload.data = position;
-    card_dev_mark_row_entry_range(dialog->entries[row]->payload.data, value, mode);
+    record->draw_commands = position;
+    card_dev_mark_row_entry_range(dialog->entries[row]->draw_commands, value, mode);
 }

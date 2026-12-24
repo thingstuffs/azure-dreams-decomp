@@ -5,7 +5,7 @@
 
 
 /* Returns whether system_update_flags has bit 0x10 set. */
-s32 is_beldo_effect_enabled(void) {
+s32 has_scene_script_ended(void) {
     if (system_update_flags & LOG_SCRIPT_ENDED) {
         return 1;
     }

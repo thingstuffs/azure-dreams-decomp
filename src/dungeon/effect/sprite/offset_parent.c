@@ -11,7 +11,7 @@ s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, Obje
 {
     SVECTOR world_pos;
     ScreenPoint16 screen_points[2];
-    Row_818E6F98_WorkOutput scratch;
+    s32 projection_outputs[2]; /* depth cue and flag of RotTransPers; the first word then holds the half width */
     DirectionalEffectWork *effect;
     GameWork *work;
     ScreenPoint16 *screen_base;
@@ -31,7 +31,7 @@ s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, Obje
     u16 center_x;
     work = &g_game_work;
     screen_base = screen_points;
-    scratch_base = scratch.w;
+    scratch_base = projection_outputs;
 loop:
     effect = sprite_data;
     world_pos.vx = position->x.w.i;
@@ -61,9 +61,9 @@ loop:
         primitive->tpage = GetTPage(0, 1, 0x2C0, 0x100);
         primitive->clut = GetClut(0x20, 0x1F8);
 
-        scratch.w[0] = width >> 1;
+        projection_outputs[0] = width >> 1;
         center_x = screen_points[0].vx;
-        half_width = scratch.w[0];
+        half_width = projection_outputs[0];
         primitive->x0 = primitive->x1 = center_x + half_width;
         primitive->x2 = primitive->x3 = screen_points[0].vx - half_width;
         primitive->y0 = primitive->y2 = screen_points[0].vy;

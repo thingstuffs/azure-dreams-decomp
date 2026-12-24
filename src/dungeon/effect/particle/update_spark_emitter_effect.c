@@ -38,7 +38,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
             func_800245BC(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0,
                 (s16)(-0x20 - (rand() & 0x1F)));
         }
-        particle = allocate_flagged_object_node(0x212);
+        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
 
             spark = NODE_BODY(particle);
@@ -71,7 +71,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                     func_800245BC(NODE_HEADER(effect), burst_kind, 0xF0, burst_speed, 0, 0, burst_height);
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
-                    particle = allocate_flagged_object_node(0x212);
+                    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     spark = NODE_BODY(particle);
                     if (particle != NULL) {
 
@@ -95,7 +95,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                     }
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
-                    particle = allocate_flagged_object_node(0x212);
+                    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (particle != NULL) {
 
                         spark = NODE_BODY(particle);

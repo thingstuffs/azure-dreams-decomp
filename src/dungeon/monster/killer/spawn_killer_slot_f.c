@@ -27,7 +27,7 @@
 /* Creates a dungeon object and initializes its kind flags and part parameters. */
 /* Creates Killer with default frames at killer_slot_f_default_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer_slot_f(s16 kind_flags, s32 tile_x, s32 tile_y, s16 spawn_height)
+ActorRecord *spawn_killer_slot_f(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -46,7 +46,7 @@ void *spawn_killer_slot_f(s16 kind_flags, s32 tile_x, s32 tile_y, s16 spawn_heig
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_KILLER;
         register_node(obj, project_sprite_chain);
 

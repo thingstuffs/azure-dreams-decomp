@@ -53,7 +53,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         }
     }
 
-    if ((u16)((0 - get_actor_height_difference(neighbor, actor)) + 0x40) >= 0x81U) {
+    if ((u16)((0 - get_actor_height_difference(neighbor, actor)) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return action_ready;
     }
 
@@ -77,7 +77,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     if (result != 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_HOVERING;

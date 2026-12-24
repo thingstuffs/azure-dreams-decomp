@@ -1,18 +1,19 @@
 #include "shared/entity.h"
 #include "common.h"
 #include "dungeon/monster/kid.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/block.h"
 #include "shared/dungeon_status.h"
 
 #include "dungeon/player/object/action_state.h"
 
 /* Initializes entity state and conditionally increments the dungeon count. */
-void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
+void wait_to_begin_monster_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
-    s32 kind = KID_STATE_REPLACEMENT;
+    s32 kind = MONSTER_STATE_REPLACEMENT;
 
     actor->movement_queue_state &= PATH_LENGTH_MASK;
-    entity_data->action_callback.handler = wait_for_kid_action_slot;
+    entity_data->action_callback.handler = wait_to_begin_monster_replacement;
     entity_data->action_id = kind;
     entity_data->action_phase = 0;
     actor->pending_turn_updates = 0;

@@ -25,7 +25,6 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
     PlayerRecord *actor = actor_in;
     s32 vertical_speed;
     u8 phase;
-    s32 start_y;
     u8 *anim_table;
     PlayerActionHandler next_handler;
     u8 *frames;
@@ -69,16 +68,10 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
     case PLAYER_HOP_LOW_MOVE:
     case PLAYER_HOP_HIGH_MOVE:
         if (g_dungeon_status.movement_frames_left != 0) {
-            s32 target_x;
-            s32 start_x;
-            target_x = sprite->tile_x;
-            target_x <<= 6;
-            start_x = motion->x.w.i;
-            start_x -= TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - start_x) << 0x10) / g_dungeon_status.movement_frames_left;
-            start_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - start_y)
-                << 0x10) / g_dungeon_status.movement_frames_left;
+            motion->velocity_x.v =
+                (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10) / g_dungeon_status.movement_frames_left;
+            motion->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;
         if (g_dungeon_status.movement_frames_left > 0) {

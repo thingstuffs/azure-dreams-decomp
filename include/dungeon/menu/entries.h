@@ -36,9 +36,14 @@ enum {
     MENU_PART_COUNT = 15
 };
 
+/* The two line commands are copied with unaligned loads and stores. */
+typedef struct {
+    ColorCommand command;
+} __attribute__((packed)) PackedMenuLine;
+
 /* The page selection uses two lines before the progress bar's command list. */
 typedef struct MenuProgressCommands {
-    ColorCommand lines[2];
+    PackedMenuLine lines[2];
     GradientRectCommands bar;
 } MenuProgressCommands;
 
@@ -82,10 +87,6 @@ typedef struct MenuPanelBody {
     u16 *buffers[7];
 } MenuPanelBody;
 
-/* The two line commands are copied with unaligned loads and stores. */
-typedef struct {
-    ColorCommand command;
-} __attribute__((packed)) PackedMenuLine;
 typedef struct {
     PackedMenuLine lines[2];
 } MenuLineTemplate;

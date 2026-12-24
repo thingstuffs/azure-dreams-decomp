@@ -80,7 +80,7 @@ void destroy_selection_menu_and_release_owner(ObjectNodeHeader *object)
     state->attachment = 0;
     selection_menu_saved_value = state->selected_entry;
     release_null_terminated_entries(state->buffers);
-    state->owner->flags |= 0x8000;
+    state->owner->flags |= NODE_REMOVE;
     global_flags = object_flag_block.flags;
     object_flags = object->flags;
     /* BYTES: Storing through object_flag_block.flags changes the size of the menu teardown code. */

@@ -10,6 +10,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -27,7 +28,7 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
      * on PS1: the low 64 KB is mapped kernel RAM, so the store does not fault and only clears bit 15.
      */
     actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    dungeon_floor_flags &= 0xF7FFFFFF;
+    dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     state->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     func_80173ED0();

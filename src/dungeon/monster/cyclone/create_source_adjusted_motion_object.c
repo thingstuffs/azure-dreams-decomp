@@ -10,6 +10,7 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
+#include "shared/direction.h"
 
 /* Creates an object with a source-adjusted position and motion toward a directional target. */
 ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
@@ -17,7 +18,7 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
     ObjectPosition target_pos;
     SVECTOR source_offset;
     u16 direction_bits;
-    s32 direction_offset;
+    s32 direction_index;
     s16 axis_step;
     CycloneBobbingMotionBody *motion;
     ObjectNodeHeader * object;
@@ -26,19 +27,19 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
 
     direction_bits = actor->facing;
     target_pos = *start_pos;
-    direction_offset = (direction_bits >> 8) & 0xE;
+    direction_index = FACING_DIRECTION(direction_bits);
 
-    axis_step = dir_step_x[direction_offset >> 1];
+    axis_step = dir_step_x[direction_index];
     target_pos.x.w.i +=
         (axis_step * actor->tail.scratch.cyclone.offset * 0x40) +
         (axis_step * 0x20);
 
-    axis_step = dir_step_y[direction_offset >> 1];
+    axis_step = dir_step_y[direction_index];
     target_pos.y.w.i +=
         (axis_step * actor->tail.scratch.cyclone.offset * 0x40) +
         (axis_step * 0x20);
 
-    object = allocate_flagged_object_node(0x312);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = advance_cyclone_bobbing_effect;
         register_node(object, project_sprite_chain);

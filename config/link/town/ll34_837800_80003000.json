@@ -22,12 +22,15 @@
     },
     {
       "row": "town/func_808B7DD4",
-      "tu": "src/town/scene/flags/update_entry_value_flag_from_test_flag.c",
-      "home": "town/func_808B7DD4",
+      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "home": "town/func_8087807C",
       "foff": "0x837DD4",
       "vma": "0x800035D4",
       "size": 148,
-      "evidence": "TU view gather: moved from town/ll34_837dd4_800035d4 (same load delta) so the merged file's members share one view"
+      "bindings": {
+        "0x80701DCC": "0x00003F58"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
     {
       "row": "town/func_808B7E68",
@@ -132,6 +135,72 @@
       "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_838014_80003814 (same load delta) so the merged file's members share one view"
     },
     {
+      "row": "town/func_808B806C",
+      "tu": "src/town/devkit/state/shop_check_selected_entry_state.c",
+      "home": "town/func_80878314",
+      "foff": "0x83806C",
+      "vma": "0x8000386C",
+      "size": 76,
+      "bindings": {
+        "0x80701DCE": "0x00003F5A"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B80B8",
+      "tu": "src/town/devkit/state/shop_update_availability_flag.c",
+      "home": "town/func_80878360",
+      "foff": "0x8380B8",
+      "vma": "0x800038B8",
+      "size": 80,
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B8108",
+      "tu": "src/town/scene/select_entry_and_run_setup.c",
+      "home": "town/func_808B8108",
+      "foff": "0x838108",
+      "vma": "0x80003908",
+      "size": 124,
+      "evidence": "Its instructions equal the disc at this address."
+    },
+    {
+      "row": "town/func_808B82AC",
+      "tu": "src/town/scene/get_signed_indexed_adjustment.c",
+      "home": "town/func_808B82AC",
+      "foff": "0x8382AC",
+      "vma": "0x80003AAC",
+      "size": 52,
+      "evidence": "Its instructions equal the disc at this address."
+    },
+    {
+      "row": "town/func_808B82E0",
+      "tu": "src/town/scene/get_base_plus_signed_index.c",
+      "home": "town/func_808B82E0",
+      "foff": "0x8382E0",
+      "vma": "0x80003AE0",
+      "size": 52,
+      "evidence": "Its instructions equal the disc at this address."
+    },
+    {
+      "row": "town/func_808B8314",
+      "tu": "src/town/scene/get_adjusted_base_value.c",
+      "home": "town/func_808B8314",
+      "foff": "0x838314",
+      "vma": "0x80003B14",
+      "size": 52,
+      "evidence": "Its instructions equal the disc at this address."
+    },
+    {
+      "row": "town/func_808B8360",
+      "tu": "src/town/scene/call_adjustment_add_base.c",
+      "home": "town/func_808B8360",
+      "foff": "0x838360",
+      "vma": "0x80003B60",
+      "size": 56,
+      "evidence": "Its instructions equal the disc at this address."
+    },
+    {
       "row": "town/func_808B83CC",
       "tu": "src/town/shop/state/shop_set_indexed_flag.c",
       "home": "town/func_80878670",
@@ -190,6 +259,40 @@
         "0x807026C0": "0x807026C0"
       },
       "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_838470_80003c70 (same load delta) so the merged file's members share one view"
+    },
+    {
+      "row": "town/func_808B85CC",
+      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "home": "town/func_80878A54",
+      "foff": "0x8385CC",
+      "vma": "0x80003DCC",
+      "size": 36,
+      "bindings": {
+        "0x80702C14": "0x00004160",
+        "0x807030B0": "0x00004608"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B85F0",
+      "tu": "src/town/scene/load_record_list_by_mode.c",
+      "home": "town/func_808B85F0",
+      "foff": "0x8385F0",
+      "vma": "0x80003DF0",
+      "size": 304,
+      "evidence": "Its instructions equal the disc at this address."
+    },
+    {
+      "row": "town/func_808B8720",
+      "tu": "src/town/shop/shop_invoke_runtime_callback.c",
+      "home": "town/func_80878640",
+      "foff": "0x838720",
+      "vma": "0x80003F20",
+      "size": 48,
+      "bindings": {
+        "0x807030B8": "0x00004610"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     }
   ]
 }

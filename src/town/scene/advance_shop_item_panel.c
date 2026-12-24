@@ -8,6 +8,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 
 /* Per-frame shop-panel step: advance the panel's mode machine and spawn its sparkle particles. */
 void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, SpriteFrameState *sprite)
@@ -150,7 +151,7 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
         unlink_scene_list_node_8023FB18(&panel->work[0]);
         {
             u16 *flags = &NODE_HEADER(panel)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
         }
         scene_object_flags |= 0x8000;
     }

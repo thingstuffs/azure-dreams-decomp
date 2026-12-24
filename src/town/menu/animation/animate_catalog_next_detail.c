@@ -11,36 +11,36 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
 {
     s32 i;
 
-    switch ((s16)(obj->transition_frame - 1)) {
-    case 0:
-        obj->parts->entries[28]->handler = 0;
+    switch ((s16)obj->transition_frame) {
+    case 1:
+        obj->parts[28]->handler = 0;
         reset_linked_value_records();
         refresh_catalog_secondary_detail(obj);
         store_cached_value_at_pointer();
         refresh_catalog_primary_detail(obj);
         break;
 
-    case 7:
     case 8:
     case 9:
+    case 10:
         for (i = 14; i < 28; i++) {
             catalog_display_node_slots[i]->vector->position.rotation_y += 0x100;
         }
         break;
-    case 10:
+    case 11:
         for (i = 16; i < 28; i++) {
             catalog_display_node_slots[i]->handler = 0;
         }
     /* fallthrough */
-    case 11:
     case 12:
     case 13:
+    case 14:
         for (i = 14; i < 28; i++) {
             catalog_display_node_slots[i]->vector->position.rotation_y += 0x100;
         }
         break;
 
-    case 14:
+    case 15:
     {
         s32 entry_index;
         ItemMenuPart **entries;
@@ -65,7 +65,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         break;
     }
 
-    case 19:
+    case 20:
     default:
         break;
     }

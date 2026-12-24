@@ -25,7 +25,7 @@ s32 town_map_set(u8 *entries, s32 entry_count)
     TownMapBody *object_data;
 
     do {
-        new_object = allocate_flagged_object_node(0x11);
+        new_object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
         if (new_object == 0) {
             break;
         }

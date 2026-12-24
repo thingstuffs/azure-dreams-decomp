@@ -515,13 +515,12 @@ def name_dependency(output, names):
 
 
 @contextmanager
-def name_trace(path, config_tables=(), merge=False):
+def name_trace(path, merge=False):
     trace = Path(path).with_name(Path(path).name + '.trace')
     trace.unlink(missing_ok=True)
-    keys = ('CCPROC_NAMES_TRACE', 'CCPROC_CONFIG_ROOT', 'CCPROC_CONFIG_TABLES', 'CCPROC_NAMES_MERGE')
+    keys = ('CCPROC_NAMES_TRACE', 'CCPROC_CONFIG_ROOT', 'CCPROC_NAMES_MERGE')
     previous = {k: os.environ.pop(k, None) for k in keys}
     os.environ.update(CCPROC_NAMES_TRACE=str(trace), CCPROC_CONFIG_ROOT=str(ROOT),
-                      CCPROC_CONFIG_TABLES=json.dumps(list(config_tables)),
                       CCPROC_NAMES_MERGE='1' if merge else '0')
     try:
         yield str(trace)
@@ -543,13 +542,11 @@ def slus_compile_uncached(path):
     spec = read(path)
     (ROOT/spec['output']).parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
-    for key in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION', 'MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE'):
+    for key in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION'):
         env.pop(key, None)
-    env.update({k: str(ROOT/v) for k, v in spec.get('config_tables', {}).items()})
-    env.update({k: str(ROOT/v) for k, v in object_cache.maspsx_tables(spec).items()})
     if spec.get('name_input'):
-        with name_trace(ROOT/spec['name_input'], spec['config_tables'].values()) as trace:
-            env.update({key: os.environ[key] for key in ('CCPROC_CONFIG_ROOT', 'CCPROC_CONFIG_TABLES', 'CCPROC_NAMES_MERGE')})
+        with name_trace(ROOT/spec['name_input']) as trace:
+            env.update({key: os.environ[key] for key in ('CCPROC_CONFIG_ROOT', 'CCPROC_NAMES_MERGE')})
             env['CCPROC_NAMES_TRACE'] = trace
             run(['bash', '-c', spec['command']], cwd=ROOT/'build_slus', env=env)
     else:
@@ -618,8 +615,6 @@ def slus_rules(headers):
             deps.append(name_input)
             recipe_path = STATE/'slus-recipes'/(sha(targets[0].encode())[:24]+'.json')
             put(recipe_path, dict(command=edge['command'], name_input=name_input,
-                                 config_tables=dict(MASPSX_NORETURN_FILE='config/noreturn_syms.txt',
-                                                    MASPSX_SIBCALL_FILE='config/sibcall_syms.txt'),
                                  output=targets[0], dependencies=sorted(set(deps))))
             deps.append(rel(recipe_path))
             output.append(rule(targets, deps,
@@ -631,7 +626,7 @@ def slus_rules(headers):
             output.append(rule(targets, deps + [rel(recipe_path)],
                                f'python3 tools/build/mkbuild.py slus_compile {rel(recipe_path)}'))
             continue
-        clean_env = 'env -u AZURE_MASPSX -u AZURE_MASPSX_COMPANION -u MASPSX_NORETURN_FILE -u MASPSX_SIBCALL_FILE '
+        clean_env = 'env -u AZURE_MASPSX -u AZURE_MASPSX_COMPANION '
         command = 'mkdir -p ' + shlex.join(directories) + '; cd build_slus && ' + clean_env + 'bash -c ' + shlex.quote(edge['command'])
         output.append(rule(targets, deps, command))
     output.append(rule(['build/slus_slus_bin.bin'], ['build_slus/build/slus_006.14'],
@@ -1015,7 +1010,7 @@ def _generate_cached(full=False, snapshot=None):
         raise ValueError('configure inputs changed during generation: ' + ', '.join(changed[:5])
                          + (f' and {len(changed) - 5} more' if len(changed) > 5 else ''))
     index = read(STATE/'index.json')
-    # Projected sources and frozen evidence are replayed with write(), even on
+    # Projected sources are replayed with write(), even on
     # checkpoint hits. They are already in outputs; do not parse 8,859 recipes.
     after_inventory = set()
     names = configure_inputs(index['inputs'], after_inventory) | {'build_slus/build.ninja'}
@@ -1061,7 +1056,6 @@ def _generate():
     import linklist
     import overlay_module_gate as M
     import overlay_module_placements as P
-    import overlay_evidence as E
     recipes, row_plans, images = {}, {}, {}
     capture = {}
     replayed = {}
@@ -1082,19 +1076,9 @@ def _generate():
         source = Path(argv[1]).resolve()
         if not source.is_relative_to(ROOT):
             raise ValueError('source escapes root')
-        env = {}
-        for key, value in (kwargs.get('env') or {}).items():
-            if key.startswith('MASPSX_') and key.endswith('_FILE'):
-                blob = Path(value).read_bytes() if Path(value).exists() else b''
-                # Comments/ordering are immaterial to maspsx's symbol sets.
-                blob = ('\n'.join(sorted(E.load_noreturn_file(value))) + '\n').encode()
-                target = STATE / 'evidence' / (sha(blob) + '.txt')
-                write(target, blob)
-                env[key] = rel(target)
-            else:
-                raise ValueError('unhandled compiler environment: ' + key)
-        live = capture.get('live')
-        spec = dict(source=rel(source), wrapper=rel(argv[0]), args=list(map(str, argv[3:])), env=env, live=live)
+        if kwargs.get('env'):
+            raise ValueError('unhandled compiler environment: ' + ', '.join(sorted(kwargs['env'])))
+        spec = dict(source=rel(source), wrapper=rel(argv[0]), args=list(map(str, argv[3:])))
         if source.parent.name.endswith('.member') and source.is_relative_to(STATE):
             # T1 member projection: the gate wrote this unit from its home's span in the owner TU.
             # Bind the owner TU and inline ledger, and re-project at compile time (compile_one).
@@ -1114,7 +1098,7 @@ def _generate():
         return {}
 
     print('Validating immutable home/module recipe tables', flush=True)
-    with immutable_selection(gate), cached_selection(gate), E._gen_noreturn().scoped_census_snapshot():
+    with immutable_selection(gate), cached_selection(gate):
         print('Selecting registered source rows', flush=True)
         modules = {m['key']: m for m in M.load_modules(gate.ROOT)}
         placements = P.load(gate.ROOT, list(modules.values()))
@@ -1143,33 +1127,27 @@ def _generate():
                 for (off, size), match in table.items():
                     if (family, off, size) in module_rows:
                         continue
-                    # A placement compiles with its HOME's evidence: family and frozen scope (decision 75 (A):
-                    # the home may live in another container).  The scope is part of the checkpoint key.
                     place = linklist.placement(gate.ROOT, family, off, row=family+'/'+match.source.stem) if match.source_kind == 'c' else None
-                    evidence_family, evidence_offset = (linklist.evidence_scope(gate.ROOT, place)
-                                                        if place and place['row'] != place['home'] else (family, off))
-                    scope_key = '' if (evidence_family, evidence_offset) == (family, off) else f':home={evidence_family}:{evidence_offset}'
                     def enumerate_row():
                         nonlocal capture
-                        base_names = E._gen_noreturn().scoped_census(evidence_family, evidence_offset)['names'] if evidence_family in {'town','dungeon'} else E.load_noreturn_file(E.evidence_env(evidence_family).get('MASPSX_NORETURN_FILE', E.DEFAULT_NORETURN_FILE))
-                        capture = dict(live=dict(base_names=sorted(base_names))) if match.source_kind == 'c' else {}
+                        capture = {}
                         if place and place['row'] != place['home']:
                             capture['home'] = place['home']
                         segment = gate.Segment(0, match.source_kind, off, off+size,
                             match.link_vram or off, '.text.*', name=match.func, match=match)
                         if match.source_kind == 'c':
-                            gate.compile_c_segments([segment], STATE / 'enumerate', env=E.evidence_env(family), overlay=family)
+                            gate.compile_c_segments([segment], STATE / 'enumerate', overlay=family)
                         else:
                             gate.compile_asm_segments([segment], STATE / 'enumerate')
                         key = capture['key']
                         spec = recipes[key]
-                        artifacts = {n: (ROOT/n).read_text() for n in spec['env'].values()}
+                        artifacts = {}
                         if spec.get('projection'):
                             artifacts[spec['source']] = (ROOT/spec['source']).read_text()
                         plan = dict(recipe=key, rebind=capture.get('rebind'), func=match.func,
                                     source_stem=match.source.stem, recipe_vma=match.link_vram, kind=match.source_kind)
                         return dict(key=key, spec=spec, plan=plan, artifacts=artifacts)
-                    cached = checkpoint(f'row:{family}:{off}:{size}{scope_key}', enumerate_row, copy_value=False)
+                    cached = checkpoint(f'row:{family}:{off}:{size}', enumerate_row, copy_value=False)
                     recipes.setdefault(cached['key'], dict(cached['spec']))
                     for name, text in cached['artifacts'].items():
                         replay(name, text)
@@ -1182,24 +1160,17 @@ def _generate():
             capture = {}
             source = gate.ROOT / m['source']
             text = source.read_text() + '\n' + '\n'.join((gate.ROOT / a['source']).read_text() for a in m['members'])
-            evidence_dir = STATE / 'module_evidence' / key
-            evidence_dir.mkdir(parents=True, exist_ok=True)
-            env = E.evidence_env_with_candidate(m['container'], text, evidence_dir, foff=M.module_first(m)['foff'])
-            if M.Z.enabled(m):
-                env = {f'MASPSX_{kind}_FILE': str(gate.ROOT/'config'/f'{kind.lower()}_syms.{m["container"]}.txt') for kind in ('NORETURN','SIBCALL')}
             flags = M.module_cflags(m)
             if M.Z.enabled(m):
                 # Root-relative (compiles run with cwd = ROOT): recipe keys, seeded objects and the shared object
                 # cache stay valid across scratch roots; genuine-ASPSX modules build through M.build anyway.
                 flags += ['-I' + rel((gate.ROOT/a['source']).parent.resolve()) for a in m['members']]
-            base = E.load_noreturn_file(env['MASPSX_NORETURN_FILE']) if M.Z.enabled(m) else (E._gen_noreturn().scoped_census(m['container'], M.module_first(m)['foff'])['names'] if m['container'] in {'town','dungeon'} else E.load_noreturn_file(E.evidence_env(m['container']).get('MASPSX_NORETURN_FILE', E.DEFAULT_NORETURN_FILE)))
-            capture['live'] = dict(base_names=sorted(base), include_own=not M.Z.enabled(m))
-            record([gate.ROOT/'tools/cc.sh', source, 'unused', M.module_compiler(m), ' '.join(flags), ''], env=env)
+            record([gate.ROOT/'tools/cc.sh', source, 'unused', M.module_compiler(m), ' '.join(flags), ''])
             job = capture['key']
             recipes[job]['module'] = m
             recipes[job]['assembler'] = sdk['mode']
             recipes[job]['declaration_context_sha256'] = sha(text.encode())
-            return dict(key=job, spec=recipes[job], artifacts={n:(ROOT/n).read_text() for n in recipes[job]['env'].values()})
+            return dict(key=job, spec=recipes[job], artifacts={})
         for key, m in modules.items():
             cached = checkpoint('module:'+key, lambda: enumerate_module(key, m), copy_value=False, bind=NAME_TABLE)
             recipes[cached['key']] = dict(cached['spec'])
@@ -1301,8 +1272,7 @@ def _generate():
         # inline ledger (added below), and compile_one re-derives it, so it is not a make prerequisite.
         unit = [] if spec.get('projection') else [spec['source']]
         unit_exclude = {spec['source']} if spec.get('projection') else set()
-        deps = [rel(path), *unit, 'build/.state/compiletools.ok'] + list(spec['env'].values())
-        deps += [n for n in object_cache.maspsx_tables(spec).values() if (ROOT/n).is_file()]
+        deps = [rel(path), *unit, 'build/.state/compiletools.ok']
         if 'module' in spec:
             deps += [a['source'] for a in spec['module']['members']] + spec['module']['headers'] + spec['module']['review_inputs']
             deps += [a['declaration'] for a in spec['module']['imports'] if 'declaration' in a]
@@ -1441,27 +1411,9 @@ def compile_uncached(path):
     target.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, TMPDIR=str(STATE/'tmp'))
     (STATE/'tmp').mkdir(exist_ok=True)
-    for key in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION', 'MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE',
-                'CCPROC_CONFIG_ROOT', 'CCPROC_CONFIG_TABLES', 'CCPROC_NAMES_MERGE'):
+    for key in ('AZURE_MASPSX', 'AZURE_MASPSX_COMPANION', 'CCPROC_CONFIG_ROOT', 'CCPROC_NAMES_MERGE'):
         env.pop(key, None)
-    env.update({k: str(ROOT/v) for k, v in spec['env'].items()})
-    # maspsx's own default resolves through the toolchain link: name this root's tables instead.
-    env.update({k: str(ROOT/v) for k, v in object_cache.maspsx_tables(spec).items()})
     temporary = target.with_suffix('.tmp.o')
-    if spec.get('live') is not None:
-        text = (ROOT/spec['source']).read_text()
-        if 'module' in spec:
-            text += '\n' + '\n'.join((ROOT/a['source']).read_text() for a in spec['module']['members'])
-        if sha(text.encode()) != spec.get('declaration_context_sha256'):
-            load_gate(ROOT)
-            import overlay_evidence as E
-            names = set(spec['live']['base_names'])
-            include_own = spec['live'].get('include_own', not bool(spec.get('module', {}).get('allocation_model')))
-            if include_own:
-                names |= E.candidate_noreturn_syms(text)
-            live_path = target.with_suffix('.noreturn.txt')
-            write(live_path, '\n'.join(sorted(names)) + '\n')
-            env['MASPSX_NORETURN_FILE'] = str(live_path)
     if spec.get('name_input'):
         with name_trace(ROOT/spec['name_input'], merge='module' in spec) as trace:
             env['CCPROC_NAMES_TRACE'] = trace
@@ -1612,8 +1564,8 @@ def image_one(path):
         _image_one(path)
     finally:
         gate.renamed_symbols = original
-    name_inputs.write(ROOT/spec['name_input'], dict(schema=1, tokens=sorted(tokens),
-                                                   rows=name_inputs.project(tokens, names), sets={}))
+    name_inputs.write(ROOT/spec['name_input'], dict(schema=2, tokens=sorted(tokens),
+                                                   rows=name_inputs.project(tokens, names)))
     origin_path = STATE/'origins'/(spec['tag']+'.json')
     origin = read(origin_path)
     origin['name_input_sha256'] = sha((ROOT/spec['name_input']).read_bytes())

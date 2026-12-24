@@ -131,7 +131,7 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
     ObjectPosition *parent_position;
     u16 coordinate;
 
-    effect = allocate_list_node(0x12, &parent->next);
+    effect = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
     if (effect != 0) {
         effect->update_callback = update_ellipse_ring_effect;
         position = effect->position;
@@ -188,7 +188,7 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
     ObjectNodeHeader *object;
     SpriteFrameState *draw;
     KewneMotionSprite *state;
-    object = allocate_list_node(0x212, &parent->next);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != 0) {
         object->update_callback = advance_directional_effect_motion;
         register_node(object, project_sprite_chain);
@@ -245,6 +245,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
 
         /* BYTES: Storing the channels one by one adds stores; SetPolyGT4 then writes the code byte. */
         *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = *color_b_ptr;
+        /* BYTES: Storing the color by member changes the compiled unit. */
         *(u32 *)&prim->r2 = *(u32 *)&prim->r3 = *color_a_ptr;
         SetPolyGT4(prim);
         prim->u0 = prim->u2 = 1;

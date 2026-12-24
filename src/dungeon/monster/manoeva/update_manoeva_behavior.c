@@ -42,7 +42,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
     if (dungeon_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor_data);
+        begin_monster_path_step_or_hop(body, position, sprite, actor_data);
         return;
     }
 
@@ -134,10 +134,10 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
         switch (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if (try_dragon_attack(body, position, sprite, actor_data) != 0) {
+            if (try_monster_attack(body, position, sprite, actor_data) != 0) {
                 return;
             }
-            begin_dragon_attack(body, position, sprite, actor_data);
+            begin_monster_attack(body, position, sprite, actor_data);
             return;
 
         case TURN_ACTION_SPECIAL:
@@ -145,7 +145,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
                 begin_manoeva_transform(body, position, sprite, actor_data);
                 return;
             }
-            begin_dragon_attack(body, position, sprite, actor_data);
+            begin_monster_attack(body, position, sprite, actor_data);
             return;
 
         case TURN_ACTION_COMBINED_1:

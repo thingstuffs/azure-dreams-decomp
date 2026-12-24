@@ -25,7 +25,7 @@ void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 rende
 
     remaining = 2;
     do {
-        particle = allocate_list_node(0x212, &parent->next);
+        particle = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
         if (particle != NULL) {
             particle->update_callback = &advance_particle_motion_with_floor_collision;
             register_node(particle, project_sprite_chain);

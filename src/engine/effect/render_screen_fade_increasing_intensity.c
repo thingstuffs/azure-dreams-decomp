@@ -5,31 +5,26 @@
 #include "engine/effect/screen_fade.h"
 #include "engine/effect.h"
 
-typedef struct
-{
-    GpuContext *renderState;
-    char pad0[0x1C];
-}
-S_80053604_Main;
-extern S_80053604_Main g_game_work;
+#include "shared/game_work.h"
+
 /* Draws a full-screen additive or subtractive fade, advances its timer, and reports completion. */
 s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
 {
     u32 color;
     DR_MODE *tpage;
     POLY_F4 *poly;
-    S_80053604_Main *main_state;
+    GameWork *main_state;
     s32 blend_mode;
     s32 done;
     s32 elapsed;
     s16 duration;
     s32 scaled_elapsed;
-    tpage = g_game_work.renderState->packetCursor;
-    g_game_work.renderState->packetCursor = tpage + 1;
+    tpage = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = tpage + 1;
     done = 0;
     main_state = &g_game_work;
-    poly = g_game_work.renderState->packetCursor;
-    g_game_work.renderState->packetCursor = poly + 1;
+    poly = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = poly + 1;
     blend_mode = 1;
     if (fade->blend_mode == 0) {
         blend_mode = 2;
@@ -58,7 +53,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     poly->x0 = poly->x1 = 0;
     poly->y0 = poly->y2 = 0;
     poly->y1 = poly->y3 = 224;
-    addPrim(&main_state->renderState->orderTag[0], poly);
-    addPrim(&main_state->renderState->orderTag[0], tpage);
+    addPrim(&main_state->draw_buffer->orderTag[0], poly);
+    addPrim(&main_state->draw_buffer->orderTag[0], tpage);
     return done;
 }

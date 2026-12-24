@@ -120,32 +120,7 @@ class CoverageTests(unittest.TestCase):
                 B.cover_image(100,20,allocations)
 
 
-class CompileEvidenceTests(unittest.TestCase):
-    def test_source_edit_refreshes_only_its_own_declarations(self):
-        import types
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root/'build/.state'
-            state.mkdir(parents=True)
-            source = root/'unit.c'
-            source.write_text('new source declaration')
-            spec = dict(source='unit.c', wrapper='cc.sh', output='build/obj/unit.o',
-                        args=['2.7.2','-G0',''], env={},
-                        declaration_context_sha256=B.sha(b'old source'),
-                        live=dict(base_names=['frozen_bank_symbol']))
-            path = root/'recipe.json'
-            path.write_text(json.dumps(spec))
-            captured = {}
-            def command(argv, **kwargs):
-                captured.update(kwargs['env'])
-                Path(argv[2]).write_bytes(b'object')
-            evidence = types.SimpleNamespace(candidate_noreturn_syms=lambda text: {'current_own_symbol'})
-            with patch.object(B,'ROOT',root), patch.object(B,'STATE',state), patch.object(B,'run',side_effect=command), patch.object(B,'load_gate'), patch.dict('sys.modules',overlay_evidence=evidence), contextlib.redirect_stdout(io.StringIO()):
-                B.compile_one(path)
-            self.assertEqual(Path(captured['MASPSX_NORETURN_FILE']).read_text().splitlines(),
-                             ['current_own_symbol','frozen_bank_symbol'])
-            self.assertEqual((root/spec['output']).read_bytes(),b'object')
-
+class IntervalSelectionTests(unittest.TestCase):
     def test_interval_selection_reuses_production_answer_and_detects_mutation(self):
         import types
         with tempfile.TemporaryDirectory() as td:

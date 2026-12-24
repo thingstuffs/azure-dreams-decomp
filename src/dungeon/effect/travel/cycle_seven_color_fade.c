@@ -36,7 +36,7 @@ void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owne
         }
         target->hp_delta += gain;
         cap_pending_actor_value_delta(target);
-        base_gain = 0x8004;
+        base_gain = POPUP_FLASHING | 4;
         create_actor_value_popup(base_gain, target, target->hp_delta, 1);
         apply_clamped_actor_value_delta(target);
     }
@@ -66,7 +66,7 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
     ObjectNodeHeader *object;
     ColoredOffsetSpriteBody *object_data;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = lower_animated_sprite;
         object_data = NODE_BODY(object);
@@ -437,7 +437,7 @@ void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPos
     RadialBandBody *state;
     u16 source_value;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = cycle_seven_color_fade;
         state = NODE_BODY(obj);
@@ -551,7 +551,7 @@ ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *own
     ObjectNodeHeader *obj;
     ObjectPosition *dst;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != NULL) {
         update_handler = update_seven_color_spark_effect;
         part = NODE_BODY(obj);
@@ -607,7 +607,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     TravelSpinBody *sub;
     ObjectPosition *dst;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         sub = NODE_BODY(obj);
         obj->update_callback = advance_spinning_effect_motion;

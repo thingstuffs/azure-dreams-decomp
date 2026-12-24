@@ -29,7 +29,7 @@ void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value)
     ObjectPosition *object_data;
     RandomizedEffectMotionBody *body;
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }

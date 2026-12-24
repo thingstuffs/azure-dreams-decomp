@@ -11,6 +11,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "shared/monster_ids.h"
 static s32 has_direct_actor_sprite_frames(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "engine/texture.h"
@@ -25,7 +26,7 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
         return 1;
     }
 
-    return actor->species >= 46 && actor->species <= 47;
+    return actor->species >= MONSTER_FROG && actor->species <= MONSTER_SALAMAN;
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */

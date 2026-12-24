@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-extern u8 scene_event_data[];
+#include "town/scene/event_buffer_data.h"
 #include "town/data.h"
 #include "town/scene/event/home_responses.h"
 

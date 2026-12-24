@@ -22,13 +22,13 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
     AttachedSpriteWithOffsetBody *object_data;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         object_data = NODE_BODY(object);
         object->update_callback = beldo_object_callback;
         object_data->offset_id = offset_id;
         object_data->owner = NODE_HEADER(owner_data);
-        object_data->unk_94 = owner_data->facing;
+        object_data->sprite_direction = owner_data->facing;
         object_data->facing = owner_data->facing;
         sprite = object->sprite;
         *sprite = *sprite_template;

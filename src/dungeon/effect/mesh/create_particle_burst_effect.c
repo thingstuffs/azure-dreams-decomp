@@ -14,7 +14,7 @@ void create_particle_burst_effect(ObjectNodeHeader *line)
     ShadedVertexStripRecord *data;
     InterpolatedLineBody *motion;
 
-    object = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     entry_index = 0;
     if (object != NULL) {
         object->update_callback = D_800251E8;

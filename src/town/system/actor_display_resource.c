@@ -49,7 +49,7 @@ ItemMenuObjectNode *create_item_menu_child_object(ItemMenuStateNode *owner)
             return object;
         }
         release_null_terminated_entries(object->menu.allocations);
-        object->header.flags |= 0x8000;
+        object->header.flags |= NODE_REMOVE;
         object = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -5,7 +5,7 @@
 #include "engine/camera.h"
 
 /* Set position and rotation targets, adjusting rotation components across the 12-bit wrap. */
-void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotation, u16 transition_param)
+void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transition_param)
 {
     GameView *state = &g_game_work.view;
     u16 angle_bits;
@@ -14,7 +14,7 @@ void set_camera_targets(s16 *target_position, CameraRotationTarget *target_rotat
     s32 angle_delta;
     s32 within_half_turn;
     if (target_position != 0) {
-        initialize_three_component_interpolation(&state->slot[0].work, target_position, transition_param, &state->camera_position.camera_position_x);
+        initialize_three_component_interpolation(&state->slot[0].work, target_position, transition_param, &state->camera_position.vx);
     }
     if (target_rotation != 0) {
         s32 current_angle_wide_m;

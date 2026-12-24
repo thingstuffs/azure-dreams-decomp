@@ -41,7 +41,7 @@ s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *pos
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return transitioned;
     }
 
@@ -62,7 +62,7 @@ s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *pos
         actor->attack_bonus = 0x10;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
     }
 

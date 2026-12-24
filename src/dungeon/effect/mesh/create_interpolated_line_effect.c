@@ -19,7 +19,7 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
     s32 z_value;
     s16 height;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         motion = NODE_BODY(obj);
         motion->spell = spell;

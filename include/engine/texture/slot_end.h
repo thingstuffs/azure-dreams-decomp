@@ -17,7 +17,7 @@ typedef struct SlotLinkTable {
     SlotEndLink *end;
 } SlotLinkTable;
 
-typedef struct S_800485E0_Obj {
+typedef struct SlotLinkOwner {
     u8 pad_00[0x28];
     SlotLinkTable **table;
 } SlotLinkOwner;

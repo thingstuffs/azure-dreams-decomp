@@ -8,14 +8,14 @@
 #include "shared/dungeon_item_entries.h"
 
 
-s16 check_familiar_deployment_placement(void *actor_arg, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item);
+s16 check_familiar_deployment_placement(PlayerRecord *actor, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item);
 s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
 s16 get_clamped_adjusted_value(ActorRecord *actor);
 void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode);
 s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, DungeonItemEntry *item);
 void apply_pending_byte_increase(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-void begin_player_damage_reaction(void *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_player_sleep_action(void *record, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -28,7 +28,7 @@ struct DroppedObjectMotionBody;
 s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *action, s16 dispatch_mode,
     struct DroppedObjectMotionBody *handler_param);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
-void select_player_motion_animation(void *entity, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void select_player_motion_animation(struct ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void set_familiar_formation_offset(s32 entry_index, s8 approach_direction);
 void set_linked_actor_code_and_mirror(s16 object_index, s16 ai_mode);
 void set_linked_actor_pending_value(s32 entry_index, s32 value);
@@ -47,7 +47,7 @@ void queue_framebuffer_strip_quads(void);
 void dispatch_object_renderers(void);
 
 
-void begin_parameterized_actor_action(void *object, ObjectPosition *unused_position, SpriteFrameState *unused_2, void *word_value, s32 halfword_value);
+void begin_parameterized_actor_action(void *object, ObjectPosition *unused_position, SpriteFrameState *unused_2, u8 *frames, s32 frame_index);
 
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
     struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument));

@@ -28,7 +28,7 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
     VariantEffectWithRandomMotionBody *effect_data;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect == NULL) {
         return;
     }

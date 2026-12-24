@@ -13,7 +13,7 @@
 
 /* Adjusts a Saber effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */
-void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *body, MovingPosition *position, SpriteFrameState *sprite)
+void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *body, MovingPosition *position, SpriteFrameState *sprite)
 {
     DepthProjectionWork work;
     s32 position_value;

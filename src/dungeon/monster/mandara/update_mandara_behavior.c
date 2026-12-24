@@ -82,7 +82,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
     if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == mandara_frame_set_1) {
             self_object->action_id = ACTOR_STATE_ASLEEP;
-            self_object->action_phase = 1;
+            self_object->action_phase = MANDARA_SLEEP_CHANGE_COLOURS;
             self_object->action_callback.handler = 0;
             entity->flags1C &= ~ACTOR_HOVERING;
             return;
@@ -133,7 +133,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                     self_object->tail.scratch.mandara.phase = 0;
                     return;
                 }
-                if (entity->flags14 & 0x1000000) {
+                if (entity->flags14 & ACTOR_ATTACK_ARRIVED) {
                     self_object->tail.scratch.mandara.phase++;
                     SELECT_VIEW_FRAMES(sprite, mandara_frame_set, entity->facing);
                     self_object->action_data.halves.high = 0;
@@ -165,7 +165,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 motion->velocity_y.v = motion->velocity_y.v +
                     (motion->velocity_y.v * scale >> 9);
 
-                object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (object != 0) {
                     register_node(object, project_sprite_chain);
                     payload = object->position;
@@ -277,7 +277,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_block_move_slot_a(self_object, motion, sprite, entity);
+            choose_monster_move(self_object, motion, sprite, entity);
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
@@ -287,12 +287,12 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                     previous_body = NODE_BODY(previous_node), previous_actor = previous_body)) != 0)) {
                 return;
             }
-            if (relink_hikewne_path(self_object, motion, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(self_object, motion, sprite, 0) == 0) {
                 return;
             }
             entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(self_object, motion, sprite, entity);
+                choose_monster_move(self_object, motion, sprite, entity);
                 return;
             }
         }
@@ -345,7 +345,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            choose_block_move_slot_a(self_object, motion, sprite, entity);
+            choose_monster_move(self_object, motion, sprite, entity);
             return;
         }
     }

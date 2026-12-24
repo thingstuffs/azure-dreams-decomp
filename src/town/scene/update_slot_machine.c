@@ -144,7 +144,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             scan_index = 2;
             symbol_index = 2;
             while (scan_index >= 0) {
-                SlotReelBody *reel = NODE_BODY(self->reels[scan_index]);
+                SlotReelBody *reel = &self->reels[scan_index]->body;
                 reel->state = symbol_index;
                 scan_index--;
             }
@@ -156,7 +156,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     case 5:
     {
         s16 reel_index = self->ticks;
-        SlotReelBody *reel = NODE_BODY(self->reels[reel_index]);
+        SlotReelBody *reel = &self->reels[reel_index]->body;
         if (reel->state != 3) {
             return;
         }
@@ -176,7 +176,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         if ((input->pressed_buttons & 0x20) &&
             self->stop_delay == 0) {
             s16 reel_index = self->ticks;
-            SlotReelBody *reel = NODE_BODY(self->reels[reel_index]);
+            SlotReelBody *reel = &self->reels[reel_index]->body;
             reel->state = 4;
             self->stop_delay = 10;
             self->ticks++;
@@ -197,9 +197,8 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 
             for (scan_index = 2; scan_index >= 0; scan_index--) {
                 for (row_or_digit_sum = 2; row_or_digit_sum >= 0; row_or_digit_sum--) {
-                    /* BYTES: The reel is reached through its node; a local or a helper function changes the code. */
                     matrix_frame.values[scan_index][row_or_digit_sum] = slot_machine_symbol_strips[scan_index]
-                        [(row_or_digit_sum + ((SlotReelBody *)NODE_BODY(self->reels[scan_index]))->symbol) % 12];
+                        [(row_or_digit_sum + self->reels[scan_index]->body.symbol) % 12];
                 }
             }
 

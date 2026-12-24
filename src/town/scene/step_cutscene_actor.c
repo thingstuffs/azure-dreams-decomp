@@ -14,7 +14,7 @@
 
 /* Per-frame step for the town cutscene actor: dispatch its state and drive its motion, colour fade and timers. */
 void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
-    SceneWordTriple scratch;
+    WordBlock12 scratch;
     s32 flag;
     u16 count;
     TownCollectionSequence *sequence;
@@ -37,7 +37,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
         break;
     case 1:
         if (obj->flags & 1) {
-            flag = scratch.word[rand_80071494() % 3];
+            flag = scratch.words[rand_80071494() % 3];
             motion->velocity_x.v = (((rand_80071494() & 0x7F) - 0x40) << 0xF);
             motion->velocity_z.v = -((rand_80071494() & 0xF) + 8) << 16;
             if (motion->velocity_x.v > 0) {

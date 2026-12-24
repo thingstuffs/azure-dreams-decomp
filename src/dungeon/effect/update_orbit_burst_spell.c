@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/vector.h"
 #include "dungeon/effect/orbit_burst_spell.h"
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/screen.h"
@@ -23,7 +24,7 @@ extern s32 D_800814A0;
 void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
-    s16 delta[3];
+    GteOffset delta;
     ObjectNodeHeader *caster_node;
     ObjectPosition *target_position;
     int i;
@@ -51,8 +52,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         /* fall through */
     case 1:
         caster_node = NODE_HEADER(caster);
-        /* BYTES: delta is reused as the SVECTOR; a separate SVECTOR variable does not match. */
-        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, (SVECTOR *)delta, 0) &&
+        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta.orientation, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -62,9 +62,9 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         motion->y.w.i = caster_position->y.w.i;
         motion->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += delta[0];
-            motion->y.w.i += delta[1];
-            motion->z.w.i += delta[2];
+            motion->x.w.i += delta.orientation.vx;
+            motion->y.w.i += delta.orientation.vy;
+            motion->z.w.i += delta.orientation.vz;
         } else {
             motion->z.w.i -= 64;
         }
@@ -77,13 +77,14 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         }
         if (caster->target) {
             target_position = NODE_HEADER(caster->target)->position;
-            delta[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta[2] = abs(caster->target->ground_height - motion->z.w.i);
-            spell->duration = delta[0];
+            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
+            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
+            delta.distance[2] = abs(caster->target->ground_height - motion->z.w.i);
+            spell->duration = delta.distance[0];
             for (i = 1; i < 3; i++) {
-                if (delta[i] > spell->duration) {
-                    spell->duration = delta[i];
+                s16 distance = delta.distance[i];
+                if (distance > spell->duration) {
+                    spell->duration = distance;
                 }
             }
             spell->duration >>= 5;
@@ -125,13 +126,14 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             end_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[spell->direction] + 1) << 5);
             target_position->y.w.i = end_y;
             target_position->z.w.i = motion->z.w.i + 32;
-            delta[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta[2] = abs(target_position->z.w.i - motion->z.w.i);
-            spell->duration = delta[0];
+            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
+            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
+            delta.distance[2] = abs(target_position->z.w.i - motion->z.w.i);
+            spell->duration = delta.distance[0];
             for (i = 1; i < 3; i++) {
-                if (delta[i] > spell->duration) {
-                    spell->duration = delta[i];
+                s16 distance = delta.distance[i];
+                if (distance > spell->duration) {
+                    spell->duration = distance;
                 }
             }
             spell->duration >>= 5;

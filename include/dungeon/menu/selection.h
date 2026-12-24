@@ -40,7 +40,7 @@ extern s32 text_editor_packet_payload;
 extern u8 menu_selection_chain_indices[5];
 
 extern void *text_editor_window_record_lists[2];
-extern s32 func_80048EE4(void *pool, s32 record_count);
+extern void *func_80048EE4(void **pool, s32 record_count);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 extern int D_800814A0;

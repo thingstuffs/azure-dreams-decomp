@@ -84,7 +84,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             actor->action_work.parts.high = 0;
             actor->action_count = 0;
             actor->height_offset.parts.high = stat_value - stat_delta;
-            update_kewne_parent_motion(actor, position, animation, entity);
+            update_carried_monster(actor, position, animation, entity);
             return;
         }
 

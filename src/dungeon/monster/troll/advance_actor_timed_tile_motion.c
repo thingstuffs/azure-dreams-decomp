@@ -13,8 +13,6 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
     s32 actor_kind;
     s16 timer;
     s16 old_timer;
-    s32 axis_pos;
-    s32 axis_step;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_RETURN_HIT:
@@ -77,18 +75,11 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
         } else {
             timer = body->action_timer;
             if (timer != 0) {
-                axis_step = sprite->tile_x;
-                axis_pos = transform->x.w.i;
-                axis_step <<= 6;
-                axis_pos -= TILE_SIZE / 2;
-                axis_step -= axis_pos;
-                axis_step = (axis_step << 16) / timer;
-                axis_pos = transform->y.w.i;
-                transform->velocity_x.v = axis_step;
-                axis_pos -= TILE_SIZE / 2;
-                axis_step = tile_origin(sprite->tile_y) - axis_pos;
-                axis_step = (axis_step << 16) / body->action_timer;
-                transform->velocity_y.v = axis_step;
+                s32 velocity_x = (distance_to_tile_center(sprite->tile_x, transform->x.w.i) << 16) / timer;
+                s32 current_y = transform->y.w.i;
+
+                transform->velocity_x.v = velocity_x;
+                transform->velocity_y.v = (distance_to_tile_center(sprite->tile_y, current_y) << 16) / body->action_timer;
             }
 
             old_timer = body->action_timer--;

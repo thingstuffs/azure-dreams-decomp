@@ -17,7 +17,7 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
     SpriteFrameState *node;
     OwnerPositionedSpriteBody *tail;
 
-    spawned = allocate_list_node(0x212, &owner->next);
+    spawned = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
     if (spawned != 0) {
         spawned->update_callback = D_80025AC4;
         register_node(spawned, project_sprite_chain);
@@ -35,7 +35,7 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         tail->angle = angle;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(owner_positioned_sprite_ellipse_parameters, &rect.rect, 0, 0);
-        draw_textured_ellipse(owner_positioned_sprite_offset_ellipse_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(owner_positioned_sprite_ellipse_parameters, &rect, 0, 0);
+        draw_textured_ellipse(owner_positioned_sprite_offset_ellipse_parameters, &rect, 1, 0);
     }
 }

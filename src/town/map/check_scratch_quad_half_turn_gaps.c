@@ -1,14 +1,9 @@
+#include "dungeon/system/quad_turn.h"
 #include "common.h"
 #include "sdk/libgte.h"
 #include "town/map.h"
 #include "shared/scratchpad.h"
 #include "shared/vector.h"
-
-typedef struct ScratchQuad {
-    u8 pad00[0x6C];
-    ScreenPoint16 corners[4];
-    ScratchQuadTurnOutput turn;
-} ScratchQuad;
 
 /* Checks the quad's angular gaps against a half-turn limit. */
 s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {

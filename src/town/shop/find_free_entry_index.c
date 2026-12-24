@@ -7,11 +7,10 @@ s32 find_free_entry_index(const DungeonItemEntry *item, s32 entry_count) {
 
     if (entry_count > 0) {
         do {
-            if (item->kind == 0) {
+            if (item[entry_index].kind == 0) {
                 return entry_index;
             }
             entry_index++;
-            item++;
         } while (entry_index < entry_count);
     }
     return -1;

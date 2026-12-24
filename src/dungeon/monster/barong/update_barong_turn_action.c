@@ -31,7 +31,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
 
-/* Updates a dungeon actor's behavior, facing, and directional animation. */
+/* Selects Barong's movement, attacks, spells and the wait of TURN_ACTION_SPECIAL, and restores its idle frames. */
 void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
     s8 room_id;
@@ -40,7 +40,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
     if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 
@@ -128,7 +128,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_block_move_slot_a(body, position, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
@@ -139,13 +139,13 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(body, position, sprite, actor);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -153,10 +153,10 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         action_flags = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_flags) {
         case TURN_ACTION_ATTACK:
-            if (try_dragon_attack(body, position, sprite, actor) != 0) {
+            if (try_monster_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_dragon_attack(body, position, sprite, actor);
+            begin_monster_attack(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_SPECIAL:
@@ -194,7 +194,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
 
         default:
-            choose_block_move_slot_a(body, position, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     } else if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {

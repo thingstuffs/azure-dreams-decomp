@@ -9,6 +9,7 @@
 
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/object.h"
+#include "shared/object_node_flags.h"
 
 
 /* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */
@@ -30,12 +31,12 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
     switch (town_state->state) {
     case 0:
         load_default_object_palette_8003F8A8(5);
-        D_805305A0 = 0x05600000;
-        D_805305A4 = 0x03E00000;
-        D_805305A8 = 0;
-        D_805305B4 = 0;
-        D_805305B0 = 0;
-        D_805305AC = 0;
+        D_805305A0.x.v = 0x05600000;
+        D_805305A0.y.v = 0x03E00000;
+        D_805305A0.z.v = 0;
+        D_805305A0.velocity_z.v = 0;
+        D_805305A0.velocity_y.v = 0;
+        D_805305A0.velocity_x.v = 0;
         initialize_global_player_object_8024A884();
         town_state->state = 1;
         /* fallthrough */
@@ -138,7 +139,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
         devkit_reference_tile_object.color.word = COLOR_NEUTRAL;
         {
             u16 *flags = &NODE_HEADER(town_state)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
         }
         scene_object_flags |= 0x8000;
         break;

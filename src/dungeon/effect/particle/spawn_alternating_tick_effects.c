@@ -3,6 +3,7 @@
 #include "dungeon/effect/emission_data.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
+#include "shared/object_node_flags.h"
 
 
 void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -37,7 +38,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
     if (--effect->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(effect)->flags;
 
-        *flag_word |= 0x8000;
+        *flag_word |= NODE_REMOVE;
         particle_object_flags |= 0x8000;
         emitted_effect_counter[0]--;
     }

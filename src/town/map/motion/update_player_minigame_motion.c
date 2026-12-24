@@ -115,7 +115,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         heading_or_speed = (u16)actor->facing + 0x20;
         actor->facing = heading_or_speed & 0xFFF;
     } else if (held_buttons & PAD_RIGHT) {
-        heading_or_speed = (u16)actor->facing + 0xFE0;
+        heading_or_speed = (u16)actor->facing + (0x1000 - 0x20);
         actor->facing = heading_or_speed & 0xFFF;
     }
     motion->velocity_x.v =

@@ -263,7 +263,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                 while (index >= 0) {
                     ObjectNodeHeader *particle;
 
-                    particle = allocate_list_node(0x136, &scene_object_list_anchor.next);
+                    particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
                     if (particle != NULL) {
                         SpriteFrameState *part;
                         SceneEffectCopyObject *link;
@@ -349,16 +349,11 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s16 best_score;
         s32 zero;
         s32 score_total;
-        s16 *score_table;
-        s16 *score_entry;
 
         score_total = 0;
         index = 7;
-        score_table = snowball_round_scores;
-        score_entry = score_table + 7;
         do {
-            score_total += *score_entry;
-            score_entry--;
+            score_total += snowball_round_scores[index];
             index--;
         } while (index >= 0);
 

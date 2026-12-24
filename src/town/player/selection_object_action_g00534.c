@@ -26,7 +26,7 @@ s32 is_town_state_pair_accepted(void) {
             secondaryState == 8 ||
             secondaryState == 9 ||
             secondaryState == 42 ||
-            secondaryState == primaryState ||
+            secondaryState == 12 ||
             secondaryState == 43) {
             isAcceptedStatePair = 1;
         }

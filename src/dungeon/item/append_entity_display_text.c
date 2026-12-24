@@ -11,9 +11,8 @@
 #include "shared/object_node.h"
 
 /* Copies the selected record text without its terminator and returns the output end. */
-u8 *append_entity_display_text(void *record_arg, u8 *out)
+u8 *append_entity_display_text(ActorRecord *record, u8 *out)
 {
-    ActorRecord *record = record_arg;
     const u8 *src;
 
     if ((dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND) && record->species != 0) {

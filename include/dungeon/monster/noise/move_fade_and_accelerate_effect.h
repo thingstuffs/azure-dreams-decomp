@@ -8,6 +8,7 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/status.h"
 #include "engine/node/allocation.h"
+#include "dungeon/system/random.h"
 #ifndef NULL
 /* Draw callback copy of queue_projected_mesh_points_and_texture_packets. */
 s32 func_80170D2C(u8 *node_data, u16 *position);
@@ -44,13 +45,12 @@ typedef struct NoiseDriftingPointBody {
 struct ObjectNodeHeader;
 
 
-extern s32 generate_random_value(void);
 #include "dungeon/monster/noise_frames.h"
 
 void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position);
 void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id, s32 effect_param, s32 unused, s16 x_offset,
     s16 y_offset, s16 z_offset);
-void * spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 /* Draw callback copy of queue_projected_mesh_points_and_texture_packets. */
 s32 func_80170D2C(u8 *node_data, u16 *position);

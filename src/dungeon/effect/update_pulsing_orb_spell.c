@@ -64,7 +64,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         pulsing_orb_ellipse_parameters.outer_color.c.b = 4;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x00400040;
-        draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect, 1, 0);
         rectangle_effect_updated = 1;
         spell->effect.phase++;
     /* fallthrough */
@@ -189,7 +189,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             }
         } while (0);
         if (++spell->timer == 4) {
-            ramp_node = allocate_flagged_object_node(0x212);
+            ramp_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(ramp_node);
             if (ramp_node) {
                 child->ticks = 120;
@@ -219,7 +219,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 }
                 child_sprite->source = child->parts;
             }
-            node = allocate_flagged_object_node(0x212);
+            node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(node);
             if (node) {
                 child->caster = caster;
@@ -284,7 +284,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             sprite->flags |= SPRITE_HIDDEN;
         }
         if (!(spell->timer & 3) && spell->timer < 80) {
-            node = allocate_flagged_object_node(0x212);
+            node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(node);
             if (node) {
                 child->ticks = 20;

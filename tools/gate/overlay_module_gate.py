@@ -420,16 +420,13 @@ def fingerprint(m,root=ROOT,windows=True):
 
 def legacy_fingerprint(m,root=ROOT,windows=True):
  root=Path(root).absolute();layout=source_mapping(root);wins=affected_windows(m,root);compiler_versions={module_compiler(m)}
- evidence_foffs={a['foff'] for a in all_members(m)}
  source_starts=[m['source'],*m['headers'],*(a['source'] for a in all_members(m)),'include/labels.inc',*(p for p in m['review_inputs'] if p.endswith(('.c','.h')))]
  names=set()
  names.update(['config/overlays/modules.json','ledger/rows.jsonl','ledger/splits/overlay_modules.build.json',f"config/overlays/{m['container']}.rowbase.jsonl",'config/names.tsv',*m['review_inputs']])
  names.update(wins)
  if m.get('membership_evidence'):names.add('ledger/modules.jsonl')
  names.update(d['declaration'] for d in m['imports'] if d['kind']=='runtime_data')
- suffix='.'+m['container'] if m['container']!='main' else ''
- names.update('config/'+k+suffix+'.txt' for k in ['noreturn_syms','sibcall_syms'])
- for p in ['config/overlays/abs_syms.txt','config/slus_006.14.symbols.txt','config/noreturn_false_members.jsonl',f"config/overlays/{m['container']}.as_flags.jsonl",f"config/overlays/{m['container']}.rodata_owners.jsonl"]:
+ for p in ['config/overlays/abs_syms.txt','config/slus_006.14.symbols.txt',f"config/overlays/{m['container']}.as_flags.jsonl",f"config/overlays/{m['container']}.rodata_owners.jsonl"]:
   if (root/p).exists():names.add(p)
  # Bind every neighbouring C/header and split record consumed by the affected windows.
  if windows:
@@ -441,13 +438,6 @@ def legacy_fingerprint(m,root=ROOT,windows=True):
    for grp in [{'results':sb['split_results']},*sb.get('matched_sources',[])]:
     # Canonical split ledgers are authoritative; exported JSON is also bound in a view.
     path=root/grp['results']
-    if m['container'] in {'town','dungeon'}:
-     family=Path(grp['results']).parts[1]
-     ledger=root/'ledger/splits'/f'{family}.jsonl'
-     if ledger.exists():
-      evidence_foffs.update(r['foff'] for l in ledger.read_text().splitlines() if l.strip() for r in [json.loads(l)]
-                           if r.get('result')=='MATCH' and not r.get('rerun') and r.get('source_kind','c')=='c'
-                           and isinstance(r.get('foff'),int) and fs<=r['foff'] and r['foff']+(r.get('size') or 0)<=fe)
     # Generated view inputs must agree on EVERY fingerprint, including
     # after module/window builds. Bind their normalized canonical contents.
     if path.exists():
@@ -456,8 +446,6 @@ def legacy_fingerprint(m,root=ROOT,windows=True):
      expected=[json.loads(l) for l in ledger.read_text().splitlines() if l.strip()]
      if json.loads(path.read_text())!=expected:raise ValueError('exported split roster differs: '+grp['results'])
    for r in rows(root).values():
-    if r['container'] in ({'dungeon','dungeon_engine'} if m['container']=='dungeon' else {m['container']}) and fs<=r['foff'] and r['foff']+r['size']<=fe and r.get('source_kind','c')=='c':
-     evidence_foffs.add(r['foff'])
     if r['container']==m['container'] and fs<=r['foff'] and r['foff']+r['size']<=fe:
      compiler_versions.add(r['cell'])
      p=row_relative(r, root, layout=layout)
@@ -467,7 +455,7 @@ def legacy_fingerprint(m,root=ROOT,windows=True):
    if (root/p).exists():names.add(p)
  # Resolve the combined include closure once; shared headers are read once.
  names.update(closure(root,source_starts))
- gate_names=['overlay_scoped_fingerprint.py','gate_read_cache.py','overlay_native_rodata.py','cc.sh','ccproc.py','overlay_local_gate.py','overlay_module_gate.py','overlay_evidence.py','overlay_as_flags.py','gen_noreturn_syms.py','rowbase_naming_debt.py','match.py','rowbase_identity.py','configure.py','live_truth.py','rowbase.py','az_target.py','residue_class.py','overlay_func_compare.py','oracle_scoring.py','overlay_native_allocations.py','overlay_switch_allocations.py','overlay_symbolic_allocations.py','overlay_descriptor_allocations.py','overlay_prefix_ownership.py','linklist.py','linklist_data.py','overlay_module_placements.py']
+ gate_names=['overlay_scoped_fingerprint.py','gate_read_cache.py','overlay_native_rodata.py','cc.sh','ccproc.py','overlay_local_gate.py','overlay_module_gate.py','overlay_evidence.py','overlay_as_flags.py','rowbase_naming_debt.py','match.py','rowbase_identity.py','configure.py','live_truth.py','rowbase.py','az_target.py','residue_class.py','overlay_func_compare.py','oracle_scoring.py','overlay_native_allocations.py','overlay_switch_allocations.py','overlay_symbolic_allocations.py','overlay_descriptor_allocations.py','overlay_prefix_ownership.py','linklist.py','linklist_data.py','overlay_module_placements.py']
  tools=[gate_tool(root,n) for n in gate_names]
  tools += [root/'tools/fidelity'/n for n in ['aspsx_diff.py','objread.py','certify_overlay_module.py']]
  tools += [root/'tools/overlay_module_evidence.py',root/'tools/build/slus_rodata_trim.py']
@@ -502,22 +490,8 @@ def legacy_fingerprint(m,root=ROOT,windows=True):
   screening={a['id']:{'l3':levels[a['id']]['level']>=3,'pins':levels[a['id']]['pins_left'],'tail_jumps':levels[a['id']]['tail_jumps'],'residue':sorted(set(levels[a['id']]['l4_residue'])-{'not_in_module'})} for a in m['members']}
  if m.get('data_members'):
   screening.update({a['id']:{'l2':levels[a['id']]['level']>=2,'pins':levels[a['id']]['pins_left'],'tail_jumps':levels[a['id']]['tail_jumps'],'residue':sorted(set(levels[a['id']]['l4_residue'])-{'not_in_module'}),'baseline_exact':next(x for x in read_jsonl(root/'ledger/baseline.jsonl') if x['id']==a['id']).get('exact') is True} for a in m['data_members']})
- # Certificates bind the same frozen bank evidence consumed by module and
- # neighbouring C compiles; rowbase/census audit files alone miss raw edits.
- bank_inputs={}
- if m['container'] in {'town','dungeon'}:
-  # Canonical package when present, flat tool in exported build views.
-  if (root/'tools/gate/gen_noreturn_syms.py').exists():
-   sys.path.insert(0,str(root/'tools'))
-   from gate.gen_noreturn_syms import scoped_inputs,_find_root
-  else:
-   from gen_noreturn_syms import scoped_inputs,_find_root
-  # the compile's evidence root: a view root (build_ovl_gate) has no raw/ and its compiles read the enclosing repo's
-  bank_inputs=scoped_inputs(m['container'],evidence_foffs,root=_find_root(Path(root).resolve()/'tools'/'_'))
  payload={'module':m,'inputs':inp,'tools':tool_inputs,'retail':asset,'screening':screening}
- if bank_inputs:payload['bank_noreturn']=bank_inputs
  result={'sha256':hashed(payload),'inputs':inp,'tools':tool_inputs,'retail':asset,'screening':screening}
- if bank_inputs:result['bank_noreturn']=bank_inputs
  return result
 
 def command(args,cwd,env,log,stdin=None,timeout=300):
@@ -577,8 +551,6 @@ def retain_native_name_lookups(env, bindings, names, name_tools):
  value=name_tools.read(trace)
  value['tokens']=sorted(set(value['tokens'])|set(bindings))
  value['rows']=name_tools.project(value['tokens'],names)
- evidence=name_tools.evidence_at(env.get('CCPROC_CONFIG_ROOT'),list(value.get('sets',{})))
- value['sets']=name_tools.project_sets(value['tokens'],names,evidence)
  name_tools.write(trace,value)
 
 
@@ -594,9 +566,7 @@ def build(m,out,root=ROOT,substitutions=None,*,artifact_only=False):
   if set(substitutions)-{a['source'] for a in m['members']}:raise ValueError('candidate is not a function member')
  if not scoped.enabled(root) and json.loads((root/'ledger/splits/overlay_modules.build.json').read_text())!=graph(root):raise ValueError('physical graph stale or incomplete')
  before=fingerprint(m,root,windows=not artifact_only);env=dict(os.environ,TMPDIR=str(out),PYTHONDONTWRITEBYTECODE='1')
- for k in ['AZURE_MASPSX','AZURE_MASPSX_COMPANION','MASPSX_NORETURN_FILE','MASPSX_SIBCALL_FILE']:env.pop(k,None)
- suffix='.'+m['container'] if m['container']!='main' else ''
- for kind in ['NORETURN','SIBCALL']:env['MASPSX_'+kind+'_FILE']=str(root/'config'/(kind.lower()+'_syms'+suffix+'.txt'))
+ for k in ['AZURE_MASPSX','AZURE_MASPSX_COMPANION']:env.pop(k,None)
  source=root/m['source'];candidate_hashes={}
  if substitutions:
   # A private C preprocessor include overlay replaces a member, keeping the full TU.
@@ -615,19 +585,6 @@ def build(m,out,root=ROOT,substitutions=None,*,artifact_only=False):
   candidate_hashes={k:sha(v) for k,v in substitutions.items()}
  if N.text_imports(m):
   N.validate_text_declarations(m,source.read_text(),root)
- # Native cohorts are one TU in one validated load region. They must use
- # the same bank scope as ordinary row compiles, never the family union.
- if m['container'] in {'town','dungeon'}:
-  spec=importlib.util.spec_from_file_location('module_bank_census',gate_tool(root,'gen_noreturn_syms.py'))
-  census=importlib.util.module_from_spec(spec);spec.loader.exec_module(census)
-  evidence_root=census._find_root(root/'tools/_')
-  names=set(census.scoped_census(m['container'],module_first(m)['foff'],root=evidence_root)['names'])
-  names.update(census.scan_text(source.read_text()))
-  for member in m['members']:
-   path=Path((substitutions or {}).get(member['source'],root/member['source']))
-   names.update(census.scan_text(path.read_text()))
-  evidence=out/'noreturn_syms.bank.txt';evidence.write_text(census.render(sorted(names)))
-  env['MASPSX_NORETURN_FILE']=str(evidence)
  gcc=root/'toolchain/compilers'/('gcc-'+module_compiler(m));asm=out/'module.s';obj=out/'module.o'
  command([gcc/'gcc','-B'+str(gcc)+'/', '-S',*module_cflags(m),'-I'+str(root/'include'),'-w',source,'-o',asm],root,env,out/'compile.log')
  raw=asm.read_bytes()

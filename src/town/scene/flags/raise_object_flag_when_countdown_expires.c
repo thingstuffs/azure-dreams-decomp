@@ -3,6 +3,7 @@
 #include "town/scene/animation.h"
 #include "shared/object_node.h"
 #include "town/data.h"
+#include "shared/object_node_flags.h"
 
 /* Decrement the countdown and set record and global flags when it expires. */
 void raise_object_flag_when_countdown_expires(FallingSceneLabel *label) {
@@ -11,7 +12,7 @@ void raise_object_flag_when_countdown_expires(FallingSceneLabel *label) {
     countdown = --label->ticks;
     if ((countdown << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(label)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

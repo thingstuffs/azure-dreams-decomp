@@ -17,6 +17,7 @@
 #include "engine/texture.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 #include "engine/texture/select_indirect_table_entry_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -28,7 +29,6 @@ static __inline__ SignedPair16 *script_direction_at(SignedPair16 *base, u16 angl
     return &base[(angle >> 9) & 7];
 }
 
-s16 ground_items_lack_special_pair();
 
 /* Advances a scripted movement sequence and updates the sprite facing. */
 /* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a
@@ -166,8 +166,8 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             motion->x.w.i = motion->y.w.i = 1;
         }
         if (actor->action_timer == 3) {
-            create_rotating_clipped_sprite((u32 *)(target_pos), 0);
-            create_rotating_clipped_sprite((u32 *)(target_pos), 1);
+            create_rotating_clipped_sprite(target_pos, 0);
+            create_rotating_clipped_sprite(target_pos, 1);
             create_color_cycling_pulse(target_pos);
             create_layered_sprite_pulse(target_pos);
         }
@@ -538,7 +538,7 @@ shared_tail:
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
     case 40:
-        if (ground_items_lack_special_pair(phase, target_state) != 0) {
+        if (ground_items_lack_special_pair() != 0) {
             actor->action_timer = 0;
             actor->action_id++;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -552,7 +552,7 @@ shared_tail:
         }
         break;
     case 45:
-        if (ground_items_lack_special_pair(phase, target_state) != 0) {
+        if (ground_items_lack_special_pair() != 0) {
             actor->action_timer = 0;
             actor->action_id++;
             g_dungeon_status.activity_counts.parts.pending_action_count++;

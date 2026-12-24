@@ -139,7 +139,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_hikewne_move(body, position, sprite, actor);
+            choose_hovering_monster_move(body, position, sprite, actor);
             return;
         }
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
@@ -150,13 +150,13 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
-                choose_hikewne_move(body, position, sprite, actor);
+                choose_hovering_monster_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -206,7 +206,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         case TURN_ACTION_SPECIAL_2 - 1:
         case TURN_ACTION_MOVE - 1:
         default:
-            choose_hikewne_move(body, position, sprite, actor);
+            choose_hovering_monster_move(body, position, sprite, actor);
             return;
         }
     }

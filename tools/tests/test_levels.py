@@ -2,7 +2,7 @@
 docs/PIN_CAMPAIGN_CHARTER.md "Rulings 2026-09-22 (evening)" section):
 
   - L3 additionally requires every tail-jump dependency of a row -- a noreturn pseudo-call in the
-    text, or a call to a symbol in the row's container sibcall/noreturn list -- to carry a
+    text -- to carry a
     ledger/split_audit.jsonl record whose kind is neither "intra" (mis-split) nor "unresolved"
     (a missing record counts as unaudited, same as "unresolved").
   - L4 = the module criterion AND pins == 0 (strict) AND zero tail-jump dependency of any kind,
@@ -10,9 +10,7 @@ docs/PIN_CAMPAIGN_CHARTER.md "Rulings 2026-09-22 (evening)" section):
 
 Synthetic rows/text and temporary fixtures only; no repository writes, no compiler, no real ledger/config files read
 except the real (committed) config/decomp_audit_baseline.json, which does not mention any
-synthetic row id used here and so contributes no fidelity sites.  container_tail_syms()'s cache is
-pre-seeded empty so no test result depends on the live content of config/sibcall_syms*.txt /
-config/noreturn_syms*.txt.
+synthetic row id used here and so contributes no fidelity sites.
 
     ./.venv/bin/python3 -m pytest tools/tests/test_levels.py -q
 """
@@ -42,9 +40,6 @@ s32 {name}(s32 a) {{
 
 
 class TailJumpLadder(unittest.TestCase):
-    def setUp(self):
-        L._CONTAINER_SYMS["dungeon"] = set()   # isolate from the real config/*_syms*.txt content
-
     def _row_ready_for_l3(self, extra_sweeps=None):
         r = row()
         text = TEXT_TAILJUMP.format(name=r["func"])
@@ -63,10 +58,9 @@ class TailJumpLadder(unittest.TestCase):
         """dungeon/func_81988E48 pre-landing (found 2026-09-22): a target declared noreturn via
         the portable `#define NORETURN __attribute__((noreturn)) / #else #define NORETURN` idiom
         -- not the literal `__attribute__((noreturn))` spelling -- must be recognised exactly like
-        the literal spelling.  tools/gate/gen_noreturn_syms.py already treats the two as
-        equivalent (`_NORETURN_MACRO_RE`); _noreturn_call_targets did not, so a row whose only
-        spelling of a target's noreturn-ness was the macro token got no split_audit.jsonl record
-        at all, regardless of container sibcall/noreturn list membership."""
+        the literal spelling.  _noreturn_call_targets
+        did not, so a row whose only spelling of a target's noreturn-ness was the macro token got
+        no split_audit.jsonl record at all."""
         r = row()
         text = ("#ifdef __GNUC__\n"
                 "#define NORETURN __attribute__((noreturn))\n"
@@ -124,21 +118,12 @@ class TailJumpLadder(unittest.TestCase):
         self.assertEqual(L.tail_jump_targets(r, text), [])
 
     def test_own_definition_header_is_not_a_tail_jump_dependency(self):
-        """A row whose own name is in its container's noreturn/sibcall list (a genuine noreturn
-        function or j-only dispatcher defined in-tree) must not list itself off its own
+        """A row that declares itself noreturn must not list itself off its own
         `void func_X(...) {` header alone -- only an actual call counts."""
         r = row()
-        L._CONTAINER_SYMS["dungeon"] = {r["func"]}   # this row's own name is "tail-listed"
-        text = "s32 %s(s32 a) {\n    return a + 1;\n}\n" % r["func"]
+        text = ("extern s32 %s(s32) __attribute__((noreturn));\n"
+                "s32 %s(s32 a) {\n    return a + 1;\n}\n" % (r["func"], r["func"]))
         self.assertEqual(L.tail_jump_targets(r, text), [])
-
-    def test_container_list_call_is_a_tail_jump_dependency(self):
-        """A plain call of a symbol in the row's container sibcall/noreturn list is a tail-jump
-        dependency even with no noreturn attribute or asm alias in the C at all."""
-        r = row()
-        L._CONTAINER_SYMS["dungeon"] = {"func_80099999"}
-        text = "s32 %s(s32 a) {\n    return func_80099999(a);\n}\n" % r["func"]
-        self.assertEqual(L.tail_jump_targets(r, text), ["func_80099999"])
 
     def test_intra_audit_record_caps_at_l2(self):
         """A split_audit record of kind 'intra' (a confirmed mis-split) blocks L3 even though the
@@ -260,11 +245,10 @@ class LabelAsCallExemption(unittest.TestCase):
 
     census.audit_sites() caches the baseline site list in a module-level `_SITES` dict; there is no
     real baseline entry for the synthetic row id these tests use, so a fake one is injected here
-    (same pattern as L._CONTAINER_SYMS elsewhere in this file) and restored in tearDown so it
+    and restored in tearDown so it
     cannot leak into SpellingShims/TailJumpLadder, which read the real file through the same row id."""
 
     def setUp(self):
-        L._CONTAINER_SYMS["dungeon"] = set()
         import census
         self._census = census
         self._orig_sites = census._SITES
@@ -323,9 +307,6 @@ class SpellingShims(unittest.TestCase):
     (docs/evidence/split_fragments_20260922.md).  Every one of these was measured on a real row
     before being fixed; the rows are named in each docstring."""
 
-    def setUp(self):
-        L._CONTAINER_SYMS["dungeon"] = set()
-
     def test_define_alias_is_expanded_to_the_true_spelling(self):
         """src/dungeon/func_80BD3BA8.c: a true-base landing left `#define func_<legacy>
         func_<true>` shims.  The legacy spelling is 0x12000 above the real label, so the target
@@ -350,17 +331,18 @@ class SpellingShims(unittest.TestCase):
         self.assertTrue(rec["blocking"])
         self.assertEqual(rec["level"], 0)
 
-    def test_returning_shim_no_longer_hides_a_container_list_dependency(self):
+    def test_returning_shim_does_not_hide_a_noreturn_dependency(self):
         """src/dungeon/func_80CEB850.c (`#define`) and src/dungeon/func_81898B70.c (`__asm__(".set
-        …")`): `func_X_returning(` never matches `func_[0-9A-F]{8}\\s*\\(`, so a call of a symbol on
-        the container's noreturn list demanded no split_audit record at all.  Both spellings of the
+        …")`): `func_X_returning(` never matches `func_[0-9A-F]{8}\\s*\\(`, so a call of a
+        noreturn symbol demanded no split_audit record at all.  Both spellings of the
         shim must resolve to the symbol they really call."""
         r = row()
-        L._CONTAINER_SYMS["dungeon"] = {"func_80099999"}
-        define_form = ("#define func_80099999_returning func_80099999\n"
+        define_form = ("extern void func_80099999() __attribute__((noreturn));\n"
+                       "#define func_80099999_returning func_80099999\n"
                        "extern s32 func_80099999_returning();\n"
                        "s32 %s(s32 a) {\n    return func_80099999_returning(a);\n}\n" % r["func"])
-        set_form = ('__asm__(".set func_80099999_returning, func_80099999");\n'
+        set_form = ("extern void func_80099999() __attribute__((noreturn));\n"
+                    '__asm__(".set func_80099999_returning, func_80099999");\n'
                     "extern s32 func_80099999_returning();\n"
                     "s32 %s(s32 a) {\n    return func_80099999_returning(a);\n}\n" % r["func"])
         for name, text in (("#define", define_form), (".set", set_form)):
@@ -371,12 +353,11 @@ class SpellingShims(unittest.TestCase):
         """src/dungeon/func_818FE800.c: a `(*const NAME[])(void)` jump table lists the ADDRESSES of
         casesi labels, and in an overlay those routinely land inside another row's function
         (func_80025DF4 is func_80024F10's shared epilogue).  A table entry is not a call, so it
-        must never become a tail-jump dependency -- not even when the symbol is on the container's
-        noreturn/sibcall list."""
+        must never become a tail-jump dependency -- not even when the symbol is declared
+        noreturn."""
         r = row()
-        L._CONTAINER_SYMS["dungeon"] = {"func_80025DF4", "func_80025D90"}
-        text = ("extern void func_80025DF4(void);\n"
-                "extern void func_80025D90(void);\n"
+        text = ("extern void func_80025DF4(void) __attribute__((noreturn));\n"
+                "extern void func_80025D90(void) __attribute__((noreturn));\n"
                 "static void (*const bank[])(void)\n"
                 "    __attribute__((section(\".text.func_80024000\"))) = {\n"
                 "    func_80025DF4, func_80025D90,\n"
@@ -445,7 +426,6 @@ class L5TailCallAndFidelityPredicate(unittest.TestCase):
     `fidelity_site` only a site the current C actually shows (levels.fidelity_blocking_sites)."""
 
     def setUp(self):
-        L._CONTAINER_SYMS["dungeon"] = set()
         import call_arity
         # callee func_80010000 is defined with 3 params, func_80020000 with (void)
         self.defidx = call_arity.DefIndex.from_texts([
@@ -556,7 +536,6 @@ class NamedVoidCallees(unittest.TestCase):
                                 _SITES={r["id"]: [site]}), \
                  patch.multiple(A, ROOT=root, _NAMES=None), \
                  patch.object(A, "rows", return_value=[]), \
-                 patch.object(L, "_CONTAINER_SYMS", {"dungeon": set()}), \
                  patch.object(L, "_FID", (set(), {})):
                 self.assertEqual("func_80099000" in C.void_exact_targets(), expected)
                 self.assertEqual(C.live_sites(body + context, [site]), [] if expected else [site])

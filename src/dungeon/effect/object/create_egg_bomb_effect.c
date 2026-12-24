@@ -14,7 +14,7 @@ void *create_egg_bomb_effect(ActorRecord *actor, s32 *init_value, s16 unused_dis
     ObjectNodeHeader *object;
     ObjectPosition *dst_coords;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         EggBombBody *body = NODE_BODY(object);
 

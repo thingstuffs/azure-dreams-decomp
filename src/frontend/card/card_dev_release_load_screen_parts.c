@@ -3,6 +3,7 @@
 #include "frontend/card/load.h"
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /*
  * Devkit-server load-screen build of release_card_screen_parts: mark the screen's object dirty, release its
@@ -22,6 +23,6 @@ void card_dev_release_load_screen_parts(ObjectNodeHeader *screen)
             card_dev_refresh_slot_window(body->windows[i]);
         }
         screen->flags |= NODE_REMOVE;
-        card_ui_dirty_flags |= 0x8000;
+        card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
     }
 }

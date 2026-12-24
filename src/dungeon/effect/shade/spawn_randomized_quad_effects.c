@@ -31,7 +31,7 @@ void spawn_randomized_quad_effects(void) {
 
     for (quad_index = 0; quad_index < particle_quad_count; quad_index++) {
         vertices = particle_quad_vertices;
-        effect = allocate_flagged_object_node(0x202);
+        effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect->update_callback = update_rotating_effect_fade;
             register_node(effect, build_sorted_effect_quads);

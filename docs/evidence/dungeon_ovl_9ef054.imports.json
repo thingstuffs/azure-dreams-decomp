@@ -29,17 +29,6 @@
     }
   },
   "views": {
-    "D_8016AE54": {
-      "symbol": "D_8016AE54",
-      "kind": "data",
-      "vma": 2148970068,
-      "foff": 10417748,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_resource_03_slot_1",
-      "evidence": "docs/evidence/dungeon_ovl_9ef054.imports.json"
-    },
     "D_8016DC7C": {
       "symbol": "D_8016DC7C",
       "kind": "data",

@@ -117,7 +117,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
                         sprite->tile_x,
                         sprite->tile_y,
                         actor_data->facing,
-                        0x10);
+                        SPELL_CAST_SCAN_TILES);
                     actor_data->target = target;
                     actor_data->target_tile_x = abs(actor_data->target_tile_x);
                     actor_data->target_tile_y = abs(actor_data->target_tile_y);
@@ -130,7 +130,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
 
             if (!(actor->action_state_flags & KILLER_AFTERIMAGE_MADE)) {
                 effect = actor->tail.scratch.killer.effect =
-                    (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
+                    (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     s32 sprite_link;
                     struct SpriteBundle **sprite_flags;

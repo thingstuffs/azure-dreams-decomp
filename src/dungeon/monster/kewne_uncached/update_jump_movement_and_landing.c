@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/kewne_uncached.h"
 #include "shared/sprite_frame_state.h"
@@ -77,7 +78,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         step_y = dir_step_y[dir_offset >> 1] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        x_step_or_arc = -rsin(body->action_timer * 170);
+        x_step_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
         body->action_work.height = ((x_step_or_arc * 5) << 8) + 0x300000;
         body->action_timer++;
         if (body->action_timer < 9) {
@@ -103,7 +104,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         step_y = y_step_or_arc << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        y_step_or_arc = -rsin(body->action_timer * 170);
+        y_step_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
         body->action_work.height = ((y_step_or_arc * 5) << 8) + 0x300000;
         body->action_timer++;
         if (body->action_timer < 13) {

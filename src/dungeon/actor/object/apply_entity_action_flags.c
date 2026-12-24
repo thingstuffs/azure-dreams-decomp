@@ -41,32 +41,32 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
     u8 tile_y;
     SpriteFrameState *target_sprite;
 
-    switch ((s16) (action - 1)) {
-    case STATUS_SLEEP - 1:
+    switch ((s16)action) {
+    case STATUS_SLEEP:
         actor->flags1C |= ACTOR_ASLEEP;
         break;
-    case STATUS_CONFUSION - 1:
+    case STATUS_CONFUSION:
         actor->flags1C |= ACTOR_CONFUSED;
         break;
-    case STATUS_BLIND - 1:
+    case STATUS_BLIND:
         actor->flags1C = ((actor->flags1C & ~ACTOR_PLAYER_AWARE) | ACTOR_BLIND);
         break;
-    case STATUS_PARALYSIS - 1:
+    case STATUS_PARALYSIS:
         actor->flags1C |= ACTOR_PARALYZED;
         break;
-    case STATUS_POISON - 1:
+    case STATUS_POISON:
         actor->flags1C |= ACTOR_POISONED;
         break;
-    case STATUS_MAGIC_BIND - 1:
+    case STATUS_MAGIC_BIND:
         actor->flags1C |= ACTOR_MAGIC_BOUND;
         break;
-    case STATUS_CURSE - 1:
+    case STATUS_CURSE:
         actor->flags1C |= ACTOR_CURSED;
         break;
-    case STATUS_ANGER - 1:
+    case STATUS_ANGER:
         actor->flags1C |= ACTOR_ANGRY;
         break;
-    case STATUS_NO_TILE_OCCUPANCY - 1:
+    case STATUS_NO_TILE_OCCUPANCY:
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
@@ -76,7 +76,7 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, clear_mask);
         break;
-    case STATUS_PLAYER_SIDE - 1:
+    case STATUS_PLAYER_SIDE:
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
@@ -95,7 +95,7 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         }
         cycle_map_cell_flags(tile_x, tile_y, set_mask);
         break;
-    case STATUS_BRAINWASH - 1:
+    case STATUS_BRAINWASH:
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
@@ -110,7 +110,7 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         set_mask = 0x3000;
         cycle_map_cell_flags(tile_x, tile_y, set_mask);
         break;
-    case STATUS_FROG - 1:
+    case STATUS_FROG:
         set_packed_2bit_flag(0x2E, 0);
         if (actor->flags14 & ACTOR_STAND_IN) {
             begin_actor_flagged_action(actor, NODE_HEADER(actor)->position, NODE_HEADER(actor)->sprite,

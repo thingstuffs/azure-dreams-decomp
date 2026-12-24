@@ -5,6 +5,7 @@
 #include "town/scene/effect.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/data.h"
+#include "shared/object_node_flags.h"
 
 /* Advance motion and reduce scale, marking the effect complete at the scale threshold. */
 void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -22,7 +23,7 @@ void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *m
     if (sprite->scale_x < 0x201U) {
         panel->flags &= 0xFFFE;
         flags = &NODE_HEADER(effect)->flags;
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

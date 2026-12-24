@@ -126,7 +126,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -139,7 +139,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
         switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
             if (try_begin_tyrant_attack(body, position, sprite, actor) == 0) {
-                begin_dragon_attack(body, position, sprite, actor);
+                begin_monster_attack(body, position, sprite, actor);
                 return;
             }
             return;

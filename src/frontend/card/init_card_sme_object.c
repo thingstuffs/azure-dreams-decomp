@@ -6,6 +6,7 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/object_node_flags.h"
 
 /* Initializes the memory card state object and its working data. */
 ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
@@ -22,7 +23,7 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
     } else {
 
         card_dev_refresh_options_object(obj);
-        card_sme_object.node.flags &= 0x7FFF;
+        card_sme_object.node.flags &= ~NODE_REMOVE;
         bzero_8007BFE0(card_state, 0x180);
     }
     card_dev_init_sme_menu_entries(card_state, 4);

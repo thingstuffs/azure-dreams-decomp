@@ -3,14 +3,13 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/player/state.h"
+#include "shared/word_blocks.h"
 
-typedef SceneCommandWords ValueTable;
-
-extern ValueTable scene_event_data;
+extern WordBlock12 cycled_script_addresses;
 
 /* Select a value from the table using the result of query 0x990. */
 s32 get_cycled_table_value(void) {
-    ValueTable table = scene_event_data;
+    WordBlock12 table = cycled_script_addresses;
 
-    return table.values[read_script_flag_range(F_sbs34_pad16, 2)];
+    return table.words[read_script_flag_range(F_sbs34_pad16, 2)];
 }

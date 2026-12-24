@@ -8,6 +8,8 @@ docs/evidence/pin_research_round52_20260917.json size
 ledger/baseline.jsonl size
 ledger/census.jsonl size
 ledger/gate.jsonl size
+# The second shard of the generated link graph views (tools/link/graph.py closes a shard below 1.9 MB) passed 1 MiB by growth.
+config/link_graph/views.001.jsonl size
 # Canonical merged translation-unit extents consumed by the build and layout tools.
 ledger/layout_inline.jsonl size
 ledger/levels.jsonl size

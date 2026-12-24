@@ -21,29 +21,15 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition
     SpriteFrameState *target_tile = target_tile_arg;
     s16 frames_left;
     u16 new_height;
-    s32 tile_x;
-    s32 scaled_x;
-    s32 adjusted_x;
-    s32 adjusted_y;
 
     if (g_dungeon_status.flags & TURN_FAST) {
         move_state->action_timer = 0;
     }
     frames_left = move_state->action_timer;
     if (frames_left != 0) {
-        tile_x = target_tile->tile_x;
-        scaled_x = tile_origin(tile_x);
-        adjusted_x = motion->x.w.i - TILE_SIZE / 2 + scaled_x;
-        adjusted_x -= scaled_x;
-        motion->velocity_x.v =
-            ((scaled_x - adjusted_x) << 0x10) /
-                  frames_left;
-        adjusted_y = motion->y.w.i;
-        adjusted_y -= TILE_SIZE / 2;
+        motion->velocity_x.v = (distance_to_tile_center(target_tile->tile_x, motion->x.w.i) << 0x10) / frames_left;
         motion->velocity_y.v =
-            ((tile_origin(target_tile->tile_y) - adjusted_y)
-                         << 0x10) /
-                  move_state->action_timer;
+            (distance_to_tile_center(target_tile->tile_y, motion->y.w.i) << 0x10) / move_state->action_timer;
     }
     move_state->action_timer--;
     if (move_state->action_timer <= 0) {

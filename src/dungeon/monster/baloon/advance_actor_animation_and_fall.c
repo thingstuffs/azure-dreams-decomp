@@ -89,7 +89,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
             return;
         }
 
-        if (body->height_offset.parts.high >= -0x1F) {
+        if (body->height_offset.parts.high > HOVER_HEIGHT) {
             body->height_offset.parts.high -= 4;
             return;
         }

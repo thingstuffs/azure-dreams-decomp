@@ -91,7 +91,7 @@ void jump_tyrant_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {

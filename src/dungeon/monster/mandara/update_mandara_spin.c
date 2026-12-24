@@ -58,10 +58,9 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     MandaraWavyStripBody *effect_data;
     u8 *direction_table;
     SpriteFrameState *tile;
-    void *context;
-    void *previous_context;
+    void *start;
     s32 random;
-    void *result;
+    void *end;
     s16 height;
     void *actor_to_reset;
 
@@ -83,12 +82,12 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
 
-        result = append_entity_display_text(actor, context = get_unused_text_buffer());
-        previous_context = context;
-        context = result;
-        result = expand_text_control_codes(dungeon_mandara_merry_dance_tail_message, context);
-        clear_byte_and_advance(result);
-        display_text_with_fullwidth_adjustment(previous_context);
+        end = get_unused_text_buffer();
+        start = end;
+        end = append_entity_display_text(actor, end);
+        end = expand_text_control_codes(dungeon_mandara_merry_dance_tail_message, end);
+        clear_byte_and_advance(end);
+        display_text_with_fullwidth_adjustment(start);
         play_sound_if_enabled(0x60A);
 
         tile = NODE_HEADER(actor->target)->sprite;
@@ -98,7 +97,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         center.vy = spawn.y + (spawn.h >> 1);
         draw_transformed_sprite_with_clip_rect(body, &spawn, &center, 1, 0);
 
-        effect_alloc = allocate_list_node(0x201, &scene_object_list_anchor.next);
+        effect_alloc = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect_alloc == 0) {
             return;
         }
@@ -127,7 +126,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if ((rotating_object != 0) && (body->action_timer < 0x34)) {
             rotating_object->facing =
                 (rotating_object->facing + ANGLE_STEP) & 0x3FFF;
-            effect_alloc = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            effect_alloc = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (effect_alloc != 0) {
                 s32 tile_x;
                 s32 tile_y;

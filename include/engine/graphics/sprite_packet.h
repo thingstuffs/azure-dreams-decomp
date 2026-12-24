@@ -40,6 +40,23 @@ typedef struct SpriteQuadPacket {
     PacketTexel tex3;
 } SpriteQuadPacket;
 
+/* A textured quad with one colour per corner (POLY_GT4). */
+typedef struct ShadedSpriteQuadPacket {
+    GpuLinkTag tag;
+    SpriteColor color0;
+    s16 x0, y0;
+    PacketTexel tex0;
+    SpriteColor color1;
+    s16 x1, y1;
+    PacketTexel tex1;
+    SpriteColor color2;
+    s16 x2, y2;
+    PacketTexel tex2;
+    SpriteColor color3;
+    s16 x3, y3;
+    PacketTexel tex3;
+} ShadedSpriteQuadPacket;
+
 struct Prim12;
 struct Prim12 *init_tpage_prims(struct Prim12 *prim);
 

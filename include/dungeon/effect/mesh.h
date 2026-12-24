@@ -7,18 +7,13 @@
 #include "sdk/libgpu_types.h"
 #include "shared/sprite_part_command.h"
 #include "shared/entity.h"
+#include "shared/fixed_vector.h"
 #include "shared/sprite_frame_state.h"
 
 extern SpritePartTexture mesh_edge_payload_template;
 
-typedef struct MeshEffectOrigin {
-    Fixed1616 x;
-    Fixed1616 y;
-    Fixed1616 z;
-} MeshEffectOrigin;
-
 /* The interpolated line publishes its three 16.16 coordinates to its mesh and sprite effects. */
-extern MeshEffectOrigin *effect_position_source;
+extern FixedVector3 *effect_position_source;
 
 /* Body of the interpolated line from the placed effect spell to its target: endpoints, the moving origin it publishes,
  * a twelfth of the span per step, and its own phase and tick count. */
@@ -32,7 +27,7 @@ typedef struct InterpolatedLineBody {
     s32 y1;
     s32 z1;
     u8 pad28[0xC];
-    MeshEffectOrigin origin;
+    FixedVector3 origin;
     s32 step_x;
     s32 step_y;
     s32 step_z;

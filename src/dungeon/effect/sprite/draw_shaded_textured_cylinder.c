@@ -12,6 +12,10 @@
 #include "engine/graphics/sprite_scratch.h"
 
 
+static inline s32 wrap_angle(s32 angle) {
+    return angle % 4096;
+}
+
 /* Draws a shaded, textured cylindrical wall using 16 quads. */
 s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value, s16 rotation,
                   s32 height, s16 radius, u8 blend_mode, u8 brightness)
@@ -33,7 +37,6 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         POLY_GT4 *prim;
         GpuContext *context;
         s32 angle_offset;
-        s32 raw_angle;
         s32 angle;
 
         context = game->draw_buffer;
@@ -76,11 +79,9 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         prim->b3 = brightness;
 
         angle_offset = segment * 0x100;
-        raw_angle = angle_offset + rotation;
         prim->v2 = 0xBF;
         prim->v3 = 0xBF;
-        angle_offset = (raw_angle / 4096) << 12;
-        angle = raw_angle - angle_offset;
+        angle = wrap_angle(angle_offset + rotation);
 
         scratch->vertices[2].vx = center->x +
             ((rsin(angle) >> 4) * radius >> 8);

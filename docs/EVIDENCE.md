@@ -19,8 +19,26 @@ changing a name, type or compilation boundary.
 | Shared layouts | `include/shared/`, `include/records/`, [type consolidation](TYPE_CONSOLIDATION.md) | Field offsets and accesses; unknown field names remain honest limits. |
 | Per-unit data declarations | `ledger/sized_declarations.tsv`, [type consolidation](TYPE_CONSOLIDATION.md) | Which unit keeps its own declaration of a data object and the compile trial that requires it. |
 | Unused padding | `ledger/pad_records.tsv`, [type consolidation](TYPE_CONSOLIDATION.md#unused-padding) | Which byte ranges preserve the layout and what the source and recorded accesses show. |
-| Routines with no reference found | `ledger/unreferenced_routines.tsv` | Where each routine was searched for by name and address, with no reference found and no entry in the recorded play sessions. An address the game computes by other arithmetic would not be seen, so this records an attempt and does not prove the routine unused. Each row also says how much of its scene was played, whether its image can be loaded on the console, whether copies of its code are called, and its own risk; rows whose scene was never entered, or that cannot be loaded, are weaker evidence. |
+| Routines with no reference found | `ledger/unreferenced_routines.tsv` | Where each routine was searched for by name and address, with no reference found and no entry in the recorded play sessions. An address the game computes by other arithmetic would not be seen, so this records an attempt and does not prove the routine unused. Each row also says how much of its scene was played, whether its image can be loaded on the console, whether copies of its code are called, and its own risk; rows whose scene was never entered, or that cannot be loaded, are weaker evidence. The columns are [defined below](#routines-with-no-reference-found). |
 | Routines called under another name | `ledger/placed_call_names.tsv` | Each caller whose compiled call lands on the routine although its source spells another routine's name; both names declare the same signature. |
+
+## Routines with no reference found
+
+`tools/unreferenced_routines.py` writes the searched columns of `ledger/unreferenced_routines.tsv`, for all rows by the same
+rules. It needs a code map, an index of recorded play sessions and the table of town scene images, none of which is in the
+repository. It holds back a row when a search finds a reference, or when the strength of its evidence would change.
+The totals searched (source files, bound calls, sessions) are those of the last run and are not renewed at every change of the tree.
+
+| Column | Meaning |
+| --- | --- |
+| `source_files` | Files of `src` and `include` that use the routine's name; its own file, include lines and other definitions of that name are not counted. |
+| `data_tables` | Places on the disc that hold or build one of its load addresses and are not explained by another load image. An equal value inside packed data, with no address beside it, is counted apart. |
+| `script_tables` | Calls of the routine among the decoded script calls of `tools/fixtures/script_returns/sites.tsv`; a call not resolved to one routine counts for each candidate. |
+| `bound_calls` | Calls in the built images whose target is the routine's code, among all rows of the code map's `call_bind` table (one per call instruction, named target or not). |
+| `play_sessions` | Routines entered in the recorded play sessions that are this one, by name, by address or by moved file; 0 means never entered. |
+| `scene_visited` | How many of the source files loaded with the routine, its own not counted, had a routine entered in play. For a scene these are the files only that scene holds, otherwise those of the smallest load unit around the routine. `yes`: all of them, or any of the resident code, which is always loaded; `partly`: some; `no`: none. |
+| `retail_load` | `no` when the routine is linked above the 2 MB of the console, or no load record names a scene image that holds it; otherwise `yes`. |
+| `twins` | Other places on the disc with the same instructions as the routine's first placement (jump targets, upper halves and offsets from registers other than the stack pointer ignored), and how many of them the image around them refers to. Bodies of two instructions are not compared: they match by chance. |
 
 The script-table investigation retains its original chronology and corrections.
 Do not copy the superseded entry-number offset from an early paragraph or an old

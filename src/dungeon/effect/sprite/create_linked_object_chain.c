@@ -27,7 +27,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
         return NULL;
     }
     for (i = 0; i < 18; i++) {
-        objects[i] = allocate_list_node(18, (i != 0) ? &objects[0]->next : &scene_object_list_anchor.next);
+        objects[i] = allocate_list_node(NODE_WITH_SPRITE, (i != 0) ? &objects[0]->next : &scene_object_list_anchor.next);
         if (objects[i] != NULL) {
             objects[i]->update_callback = update_linked_object_chain;
             position = objects[i]->position;

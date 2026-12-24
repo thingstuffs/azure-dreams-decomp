@@ -39,7 +39,7 @@ void create_brief_randomized_particle(ObjectPosition *origin);
 
 /* create_paired_vector_color_effect.c */
 union SpriteColor;
-void create_paired_vector_color_effect(TownCollectionLineUpdate update, const CollectionLineVector *vectors,
+void create_paired_vector_color_effect(TownCollectionLineUpdate update, const SVECTOR *vectors,
                                        const union SpriteColor *colors, struct TownCollectionSequence *sub_param);
 
 /* create_randomized_trail_particle.c */

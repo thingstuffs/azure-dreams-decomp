@@ -1,5 +1,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
@@ -26,7 +27,7 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
     /* fallthrough */
@@ -34,7 +35,7 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
         timer = body->action_count;
         body->height_offset.value -= body->action_data.height;
         if (timer != 0) {
-            body->action_data.height = -rsin(timer * 0x199) << 10;
+            body->action_data.height = -rsin(timer * (ANGLE_HALF_TURN / HOP_FRAMES)) << 10;
         }
 
         body->height_offset.value += body->action_data.height;

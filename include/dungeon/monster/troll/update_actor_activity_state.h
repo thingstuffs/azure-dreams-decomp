@@ -29,10 +29,10 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "engine/entity/effect_slots.h"
-extern s32 generate_random_value(void);
 #include "dungeon/actor/motion.h"
 
 #include "dungeon/monster/troll_frames.h"
+#include "dungeon/system/random.h"
 
 
 extern u8 troll_kind13_recovery_frames[];

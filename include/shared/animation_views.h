@@ -1,32 +1,16 @@
 #ifndef SHARED_ANIMATION_VIEWS_H
 #define SHARED_ANIMATION_VIEWS_H
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 
 struct SpritePartCommand;
-/* An animation entry is copied as four packed words: entries are 0x16 bytes apart, so they are only two-byte
- * aligned. This is not a layout of the game's own. */
-typedef struct { s32 words[4]; } __attribute__((packed)) PackedWords4;
-/* One animation entry; the explicit tail byte preserves its measured stride. */
-/* Borrowed 22-byte animation table entry; copy_anim_entry_and_widen_fields expands it into a current-frame
- * block. The animation owner supplies the table; how it is allocated is not known. */
+/* 22-byte entry of a model animation: a rotation and a byte translation. copy_anim_entry_and_widen_fields and
+ * copy_effect_transform expand it into the MATRIX of the current frame. */
 typedef struct AnimEntry {
-    PackedWords4 words;
-    s16 m22;
-    s8 tx; /* widened to dst->field_14 */
-    s8 ty; /* widened to dst->field_18 */
-    s8 tz; /* widened to dst->field_1C */
+    s16 m[3][3];
+    s8 t[3]; /* widened to the matrix translation */
     s8 enabled; /* zero: copy_effect_transform scales the copied matrix to zero */
 } AnimEntry;
-/* The 0x20-byte current-frame block copy_anim_entry_and_widen_fields expands an AnimEntry into: the four
- * leading words copied, the halfword and the three signed bytes widened to words. */
-typedef struct AnimFrame {
-    PackedWords4 words;
-    s16 m22;
-    s16 pad_12;
-    s32 tx;
-    s32 ty;
-    s32 tz;
-} AnimFrame;
 
 /* Eight-byte animation frame entry: SpriteFrameState.frame_entry points at one. Frame selection divides its value
  * by animation_tick_scale into the sprite's frame_ticks and copies its source into the sprite;

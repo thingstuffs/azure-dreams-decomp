@@ -1,5 +1,5 @@
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
+#include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/sprite.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgpu_packets.h"
@@ -23,6 +23,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
+#include "shared/monster_ids.h"
 void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) = update_traveling_strip_effect;
 const Box strip_texture_rect = {832,256,96,84};
 const Box strip_small_texture_rect = {832,340,4,4};
@@ -54,7 +55,7 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
     if (!passes_chance) {
         if (chance_value != 0xff) {
             adjust_source_value_and_finalize(entity, counter_halve_failed_message);
-            create_actor_value_popup(0x53, entity, -1, 1);
+            create_actor_value_popup(POPUP_STAT_HALVED | 3, entity, POPUP_LABEL_MISS, 1);
             return;
         }
     }
@@ -76,12 +77,12 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
         message_arg = expand_text_control_codes(counter_halved_message, message_arg);
         clear_byte_and_advance(message_arg);
         display_text_with_fullwidth_adjustment(result_arg);
-        create_actor_value_popup(0x53, entity, removed_count, 1);   /* The original shares the result popup call with the unchanged-value path. */
+        create_actor_value_popup(POPUP_STAT_HALVED | 3, entity, removed_count, 1);   /* The original shares the result popup call with the unchanged-value path. */
         return;
     }
 
     adjust_source_value_and_finalize(entity, counter_halve_failed_message);
-    create_actor_value_popup(0x53, entity, -1, 1);
+    create_actor_value_popup(POPUP_STAT_HALVED | 3, entity, POPUP_LABEL_MISS, 1);
 }
 
 
@@ -456,47 +457,46 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    LinkedPointPacket *packet_start;
-    LinkedPointScratch *scratch =
-        (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *tile;
-    LinkedPointPacket *draw_mode;
+    void *packet_start;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    PointPacket *tile;
+    DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
     packet_start = render_ctx->packetCursor;
-    scratch->ot = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->cursor = packet_start;
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
 
     for (;;) {
-        tile = scratch->cursor;
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->point.data,
-                                       &scratch->xy, &scratch->depth);
+        tile = scratch->packet_cursor;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        scratch->packet_cursor = tile + 1;
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+                                       &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->point.r = point->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < 0x1E0U) {
+            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
 
-            tile->point.r = tile->point.r * point->brightness / 256;
+            tile->r = tile->r * point->brightness / 256;
 
-            tile->point.g = tile->point.g * point->brightness / 256;
+            tile->g = tile->g * point->brightness / 256;
 
-            tile->point.b = tile->point.b * point->brightness / 256;
+            tile->b = tile->b * point->brightness / 256;
 
-            setlen(&tile->point, 2);
-            tile->point.code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], &tile->point);
+            setlen(tile, 2);
+            tile->code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
-            draw_mode = scratch->cursor;
-            scratch->cursor = draw_mode + 1;
+            draw_mode = scratch->packet_cursor;
+            scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -510,7 +510,7 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     }
 
     final_render_ctx = render_state->draw_buffer;
-    final_render_ctx->packetCursor = scratch->cursor;
+    final_render_ctx->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -667,7 +667,7 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
 
     object = effect->target;
     traveling_strip_effect_updated[0] = 1;
-    if (object->species >= 0x33 && object->species <= 0x36) {
+    if (object->species >= MONSTER_WALL_OF_FIRE && object->species <= MONSTER_ROCK) {
         NODE_MARK_REMOVE(effect);
         return;
     }
@@ -776,7 +776,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
         }
         break;
     }
-    if (body->target->species >= 0x33 && body->target->species <= 0x36) {
+    if (body->target->species >= MONSTER_WALL_OF_FIRE && body->target->species <= MONSTER_ROCK) {
         sprite->flags |= SPRITE_HIDDEN;
     }
 }
@@ -963,7 +963,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
                 current_target = owner->target;
                 kind_or_shade = current_target->species;
                 target_render = NODE_HEADER(current_target)->sprite;
-                if ((u32)(kind_or_shade - 0x33) >= 4) {
+                if ((u32)(kind_or_shade - MONSTER_WALL_OF_FIRE) >= 4) {
                     target_render->flags |= SPRITE_ANIM_PAUSED;
                     owner->target->flags14 |= ACTOR_MOTION_HELD;
                 }

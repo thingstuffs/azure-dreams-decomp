@@ -30,7 +30,7 @@
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_18fa800_entry)(GrowingTargetSpellBody *, ObjectPosition *) = run_growing_target_effect;
+void (*const dungeon_18fa800_entry)(TimedSpellBody *, ObjectPosition *) = run_growing_target_effect;
 
 /* spell.phase of the spell that paralyses its target. */
 enum ParalysisSpellPhase {
@@ -43,7 +43,7 @@ enum ParalysisSpellPhase {
 };
 
 /* Advances a targeted effect through movement, particle spawning, target interaction, and cleanup. */
-void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosition *motion)
+void run_growing_target_effect(TimedSpellBody *effect_state, ObjectPosition *motion)
 {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
@@ -59,14 +59,14 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     s32 phase;
     s32 tile_coord;
 
-    actor = effect_state->spell.caster;
-    phase = effect_state->spell.phase;
+    actor = effect_state->effect.caster;
+    phase = effect_state->effect.phase;
     actor_data = NODE_HEADER(actor)->sprite; effect_state->ticks_left--;
 
     actor_header = NODE_HEADER(actor);
     switch (phase) {
     case PARALYSIS_SPELL_WAIT_RELEASE:
-        if ((effect_state->spell.context[0] & ACTION_SPELL_RELEASED) == 0) {
+        if ((effect_state->effect.context[0] & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
 
@@ -104,7 +104,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
         motion->velocity_z.v = motion->velocity_z.v /
             effect_state->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        effect_state->spell.phase++;
+        effect_state->effect.phase++;
         break;
 
     case PARALYSIS_SPELL_FLY:
@@ -199,7 +199,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
             }
         }
         effect_state->ticks_left = 10;
-        effect_state->spell.phase++;
+        effect_state->effect.phase++;
         break;
 
     case PARALYSIS_SPELL_GROW:
@@ -208,11 +208,11 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
         }
         if (actor->target == 0) {
             effect_state->ticks_left = 8;
-            effect_state->spell.phase = PARALYSIS_SPELL_WAIT_PARTS;
+            effect_state->effect.phase = PARALYSIS_SPELL_WAIT_PARTS;
             break;
         }
         effect_state->ticks_left = 20;
-        effect_state->spell.phase++;
+        effect_state->effect.phase++;
         break;
 
     case PARALYSIS_SPELL_HOLD:
@@ -228,7 +228,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
                 2);
         }
         effect_state->ticks_left = 10;
-        effect_state->spell.phase++;
+        effect_state->effect.phase++;
         break;
 
     case PARALYSIS_SPELL_FADE:
@@ -236,12 +236,12 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
             break;
         }
         effect_state->ticks_left = 4;
-        effect_state->spell.phase++;
+        effect_state->effect.phase++;
         break;
 
     case PARALYSIS_SPELL_WAIT_PARTS:
-        if ((s16)effect_state->child_flags & 0x8000) {
-            effect_state->child_flags &= 0x7FFF;
+        if (effect_state->particle_flags & 0x8000) {
+            effect_state->particle_flags &= 0x7FFF;
         } else {
             if (effect_state->ticks_left <= 0) {
                 g_dungeon_status.active_actor = 0;
@@ -255,7 +255,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
 /* Advance the target's growth animation, then fade its color and mark completion. */
 void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPosition *unused_position,
                    SpriteFrameState *sprite) {
-    *&owner->parent_effect->child_flags |= 0x8000;
+    *&owner->parent_effect->particle_flags |= 0x8000;
     owner->timer--;
     advance_sprite_animation_and_textures(sprite);
 
@@ -294,10 +294,10 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
 void ramp_progress_value_over_countdown(GrowingTargetRipple *ripple) {
     s32 remaining;
     s32 progress;
-    GrowingTargetSpellBody *linked_object;
+    TimedSpellBody *linked_object;
 
     linked_object = ripple->spell;
-    linked_object->child_flags |= 0x8000;
+    linked_object->particle_flags |= 0x8000;
 
     progress = ripple->brightness;
     if (progress < 0x50) {

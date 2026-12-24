@@ -38,7 +38,7 @@ enum ResolvedEffectPhase {
    completion message. */
 void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *owner = effect_state->owner;
-    DirectionOffsetTable directions = resolved_item_direction_table;
+    EffectDirectionOffsets directions = resolved_item_direction_table;
     ObjectNodeHeader *owner_header = NODE_HEADER(owner);
     ObjectPosition *owner_position = owner_header->position;
     SpriteFrameState *owner_sprite = owner_header->sprite;
@@ -69,7 +69,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
         }
         break;
     case RESOLVED_EFFECT_SPAWN_COPY:
-        node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (node != NULL) {
             projectile = NODE_BODY(node);
             projectile->velocity_x = directions.entries[effect_state->direction].x << 16;

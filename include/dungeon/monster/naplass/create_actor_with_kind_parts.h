@@ -9,9 +9,9 @@
 #include "dungeon/actor/animation.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
+#include "dungeon/system/random.h"
 struct R03_80170A28_S_80170A28_2;
 
 
-extern s32 generate_random_value(void);
 
 #endif

@@ -24,7 +24,7 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
     }
     actor_flags = player->actor.action_work.player.input_flags;
     if (!(actor_flags & PLAYER_ON_GROUND)) {
-        player->actor.action_work.player.input_flags = actor_flags | 1;
+        player->actor.action_work.player.input_flags = actor_flags | PLAYER_LANDING_DUE;
     }
     g_dungeon_status.movement_frames_left--;
     if (g_dungeon_status.movement_frames_left <= 0) {

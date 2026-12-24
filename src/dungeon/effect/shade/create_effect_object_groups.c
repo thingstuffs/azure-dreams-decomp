@@ -36,9 +36,9 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
 
     while (group_index >= 0) {
         for (object_index = 15; object_index >= 0; object_index--) {
-            object_flags = 2;
+            object_flags = NODE_SPRITE;
             if (object_index != 0) {
-                object_flags = 0x202;
+                object_flags = NODE_SPRITE | NODE_EVICTABLE;
             }
             object = allocate_flagged_object_node(object_flags);
             if (object != 0) {

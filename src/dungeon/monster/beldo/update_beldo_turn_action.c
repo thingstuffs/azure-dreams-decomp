@@ -50,7 +50,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (part->frameTable == beldo_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
-            body->action_phase = 1;
+            body->action_phase = HIKEWNE_SLEEP_SINK;
             body->action_callback.handler = 0;
             actor->flags1C &= ~ACTOR_HOVERING;
             return;
@@ -139,7 +139,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
                 return;
             }
 
-            if (relink_hikewne_path(body, motion, part, 0) == 0) {
+            if (resolve_monster_turn_choice(body, motion, part, 0) == 0) {
                 return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;

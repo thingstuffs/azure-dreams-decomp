@@ -16,7 +16,7 @@ s32 create_burst_particle_spawner(struct ObjectPosition *origin)
     ObjectNodeHeader **init_data;
     clear_resident_bit(0x97);
     init_data = &scene_object_list_anchor.next;
-    object = allocate_list_node(0x312, init_data);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, init_data);
     if (object != 0) {
         object_data = spawn_burst_particles_around_origin;
         object->update_callback = object_data;

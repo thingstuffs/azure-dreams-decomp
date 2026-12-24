@@ -20,7 +20,7 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorR
     SpriteFrameState *sprite;
     OffsetSpritePulseBody *work;
 
-    object = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = &advance_effect_fade_scale_and_pulse;
         register_node(object, project_sprite_chain);

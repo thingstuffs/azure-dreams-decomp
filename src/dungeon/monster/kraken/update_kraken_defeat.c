@@ -43,18 +43,12 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     case ACTOR_HOP_DEFEAT_JUMP:
     {
         ActorRecord *entity_view = entity;
-        u32 clear_bit_27 = 0xF7FFFFFF;
-        u32 clear_bit_18;
         u32 entity_flags;
-        u16 state_flags;
 
-        state_flags = body->action_state_flags;
-        clear_bit_18 = -0x40001;
-        state_flags |= ACTION_NO_GRAVITY;
-        body->action_state_flags = state_flags;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         entity_flags = (entity_view->flags1C);
-        entity_flags &= clear_bit_27;
-        entity_flags &= clear_bit_18;
+        entity_flags &= ~ACTOR_GROUNDED;
+        entity_flags &= ~ACTOR_HOVERING;
         entity_view->flags1C = entity_flags;
         motion->velocity_x.v = velocity_x << 0x10;
         motion->velocity_y.v = velocity_y << 0x10;

@@ -16,7 +16,7 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     GpuContext *context;
     s16 texture_page;
     RadialBandQuadScratch *band;
-    MeshEffectOrigin *offsets;
+    FixedVector3 *offsets;
     s32 *screen0;
     s32 *screen1;
     s32 *screen2;

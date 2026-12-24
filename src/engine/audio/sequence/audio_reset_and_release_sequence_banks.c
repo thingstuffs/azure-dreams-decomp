@@ -9,7 +9,6 @@
 void audio_reset_and_release_sequence_banks(void)
 {
     s32 slot_index;
-    SoundBankSlot *slot;
 
     audio_reset_all_voices();
 
@@ -20,10 +19,9 @@ void audio_reset_and_release_sequence_banks(void)
     }
     slot_index = 0;
 
-    slot = audio_bank_slots;
-    for (; slot_index < 8; slot_index++, slot++) {
-        if (slot->marker >= 0) {
-            release_sound_ram_block(slot->transfer.spu_address);
+    for (; slot_index < 8; slot_index++) {
+        if (audio_bank_slots[slot_index].marker >= 0) {
+            release_sound_ram_block(audio_bank_slots[slot_index].transfer.spu_address);
         }
     }
 

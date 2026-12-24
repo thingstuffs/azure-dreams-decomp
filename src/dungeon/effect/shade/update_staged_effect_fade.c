@@ -98,7 +98,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 glow_color += color_step;
                 glow->x2 = glow_color;
                 glow->y2 = glow_color;
-                draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
+                draw_textured_ellipse(glow, &draw_params, 1, 0);
             }
             frames_left = --effect->stage_ticks;
             if ((s16)frames_left > 0) {
@@ -139,7 +139,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 glow_color += color_step;
                 glow->x2 = glow_color;
                 glow->y2 = glow_color;
-                draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
+                draw_textured_ellipse(glow, &draw_params, 1, 0);
             }
             if (effect->group_index != 0) {
                 fast_color = sprite->color.c.g;

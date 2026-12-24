@@ -100,7 +100,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_record_entry_and_value(sprite, (actor_default_frames + 8)[direction & 7], 0);
             if (move_kind < 4) {
-                player->actor.action_work.player.input_flags |= 1;
+                player->actor.action_work.player.input_flags |= PLAYER_LANDING_DUE;
             } else if (move_kind == 2 || move_kind == 4) {
                 player->actor.action_phase = PLAYER_HOP_LOW_BEGIN;
             }

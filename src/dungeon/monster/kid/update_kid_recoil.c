@@ -17,7 +17,7 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Updates directional hop motion and returns the actor to its tile on landing. */
-void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 flight_timer;
     s32 direction;

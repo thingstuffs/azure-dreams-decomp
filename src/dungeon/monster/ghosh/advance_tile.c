@@ -37,10 +37,7 @@ static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction)
 
 /* Choose a movement heading, advance the actor, and update its movement state. */
 void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    ObjectNodeHeader *previous_node;
-    ActorRecord *previous_actor;
     s32 tile_mask;
-    s16 *turn_offsets;
     s32 target_y;
     s32 target_x;
     s16 trial_heading;
@@ -100,9 +97,9 @@ void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused
                     s32 dir_index;
 
                     x_table_base = dir_step_x;
-                    dir_index = ((actor->approach_direction + ((*heading_ref)->facing >> 9)) & 7) * 2;
-                    target_x = position_base->tile_x + (u16)x_table_base[dir_index >> 1];
-                    target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index >> 1];
+                    dir_index = (actor->approach_direction + ((*heading_ref)->facing >> 9)) & 7;
+                    target_x = position_base->tile_x + (u16)x_table_base[dir_index];
+                    target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index];
                     if ((sprite->tile_x != (target_x & 0xFFFFU))
                         || (sprite->tile_y != (target_y & 0xFFFFU))) {
                         heading_state = &body->action_state_flags;
@@ -133,14 +130,13 @@ void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused
         }
         turn_index = 0;
         x_offsets = dir_step_x;
-        turn_offsets = actor_turn_angle_offsets;
         do {
             heading = actor->facing;
             if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
-                move_result = *turn_offsets;
+                move_result = actor_turn_angle_offsets[turn_index];
                 trial_heading = heading - move_result;
             } else {
-                move_result = *turn_offsets;
+                move_result = actor_turn_angle_offsets[turn_index];
                 trial_heading = heading + move_result;
             }
             if (check_movement_clearance_and_height(trial_heading, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
@@ -174,10 +170,8 @@ void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused
                 break;
             }
             if ((turn_index != 0) || ((reference_tile_object.tile_x == sprite->tile_x && reference_tile_object.tile_y == sprite->tile_y))
-                || (check_entity_relation(actor, (previous_node = primary_actor_record->previous_actor_header,
-                    previous_actor = NODE_BODY(previous_node))) == 0)) {
+                || (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) == 0)) {
                 turn_index += 1;
-                turn_offsets += 1;
             } else {
                 return;
             }

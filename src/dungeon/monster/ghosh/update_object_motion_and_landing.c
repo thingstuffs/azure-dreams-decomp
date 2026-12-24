@@ -53,19 +53,8 @@ repeat_settling:
     }
     ticks_left = --motion->phase_timer;
     if (ticks_left != 0) {
-        s32 interp_target_x;
-        s32 current_x;
-        s32 interp_target_y;
-        s32 current_y;
-
-        interp_target_x = position->velocity_x.w.i << 6;
-        current_x = position->x.w.i - TILE_SIZE / 2;
-        position->x.w.i = (position->x.w.i
-            + (interp_target_x - current_x) / ticks_left);
-        interp_target_y = position->velocity_y.w.i << 6;
-        current_y = position->y.w.i - TILE_SIZE / 2;
-        position->y.w.i = (position->y.w.i
-            + (interp_target_y - current_y) / motion->phase_timer);
+        position->x.w.i += distance_to_tile_center(position->velocity_x.w.i, position->x.w.i) / ticks_left;
+        position->y.w.i += distance_to_tile_center(position->velocity_y.w.i, position->y.w.i) / motion->phase_timer;
         position->z.w.i = (position->z.w.i
             + ((position->velocity_z.w.i
             - position->z.w.i) / motion->phase_timer));

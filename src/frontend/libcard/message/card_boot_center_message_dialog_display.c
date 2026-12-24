@@ -11,5 +11,5 @@ void card_boot_center_message_dialog_display(CardMessageDialogBody *dialog) {
     linked_state = dialog->entries[5];
     linked_state->block->fields.x = 0xA0;
     linked_state->block->fields.y = 0x78;
-    linked_state->payload.data = dialog->window_packets;
+    linked_state->draw_commands = dialog->window_packets;
 }

@@ -23,7 +23,7 @@
 /* Allocates an object and initializes its state and attached data from the supplied flags and values. */
 /* Creates Dreamin with default frames at dreamin_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 init_mode;
     SpriteFrameState *data_0c;
     ObjectPosition *position;
@@ -42,7 +42,7 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 tile_x, s16 tile_y,
     if (object != NULL) {
         body = object + 1;
         state = body;
-        object->update_callback = update_dragon_motion_and_facing;
+        object->update_callback = update_monster_motion_and_facing;
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         position = object->position;

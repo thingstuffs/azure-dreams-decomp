@@ -5,6 +5,7 @@
 #include "modules/dungeon_ovl_e1b054.h"
 #include "common.h"
 
-void *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

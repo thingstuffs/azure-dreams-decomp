@@ -24,6 +24,17 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
+/* SpellEffectHeader.phase of the paralysis spell that flies ahead of the caster. */
+enum AimedParalysisPhase {
+    AIMED_PARALYSIS_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
+    AIMED_PARALYSIS_FLY = 1, /* fly to the target tile, then wait for frame 7 */
+    AIMED_PARALYSIS_ARRIVE = 2, /* eight ticks at the target tile, near the end create the particle; without a target go to WAIT_PARTS */
+    AIMED_PARALYSIS_BEGIN_HIT = 240, /* start the hit; also when caster and target are off screen */
+    AIMED_PARALYSIS_HIT = 241, /* change the size of the target for ten ticks, try to paralyse it when six are left */
+    AIMED_PARALYSIS_WAIT_PARTS = 255, /* wait until no part was updated */
+    AIMED_PARALYSIS_FINISH = 256, /* wait ten ticks, then remove the effect */
+};
+
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
 void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -59,16 +70,16 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     if (state > 0) {
         actor = effect->spell.caster;
         switch (state) {
-        case 1:
+        case AIMED_PARALYSIS_FLY:
             original_count = (s16)count;
             state = 20;
             count = state - original_count;
             break;
-        case 2:
+        case AIMED_PARALYSIS_ARRIVE:
             count = 8;
             break;
-        case 240:
-        case 241:
+        case AIMED_PARALYSIS_BEGIN_HIT:
+        case AIMED_PARALYSIS_HIT:
             count = 8;
             break;
         default:
@@ -77,7 +88,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         }
         distance = count;
         while (distance >= 0) {
-            particle = allocate_list_node(786, &scene_object_list_anchor.next);
+            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != 0) {
                 s16 flags;
                 SpriteSourceEntry *tpl;
@@ -119,7 +130,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
 
     mode = effect->spell.phase;
     switch (mode) {
-    case 0:
+    case AIMED_PARALYSIS_WAIT_RELEASE:
     {
         void *target;
         s32 delta_x;
@@ -140,7 +151,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 render_data = NODE_HEADER(target)->sprite;
                 if ((render_data->flags & SPRITE_OFFSCREEN) != 0) {
                     if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
-                        effect->spell.phase = 240;
+                        effect->spell.phase = AIMED_PARALYSIS_BEGIN_HIT;
                         return;
                     }
                 }
@@ -194,7 +205,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         break;
     }
 
-    case 1:
+    case AIMED_PARALYSIS_FLY:
     {
         if (effect->ticks_left >= 0) {
             motion->x.v += motion->velocity_x.v;
@@ -213,13 +224,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         break;
     }
 
-    case 2:
+    case AIMED_PARALYSIS_ARRIVE:
     {
         u16 frame_counter = effect->frame + 1;
         effect->frame = frame_counter;
         if (effect->ticks_left == mode) {
             if (actor->target != 0) {
-                particle = allocate_list_node(770, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != 0) {
                     s32 coordinate;
 
@@ -239,24 +250,24 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         }
         if (effect->ticks_left <= 0) {
             if (actor->target != 0) {
-                effect->spell.phase = 240;
+                effect->spell.phase = AIMED_PARALYSIS_BEGIN_HIT;
                 return;
             }
             unlink_node(NODE_HEADER(effect));
-            effect->spell.phase = 255;
+            effect->spell.phase = AIMED_PARALYSIS_WAIT_PARTS;
             return;
         }
         break;
     }
 
-    case 240:
+    case AIMED_PARALYSIS_BEGIN_HIT:
         unlink_node(NODE_HEADER(effect));
         effect->ticks_left = 10;
         initialize_timed_motion_step(8, 16);
         effect->spell.phase++;
         return;
 
-    case 241:
+    case AIMED_PARALYSIS_HIT:
         select_target_sprite_scale(actor->target, effect->ticks_left);
         if (effect->ticks_left == 6 && try_trigger_target_record_effect(actor->target, 4, actor) == 0 &&
             actor->target != 0) {
@@ -265,10 +276,10 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         if (effect->ticks_left > 0)
             break;
         unlink_node(NODE_HEADER(effect));
-        effect->spell.phase = 255;
+        effect->spell.phase = AIMED_PARALYSIS_WAIT_PARTS;
         return;
 
-    case 255:
+    case AIMED_PARALYSIS_WAIT_PARTS:
     {
         s32 effect_flags;
         effect_flags = effect->child_flags;
@@ -282,7 +293,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         }
     }
 
-    case 256:
+    case AIMED_PARALYSIS_FINISH:
         if (effect->ticks_left < 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(effect);

@@ -1,6 +1,6 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
+#include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 /* Particle rendering, timed display slots, and an actor tint and particle sequence. */
 #include "dungeon/effect/particle/advance_object_spawning_displays_high.h"
@@ -78,7 +78,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
         center[1] = rect_table.rect[slot].y + 0x30;
         draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center, 1, 1);
 
-        effect = allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != 0) {
             effect_work = NODE_BODY(effect);
             effect_work->remaining = 7;
@@ -124,7 +124,7 @@ void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *
     DisplaySpawnerEffectBody *state;
     ObjectPosition *source_position;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         state = NODE_BODY(object);
         state->timer = 0xB;
@@ -162,48 +162,47 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     GpuContext *render_ctx = render_state->draw_buffer;
-    LinkedPointPacket *packet_start;
-    LinkedPointScratch *scratch =
-        (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *tile;
-    LinkedPointPacket *draw_mode;
+    void *packet_start;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    PointPacket *tile;
+    DR_MODE *draw_mode;
     s32 color_value;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
     packet_start = render_ctx->packetCursor;
-    scratch->ot = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->cursor = packet_start;
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
 
     for (;;) {
-        tile = scratch->cursor;
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->point.data,
-                                       &scratch->xy, &scratch->depth);
+        tile = scratch->packet_cursor;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        scratch->packet_cursor = tile + 1;
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+                                       &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->point.r = point->color;
+        if (scratch->sort_depth < 0x1E0U) {
+            *(u32 *)&tile->r = point->color;
 
-            tile->point.r = tile->point.r * point->brightness / 128;
+            tile->r = tile->r * point->brightness / 128;
 
-            tile->point.g = tile->point.g * point->brightness / 128;
+            tile->g = tile->g * point->brightness / 128;
 
-            color_value = tile->point.b * point->brightness;
-            tile->point.b = (color_value / 128);
+            color_value = tile->b * point->brightness;
+            tile->b = (color_value / 128);
 
-            setlen(&tile->point, 2);
-            tile->point.code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], &tile->point);
+            setlen(tile, 2);
+            tile->code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
-            draw_mode = scratch->cursor;
-            scratch->cursor = draw_mode + 1;
+            draw_mode = scratch->packet_cursor;
+            scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         /* the preceding header's +0x18 holds the next node */
@@ -217,7 +216,7 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
         break;
     }
 
-    render_state->draw_buffer->packetCursor = scratch->cursor;
+    render_state->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -239,7 +238,7 @@ void spawn_lowering_effect_under_parent(ObjectNodeHeader *parent_node, s32 direc
     PointRecord *state;
     s32 jitter;
 
-    spawned = allocate_list_node(0x211, &parent_node->next);
+    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent_node->next);
     if (spawned != 0) {
         spawned->update_callback = lower_timed_effect_position;
         jitter = rand();
@@ -310,7 +309,7 @@ void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unu
     ObjectNodeHeader *object;
     ObjectPosition *source_position;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         state = NODE_BODY(object);
         state->remaining = 0x3C;
@@ -470,7 +469,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 world_offset = &view_reference_entity;
                 sprite_rgb = 0x80;
                 do {
-                    particle = allocate_flagged_object_node(0x212);
+                    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (particle != 0) {
                         burst_tail = NODE_BODY(particle);
                         burst_tail->timer = 8;
@@ -548,7 +547,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                     sprite_rgb = 0x80;
                     do
                     {
-                        particle = allocate_flagged_object_node(0x212);
+                        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                         if (particle != 0) {
                             burst_tail = NODE_BODY(particle);
                             burst_tail->timer = 8;
@@ -622,7 +621,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         if (effect->timer != 11) {
             return;
         }
-        particle = allocate_flagged_object_node(0x212);
+        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle == 0) {
             return;
         }
@@ -671,7 +670,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             spawn_tile = &reference_tile_object;
             world_offset = &view_reference_entity;
             do {
-                particle = allocate_flagged_object_node(0x212);
+                particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (particle != 0) {
                     burst_tail = NODE_BODY(particle);
                     burst_tail->timer = 12;

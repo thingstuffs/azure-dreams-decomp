@@ -7,6 +7,7 @@
 #include "shared/actor_status_flags.h"
 
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/def_table.h"
 #include "shared/record_ptrs.h"
 #include "shared/object_flags.h"
@@ -188,6 +189,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
                 merged_entry->stored_level = 0;
             }
             ability_count += 1;
+            /* BYTES: Indexing the seen rows as an array swaps the operands of the row address. */
             visited_row = (u8 *)(source_side * 3 + (unsigned long)seen_rows);
             visited_index = scan_index >> 1;
             visited_row[visited_index] = 1;
@@ -237,7 +239,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     if (destination == 0) {
         update_owner_class_bits(result);
     }
-    if ((result->carried_item.kind != 0) && !(result->carried_item.flags & 0x20)) {
+    if ((result->carried_item.kind != 0) && !(result->carried_item.flags & ITEM_IN_USE)) {
         *(s32 *)&result->carried_item = 0;
     }
     owner_action = 0;
@@ -273,11 +275,11 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         }
         slot_index = find_linked_object_slot_index(donor);
         ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
-        zero_words(&familiar_record_storage[donor_runtime->flags & 0x1F], 0x23);
-        familiar_record_slots[donor_runtime->flags & 0x1F] = 0;
+        zero_words(&familiar_record_storage[donor_runtime->flags & FAMILIAR_RECORD_MASK], 0x23);
+        familiar_record_slots[donor_runtime->flags & FAMILIAR_RECORD_MASK] = 0;
         clear_item_slot(donor_runtime);
-        if ((result->status_flags & 0x800000) && result->species != MONSTER_KEWNE && result->species != 0x39) {
-            result->status_flags &= ~0x800000;
+        if ((result->status_flags & TALENT_KEEPS_APPEARANCE) && result->species != MONSTER_KEWNE && result->species != 0x39) {
+            result->status_flags &= ~TALENT_KEEPS_APPEARANCE;
         }
         NODE_MARK_REMOVE(donor);
     }

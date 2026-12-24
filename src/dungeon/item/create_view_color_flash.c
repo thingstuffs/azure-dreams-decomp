@@ -11,7 +11,7 @@ void create_view_color_flash(s32 payload, s16 trigger_event) {
     ObjectNodeHeader *object;
     ViewColorFlashState *state;
 
-    object = allocate_list_node(0x200, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         state = NODE_BODY(object);
         state->frames_remaining = 0x20;

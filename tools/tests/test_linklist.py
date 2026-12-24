@@ -56,7 +56,6 @@ class Inert(Fixture):
         self.assertEqual(K.load(self.root), ({}, {}, {}, {}))
         self.assertIsNone(K.placement(self.root, "dungeon", 0xFB0664, row="dungeon/func_80F90664"))
         self.assertEqual(K.window_files(self.root, ["dungeon/func_80F90664"]), [])
-        self.assertEqual(K.evidence_offsets(self.root, "dungeon", {0xFB0664}), set())
         self.assertEqual(K.check(self.root, {}, {}, lambda rid: None), [])
 
 
@@ -150,7 +149,6 @@ class Inputs(Fixture):
         self.assertEqual(K.window_files(self.root, ["dungeon/func_unrelated"]), [])
         self.assertEqual(K.window_files(self.root, [COPY["row"]]),
                          ["config/link/dungeon/bank_fa7000.json", "config/link/dungeon/bank_fad000.json"])
-        self.assertEqual(K.evidence_offsets(self.root, "dungeon", {0xFB0664, 0xFAA664}), {0xFAA664})
 
     def test_window_files_include_rule3_home_images(self):
         helper_home = {"row": "dungeon/func_800CF1BC", "tu": "src/dungeon/h.c", "home": "dungeon/func_800CF1BC",
@@ -160,25 +158,6 @@ class Inputs(Fixture):
                    image("bank_fad000", "0xFAD000", "0x8016A800",
                          [COPY, dict(helper_home, row="dungeon/func_80FB0700", foff="0xFB0700", vma="0x8016DF00")]))
         self.assertIn("config/link/dungeon/engine.json", K.window_files(self.root, [COPY["row"]]))
-
-    def test_cross_container_home_compiles_with_its_own_family_evidence(self):
-        # decision 75 (A): a dungeon placement of a town home binds the TOWN scope, under a separate key
-        town_home = {"row": "town/func_8008D7CC", "tu": "src/town/t.c", "home": "town/func_8008D7CC",
-                     "foff": "0x1B7CC", "vma": "0x8008D7CC", "size": 56}
-        self.write(image("bank_fa7000", "0xFA7000", "0x80170800", [HOME]),
-                   image("bank_fad000", "0xFAD000", "0x8016A800",
-                         [COPY, dict(town_home, row="dungeon/func_80FB0800", foff="0xFB0800", vma="0x8016E000")]))
-        d = self.root / "config/link/town"
-        d.mkdir(parents=True)
-        (d / "engine.json").write_text(json.dumps(dict(image("engine", "0x0", "0x80072000", [town_home], size="0x80000",
-                                                               layout=None), image="town/engine", container="town")))
-        e = K.load(self.root)[2]["dungeon/func_80FB0800"]
-        self.assertEqual(K.evidence_scope(self.root, e), ("town", 0x1B7CC))
-        self.assertEqual(K.evidence_offsets(self.root, "dungeon", {0xFB0664, 0xFB0800}), {0xFAA664})
-        self.assertEqual(K.cross_evidence(self.root, "dungeon", {0xFB0664, 0xFB0800}), {"town": {0x1B7CC}})
-        with self.assertRaisesRegex(ValueError, "evidence_scope"):
-            K.evidence_foff(self.root, e)
-
 
 class Check(Fixture):
     def test_split_registry_and_module_consistency(self):
@@ -191,6 +170,12 @@ class Check(Fixture):
         self.assertEqual(K.check(self.root, splits, reg, tu), [])
         bad = dict(splits, dungeon=[splits["dungeon"][0], split("func_80F90664", 0xFB0664, 0x8016DE68)])
         self.assertTrue(any("vma" in p for p in K.check(self.root, bad, reg, tu)))
+        named = lambda name, home=None: dict(splits, dungeon=[dict(splits["dungeon"][0], **({"true_name": home} if home else {})),
+                                                              dict(splits["dungeon"][1], true_name=name)])
+        self.assertEqual(K.check(self.root, named("func_8016DE64"), reg, tu), [])
+        problems = K.check(self.root, named("func_80F90664"), reg, tu)          # right address, name of the file sweep
+        self.assertEqual(len(problems), 1); self.assertIn("true_name func_80F90664", problems[0]); self.assertIn("func_8016DE64", problems[0])
+        self.assertEqual(K.check(self.root, named("func_8016DE64", home="func_80F8A664"), reg, tu), [])     # a home keeps its own name
         bad = dict(splits, dungeon=[splits["dungeon"][0], split("func_80F90664", 0xFB0664, 0x8016DE64, result="FAIL")])
         self.assertTrue(any("not a MATCH" in p for p in K.check(self.root, bad, reg, tu)))
         stale = dict(reg); stale[COPY["row"]] = {"c_path": "x/func_80F90664.c"}

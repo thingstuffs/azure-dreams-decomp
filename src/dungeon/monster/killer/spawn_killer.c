@@ -27,7 +27,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Killer with default frames at killer_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer(s16 flags, s32 tile_x, s32 tile_y, s32 spawn_height)
+ActorRecord *spawn_killer(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result = 0;
     ObjectNodeHeader *created;
@@ -45,7 +45,7 @@ void *spawn_killer(s16 flags, s32 tile_x, s32 tile_y, s32 spawn_height)
     created = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (created != 0) {
         result = NODE_BODY(created);
-        created->update_callback = update_dragon_motion_and_facing;
+        created->update_callback = update_monster_motion_and_facing;
         result->species = MONSTER_KILLER;
         register_node(created, project_sprite_chain);
 

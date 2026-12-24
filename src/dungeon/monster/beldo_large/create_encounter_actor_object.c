@@ -18,7 +18,7 @@ void create_encounter_actor_object(void) {
     ObjectPosition *position;
     void *position_storage;
 
-    object = allocate_flagged_object_node(0x112);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION);
     if (object != 0) {
         render_state = object->sprite;
         body_storage = object + 1;

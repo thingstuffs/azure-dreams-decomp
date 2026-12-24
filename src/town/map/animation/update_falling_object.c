@@ -46,7 +46,7 @@ void update_falling_object(TownMapFallingObject *object)
             return;
         }
         object->motion.fixed.z.w.i = 0;
-        effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             effect->update_callback = fade_sprite_until_animation_ends;
             register_node(effect, project_sprite_chain);

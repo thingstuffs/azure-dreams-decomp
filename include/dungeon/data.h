@@ -118,7 +118,7 @@ extern s32 selected_item_action_alias;
 
 extern u16 actor_direction_dispatch_key;
 extern s16 beldo_camera_position[ 4 ];
-extern struct CameraRotationTarget beldo_camera_rotation;
+extern struct Vec3s beldo_camera_rotation;
 #include "dungeon/monster/beldo_large_frames.h"
 extern s16 beldo_script_timer;
 extern u8 encounter_transition_pool_script[ ];
@@ -339,7 +339,6 @@ extern char attack_loss_opening_text[];
 extern char attack_loss_unnamed_text[];
 extern u8 strength_increased_ability_text[];
 extern u8 player_facing_camera_direction_frames[];
-void ashra_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 return_effect_sprite_source[];
 s32 actor_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 attached_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

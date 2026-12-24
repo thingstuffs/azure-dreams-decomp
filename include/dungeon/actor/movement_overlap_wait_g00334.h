@@ -16,6 +16,6 @@ struct ObjectPosition;
 extern void begin_actor_random_warp(struct ActorRecord *entity, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite, struct ActorRecord *entity_state);
 
 /* Functions defined in this file. */
-void begin_actor_overlap_wait(struct ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
+void begin_actor_settle(struct ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
 #endif

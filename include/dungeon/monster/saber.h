@@ -70,13 +70,13 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
 void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
+void walk_monster_to_tile_and_reset_height(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
 void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
+void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
-void begin_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
+void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
 
 
 extern u8 saber_hop_start_frames;
@@ -89,8 +89,8 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
 
 extern ActorActionHandler saber_callbacks[];
 
-void *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height);
-void saber_attack_actors_on_target_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
+struct ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
 void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Interior code addresses stored in saber_slot_g_callback_table. */
@@ -129,7 +129,7 @@ typedef struct {
     u8 color[3];
     u8 pad_03;
     SpriteColor out; /* the dimmed shade, copied whole to saved_out */
-    s32 saved_out;
+    u32 saved_out;
     u8 pad_0C[0x26];
     s16 scale;
     u8 pad_34[0x2];
@@ -139,7 +139,7 @@ typedef struct {
     s32 vel[3];
 } FadingApproachEffectBody;
 
-void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
+void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
 void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);

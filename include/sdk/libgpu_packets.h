@@ -176,4 +176,16 @@ typedef struct LINE_G2 {
     s16 x1, y1;
 } LINE_G2;
 
+/* Psy-Q LINE_G3: a Gouraud-shaded line through three points (tag length 7; GPU code 0x58, bit 1 selects semi-transparency). */
+typedef struct LINE_G3 {
+    /* 0x00 */ u32 tag; /* ordering-table link (low 24 bits) and command-word count (high byte) */
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 r1, g1, b1, p1;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 r2, g2, b2, p2;
+    /* 0x18 */ s16 x2, y2;
+    /* 0x1C */ u32 pad; /* 0x55555555 ends the line */
+} LINE_G3;
+
 #endif

@@ -11,17 +11,17 @@ void card_boot_clear_slot_words(CardBootSlotDetails *panel) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 3; slot_index++) {
-        noop_release_notification(panel->pointers[4 + slot_index]->display.payload.data);
-        panel->pointers[4 + slot_index]->display.payload.data = 0;
+        noop_release_notification(panel->pointers[4 + slot_index]->display.draw_commands);
+        panel->pointers[4 + slot_index]->display.draw_commands = 0;
     }
 
     slot_index = 0;
     for (; slot_index < 4; slot_index++) {
-        panel->pointers[7 + slot_index]->display.payload.data = 0;
+        panel->pointers[7 + slot_index]->display.draw_commands = 0;
     }
 
     slot_index = 0;
     for (; slot_index < 0xA; slot_index++) {
-        panel->pointers[11 + slot_index]->display.payload.word = 0;
+        panel->pointers[11 + slot_index]->display.draw_commands = 0;
     }
 }

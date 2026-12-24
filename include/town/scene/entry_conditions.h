@@ -27,17 +27,11 @@ s32 scene_condition_false_g(void);
 s32 scene_condition_false_h(void);
 s32 scene_condition_false_i(void);
 
-extern s16 *scene_flag_list_pointers_b[];
-extern s16 *scene_flag_list_pointers[];
 /* One table for each devkit image's copy of the first-failure dispatcher. */
 extern const EntryConditionTable devkit_first_failure_conditions;
 extern const EntryConditionTable indexed_failed_test_conditions;
-extern const EntryConditionTable devkit_first_failed_entry_conditions;
-extern const EntryConditionTable devkit_first_failed_entry_conditions_b;
 extern const EntryConditionTable indexed_failed_test_conditions;
 extern const EntryConditionTable devkit_first_failure_conditions;
 extern const EntryConditionCallback devkit_rejection_callbacks[2];
 extern const s8 devkit_rejection_callback_indices[];
-extern const EntryConditionCallback devkit_rejection_callbacks_b[2];
-extern const s8 devkit_rejection_callback_indices_b[];
 #endif

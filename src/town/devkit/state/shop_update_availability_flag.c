@@ -1,10 +1,7 @@
 #include "common.h"
-#include "town/shop/state.h"
+#include "town/devkit.h"
 
-
-/* Update flag 0x24C based on flags 0x20C and 0x268. */
-#include "town/devkit/state.h"
-
+/* Set flag 0x24C when flags 0x20C and 0x268 are both clear; otherwise clear it. */
 void update_combined_flag(void) {
     if ((test_indexed_flag(0x20C) == 0) && (test_indexed_flag(0x268) == 0)) {
         set_indexed_flag(0x24C);

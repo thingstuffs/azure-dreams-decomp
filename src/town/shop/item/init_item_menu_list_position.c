@@ -4,22 +4,23 @@
 #include "town/shop/floating_number_widget_g00612.h"
 
 /* Copies two templates into linked records and initializes position and offset vectors. */
-void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLinks *config, s32 *position_data,
-                   s32 *secondary_data, s32 x, s32 y) {
-    const s32 *src0 = display_block_defaults.words;
-    const DisplayPositionWords *src1 = &display_vector_defaults;
-    s32 first_vector_word;
+void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLinks *config, StorageDisplayBlock *display,
+                                  ItemMenuDisplayPosition *position, s32 x, s32 y) {
+    MenuDisplayBlock *display_defaults = &display_block_defaults;
+    DisplayPositionWords *vector_defaults = &display_vector_defaults;
+    s32 *display_words = display->words;
+    s32 first_word;
 
-    position_data[0] = src0[0];
-    position_data[1] = src0[1];
-    position_data[2] = src0[2];
-    first_vector_word = src1->unk0;
-    position_data[3] = src0[3];
-    secondary_data[0] = first_vector_word;
-    secondary_data[1] = src1->unk4;
-    secondary_data[2] = src1->unk8;
-    config->position = (ItemMenuDisplayPosition *)secondary_data;
-    config->display = (ItemMenuDisplayBlock *)position_data;
+    display_words[0] = display_defaults->words[0];
+    display_words[1] = display_defaults->words[1];
+    display_words[2] = display_defaults->words[2];
+    first_word = vector_defaults->unk0;
+    display_words[3] = display_defaults->words[3];
+    position->words.unk0 = first_word;
+    position->words.unk4 = vector_defaults->unk4;
+    position->words.unk8 = vector_defaults->unk8;
+    config->position = position;
+    config->display = &display->display;
     config->unk_00 = 0;
     config->position->position.rotation_y = -0x400;
     config->display->x = x;

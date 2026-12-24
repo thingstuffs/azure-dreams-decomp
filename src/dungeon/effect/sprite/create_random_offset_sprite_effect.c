@@ -21,7 +21,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
     ObjectNodeHeader *effect;
     GrowingSparkBody *spark;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect->update_callback = update_growing_sprite_effect;
         sprite = effect->sprite;

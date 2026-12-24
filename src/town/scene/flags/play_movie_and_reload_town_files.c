@@ -19,6 +19,6 @@ void play_movie_and_reload_town_files(s32 unused_0, s32 unused_1, s32 unused_2, 
     drain_audio_commands_and_service_channels();
     play_movie_with_fixed_display_flag(0x13, 0xC6);
     SetDispMask(1);
-    file_load_com(town_scene_resource_descriptor);
-    file_load_com(town_map_kind_5_default_resource);
+    file_load_com(&town_scene_resource_descriptor);
+    file_load_com(&town_map_kind_5_default_resource);
 }

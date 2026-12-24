@@ -74,22 +74,8 @@ void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, Spri
     case ACTOR_RECOIL_SETTLE:
         frames_left = body->action_timer;
         if (frames_left != 0) {
-            s32 target_x;
-            s32 current_x;
-            s32 target_y;
-            s32 current_y;
-
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-
-            motion->velocity_x.v =
-                ((target_x - current_x) << 15) / frames_left;
-            target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-
-            motion->velocity_y.v =
-                ((target_y - current_y) << 15) /
-                body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / frames_left;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

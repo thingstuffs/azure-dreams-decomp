@@ -5,23 +5,10 @@
 #include "shared/entity.h"
 #include "dungeon/monster/golem.h"
 #include "sdk/libc.h"
+#include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 
 #include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
-
-/* A three-point shaded polyline occupies eight words. The renderer sets
- * the length byte separately before updating the low 24 bits of the tag. */
-typedef struct S_80175A90_2 {
-    /* UNION: the length byte at +3 is set on its own, then the low 24 bits of the same tag word are rewritten
-     * when the prim is linked; a plain u32 does not match. */
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
-    u8 r0, g0, b0, code;
-    u16 x0, y0;
-    u8 r1, g1, b1, pad_0F;
-    u16 x1, y1;
-    u8 r2, g2, b2, pad_17;
-    u16 x2, y2;
-    u32 terminator;
-} S_80175A90_2;
 
 /*
  * Projects six jittered red three-point lines plus a center line between two positions, and queues
@@ -31,7 +18,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
 {
     GameWork *render_state = &g_game_work;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
-    S_80175A90_2 *prim;
+    LINE_G3 *prim;
     s32 line_index = 0;
     s32 endpoint_red = 0xC0;
 
@@ -48,8 +35,8 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         context->packetCursor = prim + 1;
 
         prim->code = 0x58;
-        prim->unk_00.at03.v = 7;
-        prim->terminator = 0x55555555;
+        setlen(prim, 7);
+        prim->pad = 0x55555555;
         prim->code |= 2;
 
         scratch->vertices[0].vx = start_pos->x.w.i;

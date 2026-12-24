@@ -17,6 +17,7 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/system/random.h"
 
 
 /* Recall and deployment copy an actor up to its action callback. */
@@ -24,8 +25,7 @@ enum { ACTOR_STATE_COPY_SIZE = 0x8C };
 
 typedef MonsterFactory SpawnFunc;
 
-extern s32 generate_random_value(void);
-extern s32 Control_CD();
+extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 #include "engine/entity.h"
 extern void copy_entity_record();
 #include "engine/node.h"

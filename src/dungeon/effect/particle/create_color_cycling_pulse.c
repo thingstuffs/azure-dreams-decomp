@@ -15,7 +15,7 @@ void create_color_cycling_pulse(ObjectPosition *origin)
     SpriteFrameState *control;
     ColorCyclingPulseBody *node;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         node = NODE_BODY(object);
         node->ticks_remaining = 0x1E;

@@ -27,8 +27,7 @@ class ScopedFingerprint(unittest.TestCase):
   for n in ['toolchain/genuine/bin/wibo','toolchain/genuine/psyq/psyq4.4/ASPSX.EXE','.venv/bin/python']:
    (r/n).parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/n,r/n)
   (r/'overlays/dungeon/first_pass_matched').symlink_to(r/'src/dungeon',target_is_directory=True)
-  for n in ['names.tsv','slus_006.14.symbols.txt','sibcall_syms.dungeon.txt']:(r/'config'/n).write_text('')
-  (r/'config/noreturn_false_members.jsonl').write_text('')
+  for n in ['names.tsv','slus_006.14.symbols.txt']:(r/'config'/n).write_text('')
   (r/'ledger/splits/dungeon_engine.jsonl').write_text('')
   (r/'config/overlays/abs_syms.txt').write_text('')
   (r/'config/overlays/dungeon.as_flags.jsonl').write_text('')
@@ -144,13 +143,6 @@ class ScopedFingerprint(unittest.TestCase):
   with self.mutate('work/disc/containers/DUNGEON_DUNGEON.BIN',lambda p:p.write_bytes(p.read_bytes()[:63]+b'1'+p.read_bytes()[64:])):self.changed()
  def test_region(self):
   with self.edit('config/overlays/dungeon.rowbase.jsonl',lambda v:v[0].update(proof='different evidence')):self.changed()
- def test_noreturn_bytes(self):
-  with self.mutate('raw/dungeon/'+Path(self.m['members'][0]['source']).name,lambda p:p.write_text('/* frozen edit with unchanged names */\n')):self.changed()
- def test_noreturn_missing_presence(self):
-  p=self.r/'raw/dungeon'/Path(self.m['members'][0]['source']).name
-  with self.mutate(str(p.relative_to(self.r)),lambda p:p.unlink()):self.changed()
- def test_false_members(self):
-  with self.edit('config/noreturn_false_members.jsonl',lambda v:v.append({'schema':'azure-clean.noreturn-false-member.v1','family':'dungeon','func':'func_80024000','proof':'fixture'})):self.changed()
  def test_symbol_table(self):
   with self.mutate('config/overlays/abs_syms.txt',lambda p:p.write_text('D_80024000 = 0x80024000;\n')):self.changed()
  def test_flags_table(self):
@@ -273,9 +265,6 @@ class ScopedFingerprint(unittest.TestCase):
    preprocessing=[c for c in commands.call_args_list if '-M' in c.args[0]]
    self.assertTrue(preprocessing)
    self.assertTrue(all('CPATH' not in c.kwargs['env'] for c in preprocessing))
- def test_canonical_evidence_import_from_flat_view_context(self):
-  with mock.patch.object(sys,'path',[str(ROOT/'tools/gate'),*[p for p in sys.path if p!=str(self.r/'tools')]]):
-   self.assertTrue(F.noreturn(self.r,'dungeon',[0],{}, {},G)['frozen_sources'])
  def test_comment_jsonl_cache_replacement_and_copy(self):
   from gate_read_cache import read_records
   p=self.r/'cache-records.jsonl'
@@ -344,9 +333,6 @@ class ScopedFingerprint(unittest.TestCase):
    F.fingerprint(dict(self.m,container='main'),self.r,G)
  def test_mutation_restoration(self):self.assertEqual(self.fp(),self.baseline)
 
- def test_sibcall_is_module_and_window_dependency(self):
-  with self.mutate('config/sibcall_syms.dungeon.txt',lambda p:p.write_text('func_80024020\n')):
-   changed=self.fp();self.assertNotEqual(changed['module'],self.baseline['module']);self.assertNotEqual(changed['windows'],self.baseline['windows'])
  def test_names_table_is_bound(self):
   with self.mutate('config/names.tsv',lambda p:p.write_text('func_80024040\tneighbor_name\n')):self.changed()
  def test_slus_symbols_are_window_dependency(self):
@@ -597,8 +583,6 @@ class TownScopedFingerprint(unittest.TestCase):
   with self.mutate(self.m['members'][0]['source'],lambda p:p.write_text(p.read_text()+'/* town mutation */\n')):self.changed()
  def test_town_unrelated_registry_retained(self):
   with self.edit('ledger/rows.jsonl',lambda v:v[2].update(note='town other bank'),refresh=True):self.assertEqual(self.fp(),self.baseline)
- def test_town_sibcall_bound(self):
-  with self.mutate('config/sibcall_syms.town.txt',lambda p:p.write_text('func_80024020\n')):self.changed()
  def test_town_parsed_window_required(self):
   name='config/overlays/neutral_town.overlay.yaml'
   with self.mutate(name,lambda p:p.write_text((self.r/'config/overlays/town_test.overlay.yaml').read_text().replace('name: town_test','name: town_extra'))):self.assertIn(name,self.fp()['required_windows'])

@@ -15,7 +15,7 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
     ActionSpriteEffectBody *effect_data;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(0x112, &parent->next);
+    effect = allocate_list_node(NODE_WITH_ANIMATION, &parent->next);
     if (effect != 0) {
         sprite = effect->sprite;
         effect->update_callback = &copy_linked_position_and_check_status;

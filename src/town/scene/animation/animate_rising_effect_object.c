@@ -12,6 +12,7 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/object_node_flags.h"
 
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
@@ -210,7 +211,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         root->flags &= 0xFFFE;
         {
             u16 *flags = &NODE_HEADER(obj)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
         }
         scene_object_flags |= 0x8000;
         break;

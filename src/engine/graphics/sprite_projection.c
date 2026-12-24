@@ -15,6 +15,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
+#include "shared/slus_callbacks.h"
 
 /* Inferred present ownership of the retail zero word. */
 s32 sprite_command_depth_scale = 0;
@@ -102,7 +103,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
 
         scratch->angles.vx = sprite->angle_x;
-        scratch->angles.vz = render_state->view.view_rotation_offset.view_rotation_offset_z + (sprite->angle_z - scratch->input.vy);
+        scratch->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch->input.vy);
         rotation_y = sprite->angle_y - 0x100;
         rotation_y += ((u16)scratch->input.vz + 0x100) & 0x1FF;
         scratch->angles.vy = rotation_y;

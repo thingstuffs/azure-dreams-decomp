@@ -2,11 +2,10 @@
 #define FRONTEND_LIBCARD_DISPLAY_NODE_H
 #include "common.h"
 #include "shared/menu_display.h"
-/* Data/word payload prefix used by frontend display nodes. No stride or
- * complete allocation size is inferred from this view. */
-typedef struct CardDetailDisplayNode {
-    union { void *data; s32 word; } payload;
+/* Leading members of a display node: its command list and the block that places it. The full nodes, with their
+ * vector and next link, are MenuDisplayNode and the entry records that embed this one. */
+typedef struct CardMenuDisplayNode {
+    void *draw_commands; /* template or generated command list; null hides the node */
     MenuDisplayBlock *block;
 } CardMenuDisplayNode;
-typedef CardMenuDisplayNode CardDetailDisplayNode;
 #endif

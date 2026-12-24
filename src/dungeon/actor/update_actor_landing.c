@@ -76,7 +76,7 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
         if (body->action_timer <= 0) {
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
             set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-            spend_actor_mp(actor, 4);
+            spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
             advance_status_timers(actor);
             if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
                 g_dungeon_status.activity_counts.parts.pending_movement_count--;

@@ -24,7 +24,7 @@
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Blume with default frames at blume_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_blume_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_blume_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -81,7 +81,7 @@ void *spawn_blume_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_heigh
         initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
         result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->action_callback.handler = dispatch_blume_actions;
+        result_copy->action_callback.handler = dispatch_monster_actions_with_special;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;

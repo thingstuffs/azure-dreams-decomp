@@ -39,12 +39,10 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
     ObjectPosition *transform;
     s32 blocked;
     s32 coord_base;
-    s32 floor_y;
     ActorRecord *object_data;
     s32 burst_index;
     s32 object_y;
     s32 floor_height;
-    s32 world_coord;
     s32 tile_x;
     ActorRecord *effect_owner;
 
@@ -270,24 +268,17 @@ secondary_object:
         }
 
         tile_x = effect->tile_x;
-        if ((tile_x - glacier_direction_offsets[effect->direction].x) * 64 + 0x20 !=
-            motion->x.w.i) {
-            world_coord = tile_origin(tile_x);
-        } else {
-            if ((effect->tile_y - glacier_direction_offsets[effect->direction].y) * 64 + 0x20 ==
+        if (tile_center(tile_x - glacier_direction_offsets[effect->direction].x) ==
+                motion->x.w.i &&
+            tile_center(effect->tile_y - glacier_direction_offsets[effect->direction].y) ==
                 motion->y.w.i) {
-                motion->x.v += motion->velocity_x.v;
-                motion->y.v += motion->velocity_y.v;
-                return;
-            }
-            world_coord = tile_origin(tile_x);
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
+            return;
         }
-        coord_base = world_coord + 0x20;
-        world_coord = tile_origin(effect->tile_y);
-        world_coord += 0x20;
-        /* BYTES: passed directly, the masked value is built with an or in place of the add. */
-        floor_y = world_coord & 0xFFE0;
-        floor_height = sample_terrain_surface_height(coord_base & 0xFFE0, floor_y, motion->z.w.i);
+        coord_base = tile_center(tile_x);
+        object_y = tile_center(effect->tile_y);
+        floor_height = sample_terrain_surface_height(coord_base, object_y, motion->z.w.i);
         if (motion->z.w.i < floor_height) {
             motion->z.w.i += 0x10;
         }

@@ -23,7 +23,7 @@ void begin_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_timer = 0;
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
-            entity->accuracy = 0x7C;
+            entity->accuracy = ACCURACY_NORMAL;
             entity->attack_bonus = 0;
         }
     }

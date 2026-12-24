@@ -13,14 +13,11 @@
 #include "shared/dungeon_height_query.h"
 #include "dungeon/system/random_range.h"
 #include "engine/node.h"
+#include "dungeon/system/random.h"
+#include "dungeon/item.h"
 struct ObjectNodeHeader;
-typedef struct floor_spawns_isolated_8028BAA4_ItemCategoryRow {
-    u8 pad_00[0xC];
-    s32 item_table;
-} floor_spawns_isolated_8028BAA4_ItemCategoryRow;
 typedef MonsterFactory SpawnFunc;
 #define floor_spawns_isolated_8028BF0C_PAGE_8008 ((u8 *)0x80080000)
-extern s32 generate_random_value(void);
 extern u16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
@@ -28,8 +25,7 @@ extern u16 spawn_category_weight_totals[];
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
 extern void func_80042640(void *, s32);
-extern void retain_spawn_resource(s32, s32); /* Unprototyped: this call retains its local argument widths */
-extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
+extern MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32, s32);
 s32 linked_sprite_renderer_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern void *floor_digit_sprite_sources[];
 extern u8 floor_label_sprite_source[];

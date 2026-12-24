@@ -58,7 +58,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         }
         track_index = 0;
         track_tempo = track->tick_step;
-        track_count = audio_sequence_track_count[0];
+        track_count = audio_sequence_track_count;
         if (track_count != 0) {
             track_limit = track_count;
             do {

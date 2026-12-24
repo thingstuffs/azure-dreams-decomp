@@ -71,20 +71,8 @@ void update_motion_and_recenter_entity(ActorRecord *body, ObjectPosition *motion
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            s32 target_x;
-            s32 current_x;
-            s32 target_z;
-            s32 current_z;
-
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v =
-                ((target_x - current_x) << 15) >> 1;
-
-            target_z = tile_origin(sprite->tile_y);
-            current_z = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((target_z - current_z) << 15) >> 1;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) >> 1;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) >> 1;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

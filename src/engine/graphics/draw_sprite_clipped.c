@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -18,15 +19,14 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
     void (*callback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
     s32 x;
     s16 matrix_yy;
-    s32 matrix_xx;
-    POLY_FT4 *packet;
+    s16 matrix_xx;
+    SpriteQuadPacket *packet;
     s32 depth;
     s32 visible_3;
     SpritePartCommand *entry;
     SpriteQuadScratch *scratchpad;
     GpuContext **frame_slot;
     GpuContext *frame;
-    u8 uv_edge;
     s32 visible_2;
     s16 sx;
     s16 sy;
@@ -58,12 +58,12 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
     scratchpad->angles.vz = sprite->angle_z;
     scratchpad->angles.vy = sprite->angle_y;
 
-    RotMatrix(&SPRITE_SCRATCH->angles, &SPRITE_SCRATCH->matrix_D0);
-    ReadRotMatrix(&SPRITE_SCRATCH->view_matrix);
-    CompMatrix(&SPRITE_SCRATCH->view_matrix, &SPRITE_SCRATCH->matrix_D0, &SPRITE_SCRATCH->matrix_50);
-    ScaleMatrix(&SPRITE_SCRATCH->matrix_50, &SPRITE_SCRATCH->input);
-    SetTransMatrix(&SPRITE_SCRATCH->matrix_50);
-    SetRotMatrix(&SPRITE_SCRATCH->matrix_50);
+    RotMatrix(&scratchpad->angles, &scratchpad->matrix_D0);
+    ReadRotMatrix(&scratchpad->view_matrix);
+    CompMatrix(&scratchpad->view_matrix, &scratchpad->matrix_D0, &scratchpad->matrix_50);
+    ScaleMatrix(&scratchpad->matrix_50, &scratchpad->input);
+    SetTransMatrix(&scratchpad->matrix_50);
+    SetRotMatrix(&scratchpad->matrix_50);
 
     entry = sprite->source;
     scratchpad->sprite_flags = sprite->flags;
@@ -128,8 +128,6 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                     SPRITE_ON_SCREEN(packet->x2, packet->y2) |
                     SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
-                    u16 tpage;
-
                     setlen(packet, 9);
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
@@ -139,51 +137,34 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     scratchpad->uv_v_extent <<= 8;
 
                     if (scratchpad->sprite_flags & 0x100) {
-                        packet->clut = sprite->clut;
+                        packet->tex0.halves.attr = sprite->clut;
                     } else {
-                        packet->clut = sprite->clut + entry->clut;
+                        packet->tex0.halves.attr = sprite->clut + entry->clut;
                     }
 
-                    /* BYTES: Separate U and V stores change the clipped quad. */
-                    *(u16 *)&packet->u0 = scratchpad->uv_v_start + scratchpad->uv_u_start;
-                    /* BYTES: Separate U and V stores change the clipped quad. */
-                    *(u16 *)&packet->u1 = scratchpad->uv_v_start + scratchpad->uv_u_extent;
-                    visible_3 = sprite->tpage_abr;
-                    if (visible_3 != 0) {
-                        tpage = visible_3 + (entry->tpage & 0xFF9F);
-                        packet->tpage = tpage;
-                        /* BYTES: Separate U and V stores change the clipped quad. */
-                        *(u16 *)&packet->u2 = scratchpad->uv_v_extent + scratchpad->uv_u_start;
-                        /* BYTES: Separate U and V stores change the clipped quad. */
-                        *(u16 *)&packet->u3 = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
-                        matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
+                    packet->tex0.halves.uv = scratchpad->uv_v_start + scratchpad->uv_u_start;
+                    packet->tex1.halves.uv = scratchpad->uv_v_start + scratchpad->uv_u_extent;
+                    packet->tex1.halves.attr = sprite->tpage_abr ?
+                        sprite->tpage_abr + (entry->tpage & 0xFF9F) : entry->tpage;
+                    packet->tex2.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_start;
+                    packet->tex3.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
+                    matrix_xx = scratchpad->matrix_50.m[0][0];
+                    if (matrix_xx >= 0x1800) {
+                        packet->tex1.bytes.u = packet->tex3.bytes.u--;
+                        matrix_yy = scratchpad->matrix_50.m[1][1];
                     } else {
-                        tpage = entry->tpage;
-                        packet->tpage = tpage;
-                        /* BYTES: Separate U and V stores change the clipped quad. */
-                        *(u16 *)&packet->u2 = scratchpad->uv_v_extent + scratchpad->uv_u_start;
-                        /* BYTES: Separate U and V stores change the clipped quad. */
-                        *(u16 *)&packet->u3 = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
-                        matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
-                    }
-                    if (((matrix_xx << 16) >> 16) >= 0x1800) {
-                        uv_edge = packet->u3; packet->u3 += 0xFF;
-                        packet->u1 = uv_edge;
-                        matrix_yy = (u16)scratchpad->matrix_50.m[1][1];
-                    } else {
-                        matrix_yy = (u16)scratchpad->matrix_50.m[1][1];
+                        matrix_yy = scratchpad->matrix_50.m[1][1];
                     }
                     if (matrix_yy >= 0x1800) {
-                        uv_edge = packet->v3; packet->v3 += 0xFF;
-                        packet->v2 = uv_edge;
+                        packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     if (packet->x0 > packet->x3) {
-                        packet->u1--;
-                        packet->u3--;
+                        packet->tex1.bytes.u--;
+                        packet->tex3.bytes.u--;
                     }
                     if (packet->y0 > packet->y3) {
-                        packet->v2--;
-                        packet->v3--;
+                        packet->tex2.bytes.v--;
+                        packet->tex3.bytes.v--;
                     }
 
                     visible_2 = entry->code;
@@ -198,8 +179,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                             sprite->color.c.code = x;
                         }
                     }
-                    /* BYTES: Separate channel stores change the final color transfer. */
-                    *(u32 *)&packet->r0 = sprite->color.word;
+                    packet->color = sprite->color;
 
                     addPrim(&scratchpad->ordering_table[scratchpad->sort_depth], packet);
                     packet++;

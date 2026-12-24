@@ -2,6 +2,7 @@
 #include "shared/actor_status_ids.h"
 #include "shared/actor_property_flags.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
@@ -72,7 +73,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         if (entity->carried_item.kind != 0 &&
-            (entity->carried_item.flags & 0x20) == 0) {
+            (entity->carried_item.flags & ITEM_IN_USE) == 0) {
             create_item_drop_effect(position->x.w.i, position->y.w.i,
                           entity->ground_height, &entity->carried_item);
         }

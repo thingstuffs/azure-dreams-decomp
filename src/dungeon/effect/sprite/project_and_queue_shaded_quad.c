@@ -384,7 +384,6 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
     s16 next_triple;
     s16 next_quad;
     s16 next_trail;
-    s16 impact_state;
     s16 trail_index;
     s16 burst_index;
     s16 pair_index;
@@ -398,7 +397,6 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
     s32 end_frame;
     s32 target_x_or_z_step;
     s32 distance_x;
-    s32 completion_state;
     s32 near_target;
     u16 next_color;
     s16 start_frame;
@@ -440,8 +438,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
             motion->z.w.i -= 0x5A;
         }
     }
-    completion_state = effect->phase;
-    if (completion_state == 1) {
+    if (effect->phase == 1) {
         if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
             motion->z.w.i, effect->target) == 0) {
             if (effect->has_target != 0) {
@@ -533,7 +530,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
                 motion->y.v += effect->velocity_y;
                 motion->z.v += effect->velocity_z;
                 if (effect->range <= 0) {
-                    effect->controller->complete = completion_state;
+                    effect->controller->complete = 1;
                     NODE_MARK_REMOVE(effect);
                     return;
                 }
@@ -547,16 +544,15 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
                 } while (next_trail < 4);
             }
         } else {
-            effect->controller->complete = completion_state;
+            effect->controller->complete = 1;
             NODE_MARK_REMOVE(effect);
             return;
         }
     }
 update_impact:
-    impact_state = effect->phase;
-    if (impact_state == 2) {
+    if (effect->phase == 2) {
         effect->phase_timer++;
-        if (effect->phase_timer == impact_state) {
+        if (effect->phase_timer == 2) {
             create_positioned_render_effect(effect, motion, sprite);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
@@ -624,13 +620,12 @@ update_impact:
             } while (next_quad < 4);
         }
         end_frame = effect->phase_timer;
-        completion_state = 1;
         if (end_frame == 1) {
             create_attached_effect(effect, motion, sprite);
             end_frame = effect->phase_timer;
         }
         if (end_frame >= 0x1B) {
-            effect->controller->complete = completion_state;
+            effect->controller->complete = 1;
             NODE_MARK_REMOVE(effect);
             return;
         }

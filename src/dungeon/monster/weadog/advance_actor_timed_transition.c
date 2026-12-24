@@ -71,7 +71,7 @@ void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, S
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity_data)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.handler = weadog_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
 
         return;
     default:

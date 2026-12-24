@@ -47,7 +47,7 @@ const SpriteDirectionSteps impact_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{
 
 /* Finds a map polygon at the query position using containment and plane height. */
 Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
-    Work *scratch;
+    TerrainQueryScratch *scratch;
     Primitive *polygon;
     MapVertex *vertices;
     SVECTOR *planes;
@@ -59,7 +59,7 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
     u16 cell_x;
     u16 cell_y;
 
-    scratch = (Work *)0x1F800000;
+    scratch = (TerrainQueryScratch *)0x1F800000;
     scratch->query.best_height = 0x400;
     scratch->query.query_x = world_x & 0x3F;
     scratch->query.query_y = world_y & 0x3F;
@@ -450,7 +450,7 @@ void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosi
 
 /* Complete callable clone in selector 72. */
 
-/* Clears flag 0x2000 on every object in the circular list. */
+/* Lets an area effect strike every actor except the player again. */
 void clear_circular_list_flags(void)
 {
     ActorRecord *actor;
@@ -459,7 +459,7 @@ void clear_circular_list_flags(void)
     actor = primary_actor_record;
     for (actor = NODE_BODY(actor->next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->next_actor_header)) {
         node = NODE_HEADER(actor);
-        node->flags &= 0xDFFF;
+        node->flags &= ~NODE_EFFECT_STRUCK;
     }
 }
 
@@ -1032,16 +1032,16 @@ u16 angle;
     s32 x_offset;
     s16 y_offset;
     OctantStep *direction;
-    ObjectNodeHeader *parent;
+    ObjectNodeHeader **parent;
     ObjectNodeHeader *node;
     u16 flags;
 
     direction_offsets = impact_direction_steps;
     for (object_index = 0; object_index < 21; object_index++) {
         if (object_index != 0) {
-            parent = objects[0];
+            parent = &objects[0]->next;
         } else {
-            parent = (ObjectNodeHeader *)&scene_object_list_anchor;
+            parent = &scene_object_list_anchor.next;
         }
         objects[object_index] = allocate_list_node(0x12, parent);
         if (objects[object_index] != NULL) {
@@ -1086,23 +1086,19 @@ u16 angle;
     return (s32)objects[0];
 }
 
-/* Copy a compact record, widen its signed fields, and apply zero values when its flag is clear. */
-void copy_effect_transform(AnimFrame *dst, AnimEntry *src) {
-    s32 zero_args[4];
-    s32 signed_field;
+/* Expands an animation entry into a matrix, and scales it to zero when the entry is disabled. */
+void copy_effect_transform(MATRIX *dst, AnimEntry *src) {
+    VECTOR zero_scale;
 
-    dst->words = src->words;
-    signed_field = src->m22;
-
-    dst->m22 = signed_field;
-    dst->tx = src->tx;
-    dst->ty = src->ty;
-    dst->tz = src->tz;
+    __builtin_memcpy(dst->m, src->m, sizeof(dst->m));
+    dst->t[0] = src->t[0];
+    dst->t[1] = src->t[1];
+    dst->t[2] = src->t[2];
     if (src->enabled == 0) {
-        zero_args[2] = 0;
-        zero_args[1] = 0;
-        zero_args[0] = 0;
-        ScaleMatrix(dst, zero_args);
+        zero_scale.vz = 0;
+        zero_scale.vy = 0;
+        zero_scale.vx = 0;
+        ScaleMatrix(dst, &zero_scale);
     }
 }
 
@@ -1231,7 +1227,7 @@ enum ImpactSpellPhase {
     IMPACT_SPELL_GATHER = 2, /* create particles ahead of the player and darken the view for 83 ticks */
     IMPACT_SPELL_START_FADE = 3, /* set the ticks */
     IMPACT_SPELL_FADE = 4, /* darken the view further */
-    IMPACT_SPELL_RESTORE = 5, /* brighten the view and wait until no part was updated */
+    IMPACT_SPELL_RESTORE = 5, /* brighten the view, wait 34 ticks (not with the player off screen), then until no part was updated */
     IMPACT_SPELL_FINISH = 6, /* wait five ticks, set the view back, remove */
 };
 

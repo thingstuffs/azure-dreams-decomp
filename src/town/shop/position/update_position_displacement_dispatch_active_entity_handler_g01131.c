@@ -1,4 +1,5 @@
 /* Update position displacement dispatch active entity handler. */
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
 #include "town/player/record.h"
 #include "town/scene/collision.h"
@@ -58,7 +59,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
         if (remove_object_if_item_found(entity, state, motion, sprite, result) != 0) {
             if (entity->item.kind == ITEM_KIND_FAMILIAR) {
                 GameState *game = GAME_STATE;
-                s32 record_index = game->town_monster_entries[slot].flags & 0x3F;
+                s32 record_index = game->town_monster_entries[slot].flags & TOWN_MONSTER_RECORD_MASK;
                 game->town_monsters[record_index].unk_44 = 1;
                 spawn_entry = entity->spawn_entry;
                 if (spawn_entry != NULL) {
@@ -100,7 +101,7 @@ void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectP
     position->z.v = -0x200000;
     entity->state_callback = bob_entity_and_dispatch_handler;
     entity->timer = scale_random_by_limit(0x1000);
-    variant_id = 0x12;
+    variant_id = ITEM_KIND_EGG;
     if (entity->item.kind != variant_id) {
         entity->slot = 0x59;
     }
@@ -126,7 +127,7 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
         TownSlotSnapshot *records = GAME_STATE->town_monsters;
         GameState *game = GAME_STATE;
 
-        town_slot_snapshot = records[game->town_monster_entries[entity->item_slot].flags & 0x3F];
+        town_slot_snapshot = records[game->town_monster_entries[entity->item_slot].flags & TOWN_MONSTER_RECORD_MASK];
     }
 }
 
@@ -217,12 +218,12 @@ void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollid
     __builtin_memcpy(GAME_STATE->town_monsters[record_index].name, get_mode_table_entry(entity->item.subtype),
                      CREATURE_DEFAULT_NAME_SIZE);
     game = GAME_STATE;
-    game->town_monster_entries[slot_index].flags = (game->town_monster_entries[slot_index].flags & 0xC0) | record_index;
+    game->town_monster_entries[slot_index].flags = (game->town_monster_entries[slot_index].flags & ~TOWN_MONSTER_RECORD_MASK) | record_index;
     /* The first 0x4C bytes of a snapshot are copied from the actor. */
     game->town_monsters[record_index].town_monster_slot = slot_index;
     entity->item.kind = game->town_monster_entries[slot_index].kind;
     entity->item.flags = game->town_monster_entries[slot_index].flags;
-    record_index = game->town_monster_entries[entity->item_slot].flags & 0x3F;
+    record_index = game->town_monster_entries[entity->item_slot].flags & TOWN_MONSTER_RECORD_MASK;
     record_value = game->town_monsters[record_index].flags14;
     set_packed_2bit_flag(entity->item.subtype, 1);
     set_window_sprite_for_mode(entity, sprite, entity->item.subtype, record_value);

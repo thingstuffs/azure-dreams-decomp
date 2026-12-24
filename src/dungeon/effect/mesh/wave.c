@@ -1,6 +1,5 @@
 #include "dungeon/effect/mesh/wave_sprite_sources.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/object_node_flags.h"
@@ -40,8 +39,8 @@
 /* Wave-displaced sprite strips, shaded particles, timed fades, and projectile impact effects. */
 
 void (*const dungeon_1918800_entry)(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *render_data) = update_wave_projectile_effect;
-const PackedGpuRect wave_texture_rect = {832, 340, {.half = {96, 84}}};
-const PackedGpuRect wave_source_rect = {832, 256, {.half = {96, 84}}};
+const PackedGpuRect wave_texture_rect = {.rect = {832, 340, 96, 84}};
+const PackedGpuRect wave_source_rect = {.rect = {832, 256, 96, 84}};
 const UnalignedDirectionSteps wave_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
 
@@ -289,7 +288,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
 
 
 /* Queue drawing with an optional cleared rectangle, then restore the drawing area. */
-void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *restore_area, SignedPair16 *draw_pos,
+void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRectBuffer *restore_area, SignedPair16 *draw_pos,
                    u32 clear_area, s32 draw_option)
 {
     s32 signed_option;
@@ -334,20 +333,20 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
         alloc_state->packetCursor = clear_packet + 1;
         clear_packet->command = 0x60000000;
         clear_packet->tag.len = 3;
-        clear_packet->x = restore_area->x;
-        y = restore_area->y;
+        clear_packet->x = restore_area->rect.x;
+        y = restore_area->rect.y;
         if (offset_y) {
             y -= 0xE0;
         }
         clear_packet->y = y;
-        clear_packet->size = restore_area->data.word4;
+        clear_packet->size = restore_area->words[1];
         addPrim(&state->orderTag[528], clear_packet);
     }
 
     tail_state = state_ptr[0];
     packet = tail_state->packetCursor;
     tail_state->packetCursor = packet + 1;
-    SetDrawArea(packet, restore_area);
+    SetDrawArea(packet, &restore_area->rect);
     addPrim(ordering_table, packet);
 }
 
@@ -360,47 +359,46 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    LinkedPointPacket *packet_start;
-    LinkedPointScratch *scratch =
-        (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *tile;
-    LinkedPointPacket *draw_mode;
+    void *packet_start;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    PointPacket *tile;
+    DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
     packet_start = render_ctx->packetCursor;
-    scratch->ot = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->cursor = packet_start;
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
 
     for (;;) {
-        tile = scratch->cursor;
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->point.data,
-                                       &scratch->xy, &scratch->depth);
+        tile = scratch->packet_cursor;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        scratch->packet_cursor = tile + 1;
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+                                       &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->point.r = point->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < 0x1E0U) {
+            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
 
-            tile->point.r = tile->point.r * point->brightness / 256;
+            tile->r = tile->r * point->brightness / 256;
 
-            tile->point.g = tile->point.g * point->brightness / 256;
+            tile->g = tile->g * point->brightness / 256;
 
-            tile->point.b = tile->point.b * point->brightness / 256;
+            tile->b = tile->b * point->brightness / 256;
 
-            setlen(&tile->point, 2);
-            tile->point.code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], &tile->point);
+            setlen(tile, 2);
+            tile->code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
-            draw_mode = scratch->cursor;
-            scratch->cursor = draw_mode + 1;
+            draw_mode = scratch->packet_cursor;
+            scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -414,7 +412,7 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     }
 
     final_render_ctx = render_state->draw_buffer;
-    final_render_ctx->packetCursor = scratch->cursor;
+    final_render_ctx->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -523,7 +521,7 @@ enum { WAVE_LEVELS_OFFSET = 0x38 };
 /* Update the effect's fade and rotation, draw it, and flag completion at its final frame. */
 void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    GpuRect source;
+    GpuRectBuffer source;
     SignedPair16 derived;
     s32 frame;
     s32 peak_frame;
@@ -596,8 +594,8 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
         return;
     }
 
-    derived.x = source.x + (source.data.half.z >> 1);
-    derived.y = source.y + 0x3C;
+    derived.x = source.rect.x + (source.rect.w >> 1);
+    derived.y = source.rect.y + 0x3C;
     draw_wave_sprite_in_draw_area(effect, effect->flash_state, &source, &derived, 1, 1);
 
     effect->frame++;
@@ -637,7 +635,7 @@ void advance_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameStat
 
 /* Update a timed visual effect using its owner's appearance and position. */
 void update_timed(ParticleState *wave, ObjectPosition *position_out, SpriteFrameState *sprite) {
-    GpuRect origin;
+    GpuRectBuffer origin;
     SignedPair16 anchor;
     s32 level_index;
     u8 intensity;
@@ -702,8 +700,8 @@ void update_timed(ParticleState *wave, ObjectPosition *position_out, SpriteFrame
         return;
     }
     one = 1;
-    anchor.x = origin.x + (origin.data.half.z >> 1);
-    anchor.y = origin.y + 0x48;
+    anchor.x = origin.rect.x + (origin.rect.w >> 1);
+    anchor.y = origin.rect.y + 0x48;
     saved_scale_x = motion->scale_x;
     saved_scale_y = motion->scale_y;
     sprite->scale_x = saved_scale_x;
@@ -778,7 +776,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         colors->outer_color.c.b = 4;
         out_pair.pair.words[0] = packed_pos;
         out_pair.pair.words[1] = packed_size;
-        draw_textured_ellipse(colors, &out_pair.pair.rect, 1, 0);
+        draw_textured_ellipse(colors, &out_pair.pair, 1, 0);
         wave_effect_update_flag = 1;
         phase = self->effect.phase++;
     }

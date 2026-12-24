@@ -117,7 +117,8 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
         if (floor_height < TERRAIN_NO_FLOOR) {
             actor_height = actor->ground_height;
             if (body->height_offset.parts.high + actor_height < floor_height) {
-                body->action_state_flags &= 0xF7FFFFFF;
+                /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
+                body->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= actor_height) {
                     body->height_offset.value = 0;

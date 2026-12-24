@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "engine/entity/effect_slots.h"
 #include "engine/menu.h"
 #include "shared/sprite_frame_state.h"
@@ -35,6 +36,7 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_action_flags.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/floor_flags.h"
 enum DungeonItemMenuPhase {
     ITEM_MENU_INIT = 0,
     ITEM_MENU_OPEN = 1,
@@ -107,7 +109,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         update_selection_tile_markers(0, 0);
         ui_flags = dungeon_floor_flags;
         player->wait_object = NULL;
-        dungeon_floor_flags = ui_flags & ~0x2000;
+        dungeon_floor_flags = ui_flags & ~FLOOR_MAP_VIEW_HIDDEN;
     }
     if (player->wait_object != NULL) {
         return;
@@ -137,7 +139,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case 21: {
         ActorRecord *action_owner = &player->actor;
 
-        if (selected_item_record_alias.item->flags & 0x20) {
+        if (selected_item_record_alias.item->flags & ITEM_IN_USE) {
             display_formatted_context_message(dungeon_menu_give_equipped_item_refused_message);
             selected_item_action_alias = 0;
             break;
@@ -178,7 +180,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case 8:
     case 9:
         append_packed_action_record(actor, LOG_ACTION_SUMMON, 0, get_item_slot_number(selected_item_record_alias.item));
-        if (selected_item_record_alias.item->flags & 0x20) {
+        if (selected_item_record_alias.item->flags & ITEM_IN_USE) {
             resolve_familiar_deployment_request(player, position, sprite, selected_item_record_alias.item);
             selected_item_action_alias = 0;
             break;
@@ -187,7 +189,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         if (find_valid_nearby_position(0, sprite->tile_x + dir_step_x[direction],
             sprite->tile_y + dir_step_y[direction], &tile_x, &tile_y) == 0) {
             text_buffer = get_unused_text_buffer();
-            text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & 0x1F],
+            text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & FAMILIAR_RECORD_MASK],
                 expand_text_control_codes(dungeon_menu_no_place_first_lead_message, text_buffer));
             clear_byte_and_advance(expand_text_control_codes(dungeon_menu_no_place_first_period_message, text_end));
             display_text_with_fullwidth_adjustment(text_buffer);
@@ -198,7 +200,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
             return;
         }
         text_buffer = get_unused_text_buffer();
-        text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & 0x1F],
+        text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & FAMILIAR_RECORD_MASK],
             expand_text_control_codes(dungeon_menu_no_place_second_lead_message, text_buffer));
         clear_byte_and_advance(expand_text_control_codes(dungeon_menu_no_place_second_period_message, text_end));
         display_text_with_fullwidth_adjustment(text_buffer);

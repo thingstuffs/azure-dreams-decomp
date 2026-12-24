@@ -9,7 +9,7 @@ extern int D_800814A0;
 
 /* The node flags are the same ones updated by flag_all_active_nodes. */
 
-/* Sets bit 0x8000 in the node and global flags when the node exists. */
+/* Asks for the removal of the node, if there is one. */
 void flag_node_for_removal(ObjectNodeHeader *node)
 {
     if (node != 0) {

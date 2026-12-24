@@ -23,7 +23,7 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origi
     ObjectNodeHeader *object;
     ObjectPosition *state;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = &update_radial_motion_or_complete;
         biased_phase = rand();

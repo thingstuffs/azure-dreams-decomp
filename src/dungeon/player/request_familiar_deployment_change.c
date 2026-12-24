@@ -1,6 +1,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/entity.h"
 #include "shared/tile_object.h"
 #include "dungeon/menu/state.h"
@@ -55,7 +56,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
             if (kind != 0) {
                 msg = get_unused_text_buffer();
                 if (kind == 1) {
-                    kind = item->flags & 0x1F;
+                    kind = item->flags & FAMILIAR_RECORD_MASK;
                     text = expand_text_control_codes(dungeon_familiar_no_place_lead_message, msg);
                     text = write_text_byte_and_advance(0xA, text);
                     call_result = append_entity_display_text(familiar_record_slots[kind], text);
@@ -69,7 +70,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                     text = expand_text_control_codes(hdr, text);
                     text = expand_text_control_codes(dungeon_familiar_lost_request_second_tail_message, text - 3);
                 } else {
-                    bits = item->flags & 0x1F;
+                    bits = item->flags & FAMILIAR_RECORD_MASK;
                     call_result = append_entity_display_text(familiar_record_slots[bits], msg);
                     text = expand_text_control_codes(dungeon_familiar_fainted_cannot_take_out_tail_message, call_result);
                 }

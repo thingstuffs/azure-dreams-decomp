@@ -22,7 +22,7 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
     SpriteBundle **resource;
     DropFrameSelection *selection;
     AnimationFrameEntry *resource_entry;
-    u32 target_offset;
+    u32 direction;
     s16 travel_steps;
     s32 target_height;
     s16 travel_duration;
@@ -53,12 +53,10 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
 
     travel_steps = entity->action_param;
     if (travel_steps != 0) {
-        target_offset = (u16)entity->movement_facing;
-        target_offset >>= 8;
-        target_offset &= 0xE;
+        direction = FACING_DIRECTION(entity->movement_facing);
         target_height = sample_terrain_surface_height(tile_center(sprite->tile_x
-            + dir_step_x[target_offset >> 1] * travel_steps),
-            tile_center(sprite->tile_y + dir_step_y[target_offset >> 1] * travel_steps),
+            + dir_step_x[direction] * travel_steps),
+            tile_center(sprite->tile_y + dir_step_y[direction] * travel_steps),
             motion->z.w.i);
         travel_duration = entity->action_param + 2;
         entity->action_param = travel_duration;

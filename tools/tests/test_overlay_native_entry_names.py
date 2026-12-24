@@ -102,12 +102,8 @@ class NativeEntryNames(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='native-entry-', dir=ROOT / 'tmp') as td:
             root = Path(td)
             trace = root / 'trace.json'
-            (root / 'config').mkdir()
-            cfg = 'config/sibcall_syms.town.txt'
-            (root / cfg).write_text('func_80500000\nfunc_80016000\n')
             cooked, aliases = G.bind_native_entries(self.members, self.raw, self.registry, self.names)
-            N.write(trace, N.witness(cooked.decode().splitlines(True), self.names,
-                                   N.evidence_at(root, [cfg]), sections=False))
+            N.write(trace, N.witness(cooked.decode().splitlines(True), self.names, sections=False))
             G.retain_native_name_lookups(dict(CCPROC_NAMES_TRACE=str(trace), CCPROC_CONFIG_ROOT=str(root)),
                                         aliases, self.names, N)
             value = N.verify(trace, self.names, root)

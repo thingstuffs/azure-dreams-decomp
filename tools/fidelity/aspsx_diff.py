@@ -176,7 +176,6 @@ def tool_fingerprint() -> str:
              BROOT / "tools/match.py", BROOT / "work/g3/overlay_func_compare.py",
              BROOT / "tools/overlay_as_flags.py", BROOT / "tools/overlay_evidence.py",
              BROOT / "tools/rowbase.py", BROOT / "config/names.tsv", SLUS_ELF, ROOT / "ledger/cache/slus_obj.json"]
-    files += sorted((ROOT / "config").glob("noreturn_syms*.txt")) + sorted((ROOT / "config").glob("sibcall_syms*.txt"))
     files += sorted((ROOT / "config/overlays").glob("*.as_flags.jsonl"))
     files += [GENUINE / "psyq" / ASPSX[v] / "ASPSX.EXE" for v in VERSIONS if v in ASPSX]
     files += [old_aspsx_exe(v) for v in VERSIONS if v in OLD_ASPSX]       # empty unless --old-aspsx
@@ -894,10 +893,7 @@ def _ofc():
         spec = importlib.util.spec_from_file_location("ofc_fidelity", BROOT / "work/g3/overlay_func_compare.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        ev_spec = importlib.util.spec_from_file_location("overlay_evidence_fid", BROOT / "tools/overlay_evidence.py")
-        ev = importlib.util.module_from_spec(ev_spec)
-        ev_spec.loader.exec_module(ev)
-        _OFC = (mod, ev)
+        _OFC = mod
     return _OFC
 
 
@@ -905,16 +901,13 @@ def prepare_overlay(row, cfile, cfg, asflags_override, td):
     """The per-row scorer's pipeline (overlay_func_compare.main --summary-json), step by step, so the
     maspsx leg sees exactly what the scorer's maspsx saw and the verdict is the scorer's."""
     import verify
-    ofc, ev = _ofc()
+    ofc = _ofc()
     M = ofc.M
     cfile = Path(verify.normalise_definition(row, verify.canonical_spelling(cfile)))
     c_text = cfile.read_text(errors="replace")
     overlay, func = row["container"], row["func"]
     for k in ("AZURE_MASPSX", "AZURE_MASPSX_COMPANION"):
         os.environ.pop(k, None)
-    scratch = tempfile.mkdtemp(prefix="ev_", dir=td)
-    os.environ.update(ev.evidence_env_with_candidate(overlay, c_text, scratch))
-    ofc._assert_evidence_not_clobbered(ev, c_text)
     orow = ofc.find_row(func, overlay)
     gcc_ver, gcc_flags = ofc.split_config(cfg)
     import az_target

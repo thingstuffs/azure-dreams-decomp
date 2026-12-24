@@ -5,8 +5,9 @@
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
 #include "sdk/rand.h"
+#include "engine/scene.h"
 /* The two draw-area templates use unaligned word transfers. */
-typedef GpuRect PackedGpuRect __attribute__((aligned(1)));
+typedef GpuRectBuffer PackedGpuRect __attribute__((aligned(1)));
 
 #include "shared/vector.h"
 
@@ -14,6 +15,7 @@ typedef GpuRect PackedGpuRect __attribute__((aligned(1)));
 /* Screen position draw_wave_sprite_in_draw_area draws the wave sprite at. */
 typedef UnsignedPair16 WaveScreenOrigin;
 
+struct SpriteAttachmentEntry;
 extern s16 wave_effect_update_flag;
 extern const PackedGpuRect wave_texture_rect;
 extern const PackedGpuRect wave_source_rect;
@@ -25,12 +27,11 @@ struct ParticleState;
 struct SpriteFrameState;
 
 void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *context, u32 *ordering_table, s32 draw_control);
-void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *context, GpuRect *restore_area, SignedPair16 *draw_pos, u32 clear_area, s32 draw_option);
+void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *context, GpuRectBuffer *restore_area, SignedPair16 *draw_pos, u32 clear_area, s32 draw_option);
 void create_random_jitter_child( ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void tick_wave_effect_countdown(struct CountdownRecord *countdown);
 void update_expanding_wave_impact_effect(struct ParticleState *effect, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void advance_grayscale_fade(struct ParticleState *particle, s32 unused, struct SpriteFrameState *sprite);
 void update_timed(struct ParticleState *wave, struct ObjectPosition *position_out, struct SpriteFrameState *sprite);
 void update_wave_projectile_effect(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 #endif

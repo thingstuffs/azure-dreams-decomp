@@ -4,7 +4,7 @@ config/overlay_fingerprint_schema selects this schema; legacy is default. File r
 identity-sensitive gate_read_cache. validate(), each window digest and each module fingerprint are
 memoized per process (memo() below) and reused only while every input identity they probed is
 unchanged; every validation rule still runs on any change. AZ_FP_MEMO=0 disables reuse.
-Full symbol/as-flags/sibcall and executable tool identities stay conservative
+Full symbol/as-flags and executable tool identities stay conservative
 (configure.py: its AS_FLAGS table only, the one part gate code reads).
 """
 from __future__ import annotations
@@ -74,8 +74,8 @@ def enabled(root=None):
     return value == SCHEMA
 
 def reject_environment(environ=None):
-    # Called at public certify/build/window-gate entry, before tool-generated
-    # NORETURN/SIBCALL dictionaries are passed to compiler subprocesses.
+    # Called at public certify/build/window-gate entry, before any
+    # compiler subprocess starts.
     environ = os.environ if environ is None else environ
     for key in sorted(environ):
         if key in ENV_POLICY['reject_exact'] or any(key.startswith(p) for p in ENV_POLICY['reject_prefix']):
@@ -154,10 +154,6 @@ def windows(root):
     return out
 
 def family(name): return 'dungeon' if name == 'dungeon_engine' else name
-
-def evidence_suffix(fam):
-    # MAIN shares the base evidence files with its co-resident SLUS runtime.
-    return '' if fam == 'main' else '.' + fam
 
 def window_modules(mods, fam, fs, fe, G):
     # Same container family only: file offsets of different containers overlap numerically (r120 fix:
@@ -394,41 +390,6 @@ def configure_identity(path):
     # Insertion order matters: match maps src/w_X.c and src/func_X.c to one key, last wins.
     return 'AS_FLAGS:'+hashlib.sha256(json.dumps(list(table.items())).encode()).hexdigest()
 
-def noreturn(root, fam, offsets, splits, regions, G):
-    if fam in {'main','ovmovie'}:
-        p=root/('config/noreturn_syms'+evidence_suffix(fam)+'.txt')
-        return {'family_file':G.sha(p) if _exists(p) else None}
-    if fam not in {'town','dungeon'}:return {}
-    # Resolve frozen evidence at the authority; both module and row compiles
-    # use this resolver when their view omits raw/.
-    if _exists(root/'tools/gate/gen_noreturn_syms.py'):
-        sys.path.insert(0,str(root/'tools'))
-        from gate.gen_noreturn_syms import _find_root, scoped_inputs, frozen_sha
-    else:
-        from gen_noreturn_syms import _find_root, scoped_inputs, frozen_sha
-    evidence=_find_root(root/'tools/_')
-    # Bind content and ABSENCE for every selected frozen source, not just the
-    # extracted names. Region sources are selected exactly as _scope_index.
-    rr=records(evidence/f'config/overlays/{fam}.rowbase.jsonl')
-    units=(fam,'dungeon_engine') if fam=='dungeon' else (fam,)
-    allsplits=[r for unit in units for r in records(evidence/f'ledger/splits/{unit}.jsonl')]
-    selected={};scope_records=[];byoff={};regional={}
-    for r in allsplits:
-        if isinstance(r.get('foff'),int):byoff.setdefault(r['foff'],[]).append(r)
-    for off in sorted(set(offsets)):
-        scope=next((r for r in rr if num(r['foff_start'])<=off<num(r['foff_end'])),None)
-        candidates=list(byoff.get(off,[]))
-        if scope and scope['region'] not in regional:
-            regional[scope['region']]=True;scope_records.append(scope)
-            candidates += [r for r in allsplits if isinstance(r.get('foff'),int) and num(scope['foff_start'])<=r['foff'] and r['foff']+(r.get('size') or 0)<=num(scope['foff_end'])]
-        for r in candidates:
-            source=r.get('c_path') or (r.get('func_vram','')+'.c' if r.get('func_vram') else None)
-            if source:
-                name=f'raw/{fam}/'+Path(source).name
-                if name in selected:continue
-                selected[name]=frozen_sha(evidence,name)
-    return {'semantic':scoped_inputs(fam,offsets,root=evidence),'regions':scope_records,'frozen_sources':dict(sorted(selected.items())), 'false_member_records':[r for r in records(evidence/'config/noreturn_false_members.jsonl') if r.get('family',r.get('container'))==fam]}
-
 def retail(root, container, start, size, G):
     p=root/'work/disc/containers'/G.CONTAINERS[container]
     with p.open('rb') as f:f.seek(start);data=f.read(size)
@@ -500,7 +461,7 @@ def _fingerprint(m, root, G, windows):
     if required!=G.affected_windows(m,root,parsed_windows=wins):raise ValueError('parsed required windows differ from affected_windows')
     levels={r['id']:r for r in read_jsonl(root/'ledger/levels.jsonl')}
     baseline={r['id']:r for r in read_jsonl(root/'ledger/baseline.jsonl')} if any(v.get('data_members') for v in mods) else {}
-    ids={a['id'] for a in G.all_members(m)};fam=m['container'];offsets={a['foff'] for a in G.all_members(m)}
+    ids={a['id'] for a in G.all_members(m)};fam=m['container']
     span_start,span_end=G.module_span(m)
     inputs={p:G.sha(G.local(root,p)) for p in [*m['review_inputs'],'config/names.tsv']}
     starts=[m['source'],*m['headers'],*(a['source'] for a in G.all_members(m)),'include/labels.inc',*(p for p in m['review_inputs'] if p.endswith(('.c','.h'))),*(d['declaration'] for d in m['imports'] if d['kind']=='runtime_data')]
@@ -512,8 +473,7 @@ def _fingerprint(m, root, G, windows):
         'review_inputs':inputs,'closure':include_inputs(root,starts,G.module_compiler(m),'-G0',G),
         'screening':screening(m,levels,baseline,G) if m.get('membership_evidence') else {},
         'retail':{'module':retail(root,fam,span_start,span_end-span_start,G)},
-        'sibcall':G.sha(root/f'config/sibcall_syms{evidence_suffix(fam)}.txt') if _exists(root/f'config/sibcall_syms{evidence_suffix(fam)}.txt') else None,
-        'environment_policy':ENV_POLICY,'noreturn':noreturn(root,fam,offsets,splits,regions,G),'tools':identities(root,{G.module_compiler(m)},G)}
+        'environment_policy':ENV_POLICY,'tools':identities(root,{G.module_compiler(m)},G)}
     for d in m['imports']:
         if d['kind']=='data':
             if 'asset' in d:
@@ -540,19 +500,17 @@ def _window_digest(root,wn,wins,splits,reg,physical,assign,regions,owners,mods,l
     wid={r['id'] for r in wr}
     edges=[e for e in physical['edges'] if wid.intersection(e['rows'])]
     wm=window_modules(mods,fam,fs,fe,G)
-    sources={};versions={'2.7.2-cdk'};off=set();symbol_inputs={}
+    sources={};versions={'2.7.2-cdk'};symbol_inputs={}
     for v in wm:
         ss=[v['source'],*v['headers'],*(a['source'] for a in G.all_members(v)),*(p for p in v['review_inputs'] if p.endswith(('.c','.h'))),*(d['declaration'] for d in v['imports'] if d['kind']=='runtime_data')]
         version=G.module_compiler(v);versions.add(version)
         sources.update(include_inputs(root,ss,version,'-G0',G))
-        off.update(a['foff'] for a in G.all_members(v))
     for grp in sb.get('matched_sources',[]):
         unit=Path(grp['results']).parts[1]
         for r in roster[unit]:
             if r.get('result')!='MATCH' or (grp.get('skip_rerun',True) and r.get('rerun')):continue
             version,flags=parse_config_label(root,r.get('config') or '2.7.2',G);versions.add(version)
             if r.get('source_kind','c')=='c':
-                off.add(r['foff'])
                 name=matched_source(root,grp,r)
                 sources.update(include_inputs(root,[name],version,flags,G))
             else:
@@ -562,25 +520,17 @@ def _window_digest(root,wn,wins,splits,reg,physical,assign,regions,owners,mods,l
     if linklist.link_dir(root).is_dir():
         for d in linklist.link_dir(root).iterdir():observe(d)
     for f in linklist.files(root):observe(f)
-    cross=linklist.cross_evidence(root,fam,off)  # decision 75 (A): homes in another container
-    off|=linklist.evidence_offsets(root,fam,off)  # placements compile with their home's bank evidence
-    for name in ['config/names.tsv','config/slus_006.14.symbols.txt','config/overlays/abs_syms.txt',cfg.get('options',{}).get('symbol_addrs_path'),f'config/overlays/{fam}.as_flags.jsonl',f'config/sibcall_syms{evidence_suffix(fam)}.txt']:
+    for name in ['config/names.tsv','config/slus_006.14.symbols.txt','config/overlays/abs_syms.txt',cfg.get('options',{}).get('symbol_addrs_path'),f'config/overlays/{fam}.as_flags.jsonl']:
         if name:symbol_inputs[name]=G.sha(root/name) if _exists(root/name) else None
     window={'config':cfg,'registry':wr,'splits':roster,'edges':edges,'modules':wm,'sources':sources,'symbols':symbol_inputs,
             'assignments':[r for r in assign if r['id'] in wid],
             'rowbase':[r for r in regions.get(fam,[]) if num(r['foff_start'])<fe and fs<num(r['foff_end'])],
             'owned_data':[r for r in owners.get(fam,[]) if num(r['foff'])<fe and fs<num(r['foff'])+num(r['rodata_size'])],
-            'noreturn':noreturn(root,fam,off,splits,regions,G),'retail':retail(root,fam,fs,fe-fs,G),'tools':identities(root,versions,G)}
+            'retail':retail(root,fam,fs,fe-fs,G),'tools':identities(root,versions,G)}
     # Link-list files deciding this window's placement rows (docs/LINK_LISTS.md); the key is absent while the
     # window holds none, so a tree without config/link/ keeps every existing digest.
     links=linklist.window_files(root,sorted(wid))
     if links:window['link_lists']={n:G.sha(root/n) for n in links}
-    # Cross-container placements compile with their HOME family's evidence; absent key = unchanged digest.
-    if cross:
-        window['cross_noreturn']={f:dict(noreturn(root,f,sorted(o),splits,regions,G),
-                                         sibcall=G.sha(root/f'config/sibcall_syms{evidence_suffix(f)}.txt')
-                                         if _exists(root/f'config/sibcall_syms{evidence_suffix(f)}.txt') else None)
-                                  for f,o in sorted(cross.items())}
     # Every neighbor TU can consume own review/storage evidence too.
     window['module_inputs']={v['key']:{p:G.sha(root/p) for p in v['review_inputs']} for v in wm}
     window['module_registry']={v['key']:[reg[a['id']] for a in G.all_members(v)] for v in wm}

@@ -21,7 +21,8 @@
         "0x80174820": "0x80156820",
         "0x80174860": "0x80156860",
         "0x80170E84": "0x80152E84",
-        "0x80170A28": "0x80152A58"
+        "0x80170A28": "0x80152A58",
+        "0x80170E54": "0x80152E84"
       }
     },
     {
@@ -163,7 +164,8 @@
       "vma": "0x80154288",
       "size": 1000,
       "bindings": {
-        "0x8015A8C4": "0x8015A8C4"
+        "0x8015A8C4": "0x8015A8C4",
+        "0x80170E54": "0x80152E84"
       }
     },
     {
@@ -190,7 +192,8 @@
       "vma": "0x801546D4",
       "size": 496,
       "bindings": {
-        "0x8015A8C4": "0x8015A8C4"
+        "0x8015A8C4": "0x8015A8C4",
+        "0x80170E54": "0x80152E84"
       }
     },
     {
@@ -204,7 +207,8 @@
         "0x80170E84": "0x80152E84",
         "0x801740FC": "0x801560FC",
         "0x80174820": "0x80156820",
-        "0x80174850": "0x80156850"
+        "0x80174850": "0x80156850",
+        "0x80170E54": "0x80152E84"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80A370C4 onto dungeon/func_80A1F0C4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
@@ -225,7 +229,8 @@
         "0x80083460": "0x80083460",
         "0x80170E84": "0x80152E84",
         "0x801730B8": "0x801550B8",
-        "0x8015A8C4": "0x8015A8C4"
+        "0x8015A8C4": "0x8015A8C4",
+        "0x80170E54": "0x80152E84"
       },
       "evidence": "LL3a attestation sha256:5d1b7d8f59da298bb66cf379ab095df89fd44a58ee8736a022bf7f2ea336d817; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -315,7 +320,8 @@
       "vma": "0x8015588C",
       "size": 864,
       "bindings": {
-        "0x8015A8C4": "0x8015A8C4"
+        "0x8015A8C4": "0x8015A8C4",
+        "0x80170E54": "0x80152E84"
       }
     },
     {

@@ -27,7 +27,7 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
     RotatingQuadVertex *paired_slot;
     GradientLineParticleBody *object_data;
 
-    object = allocate_list_node(0x202, allocation_head);
+    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
     if (object != 0) {
         object->update_callback = emit_particle_then_wait_for_path_release;
         register_node(object, queue_shaded_line_chain);

@@ -31,6 +31,7 @@
 #include "engine/entity.h"
 #include "engine/util.h"
 #include "sdk/libc.h"
+#include "dungeon/player/input.h"
 
 
 
@@ -57,7 +58,22 @@
 
 
 extern s32 D_800814A0;
-extern u8 active_actor_command_code;
+
+/* ActorRecord.action_phase of PLAYER_STATE_HATCH_EGG. */
+enum PlayerHatchPhase {
+    PLAYER_HATCH_TURN = 0, /* turn to the camera */
+    PLAYER_HATCH_RAISE_EGG = 1, /* wait for the end of the frames, then show the two buttons */
+    PLAYER_HATCH_WAIT_INPUT = 2, /* wait for a button: spend a turn on the egg or stop */
+    PLAYER_HATCH_SPEND_TURN = 3, /* wait for the end of the frames, let the others act, go back to WAIT_INPUT */
+    PLAYER_HATCH_STOP = 4, /* wait for the end of the frames, then give control back */
+    PLAYER_HATCH_HOLD_UP = 5, /* hold the used-up egg up */
+    PLAYER_HATCH_BURST = 6, /* wait for the end of the frames, then scatter particles */
+    PLAYER_HATCH_CREATE_MONSTER = 7, /* create the monster, raise it to the level of the player and show the message */
+    PLAYER_HATCH_SHOW_MONSTER = 8, /* wait for other actions, then for 32 ticks or a button */
+    PLAYER_HATCH_STORE = 9, /* wait for the end of the frames, then store the monster as a familiar */
+    PLAYER_HATCH_WAIT_SHRINK = 10, /* wait until the monster has shrunk, then remove its body */
+    PLAYER_HATCH_FINISH = 11, /* wait for the end of the frames, then give control back */
+};
 
 /* Advances the item interaction, spawning, initializing, and saving a linked creature. */
 void advance_item_interaction_and_save_creature(
@@ -111,7 +127,7 @@ void advance_item_interaction_and_save_creature(
     PlayerActionHandler input_callback;
 
     switch (action->actor.action_phase) {
-    case 0:
+    case PLAYER_HATCH_TURN:
         view_base = &g_game_work;
         if ((((view_base->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
             sprite->frameTable = item_interaction_start_direction_frames;
@@ -123,7 +139,7 @@ void advance_item_interaction_and_save_creature(
         }
         actor->facing += ANGLE_STEP;
         return;
-    case 1:
+    case PLAYER_HATCH_RAISE_EGG:
         action->actor.action_timer--;
         if (action->actor.action_timer == 0) {
             play_sound_if_enabled(0x701);
@@ -146,7 +162,7 @@ void advance_item_interaction_and_save_creature(
         /* BYTES: this slot is copied with an aligned word store. */
         *(s32 *)&held_item_record = item_word;
         return;
-    case 2:
+    case PLAYER_HATCH_WAIT_INPUT:
         sprite_flags = sprite->flags;
         if (!(sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             DungeonGlobalStatus *control_state = &g_dungeon_status;
@@ -174,7 +190,7 @@ void advance_item_interaction_and_save_creature(
                     0, 1);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 action->actor.action_callback.handler = NULL;
-                action->actor.action_phase = 4;
+                action->actor.action_phase = PLAYER_HATCH_STOP;
                 return;
             }
             use_item = 1;
@@ -186,7 +202,7 @@ void advance_item_interaction_and_save_creature(
             append_packed_action_record(actor, LOG_ACTION_HATCH_TURN, 0, 0);
             play_sound_if_enabled(0x500);
             sprite->flags = sprite->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
-            action->actor.action_phase = 3;
+            action->actor.action_phase = PLAYER_HATCH_SPEND_TURN;
             wear = (generate_random_value() & 3) + 1;
             used_item = action->held_item;
             used_item->amount -= wear;
@@ -197,10 +213,10 @@ void advance_item_interaction_and_save_creature(
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                action->actor.action_phase = 5;
+                action->actor.action_phase = PLAYER_HATCH_HOLD_UP;
                 actor->action_param = find_table_value_index(action->held_item);
             }
-            create_actor_value_popup(0xA4, actor, 0x64 - action->held_item->amount, 0);
+            create_actor_value_popup(POPUP_PERCENT | 4, actor, 0x64 - action->held_item->amount, 0);
             return;
         }
         cancel_test = GAME_STATE->log.head.flags & LOG_PLAYBACK;
@@ -217,9 +233,9 @@ void advance_item_interaction_and_save_creature(
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         play_sound_if_enabled(AUDIO_CANCEL);
         action->actor.action_callback.handler = NULL;
-        action->actor.action_phase = 4;
+        action->actor.action_phase = PLAYER_HATCH_STOP;
         return;
-    case 3:
+    case PLAYER_HATCH_SPEND_TURN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -228,9 +244,9 @@ void advance_item_interaction_and_save_creature(
             process_unflagged_linked_entries(actor->next_actor_header);
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         }
-        action->actor.action_phase = 2;
+        action->actor.action_phase = PLAYER_HATCH_WAIT_INPUT;
         return;
-    case 4:
+    case PLAYER_HATCH_STOP:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -240,7 +256,7 @@ void advance_item_interaction_and_save_creature(
         action->actor.action_callback.player_handler = input_callback;
         dungeon_floor_flags = event_flags;
         return;
-    case 5:
+    case PLAYER_HATCH_HOLD_UP:
         item_effect = begin_holding_item(action, position, sprite, &held_item_record);
         if (item_effect == NULL) {
             return;
@@ -248,9 +264,9 @@ void advance_item_interaction_and_save_creature(
         item_state = NODE_BODY(item_effect);
         item_state->expiry_mode = 2;
         action->actor.action_id = PLAYER_STATE_HATCH_EGG;
-        action->actor.action_phase = 6;
+        action->actor.action_phase = PLAYER_HATCH_BURST;
         return;
-    case 6:
+    case PLAYER_HATCH_BURST:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -262,7 +278,7 @@ void advance_item_interaction_and_save_creature(
             position->z.w.i + spawn_offset.vz);
         action->actor.action_phase++;
         return;
-    case 7:
+    case PLAYER_HATCH_CREATE_MONSTER:
         spawn_item = action->saved_summoning_item;
         entity_spawn_variant_code = 1;
         creature_variant = find_or_retain_sprite_resource_slot(spawn_item->subtype, 2);
@@ -338,7 +354,7 @@ void advance_item_interaction_and_save_creature(
         }
         summon_state->activity_counts.parts.pending_action_count--;
         return;
-    case 8:
+    case PLAYER_HATCH_SHOW_MONSTER:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
@@ -355,7 +371,7 @@ void advance_item_interaction_and_save_creature(
         set_sprite_animation_frame(sprite, *direction_anim, 0, 1);
         action->actor.action_phase++;
         return;
-    case 9:
+    case PLAYER_HATCH_STORE:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -380,7 +396,7 @@ void advance_item_interaction_and_save_creature(
         play_sound_if_enabled(0x704);
         action->actor.action_phase++;
         return;
-    case 10:
+    case PLAYER_HATCH_WAIT_SHRINK:
         finished_creature = actor->target;
         finished_actor = actor->target;
         if (!(finished_actor->flags1C & ACTOR_SHRINK_DONE)) {
@@ -388,7 +404,7 @@ void advance_item_interaction_and_save_creature(
         }
         unlink_entity_node(finished_creature);
         item_entry = GAME_STATE->item_list[actor->action_param];
-        saved_creature = familiar_record_slots[item_entry->flags & 0x1F];
+        saved_creature = familiar_record_slots[item_entry->flags & FAMILIAR_RECORD_MASK];
         saved_creature->flags14 &= ~ACTOR_PARTY_MEMBER;
         release_value = actor->target;
         NODE_HEADER(release_value)->flags |= NODE_REMOVE;
@@ -399,7 +415,7 @@ void advance_item_interaction_and_save_creature(
 read_next_state:
         action->actor.action_phase++;
         return;
-    case 11:
+    case PLAYER_HATCH_FINISH:
         final_flags = sprite->flags;
         if (!(final_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;

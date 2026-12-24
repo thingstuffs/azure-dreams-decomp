@@ -38,7 +38,7 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
                 card_dev_set_save_menu_slot_mode(menu);
                 needs_refresh = 1;
             } else {
-                invoke_indexed_object_callback(menu);
+                card_dev_dispatch_callback_by_index(menu);
             }
         } else if (held_buttons & 0x5000) {
             if (pressed_buttons & 0x5000) {

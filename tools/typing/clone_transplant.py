@@ -117,7 +117,7 @@ def compile_object(root, rel, recipe):
         stream = L.command([sys.executable, root / 'tools/build/ccproc.py', '--names-tsv',
                             root / 'config/names.tsv'], cwd=root, data=asm.read_bytes())
         (work / 'raw').mkdir()
-        reassemble(root, stream, work / 'raw', recipe['container'], c['asflags'], c['evidence'])
+        reassemble(root, stream, work / 'raw', c['asflags'])
         return (work / 'raw' / 'canonical.o').read_bytes()
 
 

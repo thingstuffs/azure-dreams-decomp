@@ -2,6 +2,7 @@
 #define TOWN_SCENE_RESOURCE_H
 
 #include "common.h"
+#include "engine/scene/command_words.h"
 #include "shared/resident_resources.h"
 
 
@@ -24,8 +25,8 @@ void load_reserved_slot_resources(void);
 
 extern u8 gym_test_format_argument[];
 
-extern u8 town_init_runtime_resource_key_a;
-extern u8 town_init_runtime_resource_key_b;
+extern CdReadCommand town_init_runtime_resource_key_a;
+extern CdReadCommand town_init_runtime_resource_key_b;
 extern u8 gym_test_string_format[];
 /* Body of the counter node allocated by create_resource_pair_object. */
 typedef struct GymTimerBody {

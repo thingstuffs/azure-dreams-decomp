@@ -7,9 +7,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Installed in the actor action slot when a movement or spell finishes. */
-void naplass_action_continuation_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void viper_action_continuation_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+#include "dungeon/monster/turn_dispatch.h"
 
 extern u8 naplass_frame_set_1[0x10];
 

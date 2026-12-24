@@ -1,11 +1,8 @@
 #include "common.h"
-#include "town/shop/state.h"
-
-
-/* Return 2 when the selected flag is set and flag 0x1F9 is clear. */
-#include "town/devkit/state.h"
+#include "town/devkit.h"
 #include "town/devkit/shop_selection_data.h"
 
+/* Return 2 when the selected flag is set and flag 0x1F9 is clear, otherwise 0. */
 s32 get_selected_flag_state(s32 unused_selection) {
     s32 result;
 

@@ -8,7 +8,6 @@
 #include "sdk/libspu.h"
 #include "engine/audio/bank_table.h"
 
-extern AudioChannelControl audio_channel_controls[16];
 extern s32 D_80073734_late[4] __asm__("D_80073734");  /* D_80073734_late is a second declaration of D_80073734, made because the voice loops do not match without it. */
 
 /* Allocates or reuses voices for matching tones and applies channel note settings. */
@@ -48,7 +47,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     entry_idx = 0;
     channel = &audio_channel_controls[channel_id];
     song = audio_bank_slots[audio_current_bank_slot].source;
-    program_id = channel->f00;
+    program_id = channel->program;
     song_data = song;
     for (entry_idx = 0; entry_idx < program_id; entry_idx++) {
         if (song_data->programs[entry_idx].tones != 0) {

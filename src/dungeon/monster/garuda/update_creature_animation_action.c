@@ -31,6 +31,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
+#include "shared/monster_ids.h"
 
 /* Update creature animation and dispatch its dungeon action. */
 void update_creature_animation_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *creature) {
@@ -123,7 +124,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_block_move_slot_a(actor, position, sprite, creature);
+            choose_monster_move(actor, position, sprite, creature);
             return;
         }
         if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
@@ -132,19 +133,19 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
             action = creature->action_flags | ACTOR_ACTION_AUTOMATIC;
             creature->action_flags = action;
             if (!(action & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(actor, position, sprite, creature);
+                choose_monster_move(actor, position, sprite, creature);
                 return;
             }
         }
         action = creature->action_flags & ACTOR_ACTION_CODE_MASK;
         if (((u32) (action - 1)) >= 12) {
-            choose_block_move_slot_a(actor, position, sprite, creature);
+            choose_monster_move(actor, position, sprite, creature);
             return;
         }
         switch (action - 1) {
@@ -153,25 +154,25 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
             actor->tail.scratch.garuda.target = target;
             if (target == 0) {
-                choose_block_move_slot_a(actor, position, sprite, creature);
+                choose_monster_move(actor, position, sprite, creature);
                 return;
             }
             if (check_global_or_linked_flag_20000(target) != 0) {
-                choose_block_move_slot_a(actor, position, sprite, creature);
+                choose_monster_move(actor, position, sprite, creature);
                 return;
             }
-            if (actor->tail.scratch.garuda.target->species < 0x33) {
+            if (actor->tail.scratch.garuda.target->species < MONSTER_WALL_OF_FIRE) {
                 begin_garuda_abduct(actor, position, sprite, creature);
                 return;
             }
-            choose_block_move_slot_a(actor, position, sprite, creature);
+            choose_monster_move(actor, position, sprite, creature);
             return;
         }
         case 7:
-            if (try_dragon_attack(actor, position, sprite, creature) != 0) {
+            if (try_monster_attack(actor, position, sprite, creature) != 0) {
                 return;
             }
-            begin_flame_attack(actor, position, sprite, creature);
+            begin_monster_attack_without_gravity(actor, position, sprite, creature);
             return;
         case 4:
         case 5:
@@ -202,7 +203,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
         case 9:
         case 10:
         default:
-            choose_block_move_slot_a(actor, position, sprite, creature);
+            choose_monster_move(actor, position, sprite, creature);
             return;
         }
     }

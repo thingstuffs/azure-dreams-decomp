@@ -14,8 +14,6 @@ extern s32 mode_list_entered_flag;
 extern TownSceneListOwner *devkit_indexed_list_owner_pointer[];
 extern TownSceneListOwner *devkit_setup_list_owner_ptr[];
 
-extern DevkitServiceTable *fixed_record_list_assert_state_pointer[];
 extern DevkitServiceTable *devkit_low_runtime_methods[];
-extern TownSceneListOwner *fixed_record_list_owner_pointer[];
 
 #endif

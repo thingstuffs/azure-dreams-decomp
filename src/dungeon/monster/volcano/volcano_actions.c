@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/monster/action_effects.h"
 #include "dungeon/player/object/experience.h"
@@ -28,14 +29,14 @@
 #include "dungeon/level/room_flags.h"
 #include "dungeon/actor/animation.h"
 
-void *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_mode_dependent_112_object;
+ActorRecord *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_mode_dependent_112_object;
 #include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Creates a Volcano actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_mode_dependent_112_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_mode_dependent_112_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     SpriteFrameState *sprite;
     ActorRecord *state;
     ActorRecord *actor = 0;
@@ -183,7 +184,8 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         if (floor_height < TERRAIN_NO_FLOOR) {
             actor_height = actor->ground_height;
             if (entity->height_offset.parts.high + actor_height < floor_height) {
-                entity->action_state_flags &= 0xF7FFFFFF;
+                /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
+                entity->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= actor_height) {
                     entity->height_offset.value = 0;
@@ -766,7 +768,7 @@ s16 begin_actor_directional_attack(ActorRecord *body, ObjectPosition *position, 
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         direction_table = volcano_frame_set_10;
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
@@ -789,7 +791,7 @@ void begin_actor_attack_after_status_check(ActorRecord *body, ObjectPosition *po
             body->action_callback.handler = 0;
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, volcano_frame_set_10, actor->facing);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
@@ -921,7 +923,7 @@ void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition 
  */
 void move_volcano_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_volcano_turn_action;
@@ -949,7 +951,7 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor_state->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
                         /* fall through */
@@ -963,7 +965,7 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ((tile_origin(actor->tile_y) - (tile_origin_y = motion->y.w.i - TILE_SIZE / 2)) << 16) /
                 body->action_count;
             body->action_work.height =
-                (-rsin(body->action_count * 0x199)) << 9;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
         body->height_offset.value += body->action_work.height;
@@ -992,7 +994,7 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
     if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
-        spend_actor_mp(actor_state, 4);
+        spend_actor_mp(actor_state, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor_state);
 
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
@@ -1129,7 +1131,7 @@ void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, Spri
                     actor->target_tile_y = target_position->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, 0x10);
+                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
@@ -1321,7 +1323,7 @@ void finish_volcano_hop_and_grow(ActorRecord *body, ObjectPosition *motion, Spri
 
 /* Processes actor status while waiting for an effect to clear, then restores the normal animation and
  * movement. */
-void wait_volcano_pending_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_sleeping_monster_and_resume_at_once(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
     void *saved_context;
     u8 *direction_anims_2;
 
@@ -1427,7 +1429,7 @@ void wait_volcano_pending_action(ActorRecord *body, ObjectPosition *context, Spr
 
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
-void wait_for_volcano_mp(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_for_monster_mp_and_resume_at_once(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
     {
@@ -1551,10 +1553,10 @@ void finish_volcano_floor_trap(ActorRecord *body, ObjectPosition *motion, Sprite
 #include "dungeon/monster/volcano.h"
 
 /*
- * Runs propagate_actor_action_flag and installs update_volcano_turn_action when
- * it returns nonzero.
+ * Once the monster stands on the floor, gives control back to its turn handler. Does the same as finish_monster_fall
+ * of other monsters: that one tests the result for > 0, this one for != 0, and it is never negative.
  */
-void finish_volcano_flag_propagation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void finish_monster_fall_on_nonzero(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (propagate_actor_action_flag(body, motion, sprite, actor) != 0) body->action_callback.handler = update_volcano_turn_action;
 }
 #include "dungeon/monster/volcano.h"

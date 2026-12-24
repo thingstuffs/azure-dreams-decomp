@@ -10,6 +10,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/animation.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 struct S_80170A98_2;
 
@@ -20,7 +21,6 @@ extern u8 volcano_slot_c_frame_set[];
 extern u8 volcano_slot_c_sleep_direction_frames[];
 
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern s32 generate_random_value(void);
 
 void * func_80158854(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

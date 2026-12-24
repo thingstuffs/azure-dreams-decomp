@@ -18,7 +18,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initi
     ObjectNodeHeader *effect;
     GhoshTrailFade *fade;
 
-    effect = allocate_list_node(0x211, &parent->next);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != 0) {
         effect->update_callback = &func_801718E4;
         effect->position->x.w.i = parent->position->x.w.i;

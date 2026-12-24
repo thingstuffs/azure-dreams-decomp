@@ -13,7 +13,7 @@ ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *origin)
     MenuRingAnimationState *state;
     ObjectPosition *data;
 
-    obj = allocate_list_node(0x10, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
     if (obj == 0) {
         return 0;
     }

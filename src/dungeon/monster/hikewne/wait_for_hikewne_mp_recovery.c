@@ -19,7 +19,7 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Advance actor states, select directional animations, and process entity actions. */
-void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
+void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
 
     switch (actor->action_phase) {
     case ACTOR_REST_BEGIN:

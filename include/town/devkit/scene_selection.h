@@ -3,7 +3,5 @@
 
 #include "common.h"
 
-extern s32 devkit_scene_list_length;
-extern s32 devkit_scene_mode;
 
 #endif

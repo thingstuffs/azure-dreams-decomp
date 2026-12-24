@@ -34,7 +34,7 @@ enum BaloonSpellPhase {
     BALOON_SPELL_START_SINKING = 2, /* let gravity work */
     BALOON_SPELL_SINK = 3, /* wait until it is on the ground; off screen let the spell go and go to FINISH */
     BALOON_SPELL_RELEASE = 4, /* wait 13 ticks or until the frames end, then let the spell go */
-    BALOON_SPELL_BLOW = 5, /* hold the pose and blow particles; a spell that has ended cuts it short */
+    BALOON_SPELL_BLOW = 5, /* hold the pose and blow particles; the end of the spell or of the frames cuts it short */
     BALOON_SPELL_RISE = 6, /* rise again */
     BALOON_SPELL_FINISH = 7, /* wait until the spell has ended, then end the pose and give control back */
 };
@@ -133,7 +133,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
                     actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
+                        actor->facing, SPELL_CAST_SCAN_TILES);
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
                     actor->target_tile_x = dx;
@@ -251,7 +251,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         return;
 
     case BALOON_SPELL_RISE:
-        if (body->height_offset.parts.high >= -0x1F) {
+        if (body->height_offset.parts.high > HOVER_HEIGHT) {
             body->height_offset.parts.high -= 4;
             return;
         }
@@ -269,7 +269,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_count = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->flags1C |= ACTOR_HOVERING;
-            body->height_offset.parts.high = -0x20;
+            body->height_offset.parts.high = HOVER_HEIGHT;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         }
 

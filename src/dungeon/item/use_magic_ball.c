@@ -45,7 +45,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
     }
 
     if (object == dungeon_actor_ring_anchor) {
-        item->flags |= 0x20;
+        item->flags |= ITEM_IN_USE;
         active_object = dungeon_actor_ring_anchor;
         ((PlayerRecord *)active_object)->pending_item_action = item;
         begin_mode_selected_item_action(active_object, &view_reference_entity, &reference_tile_object, active_object);
@@ -95,7 +95,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else if (item->amount == 0) {
         display_formatted_context_message(magic_ball_no_charge_message);
-        item->flags &= 0xDF;
+        item->flags &= ~ITEM_IN_USE;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
         dungeon_actor_ring_anchor->action_state_flags &= ~ACTION_SPELL_RELEASED;
@@ -113,18 +113,18 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         object_sprite = NODE_HEADER(object)->sprite;
         object = (ActorRecord *)((u32)object & ~0x20000000);
         object->target = scan_actor_along_heading(
-            object, object_sprite->tile_x, object_sprite->tile_y, object->facing, 16);
+            object, object_sprite->tile_x, object_sprite->tile_y, object->facing, SPELL_CAST_SCAN_TILES);
 
         object->target_tile_x = abs(object->target_tile_x);
         object->target_tile_y = abs(object->target_tile_y);
 
-        if (item->flags & 0x20) {
+        if (item->flags & ITEM_IN_USE) {
             if (create_actor_spell_effect(object, &object->abilities[0].id, 0,
                               &dungeon_actor_ring_anchor->action_state_flags) == 0) {
                 return 0;
             }
             magic_ball_delay[0] = 16;
-            item->flags &= 0xDF;
+            item->flags &= ~ITEM_IN_USE;
         }
 
         delay_timer = magic_ball_delay[0] - 1;

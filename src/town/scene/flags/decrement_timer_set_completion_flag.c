@@ -5,8 +5,7 @@
 #include "shared/object_node.h"
 
 /*
- * Decrements the work timer and sets local and global removal bit 0x8000 when the result is zero
- * or negative.
+ * Counts the timer down and asks for the removal of the object when it reaches zero.
  */
 void decrement_timer_and_set_completion_flag(SpawnDisplayObject *object) {
     object->timer--;

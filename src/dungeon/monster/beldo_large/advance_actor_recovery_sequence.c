@@ -17,6 +17,7 @@
 
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_RECOIL. */
 enum BeldoRecoilPhase {
@@ -34,8 +35,6 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
 {
     s16 target_distance;
     s16 frame_count;
-    s32 tile_pos;
-    s32 offset_pos;
     u8 *anim_table;
     u8 *current_anim;
     DungeonGlobalStatus *world_state;
@@ -78,16 +77,8 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
     case BELDO_RECOIL_GLIDE_BACK:
         frame_count = body->action_timer;
         if (frame_count != 0) {
-            tile_pos = sprite->tile_x << 6;
-            offset_pos = motion->x.w.i;
-            offset_pos -= TILE_SIZE / 2;
-            motion->velocity_x.v =
-                ((tile_pos - offset_pos) << 16) / frame_count;
-            tile_pos = sprite->tile_y << 6;
-            offset_pos = motion->y.w.i;
-            offset_pos -= TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((tile_pos - offset_pos) << 16) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / frame_count;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
         }
         if ((body->action_timer--) > 0) {
             return;

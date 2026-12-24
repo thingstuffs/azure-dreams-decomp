@@ -123,7 +123,7 @@ class FactInputs:
         self.ladder, self.arity, self.census = ladder, call_arity, census
         files = ('tools/row_cache.py', 'tools/accounting_modules.py', 'tools/levels.py', 'tools/status.py',
                  'tools/common.py', 'tools/pin_census.py', 'tools/census.py',
-                 'tools/call_arity.py', 'tools/gate/gen_noreturn_syms.py')
+                 'tools/call_arity.py')
         self.code = content_key([(name, hashlib.sha256((Path(root)/name).read_bytes()).hexdigest())
                                  for name in files])
         # These helpers consult all definition sources, baseline and the symbol

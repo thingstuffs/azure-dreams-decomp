@@ -15,7 +15,7 @@
 #include "shared/entity.h"
 
 #include "dungeon/player/object/action_state.h"
-extern s32 generate_random_value(void);
+#include "dungeon/system/random.h"
 extern void func_80173834(void *, void *, void *, void *);
 extern u8 garuda_frame_set_1[];
 

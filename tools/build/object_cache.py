@@ -20,7 +20,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.build import content_cache, compile_slots, compile_tools, declaration_projection, name_inputs
 
-SCHEMA = 3
+SCHEMA = 4
 # Audited stock macros only form symbol visibility directives and symbol names.
 LABEL_MACROS_SHA256 = '9011fb521abe02bf51d16d3ae8ec1667ccd899a26affb6a5fe00b842ab421dc5'
 
@@ -70,29 +70,18 @@ def cache_identity(inputs):
 
 
 def projected_tables(spec):
-    """Only tables covered by the compile's lookup witness may leave the key.
-
-    Native name witnesses include merged section lookups and reverse aliases.
-    Their config defaults remain whole-file inputs until those reads are traced.
-    Legacy/assembler recipes have no name trace.
-    """
-    if not spec.get('name_input'):
-        return set()
-    return {'config/names.tsv'} | {path for env, path in spec.get('config_tables', {}).items()
-                                  if env in {'MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE'}}
+    """The name table leaves the key of a compile whose lookup witness covers its reads."""
+    return {'config/names.tsv'} if spec.get('name_input') else set()
 
 
 def table_snapshot(root, spec):
     # This guards edits during a compile/restore, without putting unrelated rows
     # in the persistent key. Missing optional tables also have an identity.
-    names = {'config/names.tsv'} if spec.get('name_input') else set()
-    return content_cache.hashes(root, projected_tables(spec) | names)
-
+    return content_cache.hashes(root, projected_tables(spec))
 
 def read_witness(path, spec):
     value = name_inputs.read(path)
     if (any(k not in value['tokens'] or not isinstance(v, str) for k, v in value['rows'].items())
-            or not (projected_tables(spec) - {'config/names.tsv'}) <= set(value.get('sets', {}))
             or not set(name_inputs.reverse_symbols(spec.get('module', {}))) <= set(value.get('reverse', {}))):
         raise ValueError('invalid object cache name witness')
     return value
@@ -101,8 +90,6 @@ def read_witness(path, spec):
 def projection_matches(root, value):
     names = name_inputs.table(root/'config/names.tsv')
     return (value['rows'] == name_inputs.project(value['tokens'], names)
-            and value.get('sets', {}) == name_inputs.project_sets(
-                value['tokens'], names, name_inputs.evidence_at(root, value.get('sets', {})))
             and value.get('reverse', {}) == name_inputs.project_reverse(value.get('reverse', {}), root))
 
 
@@ -238,29 +225,6 @@ def dependency_inputs(root, spec):
 
 
 TOOL_KEY_ENV = 'AZURE_OBJECT_KEY_TOOLS'
-# maspsx's evidence tables. Unset, maspsx falls back to <its package>/../../../config/<file>, a path
-# it resolves through the toolchain link (in a lane root: the live checkout's config/), which no
-# key bound. maspsx_tables() names the tables a recipe leaves to that fallback; the compile driver
-# passes them from the root being built and the key binds their bytes.
-MASPSX_TABLES = {'MASPSX_NORETURN_FILE': 'config/noreturn_syms.txt',
-                 'MASPSX_SIBCALL_FILE': 'config/sibcall_syms.txt'}
-
-
-def maspsx_tables(spec):
-    """{variable: root-relative default table} for each maspsx evidence table the recipe does not name.
-
-    Ordinary overlay recipes name their tables in `env`, SLUS recipes in `config_tables`. A genuine
-    ASPSX module recipe with a `name_input` is built by the module gate (build_native), which names
-    both tables itself; one without a `name_input` runs its wrapper like any other recipe, so
-    cc.sh -> maspsx reads the default tables. Assembler-only recipes (as.sh) run no maspsx."""
-    if spec.get('assembler') == 'genuine_aspsx_verified' and spec.get('name_input'):
-        return {}
-    if 'command' in spec:
-        argv = shlex.split(spec['command'])
-        runs, named = bool(argv) and argv[0].endswith('/cc.sh'), spec.get('config_tables', {})
-    else:
-        runs, named = spec.get('wrapper', '').endswith('/cc.sh'), spec.get('env', {})
-    return {k: v for k, v in MASPSX_TABLES.items() if runs and k not in named}
 COMPILE_STAMP = 'build/.state/compiletools.ok'
 
 
@@ -268,10 +232,9 @@ def object_kind(root, spec):
     """'overlay' or 'slus' when only the object tools shape this compile's bytes, else None.
 
     None keys the object on the whole compile tool list, as before: native
-    module recipes run the module gate inside the compile, a live noreturn
-    compile (source edited after configure) runs the gate's noreturn census,
-    and AZURE_OBJECT_KEY_TOOLS=all (or any value but 'object') forces it for
-    every recipe. A root without the object tools, a front end whose import
+    module recipes run the module gate inside the compile, and
+    AZURE_OBJECT_KEY_TOOLS=all (or any value but 'object') forces it for every
+    recipe. A root without the object tools, a front end whose import
     closure cannot be computed (it does not parse) or a Python without
     sys.monitoring (the compile-path guard) also keeps the whole list.
     """
@@ -283,10 +246,6 @@ def object_kind(root, spec):
         kind = 'overlay'
     else:
         return None
-    if spec.get('live') is not None:
-        text = (root/spec['source']).read_text()
-        if digest(text.encode()) != spec.get('declaration_context_sha256'):
-            return None
     if not all((root/n).is_file() for n in compile_tools.listed_object_tools(root) + [compile_tools.DRIVER]):
         return None
     try:
@@ -311,16 +270,6 @@ def key_inputs(root, recipe_path, spec):
     names = set(spec['dependencies']) - {str(recipe_path.relative_to(root)), spec.get('name_input')}
     optional = {'config/names.tsv'}
     names.add('config/names.tsv')
-    names.update(spec.get('config_tables', {}).values())
-    # Tables maspsx would otherwise read through the toolchain link; an absent one is an empty set.
-    defaults = set(maspsx_tables(spec).values())
-    names.update(defaults)
-    optional.update(defaults)
-    if spec.get('assembler') == 'genuine_aspsx_verified':
-        family = spec['module']['container']
-        optional.update('config/'+kind+'_syms'+suffix+'.txt'
-                        for kind in ('noreturn', 'sibcall') for suffix in ('', '.'+family))
-        names.update(optional)
     starts = [n for n in names if n.endswith(('.c', '.s', '.h'))]
     names.update(modules.closure(root, starts))
     discovered = dependency_inputs(root, spec)
@@ -388,8 +337,7 @@ def key_inputs(root, recipe_path, spec):
     env = {name: os.environ.get(name) for name in
            ('LANG', 'LC_ALL', 'LC_CTYPE', 'SOURCE_DATE_EPOCH', 'TZ', 'PYTHONHASHSEED',
             'MASPSX_GP_LIMIT_FROM_CC1')}
-    canonical = {'MASPSX_NORETURN_FILE', 'MASPSX_SIBCALL_FILE'}
-    if any(k.startswith('MASPSX_') and k not in canonical and k not in env for k in os.environ):
+    if any(k.startswith('MASPSX_') and k not in env for k in os.environ):
         return None
     # These can introduce untracked headers, executables or compiler plugins.
     if any(os.environ.get(name) for name in ('CPATH', 'C_INCLUDE_PATH', 'CPLUS_INCLUDE_PATH',

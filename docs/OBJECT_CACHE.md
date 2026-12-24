@@ -50,24 +50,23 @@ fresh random salt on each lookup. The default one percent floor applies even
 when `AZURE_OBJECT_VERIFY=0`, so a key cannot remain permanently outside the
 sample; `AZURE_OBJECT_VERIFY_FLOOR=0` is available for deterministic tests.
 Symbolic allocation source and header contracts are validated
-before a cached object is restored. Schema 3 uses a separate `v3` directory so v2 entries
-remain untouched.
+before a cached object is restored. Each schema uses its own directory (`v4` now), so entries of
+older schemas remain untouched.
 
-Schema 3 retains schema 2's separation of a compile's content key from its name
+Schema 4 retains schema 2's separation of a compile's content key from its name
 lookup witness. The outer key binds the recipe, source and current include walk,
 projected preprocessed output, compiler and tool bytes, environment and executable
 hashes. Recipes that fail projection bind the whole preprocessed output and raw
 header hashes.
-For supported recipes with `name_input`, it omits `config/names.tsv` and the witnessed
-`MASPSX_NORETURN_FILE` / `MASPSX_SIBCALL_FILE` config tables. Files also discovered
+For supported recipes with `name_input`, it omits `config/names.tsv`. Files also discovered
 as raw compiler or assembler inputs retain their whole-file hashes, except for
 projected C headers as described above.
 
 Each outer key can hold several variants:
 
 ```
-<cache>/v3/<outer-sha256>/<variant-sha256>/manifest.json
-<cache>/v3/<outer-sha256>/<variant-sha256>/0
+<cache>/v4/<outer-sha256>/<variant-sha256>/manifest.json
+<cache>/v4/<outer-sha256>/<variant-sha256>/0
 ...
 ```
 
@@ -98,19 +97,17 @@ The existing global file lock protects candidate lookup, restoration,
 publication, LRU access and deletion. Publication copies into a temporary
 directory before atomically installing one variant under the lock. Pruning
 accounts and removes individual variants, cleans empty outer directories and
-also understands flat entries passed to the prune CLI. The `v3` namespace has
+also understands flat entries passed to the prune CLI. The `v4` namespace has
 its own locks and byte counter: an older lane's flat-cache pruner cannot reset
 its accounting. The cap applies to the schema's store; a legacy store can
 coexist during migration and can be pruned separately. Point the prune CLI at
-`$AZURE_OBJECT_CACHE_DIR/v3` to prune the new store. Cap enforcement keeps the
+`$AZURE_OBJECT_CACHE_DIR/v4` to prune the new store. Cap enforcement keeps the
 existing detached prune and low watermark. Verification sampling salts the outer key per lookup; a failed
 verification removes only the variant actually restored. All restored outputs
 except the refreshed proof must compare byte for byte with a sampled rebuild.
 
-Recipes without a lookup witness retain whole-table keys. Native overlay
-noreturn/sibcall defaults retain whole-file hashes because their current traces
-do not cover every config read. Overlay recipes that already depend on generated
-scoped evidence keep those dependencies. These conservative fallbacks can still
+Recipes without a lookup witness retain whole-table keys. Overlay
+recipes that already depend on generated scoped evidence keep those dependencies. These conservative fallbacks can still
 miss after unrelated table edits; omitting unobserved inputs would be unsafe.
 The volatile macro, debug flag, environment and executable guards are
 unchanged.
@@ -138,8 +135,7 @@ Everything else on the list is a placement, link, layout or gate tool:
 `overlay_local_gate.py`, `overlay_module_gate.py`, the `overlay_*_allocations.py`
 tools, `overlay_native_rodata.py`, `overlay_module_placements.py`,
 `overlay_scoped_fingerprint.py`, `overlay_prefix_ownership.py`,
-`overlay_as_flags.py`, `overlay_evidence.py`, `gen_noreturn_syms.py`,
-`rowbase*.py`, `linklist.py`, `gate_read_cache.py`, `asm_paths.py`, both
+`overlay_as_flags.py`, `overlay_evidence.py`, `rowbase*.py`, `linklist.py`, `gate_read_cache.py`, `asm_paths.py`, both
 `source_layout.py`, `tools/link/*.py`, `recipe_cache.py`, `decoded_images.py`,
 `tools/decoded/lz.py`, `aspsx_diff.py` and `objread.py`. The evidence is the
 code path of each recipe kind, traced with `sys.monitoring` while it compiled:
@@ -149,8 +145,7 @@ subprocesses. The gate tools are imported in the compile process only to
 compute the key (the gate loader and the module include closure enumerate its
 inputs) and, for projected units, before the key, where the projected source
 they write is itself a hashed key input. What they produce at configure time
-for a compile (noreturn and sibcall evidence files, name-input witnesses,
-projection records) is a recipe dependency and is hashed as data. A recipe
+for a compile (name-input witnesses, projection records) is a recipe dependency and is hashed as data. A recipe
 generator edit therefore changes only the keys of the recipes whose JSON or
 generated inputs change.
 
@@ -160,9 +155,6 @@ stamp (the previous key form):
 - native module recipes: the native builder (`overlay_module_gate.build`)
   rewrites the object (`overlay_native_rodata` prepare), compares the module
   with retail and with genuine ASPSX (`aspsx_diff`) inside the compile;
-- a recipe on the live noreturn path (its source changed after configure):
-  `overlay_evidence` and `gen_noreturn_syms` write the noreturn file maspsx
-  reads;
 - every recipe when `AZURE_OBJECT_KEY_TOOLS` is set to anything but `object`
   (`AZURE_OBJECT_KEY_TOOLS=all` restores the previous key for every object),
   when the root lacks one of the object tools, or when Python has no
@@ -198,21 +190,6 @@ compile. Modules a front end loads by file name rather than by import
 (`retail_spans.py` loads `tools/gate/disc_slice.py` to read a retail span) are
 outside the walk; the span bytes are checked against their recorded sha256, so
 the loader cannot change an object.
-
-maspsx reads two evidence tables, `$MASPSX_NORETURN_FILE` and
-`$MASPSX_SIBCALL_FILE`. Unset, it falls back to `config/noreturn_syms.txt` and
-`config/sibcall_syms.txt` beside its own package, a path it resolves through
-the `toolchain` link, which in a lane root is the live checkout's `config/`.
-Main-family overlay recipes name no table (`overlay_evidence.evidence_env('main')`
-is empty), so they read that fallback. `object_cache.maspsx_tables(spec)` names
-the tables a `cc.sh` recipe leaves to it (not genuine-ASPSX module recipes with a
-`name_input`, whose module gate names both, nor `as.sh` recipes; a genuine recipe
-with `env={}` and no `name_input` runs plain `cc.sh` and is bound like any other):
-the compile driver passes this root's
-files for them, the recipe lists them as make prerequisites, and the key binds
-their bytes (an absent table as absent). Recipes that name their tables already
-bind them as recipe dependencies (the frozen evidence copies) or through the
-name witness (SLUS `config_tables`).
 
 Comment and format-only edits to `mkbuild.py` do not change any key. Landing a
 change to `object_cache.py` or another object tool changes every object's key

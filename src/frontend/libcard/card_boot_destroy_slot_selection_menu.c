@@ -5,7 +5,7 @@
 
 extern int D_800814A0;
 
-/* Processes the object's linked resources and five handles, then sets its and the global 0x8000 flags. */
+/* Releases the backdrop, the panels and the five slots of the menu and asks for its removal, if there is one. */
 void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
 {
     s32 handle_count;

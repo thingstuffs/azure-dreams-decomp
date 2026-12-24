@@ -3,6 +3,7 @@
 #include "shared/actor_status_ids.h"
 #include "common.h"
 #include "engine/entity.h"
+#include "shared/monster_ids.h"
 
 
 /* Apply entity effects to scale, stats, and status flags. */
@@ -17,7 +18,7 @@ void apply_entity_effects(ActorRecord *actor)
         actor->turn_speed = 0x100;
         scale_flags = actor->status_flags;
         actor->unk_87 = 0x10;
-        if (scale_flags & 1) {
+        if (scale_flags & TALENT_QUICK) {
             s32 base_scale;
             u8 read_scale;
 
@@ -42,7 +43,7 @@ void apply_entity_effects(ActorRecord *actor)
         }
     }
 
-    if (actor->status_flags & 2) {
+    if (actor->status_flags & TALENT_HP_INCREASED) {
         boosted_stat = actor->level_max_hp * 2;
         if (boosted_stat >= 0x100) {
             boosted_stat = 0xFF;
@@ -52,7 +53,7 @@ void apply_entity_effects(ActorRecord *actor)
         actor->max_hp = actor->level_max_hp;
     }
 
-    if (actor->status_flags & 4) {
+    if (actor->status_flags & TALENT_MP_INCREASED) {
         boosted_stat = actor->level_max_mp * 2;
         if (boosted_stat >= 0x100) {
             boosted_stat = 0xFF;
@@ -62,7 +63,7 @@ void apply_entity_effects(ActorRecord *actor)
         actor->max_mp = actor->level_max_mp;
     }
 
-    if (actor->status_flags & 8) {
+    if (actor->status_flags & TALENT_STRENGTH_INCREASED) {
         boosted_stat = actor->attack * 2;
         if (boosted_stat >= 0x100) {
             boosted_stat = 0xFF;
@@ -72,7 +73,7 @@ void apply_entity_effects(ActorRecord *actor)
         actor->base_attack = actor->attack;
     }
 
-    if (actor->status_flags & 0x10) {
+    if (actor->status_flags & TALENT_HARD) {
         boosted_stat = actor->defense * 2;
         if (boosted_stat >= 0x100) {
             boosted_stat = 0xFF;
@@ -87,7 +88,7 @@ void apply_entity_effects(ActorRecord *actor)
 
         for (slot_index = 2; slot_index >= 0; slot_index--) {
             if (actor->abilities[slot_index].id != 0) {
-                if (actor->status_flags & 0x80) {
+                if (actor->status_flags & TALENT_MAGIC_ATTACK_INCREASED) {
                     boosted_stat = actor->abilities[slot_index].stored_level * 2;
                     if (boosted_stat >= 0x64) {
                         boosted_stat = 0x63;
@@ -100,54 +101,54 @@ void apply_entity_effects(ActorRecord *actor)
         }
     }
 
-    if (actor->status_flags & 0x04000000) {
+    if (actor->status_flags & TALENT_CONFUSION_PROOF) {
         actor->flags14 |= ACTOR_RESIST_CONFUSION;
         actor->flags1C &= ~ACTOR_CONFUSED;
     }
 
-    if (actor->status_flags & 0x02000000) {
+    if (actor->status_flags & TALENT_SLEEP_PROOF) {
         actor->flags14 |= ACTOR_RESIST_SLEEP;
         actor->flags1C &= ~ACTOR_ASLEEP;
     } else {
         actor->flags14 &= ~ACTOR_RESIST_SLEEP;
     }
 
-    if (actor->status_flags & 0x08000000) {
+    if (actor->status_flags & TALENT_BLIND_PROOF) {
         actor->flags14 |= ACTOR_RESIST_BLIND;
         actor->flags1C &= ~ACTOR_BLIND;
     } else {
         actor->flags14 &= ~ACTOR_RESIST_BLIND;
     }
 
-    if (actor->status_flags & 0x10000000) {
+    if (actor->status_flags & TALENT_PARALYSIS_PROOF) {
         actor->flags14 |= ACTOR_RESIST_PARALYSIS;
         actor->flags1C &= ~ACTOR_PARALYZED;
     } else {
         actor->flags14 &= ~ACTOR_RESIST_PARALYSIS;
     }
 
-    if (actor->status_flags & 0x20000000) {
+    if (actor->status_flags & TALENT_POISON_PROOF) {
         actor->flags14 |= ACTOR_RESIST_POISON;
         actor->flags1C &= ~ACTOR_POISONED;
     } else {
         actor->flags14 &= ~ACTOR_RESIST_POISON;
     }
 
-    if (actor->status_flags & 0x40000000) {
+    if (actor->status_flags & TALENT_SPELL_PROOF) {
         actor->flags14 |= ACTOR_RESIST_MAGIC_BIND;
         actor->flags1C &= ~ACTOR_MAGIC_BOUND;
     } else {
         actor->flags14 &= ~ACTOR_RESIST_MAGIC_BIND;
     }
 
-    if (actor->status_flags & 0x200000) {
+    if (actor->status_flags & TALENT_ATROCIOUS) {
         actor->flags1C |= ACTOR_ANGRY;
         actor->flags14 &= ~0x1000;
     }
 
     effect_flags = actor->status_flags;
-    if ((effect_flags & 0x800000) && (actor->species >= 3 && actor->species <= 0x2D) &&
+    if ((effect_flags & TALENT_KEEPS_APPEARANCE) && (actor->species >= MONSTER_DRAGON && actor->species <= MONSTER_MAXIMUM) &&
         (actor->carried_item.subtype != 4)) {
-        actor->status_flags = effect_flags & 0xFF7FFFFF;
+        actor->status_flags = effect_flags & ~TALENT_KEEPS_APPEARANCE;
     }
 }

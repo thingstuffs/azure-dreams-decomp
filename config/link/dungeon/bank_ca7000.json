@@ -88,7 +88,8 @@
       "bindings": {
         "0x8016D568": "0x8016D568",
         "0x801588A4": "0x801588A4",
-        "0x80171320": "0x80153248"
+        "0x80171320": "0x80153248",
+        "0x80170E54": "0x80153650"
       }
     },
     {
@@ -253,7 +254,8 @@
         "0x800AD9B4": "0x800AD9B4",
         "0x80171650": "0x80153650",
         "0x801742E0": "0x801562E0",
-        "0x801742E8": "0x801562E8"
+        "0x801742E8": "0x801562E8",
+        "0x80170E54": "0x80153650"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -278,7 +280,8 @@
       "size": 628,
       "bindings": {
         "0x8016D568": "0x8016D568",
-        "0x801588A4": "0x801588A4"
+        "0x801588A4": "0x801588A4",
+        "0x80170E54": "0x80153650"
       }
     },
     {
@@ -306,7 +309,8 @@
         "0x80047784": "0x80047784",
         "0x80173078": "0x80155078",
         "0x8016D568": "0x8016D568",
-        "0x801588A4": "0x801588A4"
+        "0x801588A4": "0x801588A4",
+        "0x80170E54": "0x80153650"
       },
       "evidence": "LL3a attestation sha256:83394693089fbf89a4c77abc4683e200636ccdb50fd964dc49c5338087c867f2; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },

@@ -27,7 +27,7 @@ typedef struct ActorSpriteView ActorSpriteView;
 /* Allocate a dungeon object and initialize its placement, flags, and behavior. */
 /* Creates Tyrant with default frames at tyrant_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *update_variant_part_brightness(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *update_variant_part_brightness(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *object_state;
     ActorRecord *behavior;
     s32 mode_or_roll;

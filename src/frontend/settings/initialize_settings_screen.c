@@ -77,7 +77,7 @@ void initialize_settings_screen(void) {
         index -= 1;
     }
     LoadImage(&frame.rectangle, (u32 *)frame.palette);
-    screen_object = allocate_flagged_object_node(0x11);
+    screen_object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
     if (screen_object != NULL) {
         screen_object->update_callback = handle_settings_menu_input;
         register_node(screen_object, build_settings_sprite_tiles);

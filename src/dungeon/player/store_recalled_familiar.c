@@ -2,6 +2,7 @@
 #include "engine/entity.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_moving_views.h"
@@ -34,8 +35,8 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
 
     slot_entry = player->familiar_items[owner->action_param];
     flags_index = slot_entry->flags;
-    cleared_flags = flags_index & 0xDF;
-    flags_index &= 0x1F;
+    cleared_flags = flags_index & ~ITEM_IN_USE;
+    flags_index &= FAMILIAR_RECORD_MASK;
     index_byte = flags_index;
     saved_index = index_byte;
     record_index = saved_index;

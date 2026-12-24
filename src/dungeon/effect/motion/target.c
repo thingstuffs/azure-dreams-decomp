@@ -112,6 +112,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         DirectionalActorEffectBody *node = node_data;
         GameWork *work = &g_game_work;
         POLY_FT4 *primitive;
+        POLY_GT4 *reservation;
         u8 tex_u;
         u8 tex_v;
         s32 corner;
@@ -145,7 +146,8 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                 for (segment = 3; segment >= 0; segment--) {
                     primitive = work->draw_buffer->packetCursor;
                     /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
-                    work->draw_buffer->packetCursor = (POLY_GT4 *)primitive + 1;
+                    reservation = work->draw_buffer->packetCursor;
+                    work->draw_buffer->packetCursor = reservation + 1;
                     *(u32 *)&primitive->r0 = 0x00808080;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);

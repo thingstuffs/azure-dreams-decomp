@@ -6,12 +6,12 @@
 #include "shared/object_node.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
+#include "dungeon/system/random.h"
+#include "dungeon/actor/status.h"
 struct ObjectNodeHeader;
 
 
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern s32 generate_random_value(void);
-s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 
 void func_8016AE9C(ActorRecord *body, ObjectPosition *position,
                    struct SpriteFrameState *sprite, ActorRecord *actor);

@@ -75,9 +75,9 @@ s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 e
     if (cap_pending_actor_value_delta(actor) != 0) {
         s32 display_mode;
 
-        display_mode = 0x10;
+        display_mode = POPUP_HP_RESTORED;
         if (effect_state > 0) {
-            display_mode = 0x8010;
+            display_mode = POPUP_FLASHING | POPUP_HP_RESTORED;
         }
         create_actor_value_popup(display_mode, actor, actor->hp_delta, 1);
     }

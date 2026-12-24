@@ -58,7 +58,7 @@ continue_update:
     flags = entity->actor.action_work.player.input_flags;
     if (!(flags & PLAYER_ON_GROUND)) {
         if (sprite->frameTable != player_tile_motion_frames) {
-            entity->actor.action_work.player.input_flags = flags | 1;
+            entity->actor.action_work.player.input_flags = flags | PLAYER_LANDING_DUE;
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(
                 sprite,

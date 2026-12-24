@@ -14,13 +14,6 @@
 #include "dungeon/menu_callbacks_api.h"
 #include "shared/pad_state.h"
 
-
-
-
-typedef struct S_func_8009E038_3 {
-    s32 unk_00;
-} S_func_8009E038_3;
-
 enum ViewportState {
     VIEWPORT_RESET = 0,
     VIEWPORT_HOLD = 1,
@@ -41,35 +34,35 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
     s32 shared_flags;
 
     input = &g_game_work;
-    if (dungeon_floor_flags & 0x2000) {
+    if (dungeon_floor_flags & FLOOR_MAP_VIEW_HIDDEN) {
         if (transition->state < VIEWPORT_SHRINK) {
             transition->state = VIEWPORT_SHRINK;
         }
     }
     flags = dungeon_floor_flags;
     if (flags & FLOOR_MAP_VIEW_HOLD) {
-        dungeon_floor_flags = flags & ~0x2000;
+        dungeon_floor_flags = flags & ~FLOOR_MAP_VIEW_HIDDEN;
         if (transition->state >= 2) {
             transition->state = VIEWPORT_RESET;
             transition->frames_left = 8;
         }
         transition->idle_frames = 0;
-        dungeon_floor_flags &= 0xFEFFFFFF;
+        dungeon_floor_flags &= ~FLOOR_MAP_BACKDROP;
     } else if ((u32)((u16)transition->state - VIEWPORT_SHRINK) < 0x10) {
-        if (!(dungeon_floor_flags & 0x2000)) {
+        if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_HIDDEN)) {
             transition->state = VIEWPORT_RESUME;
         }
     }
     if (transition->state != VIEWPORT_RESET || (dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
         transition->idle_frames = 0;
-        dungeon_floor_flags &= 0xFEFFFFFF;
+        dungeon_floor_flags &= ~FLOOR_MAP_BACKDROP;
     }
     switch (transition->state) {
     case VIEWPORT_RESET:
         if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_HOLD)) {
             transition->idle_frames++;
             if (transition->idle_frames == 0x1F) {
-                dungeon_floor_flags |= 0x01000000;
+                dungeon_floor_flags |= FLOOR_MAP_BACKDROP;
                 create_fullscreen_grayscale_ramp(0);
             } else if (transition->idle_frames >= 0x20) {
                 transition->idle_frames = 0x20;
@@ -174,7 +167,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             break;
         }
         clear_pending_action_event();
-        flags_mask = 0xFEFFFFFF;
+        flags_mask = ~FLOOR_MAP_BACKDROP;
         flags_page = (DungeonActorPage *)0x800E0000;
         shared_flags = flags_page->floor_flags;
         transition->idle_frames = 0;

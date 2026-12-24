@@ -27,6 +27,7 @@
 #include "dungeon/level.h"
 #include "dungeon/level/room_count_data.h"
 #include "shared/dungeon_image_buffer.h"
+#include "dungeon/system/random.h"
 typedef struct {
     u8 kind;
     u8 layout;
@@ -34,9 +35,6 @@ typedef struct {
     u8 table_index;
     u8 special;
 } FloorTrackConfiguration;
-typedef struct {
-    u8 bytes[0x20];
-} __attribute__((packed)) floor_generate_isolated_802864C4_Copy32;
 typedef SoundStreamResourceEntry floor_generate_isolated_80286684_Object;
 typedef SoundEffectBankDescriptor floor_generate_isolated_80286894_S_80019894_0;
 /* Room indices joined by a generated corridor. */
@@ -61,22 +59,22 @@ typedef struct FloorLayoutHeader {
 } FloorLayoutHeader;
 
 extern DungeonRoomEntry generation_region_cell_entries[][16];
-extern s32 generate_random_value(void);
 #include "modules/control_cd.h"
-extern void *floor_layout_resource_descriptors[];
+struct CdReadCommand;
+extern struct CdReadCommand *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
 extern void bind_view_triplet_source(void *source);
 extern FloorTrackConfiguration floor_track_configuration_records[];
-extern void *floor_track_resource_descriptors[];
+extern struct CdReadCommand *floor_track_resource_descriptors[];
 extern u8 floor_generation_track_variant;
-extern void *floor_variant_resource_descriptors[];
+extern struct CdReadCommand *floor_variant_resource_descriptors[];
 extern u8 floor_resource_buffer[];
 #include "shared/audio_commands.h"
 extern void drain_audio_commands_and_service_channels(void);
 extern u16 random_dungeon_range_16(s32 lower, u16 upper); /* the calls here narrow the upper bound to 16 bits; the routine itself takes 32 */
-extern void pack_tagged_resource_descriptor(s32, void *, s32 *, s32);
+#include "slus.h"
 extern s8 D_80012D52;
 extern s16 sound_stream_buffer_index;
 #include "slus/data.h"
@@ -139,5 +137,5 @@ extern s16 generation_room_link_count[];
 extern DungeonRoomLink generation_room_link_pairs[];
 extern s8 generation_blocked_direction_marks[];
 extern s8 generation_search_side_marks_alias[];
-void empty_dungeon_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount);
+void empty_floor_tile_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount);
 #endif

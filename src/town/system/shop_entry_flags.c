@@ -15,8 +15,8 @@ void toggle_selected_entry_flag(GridMenuObject *grid) {
     DungeonItemEntry *entries = grid->entry_base;
     s32 index = grid->selected_index;
     u8 flags = entries[index].flags;
-    if (!(flags & 0x80)) {
-        entries[index].flags = flags ^ 0x20;
+    if (!(flags & SHOP_ENTRY_UNAVAILABLE)) {
+        entries[index].flags = flags ^ SHOP_ENTRY_SELECTED;
     }
 }
 
@@ -28,7 +28,7 @@ s32 sum_flagged_entry_prices(DungeonItemEntry *item, s32 mode) {
     total = 0;
     if (item->kind != 0) {
         do {
-            if (item->flags & 0x20) {
+            if (item->flags & SHOP_ENTRY_SELECTED) {
                 if (mode == 0) {
                     total += get_item_buy_money(item);
                 } else {

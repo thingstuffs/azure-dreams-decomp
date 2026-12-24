@@ -16,7 +16,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
     u8 *payload_end;
     void *payload_cursor;
 
-    if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & 0x200)) {
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & NODE_EVICTABLE)) {
         return 0;
     }
 
@@ -43,18 +43,18 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
 
         payload_end = NODE_BODY(node) + SCENE_NODE_BODY_SIZE;
         payload_cursor = payload_end;
-        if (flags & 0x100) {
+        if (flags & NODE_ANIMATION) {
             payload_cursor = payload_end - 0x30;
             node->sprite = payload_cursor;
-        } else if (flags & 0x6) {
+        } else if (flags & NODE_SPRITE_MASK) {
             payload_cursor = payload_end - 0x24;
             node->sprite = payload_cursor;
-        } else if (flags & 0x41) {
+        } else if (flags & NODE_PLAIN_SPRITE_MASK) {
             payload_cursor = payload_end - 0x18;
             node->sprite = payload_cursor;
         }
 
-        if (flags & 0x157) {
+        if (flags & NODE_POSITION_MASK) {
             u8 *position_end = payload_cursor;
             payload_cursor = position_end - 0x18;
             node->position = payload_cursor;
@@ -63,7 +63,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
         return node;
     }
 
-    if (flags & 0x200) {
+    if (flags & NODE_EVICTABLE) {
         return 0;
     }
     return evict_node_and_allocate(flags, list_head);

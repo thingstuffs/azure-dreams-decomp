@@ -99,7 +99,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 target = &travel.target;
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
-                if ((source_node->flags | 0x2000) != 0) {
+                if ((source_node->flags | NODE_EFFECT_STRUCK) != 0) {
                     spell->tile_x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(primary_actor_record->facing)];
                     spell->tile_y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(primary_actor_record->facing)];
                 } else {
@@ -134,7 +134,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                     } else {
                         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                          * consulted. Retail compiles it as written. */
-                        if ((source_node->flags | 0x2000) != 0) {
+                        if ((source_node->flags | NODE_EFFECT_STRUCK) != 0) {
                             spell->kind = 1;
                         } else {
                             spell->kind = 2;
@@ -203,7 +203,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             visual = spell->visual;
             if (visual != 0) {
                 visual->flags |= NODE_REMOVE;
-                D_800814A0 |= 0x8000;
+                D_800814A0 |= OBJECT_REMOVE_PENDING;
             }
             spell->ticks = 0;
             spell->spell.phase++;

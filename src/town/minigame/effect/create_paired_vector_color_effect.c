@@ -7,14 +7,14 @@
 
 
 /* Creates an effect with two vectors, two colors, and the supplied parameters. */
-void create_paired_vector_color_effect(TownCollectionLineUpdate update, const CollectionLineVector *vectors,
+void create_paired_vector_color_effect(TownCollectionLineUpdate update, const SVECTOR *vectors,
                                        const SpriteColor *colors, TownCollectionSequence *sub_param)
 {
     ObjectNodeHeader *effect;
     TownCollectionLine *line;
     s32 pair_index;
 
-    effect = allocate_list_node(1, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         line = NODE_BODY(effect);
         line->sequence = sub_param;

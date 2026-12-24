@@ -46,7 +46,7 @@ char *get_item_menu_table_entry(s32 index);
 void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
 
 /* init_item_menu_list_position.c */
-void init_item_menu_list_position(ItemMenuTransition *vectors, struct ItemMenuDisplayLinks *config, s32 *position_data, s32 *secondary_data, s32 x, s32 y);
+void init_item_menu_list_position(ItemMenuTransition *vectors, struct ItemMenuDisplayLinks *config, StorageDisplayBlock *display, ItemMenuDisplayPosition *position, s32 x, s32 y);
 
 /* initialize_item_menu_list_display.c */
 void initialize_item_menu_list_display(ItemMenuTransition *objectData, ObjectNodeHeader *owner, s32 listConfig, s32 entryCount, s32 x, s32 y, u8 *entryIds);

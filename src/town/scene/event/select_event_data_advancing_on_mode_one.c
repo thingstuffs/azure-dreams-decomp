@@ -3,7 +3,6 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-extern u8 scene_event_data[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Select data by mode, calling advance_event_dispatch_state for mode one. */

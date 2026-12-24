@@ -9,7 +9,7 @@
 #include "town/menu/state_callbacks_api.h"
 struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize) {
-    ObjectNodeHeader *obj = allocate_list_node(0x136, &NODE_HEADER(owner)->next);
+    ObjectNodeHeader *obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(owner)->next);
     SpriteFrameState *display;
     DoorDisplayBody *payload;
 

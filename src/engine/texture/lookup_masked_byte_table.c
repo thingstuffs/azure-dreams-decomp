@@ -3,7 +3,7 @@
 
 #include "modules/dungeon_ovl_cb9000.h"
 #include "shared/actor_property_flags.h"
-
+#include "engine/texture.h"
 
 /* Select one of the eight bytes using the actor's low property bits. */
 s32 lookup_masked_byte_table(ActorRecord *actor) {

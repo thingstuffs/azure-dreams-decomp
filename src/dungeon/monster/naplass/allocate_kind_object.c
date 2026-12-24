@@ -12,7 +12,7 @@
 /* Allocate an object, initialize its parts and kind flags, and return its work area. */
 /* Creates Naplass with default frames at naplass_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -63,7 +63,7 @@ void *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.address = &naplass_slot_f_action_callback;
+        actor->action_callback.handler = dispatch_monster_actions_with_special;
         part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

@@ -13,6 +13,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
 
 
 /* ActorRecord.action_phase of the charged punch. */
@@ -90,7 +91,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
         body->tail.scratch.golem.action.parts.effect_state = 0;
-        actor->flags14 &= ~0x40000000;
+        actor->flags14 &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -107,7 +108,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
         body->tail.scratch.golem.action.parts.effect_state = 0;
-        actor->flags14 &= ~0x40000000;
+        actor->flags14 &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;

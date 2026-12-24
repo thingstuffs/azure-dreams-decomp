@@ -10,6 +10,4 @@
 #include "slus/audio_master_level.h"
 #include "slus/audio_voice_data.h"
 
-extern AudioChannelControl audio_channel_controls[16];
-
 #endif

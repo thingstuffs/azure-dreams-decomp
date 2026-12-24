@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-24T09:59:18Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-24T20:53:37Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -91,14 +91,14 @@ Defects still present in the current tree (files = source files, bytes = image b
 
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
-| goto | 83 | 300,912 | 3.6% |
+| goto | 80 | 296,056 | 3.6% |
 | inline asm outside macros | 3 | 5,872 | 0.1% |
 | any fidelity site | 1 | 84 | 0.0% |
-| any live audit site, unnarrowed | 1,589 | 2,667,080 | 32.3% |
+| any live audit site, unnarrowed | 1,586 | 2,669,648 | 32.3% |
 | do{}while(0) scheduling barrier | 10 | 11,524 | 0.1% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
-| local address-named struct | 28 | 31,060 | 0.4% |
-| clean shape | 7,875 | 7,966,520 | 96.4% |
+| local address-named struct | 22 | 21,032 | 0.3% |
+| clean shape | 7,828 | 7,971,376 | 96.4% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -108,17 +108,17 @@ Defects still present in the current tree (files = source files, bytes = image b
 | M2C_FIELD raw offsets | 2949 | 1,448,076 | 17.5% | 0 | 0 | 0.0% |
 | m2c local names | 5172 | 2,154,928 | 26.1% | 0 | 0 | 0.0% |
 | ASM_ pins | 2128 | 1,453,092 | 17.6% | 0 | 0 | 0.0% |
-| goto | 1539 | 1,307,276 | 15.8% | 83 | 300,912 | 3.6% |
+| goto | 1539 | 1,307,276 | 15.8% | 80 | 296,056 | 3.6% |
 | computed-goto jump table | 315 | 435,572 | 5.3% | 0 | 0 | 0.0% |
 | inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 3 | 5,872 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
 | any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2648 | 1,273,908 | 15.4% | 1 | 84 | 0.0% |
-| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1589 | 2,667,080 | 32.3% |
+| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1586 | 2,669,648 | 32.3% |
 | noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 668 | 489,140 | 5.9% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 10 | 11,524 | 0.1% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
-| local address-named struct | 617 | 336,268 | 4.1% | 28 | 31,060 | 0.4% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7875 | 7,966,520 | 96.4% |
+| local address-named struct | 617 | 336,268 | 4.1% | 22 | 21,032 | 0.3% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7828 | 7,971,376 | 96.4% |
 
 </details>
 
@@ -127,7 +127,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,904; REG 12,804, KEEP 6,9
 
 ## Image proof
 
-`make check`: 1494/1494 images exact; 8328 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1494/1494 images exact; 8293 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 

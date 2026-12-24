@@ -4,7 +4,6 @@
 
 
 /* Select the shared audio channel control using the voice channel index. */
-extern AudioChannelControl audio_channel_controls[16];
 
 
 /* Dispatch each active entry with its matching slot, then its field pair with its index. */

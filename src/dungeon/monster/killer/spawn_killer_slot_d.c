@@ -22,7 +22,7 @@
 /* Allocate and initialize a dungeon node with the supplied setup and placement. */
 /* Creates Killer with default frames at killer_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_killer_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_killer_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -34,7 +34,7 @@ void *spawn_killer_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     node = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (node != NULL) {
         actor = NODE_BODY(node);
-        node->update_callback = update_dragon_motion_and_facing;
+        node->update_callback = update_monster_motion_and_facing;
         actor->species = MONSTER_KILLER;
         register_node(node, project_sprite_chain);
         position = node->position;

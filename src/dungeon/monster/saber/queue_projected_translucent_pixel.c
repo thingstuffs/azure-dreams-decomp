@@ -33,7 +33,7 @@ const struct CallbackBlock saber_slot_g_callback_table __attribute__((section(".
         advance_glacier_spell_action, func_80173158, func_801731D0, 0,
         func_8017329C, func_801734CC, advance_timed_sprite_flashing_sequence, func_80173744,
         func_801737CC, 0, func_8017334C, func_80173344,
-        func_8017333C, update_kid_recoil, func_801732F8, func_801732F0,
+        func_8017333C, update_hovering_monster_recoil, func_801732F8, func_801732F0,
         func_801732E8
     },
     {
@@ -49,7 +49,7 @@ __asm__(".size saber_slot_g_callback_table, 644");
 
 
 /* Projects a point and queues a semitransparent pixel and its drawing mode. */
-s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
+s32 queue_projected_translucent_pixel(FadingApproachEffectBody *effect, ObjectPosition *position)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *work = &g_game_work;
@@ -80,7 +80,7 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
             u8 b;
 
             /* BYTES: The tile color and command are loaded and stored together. Copying the individual members uses four byte loads and stores. */
-            *(u32 *)&packet->r0 = *(u32 *)(node_data + 8);
+            *(u32 *)&packet->r0 = effect->saved_out;
             setlen(packet, 2);
             r = packet->r0;
             g = packet->g0;
@@ -99,11 +99,11 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
-        next_node = NODE_HEADER(node_data)->chain_next;
+        next_node = NODE_HEADER(effect)->chain_next;
 
         if (next_node == 0)
             break;
-        node_data = NODE_BODY(next_node);
+        effect = NODE_BODY(next_node);
         position = next_node->position;
     }
 

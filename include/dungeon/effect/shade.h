@@ -35,7 +35,7 @@ typedef struct OwnerFacingEffectBody {
     s16 facing;
     u8 pad_2C[0x68];
     s16 view_sector; /* starts at the owner angle, then tracks the camera sector */
-    s16 unk_96;
+    s16 action_timer; /* the slot of ActorRecord.action_timer, set to 120; never read */
     u8 pad_98[0x14];
     ObjectNodeHeader *owner;
 } OwnerFacingEffectBody;

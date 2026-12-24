@@ -6,19 +6,19 @@
 
 
 /* Runs image commands to decompress, upload or copy data, adjust palettes and relocate pointers. */
-void run_image_load_commands(s32 data_base, void *scratch)
+void run_image_load_commands(u8 *data_base, void *scratch)
 {
-    S_80041344 *entry = (S_80041344 *)data_base;
+    ImageLoadCommand *entry = (ImageLoadCommand *)data_base;
     u16 entry_size;
     s32 color_index, item_index, item_count;
-    s32 reloc_addr;
+    CdImageRelocation *reloc;
     s32 vram_offset, palette_count;
     s32 cmd_index;
     u16 *color;
-    u16 *src;
+    u8 *src;
     s32 src_offset;
     s32 flags;
-    S_80041344 *command;
+    ImageLoadCommand *command;
 
     for (;;) {
         cmd_index = entry->cmd - 1;
@@ -27,12 +27,12 @@ void run_image_load_commands(s32 data_base, void *scratch)
         default:
             return;
         case 0:
-            decompress_lz((void *)(data_base + command->offset), scratch);
+            decompress_lz(data_base + command->offset, scratch);
             LoadImage(&entry->u, scratch);
             DrawSync(0);
             break;
         case 4:
-            LoadImage(&entry->u, (void *)(data_base + command->offset));
+            LoadImage(&entry->u, (u32 *)(data_base + command->offset));
             DrawSync(0);
             break;
         case 1:
@@ -40,7 +40,7 @@ void run_image_load_commands(s32 data_base, void *scratch)
             palette_count = entry->u.t.y;
             src_offset = command->offset;
             flags = (s16)entry->u.t.w;
-            src = (u16 *)(data_base + src_offset);
+            src = data_base + src_offset;
             goto call_tile;
         case 5:
             cmd_index = entry->u.t.w;
@@ -48,12 +48,12 @@ void run_image_load_commands(s32 data_base, void *scratch)
             palette_count = entry->u.t.y;
             src_offset = command->offset;
             cmd_index |= 2;
-            src = (u16 *)(data_base + src_offset);
+            src = data_base + src_offset;
             goto sign_flags;
         case 6:
-            src = (u16 *)(data_base + command->offset);
+            src = data_base + command->offset;
             item_count = entry->u.t.y << 4;
-            color = src;
+            color = (u16 *)src;
             color++;
             for (item_index = 1; item_index < item_count; item_index++) {
                 *color |= 0x8000;
@@ -65,8 +65,8 @@ void run_image_load_commands(s32 data_base, void *scratch)
             cmd_index |= 4;
             goto sign_flags;
         case 7:
-            src = (u16 *)(data_base + command->offset);
-            color = src;
+            src = data_base + command->offset;
+            color = (u16 *)src;
             item_count = entry->u.t.y;
             for (item_index = 0; item_index < item_count; item_index++) {
                 color++;
@@ -89,23 +89,23 @@ call_tile:
             break;
         case 2:
             src_offset = command->offset;
-            decompress_lz((void *)(data_base + src_offset),
+            decompress_lz(data_base + src_offset,
                           image_load_data_base + command->u.m.a);
             break;
         case 3:
             memcpy(image_load_data_base,
-                   (void *)(data_base + command->offset),
+                   data_base + command->offset,
                    command->u.m.b + command->u.m.a);
             break;
         case 8:
-            reloc_addr = data_base + command->offset;
+            /* BUG: the pointer is not advanced, so the first entry is relocated once per count and the others never. */
+            reloc = (CdImageRelocation *)(data_base + command->offset);
             for (item_index = entry->u.t.x; item_index > 0; item_index--) {
-                s32 *target = (s32 *)(reloc_addr + 4);
-                *target = data_base + *target;
+                reloc->address = (u32)data_base + reloc->address;
             }
         }
         entry_size = entry->size;
-        entry = (S_80041344 *)((u8 *)entry + entry_size);
+        entry = (ImageLoadCommand *)((u8 *)entry + entry_size);
         if (entry_size == 0) {
             image_load_data_base = 0;
             return;

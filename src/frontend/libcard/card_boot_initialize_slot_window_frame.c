@@ -19,7 +19,7 @@ void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDis
 
     node->block = primary;
     node->vector = secondary;
-    node->payload.data = 0;
+    node->draw_commands = 0;
 
     node->block->fields.x = -0xA0;
     node->block->fields.y = (slot_index * 0x18) - 0x78;

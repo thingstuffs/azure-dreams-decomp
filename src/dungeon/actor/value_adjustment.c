@@ -35,10 +35,10 @@ void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRe
             value = expand_text_control_codes(attack_halved_message, value);
             clear_byte_and_advance(value);
             display_text_with_fullwidth_adjustment(aux);
-            create_actor_value_popup(0x53, target, half, 1);
+            create_actor_value_popup(POPUP_STAT_HALVED | 3, target, half, 1);
             return;
         }
     }
     adjust_source_value_and_finalize(target, attack_halve_failed_message);
-    create_actor_value_popup(0x53, target, -1, 1);
+    create_actor_value_popup(POPUP_STAT_HALVED | 3, target, POPUP_LABEL_MISS, 1);
 }

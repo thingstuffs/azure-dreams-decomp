@@ -9,7 +9,6 @@
 #include "town/shop/item_menu_display_lifecycle_g00607.h"
 /* Marks the objects referenced by the requested entries, starting at index 20, for removal. */
 static void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount) {
-    ItemMenuPart **entryCursor;
     ItemMenuPart *entry;
     s32 endIndex;
     s32 entryIndex;
@@ -18,10 +17,8 @@ static void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 en
     entryCount += 0x14;
     if (entryIndex < entryCount) {
         endIndex = entryCount;
-        entryCursor = entries + 0x14;
         do {
-            entry = *entryCursor;
-            entryCursor += 1;
+            entry = entries[entryIndex];
             entryIndex += 1;
             flag_optional_object_for_removal(entry->handler);
         } while (entryIndex < endIndex);

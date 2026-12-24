@@ -87,7 +87,7 @@ void move_resource_to_front(s32 entry_index) {
 }
 
 /* Returns the resource descriptor matching three packed key fields, or NULL at the table terminator. */
-u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
+CdReadDescriptor *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
     PackedResourceEntry *entry;
 
     for (entry = packed_resource_descriptor_table_pointer; entry->descriptor != 0; entry++) {
@@ -105,18 +105,18 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_
     s32 alloc_size;
     s32 available;
     s32 index;
-    u32 *allocation;
+    CdReadDescriptor *descriptor;
     ResourceCacheEntry *entry;
     ResourceCacheEntry *entry_base;
     ResourceCacheEntry *table;
 
     index = start_index;
-    allocation = find_packed_resource_descriptor(kind, group, id);
-    if (allocation == 0) {
+    descriptor = find_packed_resource_descriptor(kind, group, id);
+    if (descriptor == 0) {
         return 0;
     }
 
-    alloc_size = ((*allocation >> 11) + 1) << 11;
+    alloc_size = ((descriptor->byte_count >> 11) + 1) << 11;
     available = 0x8000 - sum_resource_bytes(index);
     if (alloc_size > 0x7FFF) {
         index = 0;
@@ -141,7 +141,7 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_
     table[0].group = group;
     table[0].id = id;
     table[0].size = alloc_size;
-    start_cd_read(allocation, town_resource_buffer);
+    start_cd_read(descriptor, town_resource_buffer);
     return 0;
 }
 

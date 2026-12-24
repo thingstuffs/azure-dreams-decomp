@@ -114,7 +114,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
             if (sprite->frameTable != &beldo_large_frame_set_4) {
                 break;
             }
-            clear_mask = 0xFFFB0000U;
+            clear_mask = ~ACTOR_HOVERING & 0xFFFF0000U;
             state_changed = 1;
             actor->action_id = flagged_pose;
             goto commit_sleep_pose;
@@ -128,13 +128,13 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
                 break;
             }
 select_sleep_pose:
-            clear_mask = 0xFFFB0000U;
+            clear_mask = ~ACTOR_HOVERING & 0xFFFF0000U;
             actor->action_id = 0xD;
             state_changed = 1;
 commit_sleep_pose:
             actor->action_phase = state_changed;
             actor->action_callback.handler = 0;
-            entity->flags1C = (entity->flags1C & (clear_mask | 0xFFFFU));
+            entity->flags1C &= (clear_mask | 0xFFFFU);
             return;
         default:
             goto check_idle_state;

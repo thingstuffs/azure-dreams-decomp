@@ -55,7 +55,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         action->ticks_left = 10;
         shared_data->action_data.halves.high--;
         shared_data->tail.player.attack_spell_id = action->effect.spell_id;
-        effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             ObjectPosition *owner_position;
             ObjectPosition *effect_position;

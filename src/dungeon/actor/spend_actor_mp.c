@@ -30,7 +30,7 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
         initial_level = entity->mp;
         if (get_entity_effect_value(entity, STATUS_NO_MP_DRAIN) != 0) {
             reduction = 0;
-        } else if (entity->status_flags & 0x100) {
+        } else if (entity->status_flags & TALENT_MP_USE_DECREASED) {
             reduction = (reduction + 1) >> 1;
         }
         if (get_entity_effect_value(entity, STATUS_MP_DRAIN) != 0) {

@@ -13,7 +13,7 @@ enum PicketDropPhase {
 };
 
 /* Updates a timed movement animation and marks its completion. */
-void update_picket_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual) {
+void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 z_step;
     s32 speed_or_z;
     s32 current_z;

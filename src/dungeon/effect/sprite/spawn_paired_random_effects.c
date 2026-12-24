@@ -19,7 +19,7 @@ void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 effect_param, s32
     MotionRecord *effect_data;
     SpriteFrameState *render_data;
     for (remaining = 2; remaining > 0; remaining--) {
-        effect = allocate_list_node(0x212, &parent->next);
+        effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
         if (effect != 0) {
             effect->update_callback = paired_random_effect_callback;
             register_node(effect, project_sprite_chain);
@@ -40,7 +40,7 @@ void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 effect_param, s32
         }
     }
     for (remaining = 2; remaining > 0; remaining--) {
-        effect = allocate_list_node(0x212, &parent->next);
+        effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
         if (effect != 0) {
             effect->update_callback = paired_random_effect_callback;
             register_node(effect, queue_linked_visible_rectangle_copies);

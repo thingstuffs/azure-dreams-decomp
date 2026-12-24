@@ -18,6 +18,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     state = &menu->tables;
     flags = menu->unk_50;
     current = state->vectors[1].position.rotation_y;
+    /* BYTES: The flag bit is itself the byte offset; every index form shifts it first. */
     target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks.row_rotations + (flags & 2));
     delta = target - current;
 
@@ -119,15 +120,15 @@ void update_state_activity_flags(DungeonMenuSetupBody *menu) {
         state_or_flags |= 3;
     } else if (state_or_flags == flag_value) {
         state_or_flags = menu->unk_54;
-        flag_value = -3;
+        flag_value = ~2;
         state_or_flags |= 1;
         state_or_flags &= flag_value;
     } else {
         state_or_flags = menu->unk_54;
         menu->unk_5C = flag_value;
-        flag_value = -2;
+        flag_value = ~1;
         state_or_flags &= flag_value;
-        flag_value = -3;
+        flag_value = ~2;
         state_or_flags &= flag_value;
     }
     menu->unk_54 = state_or_flags;

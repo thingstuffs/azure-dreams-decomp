@@ -2,6 +2,7 @@
 #define TOWN_MAP_VARIANT_DATA_H
 
 #include "common.h"
+#include "engine/scene/command_words.h"
 
 /* The entry walker passes these twenty-byte records to the town object spawner. */
 typedef struct TownSpawnEntry {
@@ -48,14 +49,6 @@ typedef struct TownBuildingRecord {
     TownRectangle position_entry;
 } TownBuildingRecord;
 
-/* Two scans add the slot offset to the game page before accessing
- * the pair at +0x33A4. Each step advances this address by two bytes. */
-typedef struct TownBuildingSlotCursor {
-    u8 pad_00[0x33A4];
-    u8 building_id;
-    u8 palette;
-} TownBuildingSlotCursor;
-
 /* The 34 eight-byte slots end where town_map_variants begins. */
 typedef struct TownBuildingSlotRectangle {
     u8 x;
@@ -76,8 +69,8 @@ extern TownBuildingRecord town_map_variants[];
 
 extern u16 building_map_grid_cells[];
 
-extern u32 town_map_kind_5_default_resource[2];
+extern CdReadCommand town_map_kind_5_default_resource;
 
-extern u32 town_map_shared_second_resource[2];
+extern CdReadCommand town_map_shared_second_resource;
 
 #endif

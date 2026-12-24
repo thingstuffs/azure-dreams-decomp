@@ -45,20 +45,8 @@ void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
         frames_left = body->action_timer;
         body->height_offset.value -= body->action_work.height;
         if (frames_left != 0) {
-            s32 target_x;
-            s32 current_x;
-            s32 target_y;
-            s32 current_y;
-
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-
-            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-
-            motion->velocity_y.v = ((target_y - current_y) << 16) /
-                body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / frames_left;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
             body->action_work.height += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }

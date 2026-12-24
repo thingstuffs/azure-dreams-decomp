@@ -17,7 +17,7 @@ void create_encounter_overlay(s32 variant)
     SpritePartTexture *copy_src;
     ObjectPosition *coords;
 
-    obj = allocate_flagged_object_node(0x12);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
         part = NODE_BODY(obj);
         part->slide_timer = 0;

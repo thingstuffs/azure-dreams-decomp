@@ -5,6 +5,7 @@
 #include "shared/object_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 #include "engine/entity/effect_slots.h"
@@ -37,8 +38,17 @@ struct Entity;
 
 
 
+/* ActorRecord.action_phase of the removal of an actor. */
+enum ActorRemovalPhase {
+    ACTOR_REMOVAL_WAIT = 0, /* wait until no other action runs */
+    ACTOR_REMOVAL_BEGIN = 3, /* start to fade; a familiar from the town gets the teleport effect and goes to STORE */
+    ACTOR_REMOVAL_FADE = 4, /* fade and shrink for 16 ticks (off screen go on at once), then show the message and remove the actor */
+    ACTOR_REMOVAL_STORE = 0x10, /* write the familiar back to its town slot, clear its item and remove it */
+};
+
 /* Advance actor removal, updating its visual effects and clearing its references. */
 s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *actor) {
+    ActorRecord *familiar;
     s32 effect_flags;
     s16 actor_slot16;
     s32 actor_slot4;
@@ -73,7 +83,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
 
     state_or_type = body->action_phase;
     switch (state_or_type) {
-    case 0:
+    case ACTOR_REMOVAL_WAIT:
     {
 
         if (actor->town_monster_slot != 0xFD) {
@@ -84,11 +94,11 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        body->action_phase = 3;
+        body->action_phase = ACTOR_REMOVAL_BEGIN;
         break;
     }
 
-    case 3:
+    case ACTOR_REMOVAL_BEGIN:
         if (actor->flags1C & ACTOR_LIFTED) {
             clear_player_linked_action_flags();
         }
@@ -96,7 +106,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)],
                 actor == dungeon_actor_ring_anchor->tail.player.familiars[0], 2);
             body->action_timer = 0;
-            body->action_phase = 0x10;
+            body->action_phase = ACTOR_REMOVAL_STORE;
             break;
         }
         if (visual->clut == 0) {
@@ -109,7 +119,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->action_phase++;
         break;
 
-    case 4:
+    case ACTOR_REMOVAL_FADE:
         visual->color.c.r -=
             visual->color.c.r / body->action_timer;
         visual->color.c.g -=
@@ -154,8 +164,9 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action != NULL) {
             decrement_monster_entry_count(actor->species, 3);
             object_id4 =
-                ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & 0x1F;
-            ((ActorRecord *)familiar_record_slots[object_id4])->species = 0;
+                ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
+            familiar = familiar_record_slots[object_id4];
+            familiar->species = 0;
             familiar_record_storage[object_id4].species = 0;
             globals4 = (PlayerRecord *)dungeon_actor_ring_anchor;
             familiar_record_slots[object_id4] = NULL;
@@ -172,7 +183,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
                 effect_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /*
-             * BUG: freeing a lifted familiar clears Koh's occupancy here. Phase 3 drops the carried flag, but
+             * BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag, but
              * the cached sprite tile still names Koh's tile; the departure effect changes world position without
              * moving that tile. Preserve Koh's occupancy at removal. Found and documented by the Azure Dreams
              * community (adrando.com/guide/bugs.html).
@@ -188,7 +199,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         return 0;
 
-    case 16:
+    case ACTOR_REMOVAL_STORE:
         actor->flags14 = actor_flags | ACTOR_PARTY_MEMBER;
         flags_mask = actor_flags & ACTOR_PARTY_MEMBER;
         adjust_source_value_and_finalize(actor, dungeon_actor_returned_to_town_tail_message);
@@ -212,8 +223,9 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot16] = 0;
         }
         object_id16 =
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & 0x1F;
-        ((ActorRecord *)familiar_record_slots[object_id16])->species = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
+        familiar = familiar_record_slots[object_id16];
+        familiar->species = 0;
         familiar_record_storage[object_id16].species = 0;
         globals16 = (PlayerRecord *)dungeon_actor_ring_anchor;
         familiar_record_slots[object_id16] = NULL;
@@ -227,7 +239,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
                 effect_flags = 0x300;
             }
             /*
-             * BUG: freeing a lifted familiar clears Koh's occupancy here. Phase 3 drops the carried flag, but
+             * BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag, but
              * the cached sprite tile still names Koh's tile; the departure effect changes world position without
              * moving that tile. Preserve Koh's occupancy at removal. Found and documented by the Azure Dreams
              * community (adrando.com/guide/bugs.html).

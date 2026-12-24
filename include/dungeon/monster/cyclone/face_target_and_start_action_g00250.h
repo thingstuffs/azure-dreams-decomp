@@ -16,13 +16,13 @@ struct ObjectPosition;
 #include "shared/entity.h"
 #include "shared/dir_step.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/player/object.h"
 
 #define D_801764A0_OFF 0x2C4A0
 
 
 
 extern u8 cyclone_frame_set_2[];
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 
 /* Shared import declarations; data casts preserve each measured view. */
 #include "engine/graphics/select_sprite_entry_api.h"

@@ -63,7 +63,7 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
     object_cursor = objects;
     resource_cursor = resources;
     while (1) {
-        object = allocate_flagged_object_node(0x11);
+        object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
         if (object == 0) {
             break;
         }

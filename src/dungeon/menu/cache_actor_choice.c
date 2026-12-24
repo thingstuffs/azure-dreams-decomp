@@ -419,8 +419,6 @@ void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 m
 void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
 {
     s32 index;
-    s32 plate_x;
-    s32 label_x;
     s32 plate_y;
     s32 label_y;
     u8 shade;
@@ -430,22 +428,18 @@ void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
     plate_y = 40;
     label_y = 136;
     shade = 95;
-    label_x = 164;
-    plate_x = plate_y;
     panel->parts[0]->position->y = 38;
     do {
         ItemMenuPartPosition *label;
 
-        panel->parts[index + 7]->position->x = plate_x;
+        panel->parts[index + 7]->position->x = 40 - index * 20;
         panel->parts[index + 7]->position->y = plate_y;
-        panel->parts[index + 7]->vector->position.offset_x = plate_x;
-        panel->parts[index + 2]->position->x = label_x;
+        panel->parts[index + 7]->vector->position.offset_x = 40 - index * 20;
+        panel->parts[index + 2]->position->x = 164 - index * 20;
         panel->parts[index + 2]->position->y = label_y;
         label = panel->parts[index + 2]->position;
         index++;
-        plate_x -= 20;
         label->color.c.r = label->color.c.g = label->color.c.b = shade;
-        label_x -= 20;
     } while (index < 5);
     panel->parts[12]->position->y = 54;
     position_familiar_behavior_cursor(panel, panel->selected_mode);
@@ -568,16 +562,15 @@ void release_actor_choice(ObjectNodeHeader *node)
 void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common)
 {
+    const u32 vectors_per_bank = 21;
     s32 index;
 
     parts[0]->vector = common;
     parts[1]->vector = common;
     parts[12]->vector = common;
     for (index = 0; index < 5; index++) {
-        ItemMenuPart **row_parts = &parts[index];
-
-        row_parts[2]->vector = common;
-        row_parts[7]->vector = &banks[(u32)index / 21][(u32)index % 21];
+        parts[index + 2]->vector = common;
+        parts[index + 7]->vector = &banks[index / vectors_per_bank][index % vectors_per_bank];
     }
 }
 

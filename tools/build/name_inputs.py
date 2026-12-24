@@ -114,34 +114,7 @@ def project_reverse(tokens, root):
     return {n: sorted(values) for n, values in result.items()}
 
 
-def symbols(path):
-    try:
-        lines = Path(path).read_text().splitlines()
-    except FileNotFoundError:
-        return set()
-    values = {line.split('#', 1)[0].strip() for line in lines if line.split('#', 1)[0].strip()}
-    if any(not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', n) for n in values):
-        raise ValueError('unsupported config symbol: ' + str(path))
-    return values
-
-
-def project_sets(tokens, names, evidence):
-    canonical = {names.get(n, n) for n in tokens}
-    return {path: sorted(canonical & set(values)) for path, values in evidence.items()}
-
-
-def evidence_at(root, paths):
-    if paths and root is None:
-        raise ValueError('config witness requires its build root')
-    result = {}
-    for path in paths:
-        if Path(path).is_absolute() or '..' in Path(path).parts:
-            raise ValueError('unsafe config witness path: ' + path)
-        result[path] = symbols(Path(root)/path)
-    return result
-
-
-def witness(lines, names, evidence=None, sections=True):
+def witness(lines, names, sections=True):
     # Exactly ccproc's word-boundary substitution domain. String directives are
     # opaque; comments and assembler directives are deliberately included.
     tokens = {n for line in lines
@@ -157,8 +130,7 @@ def witness(lines, names, evidence=None, sections=True):
                 canonical = re.sub(r'\b\w+\b', lambda m: names.get(m[0], m[0]), match[1])
                 tokens.add(canonical)
     tokens = sorted(tokens)
-    return dict(schema=1, tokens=tokens, rows=project(tokens, names),
-                sets=project_sets(tokens, names, evidence or {}))
+    return dict(schema=2, tokens=tokens, rows=project(tokens, names))
 
 
 def write(path, value):
@@ -171,19 +143,17 @@ def write(path, value):
         temporary.replace(path)
 
 
-def merge(path, value, names, evidence=None):
+def merge(path, value, names):
     """Union sequential passes within ONE compile, retaining section lookups."""
     try:
         previous = read(path)
     except FileNotFoundError:
         write(path, value)
         return
-    if (previous['rows'] != project(previous['tokens'], names)
-            or previous.get('sets', {}) != project_sets(previous['tokens'], names, evidence or {})):
-        raise ValueError('name/config inputs changed between traces')
+    if previous['rows'] != project(previous['tokens'], names):
+        raise ValueError('name inputs changed between traces')
     value['tokens'] = sorted(set(previous['tokens']) | set(value['tokens']))
     value['rows'] = project(value['tokens'], names)
-    value['sets'] = project_sets(value['tokens'], names, evidence or {})
     if 'reverse' in previous:
         value['reverse'] = previous['reverse']
     write(path, value)
@@ -191,26 +161,30 @@ def merge(path, value, names, evidence=None):
 
 def read(path):
     value = json.loads(Path(path).read_text())
-    if (not isinstance(value, dict) or value.get('schema') != 1 or not isinstance(value.get('tokens'), list)
+    if (not isinstance(value, dict) or value.get('schema') != 2 or not isinstance(value.get('tokens'), list)
             or any(not isinstance(n, str) for n in value['tokens'])
             or value['tokens'] != sorted(set(value['tokens']))
             or not isinstance(value.get('rows'), dict)
-            or any(not isinstance(value.get(field, {}), dict)
-                   or any(not isinstance(p, str) or not isinstance(v, list)
-                          or any(not isinstance(s, str) for s in v) or v != sorted(set(v))
-                          for p, v in value.get(field, {}).items())
-                   for field in ('sets', 'reverse'))):
+            or not isinstance(value.get('reverse', {}), dict)
+            or any(not isinstance(p, str) or not isinstance(v, list)
+                   or any(not isinstance(s, str) for s in v) or v != sorted(set(v))
+                   for p, v in value.get('reverse', {}).items())):
         raise ValueError('invalid name-input witness: ' + str(path))
     return value
 
 
+def older(path):
+    """A witness that a build before schema 2 left in this folder: made anew by the next compile, like a missing one."""
+    value = json.loads(Path(path).read_text())
+    return isinstance(value, dict) and value.get('schema') == 1
+
+
 def refresh(path, names, root=None):
     try:
-        value = read(path)
+        value = dict(schema=2, tokens=[], rows={}) if older(path) else read(path)
     except FileNotFoundError:
-        value = dict(schema=1, tokens=[], rows={}, sets={})
+        value = dict(schema=2, tokens=[], rows={})
     value['rows'] = project(value['tokens'], names)
-    value['sets'] = project_sets(value['tokens'], names, evidence_at(root, value.get('sets', {})))
     if 'reverse' in value:
         value['reverse'] = project_reverse(value['reverse'], root)
     write(path, value)
@@ -220,9 +194,6 @@ def verify(path, names, root=None):
     value = read(path)
     if value['rows'] != project(value['tokens'], names):
         raise ValueError('stale name-input witness: ' + str(path))
-    if value.get('sets', {}) != project_sets(value['tokens'], names,
-                                           evidence_at(root, value.get('sets', {}))):
-        raise ValueError('stale config-input witness: ' + str(path))
     if 'reverse' in value and value['reverse'] != project_reverse(value['reverse'], root):
         raise ValueError('stale reverse-name witness: ' + str(path))
     return value

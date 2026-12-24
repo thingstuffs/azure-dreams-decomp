@@ -15,8 +15,8 @@ void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner) {
     spawner->intensity_scale = (rcos(g_game_work.view.camera_rotation.parts.viewAngle) + 0x1000) / 2;
     spawner->base_x = -rcos(g_game_work.view.camera_rotation.parts.viewAngle) / 24;
     spawner->angle = ratan2(spawner->base_x, 160);
-    spawner->camera_x = g_game_work.view.camera_position.camera_position_x;
-    spawner->camera_y = g_game_work.view.camera_position.camera_position_y;
+    spawner->camera_x = g_game_work.view.camera_position.vx;
+    spawner->camera_y = g_game_work.view.camera_position.vy;
 
     if (--spawner->spawn_cooldown <= 0) {
         spawner->spawn_cooldown = 15;
@@ -32,7 +32,7 @@ void *create_flickering_triangle(FlickeringTriangleSpawner *state_value)
     FadingTriangleEffectBody *state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object == 0) {
         return 0;
     }

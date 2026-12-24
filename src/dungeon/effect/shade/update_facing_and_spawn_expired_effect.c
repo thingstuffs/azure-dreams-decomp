@@ -38,7 +38,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;
     if (body->ticks_remaining <= 0) {
-        effect = allocate_flagged_object_node(0x12);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != NULL) {
             register_node(effect, project_sprite_chain);
             effect_render = effect->sprite;

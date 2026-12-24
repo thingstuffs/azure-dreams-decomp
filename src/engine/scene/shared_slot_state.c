@@ -104,9 +104,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
 {
     SpriteQuadScratch *scratch;
     POLY_FT4 *packet;
-    u8 *sprite_uv;
     POLY_FT4 *quad;
-    u8 *sprite_base;
     s32 sprite_index;
     u8 sprite_key[2];
     GpuContext **render_state;
@@ -115,32 +113,23 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     s32 path_index;
     s32 shade;
     s32 colour;
-    long glyph_address;
+    SpritePartTexture *glyph;
 
     scratch = SPRITE_SCRATCH;
     render_state = &g_game_work.draw_buffer;
 
     if (scene_sprite_list_initialized == 0) {
-        SpritePartTexture *sprite_slot;
-        s32 origin_offset;
-        SpritePartTexture *glyph;
-        u8 *sprite_ids;
         sprite_index = 0;
-        sprite_ids = scene_sprite_glyph_ids;
-        origin_offset = -4;
-        sprite_slot = scene_sprite_object_storage;
         scene_sprite_list_initialized++;
         sprite_key[1] = 0;
         do {
-            sprite_key[0] = *(u8 *)(sprite_index + (unsigned long)sprite_ids);
-            glyph_address = (long)build_positioned_text_glyphs(sprite_slot, sprite_key, 0);
-            glyph = (SpritePartTexture *)glyph_address;
-            glyph->offset_x = glyph->offset_y = origin_offset;
+            sprite_key[0] = scene_sprite_glyph_ids[sprite_index];
+            glyph = build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key, 0);
+            glyph->offset_x = glyph->offset_y = -4;
             if (sprite_index == 0) {
                 scene_sprite_list_base = glyph;
             }
             sprite_index++;
-            sprite_slot++;
         } while (sprite_index < 0xE);
     }
 
@@ -149,8 +138,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     scratch->vertices[3].vz = 0;
     scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = 0;
     PushMatrix();
-    glyph_address = (long)scene_sprite_list_base;
-    sprite_base = ((u8 *)glyph_address) + 4;
+    glyph = scene_sprite_list_base;
     scratch->rotation.vz = scratch->rotation.vy = scratch->rotation.vx = 0;
     packet = quad;
 
@@ -158,7 +146,6 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         s16 edge_x;
         s16 edge_y;
 
-        sprite_uv = sprite_base + sprite_index * 12;
         path_index = sprite_index * 2;
         scratch->translation.vx = scene_sprite_x_history[path_index] +
             (scene_sprite_x_history[path_index + 2] - scene_sprite_x_history[path_index]) * blend_step / 8;
@@ -169,26 +156,26 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         SetRotMatrix(&scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
 
-        uv_start = sprite_uv[4];
+        uv_start = glyph->u0;
         scratch->uv_u_start = uv_start;
-        uv_size = sprite_uv[6];
+        uv_size = glyph->width;
         scratch->uv_u_extent = uv_size;
         if (uv_start + uv_size >= 0x100) {
             scratch->uv_u_extent = uv_size - 1;
         }
-        uv_start = sprite_uv[5];
+        uv_start = glyph->v0;
         scratch->uv_v_start = uv_start;
-        uv_size = sprite_uv[7];
+        uv_size = glyph->height;
         scratch->uv_v_extent = uv_size;
         if (uv_start + uv_size >= 0x100) {
             scratch->uv_v_extent = uv_size - 1;
         }
 
-        edge_x = (s8)sprite_uv[-2];
+        edge_x = glyph->offset_x;
         scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
         edge_x += scratch->uv_u_extent;
         scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
-        edge_y = (s8)sprite_uv[-1];
+        edge_y = glyph->offset_y;
         scratch->vertices[0].vy = scratch->vertices[1].vy = edge_y;
         edge_y += scratch->uv_v_extent;
         scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
@@ -203,14 +190,12 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         scratch->uv_v_extent <<= 8;
         scratch->uv_v_start <<= 8;
 
-        /* BYTES: shifted +4 sprite_uv cursor preserves loop address calculation. */
-        packet->clut = *(u16 *)(sprite_uv + 2);
+        packet->clut = glyph->clut;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
         *(u16 *)&packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
         *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
-        /* BYTES: shifted +4 sprite_uv cursor preserves loop address calculation. */
-        packet->tpage = *(u16 *)sprite_uv;
+        packet->tpage = glyph->tpage;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
         *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -238,6 +223,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         packet->code |= 2;
         DrawPrim(quad++);
         packet++;
+        glyph++;
     }
 
     PopMatrix();

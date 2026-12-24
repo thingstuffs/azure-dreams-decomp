@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "common.h"
 
-void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord;
+struct ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

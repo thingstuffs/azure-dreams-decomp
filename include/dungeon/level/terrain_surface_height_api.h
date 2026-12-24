@@ -15,4 +15,12 @@ static inline s32 tile_center(s32 tile) {
 static inline s32 tile_origin(s32 tile) {
     return tile << 6;
 }
+
+/* Signed distance from a world coordinate to the centre of a map tile. */
+static inline s32 distance_to_tile_center(s32 tile, s32 position) {
+    s32 origin = tile_origin(tile);
+    s32 current_origin = position - 0x20;
+
+    return origin - current_origin;
+}
 #endif

@@ -12,6 +12,7 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/floor_flags.h"
 
 /*
  * Starts the multi-form ring script: resets the shared state and flags, unlinks the actors held in
@@ -33,7 +34,7 @@ void begin_multi_form_ring_script(void) {
     page_8001->log.head.length = 0;
     g_dungeon_status.active_actor = 0;
     beldo_script_timer = 0;
-    dungeon_floor_flags |= 0x08000000;
+    dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
     GAME_STATE->log.head.flags = (GAME_STATE->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     GAME_STATE->log.data = beldo_directional_log_scripts_entry_2_alias[0];
     encounter_script_cursor = multi_form_action_scripts[0];

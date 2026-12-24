@@ -18,7 +18,7 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
 
     angle >>= 9;
     direction = angle & 7;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_params = NODE_BODY(effect);
         motion = effect->position;

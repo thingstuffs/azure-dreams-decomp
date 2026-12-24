@@ -15,9 +15,6 @@
 /* Pick the next town dialogue line from the progress flags and money, marking each line seen as it is used. */
 s8 *select_next_dialogue_line(void) {
     s32 initial;
-    s32 state_one;
-    s32 state_five;
-    s32 state_zero;
     s32 value;
 
     initial = 0;
@@ -78,25 +75,22 @@ s8 *select_next_dialogue_line(void) {
         }
 
         state = town_event_state;
-        state_zero = state->event_phase;
-        if (state_zero == 2) {
-            state_five = state->selection_mode;
-            if (state_five == state_zero) {
-                state_one = state->dispatchState;
-                if (state_one == 1) {
-                    if (town_scene_root->services->callback_2D4(0) == state_five) {
+        if (state->event_phase == 2) {
+            if (state->selection_mode == 2) {
+                if (state->dispatchState == 1) {
+                    if (town_scene_root->services->callback_2D4(0) == 2) {
                         if (count_listed_enabled_records() >= 3) {
                             return home_multi_entry_response;
                         }
-                        if (count_listed_enabled_records() == state_one) {
+                        if (count_listed_enabled_records() == 1) {
                             TownEventState *phase;
 
                             phase = town_event_state;
                             value = phase->selected_entry;
-                            if (value == state_one) {
+                            if (value == 1) {
                                 return home_selected_entry_1_response;
                             }
-                            if (value == state_five) {
+                            if (value == 2) {
                                 return home_selected_entry_2_response;
                             }
                             if (value == 3) {
@@ -111,10 +105,10 @@ s8 *select_next_dialogue_line(void) {
 
                         phase = town_event_state;
                         value = phase->selected_entry;
-                        if (value == state_one) {
+                        if (value == 1) {
                             return home_selected_entry_1_response;
                         }
-                        if (value == state_five) {
+                        if (value == 2) {
                             return home_selected_entry_2_response;
                         }
                         if (value == 3) {

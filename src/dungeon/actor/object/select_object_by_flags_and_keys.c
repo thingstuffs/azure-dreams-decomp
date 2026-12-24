@@ -19,9 +19,9 @@ void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s
 
     first_flags = first->status_flags;
     second_flags = second->status_flags;
-    if (!(first_flags & second_flags & 0x800000)) {
-        if (!(first_flags & 0x800000) && !(second_flags & 0x400000)) {
-            if ((second_flags & 0x800000) || (first_flags & 0x400000)) {
+    if (!(first_flags & second_flags & TALENT_KEEPS_APPEARANCE)) {
+        if (!(first_flags & TALENT_KEEPS_APPEARANCE) && !(second_flags & TALENT_YIELDS_APPEARANCE)) {
+            if ((second_flags & TALENT_KEEPS_APPEARANCE) || (first_flags & TALENT_YIELDS_APPEARANCE)) {
                 selected = second;
             } else {
                 first_key = first->level;

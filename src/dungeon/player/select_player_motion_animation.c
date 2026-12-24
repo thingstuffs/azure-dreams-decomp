@@ -8,30 +8,20 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Reset entity state and select its animation page and directional entry. */
-void select_player_motion_animation(void *entity_data, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    ActorRecord *entity = entity_data;
-
+void select_player_motion_animation(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (!(entity->action_state_flags & (ACTION_NO_GRAVITY | ACTION_NO_LANDING))) {
-        u8 *page;
-        u8 *current_page;
-
         entity->action_id = PLAYER_STATE_LANDING;
         entity->action_phase = 0;
         entity->action_callback.handler = 0;
-        entity->action_work.player.input_flags &= 0xFFFE;
+        entity->action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
         if (actor->flags1C & ACTOR_CARRYING) {
-            u8 *alternate_page = player_alternate_motion_frames;
-            current_page = sprite->frameTable;
-            page = alternate_page;
-        } else {
-            current_page = sprite->frameTable;
-            page = player_tile_motion_frames;
-        }
-        if (current_page != page) {
-            entity_data = sprite;
-            sprite->frameTable = page;
-            set_sprite_animation_frame(entity_data, *(u8 *)(VIEW_DIRECTION(actor->facing) + (u32)page),
-                0, 1);
+            if (sprite->frameTable != player_alternate_motion_frames) {
+                sprite->frameTable = player_alternate_motion_frames;
+                set_sprite_animation_frame(sprite, player_alternate_motion_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+            }
+        } else if (sprite->frameTable != player_tile_motion_frames) {
+            sprite->frameTable = player_tile_motion_frames;
+            set_sprite_animation_frame(sprite, player_tile_motion_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         }
     }
 }

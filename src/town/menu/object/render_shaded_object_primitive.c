@@ -4,13 +4,7 @@
 #include "town/menu/motion.h"
 #include "town/menu/state.h"
 #include "sdk/libgte.h"
-
-typedef struct DoorProjectionScratch {
-    u8 pad_00[0x2C];
-    SVECTOR position;
-    u8 pad_34[0x64];
-    s32 transform_flags;
-} DoorProjectionScratch;
+#include "engine/graphics/sprite_scratch.h"
 
 /* Update primitive shading and transform object coordinates, or mark it inactive. */
 void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition *coords, SpriteFrameState *sprite) {
@@ -18,13 +12,13 @@ void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition 
     s32 red_scaled;
     s32 green_scaled;
     s32 blue_scaled;
-    DoorProjectionScratch *scratch;
+    SpriteLinkedScratch *scratch;
     SVECTOR *position;
     MATRIX *matrix;
     DoorTransitionEffect *render_state;
 
     render_state = object->parent;
-    scratch = (DoorProjectionScratch *)0x1F800000;
+    scratch = LINKED_SPRITE_SCRATCH;
     if (render_state->finished != 0) {
         NODE_MARK_REMOVE(object);
         return;
@@ -48,18 +42,18 @@ void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition 
         blue_scaled = render_state->intensity * 3;
         sprite->color.c.b = blue_scaled / 4;
     }
-    scratch->position.vx = object->x;
-    scratch->position.vy = object->y;
-    scratch->position.vz = object->z;
+    scratch->work_vector.vx = object->x;
+    scratch->work_vector.vy = object->y;
+    scratch->work_vector.vz = object->z;
     matrix_index = object->matrix_index != 0;
     PushMatrix();
     matrix = &render_state->matrices[matrix_index];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    position = &scratch->position;
-    RotTransSV(position, position, &scratch->transform_flags);
+    position = &scratch->work_vector;
+    RotTransSV(position, position, &scratch->gte_flag);
     PopMatrix();
-    coords->x.w.i = scratch->position.vx;
-    coords->y.w.i = scratch->position.vy;
-    coords->z.w.i = scratch->position.vz;
+    coords->x.w.i = scratch->work_vector.vx;
+    coords->y.w.i = scratch->work_vector.vy;
+    coords->z.w.i = scratch->work_vector.vz;
 }

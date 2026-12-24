@@ -14,7 +14,7 @@
 
 /* Removes the active Beldo entity: detaches its record, updates the map cell flags at its tile,
  * unlinks its node and marks it for removal, then clears the slot. */
-void remove_beldo_active_entity(void) {
+void remove_scene_actor(void) {
     ObjectNodeHeader **active_slot;
     ObjectNodeHeader *active_obj;
 

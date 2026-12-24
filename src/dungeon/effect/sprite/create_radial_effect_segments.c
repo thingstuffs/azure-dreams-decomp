@@ -25,7 +25,7 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
     s32 radius = 3;
 
     for (segment = 0; segment < 8; segment++) {
-        effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         body = NODE_BODY(effect);
         if (effect != NULL) {
             body->ticks_remaining = 0x1E;

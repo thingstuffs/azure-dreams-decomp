@@ -4,6 +4,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
+#include "shared/object_node_flags.h"
 
 /* Update the emitter position, spawn scattered particles, and retire it when its lifetime expires. */
 void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -35,7 +36,7 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
     if (--emitter->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
-        *flag_word |= 0x8000;
+        *flag_word |= NODE_REMOVE;
         particle_object_flags |= 0x8000;
         emitted_effect_counter[0]--;
     }

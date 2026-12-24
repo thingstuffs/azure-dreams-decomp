@@ -29,12 +29,12 @@ void create_expand_fade_sprite_effect(void)
     s32 height_quotient;
     ExpandingFadeEffectBody *motion;
     ObjectNodeHeader *obj;
-    obj = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (obj != 0) {
         SpriteFrameState *render_data;
         SpriteSourceEntry *render_config;
         ObjectPosition *position;
-        MeshEffectOrigin *origin;
+        FixedVector3 *origin;
 
         motion = NODE_BODY(obj);
         obj->update_callback = &update_expanding_fade_effect;

@@ -108,9 +108,9 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
 void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte);
 
 struct ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
-u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
+struct MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 
-s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
+s32 retain_spawn_resource(s32 entry_type, s16 entry_key);
 
 
 #include "shared/dungeon_item_entries.h"
@@ -125,7 +125,7 @@ void apply_monster_koyaw_data(s32 flags, SpriteColor *color);
 
 s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
 ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
-u8 *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
+struct MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
 struct DungeonRoomEntry;
 struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
 struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);

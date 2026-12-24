@@ -124,7 +124,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
 
         SELECT_VIEW_FRAMES(sprite, blume_status_wait_frames, actor->facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = dispatch_blume_actions;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
             break;
         } else {
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
@@ -140,7 +140,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
             counter_m->activity_counts.parts.pending_action_count--;
 
-            body->action_callback.handler = dispatch_blume_actions;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
         }
         break;
 

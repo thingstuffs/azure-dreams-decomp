@@ -41,7 +41,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     if (initial_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_grineut_stored_path(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 
@@ -122,7 +122,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                         return;
                     }
                 }
-                if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+                if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
                 actor->action_flags |=
@@ -132,10 +132,10 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
                 case TURN_ACTION_ATTACK:
-                    if (try_dragon_attack(body, position, sprite, actor) != 0) {
+                    if (try_monster_attack(body, position, sprite, actor) != 0) {
                         return;
                     }
-                    begin_dragon_attack(body, position, sprite, actor);
+                    begin_monster_attack(body, position, sprite, actor);
                     return;
 
                 case TURN_ACTION_SPECIAL:
@@ -178,7 +178,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                 }
             }
         }
-        choose_block_move_slot_a(body, position, sprite, actor);
+        choose_monster_move(body, position, sprite, actor);
         return;
     } else if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;

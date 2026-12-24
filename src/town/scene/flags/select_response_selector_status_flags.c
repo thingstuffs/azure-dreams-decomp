@@ -14,15 +14,12 @@
 /* Selects a response from the selector and status flags, updating flags for special cases. */
 char *select_response_selector_status_flags(struct TownObjectSet *unused_set, s32 entry_index, s32 selection)
 {
-    u32 table_index;
-
-    table_index = selection - 12;
-    switch (table_index) {
-    case 7:
+    switch (selection) {
+    case 19:
         return scene_choice_text;
-    case 6:
+    case 18:
         return bar_status_flags_selector_18_message;
-    case 0:
+    case 12:
         if (town_pair_table_has_first(6) != 0) {
             set_script_flag_bit(F_sbs32_pad16);
         }
@@ -68,9 +65,9 @@ char *select_response_selector_status_flags(struct TownObjectSet *unused_set, s3
             }
         }
         return event_string_fallback;
-    case 40:
-    case 41:
-    case 42:
+    case 52:
+    case 53:
+    case 54:
         return award_next_unearned_milestone(selection);
     default:
         return scene_string_fallback;

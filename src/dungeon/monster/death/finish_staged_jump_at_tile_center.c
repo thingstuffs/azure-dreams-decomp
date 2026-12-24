@@ -31,10 +31,6 @@ enum DeathLeapPhase {
 /* Updates a staged jump animation and returns the actor to its tile center. */
 void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
-    s32 target_x_2;
-    s32 current_x_2;
-    s32 target_y_2;
-    s32 current_y_2;
     s16 timer_2;
 
     switch (body->action_phase) {
@@ -112,36 +108,16 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
         body->action_timer = 4;
         body->action_data.height = 0;
         body->action_phase++;
-        target_x_2 = tile_origin(sprite->tile_x);
-        current_x_2 = motion->x.w.i - TILE_SIZE / 2;
-
-        motion->velocity_x.v = ((target_x_2 - current_x_2) << 16)
-        / body->action_timer;
-        target_y_2 = tile_origin(sprite->tile_y);
-        current_y_2 = motion->y.w.i - TILE_SIZE / 2;
-
-        motion->velocity_y.v = ((target_y_2 - current_y_2) << 16)
-        / body->action_timer;
+        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / body->action_timer;
+        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
         return;
 
     case DEATH_LEAP_RETURN:
         timer_2 = body->action_timer;
 
         if (timer_2 != 0) {
-            s32 target_x;
-            s32 current_x;
-            s32 target_y;
-            s32 current_y;
-
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-
-            motion->velocity_x.v = ((target_x - current_x) << 16) / timer_2;
-            target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-
-            motion->velocity_y.v = ((target_y - current_y) << 16)
-            / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / timer_2;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
         }
         body->action_timer--;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

@@ -30,16 +30,16 @@
 s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *target;
     ActorRecord *lifted;
-    s32 direction_offset;
+    s32 direction_index;
     s32 result;
     s32 tail_result;
     s32 target_kind;
 
-    direction_offset = (actor->facing >> 8) & 0xE;
+    direction_index = FACING_DIRECTION(actor->facing);
     lifted = get_lift_target_at_tile(
         actor,
-        sprite->tile_x + dir_step_x[direction_offset >> 1],
-        sprite->tile_y + dir_step_y[direction_offset >> 1]);
+        sprite->tile_x + dir_step_x[direction_index],
+        sprite->tile_y + dir_step_y[direction_index]);
     action->unk_124 = lifted;
     if (lifted != 0) {
         /* BYTES: actor addresses are negative as signed words; comparing with LIFT_TARGET_NOT_CREATED loads that constant and tests for equality. */

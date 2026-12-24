@@ -67,7 +67,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         pulsing_bolt_ellipse_parameters.outer_color.c.b = 0;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x00400040;
-        draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect.rect, 1, 0);
+        draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect, 1, 0);
         pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
     /* fallthrough */
@@ -162,7 +162,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
                 position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->target->species];
-                node = allocate_flagged_object_node(0x212);
+                node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (node) {
                     burst = NODE_BODY(node);
                     burst->ticks_left = 120;

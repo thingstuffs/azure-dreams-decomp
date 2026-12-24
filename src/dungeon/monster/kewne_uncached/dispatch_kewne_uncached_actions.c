@@ -146,7 +146,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
             entity->action_flags |=

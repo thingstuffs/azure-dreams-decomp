@@ -13,7 +13,7 @@
 # extended to 0x3E8560; t8 callee-span corroboration from 0x3E5164).
 # vram_start below remains the SYNTHETIC NAMING base only; landed matches
 # byte-verify under it because their absolute call words resolve via pinned
-# symbols and sibcall-set epilogue aliases (see sibcall_syms.town.txt header).
+# symbols and epilogue aliases.
 # Re-keying the rows to true-space names is the queued coordinate-correction
 # program (t8_town_proof.md section 7).
 name: town_scene_3e

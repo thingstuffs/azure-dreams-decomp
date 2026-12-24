@@ -6,6 +6,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/screen.h"
+#include "shared/monster_ids.h"
 
 
 /* Keeps both sprite scales at normal size and removes the effect when its countdown ends. */
@@ -30,7 +31,7 @@ void finish_timed_visual_effect(MirroredSpriteBody *body) {
 
     particle_update_flag = 1;
     /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-    *flags |= 0x8000;
+    *flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
@@ -43,7 +44,7 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *body, ObjectPosition
 
     object = body->target;
     particle_update_flag = 1;
-    if (object->species >= 0x33 && object->species <= 0x36) {
+    if (object->species >= MONSTER_WALL_OF_FIRE && object->species <= MONSTER_ROCK) {
         NODE_MARK_REMOVE(body);
         return;
     }
@@ -173,7 +174,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         break;
     }
 
-    if (effect->target->species >= 0x33 && effect->target->species <= 0x36) {
+    if (effect->target->species >= MONSTER_WALL_OF_FIRE && effect->target->species <= MONSTER_ROCK) {
         render_state->flags |= SPRITE_HIDDEN;
     }
 }
@@ -187,7 +188,7 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         body = NODE_BODY(node);
         body->actor = spell->caster;

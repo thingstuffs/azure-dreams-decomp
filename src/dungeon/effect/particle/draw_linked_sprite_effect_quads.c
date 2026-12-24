@@ -71,7 +71,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
         effect->ticks_left = 0xA;
         actor->action_data.halves.high--;
         actor->tail.player.attack_spell_id = effect->effect.spell_id;
-        object_data = allocate_list_node(0x302, &scene_object_list_anchor.next);
+        object_data = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object_data != 0) {
             model = location->sprite;
             if (resolve_record_orientation_or_fallback(model->source, model, &offset, 0) == 0) {
@@ -108,7 +108,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
         if (effect->ticks_left > 0) {
             return;
         }
-        object_data = allocate_list_node(0x302, &scene_object_list_anchor.next);
+        object_data = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object_data != 0) {
             visual = NODE_BODY(object_data);
             grid = visual;
@@ -170,6 +170,7 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *node) {
         s32 depth;
         s32 half_width;
         POLY_FT4 *packet;
+        POLY_GT4 *reservation;
         u8 tex_u;
         u8 tex_v;
 
@@ -186,7 +187,8 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *node) {
         if ((u32)depth < 0x1E0) {
             packet = render_state->draw_buffer->packetCursor;
             /* The cursor reserves a full textured slot for this quad. */
-            render_state->draw_buffer->packetCursor = (POLY_GT4 *)packet + 1;
+            reservation = render_state->draw_buffer->packetCursor;
+            render_state->draw_buffer->packetCursor = reservation + 1;
             *(u32 *)&packet->r0 = 0xA0A0A0;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
@@ -318,7 +320,7 @@ void update_animated_target_effect(SpriteEffect *effect)
         particle_data = mark_owner_while_sprite_animates;
         display = &secondary_sprite;
         do {
-            particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != NULL) {
                 particle->update_callback = particle_data;
                 register_node(particle, project_sprite_chain);

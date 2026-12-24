@@ -39,7 +39,7 @@ s32 initialize_audio_sequence_tracks(void)
             }
         } else {
             entity_index = 0;
-            if (audio_sequence_track_count[0] == 0) {
+            if (audio_sequence_track_count == 0) {
                 return 0;
             }
             default_value = 0x68;
@@ -63,13 +63,13 @@ s32 initialize_audio_sequence_tracks(void)
                     scale_value_with_remainder(entity);
                 }
                 entity_index++;
-            } while (entity_index < audio_sequence_track_count[0]);
+            } while (entity_index < audio_sequence_track_count);
             return 0;
         }
         offset = sizeof(*header);
         header = (PackedSequenceHeader *)audio_sequence_data_base;
         entity_index = 0;
-        if (audio_sequence_track_count[0] == 0) {
+        if (audio_sequence_track_count == 0) {
             return 0;
         }
         packed_default = 0x68;
@@ -95,7 +95,7 @@ s32 initialize_audio_sequence_tracks(void)
                 scale_value_with_remainder(entity);
             }
             entity_index++;
-        } while (entity_index < audio_sequence_track_count[0]);
+        } while (entity_index < audio_sequence_track_count);
     }
 
     return 0;

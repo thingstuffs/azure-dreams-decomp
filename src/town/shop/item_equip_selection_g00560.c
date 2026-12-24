@@ -1,4 +1,5 @@
 /* Item equip selection. */
+#include "shared/dungeon_item_entries.h"
 #include "town/shop/item_equip_selection_g00560.h"
 #include "town/shop/item_lookup.h"
 #include "shared/game_state.h"
@@ -11,7 +12,7 @@
 s32 equip_entry_and_save_slot(DungeonItemEntry *item) {
     s32 entry_index;
 
-    item->flags |= 0x20;
+    item->flags |= ITEM_IN_USE;
     entry_index = find_slot_index_by_address(item, GAME_STATE->items, 0x14);
     if (entry_index != -1) {
         GAME_STATE->carry.familiar_items[0] = entry_index;

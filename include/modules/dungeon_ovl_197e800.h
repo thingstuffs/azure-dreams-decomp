@@ -27,83 +27,42 @@ struct SpriteFrameState;
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "engine/graphics/lit_mesh.h"
 #include "shared/sprite_frame_state.h"
-typedef struct {
-    u8 pad0[0x30];
+#include "dungeon/item/position.h"
+/* Body of one of the nine flashes that fly to the actor: the target point, the smoothed position and one
+ * countdown per phase. The flash with trail index 0 creates the tile grid. */
+typedef struct FlashTransitionBody {
+    u8 pad_00[0x30];
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+    u8 pad_36[2];
     s16 x;
     s16 y;
     s16 z;
-    u8 pad36[2];
-    s16 cur_x;
-    s16 cur_y;
-    s16 cur_z;
-    u8 pad3e[0xA];
-    s16 state;
-    u8 pad4a[2];
-    s16 timer;
-    u8 pad4e[2];
+    u8 pad_3E[0xA];
     s16 phase;
-    u8 pad52[2];
-    s16 step;
-} State;
-/* View of the transition target coordinates updated by this overlay. */
-typedef struct {
-    u8 pad0[2];
-    s16 cur_x;
-    u8 pad4[2];
-    s16 cur_y;
-    u8 pad8[2];
-    s16 cur_z;
-    u8 intensity;
-    u8 padD;
-    s16 x;
-    u8 pad10[2];
-    s16 y;
-    u8 pad14[2];
-    s16 z;
-} Target;
+    u8 pad_4A[2];
+    s16 ticks_left;
+    u8 pad_4E[2];
+    s16 grid_delay;
+    u8 pad_52[2];
+    s16 trail_index;
+} FlashTransitionBody;
 typedef struct S_8195FB34_3 {
     s32 unk_00;
     s16 unk_04;
     u8 pad_06[0x46];
     s16 unk_4C;
 } S_8195FB34_3;
-/* View of the scratchpad workspace for height-grid quad construction. */
-typedef struct HeightGridQuadScratch {
-    u8 pad_00[8];
-    s32 texture_u;
-    s32 texture_v;
-    s32 texture_width;
-    s32 texture_height;
-    u8 pad_18[8];
-    u32 *ordering_table;
-    u8 pad_24[0xC];
-    IntVector3 scale; /* ScaleMatrix vector: twice the sprite scale_x and scale_y, then 0x2000 */
-    u8 pad_3C[0x14];
-    MATRIX composed_matrix;
-    SVECTOR vertices[4];
-    s32 depth_cue; /* RotAverage4 depth-cue output */
-    s32 gte_flag; /* RotAverage4 GTE flag output */
-    u8 pad_98[0x28];
-    u32 sort_depth;
-    u8 pad_C4[0xC];
-    MATRIX object_matrix; /* RotMatrix of object_angles; its translation is the tile origin */
-    u8 pad_F0[0x10];
-    SVECTOR object_angles; /* rotation angles passed to RotMatrix */
-    u8 pad_108[0x14];
-    MATRIX camera_matrix; /* current GTE rotation saved by ReadRotMatrix */
-} HeightGridQuadScratch;
-typedef struct {
-    u8 pad0[0x48];
-    s16 active;
-    u8 pad4A[2];
-    u16 timer;
-} DungeonState;
-typedef struct {
-    u8 pad0[0x10];
-    u8 red;
-    u8 green;
-    u8 blue;
-} FadeColor;
+/* Body of the seven by seven tile grid: the drawer sets the texture bytes of the one part for every tile, and
+ * the update counts the height steps and then the removal delay. */
+typedef struct TileGridBody {
+    SpritePartTexture part;
+    u8 pad_0C[0x3C];
+    s16 phase;
+    u8 pad_4A[2];
+    u16 ticks_left;
+} TileGridBody;
 /* The settling tile creator fills this node body and installs its shaking callback. */
 typedef struct SettlingTileMeshBody {
     u8 pad_00[0x38];
@@ -118,15 +77,15 @@ typedef struct SettlingTileMeshBody {
     s16 height_offset;
     s16 starting_height;
 } SettlingTileMeshBody;
-void update_seven_by_seven_tile_grid_spell(void *body);
+void update_seven_by_seven_tile_grid_spell(SevenBySevenTileSpellBody *body);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
 void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion);
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
-void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin);
+void animate_tile_heights_and_transition(TileGridBody *body, ObjectPosition *origin);
 void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
-s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 draw_seven_by_seven_tile_grid(TileGridBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
 void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -135,17 +94,17 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
 void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y);
 void restore_saved_map_tile_region(void);
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
-void draw_buffered_textured_quad_pair(GpuRect *cell_rect, LitMeshFace *face);
-void build_shaded_textured_quad(s32 y_offset, GpuRect *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
+void draw_buffered_textured_quad_pair(struct RECT *cell_rect, LitMeshFace *face);
+void build_shaded_textured_quad(s32 y_offset, struct RECT *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
 void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin);
-void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *sprite);
+void create_terrain_tile_quad(s16 tile_x, s16 tile_y, ObjectPosition *origin);
+void interpolate_target_and_finish_transition(FlashTransitionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *allocate_nine_position_objects(ObjectPosition *position);
 extern s16 terrain_effect_update_count;
 extern void *bright_effect_source_actor;
 extern void *bright_effect_attacker_actor;
-extern FadeColor brightening_effect_ellipse_data;
+extern struct DungeonParameters brightening_effect_ellipse_data;
 extern s16 terrain_effect_height_grid[8][8];
 extern LitMeshFace *terrain_effect_cell_surfaces[7][8];
 extern s32 brightening_effect_fade_tick;
@@ -169,6 +128,5 @@ void RotMatrix(void *, void *);
 s32 rcos(s32);
 #include "dungeon/level/tile_flags.h"
 s32 func_80069EF8(void);
-s32 calculate_planar_heading(s32, s32, s32, s32);
 #include "sdk/libgpu.h"
 #endif

@@ -3,6 +3,7 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
+#include "shared/object_node_flags.h"
 
 /* Emit scattered particles and mark the entity for removal when its timer expires. */
 void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
@@ -34,7 +35,7 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
     if (--self->lifetime <= 0) {
         u16 *flag_word = &NODE_HEADER(self)->flags;
 
-        *flag_word |= 0x8000;
+        *flag_word |= NODE_REMOVE;
         particle_object_flags |= 0x8000;
         emitted_effect_counter[0]--;
     }

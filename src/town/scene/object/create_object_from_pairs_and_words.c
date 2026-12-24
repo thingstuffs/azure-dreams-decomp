@@ -4,7 +4,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Register a two-color line owned by the collection sequence. */
-void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const CollectionLineVector *points,
+void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const SVECTOR *points,
                                         const SpriteColor *colors, TownCollectionSequence *owner)
 {
     ObjectNodeHeader *object;

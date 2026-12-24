@@ -17,7 +17,7 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
     ObjectPosition *prim;
     SpriteFrameState *packet;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         work = NODE_BODY(obj);
         work->timer = duration;

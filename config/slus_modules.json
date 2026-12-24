@@ -1720,30 +1720,13 @@
           "symbol": "D_80081568",
           "asset": "assets/54240.bin",
           "offset": 2856,
-          "size": 4,
+          "size": 8,
           "vram": 2148013416,
           "bytes": {
             "$retail": {
               "file": "SLUS_006.14",
               "offset": 347496,
-              "length": 4,
-              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
-            },
-            "format": "hex"
-          },
-          "section": ".sdata"
-        },
-        {
-          "symbol": "D_8008156C",
-          "asset": "assets/54240.bin",
-          "offset": 2860,
-          "size": 4,
-          "vram": 2148013420,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 347500,
-              "length": 4,
+              "length": 8,
               "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
             },
             "format": "hex"

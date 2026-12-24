@@ -1,79 +1,34 @@
 #include "shared/object_flags.h"
+#include "sdk/abs.h"
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/beldo_large/timed_offset_motion.h"
 
-extern struct {
-    s32 value;
-    s32 pad[2];
-} D_800814A0;
 
 /* Advances motion and byte state, flagging completion near the target or when the timer expires. */
 void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *pos, SpriteFrameState *sprite)
 {
-    s32 distance;
-    s32 pos_coord;
-    s32 target_coord;
-    s32 channel_value;
-    s32 velocity_x;
-    s32 velocity_y;
-    s32 velocity_z;
-    s32 accel_x;
-    s32 accel_y;
-    s32 accel_z;
-
     pos->x.v += obj->velocity_x;
     pos->y.v += obj->velocity_y;
     pos->z.v += obj->velocity_z;
 
-    velocity_x = obj->velocity_x;
-    accel_x = obj->acceleration_x;
-    accel_y = obj->acceleration_y;
-    accel_z = obj->acceleration_z;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        *& obj->velocity_x = velocity_x + accel_x;
-    } while (0);
-    velocity_y = obj->velocity_y;
-    velocity_z = obj->velocity_z;
-    obj->velocity_y = velocity_y + accel_y;
-    obj->velocity_z = velocity_z + accel_z;
+    obj->velocity_x += obj->acceleration_x;
+    obj->velocity_y += obj->acceleration_y;
+    obj->velocity_z += obj->acceleration_z;
 
-    distance = obj->target_x - (pos_coord = pos->x.w.i);
-    if (distance < 0) {
-        distance = -distance;
-    }
-    if (distance < 0x10) {
-        target_coord = obj->target_y;
-        pos_coord = pos->y.w.i;
-        distance = target_coord - pos_coord;
-        if (distance < 0) {
-            distance = -distance;
-        }
-        if (distance < 0x10) {
-            target_coord = obj->target_z;
-            pos_coord = pos->z.w.i;
-            distance = target_coord - pos_coord;
-            if (distance < 0) {
-                distance = -distance;
-            }
-            if (distance < 0x10) {
-                NODE_HEADER(obj)->flags |= NODE_REMOVE;
-                D_800814A0.value |= OBJECT_REMOVE_PENDING;
-            }
-        }
+    if (abs(obj->target_x - pos->x.w.i) < 16 &&
+        abs(obj->target_y - pos->y.w.i) < 16 &&
+        abs(obj->target_z - pos->z.w.i) < 16) {
+        NODE_MARK_REMOVE(obj);
     }
 
     if (sprite->color.c.r < 0x80) {
-        channel_value = sprite->color.c.b + 8;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = channel_value;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = sprite->color.c.b + 8;
     }
 
-    obj->timer -= 8;
-    if (obj->timer <= 0) {
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        D_800814A0.value |= OBJECT_REMOVE_PENDING;
+    if ((obj->timer -= 8) <= 0) {
+        NODE_MARK_REMOVE(obj);
     }
 }

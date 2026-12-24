@@ -23,6 +23,7 @@ void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index)
         if (index >= count) {
             *output = *first;
         } else {
+            /* BYTES: a cursor, or an offset counted from the first record, changes the registers and the loads of the loop. */
             AudioSelectionRecord *record = (AudioSelectionRecord *)((u8 *)block + offset);
             *output = record->payload;
             offset += sizeof(*record) + record->payload_size;

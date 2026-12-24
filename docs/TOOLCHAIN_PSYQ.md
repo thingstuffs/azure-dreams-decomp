@@ -64,10 +64,12 @@ Version 2.79 is the one the check uses, not a claim about the original. The SDK 
 whose compiler matches the game's main compiler. That is an inference. When all units were compared, versions 2.67 and 2.79 gave the
 same instructions and relocations as the free build for all 7,490 units of the load images and all 845 of the
 executable, so the bytes do not tell the two versions apart. Of the 826 units in the extra check images, 43 from
-the development tools differ with both versions, only in how constants are loaded; the older 2.34 is known to
-fit some of them.
+the development tools differ with both versions, only in how constants are loaded. The older 2.34 (Psy-Q 3.5) gives
+the same instructions for all 43, and 2.56 for none. Their recipes name it (`--aspsx-version=2.34`), and
+`make genuine-check` uses it for them where `dosemu` and `psyq_old/psyq3.5/psyq3.5/ASPSX.EXE` under
+`toolchain/genuine/` are present.
 
-These two files are all the gate uses. It runs `wibo ASPSX.EXE -q -G0 [-0] -o OUT.OBJ IN.S`.
+These two files are all the 2.79 comparison uses. It runs `wibo ASPSX.EXE -q -G0 [-0] -o OUT.OBJ IN.S`.
 
 The gate does **not** use:
 

@@ -64,6 +64,6 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         data_base->tail.scratch.picket_drop.tile_y = record_byte;
         object_data->carried_item = actor->carried_item;
         create_tracked_effect(active_object, 0, NULL, NULL);
-        object->update_callback = update_picket_item_drop_effect;
+        object->update_callback = update_carried_item_drop_effect;
     }
 }

@@ -33,7 +33,6 @@
 #include "dungeon/level/room_flags.h"
 
 
-/* Update actor behavior, facing, and animation from dungeon state. */
 /* Selects Battnel's movement, attacks, spells, and turn processing, with a ten-tick transition back to its
  * idle frames. */
 void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -125,7 +124,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
                     return;
                 }
             }
-            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -138,8 +137,8 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
         switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
         case TURN_ACTION_ATTACK - 1:
         case TURN_ACTION_SPECIAL - 1:
-            if (try_dragon_attack(body, position, sprite, actor) == 0) {
-                begin_dragon_attack(body, position, sprite, actor);
+            if (try_monster_attack(body, position, sprite, actor) == 0) {
+                begin_monster_attack(body, position, sprite, actor);
             }
             return;
 

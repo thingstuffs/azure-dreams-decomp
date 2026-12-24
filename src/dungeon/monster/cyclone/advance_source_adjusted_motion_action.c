@@ -21,7 +21,6 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
     s32 actor_selector;
 
     state = body->action_phase;
-    actor_selector = 1;
     switch (state) {
     case CYCLONE_EFFECT_CREATE:
         object_flags = sprite->flags;
@@ -30,14 +29,9 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
             body->action_phase = CYCLONE_EFFECT_FINISH;
             return;
         }
-        if (sprite->frame_index != actor_selector) {
-            if ((object_flags & SPRITE_ANIM_DONE) == 0) {
-                break;
-            }
-        } else if ((object_flags & SPRITE_ANIM_STEPPED) == 0) {
-            if ((object_flags & SPRITE_ANIM_DONE) == 0) {
-                break;
-            }
+        if ((sprite->frame_index != 1 || !(object_flags & SPRITE_ANIM_STEPPED)) &&
+            !(object_flags & SPRITE_ANIM_DONE)) {
+            break;
         }
         create_source_adjusted_motion_object(body, position, sprite);
         actor_selector = 1;

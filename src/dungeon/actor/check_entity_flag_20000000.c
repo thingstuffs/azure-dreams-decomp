@@ -5,7 +5,7 @@
 #include "shared/actor_property_flags.h"
 
 
-/* Checks the entity or its two linked objects for the 0x20000000 state flag. */
+/* Returns 1 when the creature, or for a party member either familiar, is proof against poison. */
 s32 check_entity_flag_20000000(ActorRecord *entity) {
     s32 slot_index;
     u32 state_mask;
@@ -13,7 +13,7 @@ s32 check_entity_flag_20000000(ActorRecord *entity) {
 
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         slot_index = 1;
-        state_mask = 0x20000000;
+        state_mask = TALENT_POISON_PROOF;
         while (slot_index >= 0) {
             candidate = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (candidate != 0 && (candidate->status_flags & state_mask)) {
@@ -22,7 +22,7 @@ s32 check_entity_flag_20000000(ActorRecord *entity) {
             slot_index--;
         }
     } else {
-        if (entity->status_flags & 0x20000000) {
+        if (entity->status_flags & TALENT_POISON_PROOF) {
             return 1;
         }
     }

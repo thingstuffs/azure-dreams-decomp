@@ -30,7 +30,7 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_positio
             actor->action_phase = 0;
             actor->action_callback.handler = 0;
             selected_item_record_alias.request = 0;
-            dungeon_floor_flags |= 0x2000;
+            dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
         }
     }
 }

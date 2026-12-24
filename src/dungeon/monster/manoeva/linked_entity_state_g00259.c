@@ -1,3 +1,4 @@
+#include "dungeon/item/monster_resource_slots_g00325.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -20,7 +21,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     SpriteFrameState *source_object;
     PlayerRecord *state_slot;
     ActorRecord *state_table;
-    u8 *kind_entry;
+    struct MonsterResourceSlot *kind_entry;
     s16 call_result;
     u8 kind_unlisted;
     u8 can_release;
@@ -74,7 +75,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
             actor->flags1C &= ~ACTOR_ASLEEP;
         }
 
-        actor->species = 0x1E;
+        actor->species = MONSTER_MANOEVA;
         insert_node_before_primary_actor(NODE_HEADER(body));
         actor->target = linked_state->target;
         reset_linked_entity_state(body, position, sprite, actor);
@@ -95,7 +96,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     if (kind_entry == 0) {
         kind_unlisted = 1;
     } else {
-        kind_unlisted = kind_entry[1] != kind_byte;
+        kind_unlisted = kind_entry->resource_id != kind_byte;
     }
     can_release = kind_unlisted;
     if (can_release == 0) {
@@ -103,7 +104,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     }
 
     kind_entry = find_monster_entry_by_type_and_id(state_kind, 3);
-    if ((kind_entry != 0) && (kind_entry[1] == state_kind)) {
+    if ((kind_entry != 0) && (kind_entry->resource_id == state_kind)) {
         kind_unlisted = 0;
     }
     can_release = kind_unlisted;

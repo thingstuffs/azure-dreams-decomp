@@ -24,7 +24,7 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Creates a Zu actor at the supplied tile and height, then initializes mode flags, status, and callbacks. */
-void *create_actor_kind_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *create_actor_kind_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;

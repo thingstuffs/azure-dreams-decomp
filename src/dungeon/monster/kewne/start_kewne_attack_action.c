@@ -27,7 +27,7 @@ void start_kewne_attack_action(ActorRecord *body, ObjectPosition *position, Spri
             actor->pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
     }

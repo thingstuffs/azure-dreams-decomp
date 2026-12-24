@@ -25,7 +25,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level/tile.h"
 
 /* Creates an object at the given tile and height, initializing its sprite and tile flags. */
-ActorRecord *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height)
+ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectPosition *position;
     ActorRecord *entity = NULL;

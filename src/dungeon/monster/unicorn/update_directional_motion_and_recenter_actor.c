@@ -100,7 +100,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
         if (tracked_entity == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.address = &unicorn_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
         return;
 
     default:

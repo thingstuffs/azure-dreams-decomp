@@ -10,5 +10,5 @@ void set_actor_action_state_eight(ActorRecord *body, ObjectPosition *unused_posi
     body->action_timer = 0x40;
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    body->flags1C = (body->flags1C | ACTOR_OUT_OF_ACTION) & ~0x1638;
+    body->flags1C = (body->flags1C | ACTOR_OUT_OF_ACTION) & ~(ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED | ACTOR_ANGRY);
 }

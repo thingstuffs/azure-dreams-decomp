@@ -5,6 +5,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void begin_dragon_directional_animation(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
+void begin_monster_hop_to_tile(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 #endif

@@ -25,7 +25,7 @@
 
 /* Creates a Ifrit actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *build_projected_tile_packets(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_ifrit_slot_g(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *object;
@@ -46,7 +46,7 @@ void *build_projected_tile_packets(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_h
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
-        object->update_callback = update_dragon_motion_and_facing;
+        object->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_IFRIT;
         register_node(object, project_sprite_chain);
 
@@ -83,7 +83,7 @@ void *build_projected_tile_packets(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_h
         initialize_actor_sprite_and_animation(((object)), part_a, part_b, mask);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.address = ifrit_action_resume_address;
+        actor->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

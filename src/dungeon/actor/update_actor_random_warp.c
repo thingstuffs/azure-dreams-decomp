@@ -55,7 +55,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
                 tile_center(sprite->tile_y),
                 TERRAIN_FROM_TOP);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C &= 0xFFFEFFFF;
+            actor->flags1C &= ~ACTOR_UNAVAILABLE;
             body->action_timer = 0x10;
             body->action_phase++;
         }

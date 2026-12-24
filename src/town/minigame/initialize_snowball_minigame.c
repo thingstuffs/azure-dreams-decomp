@@ -27,8 +27,6 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     ObjectNodeHeader *object;
     TownCollectionActor *object_part;
     SpriteFrameState *object_data;
-    s16 *filled_entry;
-    s16 *zero_entry;
     s32 index;
     s32 initial_value;
 
@@ -38,13 +36,13 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     set_packed_2bit_flag(0x3D, 0);
     set_packed_2bit_flag(0x3E, 0);
 
-    object = allocate_list_node(1, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         root_part = NODE_BODY(object);
         object->update_callback = update_collection_cutscene_step;
     }
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
     root_part->owner = object;
@@ -66,16 +64,10 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     index = 7;
     initial_value = 0x30;
-    zero_entry = snowball_round_score_text;
-    filled_entry = zero_entry + 7;
-    zero_entry = snowball_round_scores;
-    zero_entry += 7;
     do {
-        *zero_entry = 0;
-        *filled_entry = initial_value;
-        filled_entry--;
+        snowball_round_scores[index] = 0;
+        snowball_round_score_text[index] = initial_value;
         index--;
-        zero_entry--;
     } while (index >= 0);
 
     draw_ptr = &draw;

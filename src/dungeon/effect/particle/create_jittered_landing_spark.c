@@ -24,19 +24,16 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
     ObjectNodeHeader *effect;
     ObjectPosition *effect_transform;
 
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != 0) {
         effect->update_callback = &update_landing_particle_fade;
         x_jitter = rand() & 0x3F;
-        base_x =
-            (u16)source->position->x.w.i - 0x20;
-        effect->position->x.w.i =
-            base_x + x_jitter;
+        base_x = (u16)source->position->x.w.i - 0x20;
+        effect->position->x.w.i = base_x + x_jitter;
         y_jitter = rand() & 0x3F;
         source_pos = source->position;
-        base_y = (u16)source_pos->y.w.i - 0x1A0;
-        effect->position->y.w.i =
-            base_y + y_jitter;
+        base_y = (u16)source_pos->y.w.i - 0x180 - 0x20;
+        effect->position->y.w.i = base_y + y_jitter;
         effect->position->z.w.i =
             (source->position->z.w.i -
                   0x100);

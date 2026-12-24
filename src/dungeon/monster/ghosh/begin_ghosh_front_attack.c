@@ -40,7 +40,7 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         return -1;
     }
 
-    if ((u16)(-get_actor_height_difference(target, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
 
@@ -54,7 +54,7 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 6;
         actor->pending_turn_updates--;
 

@@ -57,15 +57,10 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
     }
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == &kraken_frame_set_2) {
-            s32 clear_mask = 0xFFFB0000;
-            s32 flags;
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            flags = actor->flags1C;
-            clear_mask |= 0xFFFF;
-            flags &= clear_mask;
-            actor->flags1C = flags;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(body, position, sprite, &kraken_frame_set_6) != 0) {
@@ -118,7 +113,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
                         return;
                     }
                 }
-                if (relink_hikewne_path(body, position, sprite, 0) == 0) {
+                if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
                 actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
@@ -128,10 +123,10 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
                 switch (action_id) {
                 case TURN_ACTION_ATTACK:
                 case TURN_ACTION_SPECIAL:
-                    if (try_dragon_attack(body, position, sprite, actor) != 0) {
+                    if (try_monster_attack(body, position, sprite, actor) != 0) {
                         return;
                     }
-                    begin_flame_attack(body, position, sprite, actor);
+                    begin_monster_attack_without_gravity(body, position, sprite, actor);
                     return;
                 case TURN_ACTION_COMBINED_1:
                 case TURN_ACTION_COMBINED_2:

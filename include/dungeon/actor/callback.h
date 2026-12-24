@@ -16,10 +16,10 @@ void advance_stored_entity_path(struct ActorRecord *body, struct ObjectPosition 
 /* Linked copy of select_zu_movement. */
 void func_80171884(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-/* Shared placement of finish_actor_parent_motion and select_zu_linked_motion_callback. */
+/* Shared placement of finish_actor_parent_motion and update_pushed_monster. */
 void func_801736B8(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-/* Shared placement of advance_grineut_stored_path and advance_stored_entity_path. */
+/* Shared placement of begin_monster_path_step_or_hop and advance_stored_entity_path. */
 void func_80172384(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif

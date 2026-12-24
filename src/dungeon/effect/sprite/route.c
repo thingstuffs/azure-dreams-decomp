@@ -1,6 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
@@ -45,11 +44,11 @@ const SpriteDirectionSteps sprite_route_direction_offsets = {{{32,0},{32,32},{0,
 s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords)
 {
     GameWork *state_page;
-    LinkedPointScratch *scratch;
+    SpriteQuadScratch *scratch;
     GpuContext *render_state;
     GpuContext *final_state;
-    LinkedPointPacket *packet_end;
-    LinkedPointPacket *packet;
+    void *packet_end;
+    PointPacket *packet;
     PointRecord *node;
     ObjectPosition *coords;
     ObjectNodeHeader *prev_entry;
@@ -60,22 +59,22 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
     coords = start_coords;
     state_page = &g_game_work;
     render_state = g_game_work.draw_buffer;
-    scratch = (LinkedPointScratch *)0x1F800000;
+    scratch = SPRITE_SCRATCH;
 
-    scratch->cursor = render_state->packetCursor;
-    scratch->ot = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = render_state->packetCursor;
+    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
 
     for (;;) {
         coord_x = coords->x.w.i;
-        packet = scratch->cursor;
-        scratch->x = coord_x;
-        scratch->y = coords->y.w.i;
-        scratch->z = coords->z.w.i;
-        scratch->cursor = packet + 1;
+        packet = scratch->packet_cursor;
+        scratch->position.vx = coord_x;
+        scratch->position.vy = coords->y.w.i;
+        scratch->position.vz = coords->z.w.i;
+        scratch->packet_cursor = packet + 1;
 
-        depth_index = RotTransPers(scratch, &packet->point.data, &scratch->xy,
-                             &scratch->depth);
-        scratch->index = depth_index;
+        depth_index = RotTransPers(&scratch->position, &packet->data, &scratch->depth_cue,
+                             &scratch->gte_flag);
+        scratch->sort_depth = depth_index;
 
         if (depth_index < 0x1E0) {
             s32 color_or_tpage;
@@ -83,14 +82,14 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             s32 blend_mode;
             u32 page_x;
             s32 opcode;
-            LinkedPointPacket *mode_packet;
+            DR_MODE *mode_packet;
 
-            *(u32 *)&packet->point.r = node->color; /* BYTES: Channel stores change brightness scaling. */
-            packet->point.r = packet->point.r * node->brightness / 256;
+            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling. */
+            packet->r = packet->r * node->brightness / 256;
 
-            packet->point.g = packet->point.g * node->brightness / 256;
+            packet->g = packet->g * node->brightness / 256;
 
-            color_or_tpage = packet->point.b * node->brightness;
+            color_or_tpage = packet->b * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
                 texture_depth = 0;
@@ -98,21 +97,21 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
                 texture_depth = 0;
             }
             blend_mode = 1;
-            packet->point.b = color_or_tpage >> 8;
-            setlen(&packet->point, 2);
+            packet->b = color_or_tpage >> 8;
+            setlen(packet, 2);
             opcode = 0x6A;
             page_x = texture_depth;
-            packet->point.code = opcode;
+            packet->code = opcode;
 
 
-            addPrim(&scratch->ot[scratch->index], &packet->point);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
 
-            mode_packet = scratch->cursor;
-            scratch->cursor = mode_packet + 1;
+            mode_packet = scratch->packet_cursor;
+            scratch->packet_cursor = mode_packet + 1;
             color_or_tpage = GetTPage(texture_depth, blend_mode, page_x, texture_depth);
-            SetDrawMode(&mode_packet->mode, 0, 0, color_or_tpage, 0);
+            SetDrawMode(mode_packet, 0, 0, color_or_tpage, 0);
 
-            addPrim(&scratch->ot[scratch->index], &mode_packet->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
@@ -124,7 +123,7 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
     }
 
     final_state = state_page->draw_buffer;
-    packet_end = scratch->cursor;
+    packet_end = scratch->packet_cursor;
     final_state->packetCursor = packet_end;
     return 0;
 }
@@ -188,7 +187,7 @@ void create_jittered_terrain_seeking_point(
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
 
-    object_cursor = allocate_list_node(0x211, &source->next);
+    object_cursor = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
     if (object_cursor != NULL) {
         object_cursor->update_callback = advance_jittered_effect_toward_terrain;
         jitter_x = rand() & 0x1F;
@@ -493,7 +492,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         star_body->counter++;
         gfx->scale_x -= 0x32;
         gfx->scale_y -= 0x32;
-        obj = allocate_flagged_object_node(0x212);
+        obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         child = NODE_BODY(obj);
         if (obj != 0) {
             child->ticks_left = 0x34;
@@ -519,7 +518,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         if ((star_body->counter & 3) == 1) {
             GrowingTimedSpriteBody *growing;
 
-            obj = allocate_flagged_object_node(0x212);
+            obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
 
             node_or_body = NODE_BODY(obj);
             growing = node_or_body;
@@ -566,7 +565,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             return;
         }
     }
-    obj = allocate_flagged_object_node(0x12);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != 0) {
         countdown = NODE_BODY(obj);
         countdown->remaining = 1;
@@ -589,7 +588,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         countdown->part = chasing_star_first_trail_sprite_command;
         sprite->source = &countdown->part;
     }
-    obj = allocate_flagged_object_node(0x12);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != 0) {
         countdown = NODE_BODY(obj);
         countdown->remaining = 1;
@@ -696,7 +695,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
         s16 steps;
         ObjectPosition *path_position;
 
-        spawn = allocate_flagged_object_node(0x12);
+        spawn = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (spawn != 0) {
             offset_x = offsets.entries[body->direction].x;
             offset_x <<= 16;

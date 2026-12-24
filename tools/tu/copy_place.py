@@ -14,7 +14,7 @@ copy's file, its layout record and its relink text disappear.
     python3 tools/tu/copy_place.py windows PLAN.json                # copy + home windows to gate
 
 `derive` compiles the home's placement unit exactly as the window gate does (member projection, home
-frozen noreturn evidence, home as-flags) and the copy's current file, requires equal .text bytes
+as-flags) and the copy's current file, requires equal .text bytes
 outside relocation fields and equal relocation (offset, type) streams, and maps every home symbol to
 the copy symbol at the same relocation.  The mapping is then compared with linklist.binding() under
 the planned entry; only disagreements become explicit `bindings`.  A home symbol that needs two
@@ -241,31 +241,24 @@ def write_tsv(rows, out):
 _HELPER = r"""
 import json, sys
 sys.path.insert(0, 'tools')
-import overlay_local_gate as G, overlay_evidence as E
+import overlay_local_gate as G
 from overlay_as_flags import default_as_flags
-src, cfg, func, cont, foff, ev, afunc, acont, afoff = sys.argv[1:10]
-foff, afoff = int(foff), int(afoff)
+cfg, afunc, acont, afoff = sys.argv[1:5]
 v, f = G.config_to_flags(cfg)
-env = E.evidence_env_with_candidate(cont, open(src, errors='replace').read(), ev, foff=foff)
-print(json.dumps(dict(ver=v, flags=f, asflags=default_as_flags(afunc, acont, foff=afoff), env=env)))
+print(json.dumps(dict(ver=v, flags=f, asflags=default_as_flags(afunc, acont, foff=int(afoff)))))
 """
 
 
-def _compile(src: Path, out_o: Path, cfg: str, row_func: str, container: str, foff: int, ev_dir: Path,
-             as_row=None):
+def _compile(src: Path, out_o: Path, cfg: str, row_func: str, container: str, foff: int, as_row=None):
     """Compile one TU the way overlay_local_gate.compile_c_segments does (run inside the build_ovl view,
-    whose tools/ are the gate's): evidence = (container, foff) of the TU's own home; as-flags from as_row
-    (func, container, foff) - a placement's own logical row - or the same identity."""
+    whose tools/ are the gate's): as-flags from as_row (func, container, foff) - a placement's own logical
+    row - or the same identity."""
     b = ROOT / "build_ovl"
-    ev_dir.mkdir(parents=True, exist_ok=True)
     afunc, acont, afoff = as_row or (row_func, container, foff)
-    spec = json.loads(subprocess.run([sys.executable, "-c", _HELPER, str(src), cfg, row_func, L.family(container),
-                                      str(foff), str(ev_dir), afunc, L.family(acont), str(afoff)],
+    spec = json.loads(subprocess.run([sys.executable, "-c", _HELPER, cfg, afunc, L.family(acont), str(afoff)],
                                      cwd=b, check=True, capture_output=True, text=True).stdout)
-    env = dict(os.environ)
-    env.update(spec["env"])
     subprocess.run([str(b / "tools/cc.sh"), str(src), str(out_o), spec["ver"], spec["flags"], spec["asflags"]],
-                   env=env, check=True, capture_output=True, text=True, cwd=b)
+                   check=True, capture_output=True, text=True, cwd=b)
 
 
 def _sections(obj: Path):
@@ -393,12 +386,12 @@ def derive(rid, work: Path, root=ROOT):
     hsrc = w / (home.split("/", 1)[1] + ".c")
     hsrc.write_bytes(unit if unit is not None else (root / hrel).read_bytes())
     ho, co = w / "home.o", w / "copy.o"
-    # exactly as the window gate compiles the placement: HOME evidence (family, foff), the placement row's as-flags
+    # exactly as the window gate compiles the placement: the placement row's as-flags
     # the window gate compiles a placement at ITS OWN row's recipe (seg.match.config), so derive does too
-    _compile(hsrc, ho, r["cfg"], home.split("/", 1)[1], h["container"], h["foff"], w / "ev_home",
+    _compile(hsrc, ho, r["cfg"], home.split("/", 1)[1], h["container"], h["foff"],
              as_row=(rid.split("/", 1)[1], r["container"], r["foff"]))
     csrc = root / c["file"]
-    _compile(csrc, co, r["cfg"], rid.split("/", 1)[1], r["container"], r["foff"], w / "ev_copy")
+    _compile(csrc, co, r["cfg"], rid.split("/", 1)[1], r["container"], r["foff"])
     rec = dict(copy_row=rid, home_row=home, home_tu=hrel, copy_file=c["file"], marker=c["marker"], copy_foff=hex(r["foff"]),
                size=r["size"], home_obj_sha=hashlib.sha256(ho.read_bytes()).hexdigest(),
                copy_obj_sha=hashlib.sha256(co.read_bytes()).hexdigest())

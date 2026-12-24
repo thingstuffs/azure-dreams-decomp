@@ -26,7 +26,7 @@
  * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
  * to a valid tile.
  */
-void *spawn_barong_at_tile(s16 flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *spawn_barong_at_tile(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;

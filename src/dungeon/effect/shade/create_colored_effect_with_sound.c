@@ -29,7 +29,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     color_ptr = &color;
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
         effect_data->anchor = anchor;

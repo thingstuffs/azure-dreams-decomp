@@ -48,7 +48,7 @@ class FakeTree:
                projection=dict(home='dungeon/home', owner='src/owner.c'))
         put(state / 'slus-recipes/s1.json', dict(
             command='tools/cc.sh build/partition_sources/code.c build/src/code.o 2.7.2 "" ""',
-            output='build_slus/build/src/code.o', config_tables={},
+            output='build_slus/build/src/code.o',
             dependencies=['build_slus/build/partition_sources/code.c', 'build_slus/include/x.h']))
         put(state / 'slus-recipes/s2.json', dict(
             command='tools/as.sh asm/p.s build/asm/p.o', output='build_slus/build/asm/p.o',

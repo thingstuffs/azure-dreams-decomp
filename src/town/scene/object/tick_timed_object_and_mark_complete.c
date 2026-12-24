@@ -4,6 +4,7 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 /* Submit the linked value and retire the text node when the sequence finishes. */
 void tick_timed_object_and_mark_complete(TownCollectionText *text)
 {
@@ -25,7 +26,7 @@ void tick_timed_object_and_mark_complete(TownCollectionText *text)
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             u16 *flags = &NODE_HEADER(text)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;
         }
     }

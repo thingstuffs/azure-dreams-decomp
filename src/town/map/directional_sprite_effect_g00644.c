@@ -15,7 +15,7 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
     GameWork *world_state = &g_game_work;
     ObjectPosition *data_ptr;
 
-    effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s16 angle_short;
         s32 start_velocity_x;

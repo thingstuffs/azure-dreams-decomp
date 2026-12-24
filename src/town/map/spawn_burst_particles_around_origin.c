@@ -36,7 +36,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         object_type_2 = update_effect_motion_size_and_brightness;
         sprite_type_2 = town_burst_particle_sprite_sources;
         while (spawn_count >= 0) {
-            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
                 object->update_callback = object_type_2;
                 register_node(object, project_sprite_chain);
@@ -82,7 +82,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         object_type = update_effect_motion_size_and_brightness;
         sprite_type = town_burst_particle_sprite_sources;
         while (spawn_count >= 0) {
-            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             motion = NODE_BODY(object);
             if (object != 0) {
                 object->update_callback = object_type;

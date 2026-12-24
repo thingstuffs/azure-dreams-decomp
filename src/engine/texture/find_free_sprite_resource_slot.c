@@ -9,10 +9,9 @@ s32 find_free_sprite_resource_slot(void)
 {
     s32 free_index = -1;
     s32 slot_index = 0;
-    SpriteResourceSlot *slot = sprite_resource_slots;
 
-    for (; slot_index < 6; slot_index++, slot++) {
-        if (slot->resource == 0) {
+    for (; slot_index < 6; slot_index++) {
+        if (sprite_resource_slots[slot_index].resource == 0) {
             free_index = slot_index;
             break;
         }

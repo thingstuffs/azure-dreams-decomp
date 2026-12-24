@@ -13,7 +13,7 @@ void card_boot_position_four_display_items(CardDevDialogDisplay *dialog)
         item = dialog->entries[item_index];
         item->block->fields.x = 0x124 - (dialog->width / 2);
         item->block->fields.y = item_index * 0x11 - (dialog->height / 2) + 0xFC;
-        item->payload.data = func_80051B50(
+        item->draw_commands = func_80051B50(
             dialog->text_buffers[item_index],
             card_layout_text_items[dialog->layout_index][item_index],
             1);

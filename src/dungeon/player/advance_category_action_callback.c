@@ -4,6 +4,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player.h"
 #include "dungeon/player/category_action_handlers_data.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Runs a banked callback and advances the object state when it completes. */
 void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
@@ -17,7 +18,7 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
     s32 (*callback)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *);
 
     state = player->actor.action_phase;
-    if (state == 0 || state == 16) {
+    if (state == PLAYER_ITEM_EFFECT_RUN || state == PLAYER_ITEM_EFFECT_RUN_AND_HOLD) {
         callback_data = player->pending_item_action;
         row_index = callback_data->kind - 1;
         entry_index = callback_data->subtype - 1;
@@ -38,7 +39,7 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
         }
         return;
     }
-    if (state == 1) {
+    if (state == PLAYER_ITEM_EFFECT_END_TURN) {
         process_unflagged_linked_entries_alt(actor->next_actor_header);
         process_unflagged_linked_entries(actor->next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;

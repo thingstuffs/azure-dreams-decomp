@@ -463,7 +463,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         }
 
         if (entity->timer == 24) {
-            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
+            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&entity->x, 0) != 0) {
                 for (spawn_index = 0; spawn_index < 10; spawn_index++) {
                     task = allocate_flagged_object_node(0x212);
                     task_body = NODE_BODY(task);
@@ -495,7 +495,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         }
 
         if (entity->timer == 24) {
-            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
+            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&entity->x, 0) != 0) {
                 task = allocate_flagged_object_node(0x212);
                 task_body = NODE_BODY(task);
                 effect = &task_body->prefix;
@@ -534,7 +534,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                         path_pair = 3;
                     }
 
-                    if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
+                    if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&entity->x, 0) != 0) {
                         s32 path_point;
                         u32 dim_color;
                         /* Both cursors count halfwords from the start of the record. */

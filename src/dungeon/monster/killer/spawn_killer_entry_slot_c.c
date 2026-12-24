@@ -1,6 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/killer.h"
 
-void *(*const killer_slot_c_spawn_entry[1])(s16, s16, s16, s16) __attribute__((aligned(4))) = {
+struct ActorRecord *(*const killer_slot_c_spawn_entry[1])(s16, s16, s16, s16) __attribute__((aligned(4))) = {
     spawn_killer_slot_c
 };

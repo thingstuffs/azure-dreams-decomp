@@ -25,7 +25,7 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
 
     origin = origin_ptr;
     x = offset_x;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         motion = NODE_BODY(effect);
         motion->lifetime = 0x1E;

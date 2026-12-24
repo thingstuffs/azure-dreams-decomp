@@ -47,7 +47,7 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, Sprite
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
         if (actor->ai_mode >= 2 ||
-            try_dragon_attack(body, position, sprite, actor) == 0) {
+            try_monster_attack(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -97,9 +97,9 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, Sprite
                 s32 target_y;
                 u16 *turn_data;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_x[(actor->approach_direction + (primary_actor_record->facing >> 9)) & 7];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_y[(actor->approach_direction + (primary_actor_record->facing >> 9)) & 7];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {

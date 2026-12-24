@@ -31,7 +31,6 @@
 #include "engine/texture.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/actor/state_ids.h"
@@ -43,11 +42,11 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void * (*const resource06_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_flame_slot_g;
+ActorRecord *(*const resource06_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_flame_slot_g;
 void (*const resource06_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *entity) = update_flame_motion_and_facing;
 
 /* Creates a Flame actor with three child display objects and initializes its status and tile placement. */
-void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -331,7 +330,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                         height_limit = ground_offset - 0x18;
                         if (height_limit < height_offset) {
 
-                            new_height = height_raw - 8;
+                            new_height = height_raw - HOVER_STEP;
                             actor->height_offset.parts.high = new_height;
                             subject_flags = subject->flags1C;
                         } else {
@@ -339,7 +338,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                             height_limit -= 0x20;
                             height_limit = height_offset < height_limit;
                             if (height_limit) {
-                                new_height = height_raw + 8;
+                                new_height = height_raw + HOVER_STEP;
                                 actor->height_offset.parts.high = new_height;
                             }
                             subject_flags = subject->flags1C;
@@ -414,14 +413,14 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                         height_raw2 = actor->height_offset.parts.high;
                         height_limit = ground_offset - 0x18;
                         if (height_limit < height_offset) {
-                            new_height = height_raw2 - 8;
+                            new_height = height_raw2 - HOVER_STEP;
                             actor->height_offset.parts.high = new_height;
                         } else {
                             height_limit = ground_offset;
                             height_limit -= 0x20;
                             height_limit = height_offset < height_limit;
                             if (height_limit) {
-                                new_height = height_raw2 + 8;
+                                new_height = height_raw2 + HOVER_STEP;
                                 actor->height_offset.parts.high = new_height;
                             }
                         }
@@ -574,7 +573,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, Sprite
                 if (try_flame_attack(actor, position, sprite, creature) != 0) {
                     return;
                 }
-                begin_flame_attack(actor, position, sprite, creature);
+                begin_monster_attack_without_gravity(actor, position, sprite, creature);
                 return;
 
             case TURN_ACTION_COMBINED_1 - 1:
@@ -926,7 +925,7 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -938,7 +937,7 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->facing);
         actor->pending_turn_updates--;
@@ -951,7 +950,7 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
 /* Claims an action slot, starts the directional attack animation, and prepares its target and damage
  * state. */
-void begin_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_monster_attack_without_gravity(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -963,7 +962,7 @@ void begin_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
         }
     }
@@ -1018,16 +1017,16 @@ s16 relink_flame_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameS
  */
 void finish_flame_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = dispatch_flame_actions;
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = -0x20;
+                body->height_offset.parts.high = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
     }
 }
 
@@ -1169,7 +1168,7 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
                     scan_actor_along_heading(actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing, 0x10);
+                    actor->facing, SPELL_CAST_SCAN_TILES);
                 target_x = actor->target_tile_x;
                 target_y = actor->target_tile_y;
                 target_x = abs(target_x);
@@ -1750,35 +1749,35 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *posit
 {
     GameWork *work = &g_game_work;
     GpuContext *context = work->draw_buffer;
-    LinkedPointScratch *scratch = (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *packet;
-    LinkedPointPacket *mode;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    PointPacket *packet;
+    DR_MODE *mode;
     ObjectNodeHeader *next_node;
 
-    scratch->cursor = context->packetCursor;
-    scratch->ot = &context->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = context->packetCursor;
+    scratch->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
 
     for (;;) {
-        packet = scratch->cursor;
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        scratch->cursor = packet + 1;
-        scratch->index = RotTransPers(scratch, &packet->point.data, &scratch->xy, &scratch->depth);
+        packet = scratch->packet_cursor;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        scratch->packet_cursor = packet + 1;
+        scratch->sort_depth = RotTransPers(&scratch->position, &packet->data, &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0) {
-            *(u32 *)&packet->point.r = point->color; /* BYTES: Channel stores change brightness scaling. */
-            packet->point.r = packet->point.r * point->brightness / 256;
-            packet->point.g = packet->point.g * point->brightness / 256;
-            packet->point.b = packet->point.b * point->brightness / 256;
-            setlen(&packet->point, 2);
-            packet->point.code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], &packet->point);
+        if (scratch->sort_depth < 0x1E0U) {
+            *(u32 *)&packet->r = point->color; /* BYTES: Channel stores change brightness scaling. */
+            packet->r = packet->r * point->brightness / 256;
+            packet->g = packet->g * point->brightness / 256;
+            packet->b = packet->b * point->brightness / 256;
+            setlen(packet, 2);
+            packet->code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
 
-            mode = scratch->cursor;
-            scratch->cursor = mode + 1;
-            SetDrawMode(&mode->mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
-            addPrim(&scratch->ot[scratch->index], &mode->mode);
+            mode = scratch->packet_cursor;
+            scratch->packet_cursor = mode + 1;
+            SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -1789,7 +1788,7 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *posit
         position = next_node->position;
     }
 
-    work->draw_buffer->packetCursor = scratch->cursor;
+    work->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }
 

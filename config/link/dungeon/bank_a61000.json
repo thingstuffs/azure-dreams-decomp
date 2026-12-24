@@ -126,7 +126,10 @@
       "home": "dungeon/func_80A1EA88",
       "foff": "0xA62A88",
       "vma": "0x8014E288",
-      "size": 1000
+      "size": 1000,
+      "bindings": {
+        "0x80170E54": "0x8014CE84"
+      }
     },
     {
       "row": "dungeon/func_80A42E70",
@@ -149,7 +152,10 @@
       "home": "dungeon/func_80A1EED4",
       "foff": "0xA62ED4",
       "vma": "0x8014E6D4",
-      "size": 496
+      "size": 496,
+      "bindings": {
+        "0x80170E54": "0x8014CE84"
+      }
     },
     {
       "row": "dungeon/func_80A430C4",
@@ -162,7 +168,8 @@
         "0x80170E84": "0x8014CE84",
         "0x801740FC": "0x801500FC",
         "0x80174820": "0x80150820",
-        "0x80174850": "0x80150850"
+        "0x80174850": "0x80150850",
+        "0x80170E54": "0x8014CE84"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -181,7 +188,8 @@
         "0x800AAA54": "0x800AAA54",
         "0x800AD4D0": "0x800AD4D0",
         "0x80170E84": "0x8014CE84",
-        "0x80174838": "0x80150838"
+        "0x80174838": "0x80150838",
+        "0x80170E54": "0x8014CE84"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -266,7 +274,10 @@
       "home": "dungeon/func_80A2008C",
       "foff": "0xA6408C",
       "vma": "0x8014F88C",
-      "size": 864
+      "size": 864,
+      "bindings": {
+        "0x80170E54": "0x8014CE84"
+      }
     },
     {
       "row": "dungeon/func_80A443EC",

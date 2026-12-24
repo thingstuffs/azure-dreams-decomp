@@ -23,10 +23,8 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position,
     u8 *direction_table;
     void *entity_arg;
     GameWork *flags;
-    s32 initial_state;
 
-    initial_state = PLAYER_STATE_WAIT_TURN;
-    state->action_id = initial_state;
+    state->action_id = PLAYER_STATE_WAIT_TURN;
     flags = &g_game_work;
     state->action_phase = 0;
     state->action_callback.handler = 0;
@@ -45,6 +43,5 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position,
     }
     sprite->frameTable = direction_table;
 
-    initial_state = VIEW_DIRECTION(entity->facing);
-    set_sprite_animation_frame(sprite, direction_table[initial_state], 0, 1);
+    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(entity->facing)], 0, 1);
 }

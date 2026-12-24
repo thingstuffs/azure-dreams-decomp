@@ -162,7 +162,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         marked_object = effect->actor;
         NODE_HEADER(marked_object)->flags |= NODE_REMOVE;
         effect_flags = flags_page->objects.flags;
-        effect_flags |= 0x8000;
+        effect_flags |= OBJECT_REMOVE_PENDING;
         flags_page->objects.flags = effect_flags;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         flags_page->objects.flags = effect_flags;
@@ -219,7 +219,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         }
         ;
         final_flags = final_object->flags;
-        effect_flags |= 0x8000;
+        effect_flags |= OBJECT_REMOVE_PENDING;
         flags_page->objects.flags = effect_flags;
         final_object->flags = final_flags | NODE_REMOVE;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;

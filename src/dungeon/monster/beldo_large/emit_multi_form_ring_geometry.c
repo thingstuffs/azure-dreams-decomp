@@ -86,7 +86,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     top_y = -0x20;
     animation->frame_count++;
     for (;;) {
-        object = allocate_flagged_object_node(0x12);
+        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         part = NODE_BODY(object);
         if (object != NULL) {
             part->ticks_left = one;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
 #include "engine/entity.h"
 
@@ -14,7 +15,7 @@ void reset_entry_flags(void) {
     state->carry.player.f4C = 0xFF;
     state->carry.player.f4D = 0xFF;
     for (i = 0; i < 20; i++) {
-        state->items[i].flags &= 0x5F;
+        state->items[i].flags &= ~(ITEM_UNIDENTIFIED | ITEM_IN_USE);
         state->item_monsters[i].flags14 &= ~0x4000;
     }
     state = GAME_STATE;

@@ -36,8 +36,8 @@ typedef struct ItemMenuTransition {
     u8 *entry_ids; /* selected callback indices in the display controller */
     struct ObjectNodeHeader *owner;
     OutlinedGradientCommands row_panel; /* +0x40: drawn behind every text row */
-    s32 position_words[4];
-    s32 secondary_words[3];
+    StorageDisplayBlock display;
+    ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks position_links;
     ItemMenuPart *chain; /* head of the part draw chain */

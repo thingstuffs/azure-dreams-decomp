@@ -15,6 +15,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/ashra.h"
+#include "dungeon/monster/turn_dispatch.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -87,7 +88,7 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motio
     if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
@@ -110,7 +111,7 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motio
 
 finish:
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = ashra_action_continuation_address;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             on_actor_status_updated(actor);
         }
     }

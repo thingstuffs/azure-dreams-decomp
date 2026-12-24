@@ -25,8 +25,6 @@ void create_settings_controller(void) {
     ObjectNodeHeader *object;
     SettingsSyncObjectBody *effect_state;
     SettingsMenuBody *parent_state;
-    u32 source_offset;
-    ObjectNodeHeader **child_slot;
 
     parent_state = NULL;
     __builtin_memcpy(sources.ids, settings_controller_child_sprite_sources, sizeof(sources.ids));
@@ -45,13 +43,11 @@ void create_settings_controller(void) {
     start_delay = 0x3C;
     sprite_y = 0xC8;
     unit_scale = ONE;
-    child_slot = &parent_state->slotsA[1];
     do {
         object = allocate_flagged_object_node(0x111);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        child_slot[1] = object;
-        source_offset = child_index * sizeof(*sources.ids);
+        parent_state->slotsA[child_index] = object;
         if (object != NULL) {
             child_state = NODE_BODY(object);
             sprite = object->sprite;
@@ -61,7 +57,7 @@ void create_settings_controller(void) {
             object->position->y.w.i = sprite_y;
             object->position->velocity_x.v = 0x150000;
             sprite->scale_x = sprite->scale_y = unit_scale;
-            sprite_source = sources.ids[source_offset / sizeof(*sources.ids)];
+            sprite_source = sources.ids[child_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = COLOR_NEUTRAL;
@@ -73,7 +69,6 @@ void create_settings_controller(void) {
         start_delay -= 0x1E;
         sprite_y -= 0x10;
         child_index -= 1;
-        child_slot--;
     } while (child_index >= 0);
     object = allocate_flagged_object_node(1);
     if (object != NULL) {

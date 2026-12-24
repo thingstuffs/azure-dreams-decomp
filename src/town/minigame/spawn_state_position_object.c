@@ -21,7 +21,7 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
     ObjectStatePositionObject *setup;
     ObjectPosition *position;
 
-    obj = allocate_flagged_object_node(0x136);
+    obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (obj != NULL) {
         register_node(obj, draw_linked_lit_meshes);
         obj->update_callback = update_proximity_triggered_object;

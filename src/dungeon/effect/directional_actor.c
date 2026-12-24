@@ -204,7 +204,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         effect_arg->effect.phase = 0xFF;
         return;
     case 0xFF:
-        if ((s16)effect_arg->particle_flags & 0x8000) {
+        if (effect_arg->particle_flags & 0x8000) {
             effect_arg->particle_flags &= 0x7FFF;
             return;
         }

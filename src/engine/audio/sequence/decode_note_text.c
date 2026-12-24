@@ -42,8 +42,7 @@ SpritePartTexture *decode_fullwidth_text(SpritePartTexture *entries, const char 
                     cursor++;
                     spacing = *cursor - 0x30;
                 } else {
-                    s32 length_bias = length - 0x30;
-                    length = length_bias + ch;
+                    length += ch - '0';
                 }
                 cursor++;
             } else {

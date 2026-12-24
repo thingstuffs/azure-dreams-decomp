@@ -20,7 +20,7 @@ static __inline__ u32 set_flag_bits(u32 flags, u32 mask)
 }
 
 /* Creates and initializes an object at the supplied position plus coordinate offsets. */
-void create_offset_half_scale_sprite(ObjectPosition *base_pos, s32 offset_x, s32 offset_y, s32 offset_z) {
+void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16 offset_y, s16 offset_z) {
     u16 flags;
     s32 render_value;
     SpriteFrameState *render_state;

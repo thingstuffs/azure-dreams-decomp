@@ -57,7 +57,7 @@ void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_heig
     saved_tile_x = tile_x;
     saved_height = spawn_height;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_actor_motion_and_rendering;

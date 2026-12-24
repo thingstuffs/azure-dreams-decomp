@@ -18,7 +18,7 @@ ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *i
     s16 angle;
     s32 biased_angle;
 
-    effect = allocate_flagged_object_node(0x312);
+    effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = &advance_eight_tick_animation;
         register_node(effect, project_sprite_chain);

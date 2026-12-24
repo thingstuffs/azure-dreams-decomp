@@ -23,7 +23,7 @@ void create_encounter_camera_controller(void) {
     EncounterCameraBody *camera;
     u16 render_flags;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != 0) {
         camera = NODE_BODY(object);
         camera->timer = 0;

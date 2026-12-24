@@ -25,7 +25,7 @@
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
 void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    GteOffset spawn_offset;
+    SVECTOR spawn_offset;
     Record10 effect_values_1c = zu_slot_f_timed_effect_scale_x_steps.values;
     Record10 effect_values_1e = zu_slot_f_timed_effect_scale_y_steps.values;
     s32 active_state = 1;
@@ -57,8 +57,8 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
 
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset.orientation, 0) == 0) {
-            spawn_offset.distance[0] = spawn_offset.distance[1] = spawn_offset.distance[2] = 0;
+        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset, 0) == 0) {
+            spawn_offset.vx = spawn_offset.vy = spawn_offset.vz = 0;
         }
 
         effect_object = allocate_list_node(0x201, &scene_object_list_anchor.next);
@@ -66,9 +66,9 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             func_8004491C(effect_object, draw_linked_gradient_quads);
             effect_object->update_callback = func_8016E5E0;
             spawned_data = NODE_BODY(effect_object);
-            spawned_data->origin.vx = motion->x.w.i + spawn_offset.distance[0];
-            spawned_data->origin.vy = motion->y.w.i + spawn_offset.distance[1];
-            spawned_data->origin.vz = motion->z.w.i + spawn_offset.distance[2];
+            spawned_data->origin.vx = motion->x.w.i + spawn_offset.vx;
+            spawned_data->origin.vy = motion->y.w.i + spawn_offset.vy;
+            spawned_data->origin.vz = motion->z.w.i + spawn_offset.vz;
             spawned_data->shade = 0x80;
             spawned_data->timer = active_state;
         }

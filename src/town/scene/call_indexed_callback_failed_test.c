@@ -1,10 +1,9 @@
-/* The same code as func_80875404, linked at another address. */
 #include "town/scene/entry_conditions.h"
 #include "town/scene.h"
-#include "town/scene/flags.h"
+#include "town/devkit.h"
 
-/* Call the indexed callback at the first failed value test or the end of the list. */
-s32 call_indexed_callback_failed_test(void)
+/* Call page 2's callback for the first clear flag of its list, or for the end of the list. */
+s32 call_page_2_callback_at_first_clear_flag(void)
 {
     const EntryConditionTable *table;
     EntryConditionValues test_values;
@@ -16,7 +15,7 @@ s32 call_indexed_callback_failed_test(void)
     callbacks = table->branches;
     choice_index = 0;
     while (test_values.value[choice_index] != 0) {
-        if (test_indexed_flag_bit(test_values.value[choice_index]) == 0) {
+        if (test_indexed_flag(test_values.value[choice_index]) == 0) {
             break;
         }
         choice_index++;

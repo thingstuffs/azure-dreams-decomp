@@ -15,9 +15,9 @@
 
 /* ActorRecord.action_phase of the attack. */
 enum HikewneAttackPhase {
-    HIKEWNE_ATTACK_PAUSE = 0, /* wait five ticks */
+    HIKEWNE_ATTACK_PAUSE = 0, /* wait five ticks; off screen go on at once */
     HIKEWNE_ATTACK_WAIT_LANDING = 1, /* wait for the height to reach 0, then set the attack frames */
-    HIKEWNE_ATTACK_STRIKE = 2, /* do the damage at tick 9 */
+    HIKEWNE_ATTACK_STRIKE = 2, /* do the damage at tick 9, off screen at once */
     HIKEWNE_ATTACK_STEP_ON = 3, /* only step on to the next phase */
     HIKEWNE_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };

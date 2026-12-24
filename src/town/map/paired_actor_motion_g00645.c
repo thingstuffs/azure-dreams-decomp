@@ -276,7 +276,6 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     s32 x_gap;
     s32 x_speed;
     u16 tick;
-    ObjectPosition **member_slot;
     ObjectPosition *second_depth;
     ObjectPosition *second_motion;
     ObjectPosition *first_motion;
@@ -300,28 +299,24 @@ void update_tori_pair_motion(EventToriInBody *pair) {
                 member_index = 1;
                 speed_limit = 0x7FFFF;
                 speed_bias = -0x80000;
-                member_slot = &pair->child_positions[1];
                 while (member_index >= 0) {
                     random_value = rand();
-                    member_motion = *member_slot;
+                    member_motion = pair->child_positions[member_index];
                     x_speed = (random_value & 0x1FF) << 8;
                     if (member_motion->velocity_x.v > speed_limit) {
                         x_speed = 0 - x_speed;
                     }
                     member_motion->velocity_x.v = x_speed;
-                    x_motion = *member_slot;
-                    member_slot--;
+                    x_motion = pair->child_positions[member_index];
                     member_index -= 1;
                     x_motion->velocity_x.v += speed_bias;
                 }
             }
             member_index = 1;
-            member_slot = &pair->child_positions[1];
             while (member_index >= 0) {
                 random_value = rand();
+                y_motion = pair->child_positions[member_index];
                 member_index -= 1;
-                y_motion = *member_slot;
-                member_slot--;
                 y_motion->velocity_y.v = (((random_value & 0x1FF) - 0x100) << 9);
             }
             pair->child_positions[0]->velocity_z.v = (((rand() & 0x1FF) - 0x100) << 8);
@@ -398,7 +393,6 @@ s32 event_tori_in(MotionSource *source) {
     child_index = 1;
     child_handler = update_tori_child_sprite;
     x_step = 0x300000;
-    child_slot++;
     do {
         object = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (object != NULL) {
@@ -418,7 +412,7 @@ s32 event_tori_in(MotionSource *source) {
             object->update_callback = child_handler;
             /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null pair pointer
              * here; the low 64 KB is mapped on the console, so the store does not fault. */
-            *child_slot = transform;
+            child_slot[child_index] = transform;
             render_state = object->sprite;
             source_x_hi = source_data->position.x.w.i;
             origin = NODE_BODY(object);
@@ -439,7 +433,6 @@ s32 event_tori_in(MotionSource *source) {
         }
         x_step += -0x300000;
         child_index -= 1;
-        child_slot--;
     } while (child_index >= 0);
     return 0;
 }

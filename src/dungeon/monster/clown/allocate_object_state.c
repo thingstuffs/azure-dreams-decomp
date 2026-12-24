@@ -11,7 +11,7 @@
 
 /* Creates a Clown actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 mode;
     s32 state_flags;
@@ -64,7 +64,7 @@ void *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y
         extended_state->route_room = -1;
         extended_state->action_callback.handler = dispatch_clown_actions;
         state->flags1C |= ACTOR_HOVERING;
-        extended_state->height_offset.parts.high = -0x20;
+        extended_state->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(extended_state, config, placement, state);
     }
     return state;

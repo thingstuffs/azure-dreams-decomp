@@ -19,7 +19,7 @@ void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPos
     ObjectPosition *position;
     PlayerCenteredSequenceEffectBody *effect_state;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         effect_state = NODE_BODY(object);
         effect_state->frame = 0;

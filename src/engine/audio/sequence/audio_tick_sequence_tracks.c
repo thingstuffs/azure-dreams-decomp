@@ -18,7 +18,7 @@ s32 audio_tick_sequence_tracks(void)
     s32 step_or_count;
 
     entity_index = 0;
-    if (audio_sequence_track_count[0] == 0) {
+    if (audio_sequence_track_count == 0) {
         return 0;
     }
     do {
@@ -59,7 +59,7 @@ s32 audio_tick_sequence_tracks(void)
                 }
             }
         }
-        step_or_count = audio_sequence_track_count[0];
+        step_or_count = audio_sequence_track_count;
         entity_index++;
     } while (entity_index < (unsigned int)step_or_count);
     return 0;

@@ -123,22 +123,8 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
     case PLAYER_PUSH_SETTLE:
         settle_frames = player->actor.action_timer;
         if (settle_frames != 0) {
-            s32 x_delta;
-            s32 current_x;
-            s32 y_delta;
-            s32 current_y;
-
-            x_delta = sprite->tile_x << 6;
-            current_x = motion->x.w.i;
-            current_x -= TILE_SIZE / 2;
-            x_delta -= current_x;
-            motion->velocity_x.v = (x_delta << 0x10) / settle_frames;
-            current_y = motion->y.w.i;
-            current_y -= TILE_SIZE / 2;
-            y_delta = tile_origin(sprite->tile_y);
-            y_delta -= current_y;
-            motion->velocity_y.v = (y_delta
-                << 0x10) / player->actor.action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / settle_frames;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / player->actor.action_timer;
             if (player->actor.action_timer != 0) {
                 player->actor.action_timer--;
                 if (player->actor.action_timer == 0) {

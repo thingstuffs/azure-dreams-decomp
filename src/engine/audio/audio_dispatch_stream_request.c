@@ -2,13 +2,6 @@
 #include "common.h"
 #include "engine/audio.h"
 #include "slus.h"
-typedef struct CueRecord {
-    u16 value;
-    u8 pad_02[0x2];
-    u32 base;
-    u32 first;
-    u32 second;
-} CueRecord;
 
 /* Loads pending CD cue fields from the current record or dispatches a countdown message. */
 void audio_dispatch_stream_request(s32 message)
@@ -21,16 +14,16 @@ void audio_dispatch_stream_request(s32 message)
         int initial_value;
         SoundPlaybackState *status;
         u16 record_value;
-        CueRecord *record;
+        s32 *cue; /* the four words of sound_set_cd_cue_parameters */
         u32 offset_base;
         u32 flags;
-        record = read_sound_stream_cue_pointer();
-        record_value = record->value;
+        cue = read_sound_stream_cue_pointer();
+        record_value = cue[0];
         status = &sound_playback_state;
         status->stream_attenuation_mode = record_value;
-        offset_base = record->base;
-        status->pending_start_sector = record->first;
-        status->pending_end_sector = record->second;
+        offset_base = cue[1];
+        status->pending_start_sector = cue[2];
+        status->pending_end_sector = cue[3];
         status->pending_xa_channel = status->pending_start_sector >> 24;
         status->pending_xa_file = status->pending_end_sector >> 24;
         status->pending_start_sector &= 0xFFFFFF;

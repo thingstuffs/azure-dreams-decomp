@@ -24,7 +24,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
     ObjectNodeHeader *effect;
     OwnerLinkedSpriteEffectBody *body;
 
-    effect = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s32 color;
         SpriteSourceEntry *sprite_data = shared_effect_sprite_entries;

@@ -34,7 +34,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
                 }
                 continue;
             }
-            if (direction == action) {
+            if (direction == 1) {
                 s32 target_y = actor->origin_y;
                 y_radius = actor->roam_range_y;
                 if (motion->y.w.i < (target_y + y_radius)) {

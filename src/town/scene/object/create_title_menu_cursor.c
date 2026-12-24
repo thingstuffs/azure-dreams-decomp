@@ -16,9 +16,7 @@ s32 create_title_menu_cursor(void)
     ObjectNodeHeader *object;
     FallingSceneLabel *label;
     FallingScenePanel *panel;
-    s32 shared_part_y;
     s32 i;
-    s32 y_second;
 
     set_resident_bit_80050BFC(0x552);
     load_default_object_palette_8003F8A8(7);
@@ -34,7 +32,6 @@ s32 create_title_menu_cursor(void)
         anchor->flags |= 4;
     }
 
-    shared_part_y = 0xD0;
     do {
         object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
@@ -44,17 +41,15 @@ s32 create_title_menu_cursor(void)
             label->y = 0xB4;
             label->blend_mode = 3;
             label->clut = 0x7C80;
-            label->x = shared_part_y;
+            label->x = 0x20 + i * 0x58;
             label->color = 0x00808080;
             label->text = header_texts.text[i];
             label->owner = anchor;
         }
         i--;
-        shared_part_y -= 0x58;
     } while (i >= 0);
 
     i = 2;
-    y_second = 0xD8;
     while (i >= 0) {
         object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
@@ -64,7 +59,7 @@ s32 create_title_menu_cursor(void)
             label->y = 0xC4;
             label->blend_mode = 3;
             label->clut = 0x7C80;
-            label->x = y_second;
+            label->x = 0x28 + i * 0x58;
             label->color = 0x00808080;
             label->text = counter_texts.text[i];
 
@@ -82,14 +77,11 @@ s32 create_title_menu_cursor(void)
             label->owner = anchor;
         }
         i--;
-        y_second -= 0x58;
     }
 
     i = 2;
-    shared_part_y = 0xCC;
     while (i >= 0) {
         object = allocate_list_node_800374FC(1, &scene_object_factory_data);
-        i--;
         if (object != 0) {
             panel = NODE_BODY(object);
             object->update_callback = fade_scene_color_after_linked_flag;
@@ -97,13 +89,13 @@ s32 create_title_menu_cursor(void)
             panel->y = 0xB0;
             panel->width = 0x50;
             panel->height = 0x20;
-            panel->x = shared_part_y;
+            panel->x = 0x1C + i * 0x58;
             panel->mode = 2;
             panel->color = 0x00404040;
             panel->owner = anchor;
             panel->flags |= 1;
         }
-        shared_part_y -= 0x58;
+        i--;
     }
 
     return 0;

@@ -168,7 +168,7 @@ class InPlaceInline(unittest.TestCase):
 
 
 class GateHook(unittest.TestCase):
-    """compile_c_segments compiles the projection, and self-serves evidence from its text only."""
+    """compile_c_segments compiles the projection, not the whole source."""
 
     def test_placement_compiles_projection_text(self):
         import overlay_local_gate as G
@@ -182,33 +182,27 @@ class GateHook(unittest.TestCase):
         seg = G.Segment(index=0, kind='c', start=0x100, end=0x104, vram=0x80900000,
                         section='.text.func_80900000', name='func_80900000', match=match)
         place = {'row': 'main/func_80900000', 'home': 'main/func_80000000', 'size': 4}
-        calls, seen = [], []
+        calls = []
         with patch('linklist.placement', return_value=place), \
                 patch('linklist.rebind_object', return_value={}), \
-                patch('linklist.evidence_scope', return_value=('main', 0)), \
                 patch('source_layout.member_projection', return_value=b'int member(void) { return 1; }\n'), \
                 patch.object(G, 'run', side_effect=lambda argv, env=None: calls.append(argv)), \
                 patch.object(G, 'default_as_flags', return_value=''), \
-                patch.object(G, 'config_to_flags', return_value=('2.7.2', '')), \
-                patch.object(G, 'candidate_noreturn_syms', side_effect=lambda t: seen.append(t) or set()):
+                patch.object(G, 'config_to_flags', return_value=('2.7.2', '')):
             G.compile_c_segments([seg], d / 'obj', overlay='main_test')
         compiled = Path(calls[0][1])
         self.assertEqual(compiled, d / 'obj/func_80900000.member/func_80000000.c')
         self.assertEqual(compiled.read_bytes(), b'int member(void) { return 1; }\n')
-        self.assertEqual(seen, ['int member(void) { return 1; }\n'])
-        calls.clear(); seen.clear()
+        calls.clear()
         with patch('linklist.placement', return_value=place), \
                 patch('linklist.rebind_object', return_value={}), \
-                patch('linklist.evidence_scope', return_value=('main', 0)), \
                 patch('source_layout.member_projection', return_value=None), \
                 patch.object(G, 'run', side_effect=lambda argv, env=None: calls.append(argv)), \
                 patch.object(G, 'default_as_flags', return_value=''), \
-                patch.object(G, 'config_to_flags', return_value=('2.7.2', '')), \
-                patch.object(G, 'candidate_noreturn_syms', side_effect=lambda t: seen.append(t) or set()):
+                patch.object(G, 'config_to_flags', return_value=('2.7.2', '')):
             G.compile_c_segments([seg], d / 'obj2', overlay='main_test')
         # No inline record: the legacy source and text, unchanged.
         self.assertEqual(Path(calls[0][1]), whole)
-        self.assertEqual(seen, [whole.read_text()])
 
 
 if __name__ == '__main__':

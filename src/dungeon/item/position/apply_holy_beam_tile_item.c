@@ -23,6 +23,7 @@
 #include "dungeon/effect/dispatch.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -72,7 +73,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
                         append_item_name_with_value(object_data, text)))));
 
         if (!(body->flags1C & ACTOR_PLAYER_SIDE) &&
-            body->species < 0x31) {
+            body->species < MONSTER_GHOSH) {
             update_map_cell_flags_with_item_limit(entity->tile_x,
                           entity->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             body->flags1C |= ACTOR_PLAYER_SIDE;

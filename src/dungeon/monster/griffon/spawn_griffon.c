@@ -23,7 +23,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Griffon with default frames at griffon_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -42,7 +42,7 @@ void *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_GRIFFON;
         register_node(obj, project_sprite_chain);
 

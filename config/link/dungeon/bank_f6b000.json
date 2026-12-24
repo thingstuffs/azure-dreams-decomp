@@ -185,7 +185,10 @@
       "foff": "0xF6CFB4",
       "vma": "0x8015A7B4",
       "size": 1960,
-      "evidence": "placement: re-homed from relinked copy dungeon/func_80F46FB4 onto dungeon/func_80F34FB4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80F46FB4 onto dungeon/func_80F34FB4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)",
+      "bindings": {
+        "0x80171E20": "0x80158E94"
+      }
     },
     {
       "row": "dungeon/func_80F4D75C",
@@ -196,7 +199,8 @@
       "size": 1280,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x80158E94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -216,7 +220,8 @@
         "0x800A2B04": "0x800A2B04",
         "0x80083460": "0x80083460",
         "0x80170E94": "0x80158E94",
-        "0x8017345C": "0x8015B45C"
+        "0x8017345C": "0x8015B45C",
+        "0x80171E20": "0x80158E94"
       },
       "evidence": "LL3a attestation sha256:2f5b4f334894a70943e2b6884078134bcf8957366d2f464790ff43061c252f80; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -385,7 +390,8 @@
       "size": 1216,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80171E20": "0x80158E94"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },

@@ -57,7 +57,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         break;
 
     case 1:
-        if (owner_data->action_phase >= 4) {
+        if (owner_data->action_phase >= U_BOAT_SCOUTING_RETURN) {
             effect->ticks = 0;
             effect->duration = 20;
             effect->phase++;

@@ -17,7 +17,7 @@ void raise_effect_toward_terrain_height(struct PointRecord *,struct ObjectPositi
 void spawn_rising_effect_under_parent(ObjectNodeHeader *,s16,s32,s16,s16,s16,s16);
 struct ShuffledSpriteClearBody;
 void update_shuffled_rect_clear_effect(struct ShuffledSpriteClearBody *, ObjectPosition *, struct SpriteFrameState *);
-struct S_func_8190B2D0_0;
-void update_rising_capture_effect(struct S_func_8190B2D0_0 *,void *,struct SpriteFrameState *);
+struct RisingCaptureSpell;
+void update_rising_capture_effect(struct RisingCaptureSpell *,void *,struct SpriteFrameState *);
 extern const u8 level_not_decreased_suffix[52];
 #endif

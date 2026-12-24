@@ -99,7 +99,7 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
             } else {
                 actor->target =
                     scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                                  actor->facing, 0x10);
+                                  actor->facing, SPELL_CAST_SCAN_TILES);
                 abs_x = abs(actor->target_tile_x);
                 abs_y = abs(actor->target_tile_y);
                 actor->target_tile_x = abs_x;

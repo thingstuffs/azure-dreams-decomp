@@ -68,7 +68,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         particle_callback = tick_object_motion_and_expire;
         body->tail.scratch.ifrit.scatter_radius += 0x12;
         while (particles_left >= 0) {
-            spawned_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            spawned_object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (spawned_object != 0) {
                 struct SpriteBundle **owner;
                 u16 source_z;
@@ -149,7 +149,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         body->action_phase++;
         play_sound_if_enabled(0x806);
 
-        spawned_object = allocate_list_node(0x12, &scene_object_list_anchor.next);
+        spawned_object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
         if (spawned_object == 0) {
             break;
         }

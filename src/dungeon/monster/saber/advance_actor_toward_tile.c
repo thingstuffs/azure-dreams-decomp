@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/saber_frames.h"
 #include "dungeon/monster/saber.h"
@@ -40,7 +41,7 @@ void finish_saber_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFram
         SELECT_VIEW_FRAMES(sprite, saber_slot_c_hop_launch_frames, entity->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
     /* fallthrough */
@@ -59,7 +60,7 @@ void finish_saber_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 ((tile_origin(sprite->tile_y) - pos_y) << 16) /
                 body->action_count;
             body->action_data.height =
-                (-rsin(body->action_count * 0x199)) << 10;
+                (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
         height = body->height_offset.value;
         height_offset = body->action_data.height;
@@ -94,7 +95,7 @@ void finish_saber_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFram
     }
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(entity, 4);
+    spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
     advance_status_timers(entity);
     shared_state = &g_dungeon_status;
     if (shared_state->activity_counts.parts.pending_movement_count != 0) {

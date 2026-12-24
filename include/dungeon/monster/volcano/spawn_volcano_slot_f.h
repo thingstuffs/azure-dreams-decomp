@@ -9,12 +9,12 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
+#include "dungeon/system/random.h"
 struct S_80170A98_2;
 
 
 
 
-extern s32 generate_random_value(void);
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */

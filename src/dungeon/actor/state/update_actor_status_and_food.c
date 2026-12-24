@@ -11,6 +11,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/action_log_codes.h"
+#include "shared/monster_ids.h"
 
 
 /* Process an entity's pending updates and clear its update flags. */
@@ -24,8 +25,8 @@ void update_actor_status_and_mp(ActorRecord *entity) {
             do {
                 if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                     if (!(entity->flags1C & ACTOR_MP_EMPTY) && ((entity_type = entity->species, ((entity_type
-                        < 0x2FU) != 0)) || (entity_type == 0x39))) {
-                        spend_actor_mp(entity, 4);
+                        < MONSTER_SALAMAN) != 0)) || (entity_type == 0x39))) {
+                        spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
                     }
                     advance_status_timers(entity);
                 }

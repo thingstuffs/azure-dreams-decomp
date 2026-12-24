@@ -23,7 +23,7 @@ void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, S
             if (body->action_data.bytes[3] != 0) {
                 body->action_callback.handler = update_pulunpa_behavior;
             } else {
-                body->action_callback.handler = pulunpa_action_resume_address;
+                body->action_callback.handler = dispatch_monster_actions_without_special;
             }
         }
         return;

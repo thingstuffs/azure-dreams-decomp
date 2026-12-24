@@ -32,7 +32,7 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
     u8 old_x;
     u8 old_y;
 
-    task = allocate_flagged_object_node(2);
+    task = allocate_flagged_object_node(NODE_SPRITE);
     if (task != NULL) {
         create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)], action_arg, 3);
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;

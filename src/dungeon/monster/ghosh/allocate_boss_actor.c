@@ -21,7 +21,7 @@
 /* Allocate an actor, initialize its parts and mode flags, and return its work area. */
 /* Creates the Ghosh boss node with frames at ghosh_direction_frames, applies spawn flags, and initializes its hidden
  * sprite. */
-void *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s16 mode_kind;
     ObjectNodeHeader *obj;

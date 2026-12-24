@@ -7,6 +7,7 @@
 #include "shared/dungeon_floor.h"
 #include "engine/node.h"
 #include "dungeon/menu_callbacks_api.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -20,8 +21,8 @@ struct ConfigWord { s32 value; };
 void create_viewport_transition_object(void) {
     ObjectNodeHeader *object;
 
-    if (!(dungeon_floor_flags & 0x80)) {
-        object = allocate_flagged_object_node(0x12);
+    if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_CREATED)) {
+        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != NULL) {
             u16 field_value;
             u16 field_z;
@@ -70,7 +71,7 @@ void create_viewport_transition_object(void) {
             flags = dungeon_floor_flags;
             object_state->frames_left = 4;
             object_state->unk_18 = 0;
-            dungeon_floor_flags = flags | 0x80;
+            dungeon_floor_flags = flags | FLOOR_MAP_VIEW_CREATED;
         }
     }
 }

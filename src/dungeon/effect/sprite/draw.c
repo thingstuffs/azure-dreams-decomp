@@ -1,5 +1,4 @@
 #include "dungeon/effect.h"
-#include "dungeon/effect/linked_point_packet.h"
 #include "shared/dungeon_effect_views.h"
 /* Waving textured sprite strips and linked shaded particle rendering. */
 #include "engine/graphics/sprite_scratch.h"
@@ -371,49 +370,48 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    LinkedPointPacket *packet_start;
-    LinkedPointScratch *scratch =
-        (LinkedPointScratch *)0x1F800000;
-    LinkedPointPacket *tile;
-    LinkedPointPacket *draw_mode;
+    void *packet_start;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    PointPacket *tile;
+    DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
     s32 color_value;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
     packet_start = render_ctx->packetCursor;
-    scratch->ot = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->cursor = packet_start;
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
 
     for (;;) {
-        tile = scratch->cursor;
-        scratch->x = position->x.w.i;
-        scratch->y = position->y.w.i;
-        scratch->z = position->z.w.i;
-        scratch->cursor = tile + 1;
-        scratch->index = RotTransPers(scratch, &tile->point.data,
-                                       &scratch->xy, &scratch->depth);
+        tile = scratch->packet_cursor;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
+        scratch->packet_cursor = tile + 1;
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+                                       &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->point.r = point->color.word; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < 0x1E0U) {
+            *(u32 *)&tile->r = point->color.word; /* BYTES: Channel stores change brightness scaling. */
 
-            tile->point.r = tile->point.r * point->brightness / 128;
+            tile->r = tile->r * point->brightness / 128;
 
-            tile->point.g = tile->point.g * point->brightness / 128;
+            tile->g = tile->g * point->brightness / 128;
 
-            color_value = tile->point.b * point->brightness;
-            tile->point.b = (color_value / 128);
+            color_value = tile->b * point->brightness;
+            tile->b = (color_value / 128);
 
-            setlen(&tile->point, 2);
-            tile->point.code = 0x6A;
-            addPrim(&scratch->ot[scratch->index], &tile->point);
+            setlen(tile, 2);
+            tile->code = 0x6A;
+            addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
-            draw_mode = scratch->cursor;
-            scratch->cursor = draw_mode + 1;
+            draw_mode = scratch->packet_cursor;
+            scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
-            SetDrawMode(&draw_mode->mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
-            addPrim(&scratch->ot[scratch->index], &draw_mode->mode);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
@@ -427,7 +425,7 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
     }
 
     final_render_ctx = render_state->draw_buffer;
-    final_render_ctx->packetCursor = scratch->cursor;
+    final_render_ctx->packetCursor = scratch->packet_cursor;
     return 0;
 }
 

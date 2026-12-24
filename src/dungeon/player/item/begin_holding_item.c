@@ -1,6 +1,7 @@
 #include "dungeon/player/held_item_kind_data.h"
 #include "shared/item_ids.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
@@ -23,10 +24,9 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
-ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
+ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
     s32 data_word;
-    PlayerRecord *player;
     void *message;
 
     s32 held_word;
@@ -37,7 +37,7 @@ ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, stru
     HeldItemAttachment *state;
     void *text_cursor;
 
-    actor_state = actor;
+    actor_state = &player->actor;
     if (item != &held_item_record && held_item_record.kind != ITEM_KIND_NONE) {
         message_id = get_unused_text_buffer();
         text_cursor = write_text_byte_and_advance(8, message_id);
@@ -53,10 +53,10 @@ print_message:
         return 0;
     }
 
-    if (item->flags & 0x20) {
+    if (item->flags & ITEM_IN_USE) {
         message_id = get_unused_text_buffer();
         text_cursor = write_text_byte_and_advance(8, message_id);
-        if (item->flags & 0x40) {
+        if (item->flags & ITEM_CURSED) {
             play_sound_if_enabled(0x70A);
             text_cursor = append_item_name_with_value(item, text_cursor);
             message = dungeon_item_held_cursed_cannot_remove_tail_message;
@@ -78,7 +78,7 @@ print_message:
         }
     }
 
-    result = create_item_render_object(NODE_HEADER(actor), item, 0, 0, 0);
+    result = create_item_render_object(NODE_HEADER(player), item, 0, 0, 0);
     if (result == 0) {
         return 0;
     }
@@ -90,7 +90,6 @@ print_message:
     primitive->z.w.i = actor_state->ground_height - 0x30;
 
     state = NODE_BODY(result);
-    player = (PlayerRecord *)actor;
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
     data_word = *(s32 *)item;
     state->expiry_mode = 1;

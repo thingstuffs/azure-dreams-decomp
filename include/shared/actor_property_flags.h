@@ -12,12 +12,12 @@ enum ActorPropertyFlags {
     ACTOR_ELEMENT_WATER = 0x2,
     ACTOR_ELEMENT_WIND = 0x4,
     ACTOR_ELEMENT_MASK = 0x7,
-    ACTOR_RESIST_BLIND = 0x10, /* blindness resistance; derived effect bit 0x08000000 installs this resistance and clears active blindness */
-    ACTOR_RESIST_PARALYSIS = 0x20, /* paralysis resistance; derived effect bit 0x10000000 installs this resistance and clears active paralysis */
-    ACTOR_RESIST_POISON = 0x40, /* poison resistance; derived effect bit 0x20000000 installs this resistance and clears active poison */
-    ACTOR_RESIST_MAGIC_BIND = 0x80, /* magic-bind resistance; derived effect bit 0x40000000 installs it and clears active magic-bind */
-    ACTOR_RESIST_SLEEP = 0x200, /* sleep resistance; derived effect bit 0x02000000 installs this resistance and clears active sleep */
-    ACTOR_RESIST_CONFUSION = 0x400, /* confusion resistance; derived effect bit 0x04000000 installs it and clears active confusion */
+    ACTOR_RESIST_BLIND = 0x10, /* blindness resistance; TALENT_BLIND_PROOF installs this resistance and clears active blindness */
+    ACTOR_RESIST_PARALYSIS = 0x20, /* paralysis resistance; TALENT_PARALYSIS_PROOF installs this resistance and clears active paralysis */
+    ACTOR_RESIST_POISON = 0x40, /* poison resistance; TALENT_POISON_PROOF installs this resistance and clears active poison */
+    ACTOR_RESIST_MAGIC_BIND = 0x80, /* magic-bind resistance; TALENT_SPELL_PROOF installs it and clears active magic-bind */
+    ACTOR_RESIST_SLEEP = 0x200, /* sleep resistance; TALENT_SLEEP_PROOF installs this resistance and clears active sleep */
+    ACTOR_RESIST_CONFUSION = 0x400, /* confusion resistance; TALENT_CONFUSION_PROOF installs it and clears active confusion */
     ACTOR_CLASS_ENABLED = 0x2000, /* get_entity_class returns class 0 unless set; enabled class selection uses the low three property bits */
     ACTOR_PARTY_MEMBER = 0x4000, /* familiar/party membership used by constructors and status-message gating; independent of temporary current side */
 
@@ -29,10 +29,43 @@ enum ActorPropertyFlags {
     ACTOR_LIFTABLE = 0x80000, /* species property: may be lifted */
     ACTOR_MOTION_HELD = 0x100000, /* something else moves the actor, an effect or a carrier; its own update stops */
     ACTOR_LEAVE_AFTER_FADE = 0x400000, /* a stand-in must leave when its fade ends */
+    ACTOR_EVENT_PENDING = 0x800000, /* a signal the creature takes once: to a Barong when an item is thrown its way and again when it arrives, to a boss for its next scene */
+    ACTOR_ATTACK_ARRIVED = 0x1000000, /* target: the attack against it has struck or missed */
     ACTOR_ATTACK_MISSED = 0x4000000, /* attacker: the last attack missed */
     ACTOR_STAND_IN = 0x20000000, /* temporary body of another creature: removal reports no defeat and frees no slot */
 };
 
+#define ACTOR_CHARGED 0x40000000 /* a Golem holds its charge, until it punches, does anything else, falls asleep or has no MP; others do not count on it to move away */
 #define ACTOR_CONFUSION_ROLLED 0x80000000 /* the random turn of a confused actor was made this turn; a macro keeps the unsigned type */
+
+/* ActorRecord.status_flags: the lasting abilities of the creature. build_status_effect_name_list writes them out; where a
+ * party member is asked about, the ability of either familiar protects the whole party. */
+enum ActorTalentFlags {
+    TALENT_QUICK = 0x1, /* turn speed doubled */
+    TALENT_HP_INCREASED = 0x2, /* maximum HP doubled */
+    TALENT_MP_INCREASED = 0x4, /* maximum MP doubled */
+    TALENT_STRENGTH_INCREASED = 0x8, /* attack doubled */
+    TALENT_HARD = 0x10, /* defense doubled */
+    TALENT_GROWTH_PROMOTED = 0x20, /* the experience for an enemy it defeats is doubled, for the whole party */
+    TALENT_REWARD_DOUBLED = 0x40, /* the experience for defeating it is doubled; no named species has it; not listed */
+    TALENT_MAGIC_ATTACK_INCREASED = 0x80, /* spell levels doubled */
+    TALENT_MP_USE_DECREASED = 0x100,
+    TALENT_ATTACK_DOWN_RESIST = 0x4000, /* its attack is not lowered */
+    TALENT_ELECTRIC_SHOCK = 0x8000, /* a quarter of the damage goes back to the attacker */
+    TALENT_RUSTPROOF = 0x10000, /* of a familiar: the weapon and shield of the party do not rust */
+    TALENT_ABDUCT_PROOF = 0x20000, /* a Garuda does not carry it off; not listed */
+    TALENT_BARK_PROOF = 0x40000, /* the bark of a Zu has no effect; not listed */
+    TALENT_GUARDS_PLAYER_ITEMS = 0x80000, /* of a familiar: a Picket does not steal from the player; not listed */
+    TALENT_BRAINWASH_PROOF = 0x100000,
+    TALENT_ATROCIOUS = 0x200000, /* always angry */
+    TALENT_YIELDS_APPEARANCE = 0x400000, /* fusion: the other creature gives the result its form; not listed */
+    TALENT_KEEPS_APPEARANCE = 0x800000, /* fusion: this creature gives the result its form; it does not change its form from level 20 on either; an item gives this ability; not listed */
+    TALENT_SLEEP_PROOF = 0x2000000,
+    TALENT_CONFUSION_PROOF = 0x4000000, /* the status is still given and shown, but ACTOR_CONFUSED is cleared */
+    TALENT_BLIND_PROOF = 0x8000000,
+    TALENT_PARALYSIS_PROOF = 0x10000000,
+    TALENT_POISON_PROOF = 0x20000000,
+    TALENT_SPELL_PROOF = 0x40000000, /* clears ACTOR_MAGIC_BOUND; the routines that bind magic do not ask for it */
+};
 
 #endif

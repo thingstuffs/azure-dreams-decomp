@@ -69,13 +69,14 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
 
     if (radius_x != 0 && radius_y != 0) {
         s32 offset_y_2;
+        s8 center_offset_y;
 
         edge_pos.vx = ((rcos(0) * radius_x) >> 12) + center_x;
         offset_y_2 = (rsin(0) * radius_y) >> 12;
         edge_pos.vy = offset_y_2 + center_y;
         ((POLY_FT4 *)shaded_tri)->x0 = (s8)style->extent + center_x;
-        ((POLY_FT4 *)shaded_tri)->y0 = /* BYTES: Extracting the signed Y offset from the extent changes the vertex setup. */
-            ((s8 *)&style->extent)[1] + center_y;
+        center_offset_y = (style->extent & 0xFF00) >> 8;
+        ((POLY_FT4 *)shaded_tri)->y0 = center_offset_y + center_y;
         if (shaded == 0) {
             setlen(shaded_tri, 4);
         } else {
@@ -94,44 +95,34 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
             multiply_rgb_tint_saturated(field_ptr, tint_a);
             multiply_rgb_tint_saturated(field_ptr, tint_b);
             shaded_tri->end_color = shaded_tri->start_color;
-            segment = first_segment;
-            if (segment <= first_segment + segment_count) {
-                do {
-                    s32 offset_y;
+            for (segment = first_segment; segment <= first_segment + segment_count; segment++, shaded_tri++) {
+                s32 offset_y;
 
-                    shaded_tri->tag = template->tag;
-                    shaded_tri->center_color = template->center_color;
-                    shaded_tri->center = template->center;
-                    shaded_tri->start_color = template->start_color;
-                    copied_word = template->end_color;
-                    shaded_tri->edge_start = *(u32 *)&edge_pos;
-                    shaded_tri->end_color = copied_word;
-                    edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
-                    offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
-                    edge_pos.vy = offset_y + center_y;
-                    shaded_tri->edge_end = *(u32 *)&edge_pos;
-                    segment++;
-                    shaded_tri++;
-                } while (segment <= first_segment + segment_count);
+                shaded_tri->tag = template->tag;
+                shaded_tri->center_color = template->center_color;
+                shaded_tri->center = template->center;
+                shaded_tri->start_color = template->start_color;
+                copied_word = template->end_color;
+                shaded_tri->edge_start = *(u32 *)&edge_pos;
+                shaded_tri->end_color = copied_word;
+                edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
+                offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
+                edge_pos.vy = offset_y + center_y;
+                shaded_tri->edge_end = *(u32 *)&edge_pos;
             }
         } else {
-            segment = first_segment;
-            if (segment <= first_segment + segment_count) {
-                do {
-                    s32 offset_y;
+            for (segment = first_segment; segment <= first_segment + segment_count; segment++, flat_tri++) {
+                s32 offset_y;
 
-                    flat_tri->tag = template->tag;
-                    flat_tri->color = template->center_color;
-                    copied_word = template->center;
-                    flat_tri->edge_start = *(u32 *)&edge_pos;
-                    flat_tri->center = copied_word;
-                    edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
-                    offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
-                    edge_pos.vy = offset_y + center_y;
-                    flat_tri->edge_end = *(u32 *)&edge_pos;
-                    segment++;
-                    flat_tri++;
-                } while (segment <= first_segment + segment_count);
+                flat_tri->tag = template->tag;
+                flat_tri->color = template->center_color;
+                copied_word = template->center;
+                flat_tri->edge_start = *(u32 *)&edge_pos;
+                flat_tri->center = copied_word;
+                edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
+                offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
+                edge_pos.vy = offset_y + center_y;
+                flat_tri->edge_end = *(u32 *)&edge_pos;
             }
         }
         *out_count = segment_count;

@@ -7,7 +7,7 @@
 /* sub_obj is the body of a list node whose update callback this routine is (installed by
  * start_cached_actor_message_transition); its header is read through NODE_HEADER. */
 
-/* Clear the node's flag 0x2000, install the next update callback and read the VRAM blocks back. */
+/* Once the task it started is done, install the next update callback and read the VRAM blocks back. */
 void refresh_vram_blocks_on_flag(void *sub_obj)
 {
     if (NODE_HEADER(sub_obj)->flags & NODE_TASK_DONE) {

@@ -17,7 +17,7 @@ ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, 
     LinkedCounterSpriteBody *body;
     ObjectPosition *coords;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = advance_linked_object_counter;
         sprite = object->sprite;

@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "town/scene/motion/coordinate_entries.h"
 #include "town/shop/grid_menu.h"
 #include "shared/object_node.h"
@@ -8,6 +9,7 @@
 #include "town/scene/event.h"
 #include "town/shop.h"
 #include "engine/item.h"
+#include "shared/item_ids.h"
 
 /* Checks whether the selected entry is 8 or 9 and query_priority_event_state returns zero. */
 s32 check_selected_entry_8(DungeonItemEntry *item) {
@@ -31,15 +33,11 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     s32 record_id;
     s32 checked_count;
     s32 plain_count;
-    s32 checked_tag;
-    u32 plain_tag;
+    s32 slot;
     DungeonItemEntry *last_record;
     DungeonItemEntry *records;
     DungeonItemEntry *optional_record;
-    DungeonItemEntry *checked_base;
     DungeonItemEntry *checked_record;
-    DungeonItemEntry *plain_base;
-    DungeonItemEntry *plain_record;
     DungeonItemEntry *tail_base;
     DungeonItemEntry *end_record;
 
@@ -49,36 +47,28 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     if (get_script_flag_mask(F_sbs22_pad36) != 0) {
         record_count = 2;
         optional_record = records + 1;
-        optional_record->kind = 0xD;
+        optional_record->kind = ITEM_KIND_TOWN_ITEM;
         optional_record->subtype = 4;
         optional_record->flags = 0;
         optional_record->amount = 0;
     }
 
-    record_id = 1;
-    checked_base = records;
-    checked_tag = 0x18;
-    while (record_id < 0x20) {
+    for (record_id = 1; record_id < 0x20; record_id++) {
         checked_count = record_count + record_id;
-        checked_record = (DungeonItemEntry *)((checked_count - 1) * 4 + (unsigned long)checked_base);
-        checked_record->kind = checked_tag;
+        slot = checked_count - 1;
+        checked_record = &town_event_records[slot];
+        checked_record->kind = ITEM_KIND_FURNITURE;
         checked_record->subtype = record_id;
         if (check_selected_entry_8(checked_record) != 0) {
-            checked_record->flags |= 0x80;
+            checked_record->flags |= SHOP_ENTRY_UNAVAILABLE;
         }
-        record_id++;
     }
 
     record_count = checked_count;
-    record_id = 1;
-    plain_base = town_event_records;
-    plain_tag = 0xB;
-    while (record_id < 6) {
+    for (record_id = 1; record_id < 6; record_id++) {
         plain_count = record_count + record_id;
-        plain_record = (DungeonItemEntry *)((plain_count - 1) * 4 + (unsigned long)plain_base);
-        plain_record->subtype = record_id;
-        record_id++;
-        plain_record->kind = plain_tag;
+        town_event_records[plain_count - 1].subtype = record_id;
+        town_event_records[plain_count - 1].kind = 0xB;
     }
 
     record_count = plain_count;
@@ -86,7 +76,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     record_count++;
     tail_base = town_event_records;
     end_record = last_record;
-    end_record->kind = 0x18;
+    end_record->kind = ITEM_KIND_FURNITURE;
     end_record->subtype = 0x20;
     end_record = record_count + tail_base;
     end_record->kind = 0;

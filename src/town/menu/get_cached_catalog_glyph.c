@@ -9,15 +9,15 @@
 
 
 /* Returns cached glyph data, loading it on a miss and updating cache order. */
-s16 *get_cached_catalog_glyph(s16 char_code)
+s16 *get_cached_catalog_glyph(u16 char_code)
 {
-    Entry *old_head;
+    CatalogGlyphNode *old_head;
     u16 glyph_id;
-    Entry *entry;
-    Entry *last_entry;
-    Entry *last_prev;
-    Entry *cache_head;
-    Entry *next_entry;
+    CatalogGlyphNode *entry;
+    CatalogGlyphNode *last_entry;
+    CatalogGlyphNode *last_prev;
+    CatalogGlyphNode *cache_head;
+    CatalogGlyphNode *next_entry;
     s16 *glyph_data;
 
     glyph_id = char_code;
@@ -55,7 +55,7 @@ s16 *get_cached_catalog_glyph(s16 char_code)
         } while (entry != 0);
     }
 
-    glyph_data = build_filtered_catalog_glyph((u16)char_code,
+    glyph_data = build_filtered_catalog_glyph(char_code,
                                &catalog_glyph_pixels[last_entry->value]);
     if (glyph_data != &catalog_glyph_pixels[last_entry->value]) {
         return 0;

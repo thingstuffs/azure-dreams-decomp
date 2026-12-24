@@ -13,6 +13,7 @@
 void update_controller_buttons_and_triggers(void)
 {
     GameWork *pad_state = &g_game_work;
+    /* BYTES: the two later words are stored through a pointer to the held word; naming the members gives a smaller frame. */
     ControllerButtonHistory *history = (ControllerButtonHistory *)&pad_state->buttons;
     s32 prev_buttons = pad_state->buttons;
     s32 buttons;

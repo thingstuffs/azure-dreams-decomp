@@ -113,7 +113,7 @@ void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, 
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing,
-                    0x10);
+                    SPELL_CAST_SCAN_TILES);
                 abs_x = abs(actor->target_tile_x);
                 abs_y = abs(actor->target_tile_y);
                 actor->target_tile_x = abs_x;
@@ -216,7 +216,7 @@ void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, 
         }
         SELECT_VIEW_FRAMES(sprite, beldo_frame_set_1, actor->facing);
         body->action_count = 0;
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         return;
 
     case 8:

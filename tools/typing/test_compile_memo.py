@@ -23,8 +23,6 @@ FILES = {
     'src/one/b.c': 'int second(int x) { switch (x) { case 1: return 5; case 2: return 9; case 3: return 2; '
                    'case 4: return 7; case 5: return 1; } return x * 3; }\n',
     'config/names.tsv': 'town\tfunc_80010000\tfirst\n',
-    'config/noreturn_syms.town.txt': '', 'config/sibcall_syms.town.txt': '',
-    'config/noreturn_syms.txt': '', 'config/sibcall_syms.txt': '',
 }
 RECIPE = {'kind': 'row', 'container': 'town', 'cell': '2.7.2', 'flags': ['-G0'], 'asflags': [], 'row_id': 'x'}
 
@@ -109,11 +107,8 @@ class MemoTest(unittest.TestCase):
         self.write('config/names.tsv', FILES['config/names.tsv'] + 'town\tfunc_80010004\tother\n')
         self.assertNotEqual(self.ask()[0], first[0])
 
-    def test_evidence_table_and_assembler_include(self):
+    def test_assembler_include(self):
         self.ask()
-        self.write('config/noreturn_syms.town.txt', 'other\n')
-        self.ask()
-        self.assertEqual(self.did.get('maspsx kept', 0), 0)
         self.write('include/labels.inc', FILES['include/labels.inc'] + '.macro more\n.endm\n')
         self.ask()
         self.assertEqual(self.did['maspsx kept'], 2)

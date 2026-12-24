@@ -14,7 +14,6 @@ struct MovingCollider;
 #include "shared/item_menu.h"
 
 
-
 void initialize_item_menu_request_state(ItemMenuObject *object, ItemMenuStateNode *owner);
 
 s32 count_town_items(void);
@@ -25,7 +24,6 @@ struct ItemMenuPart;
 struct ItemMenuObject;
 struct ShopWindow;
 struct ShopWindowWidgets;
-
 
 
 typedef struct ShopRecordResetObject {
@@ -47,7 +45,6 @@ s32 is_map_state_in_special_range(void);
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *create_item_menu_object(struct ObjectNodeHeader **list_head);
 
-s32 advance_shop_entry_index_107(s32 index);
 s32 count_free_item_slots(void);
 
 #include "shared/entity.h"
@@ -138,8 +135,6 @@ extern DungeonItemEntry shop_scene_entry_bytes[];
 
 struct ObjectNodeHeader *open_shop_with_goods_entries(void);
 
-extern u16 shop_entry_107_guard_flag[];
-extern u16 shop_entry_278_guard_flag[];
 extern u8 town_monster_capacity_building_ids[];
 extern s8 home_rank_storage_capacities[];
 extern char player_name_title_separator[];

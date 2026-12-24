@@ -15,8 +15,7 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
     s16 offset;
     TownObjectRecord *watched;
 
-    offset = anim->transition;
-    switch (offset) {
+    switch (anim->transition) {
     case 0:
         if (anim->state == 0) {
             phase = (s16)(anim->offset + 0x1BC0);

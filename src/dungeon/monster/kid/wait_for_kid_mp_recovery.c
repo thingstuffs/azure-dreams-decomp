@@ -25,7 +25,7 @@
 
 
 /* Advances entity animation states and handles pending actions. */
-void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectPosition *saved_context;
     DungeonGlobalStatus *dungeon_state;
     s32 direction;

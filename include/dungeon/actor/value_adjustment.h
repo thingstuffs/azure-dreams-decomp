@@ -11,7 +11,7 @@
 #include "dungeon/item.h"
 #include "dungeon/effect/screen.h"
 #include "shared/entity.h"
-s32 generate_random_value(void);
+#include "dungeon/system/random.h"
 extern u8 attack_halved_message[38];
 extern u8 attack_halve_failed_message[26];
 void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRecord *source);

@@ -43,11 +43,11 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
     if (move_result > 0) {
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
-        direction_index = (actor_data->facing >> 8) & 0xE;
+        direction_index = FACING_DIRECTION(actor_data->facing);
         tile_x = sprite->tile_x;
-        tile_x += dir_step_x[direction_index >> 1];
+        tile_x += dir_step_x[direction_index];
         sprite->tile_x = tile_x;
-        sprite->tile_y += dir_step_y[direction_index >> 1];
+        sprite->tile_y += dir_step_y[direction_index];
 
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 

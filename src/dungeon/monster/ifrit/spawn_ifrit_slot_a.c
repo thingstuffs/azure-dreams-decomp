@@ -24,7 +24,7 @@
 
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Ifrit with default frames at ifrit_slot_a_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *queue_linked_point_packets(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_ifrit_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -82,7 +82,7 @@ void *queue_linked_point_packets(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = ifrit_slot_a_action_resume_address;
+        actor->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

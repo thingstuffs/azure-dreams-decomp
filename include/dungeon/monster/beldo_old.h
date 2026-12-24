@@ -21,6 +21,8 @@ extern DungeonGlobalStatus beldo_old_dungeon_status;
 void *create_dungeon_entity_state(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
 
 extern struct ActorRecord *beldo_old_target_actor;
+/* The sprite of the actor that the monsters go for, as reference_tile_object is in the released engine. */
+extern struct SpriteFrameState beldo_old_reference_tile_object;
 extern DungeonRoom beldo_old_dungeon_rooms[];
 
 #endif

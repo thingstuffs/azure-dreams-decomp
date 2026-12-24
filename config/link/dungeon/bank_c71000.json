@@ -20,7 +20,8 @@
         "0x80174D4C": "0x80162D4C",
         "0x80174DB4": "0x80162DB4",
         "0x80170E7C": "0x8015EE7C",
-        "0x80170A28": "0x8015EA50"
+        "0x80170A28": "0x8015EA50",
+        "0x80170E70": "0x8015EE7C"
       },
       "evidence": "r124w_carve1 run 2: complete registered-home section equality"
     },
@@ -167,7 +168,10 @@
       "home": "dungeon/func_80C40E64",
       "foff": "0xC72E64",
       "vma": "0x80160664",
-      "size": 1104
+      "size": 1104,
+      "bindings": {
+        "0x80170E70": "0x8015EE7C"
+      }
     },
     {
       "row": "dungeon/func_80C532B4",
@@ -175,7 +179,10 @@
       "home": "dungeon/func_80C412B4",
       "foff": "0xC732B4",
       "vma": "0x80160AB4",
-      "size": 1688
+      "size": 1688,
+      "bindings": {
+        "0x80170E70": "0x8015EE7C"
+      }
     },
     {
       "row": "dungeon/func_80C5394C",
@@ -183,7 +190,10 @@
       "home": "dungeon/func_80C4194C",
       "foff": "0xC7394C",
       "vma": "0x8016114C",
-      "size": 772
+      "size": 772,
+      "bindings": {
+        "0x80170E70": "0x8015EE7C"
+      }
     },
     {
       "row": "dungeon/func_80C53C50",
@@ -191,7 +201,10 @@
       "home": "dungeon/func_80C41C50",
       "foff": "0xC73C50",
       "vma": "0x80161450",
-      "size": 500
+      "size": 500,
+      "bindings": {
+        "0x80170E70": "0x8015EE7C"
+      }
     },
     {
       "row": "dungeon/func_80C53E44",

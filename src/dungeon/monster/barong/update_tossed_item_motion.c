@@ -65,17 +65,8 @@ settle:
         }
         frames_left = --motion->settle_frames;
         if (frames_left != 0) {
-            s32 step_x;
-            s32 offset_x;
-            s32 step_y;
-            s32 offset_y;
-
-            step_x = position->velocity_x.w.i << 6;
-            offset_x = position->x.w.i - TILE_SIZE / 2;
-            position->x.w.i += (step_x - offset_x) / frames_left;
-            step_y = position->velocity_y.w.i << 6;
-            offset_y = position->y.w.i - TILE_SIZE / 2;
-            position->y.w.i += (step_y - offset_y) / motion->settle_frames;
+            position->x.w.i += distance_to_tile_center(position->velocity_x.w.i, position->x.w.i) / frames_left;
+            position->y.w.i += distance_to_tile_center(position->velocity_y.w.i, position->y.w.i) / motion->settle_frames;
             position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->settle_frames;
         }
         if (motion->settle_frames <= 0) {

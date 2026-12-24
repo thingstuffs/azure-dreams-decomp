@@ -21,7 +21,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
     ObjectPosition *position;
     ItemDropEffectBody *grid_position;
 
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != NULL) {
         register_node(effect, project_sprite_chain);
         effect->update_callback = animate_item_drop_effect;

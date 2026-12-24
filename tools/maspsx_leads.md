@@ -2,7 +2,7 @@
 
 > History only. The rewrites described here were removed once no source needed them; no built object
 > changed. Compared with genuine ASPSX 2.79, every unit has the same instructions and relocations,
-> except 43 that were not compared because their recipes name ASPSX 2.34 or 2.40. The front end is
+> except 43 whose recipes name ASPSX 2.34, which has the same as they do. The front end is
 > upstream maspsx plus the unaligned-access hazard, the rule that `.extern` sizes never choose `$gp`
 > addressing, and the guard for a zero small-data limit.
 

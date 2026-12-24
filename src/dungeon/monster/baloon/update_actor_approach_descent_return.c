@@ -277,7 +277,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
     case BALOON_RIDE_RETURN:
         target_x = tile_center(sprite->tile_x) << 16;
         target_y = tile_center(sprite->tile_y) << 16;
-        target_z = (body->tail.scratch.baloon.saved_ground_height - 0x20) << 16;
+        target_z = (body->tail.scratch.baloon.saved_ground_height + HOVER_HEIGHT) << 16;
         return_ticks = body->action_timer;
         if (return_ticks >= 0xE) {
             motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
@@ -331,7 +331,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         sprite->frame_ticks = 1;
         body->action_work.parts.high = 0;
         body->action_count = 0;
-        body->height_offset.parts.high = -0x20;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         actor->ground_height = body->tail.scratch.baloon.saved_ground_height;
         motion->x.w.i = tile_center(sprite->tile_x);
         motion->y.w.i = tile_center(sprite->tile_y);

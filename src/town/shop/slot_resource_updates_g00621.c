@@ -12,7 +12,7 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
     s32 adjusted_delta;
     u8 value;
 
-    if ((channels->word << 8) == 0x80808000) {
+    if ((channels->word << 8) == (COLOR_NEUTRAL << 8)) {
         return;
     }
 

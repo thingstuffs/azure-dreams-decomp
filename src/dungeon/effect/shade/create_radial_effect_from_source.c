@@ -21,6 +21,8 @@ void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 u
     ObjectPosition *child;
     ObjectNodeHeader *object;
 
+    s32 *body;
+
     stored_value = object_value;
     owner = NODE_HEADER(owner_body);
     object = allocate_list_node(2, &owner->next);
@@ -34,7 +36,8 @@ void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 u
         child->y.w.i = origin->y.w.i;
         child->z.w.i = origin->z.w.i;
         origin_or_owner = owner;
-        *(s32 *)(NODE_BODY(object)) = stored_value;
+        body = NODE_BODY(object);
+        *body = stored_value;
 
         do {
             create_moving_fading_particle(child, step << 8, 0x40, -0x100, origin_or_owner);

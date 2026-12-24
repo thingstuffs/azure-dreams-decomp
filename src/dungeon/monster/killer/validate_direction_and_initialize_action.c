@@ -48,7 +48,7 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
     }
 
     relative_height = -get_actor_height_difference(neighbor, actor);
-    if (relative_height < -0x40 || relative_height > 0x40) {
+    if (relative_height < -ATTACK_HEIGHT_REACH || relative_height > ATTACK_HEIGHT_REACH) {
         return result;
     }
     result = 1;
@@ -76,7 +76,7 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
         actor->attack_bonus = 8;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 8;
     }
 

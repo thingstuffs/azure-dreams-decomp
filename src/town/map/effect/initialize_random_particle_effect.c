@@ -57,7 +57,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     } while (0);
     parent_core->work_97 = 0;
     for (child_index = 0; child_index < 4; child_index++) {
-        child_obj = allocate_list_node(0x136, &NODE_HEADER(parent_core)->next);
+        child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
             register_node(child_obj, draw_linked_lit_meshes);
@@ -86,7 +86,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     }
 
     for (child_index = 0; child_index < 4; child_index++) {
-        child_obj = allocate_list_node(0x36, &NODE_HEADER(parent_core)->next);
+        child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
             register_node(child_obj, draw_linked_sprites_clipped);
@@ -112,7 +112,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     }
 
     child_list = &NODE_HEADER(parent_core)->next;
-    child_obj = allocate_list_node(0x36, child_list);
+    child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
     if (child_obj != NULL) {
         child_obj->update_callback = spin_object_until_flag_clears;
         register_node(child_obj, draw_linked_sprites_clipped);
@@ -135,7 +135,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         child_pos->y.v = center_sprite_y;
     }
 
-    child_obj = allocate_list_node(0x136, child_list);
+    child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
     if (child_obj != NULL) {
         child_obj->update_callback = map_particle_child_update_address;
         register_node(child_obj, draw_linked_lit_meshes);

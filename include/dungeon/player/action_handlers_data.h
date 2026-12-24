@@ -79,8 +79,10 @@ enum PlayerActionState {
     PLAYER_STATE_FLOOR_EXIT = 0x25, /* leave the floor */
     PLAYER_STATE_FAMILIAR_CHANGE = 0x26, /* call out or recall a familiar */
     PLAYER_STATE_FAMILIAR_COMMAND = 0x27, /* choose a familiar command */
+    PLAYER_STATE_FUSE_FAMILIARS = 0x28, /* make one familiar of the two */
     PLAYER_STATE_ITEM_TARGET = 0x29, /* choose the target of an item */
     PLAYER_STATE_DODGE = 0x2A, /* dodge an attack: turn to the attacker, hop aside and return */
+    PLAYER_STATE_ITEM_EFFECT = 0x2B, /* run the effect of the item kept for later, then end the turn */
     PLAYER_STATE_USE_ITEM = 0x2C, /* show the item, then use it */
     PLAYER_STATE_DIRECTED_POSE = 0x2E, /* turn to the camera, then play the given frames */
     PLAYER_STATE_SUMMON_FAMILIAR = 0x31, /* summon a familiar */
@@ -152,7 +154,7 @@ enum PlayerJumpPhase {
 enum PlayerLandingPhase {
     PLAYER_LANDING_TOUCH_DOWN = 0, /* reach the floor */
     PLAYER_LANDING_START = 1, /* start the frames */
-    PLAYER_LANDING_RECOVER = 2, /* recover */
+    PLAYER_LANDING_RECOVER = 2, /* wait for the ticks, then for the end of the frames or an action input */
 };
 
 /* ActorRecord.action_phase of PLAYER_STATE_THROW. */
@@ -161,6 +163,14 @@ enum PlayerThrowPhase {
     PLAYER_THROW_RELEASE = 1, /* let the object go */
     PLAYER_THROW_LAND = 2, /* wait until the player lands */
     PLAYER_THROW_FINISH = 3, /* give control back */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_ITEM_EFFECT. */
+enum PlayerItemEffectPhase {
+    PLAYER_ITEM_EFFECT_RUN = 0, /* run the effect of the kept item until it succeeds */
+    PLAYER_ITEM_EFFECT_END_TURN = 1, /* end the turn, give control back */
+    PLAYER_ITEM_EFFECT_RUN_AND_HOLD = 0x10, /* run the effect, then go to HOLD */
+    PLAYER_ITEM_EFFECT_HOLD = 0x11, /* advance_category_action_callback has no branch for it: the player holds */
 };
 
 #endif

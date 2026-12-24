@@ -26,7 +26,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Pulunpa, selecting its normal or alternate callback and sprite table from the global spawn
  * variant. */
-void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 random;
@@ -55,12 +55,12 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         state->tile_x = tile_x;
 
         if (kind == 1) {
-            work->action_callback.handler = pulunpa_action_resume_address;
+            work->action_callback.handler = dispatch_monster_actions_without_special;
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             state->frameTable = pulunpa_frame_set_1;
         } else if (kind >= 2) {
-            work->action_callback.handler = pulunpa_action_resume_address;
+            work->action_callback.handler = dispatch_monster_actions_without_special;
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
             state->frameTable = pulunpa_frame_set_1;
@@ -74,7 +74,7 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
                 }
             }
             if (entity_spawn_variant_code < 10) {
-                actor->action_callback.handler = pulunpa_action_resume_address;
+                actor->action_callback.handler = dispatch_monster_actions_without_special;
                 state->frameTable = pulunpa_frame_set_1;
             } else {
                 actor->action_data.bytes[3] = 1;
@@ -82,7 +82,7 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
                 state->frameTable = pulunpa_frame_set_2;
             }
         } else {
-            work->action_callback.handler = pulunpa_action_resume_address;
+            work->action_callback.handler = dispatch_monster_actions_without_special;
             state->frameTable = pulunpa_frame_set_1;
         }
 

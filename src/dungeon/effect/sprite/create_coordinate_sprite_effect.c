@@ -21,7 +21,7 @@ void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorR
         }
         target->hp_delta += stat_gain;
         cap_pending_actor_value_delta(target);
-        base_gain = 0x8004;
+        base_gain = POPUP_FLASHING | 4;
         create_actor_value_popup(base_gain, target, target->hp_delta, 1);
         apply_clamped_actor_value_delta(target);
     }
@@ -51,7 +51,7 @@ ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, 
     SpriteFrameState *render_data;
     ObjectPosition *coords;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = animate_randomly_rotated_sprite;
         render_data = obj->sprite;
@@ -88,7 +88,7 @@ ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *owner, Moving
     CountedSpriteOwner **owner_slot;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         render_state = object->sprite;
         object->update_callback = advance_counted_sprite_animation;
@@ -151,7 +151,7 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
     ObjectPosition *position;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = cycle_sprite_height_and_position;
         effect_data = NODE_BODY(effect);
@@ -204,7 +204,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
     ObjectNodeHeader *object;
     OrbitRingSpell **owner_slot;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         s32 unused_rng;
 

@@ -20,8 +20,7 @@ TWO LABEL_AS_CALL shapes are counted but not refused, each with its own census
 label, each still written into the baseline, each printed by the landing:
 
   * `noreturn-tail` -- a MID-ROW `j` target the candidate C declares zero-arg
-    `__attribute__((noreturn))`: a REGISTERED tail jump, the same declaration
-    tools/gen_noreturn_syms.py reads to write config/noreturn_syms.<family>.txt.
+    `__attribute__((noreturn))`: a REGISTERED tail jump.
     Some rows only reach byte-exact with that spelling.
   * `shape-d-pin` -- a target an authenticated per-site SHAPE-D sibcall pin
     (include/common.h ASM_SHAPE_D_SIBCALL_PIN, maspsx LEAD 29/35) names at

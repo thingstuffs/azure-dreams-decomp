@@ -66,14 +66,4 @@ typedef struct TrailTriangle {
     s16 y2; /* vertex 2 jittered screen Y, in pixels */
 } TrailTriangle;
 
-/* Depth-indexed view into the current frame ordering table; the renderer borrows the draw context.
- * draw_jittered_triangle_trails offsets the base by depth * 4 before using +0xB0. */
-typedef struct TrailOrderEntry {
-    u8 pad_00[0xB0];
-    u32 tag; /* ordering-table tag at draw context +0xB0 + depth * 4 */
-} TrailOrderEntry;
-
-
-
-
 #endif

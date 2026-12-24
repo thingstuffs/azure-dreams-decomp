@@ -46,7 +46,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             y_offset = offset->y;
             x_sum &= 0xFFFF;
             coord_value = sprite->tile_y + y_offset;
-            saber_attack_actors_on_target_tile(actor, x_sum, coord_value & 0xFFFF, height);
+            prepare_attack_on_actors_on_tile(actor, x_sum, coord_value & 0xFFFF, height);
         }
         if ((body->action_timer == 0x0A) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -70,7 +70,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             x_sum = tile_x + coord_value;
             y_offset = offset->y;
             coord_value = sprite->tile_y + y_offset;
-            resolve_saber_hits_on_target_tile(actor, x_sum & 0xFFFF, coord_value & 0xFFFF, height);
+            strike_actors_and_obstacles_on_tile(actor, x_sum & 0xFFFF, coord_value & 0xFFFF, height);
         }
         if ((body->action_timer <= 0) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {

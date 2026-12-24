@@ -26,7 +26,7 @@
 
 /* Creates a U-Boat actor, initializes its status and tile placement, and creates a linked directional
  * display. */
-void *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
@@ -77,7 +77,7 @@ void *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s16 spawn
         work_copy->route_room = -1;
         work_copy->action_callback.handler = update_actor_turn_and_action;
         work->flags1C |= ACTOR_HOVERING;
-        work_copy->height_offset.parts.high = -0x20;
+        work_copy->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
 
         work_copy->tail.scratch.u_boat.submerged = 0;

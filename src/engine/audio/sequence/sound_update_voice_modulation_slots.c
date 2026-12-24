@@ -2,7 +2,6 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 
-extern AudioChannelControl audio_channel_controls[16];
 
 
 /*

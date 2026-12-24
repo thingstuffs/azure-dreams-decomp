@@ -60,7 +60,8 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
                               (object_base->ground_height) - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             if (object->height_offset.parts.high + object_base->ground_height < floor_height) {
-                object->action_state_flags &= 0xFFFF;   /* BYTES: this statement changes nothing; it is kept because the original reads action_state_flags here. */
+                /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
+                object->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= object_base->ground_height) {
                     object->height_offset.value = 0;

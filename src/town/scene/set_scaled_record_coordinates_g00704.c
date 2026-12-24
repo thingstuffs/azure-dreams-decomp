@@ -30,16 +30,12 @@ void set_position_from_tile_and_entry_offsets(s32 unused, u32 x, u32 y)
     s32 y_offset;
 
     x <<= 6;
-    x_offset = (s16)entry->position_entry.origin_x;
-    x_offset += 0x20;
-    x += x_offset;
-    position->x = x;
+    x_offset = (s16)entry->position_entry.origin_x + 0x20;
+    position->x = x + x_offset;
     dest = root->position;
     y <<= 6;
-    y_offset = (s16)entry->position_entry.origin_y;
-    y_offset += 0x20;
-    y += y_offset;
-    dest->y = y;
+    y_offset = (s16)entry->position_entry.origin_y + 0x20;
+    dest->y = y + y_offset;
 }
 
 /* Stores two values scaled by 32 in the current record's auxiliary data. */
@@ -75,14 +71,12 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     tile = &banks[0][ctx->entry_index];
     x_dest = ctx->position;
     x_offset = (x_offset << 6) / 10;
-    tile_center_x = (s16)tile->position_entry.origin_x;
-    tile_center_x += 0x20;
+    tile_center_x = (s16)tile->position_entry.origin_x + 0x20;
     x_dest->x = x_offset + tile_center_x;
 
     y_dest = ctx->position;
     y_offset = (y_offset << 6) / 10;
-    tile_center_y = (s16)tile->position_entry.origin_y;
-    tile_center_y += 0x20;
+    tile_center_y = (s16)tile->position_entry.origin_y + 0x20;
     y_dest->y = y_offset + tile_center_y;
 }
 

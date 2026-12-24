@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/town/map/resource/. */
 
 #include "common.h"
+#include "engine/scene/command_words.h"
 #include "town/scene/collision.h"
 
 /* create_building_resource_object.c */
@@ -28,7 +29,7 @@ void town_seq_reserve(s16 sequence_effect, s16 sequence_id);
 
 #include "town/map/state_data.h"
 
-extern u32 town_map_resource_load_descriptor[2];
+extern CdReadCommand town_map_resource_load_descriptor;
 
 extern struct ItemRecord *yorozu_item_record_table_ptr[];
 extern s32 yorozu_cycling_prop_mesh_pairs[][2];

@@ -64,7 +64,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
             sequence->owner->finished++;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {
                 entity = sequence->children[entity_index];
-                cleanup_flags = object_flag_block_loop_alias | 0x8000;
+                cleanup_flags = object_flag_block_loop_alias | OBJECT_REMOVE_PENDING;
                 object_flag_block_loop_alias = cleanup_flags;
                 entity->flags |= NODE_REMOVE;
             }

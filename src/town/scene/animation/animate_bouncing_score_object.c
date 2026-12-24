@@ -11,6 +11,7 @@
 #include "town/scene/animation/score_motion_data.h"
 
 #include "town/scene/value_total_data.h"
+#include "shared/object_node_flags.h"
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
 void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -197,7 +198,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion
     case 6:
         unlink_scene_list_node_8023FB18(&st->work[0]);
         node_flags = &NODE_HEADER(st)->flags;
-        *node_flags |= 0x8000;
+        *node_flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
         return;
 

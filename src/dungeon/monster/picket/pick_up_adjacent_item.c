@@ -1,5 +1,6 @@
 #include "shared/game_state.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/system/random.h"
 #include "shared/dir_step.h"
@@ -49,7 +50,7 @@ DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *sprite, ActorRecord *a
             if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == ITEM_KIND_FAMILIAR) {
                 return 0;
             }
-            if (GAME_STATE->items[count].flags & 0x20) {
+            if (GAME_STATE->items[count].flags & ITEM_IN_USE) {
                 return 0;
             }
             item = &GAME_STATE->items[count];
@@ -60,7 +61,7 @@ DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *sprite, ActorRecord *a
         if (target->carried_item.kind == 0) {
             return 0;
         }
-        if (target->carried_item.flags & 0x20) {
+        if (target->carried_item.flags & ITEM_IN_USE) {
             return 0;
         }
         *(s32 *)picket_slot_c_item_result = *(s32 *)&target->carried_item;

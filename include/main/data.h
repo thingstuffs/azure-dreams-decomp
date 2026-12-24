@@ -120,8 +120,8 @@ struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
 extern u8 card_dev_dialog_layouts[ ];
 /* First packed word of the dialog link indices. The panel linker takes a separate entry limit. */
-/* First pointer of the four row labels. */
-extern u8 *card_dev_command_panel_row_label_pointers;
+/* The four row labels. */
+extern u8 *card_dev_command_panel_row_label_pointers[4];
 extern u8 card_dev_command_panel_template[];
 /* First packed word of the slot window link indices. The panel linker takes a separate entry limit. */
 extern u32 card_dev_slot_window_template;
@@ -129,7 +129,7 @@ extern u32 card_dev_slot_window_template;
 extern u32 card_background_dialog_template;
 extern u8 card_background_border_packet_tag_bytes[ ];
 extern const char *card_slot_extra_detail_prefix_strings[ ];
-extern s32 card_slot_status_icon_payloads[ ];
+extern void *card_slot_status_icon_payloads[ ]; /* ten active icon command lists, then the ten inactive ones */
 extern u8 card_dev_slot_pair_row_mapping[ ] [ 2 ];
 extern u8 card_dev_initial_slot_enabled_flags[ ];
 extern u8 card_dev_initial_slot_selected_flags[ ];

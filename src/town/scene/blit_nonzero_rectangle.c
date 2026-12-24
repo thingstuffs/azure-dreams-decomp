@@ -14,19 +14,17 @@ void blit_nonzero_u16_rectangle(u16 *source, RECT *rect) {
     u16 *dst_base;
     MapGrid *map;
     GameWork *work;
-    u16 *src_cursor;
 
-    src_cursor = source;
     work = town_scene_root->links->game_work;
     map = &work->map;
     dst_base = work->map.cells;
     for (row = 0; row < rect->h; row++) {
         for (col = 0; col < rect->w; col++) {
             dst_index = rect->x + col + ((rect->y + row) << map->shiftX);
-            if (*src_cursor != 0) {
-                dst_base[dst_index] = *src_cursor;
+            if (*source != 0) {
+                dst_base[dst_index] = *source;
             }
-            src_cursor++;
+            source++;
         }
     }
 }

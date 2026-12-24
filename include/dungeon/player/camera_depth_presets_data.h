@@ -10,7 +10,7 @@ extern s16 camera_depth_presets[];
 /* Rotation targets at 0x800DCE60 precede the depth halfword.
  * The independently bound camera_depth_target starts at offset six. */
 typedef struct DungeonCameraTargets {
-    CameraRotationTarget rotation;
+    Vec3s rotation;
     s16 depth;
 } DungeonCameraTargets;
 

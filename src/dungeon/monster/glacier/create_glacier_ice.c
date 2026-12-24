@@ -30,7 +30,7 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
     ActorRecord *secondary_block;
     ObjectNodeHeader *secondary;
 
-    allocated = allocate_flagged_object_node(0x212);
+    allocated = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (allocated != 0) {
         block = NODE_BODY(allocated);
         block->owner = owner;

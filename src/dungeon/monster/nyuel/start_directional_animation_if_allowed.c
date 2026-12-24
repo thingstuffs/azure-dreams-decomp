@@ -25,7 +25,7 @@ void start_directional_animation_if_allowed(ActorRecord *body, ObjectPosition *p
             body->action_callback.handler = 0;
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_8, actor->facing);
-            actor->accuracy = 0x7C;
+            actor->accuracy = ACCURACY_NORMAL;
             actor->attack_bonus = 0;
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

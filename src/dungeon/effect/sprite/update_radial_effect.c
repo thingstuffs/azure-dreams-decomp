@@ -40,7 +40,8 @@ void update_radial_effect(RadialEffectState *effect) {
         SpriteSourceEntry *object_template = &secondary_sprite;
 
         while (spawn_index >= 0) {
-            ObjectNodeHeader *object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            ObjectNodeHeader *object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
+                &scene_object_list_anchor.next);
             if (object != NULL) {
                 SpriteFrameState *object_inner;
                 RadialEffectBody *spiral;

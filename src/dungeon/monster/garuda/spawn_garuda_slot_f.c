@@ -21,7 +21,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Garuda with default frames at garuda_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_garuda_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_garuda_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind;
     s32 left;
     ActorRecord *work = NULL;

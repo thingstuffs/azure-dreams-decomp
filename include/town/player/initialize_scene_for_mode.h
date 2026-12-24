@@ -62,6 +62,5 @@ extern s32 camera_height_mode[];
 
 #include "town/scene/active_object_overlap_g00529.h"
 #include "shared/town_handler.h"
-extern CollisionBounds view_reference_bounds;
 
 #endif

@@ -255,6 +255,24 @@ class StepTests(unittest.TestCase):
         self.assertIn('1 changed-tool', self.unit_step(
             {'tools/tests/test_x.py': 'import unittest\nraise unittest.SkipTest("no disc here")\n'}))
 
+    def test_a_change_of_the_assembler_front_end_runs_its_tests_in_its_own_directory(self):
+        tree = {'tools/maspsx/maspsx/__init__.py': 'VALUE = %d\n', 'tools/maspsx/tests/__init__.py': '', 'tools/maspsx/tests/util.py': 'WANT = 1\n',
+                'tools/maspsx/tests/test_value.py': 'import unittest\nfrom maspsx import VALUE\nfrom .util import WANT\n'
+                'class T(unittest.TestCase):\n    def test_x(self):\n        self.assertEqual(VALUE, WANT)\n'}
+        program = 'tools/maspsx/maspsx/__init__.py'
+        self.assertIn('0 changed-tool module(s) + the assembler front end', self.unit_step({**tree, program: 'VALUE = 1\n'}))
+        with self.assertRaisesRegex(P.StepFailure, 'tools/maspsx: FAILED'):
+            self.unit_step({**tree, program: 'VALUE = 2\n'})
+        lab = self.unit_step({'tools/maspsx/aspsx/dead/test_sw.py': 'import util\n'})
+        self.assertNotIn('front end', lab)                  # it needs the original assembler
+
+    def test_a_file_listed_as_holding_no_test_is_not_run(self):
+        bare = {'tools/lanes/test_hook.py': 'import sys\n'}
+        with self.assertRaises(P.StepFailure):
+            self.unit_step(bare)
+        self.assertIn('0 changed-tool', self.unit_step(
+            {**bare, 'tools/tests/known_failures.tsv': '# file\ntools/lanes/test_hook.py\tno-tests\ta hook\towner\n'}))
+
     def test_declaration_coverage_is_a_report_only_step_after_the_agreement_gate(self):
         names = [name for name, _ in P.Preflight.STEPS]
         self.assertEqual(names.index('decl-coverage'), names.index('decl-agreement') + 1)

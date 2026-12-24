@@ -7,10 +7,10 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 
 typedef struct Ent Ent;
 
-extern s16 get_actor_height_difference(ActorRecord *, ActorRecord *);
 extern u8 golem_frame_set[];
 
 struct SpriteFrameState;

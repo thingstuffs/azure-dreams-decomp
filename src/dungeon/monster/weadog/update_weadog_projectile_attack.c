@@ -23,7 +23,7 @@
 
 /* ActorRecord.action_phase of the attack with a projectile. */
 enum WeadogThrowPhase {
-    WEADOG_THROW_WIND_UP = 0, /* wait twenty ticks, then set the frames */
+    WEADOG_THROW_WIND_UP = 0, /* wait twenty ticks, then set the frames; off screen go on at once */
     WEADOG_THROW_THROW = 1, /* create the projectile */
     WEADOG_THROW_PLAY_OUT = 2, /* hold a frame, then wait for the end of the frames */
     WEADOG_THROW_WAIT_LANDING = 3, /* wait until the projectile lands and clears its mark, spend MP, give control back */
@@ -60,7 +60,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x707);
             }
-            spawned_actor = allocate_flagged_object_node(0x12);
+            spawned_actor = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (spawned_actor != 0) {
                 spawned_actor->update_callback = weadog_object_callback;
                 spawned_work = NODE_BODY(spawned_actor);
@@ -127,7 +127,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
     case WEADOG_THROW_WAIT_LANDING:
         if (body->action_data.halves.low != 0x4D) {
             spend_actor_mp(actor, MP_POINTS(32));
-            body->action_callback.handler = weadog_action_resume_address;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

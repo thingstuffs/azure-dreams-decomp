@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 
 #include "dungeon/level.h"
 #include "shared/dir_step.h"
@@ -20,9 +21,9 @@ s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direct
         table = floor_objects;
         record = table + record_index;
         flags = record->flags;
-        if (!(flags & 0x40)) {
-            if (flags & 0x80) {
-                record->flags = flags & 0x7F;
+        if (!(flags & TRAP_STAYS_HIDDEN)) {
+            if (flags & TRAP_HIDDEN) {
+                record->flags = flags & ~TRAP_HIDDEN;
                 return record_index;
             }
         }

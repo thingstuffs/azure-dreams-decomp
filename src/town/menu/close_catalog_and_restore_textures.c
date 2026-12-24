@@ -9,7 +9,7 @@
 // Set the linked object's flag, process the embedded data, and signal an update.
 void close_catalog_and_restore_textures(CatalogDisplay *display)
 {
-    display->owner->flags |= 0x2000;
+    display->owner->flags |= NODE_TASK_DONE;
     release_null_terminated_entries(display->allocations);
     NODE_MARK_REMOVE(display);
     load_variant_texture_set();

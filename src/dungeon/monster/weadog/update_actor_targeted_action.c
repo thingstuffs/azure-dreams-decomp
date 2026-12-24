@@ -25,7 +25,7 @@
 enum WeadogSpellPhase {
     WEADOG_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     WEADOG_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
-    WEADOG_SPELL_RELEASE = 2, /* hold the pose, let the spell go when two ticks are left */
+    WEADOG_SPELL_RELEASE = 2, /* hold the pose, let the spell go when two ticks are left; off screen let it go at once */
     WEADOG_SPELL_START_HOLD = 3, /* set 20 ticks and go on at once */
     WEADOG_SPELL_FINISH = 4, /* end the pose after 20 ticks or with the spell; give control back when the spell has ended */
 };
@@ -132,7 +132,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing,
-                    0x10);
+                    SPELL_CAST_SCAN_TILES);
 
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
@@ -151,7 +151,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->action_callback.handler = weadog_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -249,7 +249,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = weadog_action_resume_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         advance_status_timers(actor);
         actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;

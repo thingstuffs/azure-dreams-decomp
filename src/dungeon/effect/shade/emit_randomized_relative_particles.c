@@ -16,7 +16,7 @@
 /* Emit randomized particles at the parent-relative position and expire the emitter when its lifetime ends. */
 void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
     s32 particle_index;
-    u16 tick_or_offset;
+    u16 jitter;
     s16 coord;
     s16 particle_size;
     ObjectNodeHeader *parent;
@@ -38,7 +38,7 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
         particle_size = 0x20;
         particle_update = update_phased_jitter_effect;
         while (particle_index < 4) {
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 init_fading_particle_from_emitter(particle, emitter, position, spawn_context);
                 particle_state = NODE_BODY(particle);
@@ -46,16 +46,14 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
                 particle_state->initial_ticks = particle_size;
                 particle->update_callback = particle_update;
                 particle_motion = particle->position;
-                tick_or_offset = rand() & 0x3F;
-                coord = particle_motion->x.w.i;
-                coord -= 0x1F;
-                particle_motion->x.w.i = coord + tick_or_offset;
-                tick_or_offset = rand() & 0x3F;
-                coord = particle_motion->y.w.i;
-                coord -= 0x1F;
-                particle_motion->y.w.i = coord + tick_or_offset;
-                tick_or_offset = rand() & 0x1F;
-                particle_motion->z.w.i -= tick_or_offset;
+                jitter = rand() & 0x3F;
+                coord = particle_motion->x.w.i - 0x1F;
+                particle_motion->x.w.i = coord + jitter;
+                jitter = rand() & 0x3F;
+                coord = particle_motion->y.w.i - 0x1F;
+                particle_motion->y.w.i = coord + jitter;
+                jitter = rand() & 0x1F;
+                particle_motion->z.w.i -= jitter;
                 particle_motion->velocity_z.v = ((0 - ((rand() & 0xFFFF) + 0x10000)) * 2);
             }
             particle_index += 1;

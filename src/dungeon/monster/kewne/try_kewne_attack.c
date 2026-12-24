@@ -54,11 +54,11 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 
     target_delta = -get_actor_height_difference(target, actor);
-    if (target_delta >= 0x20 && target_delta <= 0x40) {
+    if (target_delta >= 0x20 && target_delta <= ATTACK_HEIGHT_REACH) {
         action_mode = 1;
     } else if (target_delta >= -0x10 && target_delta <= 0x20) {
         action_mode = 2;
-    } else if (target_delta < -0x40 || target_delta > -0x10) {
+    } else if (target_delta < -ATTACK_HEIGHT_REACH || target_delta > -0x10) {
         return action_mode;
     } else {
         action_mode = 3;
@@ -80,7 +80,7 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         new_action = ACTOR_STATE_ATTACK;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         body->action_id = new_action;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
     } else if (selected_mode == 2) {
         body->action_callback.handler = 0;
@@ -88,13 +88,13 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         new_action = KEWNE_STATE_ELLIPSE_ATTACK;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         body->action_id = new_action;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
     } else {
         body->action_callback.handler = 0;
         visual_data->frameTable = kewne_frame_set;
         body->action_id = KEWNE_STATE_LEAP_ATTACK;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         actor->flags1C &= ~ACTOR_HOVERING;
     }

@@ -24,7 +24,7 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *posit
     s16 probe_a;
     s16 probe_b;
     s16 probe_c;
-    s32 direction_offset;
+    s32 direction_index;
 
     can_put_down = 0;
     if (held_item_kind_alias == 0x13) {
@@ -32,9 +32,9 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *posit
         animate_result <<= 0x10;
         can_put_down = animate_result > 0;
     } else if (check_layer_offset_height(position->x.w.i, position->y.w.i, actor->ground_height, actor->facing) == 0) {
-        direction_offset = (actor->facing >> 8) & 0xE;
-        if (find_valid_floor_item_position(sprite->tile_x + dir_step_x[direction_offset >> 1],
-            sprite->tile_y + dir_step_y[direction_offset >> 1], actor->ground_height,
+        direction_index = FACING_DIRECTION(actor->facing);
+        if (find_valid_floor_item_position(sprite->tile_x + dir_step_x[direction_index],
+            sprite->tile_y + dir_step_y[direction_index], actor->ground_height,
             &probe_a, &probe_b, &probe_c) != 0) {
             can_put_down = 1;
         }

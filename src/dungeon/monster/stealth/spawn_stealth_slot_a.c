@@ -21,7 +21,7 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Stealth with frames at stealth_slot_a_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */
-void *spawn_stealth_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_stealth_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind;
     s32 variant;
     void *obj_alt;
@@ -66,7 +66,7 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         initialize_actor_sprite_and_animation(object, part_a, part_b, spawn_flags);
         work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
-        work_copy->action_callback.handler = dispatch_blume_actions;
+        work_copy->action_callback.handler = dispatch_monster_actions_with_special;
         work_copy->action_data.halves.low = -1;
         if (variant != 0) {
             work_copy->action_data.halves.high = 0;

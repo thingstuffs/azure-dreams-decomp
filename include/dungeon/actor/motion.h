@@ -2,7 +2,7 @@
 #define DUNGEON_ACTOR_MOTION_H
 struct ActorRecord;
 struct ActorRecord;
-struct GrowingTargetSpellBody;
+struct TimedSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 
@@ -17,7 +17,7 @@ struct SpriteFrameState;
 typedef struct RisingLandingEffectBody {
     /* PAD: Bytes 0x04-0x3F, 0x44-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the
      * node is cleared. */
-    struct GrowingTargetSpellBody *owner;
+    struct TimedSpellBody *owner;
     u8 pad_04[0x3C];
     s16 cell_u; /* corner of a 32-pixel texture cell, stepped with the timer by the homing trail; never read */
     s16 cell_v;
@@ -56,17 +56,8 @@ void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, 
 
 
 /* Creators initialize eight 8-byte trail samples at work +0x24; callbacks
- * consume the first seven. Motion and brightness fields retain their signed
- * and unsigned access widths. */
-typedef union TrailHalf { s16 s; u16 u; u8 byte; } TrailHalf;
-/* UNION: update_position_history_and_shading adds to a coordinate's fixed-point value and then stores and
- * reads the whole-unit halfword of the same coordinate; create_linked_graphic_chain writes the values its
- * callback reads as halves. */
-typedef union TrailCoord {
-    s32 value;
-    struct { u16 fraction; TrailHalf whole; } parts;
-} TrailCoord;
-typedef struct TrailVector { TrailCoord x, y, z; } TrailVector;
+ * consume the first seven. */
+typedef struct TrailVector { Fixed1616 x, y, z; } TrailVector;
 typedef struct ActorTrailWork {
     /* 0x00 */ TrailVector *target;
     /* 0x04 */ ActorRecord *owner;
@@ -74,11 +65,11 @@ typedef struct ActorTrailWork {
     /* 0x0C */ TrailVector position;
     /* 0x18 */ TrailVector previous;
     /* 0x24 */ DungeonVertex history[8];
-    /* 0x64 */ TrailHalf state, timer;
+    /* 0x64 */ s16 state, timer;
     /* 0x68 */ u16 ticks;
-    /* 0x6A */ TrailHalf brightness;
+    /* 0x6A */ s16 brightness;
     u8 pad_6C[2];
-    /* 0x6E */ TrailHalf shade_offset;
+    /* 0x6E */ s16 shade_offset;
 } ActorTrailWork;
 
 /* The linked graphic chain shares the trail history and stores its own effect option. */

@@ -3,6 +3,7 @@
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/floor_object_positions.h"
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "slus/data.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_floor.h"
@@ -65,7 +66,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     view_matrix = &scr->matrix_50;
     matrix_base = &sprite_projection_matrix;
     do {
-        if ((!(floor_objects[entry_index].flags & 0x80) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE)) &&
+        if ((!(floor_objects[entry_index].flags & TRAP_HIDDEN) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE)) &&
             floor_objects[entry_index].kind != 0 && floor_objects[entry_index].subtype != 0) {
             DungeonFloorObjectPosition *positions;
             positions = dungeon_floor_object_positions;
@@ -141,6 +142,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     /* BYTES: Separate U and V stores change the texture setup. */
                                     *(s16 *)&quad->u3 = scr->uv_v_extent + scr->uv_u_extent;
 
+                                    /* BYTES: Storing the color by member changes the compiled unit. */
                                     *(s32 *)&quad->r0 = sprite->color.word;
                                     SetPolyFT4(quad);
                                     quad->code |= 2;
@@ -168,7 +170,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     scr->screen_origin.y -= 0x78;
 
                     scr->angles.vx = sprite->angle_x + ((s16)camera.pitch >> 1);
-                    scr->angles.vz = game_base->view.view_rotation_offset.view_rotation_offset_z + (sprite->angle_z - camera.yaw);
+                    scr->angles.vz = game_base->view.view_rotation_offset.vz + (sprite->angle_z - camera.yaw);
 
                     scr->angles.vy = sprite->angle_y;
                     RotMatrix(&scr->angles, rotation_matrix);
@@ -254,9 +256,10 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     quad->v3--;
                                 }
 
+                                /* BYTES: Storing the color by member changes the compiled unit. */
                                 *(s32 *)&quad->r0 = sprite->color.word;
                                 quad->code = 0x2C;
-                                if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & 0x80)) {
+                                if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & TRAP_HIDDEN)) {
                                     quad->code = 0x2E;
                                 }
                                 AddPrim(scr->ordering_table + scr->sort_depth, quad);
@@ -278,7 +281,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     shadow_scale.vy = shadow_scale.vz / 2;
                                     scr->angles.vy = 0;
                                     scr->angles.vx = 0 - camera.pitch;
-                                    scr->angles.vz = game_base->view.view_rotation_offset.view_rotation_offset_z - camera.yaw;
+                                    scr->angles.vz = game_base->view.view_rotation_offset.vz - camera.yaw;
                                     RotMatrix(&scr->angles, rotation_matrix);
                                     CompMatrix(&sprite_projection_matrix, rotation_matrix, view_matrix);
                                     ScaleMatrix(view_matrix, &shadow_scale);
@@ -317,6 +320,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                         quad->v3--;
                                     }
 
+                                    /* BYTES: Storing the color by member changes the compiled unit. */
                                     *(s32 *)&quad->r0 = sprite->color.word;
                                     quad->code = 0x2C;
                                     AddPrim(scr->ordering_table + scr->sort_depth, quad);

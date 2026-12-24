@@ -13,9 +13,7 @@ One record per (row, target):
   intra          target inside [true base, true base + size): a mis-split or a pseudo-call --
                  the `j` never left the function.  Blocks L3.
   extern-jal     target outside the row and reached by `jal` somewhere in the same container
-                 image: a real, returning function, so a noreturn/sibcall membership for it is a
-                 FALSE MEMBER -- a candidate config/noreturn_false_members.jsonl line is emitted
-                 (to ledger/split_audit_false_members.candidates.jsonl; config/ is NOT touched).
+                 image: a real, returning function.
   extern-j-only  target outside the row and only ever reached by `j`: a shared tail fragment,
                  i.e. most likely a mis-split function.  Every jumper's address is recorded.
   cross-segment  the target address is not inside the declaring row's OWN segment run under that
@@ -96,11 +94,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, LEDGER, rows, raw_path
 from source_layout import row_path as layout_row_path
 from pin_census import arm_labels, HAS_PP_RE, asm_blocker
-# The demanded (row, target) pairs are levels.py's, so use ITS detector rather than a second copy:
-# tail_jump_targets reads a definition-header-blanked, declaration-blanked, comment-stripped,
-# port/dead-arm-blanked view (levels._call_text), so a row whose OWN name is on its container's
-# noreturn/sibcall list no longer lists itself off its `void func_X(...) {` header, and a
-# prototype is never a call.  A private copy here drifted from it once already.
+# The demanded (row, target) pairs come from the detector of levels.py itself: a private copy of it that once stood
+# in this file had drifted from it.
 from levels import tail_jump_targets
 import rowbase as RB
 RB.ROOT = ROOT                                    # the gate copy resolves config/ from its own root
@@ -138,20 +133,6 @@ def compiled_text(text):
         return text
     return "\n".join("" if lab in ("port", "dead") else ln
                      for ln, lab in zip(text.splitlines(), arm_labels(text)))
-
-
-def sym_sets():
-    """{family: set(symbols)} from config/sibcall_syms*.txt and config/noreturn_syms*.txt."""
-    out = {}
-    for p in sorted((ROOT / "config").glob("*_syms*.txt")):
-        parts = p.stem.split(".")
-        fam = parts[1] if len(parts) > 1 else "main"
-        s = out.setdefault(fam, set())
-        for line in p.read_text(errors="replace").splitlines():
-            tok = line.split("#", 1)[0].strip()
-            if re.fullmatch(r"func_[0-9A-F]{8}", tok):
-                s.add(tok)
-    return out
 
 
 class Segments:
@@ -543,7 +524,6 @@ def main():
     bycont = {}
     for r in allrows:
         bycont.setdefault(r["container"], []).append(r)
-    syms = sym_sets()
     now = time.strftime("%Y-%m-%dT%H:%M:%S")
 
     segs, index, imgsize = {}, {}, {}
@@ -556,17 +536,7 @@ def main():
         index[fam], imgsize[fam] = index_image(p, segs[fam])
         print(f"{fam}: indexed {len(index[fam])} targets in {time.time()-t0:.0f}s", flush=True)
 
-    out, cand = [], {}
-    already = set()
-    fm = ROOT / "config/noreturn_false_members.jsonl"
-    if fm.exists():
-        for line in fm.read_text(errors="replace").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#"):
-                try:
-                    j = json.loads(line); already.add((j.get("family"), j.get("func")))
-                except json.JSONDecodeError:
-                    pass
+    out = []
     todo = [r for r in allrows if not a.container or r["container"] == a.container]
     if a.limit:
         todo = todo[:a.limit]
@@ -579,7 +549,6 @@ def main():
         raw = p.read_text(errors="replace")
         text = compiled_text(raw)
         deps = set(tail_jump_targets(r, raw))
-        fam_syms = syms.get(fam, set()) | (syms.get("main", set()) if fam in ("main", "slus") else set())
         if not deps:
             continue
         hand_asm = asm_blocker(text)
@@ -671,8 +640,7 @@ def main():
                                         f"retail reaches it by jal from {len(set(jals))} site(s) "
                                         f"({known} inside a registered row, the rest in un-split code "
                                         f"of the same module; e.g. {hex(sorted(set(jals))[0])}) -- a "
-                                        f"returning function, so a noreturn/sibcall membership for it "
-                                        f"is a false member")
+                                        f"returning function")
                     elif js:
                         rec["kind"] = "extern-j-only"
                         rec["proof"] = (f"target 0x{ta:08X} = {fam} foff 0x{toff:X}, outside the row; "
@@ -683,46 +651,11 @@ def main():
                         rec["proof"] = (f"target 0x{ta:08X} = {fam} foff 0x{toff:X}: no j and no jal "
                                         "reaches it from any base-resolvable code in the image")
             out.append(rec)
-            if rec["kind"] == "extern-jal" and t in fam_syms and (fam, t) not in already:
-                k = (fam, t)
-                if k in cand:
-                    cand[k]["declarers"].append(r["id"])
-                else:
-                    js_l = sorted(set(js)); jal_l = sorted(set(jals))
-                    cls = ("CLASS 1 (BOTH-WAYS CONFLICT)" if js_l else
-                           "JAL-ONLY (no tail `j` exists anywhere in the image)")
-                    cand[k] = {"schema": "azure-clean.noreturn-false-member.v1", "family": fam, "func": t,
-                               "declarers": [r["id"]],
-                               "proof": (
-                                   f"{cls}. RETAIL BYTE DECODE {now} (tools/split_audit.py over "
-                                   f"{IMAGES[fam].name}; every address resolved through its own source's "
-                                   f"config/overlays/{fam}.rowbase.jsonl delta and the index keyed on "
-                                   f"target FILE OFFSET, so same-named code in another segment is never "
-                                   f"counted): retail reaches {t} (= {fam} file 0x{toff:X}) by `jal` from "
-                                   f"{len(jal_l)} site(s) [{', '.join(hex(x) for x in jal_l[:8])}"
-                                   f"{', ...' if len(jal_l) > 8 else ''}] and by `j` from {len(js_l)} "
-                                   f"site(s) [{', '.join(hex(x) for x in js_l[:8])}"
-                                   f"{', ...' if len(js_l) > 8 else ''}], over the base-resolvable code of "
-                                   f"the whole container. A `jal` is a call whose result the caller may "
-                                   f"use; the family-wide maspsx LEAD 18 jal->j rewrite would turn it into "
-                                   f"a tail jump, and a name-keyed census cannot distinguish the two. Each "
-                                   f"declaring TU keeps its own noreturn attribute, so its own tail call is "
-                                   f"unaffected. Declaring row(s) ")}
     Path(a.out).write_text("".join(json.dumps(x) + "\n" for x in out))
-    cp = Path(a.out).with_name("split_audit_false_members.candidates.jsonl")
-    lines = []
-    for k in sorted(cand):
-        v = cand[k]
-        d = sorted(set(v.pop("declarers")))
-        v["proof"] += ", ".join(d) + ". NOT applied: candidate only, config/ is not edited here."
-        lines.append(json.dumps(v))
-    cp.write_text("".join(x + "\n" for x in lines))
-    cand = lines
     import collections
     c = collections.Counter((x["id"].split("/")[0], x["kind"]) for x in out)
     print(f"{len(out)} records over {len({x['id'] for x in out})} rows in {time.time()-t0:.0f}s -> {a.out}")
     for k in sorted(c): print(f"  {k[0]:9s} {k[1]:14s} {c[k]}")
-    print(f"{len(cand)} candidate false-member lines -> {cp} (config/ NOT touched)")
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@
 
 /* Create an entity at the given grid position and initialize its behavior and spawn flags. */
 /* Creates Kewne with default frames at kewne_direction_frames, applies spawn flags, and attempts valid tile placement. */
-void *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *entity;
     ObjectPosition *position;
@@ -73,7 +73,7 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         actor->route_room = -1;
         actor->action_callback.handler = update_actor_animation_and_behavior;
         entity_data->flags1C |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = -0x20;
+        actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, position, placement, entity_data);
     }
     return entity_data;

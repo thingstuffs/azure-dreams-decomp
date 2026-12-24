@@ -5,7 +5,6 @@
 
 /* The shared audio channel control stores this seven-bit value at +0x1C. */
 
-extern AudioChannelControl audio_channel_controls[];
 
 
 /* Stores value masked to seven bits at index and calls the notifier with the low byte of value. */

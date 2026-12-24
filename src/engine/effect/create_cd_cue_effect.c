@@ -40,33 +40,33 @@ void create_cd_cue_effect(void)
         sound_set_cd_cue_parameters(0, 0x15B7C, 0, 0x10093C8);
         SD_Call(0x300);
 
-        slot0 = allocate_list_node(0x212, &node->next);
+        slot0 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot0 != 0) {
             init_arc_motion_sprite(slot0, slots);
             slots->child0 = slot0;
             slots->attached++;
         }
         if (test_resident_bitmap_bit(F_qyun_misuteta) == 0) {
-            slot1 = allocate_list_node(0x212, &node->next);
+            slot1 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
             if (slot1 != 0) {
                 init_orbit_motion_sprite(slot1, slots);
                 slots->child1 = slot1;
                 slots->attached++;
             }
         }
-        slot2 = allocate_list_node(0x212, &node->next);
+        slot2 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot2 != 0) {
             init_fade_in_out_effect(slot2, slots);
             slots->child2 = slot2;
             slots->attached++;
         }
-        slot3 = allocate_list_node(0x212, &node->next);
+        slot3 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot3 != 0) {
             init_color_fade_effect(slot3, slots);
             slots->child3 = slot3;
             slots->attached++;
         }
-        slot4 = allocate_list_node(0x212, &node->next);
+        slot4 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot4 != 0) {
             init_shaded_line_effect_sequence(slot4, slots);
             slots->group = slot4;

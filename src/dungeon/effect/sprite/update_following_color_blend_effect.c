@@ -16,8 +16,6 @@
 
 #include "shared/vec3s.h"
 
-extern ObjectNodeHeader *create_random_spin_effect(s16, s16, s16, s16);
-
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "dungeon/player/actor_sprite_sources.h"
 
@@ -166,13 +164,13 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     pos->x.w.i = state->target_x;
                     pos->y.w.i = state->target_y;
                     pos->z.w.i = state->target_z;
-                    if (create_random_spin_effect(
+                    if (create_ring_object_group(
                             state->target_x,
                             state->target_y,
                             state->target_z + 0x10,
                             0)) {
                         for (iter = 3; iter >= 2; iter--) {
-                            create_random_spin_effect(
+                            create_ring_object_group(
                                 state->target_x,
                                 state->target_y,
                                 state->target_z + 0x10,

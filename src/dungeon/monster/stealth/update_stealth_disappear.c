@@ -31,7 +31,7 @@ void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position
             sprite->color.word = 0;
             actor->pending_turn_updates = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            body->action_callback.handler = stealth_behavior_entry;
+            body->action_callback.handler = dispatch_monster_actions_with_special;
         }
     }
 }

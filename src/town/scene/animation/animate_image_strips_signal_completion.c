@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 
 /* Animate image strips and signal completion when the timer expires. */
 void animate_image_strips_signal_completion(MinigameImageAnimationObject *callback)
@@ -74,7 +75,7 @@ void animate_image_strips_signal_completion(MinigameImageAnimationObject *callba
     if (timer <= 0) {
         u16 *flags = &NODE_HEADER(callback)->flags;
 
-        *flags |= 0x8000;
+        *flags |= NODE_REMOVE;
         scene_object_flags |= 0x8000;
     }
 }

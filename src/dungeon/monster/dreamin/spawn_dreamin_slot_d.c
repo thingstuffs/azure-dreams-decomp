@@ -27,7 +27,7 @@ typedef struct ActorSpriteView ActorSpriteView;
 /* Allocates an entity and initializes its type, placement, flags, and callbacks. */
 /* Creates Dreamin with default frames at dreamin_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *move_and_fade_effect_sprite(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *move_and_fade_effect_sprite(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_mode;
     SpriteFrameState *placement;
     ObjectPosition *base_data;

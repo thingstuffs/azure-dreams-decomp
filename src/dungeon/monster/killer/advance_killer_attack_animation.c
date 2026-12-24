@@ -18,7 +18,7 @@
 /* ActorRecord.action_phase of the attack. */
 enum KillerAttackPhase {
     KILLER_ATTACK_BEGIN = 0, /* set the attack frames; off screen go to STRIKE, which then does the damage at once */
-    KILLER_ATTACK_STRIKE = 1, /* do the damage after seven ticks, then spend MP and give control back */
+    KILLER_ATTACK_STRIKE = 1, /* do the damage after seven ticks, off screen at once, then spend MP and give control back */
 };
 
 /* Advances a timed directional animation and updates the actor when it completes. */

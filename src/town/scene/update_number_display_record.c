@@ -3,6 +3,7 @@
 #include "town/scene.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/object_node_flags.h"
 
 /* Processes a state-zero record and sets record/global flags if its linked record has bit 3 set. */
 void update_number_display_record(RisingScoreTextDisplay *text_display) {
@@ -15,7 +16,7 @@ void update_number_display_record(RisingScoreTextDisplay *text_display) {
             text_display->text);
         if (linked_record->flags & 8) {
             flags = &NODE_HEADER(text_display)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;
         }
     }

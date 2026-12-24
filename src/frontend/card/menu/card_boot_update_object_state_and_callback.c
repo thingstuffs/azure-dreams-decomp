@@ -12,7 +12,6 @@
 void card_boot_update_object_state_and_callback(CardChooserBody *chooser)
 {
     s32 state_index;
-    s32 table_offset;
     void (*next_callback)(CardChooserBody *);
 
     if ((boot_pad_state.held != 0) && ((boot_pad_state.pressed & PAD_CROSS) != 0)) {
@@ -23,7 +22,6 @@ void card_boot_update_object_state_and_callback(CardChooserBody *chooser)
     }
 
     state_index = card_devkit_poll_stable_slot_state();
-    table_offset = state_index * 4;
     card_diagnostic_printf_8003FA78(dev_card_index_and_status_format, chooser->selected_channel, dev_card_slot_status_names[state_index]);
     card_dev_print_status();
     if (state_index != 0) {
@@ -38,5 +36,4 @@ void card_boot_update_object_state_and_callback(CardChooserBody *chooser)
         card_dev_show_please_wait_notice(NODE_HEADER(chooser), &chooser->wait_notice_state);
         chooser->wait_notice_state = 1;
     }
-    (void)table_offset;
 }

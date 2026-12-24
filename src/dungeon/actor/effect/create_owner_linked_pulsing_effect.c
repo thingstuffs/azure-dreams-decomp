@@ -29,7 +29,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord 
     ObjectNodeHeader *object;
     SpriteFrameState *owner_map;
 
-    object = allocate_flagged_object_node(0x102);
+    object = allocate_flagged_object_node(NODE_ANIMATION | NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = &update_owner_linked_pulsing_effect;
         register_node(object, project_sprite_chain);

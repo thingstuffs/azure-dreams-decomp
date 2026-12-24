@@ -4,7 +4,7 @@
 #include "frontend/libcard.h"
 #include "shared/object_node_flags.h"
 
-/* Clears flag 0x2000 and restores the saved record value when set. */
+/* Once the task this node started is done, continues with the saved callback. */
 void card_boot_restore_saved_selection_callback(void *object_data) {
     u16 flags;
     ObjectNodeHeader *object_header;

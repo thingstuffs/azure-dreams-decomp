@@ -113,7 +113,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
                         sprite->tile_x,
                         sprite->tile_y,
                         actor->facing,
-                        0x10);
+                        SPELL_CAST_SCAN_TILES);
                     magnitude_x = abs(actor->target_tile_x);
                     target_y = abs(actor->target_tile_y);
                     actor->target_tile_x = magnitude_x;

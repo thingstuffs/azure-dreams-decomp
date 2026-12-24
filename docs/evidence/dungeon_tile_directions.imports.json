@@ -46,15 +46,6 @@
       "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
       "declaration": "include/dungeon/effect/mesh.h"
     },
-    "D_800E6000": {
-      "symbol": "D_800E6000",
-      "kind": "runtime_data",
-      "vma": 2148425728,
-      "view_bytes": 1,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
-      "declaration": "include/dungeon/effect/mesh.h"
-    },
     "D_800EA000": {
       "symbol": "D_800EA000",
       "kind": "runtime_data",

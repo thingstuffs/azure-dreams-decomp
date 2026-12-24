@@ -5,7 +5,7 @@
 
 /* Finds the lowest surface height at (x, y) that meets the minimum height. */
 s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
-    Work *work = (Work *)0x1F800000;
+    TerrainQueryScratch *work = (TerrainQueryScratch *)0x1F800000;
     MapGrid *tables;
     TerrainMapCell *cells;
     MapVertex *vertices;
@@ -106,7 +106,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
 }
 
 /* True unless the quad's corner angles are laid out so that one of its successive turns exceeds half a revolution. */
-s32 is_point_in_quad(Work *poly) {
+s32 is_point_in_quad(TerrainQueryScratch *poly) {
     s32 delta_3;
     s32 p3_angle;
     s32 delta_1;

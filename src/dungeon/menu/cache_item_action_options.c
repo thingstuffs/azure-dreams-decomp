@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "slus.h"
 #include "dungeon/menu_cache.h"
 #include "dungeon/menu_cache_paged.h"
@@ -70,7 +71,7 @@ void build_item_action_options(CachedPagedMenu *menu)
         } else if (menu->source_mode == 1) {
             menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
         }
-        menu->entry_ids[index++] = (menu->item->flags & 0x20) ? OPTION_UNEQUIP : OPTION_EQUIP;
+        menu->entry_ids[index++] = (menu->item->flags & ITEM_IN_USE) ? OPTION_UNEQUIP : OPTION_EQUIP;
         if (menu->source_mode != 1) {
             menu->entry_ids[index++] = OPTION_HOLD;
         }

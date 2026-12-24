@@ -61,6 +61,7 @@ extern void *moving_reaction_entries[];
 
 /* Person data in registration order. */
 extern TownStateHandler bunny_state_handlers[];
+extern TownIndexedHandler common_script_handlers[];
 extern TownIndexedHandler bunny_script_action_handlers[];
 extern void **bunny_animation_lists[];
 extern PersonDescriptor bunny_descriptor[];

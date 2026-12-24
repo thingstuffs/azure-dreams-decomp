@@ -34,7 +34,7 @@ enum ScreenTransitionPhase {
 void advance_screen_transition(ScreenTransitionSpellBody *body)
 {
     GameWork *screen = &g_game_work;
-    s32 rect_words[2];
+    GpuRectBuffer upload_rect;
     s32 phase;
     s32 fade_duration;
     ActorRecord *parent;
@@ -45,9 +45,9 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     case SCREEN_TRANSITION_BEGIN:
 
         /* Packed VRAM rectangle at (928, 256), 32 by 64. */
-        rect_words[0] = 0x010003A0;
-        rect_words[1] = 0x00400020;
-        decode_and_upload_image(screen_transition_compressed_image, (RECT *)rect_words);
+        upload_rect.words[0] = 0x010003A0;
+        upload_rect.words[1] = 0x00400020;
+        decode_and_upload_image(screen_transition_compressed_image, &upload_rect.rect);
         upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
         linked_effect_chain_updated[0] = 1;
         linked_effect_chain_attack_option = body->spell.variant;

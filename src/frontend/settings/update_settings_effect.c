@@ -19,6 +19,10 @@ typedef struct SettingsVisualLookup {
     s32 masks[10];
 } SettingsVisualLookup;
 
+static inline s32 grayscale_step(s32 step) {
+    return step + ((step << 8) + (step << 16));
+}
+
 /* Updates effect brightness and rotation and spawns ten visual elements. */
 void update_settings_effect(SettingsVisualEffectBody *effect) {
     SettingsVisualLookup effect_tables;
@@ -80,12 +84,12 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         } else if (phase_frame < 0x91) {
             brighten_rgb = effect->color;
             color_step_or_index = (~brighten_rgb & 0xFF) >> 1;
-            color_step_or_index = ((color_step_or_index << 8) + (color_step_or_index << 16)) + color_step_or_index;
+            color_step_or_index = grayscale_step(color_step_or_index);
             effect->color = brighten_rgb + color_step_or_index;
         } else if (phase_frame < 0xA0) {
             fade_rgb = effect->color;
             color_step_or_index = (fade_rgb & 0xFF) >> 3;
-            color_step_or_index = ((color_step_or_index << 8) + (color_step_or_index << 16)) + color_step_or_index;
+            color_step_or_index = grayscale_step(color_step_or_index);
             effect->color = fade_rgb - color_step_or_index;
         } else {
             effect->phase = 0xFF;

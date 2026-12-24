@@ -14,6 +14,7 @@ struct ActorRecord;
 #include "dungeon/actor/state.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/system/random.h"
 struct ObjectPosition;
 
 /* This spell follows its spawned projectile until the child requests removal. */
@@ -84,5 +85,4 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
 extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 
-extern s32 generate_random_value(void);
 #endif

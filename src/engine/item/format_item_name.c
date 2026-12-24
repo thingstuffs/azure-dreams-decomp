@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "slus/runtime_directory.h"
 #include "shared/item_ids.h"
 #include "shared/entity.h"
@@ -29,7 +30,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
     }
 
     if (kind == 3) {
-        s32 subtype = item->flags & 0x1F;
+        s32 subtype = item->flags & FAMILIAR_RECORD_MASK;
         if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != 1)) {
             ActorRecord *entry = resolve_familiar_slot_value(subtype);
             if (entry->hp == 0) {
@@ -70,11 +71,11 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
         }
 
         if (kind == 1) {
-            if (item->flags & 0x40) {
+            if (item->flags & ITEM_CURSED) {
                 text[0xD] = 0xA;
                 text[0xE] = 0x7A;
             }
-            if (item->flags & 0x20) {
+            if (item->flags & ITEM_IN_USE) {
                 text[0] = 0x79;
             }
         }

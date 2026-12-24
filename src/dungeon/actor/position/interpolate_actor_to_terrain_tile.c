@@ -10,25 +10,17 @@
 
 /* Update movement toward the target tile and finalize position and height when the timer expires. */
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 delta;
-    s32 coord;
+    s32 current_y;
     s32 x_step;
     s16 ticks_left;
     s16 target_height;
 
     ticks_left = body->action_timer;
     if (ticks_left != 0) {
-        delta = sprite->tile_x << 6;
-        coord = motion->x.w.i;
-        coord -= TILE_SIZE / 2;
-        delta -= coord;
-        x_step = (delta << 0x10) / ticks_left;
-        coord = motion->y.w.i;
+        x_step = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / ticks_left;
+        current_y = motion->y.w.i;
         motion->velocity_x.v = x_step;
-        delta = tile_origin(sprite->tile_y);
-        coord -= TILE_SIZE / 2;
-        delta -= coord;
-        motion->velocity_y.v = (delta << 0x10) / body->action_timer;
+        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, current_y) << 16) / body->action_timer;
     }
     body->action_timer--;
     if (body->action_timer <= 0) {

@@ -291,7 +291,7 @@ void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart *
     for (owner_idx = 6; owner_idx < 11; owner_idx++) {
         owners[owner_idx]->handler = item_window_row_widget_resource;
         owners[owner_idx]->position->x = -12;
-        owners[owner_idx]->position->y = (owner_idx * 16) - 137;
+        owners[owner_idx]->position->y = (owner_idx - 6) * 16 - 41;
     }
 
     select_item_window_entry_data(window);

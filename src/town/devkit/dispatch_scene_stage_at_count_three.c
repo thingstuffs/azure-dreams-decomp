@@ -10,11 +10,11 @@ s32 dispatch_scene_stage_at_count_three(s32 entry)
 
     if ((check_devkit_secondary_condition_8070021c(1) != 0) &&
         (*devkit_overlay_page.selection_work.stage_counter->value >= 3)) {
-        forward_indexed_table_value(1);
+        clear_devkit_flag_for_index(1);
         state = devkit_state_block_pointer;
         state->status = state->status;
-        return dispatch_first_failed_entry();
+        return call_page_1_callback_at_first_clear_flag();
     }
-    func_807002D4(1);
+    set_devkit_flag_for_index(1);
     return entry;
 }

@@ -1,3 +1,4 @@
+#include "shared/direction.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
@@ -25,7 +26,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         SELECT_VIEW_FRAMES(sprite, noise_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase += 1;
     }
@@ -48,7 +49,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
             motion->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) /
                                body->action_count;
             frames_left = body->action_count;
-            body->action_data.height = (-rsin(frames_left * 0x199)) << 9;
+            body->action_data.height = (-rsin(frames_left * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
         body->height_offset.value += body->action_data.height;
@@ -104,7 +105,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->scale_x = ONE;
         sprite->scale_y = ONE;
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0)
             g_dungeon_status.activity_counts.parts.pending_movement_count--;

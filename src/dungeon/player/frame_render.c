@@ -20,6 +20,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "slus/node_update_data.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -73,7 +74,7 @@ void queue_framebuffer_strip_quads(void) {
     POLY_F4 *quad_3;
     s32 strip_top;
     POLY_F4 *quad_2;
-    s32 draw_area[2];
+    GpuRectBuffer draw_area;
     u8 alternate_buffer;
     s16 saved_alternate;
     u16 strip_y;
@@ -148,12 +149,12 @@ void queue_framebuffer_strip_quads(void) {
     SetDrawMode(packet, 0, 0, 0x20, 0);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += 0xC;
-    draw_area[0] = 0x01C00000;
-    draw_area[1] = 0x100100;
-    SetDrawArea(packet, (RECT *)draw_area);
+    draw_area.words[0] = 0x01C00000;
+    draw_area.words[1] = 0x100100;
+    SetDrawArea(packet, &draw_area.rect);
     AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += 0xC;
-    SetDrawArea(packet, (RECT *)draw_area);
+    SetDrawArea(packet, &draw_area.rect);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += 0xC;
     work->draw_buffer->packetCursor = packet;
@@ -165,7 +166,7 @@ void dispatch_object_renderers(void)
     s32 slot_index;
     ObjectNodeHeader *entry_m;
     Callback callback;
-    if (dungeon_floor_flags & 0x02000000) {
+    if (dungeon_floor_flags & FLOOR_SCENE_COVERED) {
         s32 i;
 
         for (slot_index = 0; slot_index < 0x20; slot_index++) {

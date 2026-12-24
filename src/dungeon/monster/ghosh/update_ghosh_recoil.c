@@ -25,10 +25,6 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s16 next_timer;
     u16 timer_bits;
     s32 timer_ending;
-    s32 tile_x;
-    s32 offset_x;
-    s32 tile_y;
-    s32 offset_y;
     u8 final_state;
     u16 saved_timer;
     s32 shifted_timer;
@@ -79,7 +75,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_x.v = motion->velocity_y.v = 0;
             return;
         }
-        if (timer == state) {
+        if (timer == 1) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             return;
         }
@@ -92,13 +88,8 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         timer = body->action_timer;
         if (timer != 0) {
-            tile_x = tile_origin(sprite->tile_x);
-            offset_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((tile_x - offset_x) << 16) / timer;
-            tile_y = tile_origin(sprite->tile_y);
-            offset_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-            ((tile_y - offset_y) << 16) / body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / timer;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
         }
         saved_timer = body->action_timer;
         next_timer = saved_timer - 1;

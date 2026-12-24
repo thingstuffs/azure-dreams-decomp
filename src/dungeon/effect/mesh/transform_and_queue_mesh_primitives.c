@@ -1,4 +1,5 @@
 #include "modules/dungeon_ovl_189a800.h"
+#include "engine/graphics/sprite_packet.h"
 #include "dungeon/data.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -74,7 +75,6 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
     }
 }
 
-typedef struct {} EmptyArg;
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
@@ -82,7 +82,7 @@ extern void ReadRotMatrix(void *);
 extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
-extern s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, EmptyArg);
+extern s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void RotMatrix(void *, void *);
 
 
@@ -122,7 +122,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
     for (;;) {
         if (mesh->texture.width != 0) {
-            POLY_FT4 *packet;
+            SpriteQuadPacket *packet;
             s32 ot_index;
             u8 texture_flags;
             s32 texture_adjust;
@@ -154,8 +154,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                                      &scratch->vertices[2], &scratch->vertices[3],
                                      &packet->x0, &packet->x1,
                                      &packet->x2, &packet->x3,
-                                     &scratch->depth_cue, &scratch->gte_flag,
-                                     ({ EmptyArg empty; empty; })) - depth_offset - 6;
+                                     &scratch->depth_cue, &scratch->gte_flag) - depth_offset - 6;
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < 0x1E0 &&
@@ -166,7 +165,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 u32 palette_id;
 
                 setlen(packet, 9);
-                packet->code = 0x2C;
+                packet->color.c.code = 0x2C;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
@@ -183,41 +182,37 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 texture_adjust = sprite->clut;
                 if (texture_adjust != 0) {
                     if (scratch->render_flags & 0x100) {
-                        packet->clut = texture_adjust;
+                        packet->tex0.halves.attr = texture_adjust;
                     } else {
                         palette_id = texture_adjust + texture->clut;
-                        packet->clut = palette_id;
+                        packet->tex0.halves.attr = palette_id;
                     }
                 } else {
                     palette_id = texture->clut;
-                    packet->clut = palette_id;
+                    packet->tex0.halves.attr = palette_id;
                 }
 
-                /* BYTES: write each texture coordinate pair as a halfword. */
-                *(u16 *)&packet->u0 = scratch->uv_v_start +
+                packet->tex0.halves.uv = scratch->uv_v_start +
                                            scratch->uv_u_start;
-                /* BYTES: Separate U and V stores change the mesh setup. */
-                *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
+                packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
 
                 texture_adjust = sprite->tpage_abr;
                 if (texture_adjust != 0) {
-                    packet->tpage = texture_adjust + (texture->tpage & 0xFF9F);
+                    packet->tex1.halves.attr = texture_adjust + (texture->tpage & 0xFF9F);
                 } else {
-                    packet->tpage = texture->tpage;
+                    packet->tex1.halves.attr = texture->tpage;
                 }
 
-                /* BYTES: Separate U and V stores change the mesh setup. */
-                *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
-                /* BYTES: Separate U and V stores change the mesh setup. */
-                *(u16 *)&packet->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
+                packet->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
+                packet->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
                 if (packet->x0 > packet->x3) {
-                    packet->u1--;
-                    packet->u3--;
+                    packet->tex1.bytes.u--;
+                    packet->tex3.bytes.u--;
                 }
                 if (packet->y0 > packet->y3) {
-                    packet->v2--;
-                    packet->v3--;
+                    packet->tex2.bytes.v--;
+                    packet->tex3.bytes.v--;
                 }
 
                 texture_flags = texture->code;
@@ -228,20 +223,14 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                         (texture_flags | 2) : (texture_flags & 0xFD);
                 }
 
-                __builtin_memcpy(&packet->r0, &sprite->color.word, sizeof(sprite->color.word));
+                packet->color.word = sprite->color.word;
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
 
         if (mesh->texture.width == 0) {
             s32 ot_index;
-            s32 midpoint;
-            s32 midpoint_z;
-            s32 coord_a;
-            s32 coord_b;
-            s32 end_z_a;
-            s32 end_z_b;
-            ShadedLinePacket *line;
+            FlatLinePacket *line;
             DR_MODE *tpage;
             GpuContext *render_state;
             GpuContext *tpage_state;
@@ -250,37 +239,18 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             line = render_state->packetCursor;
             render_state->packetCursor = line + 1;
 
-            coord_a = mesh->quad_x0;
-            coord_b = mesh->quad_x2;
-            midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[0].vx = scratch->vertices[2].vx = midpoint;
-            coord_a = mesh->quad_x1;
-            coord_b = mesh->quad_x3;
-            midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[1].vx = scratch->vertices[3].vx = midpoint;
-            coord_a = mesh->quad_y0;
-            coord_b = mesh->quad_y2;
-            midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[0].vy = scratch->vertices[2].vy = midpoint;
-            coord_a = mesh->quad_y1;
-            coord_b = mesh->quad_y3;
-            midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[1].vy = scratch->vertices[3].vy = midpoint;
-            coord_a = mesh->quad_z0;
-            coord_b = mesh->quad_z2;
-            midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[0].vz = scratch->vertices[2].vz = midpoint;
-            end_z_a = mesh->quad_z1;
-            end_z_b = mesh->quad_z3;
-            midpoint_z = (end_z_a + end_z_b) / 2;
-            scratch->vertices[1].vz = scratch->vertices[3].vz = midpoint_z;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = (mesh->quad_x0 + mesh->quad_x2) / 2;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = (mesh->quad_x1 + mesh->quad_x3) / 2;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = (mesh->quad_y0 + mesh->quad_y2) / 2;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = (mesh->quad_y1 + mesh->quad_y3) / 2;
+            scratch->vertices[0].vz = scratch->vertices[2].vz = (mesh->quad_z0 + mesh->quad_z2) / 2;
+            scratch->vertices[1].vz = scratch->vertices[3].vz = (mesh->quad_z1 + mesh->quad_z3) / 2;
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
-                                     &line->x0, &line->x1,
-                                     &line->x0, &line->x1,
-                                     &scratch->depth_cue, &scratch->gte_flag,
-                                     ({ EmptyArg empty; empty; })) - depth_offset - 6;
+                                     &line->first_xy, &line->second_xy,
+                                     &line->first_xy, &line->second_xy,
+                                     &scratch->depth_cue, &scratch->gte_flag) - depth_offset - 6;
             scratch->ot_index = ot_index;
 
             render_flags = scratch->render_flags;
@@ -293,10 +263,9 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             }
 
             render_flags = sprite->color.word;
-            line->tag.bytes.len = 3;
-            /* BYTES: copy the color word before setting the line command. */
-            *(u32 *)&line->r0 = render_flags;
-            line->code = 0x42;
+            setlen(line, 3);
+            line->color.word = render_flags;
+            line->color.c.code = 0x42;
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
 
             tpage_state = game_work->draw_buffer;

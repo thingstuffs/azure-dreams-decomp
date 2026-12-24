@@ -8,6 +8,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/direction.h"
 
 
 /* Decelerate motion, then align to the target tile and advance the state. */
@@ -15,8 +16,8 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(actor);
-        motion->velocity_x.v = (dir_step_x[((actor->movement_facing >> 8) & 0xE) >> 1] << 15);
-        motion->velocity_y.v = (dir_step_y[((actor->movement_facing >> 8) & 0xE) >> 1] << 15);
+        motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 15);
+        motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 15);
         body->action_phase++;
         if (actor->hp != 0) {
             if (sprite->flags & SPRITE_OFFSCREEN) {

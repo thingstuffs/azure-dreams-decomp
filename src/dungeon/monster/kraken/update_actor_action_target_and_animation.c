@@ -124,7 +124,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
                 void *spawned_owner;
 
                 spawned_owner = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                    actor->facing, 0x10);
+                    actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target = spawned_owner;
                 abs_x = abs(actor->target_tile_x);
                 abs_y = abs(actor->target_tile_y);

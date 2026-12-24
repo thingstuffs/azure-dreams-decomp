@@ -10,6 +10,13 @@
 #include "slus/node_update_data.h"
 #include "engine/cd_commands.h"
 
+/* The buffer of a packed read request. The disc stores the request as one word: the sector count above bit 22, the
+ * destination address in the low 23 bits. So the address has to be made from an integer here. */
+static __inline__ u8 *read_request_destination(s32 packed_target)
+{
+    return (u8 *)(packed_target & 0x7FFFFF);
+}
+
 /* Loads the entry's resource data and selects its working buffer. */
 void load_scene_resource_group(s16 entry_index)
 {
@@ -35,22 +42,18 @@ void load_scene_resource_group(s16 entry_index)
                 resource_info = scene_resource_group_records[resource_type].read_descriptor;
                 block_offset = 0;
                 if ((block_count - 0x200) > 0) {
-                    u32 offset_mask;
-                    ResourceChunkRequest *next_request;
-                    offset_mask = 0x7FFFFF;
-                    next_request = &request_b;
                     do {
                         pack_tagged_resource_descriptor(0x100,
-                            (resource_info->words[CD_READ_PACKED_TARGET] & offset_mask) + (block_offset << 11),
+                            read_request_destination(resource_info->words[CD_READ_PACKED_TARGET]) + (block_offset << 11),
                             request_a.words,
                             resource_info->words[CD_READ_START_SECTOR] + block_offset);
                         Control_CD(CdlReadN, request_a.words, 0);
                         block_offset += 0x100;
                         pack_tagged_resource_descriptor(0x100,
-                            (resource_info->words[CD_READ_PACKED_TARGET] & offset_mask) + (block_offset << 11),
-                            next_request->words,
+                            read_request_destination(resource_info->words[CD_READ_PACKED_TARGET]) + (block_offset << 11),
+                            request_b.words,
                             resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                        Control_CD(CdlReadN, next_request->words, 0);
+                        Control_CD(CdlReadN, request_b.words, 0);
                         drain_cd_command_queue();
                         block_offset += 0x100;
                     }
@@ -59,7 +62,7 @@ void load_scene_resource_group(s16 entry_index)
                 packed_info = resource_info->words[CD_READ_PACKED_TARGET];
                 block_count = packed_info >> 23;
                 if (block_count != 0) {
-                    pack_tagged_resource_descriptor(block_count, (packed_info & 0x7FFFFF) + (block_offset << 11),
+                    pack_tagged_resource_descriptor(block_count, read_request_destination(packed_info) + (block_offset << 11),
                         request_a.words,
                         resource_info->words[CD_READ_START_SECTOR] + block_offset);
                     Control_CD(CdlReadN, request_a.words, 0);

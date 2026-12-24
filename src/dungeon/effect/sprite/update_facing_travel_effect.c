@@ -18,8 +18,6 @@
 #include "dungeon/effect/travel/cycle_seven_color_fade.h"
 #include "dungeon/level/movement_limits.h"
 
-extern ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
-
 
 /* spell.phase of the healing spell. */
 enum FacingTravelSpellPhase {

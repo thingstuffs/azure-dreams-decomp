@@ -91,15 +91,12 @@ check_zone:
         current = (RaceTrackZone *)zone_y_or_address;
         box_id = current->box_index;
         if (box_id >= 0 && actor->z.w.i >= -32) {
-            RaceTrackBox *linked_box;
             s32 box_x;
             RaceTrackBox *box;
 
             velocity = (s32)race_track_linked_boxes;
             zone_kind = box_id << 3;
-            linked_box = (RaceTrackBox *)(((u8 *)velocity) + zone_kind);
-            candidate = (s32)linked_box;
-            box = (RaceTrackBox *)candidate;
+            box = (RaceTrackBox *)(((u8 *)velocity) + zone_kind);
             actor_role_x = actor->x.w.i;
             box_x = box->x;
             if (actor_role_x >= box_x) {

@@ -3,7 +3,7 @@
 #include "town/devkit.h"
 #include "town/data.h"
 
-/* Select the first table entry whose value check returns zero. */
+/* Advance the first row whose flag is clear and return the result. */
 s32 advance_clear_flag_row(void) {
     s32 index = 0;
 

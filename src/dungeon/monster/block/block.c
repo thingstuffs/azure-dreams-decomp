@@ -37,7 +37,7 @@
 #include "dungeon/actor/animation.h"
 
 const struct {
-    void *(*spawn)(s16, s16, s16, s32);
+    ActorRecord *(*spawn)(s16, s16, s16, s16);
     void (*update)(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 } block_home_bank_header = {
     create_linked_object_position,
@@ -113,7 +113,7 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
 
 /* Creates a Block actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *create_linked_object_position(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_height)
+ActorRecord *create_linked_object_position(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -330,7 +330,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, S
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == block_frame_set_1) {
             body->action_id = ACTOR_STATE_ASLEEP;
-            body->action_phase = 1;
+            body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
             actor->flags1C &= ~ACTOR_HOVERING;
             return;
@@ -759,7 +759,7 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -771,7 +771,7 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = 0x7C;
+        actor->accuracy = ACCURACY_NORMAL;
         actor->attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, block_slot_g_direction_frames, actor->facing);
         actor->pending_turn_updates--;
@@ -794,7 +794,7 @@ void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *posit
             SELECT_VIEW_FRAMES(render_state, block_slot_g_direction_frames, entity->facing);
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, render_state, entity->facing, 1, 0);
-            entity->accuracy = 0x7C;
+            entity->accuracy = ACCURACY_NORMAL;
             entity->attack_bonus = 0;
         }
     }
@@ -848,7 +848,7 @@ s16 resolve_actor_action_readiness(ActorRecord *actor, ObjectPosition *position,
  */
 void finish_actor_step_and_status(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
     if (update_actor_movement_to_tile(body, position, render_state, entity) != 0) {
-        spend_actor_mp(entity, 4);
+        spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
         advance_status_timers(entity);
         if (check_actor_floor_trap(render_state, entity) > 0) {
             body->action_callback.handler = dispatch_actor_turn_and_motion;
@@ -866,7 +866,6 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
     s32 actor_flags;
     s32 scaled_height_delta;
     s32 move_value;
-    s32 flags_mask;
     s32 move_operand;
     u16 timer_or_flags;
 
@@ -878,7 +877,7 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
         SELECT_VIEW_FRAMES(sprite, block_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        body->action_count = 5;
+        body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
         body->action_data.halves.high = sample_terrain_surface_height(tile_center(sprite->tile_x),
@@ -912,18 +911,14 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
                 height_frame = body->action_count;
                 switch (height_frame) {
                 case 6:
-                    flags_mask = 0xF7FF0000;
                     body->height_offset.value = -0x20000 - ((body->action_data.halves.high
                         - body->tail.scratch.block.saved_height) << 0x10);
-                    flags_mask |= 0xFFFF;
-                    actor->flags1C &= flags_mask;
+                    actor->flags1C &= ~ACTOR_GROUNDED;
                     break;
                 case 5:
-                    flags_mask = 0xF7FF0000;
                     body->height_offset.value = 0 - ((body->action_data.halves.high
                         - body->tail.scratch.block.saved_height) << 0x10);
-                    flags_mask |= 0xFFFF;
-                    actor->flags1C &= flags_mask;
+                    actor->flags1C &= ~ACTOR_GROUNDED;
                     break;
                 case 4:
                     scaled_height_delta = (body->action_data.halves.high
@@ -967,7 +962,7 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
     if (body->action_timer <= 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 4);
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
@@ -1124,7 +1119,7 @@ void advance_actor_item_action_effect(ActorRecord *body, ObjectPosition *positio
                 actor->target =
                     scan_actor_along_heading(actor, sprite->tile_x,
                                   sprite->tile_y,
-                                  actor->facing, 0x10);
+                                  actor->facing, SPELL_CAST_SCAN_TILES);
                 target_x = abs(actor->target_tile_x);
                 target_y = abs(actor->target_tile_y);
                 actor->target_tile_x = target_x;

@@ -7,26 +7,17 @@ static inline PlayerRecord *menu_player(void)
 
 s32 get_menu_actor_index(ActorRecord *actor)
 {
-    PlayerRecord *player;
-
     if (actor == primary_actor_record->tail.player.familiars[0]) {
         return 0;
     }
     if (actor == primary_actor_record->tail.player.familiars[1]) {
         return 1;
     }
-    player = menu_player();
-    if (player->menu_alternate[0] != 0) {
-        if (actor == player->menu_alternate[0]) {
-            return 0;
-        }
+    if (menu_player()->menu_alternate[0] && actor == menu_player()->menu_alternate[0]) {
+        return 0;
     }
-    /* BYTES: Preserve the separate primary actor load for the second slot. */
-    player = menu_player();
-    if (player->menu_alternate[1] != 0) {
-        if (actor == player->menu_alternate[1]) {
-            return 1;
-        }
+    if (menu_player()->menu_alternate[1] && actor == menu_player()->menu_alternate[1]) {
+        return 1;
     }
     return 2;
 }

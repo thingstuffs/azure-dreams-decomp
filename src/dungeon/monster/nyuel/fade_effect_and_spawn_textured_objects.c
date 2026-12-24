@@ -45,7 +45,7 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
 
     body->spawn_count++;
     for (object_index = 0; object_index < 4; object_index++) {
-        object = allocate_flagged_object_node(0x12);
+        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != 0) {
             effect_data = NODE_BODY(object);
             effect_data->remaining_ticks = 1;

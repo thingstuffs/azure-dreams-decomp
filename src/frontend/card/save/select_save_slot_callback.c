@@ -20,7 +20,7 @@ void select_save_slot_callback(CardSaveOperationBody *base)
     index = base->entry_index;
     node = NODE_HEADER(base);
     if (card_slot_header_cache[index].marker == 0) {
-        result = get_table_entry_by_flag();
+        result = card_dev_get_remaining_block_summary();
         node = 0;
         node = NODE_HEADER(base);
         if (result < 3) {
@@ -32,7 +32,7 @@ void select_save_slot_callback(CardSaveOperationBody *base)
         }
     } else {
         base->completion_callback = refresh_save_slot_selection_and_resume_menu_input;
-        forward_target_initcardmessageobject(node);
+        card_dev_show_overwrite_protected_notice(node);
     }
     NODE_HEADER(base)->update_callback = func_80405A64;
 }

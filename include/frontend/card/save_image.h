@@ -16,7 +16,8 @@ typedef struct CardSaveImage {
     char title_and_reserved[0x5C]; /* description starts at +4; palette starts at +0x60 */
     CardSaveIconPalette icon_clut;
     u32 icon_frames[3][0x20]; /* three 16 x 16 frames of 4-bit pixels */
-    u8 pad_200[4];
+    /* The slot header of the save list starts here and runs on over the checksum and the first data words. */
+    u8 slot_header_start[4];
     s32 checksum;
     /* UNION: card_boot_load_save_and_clear_marker saves and clears the leading halfword of its save image
      * (fields.load_marker) and passes the same image to card_boot_store_save_xor_checksum, which XORs the

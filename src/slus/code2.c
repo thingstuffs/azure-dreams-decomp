@@ -79,8 +79,8 @@ void audio_set_all_track_tempo_steps(int unused, int value) {
     unsigned int count;
 
     index = 0;
-    if (audio_sequence_track_count[0] != 0) {
-        count = audio_sequence_track_count[0];
+    if (audio_sequence_track_count != 0) {
+        count = audio_sequence_track_count;
         do {
             audio_sequence_tracks[index].tick_step = value;
             audio_sequence_tracks[index].tempo = value;
@@ -131,15 +131,12 @@ void clear_vram_row_upload_cache(void) {
     }
 }
 
-struct Target_827C { char pad[0x28]; void *entry; };
-struct Source_827C { char pad[0xC]; struct Target_827C *target; };
-
 /*
- * Resolves the sprite resource ID, stores the matching slot address in the source target, and
- * returns the source.
+ * Resolves the sprite resource ID, stores the matching slot address in the sprite of the node, and
+ * returns the node.
  */
-struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *node, short entry_id) {
-    node->target->entry = &sprite_resource_slots[find_sprite_resource_slot_by_id(entry_id)];
+ObjectNodeHeader *bind_sprite_resource_slot_record(ObjectNodeHeader *node, short entry_id) {
+    node->sprite->animation_resource = &sprite_resource_slots[find_sprite_resource_slot_by_id(entry_id)].resource;
     return node;
 }
 
@@ -152,18 +149,6 @@ void item_clear_recorded_category_pair(int first_value, int second_value)
         GAME_STATE->item_data_keys[index].b = 0;
     }
 }
-
-/* shared D_80084960 table (0x9C stride) */
-typedef struct {
-    int unk00;
-    int unk04;
-    char pad08[4];
-    int unk0C;
-    char pad10[0xC];
-    int unk1C;
-    char pad20[0x9C - 0x20];
-} Entry80084960;
-extern Entry80084960 audio_channel_controls[];
 
 /*
  * Sign-extends the current dispatch mode into its saved field, then activates the scene resource
@@ -193,12 +178,12 @@ void audio_disable_reverb(void)
 /* Returns the indexed audio_channel_controls word at offset 4. */
 int audio_get_channel_pan(int unused, short index)
 {
-    return audio_channel_controls[index].unk04;
+    return audio_channel_controls[index].unk_04;
 }
 
 /* Returns the indexed audio_channel_controls pitch-bend word at offset 0x1C. */
 int audio_get_channel_pitch_bend(int unused, short index) {
-    return audio_channel_controls[index].unk1C;
+    return audio_channel_controls[index].f1C;
 }
 
 /*
@@ -206,7 +191,7 @@ int audio_get_channel_pitch_bend(int unused, short index) {
  * Each entry is 0x9C (156) bytes; the 32-bit field at 0x1C is read back by audio_get_channel_pitch_bend.
  */
 void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
-    audio_channel_controls[index].unk1C = value & 0x7F;
+    audio_channel_controls[index].f1C = value & 0x7F;
 }
 
 /* Publishes the selected descriptor and submits it as the payload of CD task six. */

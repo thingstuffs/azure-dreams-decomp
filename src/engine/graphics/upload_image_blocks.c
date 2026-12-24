@@ -3,8 +3,8 @@
 #include "engine/graphics.h"
 
 /* Uploads consecutive 0x2000-byte image blocks at offsets derived from the selected VRAM tile. */
-void upload_tile_image_blocks(u16 *image, s32 tile_id, s32 num_blocks) {
-    u16 *image_data;
+void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks) {
+    u32 *image_data;
     s32 block_index;
     s32 block_count;
     s32 tile;
@@ -32,9 +32,9 @@ loop_0:
             y += 0x80;
         }
         image_block_upload_y = y;
-        LoadImage(rect, (u32 *)image_data);
+        LoadImage(rect, image_data);
         block_index += 1;
-        image_data += 0x1000;
+        image_data += 0x800;
         if (block_index < (block_count & 0xFFFF))
             goto loop_0;
     }

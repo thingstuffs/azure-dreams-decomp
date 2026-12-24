@@ -48,7 +48,7 @@ void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *po
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
         if (actor->ai_mode >= 2 ||
-            try_dragon_attack(body, position, sprite, actor) == 0) {
+            try_monster_attack(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -98,9 +98,9 @@ void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *po
                 s32 target_y;
                 u16 *move_flags;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_x[(actor->approach_direction + (primary_actor_record->facing >> 9)) & 7];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_y[(actor->approach_direction + (primary_actor_record->facing >> 9)) & 7];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
@@ -176,9 +176,7 @@ void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *po
         }
     }
 
-    turn_index = -1;
-
-    while (++turn_index < 8) {
+    for (turn_index = 0; turn_index < 8; turn_index++) {
         turn_flags = body->action_state_flags;
         facing_or_flags = actor->facing;
         if (turn_flags & ACTION_FACING_ROUNDED_UP) {

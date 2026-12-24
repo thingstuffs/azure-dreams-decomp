@@ -21,7 +21,7 @@ struct SpriteFrameState;
 void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *position, SpriteFrameState *sprite, struct ActorRecord *actor_ptr);
 
 /* create_actor_at_tile.c */
-void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height);
+void *create_actor_at_tile(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height);
 
 /* create_actor_graphics_at_tile.c */
 void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16 height);
@@ -29,18 +29,15 @@ void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16
 /* create_actor_sprite_at_tile.c */
 struct SpritePartCommand;
 extern struct SpritePartCommand actor_tile_sprite_source;
-void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height);
+void *create_actor_sprite_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16 height);
 
 /* create_actor_with_tile_flags.c */
-struct ActorRecord *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height);
+struct ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* create_player_tile_actor_at_coordinates.c */
 void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height);
 extern struct SpriteSourceEntry *salam_tile_actor_frames[8];
 extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
-
-/* interpolate_actor_to_terrain_tile.c */
-s32 interpolate_actor_to_terrain_tile(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* move_actor_to_destination_tile.c */
 void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

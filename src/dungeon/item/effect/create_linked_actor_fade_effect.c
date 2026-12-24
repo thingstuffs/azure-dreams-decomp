@@ -20,7 +20,7 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
     ReturnMagicAscentBody *fade;
     ActorRecord *source_actor;
 
-    entity = allocate_list_node(2, &source->next);
+    entity = allocate_list_node(NODE_SPRITE, &source->next);
     if (entity != NULL) {
         unlink_node(source);
         retire_tracked_effect_by_id(source);

@@ -44,7 +44,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         }
         value = (u16)sequence->phase;
         sequence->heading = 0;
-        sequence->timer = state;
+        sequence->timer = 3;
         sequence->sequence_step = 0;
         value++;
         sequence->phase = value;

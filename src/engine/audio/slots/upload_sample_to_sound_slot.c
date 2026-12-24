@@ -9,7 +9,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
 {
     s16 slot_id;
     s32 slot_index;
-    SoundSampleSlot *slot;
+    SoundBankSlot *slot;
     s32 reserved_addr;
 
     sound_slot_transfer_cursor = 0;
@@ -35,7 +35,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
     slot->transfer.body_size = size;
     slot->marker = slot_id;
     slot->source = samples;
-    slot->sample_size = size;
+    slot->data_size = size;
     slot->transfer.volume = 0x7F;
     slot->transfer.pan = 0x40;
     slot->transfer.spu_address = sound_addr;

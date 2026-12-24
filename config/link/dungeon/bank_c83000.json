@@ -21,7 +21,8 @@
         "0x80174D4C": "0x80150D4C",
         "0x80174DB4": "0x80150DB4",
         "0x80170E7C": "0x8014CE7C",
-        "0x80170A28": "0x8014CA50"
+        "0x80170A28": "0x8014CA50",
+        "0x80170E70": "0x8014CE7C"
       }
     },
     {
@@ -167,7 +168,10 @@
       "home": "dungeon/func_80C40E64",
       "foff": "0xC84E64",
       "vma": "0x8014E664",
-      "size": 1104
+      "size": 1104,
+      "bindings": {
+        "0x80170E70": "0x8014CE7C"
+      }
     },
     {
       "row": "dungeon/func_80C652B4",
@@ -175,7 +179,10 @@
       "home": "dungeon/func_80C412B4",
       "foff": "0xC852B4",
       "vma": "0x8014EAB4",
-      "size": 1688
+      "size": 1688,
+      "bindings": {
+        "0x80170E70": "0x8014CE7C"
+      }
     },
     {
       "row": "dungeon/func_80C6594C",
@@ -183,7 +190,10 @@
       "home": "dungeon/func_80C4194C",
       "foff": "0xC8594C",
       "vma": "0x8014F14C",
-      "size": 772
+      "size": 772,
+      "bindings": {
+        "0x80170E70": "0x8014CE7C"
+      }
     },
     {
       "row": "dungeon/func_80C65C50",
@@ -191,7 +201,10 @@
       "home": "dungeon/func_80C41C50",
       "foff": "0xC85C50",
       "vma": "0x8014F450",
-      "size": 500
+      "size": 500,
+      "bindings": {
+        "0x80170E70": "0x8014CE7C"
+      }
     },
     {
       "row": "dungeon/func_80C65E44",

@@ -12,6 +12,6 @@
 void begin_transition_texture_read(unsigned char *task_state)
 {
     *task_state = 0;
-    Control_CD(CdlReadN, transition_texture_resource, 0);
+    Control_CD(CdlReadN, &transition_texture_resource, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, task_state);
 }

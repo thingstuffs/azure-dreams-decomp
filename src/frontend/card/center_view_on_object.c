@@ -8,5 +8,5 @@ void center_view_on_object(CardDevDialogDisplay *dialog) {
 
     item->block->fields.x = 0xA0;
     item->block->fields.y = 0x78;
-    item->payload.data = dialog->command_buffer;
+    item->draw_commands = dialog->command_buffer;
 }

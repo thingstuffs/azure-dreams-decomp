@@ -82,7 +82,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         actor->facing = direction;
         if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == 0) && !(g_dungeon_status.flags & TURN_FAST) &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
-            begin_dragon_directional_animation(body, position, sprite, actor);
+            begin_monster_hop_to_tile(body, position, sprite, actor);
             body->action_callback.handler = 0;
             actor->flags1C |= ACTOR_REFRESH_GROUND;
         } else {

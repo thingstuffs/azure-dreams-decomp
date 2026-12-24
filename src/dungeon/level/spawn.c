@@ -1,3 +1,4 @@
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/actor/actor_page.h"
@@ -207,7 +208,7 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
     s16 output_flags;
     s16 combined_flags;
     s16 output_value;
-    s32 minus_128;
+    s8 unidentified; /* ITEM_UNIDENTIFIED is the top bit of the byte, so it is loaded as -0x80 */
     s32 adjusted_value;
     u8 case_value;
 
@@ -220,11 +221,12 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
         if (entity_data->subtype != ITEM_ACID_RAIN_BALL) {
             output_value = (generate_random_value() & 7) | 4;
         }
-        output_flags = -0x80;
+        unidentified = ITEM_UNIDENTIFIED;
+        output_flags = unidentified;
         break;
     case ITEM_KIND_SWORD:
         if (entity_data->subtype == ITEM_DARK_SWORD) {
-            output_flags |= 0x40;
+            output_flags |= ITEM_CURSED;
         }
     /* fallthrough */
     case ITEM_KIND_SHIELD:
@@ -232,19 +234,19 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
             adjusted_value = (generate_random_value() & 3) - 1;
             output_value = adjusted_value;
             if (adjusted_value < 0) {
-                output_flags |= 0x40;
+                output_flags |= ITEM_CURSED;
             }
         }
     /* fallthrough */
     case ITEM_KIND_WAND:
-        minus_128 = -0x80;
-        combined_flags = output_flags | minus_128;
+        unidentified = ITEM_UNIDENTIFIED;
+        combined_flags = output_flags | unidentified;
         output_flags = combined_flags;
         if (generate_random_value() & 7) {
             break;
         }
         output_value = -1;
-        output_flags = combined_flags | 0x40;
+        output_flags = combined_flags | ITEM_CURSED;
         break;
     case ITEM_KIND_EGG:
         output_value = ((generate_random_value() & 0xFFFF) % 40U) + 0x3C;
@@ -274,39 +276,29 @@ void build_cumulative_item_weights(void)
     s32 item_index;
     s32 item_flags;
     s32 item_weight;
-    s32 weight_bits;
-    ItemCategory *weight_group;
-    ItemRecord *records;
-    s32 weight_kind;
+    s32 rarity_bits;
+    s32 rarity;
 
     total_weight = 0;
     for (category_index = 1; category_index < 0x13; category_index++) {
         for (item_index = 1; item_index < item_category_groups[category_index].count; item_index++) {
-            records = item_category_groups[category_index].records.full;
-            item_flags = records[item_index].flags;
-            if (item_flags & 0x10) {
-                continue;
-            }
-            if ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2) {
-                continue;
-            }
-            /* BYTES: the record is read a second time here; an indexed category reuses the first read. */
-            weight_group = (ItemCategory *)((u8 *)item_category_groups +
-                ((category_index << 3) + (category_index << 1)) * 2);
-            records = weight_group->records.full;
-            weight_bits = records[item_index].flags & 0x3000;
-            weight_kind = (weight_bits / 0x1000) & 3;
-            item_weight = 0x80;
-            if (weight_kind != 0) {
-                item_weight = 0x55;
-                if (weight_kind != 1) {
+            item_flags = item_category_groups[category_index].records.full[item_index].flags;
+            if ((item_flags & 0x10) || ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2)) {
+                item_weight = 0;
+            } else {
+                rarity_bits = item_category_groups[category_index].records.full[item_index].flags & 0x3000;
+                rarity = (rarity_bits / 0x1000) & 3;
+                if (rarity == 0) {
+                    item_weight = 0x80;
+                } else if (rarity == 1) {
+                    item_weight = 0x55;
+                } else if (rarity == 2) {
+                    item_weight = 0x20;
+                } else {
                     item_weight = 1;
-                    if (weight_kind == 2) {
-                        item_weight = 0x20;
-                    }
                 }
+                total_weight += item_weight;
             }
-            total_weight += item_weight;
         }
         spawn_category_weight_totals[category_index] = total_weight;
     }
@@ -316,120 +308,47 @@ void build_cumulative_item_weights(void)
 /* Selects an eligible category and item by rarity weight, writing zeros if the scan finds none. */
 s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     s32 category_index;
-    s32 selected_category;
-    s32 rarity;
-    s32 category_scale_or_weight;
-    ItemCategory *category;
     s32 item_index;
-    s32 scan_value;
-    u16 *category_threshold;
-    u16 *thresholds;
-    u16 *entry;
-    u16 item_flags;
-    s32 cumulative_weight;
-    u32 rng_result;
+    s32 item_flags;
+    s32 item_weight;
+    s32 rarity_bits;
+    s32 rarity;
+    u16 cumulative_weight;
     u16 random_weight;
-    unsigned long table_base_or_mode;
-    u8 *item_category_table;
-    ItemCategory *category_entry;
-    u16 *threshold_base;
-    u8 *item_offset;
 
-    rng_result = generate_random_value();
-    thresholds = spawn_category_weight_totals;
-    random_weight = thresholds[19];
-    random_weight = (rng_result & 0xFFFF) % random_weight;
-    category_index = 1;
-    threshold_base = thresholds;
-    category_threshold = threshold_base + 1;
-    category_scale_or_weight = random_weight;
+    random_weight = (u16)generate_random_value() % spawn_category_weight_totals[19];
     /*
      * BUG: equality selects the preceding category, but its item scan uses an exclusive upper bound. A roll at
      * a cumulative boundary falls through to item 0/0; equality should advance to the next category.
      */
-    while (1) {
-        if (!(*category_threshold < (u32)category_scale_or_weight)) {
-            item_index = 1;
-            break;
-        }
-        category_index += 1;
-        category_threshold += 1;
-        if (category_index >= 0x13) {
-            item_index = 1;
+    for (category_index = 1; category_index < 0x13; category_index++) {
+        if (spawn_category_weight_totals[category_index] >= random_weight) {
             break;
         }
     }
-    category_scale_or_weight = category_index * 4;
-    entry = &threshold_base[category_index];
-    table_base_or_mode = (unsigned long)item_category_groups;
-    category = &item_category_groups[category_index];
-    entry--;
-    cumulative_weight = *entry;
-    if (item_index < category->count) {
-        scan_value = category_index << 16;
-        item_category_table = (u8 *)table_base_or_mode;
-        table_base_or_mode = 2;
-        category_entry = category;
-        selected_category = scan_value >> 16;
-        item_offset = (u8 *)0x14;
-loop_6:
-        item_flags = *(u16 *)(item_offset + ((floor_spawns_isolated_8028BAA4_ItemCategoryRow *)(item_category_table
-            + ((category_scale_or_weight + category_index) * 4)))->item_table);
-        if (!(item_flags & 0x10)) {
-            if ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != (s32)table_base_or_mode) {
-                category_scale_or_weight = category_index * 4;
-                scan_value = item_category_table[((category_scale_or_weight + category_index) * 4) + 2];
-            } else {
-                scan_value = *(u16 *)(item_offset + ((floor_spawns_isolated_8028BAA4_ItemCategoryRow *)category_entry)->item_table) & 0x3000;
-                if (scan_value < 0) {
-                    scan_value += 0xFFF;
-                    rarity = (scan_value >> 0xC) & 3;
-                    category_scale_or_weight = 0x80;
-                    if (rarity != 0) {
-                        category_scale_or_weight = 0x55;
-                        if (rarity != 1) {
-                            category_scale_or_weight = 1;
-                            if (rarity == (s32)table_base_or_mode) {
-                                category_scale_or_weight = 0x20;
-                            }
-                        }
-                    }
-                    cumulative_weight += category_scale_or_weight;
-                    if (random_weight < (u32)(cumulative_weight & 0xFFFF)) {
-                        *category_out = category_index;
-                        *item_out = item_index;
-                        return selected_category;
-                    }
-                } else {
-                    rarity = (scan_value >> 0xC) & 3;
-                    category_scale_or_weight = 0x80;
-                    if (rarity != 0) {
-                        category_scale_or_weight = 0x55;
-                        if (rarity != 1) {
-                            category_scale_or_weight = 1;
-                            if (rarity == (s32)table_base_or_mode) {
-                                category_scale_or_weight = 0x20;
-                            }
-                        }
-                    }
-                    cumulative_weight += category_scale_or_weight;
-                    if (random_weight < (u32)(cumulative_weight & 0xFFFF)) {
-                        *category_out = category_index;
-                        *item_out = item_index;
-                        return selected_category;
-                    }
-                }
-                category_scale_or_weight = category_index * 4;
-                scan_value = item_category_table[((category_scale_or_weight + category_index) * 4) + 2];
-            }
+    cumulative_weight = spawn_category_weight_totals[category_index - 1];
+    for (item_index = 1; item_index < item_category_groups[category_index].count; item_index++) {
+        item_flags = item_category_groups[category_index].records.full[item_index].flags;
+        if ((item_flags & 0x10) || ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2)) {
+            item_weight = 0;
         } else {
-            category_scale_or_weight = category_index * 4;
-            scan_value = item_category_table[((category_scale_or_weight + category_index) * 4) + 2];
-        }
-        item_index += 1;
-        item_offset += sizeof(ItemRecord);
-        if (item_index < scan_value) {
-            goto loop_6;
+            rarity_bits = item_category_groups[category_index].records.full[item_index].flags & 0x3000;
+            rarity = (rarity_bits / 0x1000) & 3;
+            if (rarity == 0) {
+                item_weight = 0x80;
+            } else if (rarity == 1) {
+                item_weight = 0x55;
+            } else if (rarity == 2) {
+                item_weight = 0x20;
+            } else {
+                item_weight = 1;
+            }
+            cumulative_weight += item_weight;
+            if (cumulative_weight > random_weight) {
+                *category_out = category_index;
+                *item_out = item_index;
+                return (s16)category_index;
+            }
         }
     }
     *category_out = 0;
@@ -606,7 +525,7 @@ void restore_spawns_and_place_floor_traps(void) {
             dungeon_floor_object_positions[slot].x = x;
             dungeon_floor_object_positions[slot].y = y;
             amount = (generate_random_value() & 7) | 4;
-            object_flags = 0x80;
+            object_flags = TRAP_HIDDEN;
             height = TERRAIN_FROM_TOP;
         }
         floor_objects[slot].amount = amount;

@@ -1,6 +1,8 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "slus.h"
 #include "common.h"
+#include "shared/entity.h"
+#include "shared/direction.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
@@ -136,7 +138,8 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     }
                     bob_tick = entity->action_count++;
                     signed_tick = bob_tick;
-                    bob_angle = signed_tick * 0xE3;
+                    /* One turn for each run of the two animations, which take 9 frames each. */
+                    bob_angle = signed_tick * (ANGLE_FULL_TURN / 18);
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
                         SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, entity_state->facing);
@@ -144,7 +147,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 } else if (sprite->frameTable == hikewne_alt_direction_frames) {
                     bob_tick = entity->action_count++;
                     signed_tick = bob_tick;
-                    bob_angle = signed_tick * 0xE3;
+                    bob_angle = signed_tick * (ANGLE_FULL_TURN / 18);
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
                         SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, entity_state->facing);
@@ -153,16 +156,16 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
             }
 
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-                s32 height_adjust = -0x20;
+                s32 height_adjust = HOVER_HEIGHT;
                 height_offset = entity->height_offset.parts.high;
                 entity_flags = (u16)entity->height_offset.parts.high;
                 if (height_adjust < height_offset) {
-                    height_adjust = entity_flags - 8;
+                    height_adjust = entity_flags - HOVER_STEP;
                     entity->height_offset.parts.high = height_adjust;
                 } else {
-                    height_adjust = height_offset < -0x28;
+                    height_adjust = height_offset < HOVER_HEIGHT - HOVER_BAND;
                     if (height_adjust) {
-                        height_adjust = entity_flags + 8;
+                        height_adjust = entity_flags + HOVER_STEP;
                         entity->height_offset.parts.high = height_adjust;
                     }
                 }
@@ -197,7 +200,8 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     }
                     bob_tick = entity->action_count++;
                     signed_tick = bob_tick;
-                    bob_angle = signed_tick * 0xE3;
+                    /* One turn for each run of the two animations, which take 9 frames each. */
+                    bob_angle = signed_tick * (ANGLE_FULL_TURN / 18);
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
                         SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, entity_state->facing);
@@ -205,7 +209,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 } else if (sprite->frameTable == hikewne_alt_direction_frames) {
                     bob_tick = entity->action_count++;
                     signed_tick = bob_tick;
-                    bob_angle = signed_tick * 0xE3;
+                    bob_angle = signed_tick * (ANGLE_FULL_TURN / 18);
                     entity->action_work.height = rsin(bob_angle) << 7;
                     if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
                         SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, entity_state->facing);
@@ -214,16 +218,16 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
             }
 
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-                s32 height_adjust = -0x20;
+                s32 height_adjust = HOVER_HEIGHT;
                 height_offset = entity->height_offset.parts.high;
                 entity_flags = (u16)entity->height_offset.parts.high;
                 if (height_adjust < height_offset) {
-                    height_adjust = entity_flags - 8;
+                    height_adjust = entity_flags - HOVER_STEP;
                     entity->height_offset.parts.high = height_adjust;
                 } else {
-                    height_adjust = height_offset < -0x28;
+                    height_adjust = height_offset < HOVER_HEIGHT - HOVER_BAND;
                     if (height_adjust) {
-                        height_adjust = entity_flags + 8;
+                        height_adjust = entity_flags + HOVER_STEP;
                         entity->height_offset.parts.high = height_adjust;
                     }
                 }

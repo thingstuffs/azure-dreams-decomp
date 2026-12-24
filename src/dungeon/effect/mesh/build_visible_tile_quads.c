@@ -16,8 +16,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *globals = &g_game_work;
     LitMeshFace *style;
-    POLY_FT4 *prim;
-    GpuContext *render_state;
+    LitMeshQuadPacket *prim;
     s32 x;
     s32 y;
     s32 depth;
@@ -26,11 +25,10 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
 
     /* BYTES: Both normal components are cleared with one word store. Separate members produce two halfword stores. */
     *(s32 *)&scratch->rotation.vx = 0;
-    render_state = globals->draw_buffer;
     style = globals->map.cell_faces[4];
-    prim = render_state->packetCursor;
+    prim = globals->draw_buffer->packetCursor;
     scratch->rotation.vz = -0x1000;
-    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &globals->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
     while (tiles->x != 0) {
         if (tiles->height != 0x8000) {
@@ -69,16 +67,12 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
                 scratch->sort_depth = depth;
 
                 if ((u32)depth < 0x1E0) {
-                    gte_stsxy(&prim->x3);
-                    NormalColorCol(&scratch->rotation, (CVECTOR *)&globals->view.tint, (CVECTOR *)&prim->r0);
-                    /* BYTES: The first UV pair and palette selector are stored together. Separate members split the style word into three stores. */
-                    *(u32 *)&prim->u0 = style->uv_clut;
-                    /* BYTES: The second UV pair and texture-page selector are stored together. Separate members split the style word into three stores. */
-                    *(u32 *)&prim->u1 = style->uv_page;
-                    /* BYTES: The packed style UV pair is stored together. Separate members generate two byte stores. */
-                    *(u16 *)&prim->u2 = style->uv2;
-                    /* BYTES: The packed style UV pair is stored together. Separate members generate two byte stores. */
-                    *(u16 *)&prim->u3 = style->uv3;
+                    gte_stsxy(&prim->xy3);
+                    NormalColorCol(&scratch->rotation, (CVECTOR *)&globals->view.tint, (CVECTOR *)&prim->color);
+                    prim->uv_clut.word = style->uv_clut;
+                    prim->uv_page.word = style->uv_page;
+                    prim->uv2 = style->uv2;
+                    prim->uv3 = style->uv3;
                     setlen(prim, 9);
                     AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                     prim++;

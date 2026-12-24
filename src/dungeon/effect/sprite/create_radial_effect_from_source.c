@@ -103,7 +103,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     case BLOCKABLE_SPELL_BEGIN:
         texture_rect.words[0] = 0x01000340;
         texture_rect.words[1] = 0x00200020;
-        draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect.rect, 1, 0);
+        draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect, 1, 0);
 
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x555;
@@ -306,7 +306,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         sprite->color.c.r -= sprite->color.c.r >> 2;
         sprite->color.c.g -= sprite->color.c.g >> 2;
         sprite->color.c.b -= sprite->color.c.b >> 2;
-        if ((effect->unk_28->flags & 0x8000) == 0) {
+        if ((effect->unk_28->flags & NODE_REMOVE) == 0) {
             break;
         }
         if (owner->target != 0) {
@@ -476,7 +476,7 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
     ObjectNodeHeader *object;
     u16 counter;
 
-    object = allocate_list_node(2, &NODE_HEADER(controller)->next);
+    object = allocate_list_node(NODE_SPRITE, &NODE_HEADER(controller)->next);
     if (object != 0) {
         counter = radial_ring_active_effect_count[0];
         object->update_callback = create_radial_effect_from_source;
@@ -530,7 +530,7 @@ ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameS
     ObjectNodeHeader *object;
     SpriteFrameState *object_settings;
 
-    object = allocate_flagged_object_node(0x202);
+    object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = update_mesh_fade_color;
         register_node(object, linked_mesh_processor_address);
@@ -857,7 +857,7 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
     ObjectNodeHeader *object;
     GradientLineParticleBody *body;
 
-    object = allocate_list_node(0x202, &parent->next);
+    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != NULL) {
         object->update_callback = update_offset_particle_emitter;
         register_node(object, queue_shaded_line_chain);
@@ -936,7 +936,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
     ObjectNodeHeader *effect;
     FallingFadingSpriteBody *body;
 
-    effect = allocate_flagged_object_node(0x202);
+    effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = update_falling_fading_sprite;
         register_node(effect, project_sprite_chain);
@@ -1137,7 +1137,7 @@ void create_quad_fragment_effects(void) {
 
     for (quad_index = 0; quad_index < radial_glow_quad_count; quad_index++) {
         vertices = radial_glow_vertices;
-        fragment = allocate_flagged_object_node(0x202);
+        fragment = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (fragment != NULL) {
             fragment->update_callback = update_rotating_quad_effect;
             register_node(fragment, queue_linked_shaded_quads);

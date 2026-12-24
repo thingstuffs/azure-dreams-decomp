@@ -698,8 +698,15 @@ class Preflight:
     def step_unit(self):
         tools = [p for s, p in self.changed() if s != 'D' and p.startswith('tools/') and p.endswith('.py')]
         own = []
+        # The assembler front end keeps the layout of its upstream project: its tests import each other as a package and start
+        # in its own directory, all of them for any change there. The programs under aspsx/ need the original assembler.
+        front = any(p.startswith('tools/maspsx/') and not p.startswith('tools/maspsx/aspsx/') for p in tools)
+        listed = self.root/'tools/tests/known_failures.tsv'
+        no_tests = {l.split('\t')[0] for l in listed.read_text().splitlines() if l.split('\t')[1:2] == ['no-tests']} if listed.is_file() else set()
         for p in tools:
             path = Path(p)
+            if p.startswith('tools/maspsx/') or p in no_tests:
+                continue
             names = [path] if path.name.startswith('test_') else [
                 path.with_name('test_'+path.name), Path('tools/tests')/('test_'+path.name),
                 path.parent/'tests'/('test_'+path.name)]
@@ -724,10 +731,16 @@ class Preflight:
             log.append('=== %s\n%s%s' % (' '.join(group), out, err))
             if code:
                 failed.append('%s: %s' % (group[0] if len(group) == 1 else 'landing modules', last_line(err)[:80]))
+        if front:
+            code, out, err = run([self.py, '-m', 'unittest', 'discover', '-s', 'tests', '-t', '.'], self.root/'tools/maspsx',
+                                 env={k: v for k, v in env.items() if k != 'PYTHONPATH'})
+            log.append('=== tools/maspsx\n%s%s' % (out, err))
+            if code:
+                failed.append('tools/maspsx: %s' % last_line(err)[:80])
         (self.tmp/'unit.log').write_text('\n'.join(log))
         if failed:
             raise StepFailure('unit tests failed in %d group(s), first %s (log %s)' % (len(failed), failed[0], self.tmp/'unit.log'))
-        return 'landing modules + %d changed-tool module(s) pass' % len(own)
+        return 'landing modules + %d changed-tool module(s)%s pass' % (len(own), ' + the assembler front end' if front else '')
 
     # ---- 5. needs a current build
     def current_build(self):

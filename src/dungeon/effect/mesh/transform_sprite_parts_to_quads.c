@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "engine/graphics/sprite_packet.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -17,12 +18,10 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpritePartCommand *part;
-    POLY_GT4 *packet;
+    ShadedSpriteQuadPacket *packet;
     s16 vertex_x;
     s16 vertex_y;
     s32 color;
-    s32 u_end;
-    s32 v_end;
     u32 depth;
     u16 sprite_flags;
     u8 part_command;
@@ -56,14 +55,14 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
 
     part = sprite->source;
     scratch->sprite_flags = sprite->flags;
-    for (;;) {
+    for (;; part++) {
         if (!(part->flags & 0x20)) {
             scratch->uv_u_start = part->data.texture.u0;
             scratch->uv_v_start = part->data.texture.v0;
             scratch->uv_u_extent = part->data.texture.width;
             scratch->uv_v_extent = part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & 1) {
-                vertex_x = (0 - part->offset_x) - scratch->extent_x;
+                vertex_x = -part->offset_x - scratch->extent_x;
                 scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                 vertex_x -= scratch->uv_u_extent;
                 scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
@@ -74,7 +73,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                 scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
             }
             if ((part->flags ^ scratch->sprite_flags) & 2) {
-                vertex_y = (0 - part->offset_y) - scratch->extent_y;
+                vertex_y = -part->offset_y - scratch->extent_y;
                 scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                 vertex_y -= scratch->uv_v_extent;
                 scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
@@ -96,66 +95,48 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     | SPRITE_ON_SCREEN(packet->x1, packet->y1)
                     | SPRITE_ON_SCREEN(packet->x2, packet->y2)
                     | SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
-                    s32 tpage_base;
-                    s32 tpage;
-
                     sprite->flags &= ~SPRITE_OFFSCREEN;
-                    u_end = scratch->uv_u_extent + scratch->uv_u_start;
-                    scratch->uv_u_extent = u_end;
-                    if (u_end & 0x100) {
-                        scratch->uv_u_extent = u_end - 1;
+                    scratch->uv_u_extent += scratch->uv_u_start;
+                    if (scratch->uv_u_extent & 0x100) {
+                        scratch->uv_u_extent--;
                     }
-                    v_end = scratch->uv_v_extent + scratch->uv_v_start;
-                    scratch->uv_v_extent = v_end;
-                    if (v_end & 0x100) {
-                        scratch->uv_v_extent = v_end - 1;
+                    scratch->uv_v_extent += scratch->uv_v_start;
+                    if (scratch->uv_v_extent & 0x100) {
+                        scratch->uv_v_extent--;
                     }
                     scratch->uv_v_start <<= 8;
                     scratch->uv_v_extent <<= 8;
                     if (scratch->sprite_flags & 0x100) {
-                        packet->clut = sprite->clut;
+                        packet->tex0.halves.attr = sprite->clut;
                     } else {
-                        packet->clut = sprite->clut + part->clut;
+                        packet->tex0.halves.attr = sprite->clut + part->clut;
                     }
-                    /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                    *(s16 *)&packet->u0 = scratch->uv_v_start
+                    packet->tex0.halves.uv = scratch->uv_v_start
                         + scratch->uv_u_start;
-                    /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                    *(s16 *)&packet->u1 = scratch->uv_v_start
+                    packet->tex1.halves.uv = scratch->uv_v_start
                         + scratch->uv_u_extent;
-                    tpage_base = sprite->tpage_abr;
-                    if (tpage_base != 0) {
-                        tpage = tpage_base + (part->tpage & 0xFF9F);
-                    } else {
-                        tpage = part->tpage;
-                    }
-                    packet->tpage = tpage;
-                    /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                    *(s16 *)&packet->u2 = scratch->uv_v_extent
+                    packet->tex1.halves.attr = sprite->tpage_abr ?
+                        sprite->tpage_abr + (part->tpage & 0xFF9F) : part->tpage;
+                    packet->tex2.halves.uv = scratch->uv_v_extent
                         + scratch->uv_u_start;
-                    /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                    *(s16 *)&packet->u3 = scratch->uv_v_extent
+                    packet->tex3.halves.uv = scratch->uv_v_extent
                         + scratch->uv_u_extent;
                     if (packet->x0 > packet->x3) {
-                        packet->u1--;
-                        packet->u3--;
+                        packet->tex1.bytes.u--;
+                        packet->tex3.bytes.u--;
                     }
                     if (packet->y0 > packet->y3) {
-                        packet->v2--;
-                        packet->v3--;
+                        packet->tex2.bytes.v--;
+                        packet->tex3.bytes.v--;
                     }
                     color = sprite->color.word;
-                    /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
-                    *(s32 *)&packet->r3 = 0;
-                    /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
-                    *(s32 *)&packet->r2 = 0;
+                    packet->color3.word = 0;
+                    packet->color2.word = 0;
                     setlen(packet, 0xC);
-                    /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
-                    *(s32 *)&packet->r1 = color;
-                    /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
-                    *(s32 *)&packet->r0 = color;
+                    packet->color1.word = color;
+                    packet->color0.word = color;
                     part_command = part->code;
-                    packet->code = part_command;
+                    packet->color0.c.code = part_command;
                     sprite_flags = scratch->sprite_flags;
                     if (sprite_flags & 8) {
                         draw_command = sprite_flags & 4;
@@ -164,7 +145,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                         } else {
                             draw_command = part_command | 2;
                         }
-                        packet->code = draw_command;
+                        packet->color0.c.code = draw_command;
                     }
                     AddPrim(scratch->ordering_table + scratch->sort_depth,
                         packet);
@@ -178,9 +159,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
             }
         }
 
-        if ((s8)part->flags >= 0) {
-            part++;
-        } else {
+        if ((s8)part->flags < 0) {
             break;
         }
     }

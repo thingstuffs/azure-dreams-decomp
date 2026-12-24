@@ -30,7 +30,7 @@ enum ViperAttackPhase {
     VIPER_ATTACK_BEGIN = 0, /* keep the start point; off screen do the damage at once and go to RETURN */
     VIPER_ATTACK_STEP_BACK = 1, /* step back until the frames end */
     VIPER_ATTACK_LEAP = 2, /* leap up, still moving back; at the end of the frames turn the motion forward */
-    VIPER_ATTACK_STRIKE = 3, /* draw the trail and do the damage after seven ticks */
+    VIPER_ATTACK_STRIKE = 3, /* draw the trail and do the damage after seven ticks, off screen at once */
     VIPER_ATTACK_RECOVER = 4, /* wait for the end of the frames */
     VIPER_ATTACK_RETURN = 5, /* return to the start, spend MP, give control back; the target may lose attack */
 };
@@ -210,7 +210,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = viper_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_with_special;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

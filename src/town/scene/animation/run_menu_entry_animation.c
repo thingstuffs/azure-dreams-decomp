@@ -9,6 +9,7 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/game_state.h"
 #include "town/scene/object/menu_visual_data.h"
+#include "shared/object_node_flags.h"
 
 
 /* Updates timed object spawning, result displays, and the stored best value. */
@@ -157,7 +158,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
         clear_alternate_texture_regions_8003F75C(1);
         {
             u16 *flags = &NODE_HEADER(self)->flags;
-            *flags |= 0x8000;
+            *flags |= NODE_REMOVE;
         }
         self->flags |= 2;
         scene_object_flags |= 0x8000;

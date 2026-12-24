@@ -120,7 +120,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
                     actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, 0x10);
+                        actor->facing, SPELL_CAST_SCAN_TILES);
                     target_x = abs(actor->target_tile_x);
                     target_y = abs(actor->target_tile_y);
                     actor->target_tile_x = target_x;
@@ -158,7 +158,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         body->action_timer = 10;
         body->action_phase++;
 
-        effect_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        effect_object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (effect_object != 0) {
             SelectedItemActionEffectBody *effect_state;
             SpriteFrameState *effect_sprite;

@@ -26,7 +26,7 @@ typedef struct CreatureState CreatureState;
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Garuda with default frames at garuda_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-void *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 kind;
     s32 left;
     ActorRecord *work = NULL;

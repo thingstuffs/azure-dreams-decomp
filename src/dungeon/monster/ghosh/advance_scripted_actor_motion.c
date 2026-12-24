@@ -90,7 +90,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->velocity_x.v = 0;
         actor->action_count = 0;
         actor->action_work.parts.high = 0;
-        actor->height_offset.parts.high = -0x20;
+        actor->height_offset.parts.high = HOVER_HEIGHT;
         break;
     case 9:
         if (actor->action_timer++ < 7) {
@@ -299,7 +299,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_1, scripted_actor->facing);
         break;
     case 20:
-        release_scripted_ghosh_actor();
+        release_scripted_actor();
         break;
     default:
         break;

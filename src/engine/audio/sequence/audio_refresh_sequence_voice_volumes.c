@@ -4,7 +4,6 @@
 
 
 /* Pass the selected shared audio channel control to the voice volume updater. */
-extern AudioChannelControl audio_channel_controls[16];
 
 
 /* Process each entry with a valid dispatch index using its dispatch record and parameters. */

@@ -15,5 +15,5 @@
 // Initializes the state and applies a table entry selected by the combined source and global index.
 struct SpriteFrameState;
 extern u8 noise_hop_start_direction_frames[9];
-void begin_noise_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_monster_hop_with_two_frame_windup(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

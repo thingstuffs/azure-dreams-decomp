@@ -1,6 +1,7 @@
 /* Frame packet limits, audio command helpers, icon and experience lookups, and signed-word sorting. */
 #include "common.h"
 #include "engine/audio/commands.h"
+#include "engine/audio/sequence.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "engine/entity.h"
@@ -20,18 +21,6 @@ short enqueue_audio_command(u16 command)
     audio_command_queue[*audio_command_queue] = command;
     return 0;
 }
-
-/* shared D_80084960 table (0x9C stride) */
-typedef struct {
-    int unk00;
-    int unk04;
-    char pad08[4];
-    int unk0C;
-    char pad10[0xC];
-    int unk1C;
-    char pad20[0x9C - 0x20];
-} Entry80084960;
-extern Entry80084960 audio_channel_controls[];
 
 /* Clamp a 16-bit signed value to the range [0, 0x7F]. */
 s32 clamp_sound_value_to_seven_bits(s16 value) {
@@ -77,11 +66,9 @@ s32 is_frame_packet_arena_overflowed(const u8 *cursor)
     return *limit < (u32)cursor;
 }
 
- /* size 0x9C (156) */
-
-/* Store a byte value in the selected entry's first word. */
+/* Set the program number of a sequence channel. */
 void set_audio_channel_program(unsigned char entry_index, unsigned char program) {
-    audio_channel_controls[entry_index].unk00 = program;
+    audio_channel_controls[entry_index].program = program;
 }
 
 /* Sort the array of four-byte elements using compare_int_values. */
@@ -95,5 +82,5 @@ void sort_signed_word_array(int count, int *words)
 /* Return the word at offset 0xC in the selected table entry. */
 int read_audio_channel_control(int unused_0, short entry_index, int unused_2)
 {
-    return audio_channel_controls[entry_index].unk0C;
+    return audio_channel_controls[entry_index].unk_0C;
 }

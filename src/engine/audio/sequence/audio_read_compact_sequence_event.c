@@ -38,22 +38,20 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     if ((u32)command_index >= 0x3A) {
         goto default_command;
     }
-    command = command_index;
-    switch (command) {
-
-    case 4:
+    switch (command & 0x7F) {
+    case 74:
         audio_sequence_note_off(entity->channel, entity->running_status, 0);
         return 0;
-    case 5:
+    case 75:
         audio_sequence_note_off(entity->channel, entity->running_status, 0);
         return 1;
-    case 1:
+    case 71:
     {
         u32 slot_index;
         s32 next_byte = read_sequence_byte(entity);
         u32 slot_count;
         operand = next_byte;
-        slot_count = audio_sequence_track_count[0];
+        slot_count = audio_sequence_track_count;
         slot_index = 0;
         while (slot_index < slot_count) {
             audio_sequence_tracks[slot_index].tick_step = ((next_byte & 0x7F) << 1) + 2;
@@ -61,28 +59,28 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
         }
         return 0 < (operand & 0x80);
     }
-    case 2:
+    case 72:
     {
         s32 next_byte = read_sequence_byte(entity);
         operand = next_byte;
         set_channel_control_and_notify(entity->channel, 0, next_byte & 0x7F);
         break;
     }
-    case 3:
+    case 73:
     {
         s32 next_byte = read_sequence_byte(entity);
         operand = next_byte;
         set_audio_channel_program(entity->channel, next_byte & 0x7F);
         break;
     }
-    case 0:
+    case 70:
     {
         s32 next_byte = read_sequence_byte(entity);
         operand = next_byte;
         entity->channel = next_byte & 0xF;
         break;
     }
-    case 57:
+    case 127:
         operand = read_sequence_byte(entity);
         entity->track_finished = 1;
         break;

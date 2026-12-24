@@ -5,8 +5,8 @@
 #include "slus.h"
 #include "slus/data.h"
 
-/* Builds and returns a shared descriptor for the record ID and packed value. */
-s32 *build_sprite_metadata_read_descriptor(s16 record_id, s32 packed_value) {
+/* Builds the shared read request for the metadata of a sprite resource. */
+s32 *build_sprite_metadata_read_descriptor(s16 record_id, void *destination) {
     s32 count;
     s32 offset;
 
@@ -21,6 +21,6 @@ s32 *build_sprite_metadata_read_descriptor(s16 record_id, s32 packed_value) {
         }
         count = 0x1A;
     }
-    pack_tagged_resource_descriptor(count, packed_value, sprite_metadata_read_descriptor, offset);
+    pack_tagged_resource_descriptor(count, destination, sprite_metadata_read_descriptor, offset);
     return sprite_metadata_read_descriptor;
 }

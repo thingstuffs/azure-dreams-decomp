@@ -16,9 +16,8 @@
 /* Updates directional movement, then stops or returns the entity to its grid position. */
 void update_directional_grid_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
-    s32 current_x;
     s32 current_y;
-    s32 target_x;
+    s32 distance_x;
     s32 tracked_addr;
     s32 table_index;
     short *y_table;
@@ -79,14 +78,11 @@ void update_directional_grid_movement(ActorRecord *body, ObjectPosition *motion,
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v =
-                ((target_x - current_x) << 15) /
-                body->action_timer;
+            distance_x = distance_to_tile_center(sprite->tile_x, motion->x.w.i);
+            current_y = motion->y.w.i;
+            motion->velocity_x.v = (distance_x << 15) / body->action_timer;
             motion->velocity_y.v =
-                ((tile_origin(sprite->tile_y) - current_y) << 15) /
+                (distance_to_tile_center(sprite->tile_y, current_y) << 15) /
                 body->action_timer;
         }
         body->action_timer--;

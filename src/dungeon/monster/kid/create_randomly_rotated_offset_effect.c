@@ -17,7 +17,7 @@ void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosi
     SpriteFrameState *data;
     ObjectPosition *pos;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         part = NODE_BODY(node);
         part->lifetime = 65;

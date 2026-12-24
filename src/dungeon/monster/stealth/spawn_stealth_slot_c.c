@@ -3,6 +3,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/monster/stealth/spawn_variant_slot_c.h"
+#include "dungeon/monster/turn_dispatch.h"
 #include "modules/dungeon_ovl_7f217800.h"
 #include "shared/monster_ids.h"
 #include "dungeon/actor/state_ids.h"
@@ -12,7 +13,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select, then finish through the mode branch that either zeroes or arms the actor's 0xA6 state. */
 /* Creates Stealth with frames at stealth_slot_c_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */
-void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 mode;
@@ -58,7 +59,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.address = func_80158F74;
+        actor->action_callback.handler = dispatch_monster_actions_with_special;
         actor->action_data.halves.low = -1;
         if (mode != 0) {
             actor->action_data.halves.high = 0;

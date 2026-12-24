@@ -40,8 +40,8 @@ void move_item_to_shop_target_and_store(TownObjectRecord *object, struct MovingC
         flags = &NODE_HEADER(object)->flags;
         ticks_or_flags = *flags;
         global_flags = &object_flag_block.flags;
-        *flags = ticks_or_flags | 0x8000;
-        *global_flags = *global_flags | 0x8000;
+        *flags = ticks_or_flags | NODE_REMOVE;
+        *global_flags = *global_flags | OBJECT_REMOVE_PENDING;
         dispatch_paired_table_values();
     }
 }

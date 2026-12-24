@@ -4,7 +4,6 @@
 #include "common.h"
 #include "town/scene/event.h"
 
-extern u8 scene_event_data[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Select fixed data by mode or look up data using the current table index. */

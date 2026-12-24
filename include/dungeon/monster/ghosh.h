@@ -12,6 +12,7 @@ struct ActorRecord;
 #include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 
 
 extern SpritePartTexture ghosh_sprite_payload_template;
@@ -71,7 +72,7 @@ extern u8 ghosh_ready_action_frames[];
 
 void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template);
 void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initial_value, s32 unused, s16 spread_mode);
-void release_scripted_ghosh_actor(void);
+void release_scripted_actor(void);
 
 
 void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -108,7 +109,6 @@ void select_boss_direction_frame(void *record_data);
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* begin_ghosh_front_attack.c and its imports. */
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 void install_boss_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *flag_owner);
 
 void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -123,7 +123,7 @@ void clear_actor_action_markers(ActorRecord *actor);
 void update_boss_timed_animation(struct ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, struct ActorRecord *actor);
 
 void create_fade_message_effect(void);
-void *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
 void create_sprite_above_boss(void);
 void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z);
 struct GhoshTrailEmitterBody;

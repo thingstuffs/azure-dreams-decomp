@@ -35,7 +35,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     result = 0;
     changed = 0;
     base = &g_game_work;
-    if (dungeon_floor_flags & 0x40000) {
+    if (dungeon_floor_flags & FLOOR_CAMERA_LOCKED) {
         stopped = 1;
     }
     else {

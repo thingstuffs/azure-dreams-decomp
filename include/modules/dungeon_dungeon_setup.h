@@ -38,23 +38,24 @@ struct ObjectPosition;
 #include "shared/entity.h"
 #include "sdk/rand.h"
 extern FloorMonsterSpawn monster_spawn_records[];
-extern u8 dungeon_music_restart_pending[16];
+#include "engine/audio/data.h"
 #include "dungeon/level/generation_cell.h"
 void *bzero(void *, s32);
 extern s32 deepest_floor_alias;
-extern M2C_UNK dungeon_setup_file_entry_0;
-extern M2C_UNK dungeon_setup_file_entry_1;
-extern M2C_UNK dungeon_setup_file_entry_2;
-extern M2C_UNK dungeon_setup_file_entry_3;
-extern M2C_UNK dungeon_setup_file_entry_5;
-extern M2C_UNK dungeon_setup_file_entry_4;
+struct CdReadCommand;
+extern struct CdReadCommand dungeon_setup_file_entry_0;
+extern struct CdReadCommand dungeon_setup_file_entry_1;
+extern struct CdReadCommand dungeon_setup_file_entry_2;
+extern struct CdReadCommand dungeon_setup_file_entry_3;
+extern struct CdReadCommand dungeon_setup_file_entry_5;
+extern struct CdReadCommand dungeon_setup_file_entry_4;
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
 extern void clear_floor_resource_state_table(void);
 #include "dungeon/actor/effect.h"
 #include "engine/item.h"
-extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
+#include "slus.h"
 #include "modules/control_cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
 extern s32 tower_entry_count_alias;
@@ -72,7 +73,7 @@ struct PlayerRecord;
 struct SpriteFrameState;
 #include "dungeon/player/attack_frame_data.h"
 #include "dungeon/player/input.h"
-extern u8 monster_resource_cache_slots[];
+#include "dungeon/item/monster_resource_slots_g00325.h"
 struct GameView;
 static __inline__ void set_light_vectors(struct GameView *view_state, s16 x, s16 y);
 void init_dungeon_view(void);

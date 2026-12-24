@@ -16,6 +16,7 @@
 #include "engine/graphics.h"
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -37,7 +38,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         player->actor.action_timer = 0xC;
     }
     if (player->damage_reaction_flags & 1) {
-        begin_player_damage_reaction(&player->actor, motion, sprite, actor);
+        begin_player_damage_reaction(player, motion, sprite, actor);
         return;
     }
     if ((sprite->frameTable == player_damage_frames_2)
@@ -73,7 +74,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
             *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         if (actor->hp == 0) {
-            if (dungeon_floor_flags & 0x08000000) {
+            if (dungeon_floor_flags & FLOOR_PLAYER_SURVIVES) {
                 actor->hp = 1;
             } else {
                 actor->hp = 0;

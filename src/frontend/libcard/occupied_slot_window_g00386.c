@@ -15,22 +15,22 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     slot = slot_owner->pointers[5];
     slot->block->fields.x = 0x70;
     slot->block->fields.y = 0x10;
-    slot->payload.data = &card_boot_occupied_slot_display_payload;
+    slot->draw_commands = &card_boot_occupied_slot_display_payload;
 
     slot = slot_owner->pointers[1];
-    slot->payload.data = decode_fullwidth_text(slot_owner->title_glyphs, card_save_slot_metadata[slot_owner->slot_index].title, 1);
+    slot->draw_commands = decode_fullwidth_text(slot_owner->title_glyphs, card_save_slot_metadata[slot_owner->slot_index].title, 1);
     slot->block->fields.x = 0xF0;
     slot->block->fields.y = 0x91;
 
     slot = slot_owner->pointers[4];
     format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].unk_2C, 4, data_buffer);
     remap_flagged_string_bytes(data_buffer);
-    slot->payload.data = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
+    slot->draw_commands = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
     slot->block->fields.x = 0x147;
     slot->block->fields.y = 0x91;
 
     slot = slot_owner->pointers[7];
-    slot->payload.data = slot_owner->wide_panel;
+    slot->draw_commands = slot_owner->wide_panel;
     slot->block->fields.x = 0xAE;
     slot->block->fields.y = 0x18;
 }
@@ -42,15 +42,15 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     target = window->pointers[6];
     target->block->fields.x = 0xFA;
     target->block->fields.y = 0x10;
-    target->payload.data = &card_boot_alternate_slot_display_payload;
+    target->draw_commands = &card_boot_alternate_slot_display_payload;
 
     target = window->pointers[3];
-    target->payload.data = decode_fullwidth_text(window->alternate_glyphs, card_alternate_slot_label_message, 1);
+    target->draw_commands = decode_fullwidth_text(window->alternate_glyphs, card_alternate_slot_label_message, 1);
     target->block->fields.x = 0x178;
     target->block->fields.y = 0x90;
 
     target = window->pointers[8];
-    target->payload.data = window->small_panel;
+    target->draw_commands = window->small_panel;
     target->block->fields.x = 0x10C;
     target->block->fields.y = 0x18;
 }

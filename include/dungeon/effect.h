@@ -8,23 +8,8 @@ struct ViewSlotWork;
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "dungeon/effect/object.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect/motion/variant_effect_with_random_motion.h"
-
-/* Scratch slots used while projecting linked point tiles and their draw modes. */
-typedef struct LinkedPointScratch {
-    u16 x;
-    u16 y;
-    u16 z;
-    u8 pad06[0x12];
-    union LinkedPointPacket *cursor;
-    u8 pad1C[4];
-    u32 *ot;
-    u8 pad24[0x6C];
-    s32 xy;
-    s32 depth;
-    u8 pad98[0x28];
-    u32 index;
-} LinkedPointScratch;
 
 
 /* Difference of two positions, one s32 per axis (the direction-angle helpers' stack delta). */
@@ -33,6 +18,26 @@ typedef struct PositionDelta {
     s32 y;
     s32 z;
 } PositionDelta;
+
+/* What create_actor_value_popup shows: a kind, POPUP_FLASHING or not, and in the low four bits the palette of the text:
+ * 0 HP by an item or a wand, 2 for actors with ACTOR_CLASS_ENABLED, 3 for the others, for damage and for failed effects,
+ * 4 healing spells and the percentage of an egg, 7 gold. */
+enum ActorValuePopupFormat {
+    POPUP_NUMBER = 0,
+    POPUP_HP_RESTORED = 0x10, /* by an item or a wand: an icon before the number */
+    POPUP_STAT_HALVED = 0x50, /* attack or defense taken away */
+    POPUP_EXPERIENCE = 0x80,  /* the number and EXP */
+    POPUP_GOLD = 0x90,        /* the number and G */
+    POPUP_PERCENT = 0xA0,     /* the number and a percent sign */
+    POPUP_FLASHING = 0x8000
+};
+
+/* Values for create_actor_value_popup that show a word in place of a number. */
+enum ActorValuePopupLabel {
+    POPUP_LABEL_MISS = -1,
+    POPUP_LABEL_LEVEL_UP = -2,
+    POPUP_LABEL_LEVEL_DOWN = -3
+};
 
 /* Body created for the player tile actor's fading primitive callback. */
 typedef struct SourceLinkedFadeEffectBody {
@@ -92,7 +97,7 @@ void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosit
 struct Other;
 s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source);
 s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite);
-s16 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value);
+s16 select_nearby_target_and_initialize_slot(void *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value);
 void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
 
 struct ObjectNodeHeader;
@@ -131,33 +136,6 @@ void update_orbit_ring_spell(struct OrbitRingSpell *spell, struct ObjectPosition
 /* The callback at 0x80024714 reads only its first argument. */
 struct GrowingTargetRipple;
 s32 draw_rippled_screen_strips(struct GrowingTargetRipple *ripple);
-
-/* Scratch work used to project both ends of a shaded spell line. */
-typedef struct ShadedSpellLineScratch {
-    u8 pad_00[0x18];
-    u32 *ordering_table;
-    u8 pad_1c[0x48];
-    u16 start_x;
-    u16 start_y;
-    u16 start_z;
-    u8 pad_6a[2];
-    u16 end_x;
-    u16 end_y;
-    u16 end_z;
-    u8 pad_72[0x12];
-    s32 depth_cue;
-    s32 gte_flag;
-    u8 pad_8c[0x28];
-    s32 depth_bucket;
-    u8 pad_b8[0x20];
-    u16 start_screen_x;
-    u16 start_screen_y;
-    u16 end_screen_x;
-    u16 end_screen_y;
-    u8 pad_e0[0x14];
-    s32 start_depth;
-    s32 end_depth;
-} ShadedSpellLineScratch;
 
 extern u8 egg_bomb_no_room_message[];
 extern u8 egg_bomb_spawn_prefix_text[20];

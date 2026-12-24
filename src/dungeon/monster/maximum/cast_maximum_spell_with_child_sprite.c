@@ -106,7 +106,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
                 }
             } else {
                 actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                    actor->facing, 0x10);
+                    actor->facing, SPELL_CAST_SCAN_TILES);
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
@@ -119,7 +119,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             body->action_phase++;
-            new_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
+            new_effect = (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             body->action_work.effect_node = new_effect;
             if (new_effect == NULL) {
                 return;
@@ -152,7 +152,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->action_callback.handler = dispatch_dragon_actions;
+            body->action_callback.handler = dispatch_monster_actions_without_special;
             actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
@@ -199,7 +199,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = dispatch_dragon_actions;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;

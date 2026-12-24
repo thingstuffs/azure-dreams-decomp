@@ -44,11 +44,11 @@ class AccountingIntegration(unittest.TestCase):
         self.write('pin.json',dict(pin='test',commit='1234567890abcdef',extracted_at='fixed'))
         (self.root/'config').mkdir()
         (self.root/'config/decomp_audit_baseline.json').write_text('{"sites":{}}')
-        for file in ['accounting_modules.py','row_cache.py','levels.py','status.py','common.py','pin_census.py','census.py','call_arity.py','gate/gen_noreturn_syms.py']:
+        for file in ['accounting_modules.py','row_cache.py','levels.py','status.py','common.py','pin_census.py','census.py','call_arity.py']:
             dest=self.root/'tools'/file;dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(TOOLS/file,dest)
         self.placement={};self.context={}
-        for obj, names in [(L,('_FID','_CONTAINER_SYMS')),
+        for obj, names in [(L,('_FID',)),
                            (C,('_SITES','_VOID_EXACT_TARGETS','_DECLARED_VOID')),
                            (A,('_NAMES','_DEFIDX'))]:
             for name in names:
@@ -74,7 +74,7 @@ class AccountingIntegration(unittest.TestCase):
 
     def reset_process_memos(self):
         # Emulate separate CLIs while retaining only the on-disk row cache.
-        L._FID=None;L._CONTAINER_SYMS={}
+        L._FID=None
         C._SITES=None;C._VOID_EXACT_TARGETS=None;C._DECLARED_VOID=None
         A._NAMES=None;A._DEFIDX=None
 

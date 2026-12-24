@@ -7,7 +7,7 @@
 #include "town/scene/event/home_bath_script.h"
 #include "town/player/state.h"
 
-extern u8 scene_event_data[];
+#include "town/scene/event_buffer_data.h"
 
 
 /* Flip the current slot's toggle byte, point the dispatcher at the matching handler and raise two events. */

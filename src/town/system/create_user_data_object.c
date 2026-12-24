@@ -19,7 +19,7 @@ void create_user_data_object(s32 user_data) {
     TownUserDataBody *instance_data;
     s32 color;
 
-    object = allocate_flagged_object_node(0x15);
+    object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = D_80023E64;
         instance_data = NODE_BODY(object);

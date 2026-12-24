@@ -73,29 +73,11 @@ typedef struct DisplayPositionWords {
     int unk8;
 } DisplayPositionWords;
 
-/* Eight-byte screen rectangle: unsigned X/size and signed Y. */
-typedef struct GpuRect {
-    unsigned short x;
-    short y;
-    /* UNION: draw_textured_ellipse reads the width and height halfwords of a rectangle and then copies the
-     * same two halfwords as one word into the fill packet. */
-    union {
-        unsigned int word4;
-        struct {
-            short z;
-            short w;
-        } half;
-    } data;
-} GpuRect;
-
-/* Alternate construction views retain the original aligned word stores. */
-/* UNION: begin_map_marker_draw fills the buffer as two words and passes the same storage to
- * draw_textured_ellipse as its rectangle; advance_paired_object_sequence fills it by halfwords before the
- * same call. */
+/* UNION: begin_map_marker_draw fills the rectangle as two words and passes it to draw_textured_ellipse, which reads
+ * its members, copies width and height as one word into the fill packet and gives the same RECT to SetDrawArea. */
 typedef union GpuRectBuffer {
     int words[2];
-    short halves[4];
-    GpuRect rect;
+    RECT rect;
 } GpuRectBuffer;
 
 #endif

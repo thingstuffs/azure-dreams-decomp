@@ -657,7 +657,7 @@ void dispatch_menu_update_callback(MenuProgressState *progress) {
     menu_update_callbacks[progress->mode](progress);
     progress->current++;
     if (progress->maximum < progress->current) {
-        set_entry_destination_and_value(progress->entries, progress->commands->lines);
+        set_entry_destination_and_value(progress->entries, &progress->commands->lines[0].command);
         position_menu_grid_entries(progress->entries, progress->cell_index);
         NODE_HEADER(progress)->update_callback = advance_enabled_menu_stream;
     }
@@ -722,12 +722,12 @@ ItemMenuPart *build_menu_entry_chain(ItemMenuPart **parts) { return build_revers
  * returning the command list.
  */
 void *initialize_menu_record_for_mode(MenuProgressCommands *commands, s32 mode) {
-    copy_menu_record_template((PackedMenuLine *)commands->lines);
+    copy_menu_record_template(commands->lines);
     if (mode == 1) {
-        commands->lines[0].x = -0x31;
-        commands->lines[1].x = -0x31;
-        commands->lines[0].width = 0x63;
-        commands->lines[1].width = 0x63;
+        commands->lines[0].command.x = -0x31;
+        commands->lines[1].command.x = -0x31;
+        commands->lines[0].command.width = 0x63;
+        commands->lines[1].command.width = 0x63;
     }
     return commands;
 }

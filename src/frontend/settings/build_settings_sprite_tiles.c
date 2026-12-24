@@ -15,7 +15,6 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
     s32 tile_row;
     s32 tile_col;
     s32 tile_y;
-    s32 page_x;
     u16 scroll_y;
     s32 screen_y;
     s16 screen_x;
@@ -33,7 +32,6 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
             do {
                 tile_col = 1;
                 tile_y = tile_row << 8;
-                page_x = 0x280;
                 do {
                     sprite = draw_work->draw_buffer->packetCursor;
                     draw_work->draw_buffer->packetCursor = sprite + 1;
@@ -57,10 +55,9 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     draw_mode = ctx->packetCursor;
                     ctx->packetCursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, 0,
-                                  GetTPage(1, 3, page_x, tile_y) & 0xFFFF, 0);
+                                  GetTPage(1, 3, (0x200 + tile_col * 0x80), tile_y) & 0xFFFF, 0);
                     tile_col -= 1;
                     addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);
-                    page_x -= 0x80;
                 } while (tile_col >= 0);
                 tile_row += 1;
             } while (tile_row < 2);

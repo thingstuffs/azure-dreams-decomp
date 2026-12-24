@@ -10,6 +10,7 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/status.h"
 #include "engine/node/allocation.h"
+#include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 
 
@@ -17,7 +18,6 @@ struct ObjectNodeHeader;
 
 
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 #include "engine/texture.h"
 
 extern void func_8016AB64(void *actor, void *motion, void *sprite_arg);

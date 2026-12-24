@@ -24,7 +24,7 @@
  * low two bits of the spawn flags select (or a random sleep status when none are set), then moves
  * it to a valid tile.
  */
-void *spawn_griffon_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_griffon_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -43,7 +43,7 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_GRIFFON;
         register_node(obj, project_sprite_chain);
 

@@ -107,11 +107,9 @@ void update_gym_minigame(GymState *state_obj) {
         ObjectPosition *motion = &view_reference_entity;
         void (*loop_asset)(GymSpriteObject *);
         char **table_base;
-        char **table_cursor;
-        s8 one;
+        s8 node_flags;
         s16 flag_one;
         ObjectNodeHeader **list_head;
-        s32 display_y;
 
         main_state->facing =
             (main_state->facing + 0x200) & 0xFFF;
@@ -121,7 +119,7 @@ void update_gym_minigame(GymState *state_obj) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             if ((cur_angle == 0) && (service_script_controller() == 0)) {
                 SD_Call(0x200);
-                one = 1;
+                node_flags = NODE_PLAIN_SPRITE;
                 list_head = &NODE_HEADER(main_state)->next;
                 flag_one = gym_lane;
                 main_state->sub_callback = fall_to_ground_height;
@@ -136,7 +134,7 @@ void update_gym_minigame(GymState *state_obj) {
                 gym_lane_delay = 0;
                 view_reference_entity.x.v = gym_view_reference_x << 16;
 
-                obj = allocate_list_node(one, list_head);
+                obj = allocate_list_node(node_flags, list_head);
                 if (obj != NULL) {
                     obj->update_callback = gym_object_callback;
                     register_node(obj, build_menu_line_tile_packets);
@@ -154,32 +152,26 @@ void update_gym_minigame(GymState *state_obj) {
                 count = 1;
                 loop_asset = update_linked_four_column_number;
                 table_base = gym_score_text_buffer_pointers;
-                table_cursor = table_base + 1;
-                display_y = 0xB0;
-loop_0:
-                obj = allocate_list_node(1, &scene_object_list_anchor.next);
-                if (obj != NULL) {
+                do {
+                    obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+                    if (obj != NULL) {
+                        sprite = NODE_BODY(obj);
 
-                    sprite = NODE_BODY(obj);
+                        obj->update_callback = loop_asset;
+                        register_node(obj, text_sprite_builder_address);
+                        sprite->x = 0xCC;
+                        sprite->blend_mode = 3;
+                        sprite->y = 0xA4 + count * 0xC;
+                        sprite->clut = 0x7C80;
+                        sprite->color = 0x808080;
+                        sprite->controller = state_obj;
+                        sprite->value = count ? &state_obj->score : &GAME_STATE->gym_high_score;
+                        sprite->text = table_base[count];
+                    }
+                    count--;
+                } while (count >= 0);
 
-                    obj->update_callback = loop_asset;
-                    register_node(obj, text_sprite_builder_address);
-                    sprite->x = 0xCC;
-                    sprite->blend_mode = 3;
-                    sprite->y = display_y;
-                    sprite->clut = 0x7C80;
-                    sprite->color = 0x808080;
-                    sprite->controller = state_obj;
-                    sprite->value = count ? &state_obj->score : &GAME_STATE->gym_high_score;
-                    sprite->text = *table_cursor;
-                }
-                table_cursor--;
-                count--;
-                display_y -= 0xC;
-                if (count >= 0)
-                    goto loop_0;
-
-                obj = allocate_flagged_object_node(0x136);
+                obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
                 if (obj != NULL) {
 
                     score = NODE_BODY(obj);
@@ -243,7 +235,7 @@ loop_0:
             count = 1;
         }
         if ((timer % count) == 0) {
-            obj = allocate_flagged_object_node(0x136);
+            obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
 
             if (obj != NULL) {
                 s32 random;
@@ -293,7 +285,7 @@ loop_0:
         view_reference_entity.x.v =
             current + ((0x03800000 - current) >> 1);
         if (state_obj->timer <= 0) {
-            obj = allocate_flagged_object_node(0x136);
+            obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
 
             if (obj != NULL) {
 
@@ -322,7 +314,7 @@ loop_0:
                 score->state = 0x40;
             }
 
-            obj = allocate_list_node(1, &NODE_HEADER(main_state)->next);
+            obj = allocate_list_node(NODE_PLAIN_SPRITE, &NODE_HEADER(main_state)->next);
             if (obj != NULL) {
                 obj->update_callback = gym_object_callback;
                 register_node(obj, build_menu_line_tile_packets);
@@ -337,7 +329,7 @@ loop_0:
                 tile->linked = state_obj;
             }
 
-            obj = allocate_list_node(1, &NODE_HEADER(main_state)->next);
+            obj = allocate_list_node(NODE_PLAIN_SPRITE, &NODE_HEADER(main_state)->next);
             if (obj != NULL) {
                 s32 first;
                 s32 second;

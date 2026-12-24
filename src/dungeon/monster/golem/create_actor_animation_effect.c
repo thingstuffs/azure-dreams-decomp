@@ -16,7 +16,7 @@
 /* Creates and initializes an object, copies its data, and applies queried offsets. */
 void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    GteOffset offsets;
+    SVECTOR offsets;
     ObjectNodeHeader *object;
     ObjectPosition *object_data;
     SpriteFrameState *primitive;
@@ -38,11 +38,11 @@ void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *
         object_data = object->position;
         *object_data = *position;
 
-        offsets.distance[0] = offsets.distance[1] = offsets.distance[2] = 0;
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offsets.orientation, 0) != 0) {
-            object_data->x.w.i += offsets.distance[0];
-            object_data->y.w.i += offsets.distance[1];
-            object_data->z.w.i += offsets.distance[2];
+        offsets.vx = offsets.vy = offsets.vz = 0;
+        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offsets, 0) != 0) {
+            object_data->x.w.i += offsets.vx;
+            object_data->y.w.i += offsets.vy;
+            object_data->z.w.i += offsets.vz;
         }
         return object;
     }

@@ -14,7 +14,7 @@ void finish_pulunpa_hop_and_grow(ActorRecord *body, ObjectPosition *motion, Spri
         if (body->action_data.bytes[3] != 0) {
             selected_action = update_pulunpa_behavior;
         } else {
-            selected_action = pulunpa_action_resume_address;
+            selected_action = dispatch_monster_actions_without_special;
         }
         body->action_callback.handler = selected_action;
     }

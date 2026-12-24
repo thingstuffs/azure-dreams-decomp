@@ -1,4 +1,5 @@
 """genuine_gate.py: what is judged again, what is refused, what is kept.  No compiler and no ASPSX is run."""
+import ast
 import contextlib
 import io
 import json
@@ -20,8 +21,9 @@ class Tree(unittest.TestCase):
         for n in (G.TOOLS[-1], 'tools/maspsx/maspsx.py', G.ACCEPTED, 'build/.state/x', 'a.o', 'b.o'):
             (self.root / n).parent.mkdir(parents=True, exist_ok=True)
             (self.root / n).write_text('')
-        self.found = {n: dict(id=n, source=n + '.c', output=n + '.o', cell='2.7.2', cc='', asm='', env={}) for n in 'ab'}
+        self.found = {n: dict(id=n, source=n + '.c', output=n + '.o', cell='2.7.2', cc='', asm='') for n in 'ab'}
         self.result = {'a': G.VERSION, 'b': G.VERSION}
+        self.old = None
 
     def run_gate(self, *extra):
         """(exit status, the units that were judged, what was printed)."""
@@ -31,7 +33,7 @@ class Tree(unittest.TestCase):
             seen.append(job[1]['id'])
             return job[1]['id'], self.result[job[1]['id']]
         with contextlib.redirect_stdout(out):
-            rc = G.main(['--root', str(self.root), '--workers', '1', *extra], lambda root: self.found, judge)
+            rc = G.main(['--root', str(self.root), '--workers', '1', *extra], lambda root: self.found, judge, lambda root: self.old)
         return rc, ''.join(sorted(seen)), out.getvalue()
 
     def test_only_a_changed_unit_is_judged_again(self):
@@ -52,9 +54,11 @@ class Tree(unittest.TestCase):
             self.assertIn('a', seen)
             self.assertIn('REFUSED a.c: none: 1 word(s)', out)
         (self.root / G.ACCEPTED).write_text('a.c\treason\n')
+        self.assertEqual(self.run_gate()[0], 1)             # the list is for recipes that name the older assembler
+        self.found['a']['asm'] = '--aspsx-version=2.34'
         rc, _, out = self.run_gate()
         self.assertEqual(rc, 0)
-        self.assertIn('1 as ASPSX 2.79, 1 listed, 0 refused', out)
+        self.assertIn('1 as ASPSX 2.79, 0 as 2.34, 1 listed, 0 refused', out)
 
     def test_an_error_is_refused_for_a_listed_source_too(self):
         (self.root / G.ACCEPTED).write_text('a.c\treason\n')
@@ -68,6 +72,36 @@ class Tree(unittest.TestCase):
         self.assertIn('STALE z.c', out)
         self.assertNotIn('STALE', self.run_gate('--source', 'b.c')[2])
 
+    def test_the_older_assembler_decides_alone_where_it_runs(self):
+        (self.root / G.ACCEPTED).write_text('a.c\treason\n')
+        self.found['a']['asm'] = '--aspsx-version=2.34'
+        self.result['a'] = 'none: 1 word(s), first in f'
+        self.assertEqual(self.run_gate()[:2], (0, 'ab'))
+        self.old = self.root / 'OLD.EXE'
+        self.old.write_text('program')
+        self.result['a'] = G.OLD
+        rc, seen, out = self.run_gate()                     # its arrival asks again
+        self.assertEqual((rc, seen), (0, 'ab'))
+        self.assertIn('1 as ASPSX 2.79, 1 as 2.34, 0 listed, 0 refused', out)
+        self.assertNotIn('STALE', out)                      # the list is for places without it
+        (self.root / 'a.o').write_text('other')
+        self.result['a'] = 'ASPSX 2.34: 1 word(s), first in f'
+        rc, _, out = self.run_gate()
+        self.assertEqual(rc, 1)
+        self.assertIn('REFUSED a.c', out)
+
+    def test_another_unit_of_a_listed_source_is_not_excused(self):
+        (self.root / G.ACCEPTED).write_text('a.c\treason\n')
+        self.found['a']['asm'], self.found['b']['source'] = '--aspsx-version=2.34', 'a.c'
+        self.result['a'] = self.result['b'] = 'none: 1 word(s), first in f'
+        rc, _, out = self.run_gate()
+        self.assertEqual((rc, out.count('REFUSED')), (1, 1))
+
+    def test_only_a_recipe_that_names_the_older_assembler_goes_to_it(self):
+        named, other = dict(asm='--aspsx-version=2.34'), dict(asm='--expand-div')
+        self.assertEqual([G.version(u, 'x') for u in (named, other)], ['2.34', '2.79'])
+        self.assertEqual(G.version(named, None), '2.79')
+
     def test_nothing_to_judge_is_no_pass(self):
         (self.root / 'a.o').unlink()
         self.assertEqual(self.run_gate()[0], 2)
@@ -77,6 +111,14 @@ class Tree(unittest.TestCase):
         rc, _, out = self.run_gate()
         self.assertEqual(rc, 2)
         self.assertIn('NOT RUN', out)
+
+
+def recipe_of_mkbuild(argv):
+    """The recipe mkbuild.py writes for this call of a compiler: its own statement, evaluated."""
+    tree = ast.parse((Path(__file__).resolve().parents[1] / 'build/mkbuild.py').read_text())
+    record, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'record']
+    spec, = [n.value for n in ast.walk(record) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'spec']
+    return eval(compile(ast.Expression(spec), 'mkbuild.py', 'eval'), dict(rel=str, source=argv[1], argv=argv))
 
 
 class Units(unittest.TestCase):
@@ -95,8 +137,8 @@ class Units(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'town_x'):
             G.units(root)                                   # an image that was not built is no pass
         put('images/town_x.json', dict(units=[dict(recipe='a'), dict(recipe='s')]))
-        put('recipes/a.json', dict(wrapper='tools/cc.sh', source='src/a.c', output='a.o', args=['2.7.2', '-G0'], env={}))
-        put('recipes/s.json', dict(wrapper='tools/as.sh', source='s.s', output='s.o', args=[], env={}))
+        put('recipes/a.json', dict(recipe_of_mkbuild(['tools/cc.sh', 'src/a.c', 'unused', '2.7.2', '-G0']), output='a.o'))
+        put('recipes/s.json', dict(wrapper='tools/as.sh', source='s.s', output='s.o', args=[]))
         put('slus-recipes/p.json', dict(command='tools/cc.sh src/p.c build/src/p.o 2.7.2-cdk "-G0" ""&& python3 step.py', output='p.o'))
         put('slus-recipes/q.json', dict(command='tools/as.sh q.s q.o', output='q.o'))
         put('slus-recipes/r.json', dict(command='tools/cc.sh src/r.c build/src/r.o 2.7.2 "" "-G0"', output='r.o'))

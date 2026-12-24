@@ -10,6 +10,7 @@
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -38,7 +39,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                     build_floating_number_widget(0x22, 0xF2, 0x98, 1, 0, 2);
                     build_floating_number_widget(0x24, 0xCE, 0x98, 2, 1, 4);
                     build_floating_number_widget(0x23, 0xE0, 0xAC, 3, 1, 6);
-                    dungeon_floor_flags |= 0x2000;
+                    dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                 }
                 if (player->actor.flags1C & ACTOR_CARRYING) {
                     direction_frames = player_carry_frames;

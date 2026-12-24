@@ -78,7 +78,7 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
     ObjectNodeHeader *obj;
     RisingReplaySpriteBody *body;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         body = NODE_BODY(obj);
         body->owner = owner;
@@ -138,7 +138,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
     s16 origin_z;
 
     if (radius_arg == 0) {
-        effect = allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != 0) {
             effect_data = effect->sprite;
             effect->update_callback = animate_and_spawn_rising_sprite;
@@ -172,7 +172,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     blocked_dirs[direction] = 1;
                     continue;
                 }
-                effect = allocate_flagged_object_node(0x212);
+                effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (effect != 0) {
                     effect_data = effect->sprite;
                     effect->update_callback = animate_and_spawn_rising_sprite;

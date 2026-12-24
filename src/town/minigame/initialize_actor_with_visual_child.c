@@ -38,7 +38,7 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     init_scene_node_mode_1(&object->collider.head, position, &nearby_activation_actor_bounds[0]);
     select_record_entry_and_value(sprite, &nearby_activation_actor_sprite_sources[0], 0);
     object->creation_argument = nearby_activation_interaction_script_pointer[0];
-    child = allocate_flagged_object_node(0x136);
+    child = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (child != 0) {
         child_data = NODE_BODY(child);
         register_node(child, draw_linked_lit_meshes);

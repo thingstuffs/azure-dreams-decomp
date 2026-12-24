@@ -18,15 +18,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/rand.h"
-
-
-
-/* (arg3 + ((u8) ((S_800D92C0_0 *)arg3)->unk_71 & 0x7F)) in advance_actor_traversable_heading */
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    u8 padE[6];
-} DungeonEntry;
+#include "dungeon/system/random.h"
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -39,7 +31,6 @@ extern ActorActionHandler actor_contact_callbacks[];
 /* A second name for D_80082E80 on purpose: with one name, the register that holds its address is reused,
  * while the original forms the address again after the calls. */
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
-s32 generate_random_value(void);
 
 struct Dst; struct Elem;
 extern s16 check_movement_clearance_and_height(s16, SpriteFrameState *, ActorRecord *, s16);

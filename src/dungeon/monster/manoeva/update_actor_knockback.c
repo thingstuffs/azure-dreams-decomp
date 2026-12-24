@@ -92,15 +92,8 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
     case ACTOR_RECOIL_SETTLE:
         timer = body->action_timer;
         if (timer != 0) {
-            s32 sub, m;
-            m = sprite->tile_x;
-            m <<= 6;
-            sub = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((m - sub) << 15) / timer;
-            sub = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
-                ((tile_origin(sprite->tile_y) - sub) << 15) /
-                body->action_timer;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / timer;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
         }
 
         body->tail.scratch.manoeva.timer--;

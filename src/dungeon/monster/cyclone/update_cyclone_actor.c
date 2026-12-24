@@ -1,5 +1,6 @@
 #include "slus.h"
 #include "common.h"
+#include "shared/entity.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
@@ -124,12 +125,12 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
                 height_offset = input_actor->height_offset.parts.high;
                 entity_flags = input_actor->height_offset.parts.high;
                 if (height_adjust < height_offset) {
-                    height_adjust = entity_flags - 8;
+                    height_adjust = entity_flags - HOVER_STEP;
                     input_actor->height_offset.parts.high = height_adjust;
                 } else {
                     height_adjust = height_offset < -0x20;
                     if (height_adjust) {
-                        height_adjust = entity_flags + 8;
+                        height_adjust = entity_flags + HOVER_STEP;
                         input_actor->height_offset.parts.high = height_adjust;
                     }
                 }
@@ -182,12 +183,12 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
                 height_offset = input_actor->height_offset.parts.high;
                 entity_flags = input_actor->height_offset.parts.high;
                 if (height_adjust < height_offset) {
-                    height_adjust = entity_flags - 8;
+                    height_adjust = entity_flags - HOVER_STEP;
                     input_actor->height_offset.parts.high = height_adjust;
                 } else {
                     height_adjust = height_offset < -0x20;
                     if (height_adjust) {
-                        height_adjust = entity_flags + 8;
+                        height_adjust = entity_flags + HOVER_STEP;
                         input_actor->height_offset.parts.high = height_adjust;
                     }
                 }

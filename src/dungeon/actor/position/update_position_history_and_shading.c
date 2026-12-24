@@ -19,7 +19,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     s16 *y_adjust;
     s32 history_index;
     s32 direction;
-    s32 shade;
+    u8 shade;
     SpriteFrameState *linked_rgb;
     s16 raw_shade;
     s16 linked_shade;
@@ -33,9 +33,9 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     s32 y_target;
     s32 y_current;
 
-    obj->previous.x.parts.whole.u = obj->history[1].x;
-    obj->previous.y.parts.whole.u = obj->history[1].y;
-    obj->previous.z.parts.whole.u = obj->history[1].z;
+    obj->previous.x.w.i = obj->history[1].x;
+    obj->previous.y.w.i = obj->history[1].y;
+    obj->previous.z.w.i = obj->history[1].z;
 
     for (history_index = 1; history_index > 0; history_index--) {
         obj->history[history_index].x = obj->history[history_index - 1].x;
@@ -43,55 +43,55 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
         obj->history[history_index].z = obj->history[history_index - 1].z;
     }
 
-    final_z = obj->position.y.parts.whole.u;
-    z = obj->position.z.parts.whole.s;
-    obj->history[0].x = obj->position.x.parts.whole.u;
+    final_z = obj->position.y.w.i;
+    z = obj->position.z.w.i;
+    obj->history[0].x = obj->position.x.w.i;
     linked_obj = obj->follow;
     obj->history[0].y = final_z;
     obj->history[0].z = z;
 
     if (linked_obj == 0) {
-        switch (obj->state.s) {
+        switch (obj->state) {
         case 0:
             direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> 9) & 7;
             room = &reference_tile_object;
             x_adjust = &dir_step_x[direction];
 
             x_target = (room->tile_x + *x_adjust) << 6;
-            x_current = obj->position.x.parts.whole.s - 0x20;
-            obj->position.x.parts.whole.u += (x_target - x_current) / obj->timer.s;
+            x_current = obj->position.x.w.i - 0x20;
+            obj->position.x.w.i += (x_target - x_current) / obj->timer;
             y_adjust = &dir_step_y[direction];
 
             y_target = (room->tile_y + *y_adjust) << 6;
-            y_current = obj->position.y.parts.whole.s - 0x20;
-            obj->position.y.parts.whole.u += (y_target - y_current) / obj->timer.s;
-            obj->position.z.value +=
+            y_current = obj->position.y.w.i - 0x20;
+            obj->position.y.w.i += (y_target - y_current) / obj->timer;
+            obj->position.z.v +=
                 (view_reference_entity.z.v -
-                 (rsin(obj->timer.s * 42) << 12) -
-                 obj->position.z.value) / obj->timer.s;
+                 (rsin(obj->timer * 42) << 12) -
+                 obj->position.z.v) / obj->timer;
 
-            if (obj->brightness.s < 0x80) {
-                obj->brightness.u += 0x10;
+            if (obj->brightness < 0x80) {
+                obj->brightness += 0x10;
             }
-            shade = obj->brightness.byte;
+            shade = obj->brightness;
             sprite->color.c.g = shade;
             sprite->color.c.b = shade;
             sprite->color.c.r = shade;
 
-            obj->timer.u--;
-            if (obj->timer.s <= 0) {
+            obj->timer--;
+            if (obj->timer <= 0) {
                 final_coord = (room->tile_x + *x_adjust) << 6;
-                obj->position.x.parts.whole.u = final_coord + 0x20;
+                obj->position.x.w.i = final_coord + 0x20;
                 final_coord = (room->tile_y + *y_adjust) << 6;
-                obj->position.y.parts.whole.u = final_coord + 0x20;
-                final_z = view_reference_entity.z.w.i; obj->state.u++;
-                obj->position.z.parts.whole.u = final_z;
+                obj->position.y.w.i = final_coord + 0x20;
+                final_z = view_reference_entity.z.w.i; obj->state++;
+                obj->position.z.w.i = final_z;
             }
             break;
         case 1:
-            if (obj->previous.x.parts.whole.s == obj->position.x.parts.whole.s && obj->previous.y.parts.whole.s == obj->position.y.parts.whole.s) {
-                previous_z = obj->previous.z.parts.whole.s;
-                current_z = obj->position.z.parts.whole.s;
+            if (obj->previous.x.w.i == obj->position.x.w.i && obj->previous.y.w.i == obj->position.y.w.i) {
+                previous_z = obj->previous.z.w.i;
+                current_z = obj->position.z.w.i;
                 if (previous_z == current_z) {
                     NODE_MARK_REMOVE(obj);
                     return;
@@ -101,26 +101,26 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
         }
     } else {
         linked_data = NODE_BODY(linked_obj);
-        obj->position.x.parts.whole.u = linked_data->history[1].x;
-        obj->position.y.parts.whole.u = linked_data->history[1].y;
+        obj->position.x.w.i = linked_data->history[1].x;
+        obj->position.y.w.i = linked_data->history[1].y;
         z = linked_data->history[1].z;
-        obj->position.z.parts.whole.u = z;
+        obj->position.z.w.i = z;
 
-        if (obj->state.s == 0) {
+        if (obj->state == 0) {
             linked_rgb = obj->follow->sprite;
-            raw_shade = linked_rgb->color.c.r - obj->shade_offset.s * 8;
+            raw_shade = linked_rgb->color.c.r - obj->shade_offset * 8;
             linked_shade = raw_shade;
             if (raw_shade < 0) {
                 linked_shade = 0;
             }
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = linked_shade;
 
-            obj->timer.u--;
-            if (obj->timer.s <= 0) {
-                obj->state.u++;
+            obj->timer--;
+            if (obj->timer <= 0) {
+                obj->state++;
             }
-        } else if (obj->previous.x.parts.whole.s == obj->position.x.parts.whole.s && obj->previous.y.parts.whole.s == obj->position.y.parts.whole.s) {
-            previous_z = obj->previous.z.parts.whole.s;
+        } else if (obj->previous.x.w.i == obj->position.x.w.i && obj->previous.y.w.i == obj->position.y.w.i) {
+            previous_z = obj->previous.z.w.i;
             current_z = z;
             if (previous_z == current_z) {
                 NODE_MARK_REMOVE(obj);
@@ -129,12 +129,12 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
         }
     }
 copy_out:
-    coords_out->x.w.i = obj->previous.x.parts.whole.u;
-    coords_out->y.w.i = obj->previous.y.parts.whole.u;
-    coords_out->z.w.i = obj->previous.z.parts.whole.u;
-    coords_out->velocity_x.w.i = obj->position.x.parts.whole.u;
-    coords_out->velocity_y.w.i = obj->position.y.parts.whole.u;
-    coords_out->velocity_z.w.i = obj->position.z.parts.whole.u;
+    coords_out->x.w.i = obj->previous.x.w.i;
+    coords_out->y.w.i = obj->previous.y.w.i;
+    coords_out->z.w.i = obj->previous.z.w.i;
+    coords_out->velocity_x.w.i = obj->position.x.w.i;
+    coords_out->velocity_y.w.i = obj->position.y.w.i;
+    coords_out->velocity_z.w.i = obj->position.z.w.i;
     obj->ticks++;
 
 }

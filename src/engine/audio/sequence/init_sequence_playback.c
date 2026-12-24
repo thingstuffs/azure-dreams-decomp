@@ -29,7 +29,7 @@ s32 init_sequence_playback(void)
         }
         sequence_header_word = read_big_endian_word(slot);
         audio_sequence_multitrack_mode = read_sequence_halfword(slot) & 0xFFFF;
-        audio_sequence_track_count[0] = read_sequence_halfword(slot) & 0xFFFF;
+        audio_sequence_track_count = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
         if (audio_sequence_multitrack_mode == 0) {
             s32 first_entry_offset;
@@ -40,12 +40,12 @@ s32 init_sequence_playback(void)
         } else {
             entry_index = 0;
             audio_sequence_stream_limit = 0x10000;
-            if ((u32)stream_offset < (u32)audio_sequence_track_count[0]) {
+            if ((u32)stream_offset < audio_sequence_track_count) {
                 do {
                     stream_offset = find_sequence_entry_marker(stream_offset);
                     entry_index++;
                     slot->next_position = stream_offset;
-                } while ((u32)entry_index < (u32)audio_sequence_track_count[0]);
+                } while ((u32)entry_index < audio_sequence_track_count);
             }
             audio_sequence_stream_limit = stream_offset;
         }
@@ -54,7 +54,7 @@ s32 init_sequence_playback(void)
         slot->position = 8;
         audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_multitrack_mode = 0;
-        audio_sequence_track_count[0] = 1;
+        audio_sequence_track_count = 1;
         audio_sequence_stream_limit = 0x10000;
         audio_sequence_stream_limit = find_sequence_entry_marker(0);
         timing_divisor = read_big_endian_word(slot) >> 8;
@@ -82,7 +82,7 @@ s32 init_sequence_playback(void)
         audio_sequence_multitrack_mode = 1;
         header = (PackedSequenceHeader *)audio_sequence_data_base;
         audio_sequence_timing_division = header->timing_division;
-        audio_sequence_track_count[0] = header->track_count;
+        audio_sequence_track_count = header->track_count;
         audio_sequence_stream_limit = header->stream_limit;
         break;
     }

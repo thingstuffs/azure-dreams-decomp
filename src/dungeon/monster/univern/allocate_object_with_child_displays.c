@@ -14,7 +14,7 @@
 #include "dungeon/monster/univern.h"
 
 /* Creates a Univern actor and its linked directional display, then initializes status and tile placement. */
-void *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;

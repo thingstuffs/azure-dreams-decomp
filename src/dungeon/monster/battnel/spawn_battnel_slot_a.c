@@ -12,7 +12,7 @@
 
 /* Creates a Battnel actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-void *spawn_battnel_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_battnel_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work;
@@ -32,7 +32,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         actor = NODE_BODY(obj);
         work = actor;
-        obj->update_callback = update_dragon_motion_and_facing;
+        obj->update_callback = update_monster_motion_and_facing;
         work->species = MONSTER_BATTNEL;
         register_node(obj, project_sprite_chain);
 

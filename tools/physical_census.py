@@ -6736,8 +6736,8 @@ def scene_reporter_copy(retail, messages, start, candidates, verified):
 
 
 def scene_diagnostic_spans(root, retail, rows, verified):
-    # src/town/devkit/dev_report_kind_mode_sno_alt.c:12-21
-    # src/town/devkit/redraw_devkit_list_and_rekey_rows.c:16-18
+    # src/town/devkit/dev_report_kind_mode_sno.c:8-13
+    # src/town/devkit/redraw_busy_entry_list.c:12-15
     names = name_inputs.table(root / 'config/names.tsv')
     label = 'dev_report_kind_mode_sno_alt'
     end, delta = devkit_scene_reader(retail, rows, names, label)
@@ -8487,18 +8487,17 @@ RECORD_CHECKS = {
         'skips installation for that count. This checks stored structure.'),
     SCENE_DIAGNOSTICS: (
         'Resolve the six diagnostic strings used under '
-        '`src/town/devkit/` in `dev_report_kind_mode_sno_alt.c:12-21` '
-        'and `redraw_devkit_list_and_rekey_rows.c:16-18`. Match the '
+        '`src/town/devkit/` in `dev_report_kind_mode_sno.c:8-13` '
+        'and `redraw_busy_entry_list.c:12-15`. Match the '
         'argument types, label boundaries and zero alignment, then '
         'require the entire block to equal an independently verified '
         'asset immediately preceding a second reporter of the same size.'),
     FIXED_SCENES: (
         'Two pairs of Town list loaders locate their rows using the '
         'same offsets in the compiled code. See `src/town/devkit/` '
-        '`redraw_busy_entry_list.c:21-41` and '
-        '`redraw_devkit_list_and_rekey_rows.c:20-38`, plus '
-        '`src/town/scene/` `setup_data_resolve_record_indices.c:29-46` '
-        'and `load_fixed_record_list.c:30-49`. Require identical '
+        '`redraw_busy_entry_list.c:9-22` and '
+        '`setup_data_and_resolve_record_indices.c:9-23`, each used '
+        'by two images. Require identical '
         'nonpointer fields and compare the resolved callbacks, flag '
         'pairs, list pointers, numbered keys and every program after '
         'relocation. The long layout leaves one differing halfword '

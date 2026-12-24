@@ -95,7 +95,7 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = (s32)g_dungeon_status.pending_display_owner & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.address = maximum_action_continuation_address;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
         break;
     }
 }

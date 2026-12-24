@@ -80,17 +80,17 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
     y_step = dir_step_y[index];
     body->action_timer--;
 
-    if (body->action_phase >= 1 && body->action_phase <= 3) {
+    if (body->action_phase >= KID_ATTACK_LEAP_BACK && body->action_phase <= KID_ATTACK_STRIKE) {
         index = 15;
         particle_x_offset = (x_step << 5) - 8;
         while (index >= 0) {
-            particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != NULL) {
                 register_node(particle, project_sprite_chain);
                 particle_motion = NODE_BODY(particle);
                 particle->update_callback = update_effect_trajectory_and_sprite;
                 sprite = particle->sprite;
-                if (body->action_phase < 3U) {
+                if (body->action_phase < KID_ATTACK_STRIKE) {
                     particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) - 8;
                     random_offset = rand();
                     origin_x = -0x500;

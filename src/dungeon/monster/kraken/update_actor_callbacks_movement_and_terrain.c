@@ -127,11 +127,11 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                     hover_floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - HEIGHT_STEP) -
                         actor_base->ground_height;
-                    if (body->height_offset.parts.high > (hover_floor_offset - 0x20)) {
-                        body->height_offset.parts.high -= 8;
+                    if (body->height_offset.parts.high > (hover_floor_offset + HOVER_HEIGHT)) {
+                        body->height_offset.parts.high -= HOVER_STEP;
                     } else if (body->height_offset.parts.high <
-                               (hover_floor_offset - 0x28)) {
-                        body->height_offset.parts.high += 8;
+                               (hover_floor_offset + HOVER_HEIGHT - HOVER_BAND)) {
+                        body->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             } else {
@@ -198,10 +198,10 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                     hover_floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - HEIGHT_STEP) -
                         actor_base->ground_height;
-                    if (body->height_offset.parts.high > (hover_floor_offset - 0x20)) {
-                        body->height_offset.parts.high -= 8;
-                    } else if (body->height_offset.parts.high < (hover_floor_offset - 0x28)) {
-                        body->height_offset.parts.high += 8;
+                    if (body->height_offset.parts.high > (hover_floor_offset + HOVER_HEIGHT)) {
+                        body->height_offset.parts.high -= HOVER_STEP;
+                    } else if (body->height_offset.parts.high < (hover_floor_offset + HOVER_HEIGHT - HOVER_BAND)) {
+                        body->height_offset.parts.high += HOVER_STEP;
                     }
                 }
             }

@@ -19,7 +19,7 @@ void create_sprite_beside_actor(void) {
     SpriteFrameState *sprite;
 
     source_pos = ghosh_actor_node->position;
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = lower_entity_in_timed_stages;
         register_node(obj, project_sprite_chain);

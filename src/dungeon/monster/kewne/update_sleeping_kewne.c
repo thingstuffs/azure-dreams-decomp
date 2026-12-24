@@ -28,7 +28,7 @@
 
 
 /* Advances the actor action state, updating its directional animation and callback. */
-void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state) {
+void update_sleeping_hovering_monster(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state) {
     s32 actor_flags;
     u16 value;
     u16 value_offset;
@@ -80,7 +80,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteF
                 actor->action_work.parts.high = 0;
                 actor->action_count = 0;
                 actor->height_offset.parts.high = value - value_offset;
-                update_kewne_parent_motion(actor, position, sprite, actor_state);
+                update_carried_monster(actor, position, sprite, actor_state);
                 return;
             }
             if (actor_state->pending_turn_updates == 0) {

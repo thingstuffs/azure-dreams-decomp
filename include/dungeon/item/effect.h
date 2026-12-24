@@ -111,6 +111,6 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
 
 extern u8 orbiting_particle_sprite_source[];
 
-extern DirectionOffsetTable resolved_item_direction_table;
+extern EffectDirectionOffsets resolved_item_direction_table;
 
 #endif

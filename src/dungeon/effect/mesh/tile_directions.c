@@ -122,8 +122,7 @@ void clear_listed_tile_flags(void) {
 
     map_config = &g_game_work.map;
     for (entry = tile_coordinate_records; entry->tile_x != 0; entry++) {
-        tile = (DungeonGenerationCell *)&shared_decode_staging_buffer[
-            0x4000 + (entry->tile_x + (entry->tile_y << map_config->shiftX)) * 6];
+        tile = &generation_cells[entry->tile_x + (entry->tile_y << map_config->shiftX)];
         tile->flags &= 0xFF7F;
     }
     /* tile_key_pair_count is the halfword at +4 from this symbol. */
@@ -155,8 +154,8 @@ void mark_tiles_in_view_direction(void) {
     if (sync_saved_view_vectors() != 0) {
         facing = 2 - ((state->view.camera_rotation.parts.viewAngle + 0x100) >> 9);
         clear_listed_tile_flags();
-        coord_x = (u16) direction_work->camera_position.camera_position_x >> 6;
-        coord_y = (u16) direction_work->camera_position.camera_position_y >> 6;
+        coord_x = (u16) direction_work->camera_position.vx >> 6;
+        coord_y = (u16) direction_work->camera_position.vy >> 6;
         direction = facing & 7;
         if (facing & 1) {
             diagonal_x = coord_x;

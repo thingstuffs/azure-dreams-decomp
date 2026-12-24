@@ -14,7 +14,7 @@ void create_encounter_view_darkener(void)
     ObjectPosition *axis_state;
     SpriteFrameState *data_state;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != 0) {
         object->update_callback = darken_encounter_view_color;
         register_node(object, draw_linked_sprites);

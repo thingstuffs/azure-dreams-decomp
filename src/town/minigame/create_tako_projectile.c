@@ -15,7 +15,7 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
     ObjectPosition *data;
     SpriteFrameState *entity;
 
-    obj = allocate_flagged_object_node(0x136);
+    obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (obj != 0) {
         projectile = NODE_BODY(obj);
         *projectile = *init_data;

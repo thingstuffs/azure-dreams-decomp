@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "engine/graphics/sprite_packet.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/particle.h"
 #include "common.h"
@@ -18,7 +19,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *draw_context;
-    POLY_GT4 *packet;
+    ShadedSpriteQuadPacket *packet;
     SpritePartTexture *texture;
     s32 ot_index;
     u16 render_flags;
@@ -94,51 +95,43 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
             if (render_state->clut) {
                 if (scratch->render_flags & 0x100) {
-                    packet->clut = render_state->clut;
+                    packet->tex0.halves.attr = render_state->clut;
                 } else {
-                    packet->clut = render_state->clut + texture->clut;
+                    packet->tex0.halves.attr = render_state->clut + texture->clut;
                 }
             } else {
-                packet->clut = texture->clut;
+                packet->tex0.halves.attr = texture->clut;
             }
 
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(u16 *)&packet->u0 = scratch->uv_v_start +
+            packet->tex0.halves.uv = scratch->uv_v_start +
                                       scratch->uv_u_start;
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(u16 *)&packet->u1 = scratch->uv_v_start +
+            packet->tex1.halves.uv = scratch->uv_v_start +
                                        scratch->uv_u_extent;
 
             if (render_state->tpage_abr) {
-                packet->tpage = render_state->tpage_abr + (texture->tpage & 0xFF9F);
+                packet->tex1.halves.attr = render_state->tpage_abr + (texture->tpage & 0xFF9F);
             } else {
-                packet->tpage = texture->tpage;
+                packet->tex1.halves.attr = texture->tpage;
             }
 
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(u16 *)&packet->u2 = scratch->uv_v_extent +
+            packet->tex2.halves.uv = scratch->uv_v_extent +
                                        scratch->uv_u_start;
-            /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-            *(u16 *)&packet->u3 = scratch->uv_v_extent +
+            packet->tex3.halves.uv = scratch->uv_v_extent +
                                        scratch->uv_u_extent;
 
             if (packet->x0 > packet->x3) {
-                packet->u1--;
-                packet->u3--;
+                packet->tex1.bytes.u--;
+                packet->tex3.bytes.u--;
             }
             if (packet->y0 > packet->y3) {
-                packet->v2--;
-                packet->v3--;
+                packet->tex2.bytes.v--;
+                packet->tex3.bytes.v--;
             }
 
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r0 = quad->colors[0].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r1 = quad->colors[1].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r2 = quad->colors[2].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r3 = quad->colors[3].word;
+            packet->color0 = quad->colors[0];
+            packet->color1 = quad->colors[1];
+            packet->color2 = quad->colors[2];
+            packet->color3 = quad->colors[3];
 
             SetPolyGT4(packet);
 
@@ -150,7 +143,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
                     (tex_flags | 2) : (tex_flags & 0xFD);
             }
 
-            packet->code |= render_state->color.c.code;
+            packet->color0.c.code |= render_state->color.c.code;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
         }

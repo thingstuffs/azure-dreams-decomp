@@ -42,6 +42,9 @@ struct ObjectPosition;
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
 #include "sdk/abs.h"
+#include "dungeon/system/random.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 struct ObjectPosition;
 
 
@@ -99,30 +102,24 @@ typedef struct WireframeSphereBody {
 } WireframeSphereBody;
 
 s32 Control_CD();
-s32 generate_random_value(void);
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/motion.h"
 s16 check_movement_clearance_and_height(s16, void *, void *, s16);
-s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
 
-s32 resolve_record_orientation_or_fallback();
+#include "engine/scene.h"
 #include "engine/cd.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void func_80065770();
 s32 ratan2(s32, s32);
 void unlink_node(ObjectNodeHeader *);
 #include "engine/graphics.h"
-s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 arachne_direction_frames[];
@@ -142,9 +139,9 @@ extern u32 arachne_image_commands[];
 extern s32 arachne_transition_effect_offsets[];
 extern u8 arachne_image_load_done[];
 extern u8 arachne_effect_load_done[];
-void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
-void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/monster/turn_dispatch.h"
 void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_arachne_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
 s16 try_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -180,7 +177,7 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
 void advance_effect_sequence_and_restore_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */

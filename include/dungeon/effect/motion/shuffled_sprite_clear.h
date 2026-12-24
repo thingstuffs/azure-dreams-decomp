@@ -16,7 +16,7 @@ typedef struct ShuffledSpriteClearBody {
     SpritePartTexture part;
     ActorRecord *owner;
     ActorRecord *target;
-    struct S_func_8190B2D0_0 *parent;
+    struct RisingCaptureSpell *parent;
 } ShuffledSpriteClearBody;
 
 extern SpritePartTexture rising_capture_child_source;

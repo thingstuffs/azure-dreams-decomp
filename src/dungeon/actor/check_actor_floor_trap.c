@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
@@ -41,7 +42,7 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
     result = 1;
     if (entry_index >= 0) {
         entries = floor_objects;
-        if (!(entries[entry_index].flags & 0x80)) {
+        if (!(entries[entry_index].flags & TRAP_HIDDEN)) {
             return 1;
         }
 

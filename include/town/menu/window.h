@@ -25,6 +25,7 @@ struct SpriteFrameState;
 #include "shared/town_pointees.h"
 #include "shared/town_services.h"
 #include "shared/town_scene_image.h"
+#include "dungeon/system.h"
 
 typedef struct TownScriptBuffer {
     TownResourceContext *state;
@@ -76,7 +77,6 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
 #include "engine/node/registration.h"
 #include "town/map.h"
 #include "engine/object.h"
-s32 check_four_vector_half_turn_gaps();
 extern ObjectNodeHeader *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
 
 #include "town/player/state.h"

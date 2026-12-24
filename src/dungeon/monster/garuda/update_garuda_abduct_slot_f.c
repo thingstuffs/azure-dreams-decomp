@@ -9,13 +9,6 @@
 #include "dungeon/system.h"
 #include "dungeon/actor/state.h"
 
-typedef struct AnimationFrame {
-    u8 frame;
-} AnimationFrame;
-typedef struct DirectionStep {
-    s16 step;
-} DirectionStep;
-
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/actor/state/advance_status_timers_api.h"

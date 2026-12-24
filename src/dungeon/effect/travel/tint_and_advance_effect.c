@@ -61,7 +61,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     u32 green;
     u32 blue;
     u32 color;
-    s16 attach_offset[3];
+    SVECTOR attach_offset;
     GpuRectBuffer texture_init;
     s32 next_x_velocity;
     s32 next_y_velocity;
@@ -79,13 +79,13 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         self->direction = FACING_DIRECTION(owner->facing);
         texture_init.words[0] = 0x01000340;
         texture_init.words[1] = 0x00200020;
-        draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init.rect, 1, 0);
+        draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init, 1, 0);
         self->spell.phase++;
 
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
         if (get_sprite_attachment_vector(owner_base->sprite->source,
-                          owner_base->sprite, attach_offset, 0) == 0) {
+                          owner_base->sprite, &attach_offset, 0) == 0) {
             if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
@@ -96,7 +96,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
             motion->z.w.i = owner_motion->z.w.i - 0x40;
         } else {
-            motion->z.w.i = owner_motion->z.w.i + attach_offset[2];
+            motion->z.w.i = owner_motion->z.w.i + attach_offset.vz;
         }
 
         if ((*self->spell.context & 0x80) == 0) {
@@ -383,7 +383,7 @@ void *create_brightening_follower(TrackingEffect *parent, ObjectPosition *origin
     ObjectNodeHeader *object;
     BrighteningFollowerEffectBody *body;
 
-    object = allocate_list_node(2, &NODE_HEADER(parent)->next);
+    object = allocate_list_node(NODE_SPRITE, &NODE_HEADER(parent)->next);
     if (object != NULL) {
         target_values = object->position;
         object->update_callback = tint_effect_and_advance_motion;
@@ -421,7 +421,7 @@ void *create_spark_burst_effect(ObjectPosition *source_coords)
     ObjectPosition *coords;
     ObjectNodeHeader *node;
 
-    node = allocate_flagged_object_node(0x202);
+    node = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node->update_callback = advance_sprite_every_other_tick;
         register_node(node, project_sprite_chain);
@@ -503,7 +503,7 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
     RisingFadingEmitterBody *body;
 
     for (effect_index = 0; effect_index < 0x10; effect_index++) {
-        effect = allocate_flagged_object_node(0x202);
+        effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect->update_callback = advance_rising_fading_emitter;
             register_node(effect, draw_linked_sprites_clipped);
@@ -564,7 +564,7 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
     ObjectPosition *position;
     TravelSpriteEffectBody *effect_state;
 
-    object = allocate_flagged_object_node(0x202);
+    object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = move_and_fade_effect;
         register_node(object, draw_linked_sprites_clipped);
@@ -671,7 +671,7 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         scratch->packet_cursor = packet + 1;
         scratch->sort_depth = RotTransPers(
             &scratch->position, &packet->xy, &scratch->depth_cue, &scratch->gte_flag);
-        if (scratch->sort_depth < 0x1E0) {
+        if (scratch->sort_depth < 0x1E0U) {
             DR_MODE *mode;
             s32 color = sprite->color.word;
             setlen(packet, 2);
@@ -699,7 +699,7 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
 void create_spark_effect(ObjectPosition *origin, s16 field_1a, s16 field_1c, s16 spawn_mode) {
     ObjectNodeHeader *node;
 
-    node = allocate_flagged_object_node(0x202);
+    node = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         ObjectPosition *payload;
         s32 value_0a;
@@ -760,7 +760,7 @@ void *create_effect_from_endpoints(ObjectPosition *endpoints, SpriteFrameState *
     ObjectNodeHeader *object;
     SpriteFrameState *object_settings;
 
-    object = allocate_flagged_object_node(0x202);
+    object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = fade_effect_color_below_eight;
         register_node(object, draw_linked_segment_aligned_quads);

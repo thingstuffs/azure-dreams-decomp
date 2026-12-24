@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libgpu.h"
 #include "engine/graphics/line_packet.h"
 #include "town/scene/dialogue.h"
 #include "town/paired_indicators.h"
@@ -16,7 +17,6 @@ s32 build_visible_item_line_packets(PairedIndicators *indicators)
     u32 table_sum;
     DevkitMinigameDrawBuffer *state_pool;
     FlatLinePacket *line_packet;
-    u32 *line_slot;
     u32 *state_slot;
     s32 screen_coords[2];
     s32 *screen_y;
@@ -54,11 +54,7 @@ s32 build_visible_item_line_packets(PairedIndicators *indicators)
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;
                 table_offset = depth_index * 4;
-                line_packet->tag.addr = (*render_context)->buckets[depth_index] & 0x00FFFFFF;
-
-                table_sum = table_offset + (u32)*render_context;
-                line_slot = (u32 *)(table_sum + 0xB0);
-                *line_slot = (*line_slot & 0xFF000000) | ((unsigned long)line_packet & 0x00FFFFFF);
+                addPrim(&(*render_context)->buckets[depth_index], line_packet);
 
                 state_pool = *render_context;
                 depth_index = 0;

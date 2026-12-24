@@ -117,7 +117,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 actor->target = scan_actor_along_heading(actor,
                                        sprite->tile_x,
                                        sprite->tile_y,
-                                       actor->facing, 0x10);
+                                       actor->facing, SPELL_CAST_SCAN_TILES);
                 abs_x = abs(actor->target_tile_x);
                 offset_y = abs(actor->target_tile_y);
                 actor->target_tile_x = abs_x;
@@ -160,7 +160,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         if (actor_state->action_timer == 3) {
             ObjectNodeHeader *effect;
 
-            effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (effect != 0) {
                 ActorItemActionEffectBody *effect_state;
                 SpriteFrameState *effect_sprite;

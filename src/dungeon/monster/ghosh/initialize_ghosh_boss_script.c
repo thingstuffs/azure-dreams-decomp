@@ -5,6 +5,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/level/floor_flags.h"
 
 /* Activate the boss script and reset the two linked entries.
  * Copy the first word without assuming alignment, then point the log
@@ -27,7 +28,7 @@ void initialize_ghosh_boss_script(void)
     __builtin_memcpy(GAME_STATE->log_data, ghosh_boss_script_log_data, sizeof ghosh_boss_script_log_data);
 
     state_page = GAME_STATE;
-    dungeon_floor_flags |= 0x08000000;
+    dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
     state_page->log.head.cursor = 0;
     state_page->log.head.repeat = 0;
     state_page->log.head.length = 0;

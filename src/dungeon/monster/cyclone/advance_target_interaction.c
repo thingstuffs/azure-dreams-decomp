@@ -46,13 +46,8 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
 
-        if (sprite->frame_index == 1) {
-            if (!(sprite_flags & SPRITE_ANIM_STEPPED)) {
-                if (!(sprite_flags & SPRITE_ANIM_DONE)) {
-                    break;
-                }
-            }
-        } else if (!(sprite_flags & SPRITE_ANIM_DONE)) {
+        if ((sprite->frame_index != 1 || !(sprite_flags & SPRITE_ANIM_STEPPED)) &&
+            !(sprite_flags & SPRITE_ANIM_DONE)) {
             break;
         }
 
