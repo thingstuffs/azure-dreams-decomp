@@ -92,7 +92,7 @@ makes every later game faster, also when you play badly.
 game 20, tako 40, snowball 30, gym 20. The race starts at 20 seconds. You must
 beat these to get a "new record".
 [Mole](../../src/town/scene/hooks/init_sbs09_scene.c),
-[tako](../../src/town/scene/clear_thirty_six_table_fields.c),
+[tako](../../src/town/scene/init_town_event_counter.c),
 [snowball](../../src/town/scene/hooks/invoke_callback_and_set_shared_pointer_second.c),
 [gym](../../src/town/minigame/initialize_gym_minigame.c),
 [race](../../src/town/minigame/initialize_keima_interface.c)

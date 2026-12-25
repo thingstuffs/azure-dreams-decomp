@@ -32,7 +32,7 @@ R118_ZERO_SITES = {
     'src/dungeon/effect/particle/update_staged_color_flash_effect.c': {'effect'},
     'src/dungeon/effect/travel/cycle_seven_color_fade.c': {'fade_out_red'},
     'src/dungeon/monster/kewne/update_ellipse_ring_effect.c': {'segment_limit'},
-    'src/town/scene/object/create_town_hud.c': {'rgb', 'state'},
+    'src/town/old_minigame/old_slots_initialize.c': {'rgb', 'state'},
 }
 WIDTHS = {
     'char': 8, 'signed char': 8, 'unsigned char': 8, 's8': 8, 'u8': 8,

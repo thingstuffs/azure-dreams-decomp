@@ -1092,7 +1092,7 @@
     },
     {
       "row": "town/func_800A1480",
-      "tu": "src/town/shop/find_item_by_kind_and_type.c",
+      "tu": "src/town/shop/find_carried_item.c",
       "home": "town/func_800A20D0",
       "foff": "0x21480",
       "vma": "0x8009ebe0",
@@ -1123,7 +1123,7 @@
     },
     {
       "row": "town/func_800A20D0",
-      "tu": "src/town/shop/find_item_by_kind_and_type.c",
+      "tu": "src/town/shop/find_carried_item.c",
       "home": "town/func_800A20D0",
       "foff": "0x220D0",
       "vma": "0x8009f830",
@@ -1697,7 +1697,7 @@
     {
       "row": "town/func_800C7DA0",
       "home": "town/func_800C7DA0",
-      "tu": "src/town/person/init_person_slot_fifty_one.c",
+      "tu": "src/town/person/init_bunny_person.c",
       "foff": "0x47DA0",
       "vma": "0x800C5500",
       "size": 72
@@ -1705,7 +1705,7 @@
     {
       "row": "town/func_800C814C",
       "home": "town/func_800C814C",
-      "tu": "src/town/person/init_person_slot_nineteen.c",
+      "tu": "src/town/person/init_barten_person.c",
       "foff": "0x4814C",
       "vma": "0x800C58AC",
       "size": 72
@@ -1740,7 +1740,7 @@
     {
       "row": "town/func_800C8B3C",
       "home": "town/func_800D1E48",
-      "tu": "src/town/scene/initialize_scene_slot_v.c",
+      "tu": "src/town/scene/init_cherrl_pool_person.c",
       "foff": "0x48B3C",
       "vma": "0x800C629C",
       "size": 72,
@@ -1760,7 +1760,7 @@
     {
       "row": "town/func_800C8BE4",
       "home": "town/func_800C8BE4",
-      "tu": "src/town/person/init_person_slot_thirty_five.c",
+      "tu": "src/town/person/init_dai_person.c",
       "foff": "0x48BE4",
       "vma": "0x800C6344",
       "size": 72
@@ -1887,14 +1887,14 @@
     {
       "row": "town/func_800CA9EC",
       "home": "town/func_800CA9EC",
-      "tu": "src/town/person/init_person_slot_four.c",
+      "tu": "src/town/person/init_mother_in_bed_person.c",
       "foff": "0x4A9EC",
       "vma": "0x800C814C",
       "size": 72
     },
     {
       "row": "town/func_800CC04C",
-      "tu": "src/town/scene/initialize_scene_slot_context_j.c",
+      "tu": "src/town/scene/init_nico_pool_person.c",
       "home": "town/func_800D1D70",
       "foff": "0x4C04C",
       "vma": "0x800c97ac",
@@ -1923,14 +1923,14 @@
     {
       "row": "town/func_800CD388",
       "home": "town/func_800CD388",
-      "tu": "src/town/person/init_person_slot_sixty_one.c",
+      "tu": "src/town/person/init_nada_person.c",
       "foff": "0x4D388",
       "vma": "0x800CAAE8",
       "size": 92
     },
     {
       "row": "town/func_800CD510",
-      "tu": "src/town/person/initialize_scene_slot.c",
+      "tu": "src/town/person/init_okami_person.c",
       "home": "town/func_800CD4C8",
       "foff": "0x4D510",
       "vma": "0x800cac70",
@@ -1951,7 +1951,7 @@
     {
       "row": "town/func_800CD914",
       "home": "town/func_800CD914",
-      "tu": "src/town/person/init_person_slot_eight.c",
+      "tu": "src/town/person/init_patty_person.c",
       "foff": "0x4D914",
       "vma": "0x800CB074",
       "size": 124
@@ -2055,14 +2055,14 @@
     {
       "row": "town/func_800CEA70",
       "home": "town/func_800CEA70",
-      "tu": "src/town/person/init_person_slot_thirty_three.c",
+      "tu": "src/town/person/init_romi_person.c",
       "foff": "0x4EA70",
       "vma": "0x800CC1D0",
       "size": 72
     },
     {
       "row": "town/func_800CEE9C",
-      "tu": "src/town/scene/initialize_scene_slot_context_j.c",
+      "tu": "src/town/scene/init_nico_pool_person.c",
       "home": "town/func_800D1D70",
       "foff": "0x4EE9C",
       "vma": "0x800cc5fc",
@@ -2082,7 +2082,7 @@
     },
     {
       "row": "town/func_800CF104",
-      "tu": "src/town/scene/initialize_scene_slot_context.c",
+      "tu": "src/town/scene/init_newborn_koh_person.c",
       "home": "town/func_800C7C50",
       "foff": "0x4F104",
       "vma": "0x800cc864",
@@ -2174,7 +2174,7 @@
     {
       "row": "town/func_800CFB78",
       "home": "town/func_800CFB78",
-      "tu": "src/town/person/init_person_slot_fifty.c",
+      "tu": "src/town/person/init_kikka_person.c",
       "foff": "0x4FB78",
       "vma": "0x800CD2D8",
       "size": 72

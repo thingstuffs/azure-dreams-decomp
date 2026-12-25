@@ -284,7 +284,7 @@
     {
       "row": "town/func_8064789C",
       "home": "town/func_8032F234",
-      "tu": "src/town/scene/check_callback_record_bytes.c",
+      "tu": "src/town/scene/is_held_item.c",
       "foff": "0x005C789C",
       "vma": "0x8001689C",
       "size": 132,
@@ -297,7 +297,7 @@
     {
       "row": "town/func_80647944",
       "home": "town/func_8032F2DC",
-      "tu": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "tu": "src/town/scene/find_carried_item_index.c",
       "foff": "0x005C7944",
       "vma": "0x80016944",
       "size": 120,

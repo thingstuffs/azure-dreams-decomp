@@ -233,7 +233,7 @@
     },
     {
       "row": "town/func_806D8F44",
-      "tu": "src/town/scene/check_callback_record_bytes.c",
+      "tu": "src/town/scene/is_held_item.c",
       "home": "town/func_8032F234",
       "foff": "0x658F44",
       "vma": "0x80017744",
@@ -246,7 +246,7 @@
     },
     {
       "row": "town/func_806D8FC8",
-      "tu": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "tu": "src/town/scene/hooks/has_carried_item.c",
       "home": "town/func_8048189C",
       "foff": "0x658FC8",
       "vma": "0x800177C8",
@@ -259,7 +259,7 @@
     },
     {
       "row": "town/func_806D8FEC",
-      "tu": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "tu": "src/town/scene/find_carried_item_index.c",
       "home": "town/func_8032F2DC",
       "foff": "0x658FEC",
       "vma": "0x800177EC",

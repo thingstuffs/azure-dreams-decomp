@@ -455,7 +455,7 @@
     {
       "row": "town/func_804726F4",
       "home": "town/func_8032F234",
-      "tu": "src/town/scene/check_callback_record_bytes.c",
+      "tu": "src/town/scene/is_held_item.c",
       "foff": "0x003F26F4",
       "vma": "0x800196F4",
       "size": 132,

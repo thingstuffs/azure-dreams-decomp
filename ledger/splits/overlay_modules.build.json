@@ -13541,7 +13541,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/use_random_healing_item.c",
+      "source": "src/dungeon/item/use_item_to_heal_hp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13611,7 +13611,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/state/apply_item_and_update_matching_actor_state.c",
+      "source": "src/dungeon/item/state/feed_item_to_restore_mp.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13641,7 +13641,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/dispatch_item_target_action.c",
+      "source": "src/dungeon/item/use_item_without_effect.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13691,7 +13691,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/dispatch_selected_item_action.c",
+      "source": "src/dungeon/item/use_item_to_upgrade_weapon.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13701,7 +13701,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/apply_equipped_item_upgrade.c",
+      "source": "src/dungeon/item/use_item_to_upgrade_shield.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13771,7 +13771,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/apply_room_holy_beam_item.c",
+      "source": "src/dungeon/item/use_item_to_make_room_holy.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13781,7 +13781,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/use_item_to_level_up_eligible_actors.c",
+      "source": "src/dungeon/item/use_item_to_level_up_enemies.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13841,7 +13841,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/apply_return_magic_item.c",
+      "source": "src/dungeon/item/use_wind_crystal_to_return.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13871,7 +13871,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/apply_monster_equipment_item.c",
+      "source": "src/dungeon/item/use_item_to_arm_troll.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13911,7 +13911,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/use_item_to_draw_flame_circle.c",
+      "source": "src/dungeon/item/use_item_to_summon_salamander.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -13991,7 +13991,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/use_return_magic.c",
+      "source": "src/dungeon/item/use_oleem_to_return.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -14081,7 +14081,7 @@
       ]
     },
     {
-      "source": "src/dungeon/item/use_item_to_clear_equipment_flags.c",
+      "source": "src/dungeon/item/use_item_to_remove_curse.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -14301,7 +14301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/actor/check_entity_flag_20000000.c",
+      "source": "src/dungeon/actor/is_actor_poison_proof.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -14511,7 +14511,7 @@
       ]
     },
     {
-      "source": "src/dungeon/actor/attempt_action_six_if_eligible.c",
+      "source": "src/dungeon/actor/try_apply_magic_bind_status.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -16911,7 +16911,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -17201,7 +17201,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -17461,7 +17461,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -17751,7 +17751,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -18041,7 +18041,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -18301,7 +18301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -18591,7 +18591,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -18871,7 +18871,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -19261,7 +19261,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -19691,7 +19691,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -20121,7 +20121,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -20551,7 +20551,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -20981,7 +20981,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -21411,7 +21411,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -23491,7 +23491,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -23811,7 +23811,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -24141,7 +24141,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -24461,7 +24461,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -24781,7 +24781,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -25111,7 +25111,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -25431,7 +25431,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -27931,7 +27931,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -28311,7 +28311,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -28691,7 +28691,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -29071,7 +29071,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -29451,7 +29451,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -29831,7 +29831,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -49821,7 +49821,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -50121,7 +50121,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -50441,7 +50441,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -50751,7 +50751,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -51051,7 +51051,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -51351,7 +51351,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -51661,7 +51661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -51911,7 +51911,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -52151,7 +52151,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -52401,7 +52401,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -52661,7 +52661,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -52901,7 +52901,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68411,7 +68411,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -68801,7 +68801,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -69191,7 +69191,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -69581,7 +69581,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -69971,7 +69971,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -70361,7 +70361,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -70751,7 +70751,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -77651,7 +77651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -78181,7 +78181,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -78711,7 +78711,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -79241,7 +79241,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -79771,7 +79771,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -80301,7 +80301,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -80811,7 +80811,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89411,7 +89411,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89681,7 +89681,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89961,7 +89961,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -90231,7 +90231,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -90501,7 +90501,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -90781,7 +90781,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -91051,7 +91051,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106251,7 +106251,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106531,7 +106531,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -106811,7 +106811,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107091,7 +107091,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107371,7 +107371,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107651,7 +107651,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -107931,7 +107931,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123641,7 +123641,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123961,7 +123961,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124261,7 +124261,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124561,7 +124561,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124861,7 +124861,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -125161,7 +125161,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -125481,7 +125481,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "source": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136401,7 +136401,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot.c",
+      "source": "src/town/person/init_barry_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136411,7 +136411,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_b.c",
+      "source": "src/town/person/init_jorda_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136431,7 +136431,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_v.c",
+      "source": "src/town/scene/init_cherrl_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136441,7 +136441,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_c.c",
+      "source": "src/town/person/init_customer_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136451,7 +136451,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_d.c",
+      "source": "src/town/person/init_etto_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136501,7 +136501,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_d.c",
+      "source": "src/town/person/init_dancer_70_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136511,7 +136511,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_e.c",
+      "source": "src/town/person/init_dancer_71_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136521,7 +136521,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_f.c",
+      "source": "src/town/person/init_dancer_72_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136531,7 +136531,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_g.c",
+      "source": "src/town/person/init_dancer_73_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136551,7 +136551,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_h.c",
+      "source": "src/town/person/init_silver_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136561,7 +136561,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_i.c",
+      "source": "src/town/person/init_dar_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136571,7 +136571,7 @@
       ]
     },
     {
-      "source": "src/town/scene/init_ghosh_sibling_pool_person.c",
+      "source": "src/town/scene/init_selfi_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136581,7 +136581,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_j.c",
+      "source": "src/town/person/init_orchid_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136591,7 +136591,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_k.c",
+      "source": "src/town/person/init_sung_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136601,7 +136601,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_render_state_l.c",
+      "source": "src/town/person/init_ming_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -136611,7 +136611,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_slot_k.c",
+      "source": "src/town/person/init_weedy_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140301,7 +140301,7 @@
       ]
     },
     {
-      "source": "src/town/shop/find_item_by_kind_and_type.c",
+      "source": "src/town/shop/find_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140381,7 +140381,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/find_item_by_key_pair.c",
+      "source": "src/town/shop/item/find_stored_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -140391,7 +140391,7 @@
       ]
     },
     {
-      "source": "src/town/shop/find_item_by_kind_and_type.c",
+      "source": "src/town/shop/find_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145651,7 +145651,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context.c",
+      "source": "src/town/scene/init_newborn_koh_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145671,7 +145671,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_fifty_one.c",
+      "source": "src/town/person/init_bunny_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145681,7 +145681,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_81.c",
+      "source": "src/town/person/init_bunny2_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145741,7 +145741,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_nineteen.c",
+      "source": "src/town/person/init_barten_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145901,7 +145901,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_thirteen.c",
+      "source": "src/town/scene/init_cherrl_everyday_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145911,7 +145911,7 @@
       ]
     },
     {
-      "source": "src/town/person/configure_actor_mode.c",
+      "source": "src/town/person/init_cherrl_in_bed_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145941,7 +145941,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_v.c",
+      "source": "src/town/scene/init_cherrl_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -145961,7 +145961,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_thirty_five.c",
+      "source": "src/town/person/init_dai_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146121,7 +146121,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_b.c",
+      "source": "src/town/scene/init_guy_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146151,7 +146151,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context_e.c",
+      "source": "src/town/scene/init_hear_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146161,7 +146161,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_h.c",
+      "source": "src/town/scene/init_coppe_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146171,7 +146171,7 @@
       ]
     },
     {
-      "source": "src/town/scene/init_mother_person.c",
+      "source": "src/town/scene/init_wreath_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146331,7 +146331,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_four.c",
+      "source": "src/town/person/init_mother_in_bed_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146371,7 +146371,7 @@
       ]
     },
     {
-      "source": "src/town/person/state/set_actor_flag_copy_global.c",
+      "source": "src/town/person/state/init_kewne_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146481,7 +146481,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_ten.c",
+      "source": "src/town/scene/init_mia_on_floor_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146611,7 +146611,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context_h.c",
+      "source": "src/town/scene/init_see_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146621,7 +146621,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_j.c",
+      "source": "src/town/scene/init_jacof_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146631,7 +146631,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_82.c",
+      "source": "src/town/scene/init_boy_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146641,7 +146641,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_l.c",
+      "source": "src/town/scene/init_cat_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146651,7 +146651,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context_j.c",
+      "source": "src/town/scene/init_nico_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146911,7 +146911,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_45_context.c",
+      "source": "src/town/person/init_aunt_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146921,7 +146921,7 @@
       ]
     },
     {
-      "source": "src/town/person/object/initialize_reaction_object_type_a.c",
+      "source": "src/town/person/object/init_aunt_74_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146931,7 +146931,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_sixty_one.c",
+      "source": "src/town/person/init_nada_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146941,7 +146941,7 @@
       ]
     },
     {
-      "source": "src/town/person/object/initialize_reaction_object_type_f.c",
+      "source": "src/town/person/object/init_shiela_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146961,7 +146961,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot.c",
+      "source": "src/town/person/init_okami_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -146971,7 +146971,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot.c",
+      "source": "src/town/person/init_okami_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147011,7 +147011,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_eight.c",
+      "source": "src/town/person/init_patty_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147071,7 +147071,7 @@
       ]
     },
     {
-      "source": "src/town/person/object/initialize_variant_object.c",
+      "source": "src/town/person/object/init_patty_carrying_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147101,7 +147101,7 @@
       ]
     },
     {
-      "source": "src/town/person/state/initialize_scene_slot_39.c",
+      "source": "src/town/person/state/init_mee_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147111,7 +147111,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_forty_sprite.c",
+      "source": "src/town/scene/init_kay_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147181,7 +147181,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_thirty_three.c",
+      "source": "src/town/person/init_romi_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147211,7 +147211,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context_j.c",
+      "source": "src/town/scene/init_nico_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147241,7 +147241,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context.c",
+      "source": "src/town/scene/init_newborn_koh_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147431,7 +147431,7 @@
       ]
     },
     {
-      "source": "src/town/person/init_person_slot_fifty.c",
+      "source": "src/town/person/init_kikka_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147701,7 +147701,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_g.c",
+      "source": "src/town/person/init_hear_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147711,7 +147711,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_h.c",
+      "source": "src/town/person/init_see_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147721,7 +147721,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_k.c",
+      "source": "src/town/person/init_little_brother_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147731,7 +147731,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/build_visible_tile_quads.c",
+      "source": "src/town/scene/motion/init_aunt_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147741,7 +147741,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_n.c",
+      "source": "src/town/person/init_granny_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147751,7 +147751,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_o.c",
+      "source": "src/town/person/init_grandpa_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147761,7 +147761,7 @@
       ]
     },
     {
-      "source": "src/town/person/initialize_scene_slot_p.c",
+      "source": "src/town/person/init_hunter_52_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147791,7 +147791,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_o.c",
+      "source": "src/town/scene/init_barry_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147841,7 +147841,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_context_j.c",
+      "source": "src/town/scene/init_nico_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147871,7 +147871,7 @@
       ]
     },
     {
-      "source": "src/town/scene/initialize_scene_slot_v.c",
+      "source": "src/town/scene/init_cherrl_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147881,7 +147881,7 @@
       ]
     },
     {
-      "source": "src/town/scene/init_ghosh_sibling_pool_person.c",
+      "source": "src/town/scene/init_selfi_pool_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -147901,7 +147901,7 @@
       ]
     },
     {
-      "source": "src/town/scene/init_cellist_person.c",
+      "source": "src/town/scene/init_chero_person.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -149761,7 +149761,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -149781,7 +149781,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -150391,7 +150391,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -150611,7 +150611,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -150751,7 +150751,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -151021,7 +151021,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -151111,7 +151111,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -152461,7 +152461,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -153611,7 +153611,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -154551,7 +154551,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -155321,7 +155321,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -155791,7 +155791,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -155891,7 +155891,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/set_d_80017954_to_one.c",
+      "source": "src/town/scene/motion/request_birth_rescan.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -156551,7 +156551,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -156561,7 +156561,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -156571,7 +156571,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -157671,7 +157671,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -157681,7 +157681,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -157691,7 +157691,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -158131,7 +158131,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -158151,7 +158151,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -158551,7 +158551,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -158561,7 +158561,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -158571,7 +158571,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159051,7 +159051,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159071,7 +159071,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159461,7 +159461,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159481,7 +159481,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159761,7 +159761,7 @@
       ]
     },
     {
-      "source": "src/town/scene/clear_thirty_six_table_fields.c",
+      "source": "src/town/scene/init_town_event_counter.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -159911,7 +159911,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159921,7 +159921,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -159931,7 +159931,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161001,7 +161001,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161011,7 +161011,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161021,7 +161021,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161121,7 +161121,7 @@
       ]
     },
     {
-      "source": "src/town/scene/set_d_80019184_to_one.c",
+      "source": "src/town/scene/request_scene_choice_rescan.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161651,7 +161651,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161661,7 +161661,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -161671,7 +161671,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -162121,7 +162121,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -162141,7 +162141,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -162561,7 +162561,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -162581,7 +162581,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -163631,7 +163631,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -163641,7 +163641,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -163651,7 +163651,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -165031,7 +165031,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -165041,7 +165041,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -165051,7 +165051,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -165801,7 +165801,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -165811,7 +165811,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -165821,7 +165821,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -166731,7 +166731,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -166741,7 +166741,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -166751,7 +166751,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -167281,7 +167281,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -167291,7 +167291,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -167301,7 +167301,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -167831,7 +167831,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -167851,7 +167851,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -168661,7 +168661,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -168681,7 +168681,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -169481,7 +169481,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -169491,7 +169491,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -169501,7 +169501,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -170421,7 +170421,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -170431,7 +170431,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -170441,7 +170441,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -170921,7 +170921,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -170941,7 +170941,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -171041,7 +171041,7 @@
       ]
     },
     {
-      "source": "src/town/scene/set_d_800174dc_to_one.c",
+      "source": "src/town/scene/request_camera_preset_rescan.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -171891,7 +171891,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -171901,7 +171901,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -171911,7 +171911,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -172431,7 +172431,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -172451,7 +172451,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -172961,7 +172961,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -172981,7 +172981,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -173471,7 +173471,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -173481,7 +173481,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -173491,7 +173491,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -173911,7 +173911,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -173931,7 +173931,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -174341,7 +174341,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -174361,7 +174361,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -175311,7 +175311,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -175321,7 +175321,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -175331,7 +175331,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176081,7 +176081,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176091,7 +176091,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176101,7 +176101,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176521,7 +176521,7 @@
       ]
     },
     {
-      "source": "src/town/scene/forward_to_clear_generation_cell_grid.c",
+      "source": "src/town/scene/get_deepest_floor_for_script.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -176631,7 +176631,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176641,7 +176641,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -176651,7 +176651,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -177151,7 +177151,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -177161,7 +177161,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -177171,7 +177171,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -178471,7 +178471,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -178481,7 +178481,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -178491,7 +178491,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179151,7 +179151,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179161,7 +179161,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179171,7 +179171,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179661,7 +179661,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179671,7 +179671,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -179681,7 +179681,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180231,7 +180231,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180241,7 +180241,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180251,7 +180251,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180691,7 +180691,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180701,7 +180701,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -180711,7 +180711,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181091,7 +181091,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181101,7 +181101,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181111,7 +181111,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181491,7 +181491,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181501,7 +181501,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181511,7 +181511,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181911,7 +181911,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181921,7 +181921,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -181931,7 +181931,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -182321,7 +182321,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -182331,7 +182331,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/is_pair_result_valid_b.c",
+      "source": "src/town/scene/hooks/has_carried_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -182341,7 +182341,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -182731,7 +182731,7 @@
       ]
     },
     {
-      "source": "src/town/scene/check_callback_record_bytes.c",
+      "source": "src/town/scene/is_held_item.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -182751,7 +182751,7 @@
       ]
     },
     {
-      "source": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "source": "src/town/scene/find_carried_item_index.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0 -O1",
         "row_asflags": ""
@@ -183011,7 +183011,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/fade_panel_after_linked_flag.c",
+      "source": "src/town/old_minigame/old_snowball_fade_tile_on_completion.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183021,7 +183021,7 @@
       ]
     },
     {
-      "source": "src/town/scene/dialogue/advance_delayed_panel_line.c",
+      "source": "src/town/old_minigame/old_snowball_show_tile_until_complete.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183031,7 +183031,7 @@
       ]
     },
     {
-      "source": "src/town/scene/dialogue/retire_older_panel_text_on_completion.c",
+      "source": "src/town/old_minigame/old_snowball_retire_text_on_completion.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183041,7 +183041,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/update_panel_aggregate_value.c",
+      "source": "src/town/old_minigame/old_snowball_update_total_text.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183051,7 +183051,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/tick_timed_object_and_mark_complete.c",
+      "source": "src/town/old_minigame/old_snowball_update_round_text.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183061,7 +183061,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_record_with_three_data_blocks.c",
+      "source": "src/town/old_minigame/old_minigame_create_text.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183071,7 +183071,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_payload_object.c",
+      "source": "src/town/old_minigame/old_snowball_create_panel_tile.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183081,7 +183081,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_eight_objects_from_kind_table.c",
+      "source": "src/town/old_minigame/old_snowball_create_targets.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183091,7 +183091,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_object_from_pairs_and_words.c",
+      "source": "src/town/old_minigame/old_snowball_create_line.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183101,7 +183101,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/init_panel_display_nodes.c",
+      "source": "src/town/old_minigame/old_snowball_initialize.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183111,7 +183111,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/update_collection_actor.c",
+      "source": "src/town/old_minigame/old_snowball_update_actor.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183121,7 +183121,7 @@
       ]
     },
     {
-      "source": "src/town/scene/run_collection_round_sequence.c",
+      "source": "src/town/old_minigame/old_snowball_update_controller.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
@@ -183131,7 +183131,7 @@
       ]
     },
     {
-      "source": "src/town/scene/draw_projected_linked_records.c",
+      "source": "src/town/old_minigame/old_snowball_draw_gradient_lines.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183141,7 +183141,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/raise_object_flag_when_zero.c",
+      "source": "src/town/old_minigame/old_snowball_retire_transient_line.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183151,7 +183151,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/raise_object_flag_when_linked_state_7.c",
+      "source": "src/town/old_minigame/old_snowball_retire_last_line.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183161,7 +183161,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/draw_rotating_collection_frame.c",
+      "source": "src/town/old_minigame/old_snowball_create_line_cage.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183171,7 +183171,7 @@
       ]
     },
     {
-      "source": "src/town/scene/step_cutscene_actor.c",
+      "source": "src/town/old_minigame/old_snowball_update_target.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183181,7 +183181,7 @@
       ]
     },
     {
-      "source": "src/town/scene/copy_entry_payload_and_count_down.c",
+      "source": "src/town/old_minigame/old_snowball_update_follower.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183201,7 +183201,7 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/return_zero_fn_p.c",
+      "source": "src/town/old_minigame/return_zero_fn_p.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183211,7 +183211,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_collection_center_group.c",
+      "source": "src/town/old_minigame/old_wheel_initialize.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183221,7 +183221,7 @@
       ]
     },
     {
-      "source": "src/town/scene/effect/animate_bouncing_score_object.c",
+      "source": "src/town/old_minigame/old_wheel_create_bouncing_pickup.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183231,7 +183231,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_bouncing_score_object.c",
+      "source": "src/town/old_minigame/old_wheel_update_bouncing_pickup.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
@@ -183241,7 +183241,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_collection_center_sprite.c",
+      "source": "src/town/old_minigame/old_wheel_update_spin.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
@@ -183251,7 +183251,7 @@
       ]
     },
     {
-      "source": "src/town/scene/update_betting_game.c",
+      "source": "src/town/old_minigame/old_wheel_update_controller.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
@@ -183261,7 +183261,7 @@
       ]
     },
     {
-      "source": "src/town/scene/update_item_panel_selection.c",
+      "source": "src/town/old_minigame/old_wheel_update_choice_panel.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183271,7 +183271,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_betting_game_sprite.c",
+      "source": "src/town/old_minigame/old_wheel_update_hovering_sprite.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183291,7 +183291,7 @@
       ]
     },
     {
-      "source": "src/town/scene/resource/create_resource_pair_object.c",
+      "source": "src/town/old_minigame/old_gym_initialize.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183301,7 +183301,7 @@
       ]
     },
     {
-      "source": "src/town/scene/resource/increment_counter_and_load_resource.c",
+      "source": "src/town/old_minigame/old_gym_count_up.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183311,7 +183311,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_title_menu_cursor.c",
+      "source": "src/town/old_minigame/old_mole_initialize.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183321,7 +183321,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/run_menu_entry_animation.c",
+      "source": "src/town/old_minigame/old_mole_update_controller.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
@@ -183331,7 +183331,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/raise_object_flag_when_linked_flag_2.c",
+      "source": "src/town/old_minigame/old_mole_retire_label_on_completion.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183341,7 +183341,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/process_entry_and_raise_object_flag.c",
+      "source": "src/town/old_minigame/old_mole_update_counter_text.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183351,7 +183351,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/fade_scene_color_after_linked_flag.c",
+      "source": "src/town/old_minigame/old_mole_fade_tile_on_completion.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183361,7 +183361,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/raise_object_flag_when_countdown_expires.c",
+      "source": "src/town/old_minigame/old_mole_retire_on_countdown.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183371,7 +183371,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/raise_object_flag_when_countdown_expires.c",
+      "source": "src/town/old_minigame/old_mole_retire_on_countdown.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183381,7 +183381,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_falling_timed_object.c",
+      "source": "src/town/old_minigame/old_mole_update_mole.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": "--expand-div"
@@ -183391,7 +183391,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_record_with_three_data_blocks.c",
+      "source": "src/town/old_minigame/old_minigame_create_text.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183401,7 +183401,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_town_hud.c",
+      "source": "src/town/old_minigame/old_slots_initialize.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183411,7 +183411,7 @@
       ]
     },
     {
-      "source": "src/town/scene/update_slot_machine.c",
+      "source": "src/town/old_minigame/old_slots_update_machine.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183421,7 +183421,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_linked_value_threshold.c",
+      "source": "src/town/old_minigame/old_slots_update_bet_label.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183431,7 +183431,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/step_tile_column_animation.c",
+      "source": "src/town/old_minigame/old_slots_update_reel_scroll.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183441,7 +183441,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/draw_wrapped_tile_column.c",
+      "source": "src/town/old_minigame/old_slots_draw_reel.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183451,7 +183451,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/step_falling_town_object.c",
+      "source": "src/town/old_minigame/old_slots_update_payout_object.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183461,7 +183461,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_image_strips_signal_completion.c",
+      "source": "src/town/old_minigame/old_slots_cycle_jackpot_palettes.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183471,7 +183471,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_hud_gauge.c",
+      "source": "src/town/old_minigame/old_slots_update_start_lever.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183481,7 +183481,7 @@
       ]
     },
     {
-      "source": "src/town/scene/entry_with_third.c",
+      "source": "src/town/old_minigame/old_slots_update_pay_line.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183491,7 +183491,7 @@
       ]
     },
     {
-      "source": "src/town/scene/dialogue/build_visible_item_line_packets.c",
+      "source": "src/town/old_minigame/old_slots_draw_pay_lines.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183501,7 +183501,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/copy_scene_position_and_display_flags.c",
+      "source": "src/town/old_minigame/old_slots_update_pay_line_end.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183511,7 +183511,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_colored_object_at_position.c",
+      "source": "src/town/old_minigame/old_tako_create_tinted_particle.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183521,7 +183521,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_rising_score_sprite.c",
+      "source": "src/town/old_minigame/old_tako_create_projectile.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183531,7 +183531,7 @@
       ]
     },
     {
-      "source": "src/town/scene/effect/create_shop_display.c",
+      "source": "src/town/old_minigame/old_tako_initialize.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183541,7 +183541,7 @@
       ]
     },
     {
-      "source": "src/town/scene/advance_shop_item_panel.c",
+      "source": "src/town/old_minigame/old_tako_update_target.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183551,7 +183551,7 @@
       ]
     },
     {
-      "source": "src/town/scene/run_scheduled_three_actor_display.c",
+      "source": "src/town/old_minigame/old_tako_update_controller.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183561,7 +183561,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/update_motion_and_brightness.c",
+      "source": "src/town/old_minigame/old_tako_update_tinted_particle.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183571,7 +183571,7 @@
       ]
     },
     {
-      "source": "src/town/scene/animation/animate_rising_effect_object.c",
+      "source": "src/town/old_minigame/old_tako_update_projectile.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183581,7 +183581,7 @@
       ]
     },
     {
-      "source": "src/town/scene/effect/advance_effect_and_reduce_scale.c",
+      "source": "src/town/old_minigame/old_tako_drift_and_shrink_effect.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183591,7 +183591,7 @@
       ]
     },
     {
-      "source": "src/town/scene/effect/spawn_offset_seed_effect.c",
+      "source": "src/town/old_minigame/old_tako_create_trail_particle.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183601,7 +183601,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/advance_object_by_velocity.c",
+      "source": "src/town/old_minigame/old_tako_move_particle_until_animation_ends.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183611,7 +183611,7 @@
       ]
     },
     {
-      "source": "src/town/scene/effect/spawn_scattered_seed_effect.c",
+      "source": "src/town/old_minigame/old_tako_create_brief_particle.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183621,7 +183621,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/advance_three_component_motion.c",
+      "source": "src/town/old_minigame/old_tako_advance_particle_until_timeout.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183631,7 +183631,7 @@
       ]
     },
     {
-      "source": "src/town/scene/flags/set_record_flags_when_linked.c",
+      "source": "src/town/old_minigame/old_tako_retire_label_on_exit.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183641,7 +183641,7 @@
       ]
     },
     {
-      "source": "src/town/scene/update_number_display_record.c",
+      "source": "src/town/old_minigame/old_tako_update_value_text.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183651,7 +183651,7 @@
       ]
     },
     {
-      "source": "src/town/scene/effect/fade_effect_color_until_done.c",
+      "source": "src/town/old_minigame/old_tako_fade_tile_on_exit.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183661,7 +183661,7 @@
       ]
     },
     {
-      "source": "src/town/scene/object/create_value_object.c",
+      "source": "src/town/old_minigame/old_tako_create_timed_sound.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -183671,7 +183671,7 @@
       ]
     },
     {
-      "source": "src/town/scene/motion/motion.c",
+      "source": "src/town/old_minigame/old_tako_tick_timed_sound.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""

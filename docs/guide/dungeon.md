@@ -18,7 +18,7 @@ filename is itself a runtime entry point.
 | `actor/` | Shared actor actions and status: [`advance_actor_action_controller`](../../src/dungeon/actor/advance_actor_action_controller.c), [`spend_actor_mp`](../../src/dungeon/actor/spend_actor_mp.c) |
 | `player/` | Player/familiar commands: [`begin_familiar_summoning`](../../src/dungeon/player/begin_familiar_summoning.c) sets action state and searches for a valid nearby position |
 | `monster/<name>/` | Monster-specific action callbacks; [`start_kewne_attack_action`](../../src/dungeon/monster/kewne/start_kewne_attack_action.c) selects animation and prepares a directional attack |
-| `item/` | Item-action dispatch, e.g. [`apply_return_magic_item`](../../src/dungeon/item/apply_return_magic_item.c), whose branches distinguish target kinds and actor state |
+| `item/` | Item-action dispatch, e.g. [`apply_return_magic_item`](../../src/dungeon/item/use_wind_crystal_to_return.c), whose branches distinguish target kinds and actor state |
 | `effect/` | Visual processing, e.g. [`transform_and_queue_mesh_primitives`](../../src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c) |
 | `menu/` | Dungeon menus; start by following [`process_dungeon_menu_selection`](../../src/dungeon/player/process_dungeon_menu_selection.c) into the selected handlers |
 | `system/`, `modules/` | Supporting routines and retained cohorts; [`submit_control_and_reset_status`](../../src/dungeon/system/submit_control_and_reset_status.c) is a small CD-control example |

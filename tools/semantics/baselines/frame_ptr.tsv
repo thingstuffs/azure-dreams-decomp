@@ -62,11 +62,11 @@ src/frontend/libcard/state/card_boot_debounce_card_status_events.c	card_boot_deb
 src/engine/cd/cd_command_queue.c	update_cd_queue_head_entry	& runtime_saved_state_byte_04_alias + 4	outside	global	1	24
 src/town/minigame/fill_eligible_negative_slots.c	fill_eligible_negative_slots	( u8 * ) & record -> finishers [ 0 ] - ( u8 * ) record	unknown	member	1	18
 src/town/minigame/update_keima_minigame.c	update_race_track_minigame	( unsigned long ) game -> runner_zone - ( unsigned long ) game	unknown	member	1	149
+src/town/old_minigame/old_slots_update_machine.c	update_slot_machine	( unsigned long ) self -> reels - ( unsigned long ) self	unknown	member	1	227
 src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_flag_ids + 0x708	outside	global	1	76
 src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_response_table - 0x14	outside	global	1	43
 src/town/scene/flags/set_current_entry_script_flag.c	set_current_entry_script_flag	( unsigned long ) D_80020000 - 0x3C90	outside	global	1	14
 src/town/scene/options.c	update_enabled_event_cells	( u8 * ) grandpa_house_event_cell_group_slots + count_offset	unknown	global	1	68
 src/town/scene/service/run_scene_service_230_by_index.c	run_scene_service_230_by_index	( s8 * ) & D_800179FC + scene_selection_index * 4	unknown	global	1	13
-src/town/scene/update_slot_machine.c	update_slot_machine	( unsigned long ) self -> reels - ( unsigned long ) self	unknown	member	1	227
 src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	( ( u8 * ) coords ) + coord_offset	unknown	local	1	50
 src/town/shop/write_choice_template_value.c	write_choice_template_value	( ( s32 * ) values . bytes ) [ entry_index - 2 ]	outside	local-part	1	14

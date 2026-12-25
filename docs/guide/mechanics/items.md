@@ -38,7 +38,7 @@ a complete mapping of every subtype to its callback is not established here.
 Many handlers defer the player to an action callback first. A creature target
 may instead refuse/eat the item through its species food preference; refusal
 can put the item back. A global/item target can take another branch entirely.
-[`dispatch_item_target_action`](../../../src/dungeon/item/dispatch_item_target_action.c)
+[`dispatch_item_target_action`](../../../src/dungeon/item/use_item_without_effect.c)
 selects preference bits 0..1 or 4..5 depending on item-definition flag `0x8000`.
 See [MP feeding amounts](leveling.md#mp-is-an-88-quantity).
 

@@ -142,8 +142,8 @@
   "src/dungeon/monster/saber/update_fading_sprite_effect.c::Effect.out",
   "src/engine/entity/copy_entity_record.c::Grp48_80042710.Grp48_80042710",
   "src/town/map/town_map_mod_yorozu_item.c::SpBuf.SpBuf",
-  "src/town/scene/object/create_town_hud.c::rgb.rgb",
-  "src/town/scene/object/create_town_hud.c::state.state"
+  "src/town/old_minigame/old_slots_initialize.c::rgb.rgb",
+  "src/town/old_minigame/old_slots_initialize.c::state.state"
  ],
  "reason": "Keep the live inventory after union retirement: unproven unions retired into one declared type, plain accessors or the original-style casts.",
  "schema": 1

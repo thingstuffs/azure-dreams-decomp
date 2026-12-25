@@ -329,7 +329,7 @@
     {
       "row": "town/func_8046C9A0",
       "home": "town/func_8032F234",
-      "tu": "src/town/scene/check_callback_record_bytes.c",
+      "tu": "src/town/scene/is_held_item.c",
       "foff": "0x003EC9A0",
       "vma": "0x8001D9A0",
       "size": 132,

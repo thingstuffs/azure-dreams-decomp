@@ -16,7 +16,7 @@ init_entry_pointers	src/town/scene/init_entry_pointers.c	initialize_active_event
 init_first_buffer_pointer	src/town/scene/init_first_buffer_pointer.c	install_object_set_table	src/town/scene/object/init_runtime_pointers_from_shared_buffer.c	0x8001601C	void (void)
 init_scene_and_position_record_pointers	src/town/scene/event/init_scene_and_position_record_pointers.c	initialize_active_event_data	src/town/scene/object/init_object_set_runtime_pointers.c	0x80016EA0	void (void)
 init_scene_pointers	src/town/scene/init_scene_pointers.c	initialize_active_event_data	src/town/scene/object/init_object_set_runtime_pointers.c	0x80016244	void (void)
-init_town_event_counter	src/town/scene/clear_thirty_six_table_fields.c	initialize_active_event_data	src/town/scene/object/init_object_set_runtime_pointers.c	0x80016100	void (void)
+init_town_event_counter	src/town/scene/init_town_event_counter.c	initialize_active_event_data	src/town/scene/object/init_object_set_runtime_pointers.c	0x80016100	void (void)
 initialize_destination_from_vector	src/dungeon/effect/sprite/initialize_destination_from_vector.c	func_80026548	src/dungeon/effect/sprite/update_linked_object_chain.c	0x80026548	void (MATRIX *, LinkedSpriteFrame *)
 initialize_directional_state_sprite	src/dungeon/monster/manoeva/initialize_directional_state_sprite.c	begin_grineut_backstep	src/dungeon/monster/grineut/spawn_mode_dependent_object.c	0x80171DCC	void (ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *)
 initialize_scene_record	src/town/player/initialize_scene_record.c	init_input_action_fallback	src/town/player/ground_input_fallback_g00532.c	0x80093E98	void (TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *)

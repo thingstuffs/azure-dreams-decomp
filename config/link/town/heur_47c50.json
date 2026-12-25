@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_800C7C50",
-      "tu": "src/town/scene/initialize_scene_slot_context.c",
+      "tu": "src/town/scene/init_newborn_koh_person.c",
       "home": "town/func_800C7C50",
       "foff": "0x47c50",
       "vma": "0x800c53b0",

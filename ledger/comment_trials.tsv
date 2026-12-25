@@ -79,6 +79,6 @@ src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-204a P20
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf1	BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf2	BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit.
 src/town/player/draw_entry_overlays.c	draw_entry_overlays	bytes-20261221-tf3	BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit.
-src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-654	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
-src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-655	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
-src/town/scene/object/step_falling_town_object.c	step_falling_town_object	bytes-20261220-656	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
+src/town/old_minigame/old_slots_update_payout_object.c	step_falling_town_object	bytes-20261220-654	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
+src/town/old_minigame/old_slots_update_payout_object.c	step_falling_town_object	bytes-20261220-655	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
+src/town/old_minigame/old_slots_update_payout_object.c	step_falling_town_object	bytes-20261220-656	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.

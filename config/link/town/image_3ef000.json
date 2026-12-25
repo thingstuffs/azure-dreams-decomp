@@ -226,7 +226,7 @@
     },
     {
       "row": "town/func_803D279C",
-      "tu": "src/town/scene/find_entry_index_by_grid_bytes.c",
+      "tu": "src/town/scene/find_carried_item_index.c",
       "home": "town/func_8032F2DC",
       "foff": "0x3F279C",
       "vma": "0x8001979C",

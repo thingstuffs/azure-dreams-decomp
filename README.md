@@ -17,11 +17,11 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 289, from [STATUS.md](STATUS.md):
+As of landing 290, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
-| Registered functions and data rows | 21,658, together 8,267,432 bytes; `make check` compares all of them with the disc |
+| Registered functions and data rows | 21,644, together 8,266,984 bytes; `make check` compares all of them with the disc |
 | Code | 8,006,272 bytes, of which 7,949,844 (99.3%) are C and 56,404 are Sony library code kept as assembler |
 | The executable alone | 225,000 bytes of code, 170,172 of them C and 54,804 library code |
 | Compressed menu program | 58,088 bytes built from C and compared after unpacking |
@@ -102,17 +102,17 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 289, from [its account](docs/landings/accuracy_289.md):
+As of landing 290, from [its account](docs/landings/accuracy_290.md):
 
 | What is open | Count |
 | --- | ---: |
-| Pointer casts | 427 |
-| Prototypes | 261 |
-| Record types | 134 |
-| Unions | 5 |
-| Data types | 113 |
-| Casts in macros | 16 |
-| Together | **956** |
+| Pointer casts | 339 |
+| Prototypes | 208 |
+| Record types | 89 |
+| Unions | 3 |
+| Data types | 54 |
+| Casts in macros | 4 |
+| Together | **697** |
 | Unclassed disc bytes | 186,855 |
 <!-- /generated -->
 

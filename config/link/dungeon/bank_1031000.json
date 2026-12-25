@@ -165,7 +165,7 @@
     },
     {
       "row": "dungeon/func_81012D58",
-      "tu": "src/dungeon/monster/hikewne/move_hikewne_to_tile.c",
+      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0x1032D58",
       "vma": "0x80166558",

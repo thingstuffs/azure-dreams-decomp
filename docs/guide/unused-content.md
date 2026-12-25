@@ -46,12 +46,12 @@ such as "title menu" does not describe the file.
 
 | Game | Old start | Released start |
 | --- | --- | --- |
-| Mole game | [old_mole_initialize](../../src/town/scene/object/create_title_menu_cursor.c) | [initialize_mogura_minigame](../../src/town/minigame/initialize_mogura_minigame.c) |
-| Tako (octopus) game | [old_tako_initialize](../../src/town/scene/effect/create_shop_display.c) | [initialize_tako_minigame](../../src/town/minigame/initialize_tako_minigame.c) |
-| Snowball | [old_snowball_initialize](../../src/town/scene/object/init_panel_display_nodes.c) | [initialize_snowball_minigame](../../src/town/minigame/initialize_snowball_minigame.c) |
-| Casino wheel | [old_wheel_initialize](../../src/town/scene/object/create_collection_center_group.c) | [update_betting_effect](../../src/town/minigame/effect/update_betting_effect.c) |
-| Slot machine | [old_slots_initialize](../../src/town/scene/object/create_town_hud.c) | [process_slot_machine_state](../../src/town/minigame/state/process_slot_machine_state.c) |
-| Gym | [old_gym_initialize](../../src/town/scene/resource/create_resource_pair_object.c), only a beginning: it counts up and has no game | [initialize_gym_minigame](../../src/town/minigame/initialize_gym_minigame.c) |
+| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [initialize_mogura_minigame](../../src/town/minigame/initialize_mogura_minigame.c) |
+| Tako (octopus) game | [old_tako_initialize](../../src/town/old_minigame/old_tako_initialize.c) | [initialize_tako_minigame](../../src/town/minigame/initialize_tako_minigame.c) |
+| Snowball | [old_snowball_initialize](../../src/town/old_minigame/old_snowball_initialize.c) | [initialize_snowball_minigame](../../src/town/minigame/initialize_snowball_minigame.c) |
+| Casino wheel | [old_wheel_initialize](../../src/town/old_minigame/old_wheel_initialize.c) | [update_betting_effect](../../src/town/minigame/effect/update_betting_effect.c) |
+| Slot machine | [old_slots_initialize](../../src/town/old_minigame/old_slots_initialize.c) | [process_slot_machine_state](../../src/town/minigame/state/process_slot_machine_state.c) |
+| Gym | [old_gym_initialize](../../src/town/old_minigame/old_gym_initialize.c), only a beginning: it counts up and has no game | [initialize_gym_minigame](../../src/town/minigame/initialize_gym_minigame.c) |
 
 The monster race is not in the older image.
 
@@ -59,8 +59,8 @@ The monster race is not in the older image.
 
 | | Older build | Released game |
 | --- | --- | --- |
-| Step of a wheel bet | [1,000](../../src/town/scene/update_betting_game.c) | [100, up to 10,000](../../src/town/minigame/effect/update_betting_effect.c) |
-| Value of one slot machine unit | [1,000](../../src/town/scene/update_slot_machine.c) | [100](../../src/town/minigame/state/process_slot_machine_state.c) |
+| Step of a wheel bet | [1,000](../../src/town/old_minigame/old_wheel_update_controller.c) | [100, up to 10,000](../../src/town/minigame/effect/update_betting_effect.c) |
+| Value of one slot machine unit | [1,000](../../src/town/old_minigame/old_slots_update_machine.c) | [100](../../src/town/minigame/state/process_slot_machine_state.c) |
 | Button that acts in the games | Circle | Cross |
 | Address of the records in the save | `0x339C`, `0x339E`, `0x33A0` | `0x35BC`, `0x35BE`, `0x35C0` |
 
@@ -68,7 +68,7 @@ The basic rules did not change. The timing table of the tako game, the target
 table of the snowball game, the reels and the payouts of the slot machine are
 equal byte for byte in both builds. The start time of the mole game and the
 formula for its speed are also equal
-([old](../../src/town/scene/animation/run_menu_entry_animation.c),
+([old](../../src/town/old_minigame/old_mole_update_controller.c),
 [released](../../src/town/minigame/object/update_spawn_controller.c)).
 
 ### What a test run showed
@@ -97,9 +97,9 @@ behaves, not how the old build looked in every detail.
 
 Two 16-bit fields in the [save data](save-data.md), `0x339C` and `0x339E`, look
 like records of an unknown game. They are the old places of the
-[mole](../../src/town/scene/animation/run_menu_entry_animation.c) and
-[tako](../../src/town/scene/run_scheduled_three_actor_display.c) records. The
-[snowball](../../src/town/scene/object/update_collection_actor.c) record was
+[mole](../../src/town/old_minigame/old_mole_update_controller.c) and
+[tako](../../src/town/old_minigame/old_tako_update_controller.c) records. The
+[snowball](../../src/town/old_minigame/old_snowball_update_actor.c) record was
 next, at `0x33A0`. In the released game all three are `0x220` bytes later.
 
 The released game does not use the first two. It **does** use `0x33A0`, for
